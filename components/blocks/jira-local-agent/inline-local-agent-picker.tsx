@@ -10,7 +10,6 @@ import { useRovoCliCommandCopy } from "@/components/blocks/jira-issue/rovo-cli-c
 import { CopyFeedbackIcon } from "@/components/ui-custom/copy-feedback-icon";
 import { AgentAvatarVisual } from "@/components/ui-custom/agent-avatar-visual";
 import { Icon } from "@/components/ui/icon";
-import { BrandLogoMark } from "@/components/ui/logo-mark";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { dropdownStyles } from "@/components/ui/dropdown-menu";
@@ -24,7 +23,7 @@ export const LOCAL_APPS: readonly AgentSelectorAgent[] = [
 
 export function LocalAppTile({ agentId, size = "small" }: Readonly<{ agentId: string; size?: "small" | "xxsmall" }>) {
 	const agent = LOCAL_APPS.find((candidate) => candidate.id === agentId);
-	return agentId === "vscode" ? <BrandLogoMark label="" name="vs-code" size={size} /> : agent ? <AgentAvatarVisual animate={false} appearance={agent.brandName === "openai-codex" || agent.brandName === "cursor" || agent.brandName === "github-copilot" ? "coding" : undefined} avatarSrc={agentId === "rovo-cli" ? undefined : agent.avatarSrc} brandName={agent.brandName} vpkLogo={agentId === "rovo-cli" ? "rovo" : undefined} label="" shape="square" sizePx={size === "small" ? 24 : 16} /> : null;
+	return agent ?<AgentAvatarVisual animate={false} appearance={agent.brandName === "openai-codex" || agent.brandName === "cursor" || agent.brandName === "github-copilot" ? "coding" : undefined} avatarSrc={agentId === "rovo-cli" ? undefined : agent.avatarSrc} brandName={agent.brandName} vpkLogo={agentId === "rovo-cli" ? "rovo" : undefined} label="" shape="square" sizePx={size === "small" ? 24 : 16} /> : null;
 }
 
 export function InlineLocalAgentPicker({ recentAgentId, onLocalUse, presentation = "inline" }: Readonly<{
