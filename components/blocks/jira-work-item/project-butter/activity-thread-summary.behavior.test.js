@@ -86,14 +86,16 @@ test("timeline summaries keep independent reply disclosures", async () => {
 	const view = await renderWorkItem();
 	const feed = document.querySelector("[data-project-butter-activity-feed]");
 	assert.equal(view.queryByRole("button", { name: "More comment actions" }) === null, true);
-	const disclosure = [...feed.querySelectorAll("button")].find((button) => /Show \d+ repl/u.test(button.textContent));
+	// Threads open with every reply; the disclosure starts as "Show less".
+	const disclosure = [...feed.querySelectorAll("[data-jira-activity-replies-disclosure] button")].find((button) => button.textContent.trim() === "Show less");
 	assert.equal(Boolean(disclosure), true);
+	assert.equal(disclosure.getAttribute("aria-expanded"), "true");
 	await view.focus(disclosure);
 	await view.press(disclosure, "Enter");
-	assert.equal(disclosure.getAttribute("aria-expanded"), "true");
-	assert.equal(disclosure.textContent.trim(), "Hide replies");
-	await view.press(disclosure, "Enter");
 	assert.equal(disclosure.getAttribute("aria-expanded"), "false");
+	assert.match(disclosure.textContent, /Show \d+ more/u);
+	await view.press(disclosure, "Enter");
+	assert.equal(disclosure.getAttribute("aria-expanded"), "true");
 	const actions = [...feed.querySelectorAll('button[aria-label="Summarize thread"]')];
 	assert.equal(actions.length >= 2, true);
 	const firstThread = actions[0].closest("li[data-jira-activity-entry-id]");
@@ -108,7 +110,7 @@ test("timeline summaries keep independent reply disclosures", async () => {
 	assert.equal(secondThread.textContent.includes("Summary"), true);
 	const summaryDisclosure = firstThread.querySelector('[data-jira-activity-replies-disclosure] button');
 	assert.equal(Boolean(summaryDisclosure), true);
-	assert.match(summaryDisclosure.textContent, /Show \d+ repl/u);
+	assert.match(summaryDisclosure.textContent, /Show \d+ more/u);
 	await view.click(summaryDisclosure);
 	assert.equal(summaryDisclosure.getAttribute("aria-expanded"), "true");
 	assert.equal(actions[0].getAttribute("aria-expanded"), "true");
@@ -151,14 +153,14 @@ test("the attributed pair finishes before later participants enter in order", as
 test("pinning a session thread is shared between Timeline and Agent sessions", async () => {
 	const view = await renderWorkItem();
 	const feed = document.querySelector("[data-project-butter-activity-feed]");
-	const thread = [...feed.querySelectorAll('[data-jira-activity-entry-id^="invocation-"]')].find((row) => row.querySelector("[data-jira-activity-replies-disclosure] button"));
+	const thread = [...feed.querySelectorAll('[data-jira-activity-entry-id^="invocation-"]')].find((row) => row.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="true"]') && row.querySelectorAll('[role="group"][aria-label="Replies"] > :not([hidden])').length > 1);
 	const id = thread.dataset.jiraActivityEntryId;
 	const repliesGroup = () => thread.querySelector('[role="group"][aria-label="Replies"]');
 	const visibleReplies = () => [...repliesGroup().children].filter((reply) => !reply.hidden).length;
+	// Folding replies ease shut before they hide, so a collapse is checked once the fold has settled.
+	const foldedReplies = async () => { for (let tries = 0; tries < 40 && visibleReplies() > 0; tries += 1) await new Promise((resolve) => setTimeout(resolve, 25)); return visibleReplies(); };
 	const replyDisclosure = () => thread.querySelector("[data-jira-activity-replies-disclosure] button");
-	assert.equal(visibleReplies(), 1);
-	await view.click(replyDisclosure());
-	assert.equal(visibleReplies() > 1, true);
+	assert.equal(visibleReplies() > 1, true, "replies are open by default");
 	const timelinePin = thread.querySelector('button[aria-label="Pin comment"]');
 	await view.focus(timelinePin);
 	await view.click(timelinePin);
@@ -167,13 +169,15 @@ test("pinning a session thread is shared between Timeline and Agent sessions", a
 	assert.equal(feed.querySelectorAll(`[data-jira-activity-entry-id="${id}"]`).length, 1);
 	assert.equal(thread.querySelector('button[aria-label="Unpin comment"]') !== null, true);
 	assert.equal(view.isFocused(thread.querySelector('button[aria-label="Unpin comment"]')), true);
-	assert.equal(visibleReplies(), 0);
+	// Pinning never folds a thread: everything nested stays in view, and "Show less" still collapses it.
+	assert.equal(visibleReplies() > 1, true);
+	assert.equal(replyDisclosure().textContent.trim(), "Show less");
+	await view.click(replyDisclosure());
+	assert.equal(await foldedReplies(), 0);
 	const participantAvatars = replyDisclosure().querySelector('[aria-label^="Reply participants:"]');
-	assert.match(participantAvatars?.previousElementSibling?.textContent ?? "", /^Show \d+ replies$/u);
+	assert.match(participantAvatars?.previousElementSibling?.textContent ?? "", /^Show \d+ more$/u);
 	await view.click(replyDisclosure());
 	assert.equal(visibleReplies() > 1, true);
-	await view.click(replyDisclosure());
-	assert.equal(visibleReplies(), 0);
 	await view.click(view.getByRole("button", { name: "Agent sessions" }));
 	const sessionThread = [...document.querySelectorAll(`[data-jira-activity-entry-id="${id}"]`)].find((node) => !node.closest("[hidden]"));
 	assert.equal(Boolean(sessionThread), true);
@@ -190,5 +194,6 @@ test("pinning a session thread is shared between Timeline and Agent sessions", a
 	assert.equal(feed.querySelector(`[data-jira-activity-entry-id="${id}"] button[aria-label="Unpin comment"]`) !== null, true);
 	await view.click(feed.querySelector(`[data-jira-activity-entry-id="${id}"] button[aria-label="Unpin comment"]`));
 	assert.equal(feed.querySelector(`[data-jira-activity-entry-id="${id}"] button[aria-label="Pin comment"]`) !== null, true);
-	assert.equal(visibleReplies(), 1);
+	// Unpinning leaves the thread as the reader had it rather than folding it.
+	assert.equal(visibleReplies() > 1, true);
 });

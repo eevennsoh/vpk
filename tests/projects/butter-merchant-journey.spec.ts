@@ -49,13 +49,13 @@ async function expectJourneyStage(page: Page, name: JourneyStep) {
 	} else {
 		await expect(development).toHaveAttribute("data-project-butter-development", name === "Done" ? "merged" : name === "Fix checks" ? "failed" : "pr");
 		// Journey updates are replies in Claude's thread, which previews only the latest reply.
-		if (name === "Done") await activity.getByRole("button", { name: /Show \d+ replies/ }).click();
+		if (name === "Done") await activity.getByRole("button", { name: /Show \d+ more/ }).click();
 		await expect(entries.getByText(/opened #284: Add merchant onboarding quickstart/)).toBeVisible();
 		await expect(card.getByRole("button", { name: name === "Done" ? /Pull request merged #284/ : /Pull request (?:failed )?#284/, includeHidden: true })).toHaveCount(1);
 	}
 	if (name === "Done") {
 		await expect(entries.getByText(/merged\. PAY-999 is ready for the Done column/)).toBeVisible();
-		await expect(item.locator('[data-jira-activity-entry-id^="invocation-"] [data-project-butter-session-start]')).toContainText("Finished");
+		await expect(item.locator('[data-jira-activity-entry-id^="invocation-"] [data-project-butter-session-start]')).toContainText("Complete");
 	} else {
 		await expect(entries.getByText(/merged\. PAY-999 is ready for the Done column/)).toHaveCount(0);
 		if (name !== "Fix checks") {
@@ -305,7 +305,7 @@ test("PAY-999 travels from suggestions through Claude's repaired and merged PR",
 	await expect(item.getByRole("region", { name: "Activity" })).toContainText("pushed a fix");
 	await expect(development).toHaveAttribute("data-project-butter-development", "merged", { timeout: 15_000 });
 	await expect(step("Fix checks")).toHaveAttribute("aria-pressed", "true");
-	await expect(item.locator('[data-jira-activity-entry-id^="invocation-"] [data-project-butter-session-start]')).toContainText("Finished");
+	await expect(item.locator('[data-jira-activity-entry-id^="invocation-"] [data-project-butter-session-start]')).toContainText("Complete");
 	await item.getByRole("button", { name: "Close Project butter work item" }).click();
 	await expect(card).toHaveAttribute("data-board-column-title", "Done");
 	await expect(card.getByRole("button", { name: /Pull request merged #284/ })).toBeVisible();

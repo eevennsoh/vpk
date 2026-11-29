@@ -301,7 +301,7 @@ test("the list session field shows the most urgent agent status and opens sessio
 	assert.equal(Boolean(view.queryByRole("button", { name: "2 agents: Needs input" })), true);
 	assert.equal(Boolean(field.querySelector(".agent-loading-vertical")), true);
 	await view.rerender({ ...props, sessions: [{ ...claude, state: "complete" }, cursor] });
-	assert.equal(Boolean(view.queryByRole("button", { name: "2 agents: Finished" })), true);
+	assert.equal(Boolean(view.queryByRole("button", { name: "2 agents: Complete" })), true);
 	assert.equal(Boolean(field.querySelector(".agent-loading-vertical")), false);
 	await view.unmount();
 });

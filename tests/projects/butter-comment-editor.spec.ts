@@ -151,7 +151,7 @@ test("gallery Claude session choices support multiple sessions and Back", async 
 	await choices.getByRole("option", { name: "Continue in existing session" }).click();
 	const sessions = page.getByRole("list", { name: "Choose a session" });
 	await expect(sessions.locator("article")).toHaveCount(3);
-	await expect(sessions.locator("article").filter({ hasText: "Rewrite the incident postmortem" })).toContainText("Finished");
+	await expect(sessions.locator("article").filter({ hasText: "Rewrite the incident postmortem" })).toContainText("Complete");
 	const targetMenu = page.locator("[data-project-butter-session-target-menu]");
 	const back = targetMenu.getByRole("button", { name: "Back", exact: true });
 	await sessions.locator("article").first().hover();

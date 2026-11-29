@@ -282,7 +282,7 @@ for (const project of ["butter", "butter-v1"]) test(`${project} list uses the ca
 });
 
 test("Butter v1 list hides finished sessions while showing active sessions", async () => {
-	const finished = { id: "claude", name: "Claude", statusKind: "finished", statusLabel: "Finished" };
+	const finished = { id: "claude", name: "Claude", statusKind: "finished", statusLabel: "Complete" };
 	const working = { id: "figma", name: "Figma", statusKind: "working", statusLabel: "Working" };
 	const props = {
 		agentCatalog: [{ id: "claude", name: "Claude", byline: "" }, { id: "figma", name: "Figma", byline: "" }],
@@ -290,11 +290,11 @@ test("Butter v1 list hides finished sessions while showing active sessions", asy
 		row: { ...rows[0], agentSessions: [finished] },
 	};
 	const view = await renderComponent({ entry: "components/blocks/jira-list/project-butter-agent-cell.tsx", exportName: "ButterListAgentCell", props });
-	assert.equal(view.queryByRole("button", { name: "Claude: Finished" }), null);
+	assert.equal(view.queryByRole("button", { name: "Claude: Complete" }), null);
 	assert.equal(view.getByRole("button", { name: "Add agent to PAY-1" }) !== null, true);
 	await view.rerender({ ...props, row: { ...rows[0], agentSessions: [finished, working] } });
 	assert.equal(view.getByRole("button", { name: "Figma: Working" }) !== null, true);
-	assert.equal(view.queryByRole("button", { name: "Claude: Finished" }), null);
+	assert.equal(view.queryByRole("button", { name: "Claude: Complete" }), null);
 	await view.unmount();
 });
 

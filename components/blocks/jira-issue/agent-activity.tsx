@@ -324,7 +324,7 @@ function resolveJiraIssueAgentRowPresentation(
 	const rowLabel = isViewerRow
 		? teammateSessionUsageLabel(visibleActivities.length)
 		: isCompletedRow
-		? featuredActivity?.label ?? "Finished"
+		? featuredActivity?.label ?? "Complete"
 		: summary.label;
 	const activityKey = activities.map((activity) => activity.id).join("\n");
 	const startupSequenceKey = isSingleAgent && featuredActivity?.startupSequence === "jira-work-item-start"
@@ -661,7 +661,6 @@ function JiraIssueAgentActivityRow({
 				isViewerRow ? undefined : animateStateTransition ? <AgentSessionShortLifecycleIcon
 					accessibleState={lifecycleState}
 					animateTransition
-					transitionEffect="fade"
 					showWorkingSpinner
 					state={lifecycleState}
 					renderGlyph={(state) => <JiraIssueAgentStatusIcon

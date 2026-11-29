@@ -2,7 +2,7 @@
  * Production Jira board "View settings" options, mirrored into the board's View
  * menu. Most lists are chrome only — picking a row moves the menu's own
  * indicator. Agent session states are the exception: Working, Needs input, and
- * Finished hide matching activity chrome on the board, and Untracked hides
+ * Complete hide matching activity chrome on the board, and Untracked hides
  * proximity sessions. All / Cloud / Local is also chrome: it retitles the
  * nested Agent trigger and swaps its leading glyph.
  */
@@ -122,7 +122,7 @@ export const ALL_BOARD_AGENT_SESSION_STATE_IDS: ReadonlySet<BoardAgentSessionSta
  * Untracked sits after the linked-session lifecycle, separated, because it is
  * the absence of a session rather than a fourth session shape. The host-scope
  * picker (All / Cloud / Local) is a different control and lives in its own
- * section between Finished and that Untracked divider.
+ * section between Complete and that Untracked divider.
  *
  * Every Agent row carries a leading glyph in the View menu. Linked states are
  * keyed by `BoardAgentSessionStateId`. Untracked uses its own empty-task glyph.
@@ -130,7 +130,7 @@ export const ALL_BOARD_AGENT_SESSION_STATE_IDS: ReadonlySet<BoardAgentSessionSta
 export const BOARD_AGENT_STATE_OPTIONS: readonly BoardVisibilityOption[] = [
 	{ id: "working", label: "Working", shown: true },
 	{ id: "needs-input", label: "Needs input", shown: true },
-	{ id: "finished", label: "Finished", shown: true },
+	{ id: "finished", label: "Complete", shown: true },
 	{ id: "untracked", label: "Unattached", shown: true, separatorBefore: true },
 ];
 

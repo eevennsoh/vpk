@@ -385,7 +385,7 @@ test("list session controls align with the add-agent control", async ({ page }) 
 	await page.setViewportSize({ width: 1800, height: 1300 });
 	await page.goto(appUrl("/butter-v1"));
 	const list = await openList(page);
-	for (const [key, session] of [["PAY-112", "Codex: Needs input"], ["PAY-105", "Cursor: Working"], ["PAY-101", "Claude: Finished"]]) {
+	for (const [key, session] of [["PAY-112", "Codex: Needs input"], ["PAY-105", "Cursor: Working"], ["PAY-101", "Claude: Complete"]]) {
 		const add = list.getByRole("button", { name: `Add agent to ${key}` });
 		const activity = add.locator("xpath=ancestor::*[@data-butter-agent-surface]").getByRole("button", { name: session });
 		const addBounds = await add.boundingBox();

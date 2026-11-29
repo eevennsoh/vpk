@@ -298,9 +298,9 @@ test("avatar status indicators use simple glyphs on presence-style circular fill
 	assert.match(AVATAR_SOURCE, /label: "Needs input"/);
 	assert.match(
 		AVATAR_SOURCE,
-		/finished: \{ icon: CheckMarkIcon, className: "bg-success text-success-foreground", iconClassName: STATUS_ICON_CLASS_NAME, label: "Finished" \}/,
+		/finished: \{ icon: CheckMarkIcon, className: "bg-success text-success-foreground", iconClassName: STATUS_ICON_CLASS_NAME, label: "Complete" \}/,
 	);
-	assert.match(AVATAR_SOURCE, /label: "Finished"/);
+	assert.match(AVATAR_SOURCE, /label: "Complete"/);
 	assert.match(
 		AVATAR_SOURCE,
 		/approved: \{ icon: CheckMarkIcon, className: "bg-success text-success-foreground"[\s\S]*finished: \{ icon: CheckMarkIcon, className: "bg-success text-success-foreground"/,
@@ -367,7 +367,7 @@ test("avatar presence indicators use ADS glyph treatments per variant", () => {
 	assert.match(AVATAR_DEMO_SOURCE, /status="needs-input"/);
 	assert.match(AVATAR_DEMO_SOURCE, /status="finished"/);
 	assert.match(AVATAR_DEMO_SOURCE, /<span className="text-xs text-text-subtle">Needs input<\/span>/);
-	assert.match(AVATAR_DEMO_SOURCE, /<span className="text-xs text-text-subtle">Finished<\/span>/);
+	assert.match(AVATAR_DEMO_SOURCE, /<span className="text-xs text-text-subtle">Complete<\/span>/);
 	assert.match(
 		AVATAR_DEMO_SOURCE,
 		/export function AvatarDemoStatus\([\s\S]*<AgentAvatarVisual[\s\S]*status="needs-input"[\s\S]*status="finished"[\s\S]*export function AvatarDemoDisabled/,
@@ -381,7 +381,7 @@ test("avatar presence indicators use ADS glyph treatments per variant", () => {
 		/<AgentAvatarVisual[\s\S]*status="(?:approved|warning|declined|locked)"/,
 	);
 	assert.match(AVATAR_DETAILS_SOURCE, /approved, declined, locked, warning, needs-input, finished/);
-	assert.match(AVATAR_DETAILS_SOURCE, /Needs input and Finished/);
+	assert.match(AVATAR_DETAILS_SOURCE, /Needs input and Complete/);
 });
 
 test("avatar badges optically scale wrapped Atlaskit icons", () => {

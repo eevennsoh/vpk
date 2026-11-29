@@ -238,7 +238,7 @@ test("untracked work shows lifecycle state in metadata and a matching corner ind
 	);
 	assert.match(
 		dataSource,
-		/JIRA_SESSION_FLYOUT_STATE_LABEL:[\s\S]*"needs-input": "Needs input"[\s\S]*working: "Working"[\s\S]*finished: "Finished"/u,
+		/JIRA_SESSION_FLYOUT_STATE_LABEL:[\s\S]*"needs-input": "Needs input"[\s\S]*working: "Working"[\s\S]*finished: "Complete"/u,
 	);
 	assert.match(cardSource, /const lifecycleState = JIRA_SESSION_FLYOUT_STATE\[session\.status\];/u);
 	assert.match(cardSource, /import \{ Shimmer \} from "@\/components\/ui\/shimmer";/u);

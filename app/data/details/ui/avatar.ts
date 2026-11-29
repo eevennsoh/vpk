@@ -132,7 +132,7 @@ export const AVATAR_DETAIL: ComponentDetail = {
       },
       {
         title: "Status",
-        description: "Circle statuses plus agent-shaped avatars with Needs input and Finished overlays.",
+        description: "Circle statuses plus agent-shaped avatars with Needs input and Complete overlays.",
         demoSlug: "avatar-demo-status",
       },
       {

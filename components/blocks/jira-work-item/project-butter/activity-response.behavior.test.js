@@ -131,7 +131,7 @@ test("the session card follows live session state", async () => {
 	assert.deepEqual(opened, ["butter-scoping", "butter-scoping"]);
 });
 
-test("a seeded session thread shows its latest reply behind Show N replies", async () => {
+test("a seeded session thread opens with every reply, and Show less folds it to the latest", async () => {
 	const view = await renderComponent({
 		source: `import React from "react";
 			import { ThemeWrapper } from "@/components/utils/theme-wrapper";
@@ -150,17 +150,20 @@ test("a seeded session thread shows its latest reply behind Show N replies", asy
 	assert.equal(replyIdentity?.getAttribute("aria-label"), "Cursor, used by Annie Cook");
 	assert.equal(replyIdentity?.querySelector('[data-avatar-role="human"]') !== null, true);
 	assert.equal(replyIdentity?.querySelector('[data-avatar-role="agent"]') !== null, true);
-	const toggle = view.getByRole("button", { name: /Show 4 replies/u });
-	assert.equal(toggle.getAttribute("aria-expanded"), "false");
 	const shown = () => [...thread.querySelectorAll('[aria-label="Replies"] > div')].filter((node) => !node.hidden).map((node) => node.textContent);
-	assert.equal(shown().length, 1);
-	assert.equal(shown()[0].includes("Which revenue line should we keep?"), true);
-	await view.click(toggle);
-	assert.equal(shown().length, 5);
+	assert.equal(shown().length, 5, "replies are not collapsed by default");
 	const humanReplies = [...thread.querySelectorAll('[aria-label="Replies"] > div')].filter((node) => node.querySelector('[data-slot="jira-activity-comment-header"]')?.textContent.includes("Annie Cook"));
 	assert.equal(humanReplies.length > 0, true);
 	assert.equal(humanReplies.every((node) => node.querySelector('[data-slot="human-agent-avatar"]') === null), true);
-	assert.equal(view.getByRole("button", { name: "Hide replies" }).getAttribute("aria-expanded"), "true");
+	const toggle = thread.querySelector("[data-jira-activity-replies-disclosure] button");
+	assert.equal(toggle.textContent.trim(), "Show less");
+	assert.equal(toggle.getAttribute("aria-expanded"), "true");
+	await view.click(toggle);
+	await act(async () => { await new Promise((resolve) => setTimeout(resolve, 600)); });
+	assert.equal(shown().length, 1);
+	assert.equal(shown()[0].includes("Which revenue line should we keep?"), true);
+	assert.match(toggle.textContent, /Show 4 more/u);
+	assert.equal(toggle.getAttribute("aria-expanded"), "false");
 });
 
 test("the Work item fixture's teammate replies are public comments", async () => {
@@ -177,9 +180,9 @@ test("the Work item fixture's teammate replies are public comments", async () =>
 			}`,
 	});
 	const thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]');
-	await view.click(view.getByRole("button", { name: /Show 4 replies/u }));
 	const replies = [...thread.querySelectorAll('[aria-label="Replies"] > div')];
 	assert.equal(replies.length, 5);
+	assert.equal(replies.every((reply) => !reply.closest("[hidden]")), true, "every reply is shown by default");
 	assert.equal(replies.every((reply) => !reply.textContent.includes("Only visible to you") && !reply.textContent.includes("Add reply")), true);
 	assert.equal(replies.some((reply) => reply.textContent.includes("Did you check the account setup step?")), true);
 	assert.equal(replies.some((reply) => reply.textContent.includes("Thanks. Let's include both fixes in the next pass.")), true);
@@ -367,7 +370,7 @@ test("owned session replies stay private until the agent response is added publi
 	assert.equal(thread.textContent.includes("👀"), true);
 	assert.equal(thread.textContent.includes("I've received your request"), false);
 	const earlierReply = [...thread.querySelectorAll('[aria-label="Replies"] > div')].find((row) => row.textContent.includes("Earlier response"));
-	assert.equal(Boolean(earlierReply?.closest("[hidden]")), true);
+	assert.equal(Boolean(earlierReply?.closest("[hidden]")), false, "earlier replies stay open when a new reply arrives");
 	assert.equal(Boolean(thread.querySelector('[role="progressbar"][aria-label="Agent is preparing a reply"]')), false);
 	assert.equal(thread.querySelectorAll('[aria-label="Replies"] > div').length, 3);
 	await view.click(view.getByRole("button", { name: "Toggle progress" }));
@@ -392,9 +395,8 @@ test("owned session replies stay private until the agent response is added publi
 	assert.equal(humanReply.hidden, false);
 	assert.equal(agentReply.textContent.includes("Only visible to you"), false);
 	assert.equal(agentReply.textContent.includes("Visible to everyone"), true);
-	const disclosure = [...thread.querySelectorAll("button")].find((button) => /Show \d+ replies/u.test(button.textContent));
-	await view.click(disclosure);
-	assert.equal(disclosure.getAttribute("aria-expanded"), "true");
+	const disclosure = [...thread.querySelectorAll("button")].find((button) => button.textContent.trim() === "Show less");
+	assert.equal(disclosure?.getAttribute("aria-expanded"), "true");
 	await view.click([...humanReply.querySelectorAll("button")].find((button) => button.textContent === "Add reply"));
 	assert.equal(disclosure.getAttribute("aria-expanded"), "true");
 	assert.equal(humanReply.textContent.includes("Only visible to you"), false);

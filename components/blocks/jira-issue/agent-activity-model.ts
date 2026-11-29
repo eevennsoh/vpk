@@ -84,7 +84,7 @@ export function summarizeJiraIssueAgentActivities(
 		return {
 			activityCount: completedActivities.length,
 			featuredActivityIndex: featured === undefined ? null : featured.index,
-			label: failed === undefined ? "Finished" : "Failed",
+			label: failed === undefined ? "Complete" : "Failed",
 			priorityCount: completedActivities.length,
 			priorityState: "working",
 		};

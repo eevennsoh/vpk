@@ -20,22 +20,25 @@ test("pinned threads fade as dashed lines until replies are expanded", async ({ 
 		await expect(summaryBranch).toBeVisible();
 		await thread.hover();
 		await thread.getByRole("button", { name: "Pin comment", exact: true }).click();
-		await expect(stem).toBeVisible();
-		await expect(stem).toHaveCSS("border-left-style", "dashed");
+		// Pinning keeps everything nested in view; only "Show less" folds it into the dashed, fading stem.
 		const separator = activity.locator('[data-jira-activity-group-separator]:visible');
 		await expect(separator).toHaveCount(1);
 		await expect(separator).toHaveText("1 pinned");
+		await expect(thread.getByRole("button", { name: "Show less", exact: true })).toBeVisible();
+		await expect(stem).toHaveCSS("background-image", "none");
+		await expect(thread.locator("[data-jira-activity-thread-branch]:visible").first()).toBeVisible();
+		await expect(summaryBranch).toBeVisible();
+		await thread.getByRole("button", { name: "Show less", exact: true }).click();
+		await expect(stem).toBeVisible();
+		await expect(stem).toHaveCSS("border-left-style", "dashed");
 		await expect(separator).toHaveCSS("border-top-style", "dashed");
 		await expect(separator).toHaveCSS("border-top-color", await stem.evaluate((node) => getComputedStyle(node).borderLeftColor));
 		await expect(stem).toHaveCSS("mask-image", /linear-gradient/u);
 		await expect(summaryBranch).toBeHidden();
-		await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+		await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 		await expect(stem).toHaveCSS("background-image", "none");
-		await expect(thread.locator("[data-jira-activity-thread-branch]:visible").first()).toBeVisible();
 		await expect(summaryBranch).toBeVisible();
-		await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
-		await expect(stem).toHaveCSS("border-left-style", "dashed");
-		await expect(summaryBranch).toBeHidden();
+		await thread.getByRole("button", { name: "Show less", exact: true }).click();
 		await thread.getByRole("button", { name: "Unpin comment", exact: true }).click();
 		await expect(separator).toHaveCount(0);
 		await expect(stem).toHaveCSS("background-image", "none");
@@ -51,6 +54,8 @@ test("pinned separator has equal breathing room around it", async ({ page }) => 
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
 	await thread.hover();
 	await thread.getByRole("button", { name: "Pin comment", exact: true }).click();
+	// The pinned thread opens expanded; fold it so the gap is measured from its disclosure.
+	await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	const gaps = await thread.locator("[data-jira-activity-group-separator]").evaluate((line) => {
 		const row = line.closest("li");
 		const label = row?.querySelector("[data-jira-activity-replies-disclosure] button");
@@ -67,7 +72,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) test(`reply pa
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
-	const show = thread.getByRole("button", { name: /^Show \d+ replies/u });
+	const show = thread.getByRole("button", { name: /^Show \d+ more/u });
 	await expect(show.locator("[data-reply-participant-avatar]")).toHaveCount(2);
 	const overlap = await show.locator('[data-slot="avatar-group"]').evaluate((group) => {
 		const [first, second] = [...group.children].map((node) => node.getBoundingClientRect());
@@ -75,9 +80,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) test(`reply pa
 	});
 	expect(overlap).toBeGreaterThan(0);
 	await show.click();
-	const hide = thread.getByRole("button", { name: "Hide replies", exact: true });
+	const hide = thread.getByRole("button", { name: "Show less", exact: true });
 	const stagger = reducedMotion === "no-preference" ? thread.evaluate(async (element) => {
-		const button = [...element.querySelectorAll("button")].find((candidate) => candidate.textContent?.includes("Hide replies"));
+		const button = [...element.querySelectorAll("button")].find((candidate) => candidate.textContent?.includes("Show less"));
 		if (!button) throw new Error("Reply disclosure is missing");
 		await new Promise<void>((resolve) => button.addEventListener("click", () => resolve(), { once: true, capture: true }));
 		const start = performance.now();

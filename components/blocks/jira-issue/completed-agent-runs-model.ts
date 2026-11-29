@@ -12,7 +12,7 @@ export function toJiraIssueAgentActivityFromCompletedRun(
 		avatarSrc: run.agentAvatarSrc,
 		agentBrandName: run.agentBrandName,
 		...(run.invokedBy ? { invokedBy: run.invokedBy } : {}),
-		label: run.state === "failed" ? "Failed" : "Finished",
+		label: run.state === "failed" ? "Failed" : "Complete",
 		state: "completed",
 	};
 }

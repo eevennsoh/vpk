@@ -5,14 +5,14 @@ import { appUrl } from "@/tests/helpers/origin";
 test("finished agent activity dismisses while the work item and active sessions remain", async ({ page }) => {
 	await page.goto(appUrl("/components/blocks/jira-kanban"));
 	const preview = page.locator("#preview");
-	const finished = preview.getByRole("button", { name: "Claude: Finished", exact: true });
+	const finished = preview.getByRole("button", { name: "Claude: Complete", exact: true });
 	await expect(finished).toHaveCount(1);
 	await expect(preview.getByRole("button", { name: "Cursor: Working", exact: true })).toHaveCount(1);
 	await finished.focus();
 	await page.waitForTimeout(6000);
 	await expect(finished).toHaveCount(1);
 	const recording = page.evaluate(() => new Promise<{ opacity: number; height: number; scale: number; actualTop: number; actualOpacity: number }[]>((resolve) => {
-		const button = document.querySelector('#preview [aria-label="Claude: Finished"]');
+		const button = document.querySelector('#preview [aria-label="Claude: Complete"]');
 		const row = button?.closest('[data-slot="jira-issue-agent-row"]')?.parentElement;
 		const chin = button?.closest('[data-slot="jira-issue-agent-invocation-chin"]');
 		const actual = button?.closest('[data-slot="jira-issue-agent-invocation-actual"]');
@@ -47,7 +47,7 @@ test("finished agent activity dismisses with reduced motion", async ({ page }) =
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/components/blocks/jira-kanban"));
 	const preview = page.locator("#preview");
-	const finished = preview.getByRole("button", { name: "Claude: Finished", exact: true });
+	const finished = preview.getByRole("button", { name: "Claude: Complete", exact: true });
 	await expect(finished).toHaveCount(1);
 	await expect(finished).toHaveCount(0, { timeout: 10000 });
 	await expect(preview.getByRole("button", { name: /^PAY-101:/u })).toHaveCount(1);

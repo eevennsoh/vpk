@@ -82,7 +82,7 @@ async function loadAssignedAgentPipHarness() {
 				export function AssignedAgentPipProbe() {
 					const assignedAgents = [
 						{ ...AGENTS[0], statusKind: "needs-input", statusLabel: "Needs input" },
-						{ ...AGENTS[1], statusKind: "finished", statusLabel: "Finished" },
+						{ ...AGENTS[1], statusKind: "finished", statusLabel: "Complete" },
 						{ ...AGENTS[2], statusKind: "idle", statusLabel: "Idle" },
 					];
 					return React.createElement(AgentAssignment, {

@@ -410,7 +410,7 @@ function JiraIssueDefault({
 	const resolvedAgentActivityMode = agentActivityMode ?? inferredAgentActivityMode;
 	const visibleAgentDoneRuns = useVisibleCompletedRuns(agentDoneRuns, resolvedAgentActivityMode === "completed", agentActivityHoverOpen || agentActivityFocused);
 	// Comfortable (experimental v2) paints finished agents as normal session
-	// rows. The compact merged "N Finished" chip is original-experimental only.
+	// rows. The compact merged "N Complete" chip is original-experimental only.
 	const finishedAgentActivities = iconScale === "comfortable" && resolvedAgentActivityMode === "completed"
 		? visibleAgentDoneRuns.map(toJiraIssueAgentActivityFromCompletedRun)
 		: [];

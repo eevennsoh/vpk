@@ -185,7 +185,7 @@ test("completed-only activities share one flyout row when merged and keep a row 
 		{
 			activityCount: 1,
 			featuredActivityIndex: 0,
-			label: "Finished",
+			label: "Complete",
 			priorityCount: 1,
 			priorityState: "working",
 		},
@@ -195,7 +195,7 @@ test("completed-only activities share one flyout row when merged and keep a row 
 test("a merged finished row reports a failure even when a success comes first", () => {
 	assert.deepEqual(
 		summarizeJiraIssueAgentActivities([
-			{ state: "completed", label: "Finished" },
+			{ state: "completed", label: "Complete" },
 			{ state: "completed", label: "Failed" },
 		]),
 		{

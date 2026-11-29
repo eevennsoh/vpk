@@ -26,7 +26,7 @@ test("WAC finishes review sessions after one minute without moving their cards",
 	await page.clock.fastForward(6_000);
 	for (const code of ["PAY-115", "PAY-119"]) {
 		const card = review.locator(`[data-issue-key="${code}"]`);
-		await expect(card.getByRole("button", { name: "Cursor: Finished", exact: true })).toBeVisible();
+		await expect(card.getByRole("button", { name: "Cursor: Complete", exact: true })).toBeVisible();
 		await expect(card.getByRole("button", { name: "Cursor: Working", exact: true })).toHaveCount(0);
 		const status = card.locator('[data-slot="jira-issue-agent-status-icon"] svg');
 		await expect(status).toHaveCount(1);
@@ -91,13 +91,14 @@ test("WAC review completion animates only the status icon and preserves compact 
 		}
 	});
 	for (const [index, row] of rows.entries()) {
-		await expect(row.getByRole("button", { name: "Cursor: Finished", exact: true })).toBeVisible();
+		await expect(row.getByRole("button", { name: "Cursor: Complete", exact: true })).toBeVisible();
 		await expect(row.locator('[data-agent-session-lifecycle-current="complete"][data-agent-session-lifecycle-shown="complete"]')).toBeVisible();
 		await expect(row).toHaveAttribute("data-observed-status-animation", "true");
 		await expect(row).not.toHaveAttribute("data-observed-avatar-animation", "true");
 		await expect(row).toHaveAttribute("data-status-transition-settled", "true");
-		expect(Number(await row.getAttribute("data-minimum-status-width"))).toBeCloseTo(16, 1);
-		expect(Number(await row.getAttribute("data-minimum-status-height"))).toBeCloseTo(16, 1);
+		// The check scales in from 60% with the shared lifecycle swap, then settles at full size.
+		expect(Number(await row.getAttribute("data-minimum-status-width"))).toBeLessThan(15);
+		expect(await row.locator('[data-agent-session-lifecycle-current="complete"] svg:not([data-slot])').boundingBox()).toMatchObject({ width: 16, height: 16 });
 		await expect(row.locator('[data-slot="human-agent-avatar"]')).toHaveCount(0);
 		expect(await row.locator('[data-slot="avatar"]').boundingBox()).toMatchObject({ width: 20, height: 20 });
 		const after = await row.elementHandle();

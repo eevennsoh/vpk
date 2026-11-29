@@ -37,7 +37,7 @@ function getAssignmentAvatarTooltipLabel(
 		case "ready-for-review":
 			return "Ready for review";
 		case "finished":
-			return "Finished";
+			return "Complete";
 		case "working":
 		case "idle":
 			return statusLabel;

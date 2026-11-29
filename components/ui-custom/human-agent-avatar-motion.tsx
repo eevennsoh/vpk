@@ -23,6 +23,8 @@ export type HumanAgentAvatarMotionProps = Readonly<{
 	humanSize: number;
 	positions: { agent: CSSProperties; human: CSSProperties };
 	cutout: CSSProperties;
+	/** The cutout at a morph progress (0–1), so the group variant can open it as the human dot arrives. */
+	cutoutAt?: (progress: number) => CSSProperties;
 	topLeftInset: number;
 	bottomRightInset: number;
 	className: string;

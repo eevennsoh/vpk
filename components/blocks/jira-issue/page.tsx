@@ -649,7 +649,7 @@ function JiraIssueAgentActivityStatesDemo({
 	subtaskChrome,
 }: Readonly<JiraIssueAgentActivityStatesDemoProps> = {}): React.ReactElement {
 	const [internalActivityState, setAgentActivityState] = useState<JiraIssueAgentActivityDemoState>("default");
-	// Finished and Ready for review both replay from working, so the same
+	// Complete and Ready for review both replay from working, so the same
 	// session visibly moves into its end state.
 	const replaysFromWorking = boardCardState === "finished" || boardCardState === "ready-for-review";
 	const replayed = useBoardCardFinishedReplay(replaysFromWorking);

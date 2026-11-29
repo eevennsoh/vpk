@@ -23,9 +23,11 @@ export function humanAgentAvatarGeometry(sizePx: number, agentFirst = true, badg
 	};
 }
 
+/** The back avatar's notch around the front one; `progress` (0–1) opens the agent-first round notch from nothing. */
 export function humanAgentAvatarCutout(
 	geometry: ReturnType<typeof humanAgentAvatarGeometry>,
 	agentFirst: boolean,
+	progress = 1,
 ): CSSProperties {
 	const backSize = agentFirst ? geometry.agentSize : geometry.humanSize;
 	const frontSize = agentFirst ? geometry.humanSize : geometry.agentSize;
@@ -35,7 +37,7 @@ export function humanAgentAvatarCutout(
 	if (agentFirst) {
 		const center = offset + frontSize / 2;
 		const radius = frontSize / 2;
-		const maskImage = `radial-gradient(circle at ${center}px ${center}px, transparent ${radius + 1.5}px, black ${radius + 2}px)`;
+		const maskImage = `radial-gradient(circle at ${center}px ${center}px, transparent ${(radius + 1.5) * progress}px, black ${(radius + 2) * progress}px)`;
 		return { maskImage, WebkitMaskImage: maskImage };
 	}
 	const gap = 1.5;

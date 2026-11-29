@@ -121,11 +121,12 @@ function joinNames(names: readonly string[]): string {
 	return names.length < 2 ? names[0] ?? "" : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
-/** "4 updates: changed status, assignee and description." */
+/** "4 updates: changed status, assignee and description." — or "Created this work item and 3 updates: …" when the run holds the creation. */
 export function projectButterUpdateSummary(events: readonly JiraActivityEventEntry[], fieldLabels: (entry: JiraActivityEventEntry) => readonly string[]): string {
-	const fields = [...new Set(events.flatMap((entry) => fieldLabels(entry).map((label) => label.toLowerCase())))];
-	const parts = fields.length ? [`changed ${joinNames(fields)}`] : [];
-	return `${events.length} updates${parts.length ? `: ${parts.join(", ")}` : ""}.`;
+	const updates = events.filter((entry) => entry.icon !== "created");
+	const fields = [...new Set(updates.flatMap((entry) => fieldLabels(entry).map((label) => label.toLowerCase())))];
+	const count = `${updates.length} ${updates.length === 1 ? "update" : "updates"}${fields.length ? `: changed ${joinNames(fields)}` : ""}`;
+	return updates.length === events.length ? `${count}.` : `Created this work item and ${count}.`;
 }
 
 export type ProjectButterUpdateGroups = ReadonlyMap<string, readonly JiraActivityEventEntry[]>;
@@ -139,7 +140,9 @@ export function groupProjectButterUpdates(entries: readonly JiraActivityEntry[],
 	const grouped: JiraActivityEntry[] = [];
 	let run: JiraActivityEventEntry[] = [];
 	const flush = () => {
-		if (run.length < 2) grouped.push(...run);
+		// The creation counts toward a run only once two other updates already form a group,
+		// so a fresh item and its first edit stay readable as their own rows.
+		if (run.filter((entry) => entry.icon !== "created").length < 2) grouped.push(...run);
 		else {
 			const head = run[0];
 			const id = `${UPDATE_GROUP_PREFIX}${head.id}`;
@@ -149,8 +152,8 @@ export function groupProjectButterUpdates(entries: readonly JiraActivityEntry[],
 		run = [];
 	};
 	for (const entry of entries) {
-		// "created this work item" is the item's origin and always keeps its own row.
-		if (entry.kind === "event" && entry.icon !== "created") run.push(entry);
+		// Every event in an unbroken sequence, including the creation, shares one disclosure.
+		if (entry.kind === "event") run.push(entry);
 		else {
 			flush();
 			grouped.push(entry);

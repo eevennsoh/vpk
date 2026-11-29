@@ -83,7 +83,7 @@ for (const view of ["Timeline", "Agent sessions"] as const) {
 		const activity = page.getByRole("region", { name: "Activity", exact: true });
 		await activity.getByRole("tab", { name: view, exact: true }).click();
 		const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
-		await thread.getByRole("button", { name: view === "Timeline" ? /Show 4 replies/u : "Show replies" }).click();
+		await thread.getByRole("button", { name: view === "Timeline" ? /Show 4 more/u : "Show replies" }).click();
 		const form = page.getByRole("form", { name: "Comment editor" });
 		const editor = form.getByRole("textbox", { name: "Comment editor" });
 		const chip = form.getByTestId("reply-target-chip");
@@ -114,7 +114,7 @@ for (const view of ["Timeline", "Agent sessions"] as const) {
 		await expect(context.getByText(longMessage, { exact: true })).toBeVisible();
 		await page.keyboard.press("Escape");
 		await form.getByRole("button", { name: "Submit", exact: true }).click();
-		await expect(thread.getByRole("button", { name: /Show 5 replies/u })).toHaveAttribute("aria-expanded", "false");
+		await expect(thread.getByRole("button", { name: /Show 5 more/u })).toHaveAttribute("aria-expanded", "false");
 		const sentReply = replies.locator(":scope > div").filter({ has: page.getByText("Keep this draft", { exact: true }) });
 		const quote = sentReply.locator("blockquote");
 		await expect(quote).toHaveText(truncatedExcerpt);

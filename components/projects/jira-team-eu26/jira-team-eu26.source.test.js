@@ -326,7 +326,7 @@ test("chin-row agent activity indicators use the Team EU renderer", () => {
 	assert.match(EXPERIMENTAL_BOARD_SOURCE, /<ExperimentalJiraKanbanCard[\s\S]*renderAgentActivityIndicator=\{renderAgentActivityIndicator\}/u);
 	assert.match(EXPERIMENTAL_CARD_SOURCE, /<JiraIssue[\s\S]*renderAgentActivityIndicator=\{renderAgentActivityIndicator\}/u);
 	// Comfortable (v2) paints finished runs as h-8 session rows, which call
-	// the same finished renderer. The compact merged "N Finished" chip still
+	// the same finished renderer. The compact merged "N Complete" chip still
 	// exists for other boards and must keep that trailing slot.
 	assert.match(
 		COMPLETED_RUNS_SOURCE,

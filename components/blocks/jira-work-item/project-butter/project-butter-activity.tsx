@@ -61,6 +61,8 @@ const FEED_ROWS = [
 	"[&>div>ol>li]:relative [&>div>ol>li]:isolate",
 	"[&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:pointer-events-none [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:absolute [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:-inset-x-2 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:-top-2 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:bottom-3 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:-z-10 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:rounded-xl [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:transition-colors [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:duration-xxshort [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:ease-out-practical [&>div>ol>li[data-jira-activity-entry-kind=comment]]:hover:after:bg-bg-neutral-subtle-hovered",
 	"[&>div>ol>li[data-jira-activity-entry-kind=comment]:has(>div.pb-6)]:after:bottom-4 [&>div>ol>li[data-jira-activity-entry-kind=comment]:has(>div.pb-4)]:after:bottom-2",
+	// A thread ending on the reply's "Add reply" button has a hard bottom edge, so the plate reaches 4px further to match the avatar's optical top gap.
+	"[&>div>ol>li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden])>:last-child_[data-jira-activity-card-body]>[aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies]_*)))]:after:bottom-2 [&>div>ol>li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden])>:last-child_[data-jira-activity-card-body]>[aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies]_*))):has(>div.pb-6)]:after:bottom-3 [&>div>ol>li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden])>:last-child_[data-jira-activity-card-body]>[aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies]_*))):has(>div.pb-4)]:after:bottom-1",
 	"[&>div>ol>li[data-jira-activity-entry-kind=comment]:hover_[data-jira-activity-reply-toggle-icon]]:bg-linear-to-b [&>div>ol>li[data-jira-activity-entry-kind=comment]:hover_[data-jira-activity-reply-toggle-icon]]:from-bg-neutral-subtle-hovered [&>div>ol>li[data-jira-activity-entry-kind=comment]:hover_[data-jira-activity-reply-toggle-icon]]:to-bg-neutral-subtle-hovered",
 ].join(" ");
 
@@ -130,7 +132,7 @@ export function ProjectButterActivity({
 	const mentionAgentsById = useMemo(() => new Map(activityMentionAgents.map((agent) => [mapAgentToMentionItem(agent).id, agent])), [activityMentionAgents]);
 	const ordered = useMemo(() => pinProjectButterComments(selectProjectButterActivity(content.activityEntries, filters, sort), content.pinnedCommentIds), [content.activityEntries, content.pinnedCommentIds, filters, sort]);
 	const previewEntryId = previewSessionId ? ordered.find((entry) => entry.id === `invocation-${previewSessionId}`)?.id : undefined;
-	const pullRequestStatus = content.activityEntries.some((entry) => entry.id === "merchant-merged") ? "Merged" : "Open";
+	const pullRequestStatus = content.activityEntries.some((entry) => entry.kind === "comment" && entry.replies?.some((reply) => reply.id === "merchant-merged")) ? "Merged" : "Open";
 	const { entries: allRows, groups } = useMemo<{ entries: readonly JiraActivityEntry[]; groups: ProjectButterUpdateGroups }>(() => groupProjectButterUpdates(ordered, (entry) => {
 		const item = content.auditChanges[entry.id] ?? HISTORY.get(entry.id);
 		return item?.changes.length ? item.changes.map((change) => change.label) : entry.icon === "status" ? ["status"] : [];
@@ -275,7 +277,7 @@ export function ProjectButterActivity({
 					positionLayoutKey={content.pinnedCommentIds.join("|")}
 					separatorAfter={(entry, next) => content.pinnedCommentIds.includes(entry.id) && !content.pinnedCommentIds.includes(next.id) ? `${rows.filter((row) => content.pinnedCommentIds.includes(row.id)).length} pinned` : undefined}
 					forceThreadConnector={(entry) => summaryFor(entry).summarized || content.pinnedCommentIds.includes(entry.id)}
-					continueThreadAfterReplies={(entry) => summaryFor(entry).summarized}
+					continueThreadAfterReplies={(entry) => summaryFor(entry).summarized || trailingThreadEvents(entry).length > 0}
 					currentUser={content.currentUser}
 					entries={rows.map((row) => row.kind === "comment" && canSummarize(row) && summaryFor(row).summarized ? { ...row, replyPreviewCount: 0 } : row)}
 					hideHeader
@@ -303,21 +305,25 @@ export function ProjectButterActivity({
 					renderCommentAction={(entry) => <><ProjectButterPinComment onToggle={() => toggleTimelinePin(entry.id)} pinned={content.pinnedCommentIds.includes(entry.id)} /><ProjectButterCopyCommentLink id={entry.id} /></>}
 					renderCommentBody={(entry) => {
 						const session = sessionFor(entry.id);
-						if (session) return <><ProjectButterSessionStart hasReplies={Boolean(entry.replies?.length)} onOpen={onOpenSession} session={session} />{!entry.replies?.length ? <ProjectButterThreadEvents events={entry.activityEvents} /> : null}</>;
-						return entry.body.every((segment) => segment.type === "text") ? <ProjectButterReferenceCommentBody agents={activityMentionAgents} markdown={jiraActivitySegmentsToPlainText(entry.body)} pullRequestStatus={entry.id === "merchant-merged" ? pullRequestStatus : undefined} /> : undefined;
+						if (session) return <><ProjectButterSessionStart onOpen={onOpenSession} session={session} />{!entry.replies?.length ? <ProjectButterThreadEvents events={entry.activityEvents} /> : null}</>;
+						return entry.body.every((segment) => segment.type === "text") ? <ProjectButterReferenceCommentBody agents={activityMentionAgents} markdown={jiraActivitySegmentsToPlainText(entry.body)} /> : undefined;
 					}}
 					renderCommentAvatar={(entry, avatar) => canSummarize(entry) ? summaryFor(entry).renderAvatar(entry, avatar) : avatar}
 					onRepliesExpandedChange={(entry, expanded) => { if (canSummarize(entry)) summaryFor(entry).setRepliesExpanded(expanded); }}
 					renderCommentTools={(entry, reply, collapseReplies) => <><ProjectButterCommentTools content={content} entry={entry} reply={reply} />{reply || !canSummarize(entry) ? null : summaryFor(entry).renderAction(entry.replies ?? [], collapseReplies)}</>}
-					renderCommentReplies={(entry, replies, expand, disclosure, expanded) => {
-						if (!canSummarize(entry)) return <>{disclosure}{replies}<ProjectButterThreadEvents events={trailingThreadEvents(entry)} /></>;
+					collapsibleReplyPreview
+					renderCommentReplies={(entry, replies, expand, disclosure, expanded, threadVisible) => {
+						const trailing = threadVisible ? <ProjectButterThreadEvents events={trailingThreadEvents(entry)} /> : null;
+						if (!canSummarize(entry)) return <>{disclosure}{replies}{trailing}</>;
 						const session = sessionFor(entry.id);
 						const canDraft = session && onDraftSessionInstruction && matchingAgentSessions({ id: session.agent.id ?? session.id, name: session.agent.name }, [session], { includeCompleted: true }).length > 0;
-						return <>{summaryFor(entry).renderReplies(replies, expand, summarizeReplies(entry.replies ?? []), canDraft ? (sources) => onDraftSessionInstruction({ entry, session }, draftThreadInstruction(sources)) : undefined, { disclosure, expanded })}<ProjectButterThreadEvents events={trailingThreadEvents(entry)} /></>;
+						return <>{summaryFor(entry).renderReplies(replies, expand, summarizeReplies(entry.replies ?? []), canDraft ? (sources) => onDraftSessionInstruction({ entry, session }, draftThreadInstruction(sources)) : undefined, { disclosure, expanded })}{trailing}</>;
 					}}
 					renderBeforeReply={renderThreadEventsBeforeReply}
 					renderEarlierRepliesLabel={renderProjectButterEarlierRepliesLabel}
-					replyCollapseKey={(entry) => latestReplyEntryIds?.has(entry.id) ? `reply:${latestVisibleActivityReply(entry, showAgentReplyProgress)?.id}` : content.pinnedCommentIds.includes(entry.id) ? `pinned:${entry.id}` : undefined}
+					// Pinned threads keep everything nested in view; a new reply never folds them.
+					// Threads open with every reply in view; pinning reveals them again after a manual "Show less".
+					replyRevealKey={(entry) => `${content.pinnedCommentIds.includes(entry.id) ? "pinned" : "open"}:${entry.id}`}
 					renderReplyComposer={(composer) => {
 						const request = replyRequest?.entryId === composer.entryId && replyRequest.id === composer.requestId ? replyRequest : undefined;
 						const prefill = request?.prefill;
@@ -336,7 +342,7 @@ export function ProjectButterActivity({
 							<ProjectButterUpdateGroup defaultOpen={expandedAudit} events={group} key={`${entry.id}-${expandedAudit}`} renderEvent={(event) => renderEvent(event) ?? <JiraActivityEvent className={ACTIVITY_EVENT_TEXT} entry={event} />} summary={jiraActivitySegmentsToPlainText(entry.segments)} timestamp={entry.timestamp} />
 						) : renderEvent(entry);
 					}}
-					renderReplyBody={(reply) => <ProjectButterReferenceCommentBody agents={activityMentionAgents} markdown={reply.body} pullRequestStatus={reply.id === "merchant-pr" || reply.id === "merchant-fix" ? pullRequestStatus : undefined} />}
+					renderReplyBody={(reply) => <ProjectButterReferenceCommentBody agents={activityMentionAgents} markdown={reply.body} pullRequestStatus={reply.id === "merchant-pr" || reply.id === "merchant-fix" || reply.id === "merchant-merged" ? pullRequestStatus : undefined} />}
 					renderReplyFooter={(reply) => reply.visibility === "private" && reply.generationStartedAtMs === undefined ? <ProjectButterAgentReplyAction reply={reply} onPublish={content.publishActivityReply} /> : null}
 					renderReply={(reply) => reply.generationStartedAtMs === undefined ? undefined : showAgentReplyProgress ? <AgentReplyProgress startedAtMs={reply.generationStartedAtMs} /> : null}
 					renderTimestamp={(item) => <ProjectButterTimestamp item={item} />}

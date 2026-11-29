@@ -77,7 +77,7 @@ function getAssignedAgentHoverByline(
 		case "ready-for-review":
 			return getAssignedAgentStaticByline(agent, "Ready for review");
 		case "finished":
-			return getAssignedAgentStaticByline(agent, "Finished");
+			return getAssignedAgentStaticByline(agent, "Complete");
 		case "idle":
 			return agent.status ?? undefined;
 		default: {

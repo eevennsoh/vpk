@@ -21,6 +21,6 @@ test("thread summaries align with their session card in both activity views", as
 		const action = await summary.getByRole("button", { name: "Draft instruction" }).boundingBox();
 		if (!card || !heading || !text || !action) throw new Error("Missing session card or summary content");
 		for (const box of [heading, text, action]) expect(Math.abs(box.x - card.x)).toBeLessThanOrEqual(1);
-		await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+		await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	}
 });

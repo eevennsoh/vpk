@@ -516,7 +516,7 @@ test("needs-input preserves explicit viewer ownership", () => {
 test("Simple add action and empty assignment trigger still open the selector", async () => {
 	const props = {
 		agents: [{ id: "available", name: "Available agent", byline: "Sample capability" }],
-		assignedAgents: [{ id: "owner", name: "Sample owner", byline: "Sample capability", statusLabel: "Finished", host: "cloud", role: "owner", statusKind: "finished" }],
+		assignedAgents: [{ id: "owner", name: "Sample owner", byline: "Sample capability", statusLabel: "Complete", host: "cloud", role: "owner", statusKind: "finished" }],
 		onAssignedAgentIdsChange() {},
 		variant: "simple",
 	};
@@ -545,7 +545,7 @@ test("Simple keeps its external add callback while Default has no assignment foo
 	let requested = 0;
 	const props = {
 		agents: [],
-		assignedAgents: [{ id: "owner", name: "Sample owner", byline: "Sample capability", statusLabel: "Finished", host: "cloud", role: "owner", statusKind: "finished" }],
+		assignedAgents: [{ id: "owner", name: "Sample owner", byline: "Sample capability", statusLabel: "Complete", host: "cloud", role: "owner", statusKind: "finished" }],
 		onAssignedAgentIdsChange() {},
 		onRequestAddAgent() { requested++; },
 	};

@@ -702,7 +702,8 @@ const PAY_BOARD_COLUMNS: readonly JiraKanbanColumnData[] = [
 				pullRequestStatus: "merged",
 				tags: [{ text: "discovery", color: "purple" }],
 				title: "Inventory every v1 call site across services and name an owner for each",
-				agentActivityMode: "completed",
+				// Long settled in Done: the run stays on the work item, but the card shows no completion chin.
+				agentActivityMode: "none",
 				agentDoneRuns: [createCompletedRun({
 					id: BUTTER_PAY_101_SESSION_ID,
 					invokedBy: {

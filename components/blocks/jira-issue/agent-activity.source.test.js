@@ -136,7 +136,7 @@ for (const host of ["local", "cloud"]) {
 		for (const [state, label, indicator] of [
 			["working", "Working", "working"],
 			["awaiting-input", "Needs input", "awaiting-input"],
-			["completed", "Finished", "finished"],
+			["completed", "Complete", "finished"],
 		]) {
 			test(`${host} ${role} sessions show ${role === "viewer" ? "the teammate label" : `${label} and its indicator`}`, async () => {
 				const view = await renderComponent({
@@ -178,7 +178,7 @@ test("teammate rows cycle agent and human pairs with a persistent label", async 
 		assert.equal(row.querySelector('[data-teammate-session-label]')?.className.includes("opacity-0"), false);
 		await React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 2200)); });
 		assert.equal(Boolean(row.querySelector('[data-slot="human-agent-avatar"][aria-label="Cursor, used by Jordan"]')), true);
-		await view.rerender({ activities: activities.map((activity) => ({ ...activity, state: "completed", label: "Finished" })), iconScale: "comfortable", shouldReduceMotion: true });
+		await view.rerender({ activities: activities.map((activity) => ({ ...activity, state: "completed", label: "Complete" })), iconScale: "comfortable", shouldReduceMotion: true });
 		assert.equal(Boolean(view.container.querySelector('[data-slot="human-agent-avatar"][aria-label="Claude, used by Maya"]')), true);
 		await React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 2200)); });
 		assert.equal(Boolean(view.container.querySelector('[data-slot="human-agent-avatar"][aria-label="Cursor, used by Jordan"]')), true);

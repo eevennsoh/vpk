@@ -16,6 +16,7 @@ import { JiraActivityComposer } from "./jira-activity-composer";
 import { JiraActivityEvent } from "./jira-activity-event";
 import { JiraActivityHeader } from "./jira-activity-header";
 import { JiraActivityNode } from "./jira-activity-node";
+import { ENTRY_ARRIVAL, useEntryArrivals } from "./use-entry-arrivals";
 import type {
 	JiraActivityActor,
 	JiraActivityCommentEntry,
@@ -60,7 +61,9 @@ export interface JiraActivityProps {
 	/** Additional footer tools for comments and their nested replies. */
 	renderCommentTools?: (entry: JiraActivityCommentEntry, reply?: JiraActivityReply, collapseReplies?: () => void) => ReactNode;
 	/** Wrap a comment's reply disclosure and replies with a host-owned presentation. */
-	renderCommentReplies?: (entry: JiraActivityCommentEntry, replies: ReactNode, expandReplies: () => void, disclosure: ReactNode, expanded: boolean) => ReactNode;
+	renderCommentReplies?: (entry: JiraActivityCommentEntry, replies: ReactNode, expandReplies: () => void, disclosure: ReactNode, expanded: boolean, threadVisible: boolean) => ReactNode;
+	/** Offer a disclosure that folds the whole thread when the reply preview already shows every reply. */
+	collapsibleReplyPreview?: boolean;
 	/** Notify the host when a comment's reply disclosure changes. */
 	onRepliesExpandedChange?: (entry: JiraActivityCommentEntry, expanded: boolean) => void;
 	/** Keep the thread stem for host-rendered content following collapsed replies. */
@@ -135,6 +138,8 @@ export interface JiraActivityProps {
 	renderEarlierRepliesLabel?: (hiddenReplies: readonly JiraActivityReply[], expanded: boolean, entry: JiraActivityCommentEntry) => ReactNode;
 	/** Changing a comment's key to a defined value collapses its replies. */
 	replyCollapseKey?: (entry: JiraActivityCommentEntry) => string | undefined;
+	/** A comment with a defined key opens with every reply shown, and changing it to a new defined value reveals them again. */
+	replyRevealKey?: (entry: JiraActivityCommentEntry) => string | undefined;
 	earlierRepliesSelectedAppearance?: "default" | "icon-only";
 	earlierRepliesAppearance?: "button" | "link";
 	showEarlierRepliesIcon?: boolean;
@@ -193,6 +198,7 @@ export function JiraActivity({
 	renderCommentAction,
 	renderCommentTools,
 	renderCommentReplies,
+	collapsibleReplyPreview,
 	onRepliesExpandedChange,
 	forceThreadConnector,
 	continueThreadAfterReplies,
@@ -223,6 +229,7 @@ export function JiraActivity({
 	commentActionsPlacement = "footer",
 	renderEarlierRepliesLabel,
 	replyCollapseKey,
+	replyRevealKey,
 	earlierRepliesSelectedAppearance,
 	earlierRepliesAppearance,
 	showEarlierRepliesIcon,
@@ -243,6 +250,7 @@ export function JiraActivity({
 	const reduceMotion = useReducedMotion();
 	const [uncontrolledEntries, setUncontrolledEntries] = useState(defaultEntries);
 	const entries = controlledEntries ?? uncontrolledEntries;
+	const [arrivals, settleArrival] = useEntryArrivals(entries);
 	const [uncontrolledSortOrder, setUncontrolledSortOrder] = useState(defaultSortOrder);
 	const sortOrder = controlledSortOrder ?? uncontrolledSortOrder;
 	const [uncontrolledFilter, setUncontrolledFilter] = useState(defaultFilter);
@@ -400,11 +408,9 @@ export function JiraActivity({
 							? null
 							: isLast
 							? entry.kind === "comment" ? "pb-4" : "pb-3"
-							: isCardEntry && isNextEntryCard
+							: isCardEntry || isNextEntryCard
 								? "pb-6"
-								: isCardEntry || isNextEntryCard
-									? "pb-5"
-									: "pb-2";
+								: "pb-2";
 						const defaultEntry = entry.kind === "event" ? (
 							<JiraActivityEvent
 								entry={entry}
@@ -422,6 +428,7 @@ export function JiraActivity({
 								bodyContent={renderCommentBody?.(entry)}
 								renderCommentTools={renderCommentTools}
 								renderCommentReplies={renderCommentReplies}
+								collapsibleReplyPreview={collapsibleReplyPreview}
 								onRepliesExpandedChange={onRepliesExpandedChange ? (expanded) => onRepliesExpandedChange(entry, expanded) : undefined}
 								forceThreadConnector={forceThreadConnector?.(entry)}
 								continueThreadAfterReplies={continueThreadAfterReplies?.(entry)}
@@ -437,6 +444,7 @@ export function JiraActivity({
 								commentActionsPlacement={commentActionsPlacement}
 								renderEarlierRepliesLabel={renderEarlierRepliesLabel}
 								replyCollapseKey={replyCollapseKey?.(entry)}
+								replyRevealKey={replyRevealKey?.(entry)}
 								earlierRepliesSelectedAppearance={earlierRepliesSelectedAppearance}
 								earlierRepliesAppearance={earlierRepliesAppearance}
 								showEarlierRepliesIcon={showEarlierRepliesIcon}
@@ -471,8 +479,10 @@ export function JiraActivity({
 							/>
 						);
 
+						const arriving = arrivals.has(entry.id) && !reduceMotion;
 						return (
 							<motion.li
+								animate={arriving ? ENTRY_ARRIVAL.animate : undefined}
 								aria-current={entry.id === activeEntryId ? "step" : undefined}
 								className="relative flex min-w-0 gap-2"
 								data-active={entry.id === activeEntryId ? "" : undefined}
@@ -482,10 +492,13 @@ export function JiraActivity({
 								data-jira-activity-parent-id={
 									entry.kind === "comment" ? entry.parentId : undefined
 								}
+								initial={arriving ? ENTRY_ARRIVAL.initial : undefined}
 								key={entry.id}
 								layout={positionLayoutKey !== undefined && !reduceMotion ? "position" : false}
 								layoutDependency={positionLayoutKey}
-								transition={{ layout: { duration: motionDuration.slow, ease: motionEase.inOut } }}
+								onAnimationComplete={arriving ? () => settleArrival(entry.id) : undefined}
+								style={arriving ? { overflow: "hidden" } : undefined}
+								transition={{ layout: { duration: motionDuration.slow, ease: motionEase.inOut }, ...(arriving ? ENTRY_ARRIVAL.transition : {}) }}
 							>
 								{/*
 								 * The node gives its connector a 4px break below each icon.

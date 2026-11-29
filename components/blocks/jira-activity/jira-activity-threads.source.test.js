@@ -286,7 +286,7 @@ test("comments with nested replies expose one shared header control to collapse 
 	assert.match(COMMENT_SOURCE, /import GrowVerticalIcon from "@atlaskit\/icon\/core\/grow-vertical"/u);
 	assert.match(
 		COMMENT_SOURCE,
-		/const \[repliesExpanded, setRepliesExpanded\] = useState\(\s*replyCollapseKey === undefined \? entry\.defaultRepliesExpanded \?\? !nested : false,\s*\)/u,
+		/const \[repliesExpanded, setRepliesExpanded\] = useState\(\s*replyRevealKey !== undefined \|\| \(replyCollapseKey === undefined \? entry\.defaultRepliesExpanded \?\? !nested : false\),\s*\)/u,
 	);
 	assert.match(COMMENT_SOURCE, /const hasReplies = replies\.length > 0/u);
 	assert.match(COMMENT_SOURCE, /repliesExpanded \? "Hide all replies" : "Show all replies"/u);

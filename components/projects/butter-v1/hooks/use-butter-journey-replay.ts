@@ -7,6 +7,7 @@ import type { ProjectButterSessionItem } from "@/components/blocks/jira-work-ite
 import { applyMerchantJourneyToBoard, type MerchantJourneyPhase } from "@/components/projects/butter-v1/data/merchant-journey";
 import { BUTTER_SUGGESTION_DEMO_KEY, toButterAgentActivityFromSession } from "@/components/projects/butter-v1/data/presentation-board";
 
+// Done replays from In progress, Working: a merged PR moves the card straight to Done, Complete.
 type Replay = Readonly<{ id: number; source: "invoke" | "passed"; target: "working" | "merged" }>;
 type BoardUpdate = (columns: readonly JiraKanbanColumnData[]) => JiraKanbanColumnData[];
 
@@ -19,13 +20,10 @@ export function useButterJourneyReplay({ boardColumns, journeySession, phase, qu
 	wacContent: boolean;
 }>) {
 	const [replay, setReplay] = useState<Replay | null>(null);
+	// A merge reached without the Done step (Fix PR auto-merging) lands in Done in place, so no board flight plays behind the open work item.
+	const boardPhase = phase;
 	const sequence = useRef(0);
 	const started = useRef(0);
-	const autoMergePending = !wacContent && phase === "merged" && replay === null
-		&& boardColumns.some((column) => column.title === "In progress" && column.cards.some((card) => card.code === BUTTER_SUGGESTION_DEMO_KEY));
-	useEffect(() => {
-		if (autoMergePending) setReplay({ id: ++sequence.current, source: "passed", target: "merged" });
-	}, [autoMergePending]);
 	const start = useCallback((step: number) => {
 		if (wacContent || (step !== 1 && step !== 4) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			sequence.current += 1;
@@ -39,7 +37,7 @@ export function useButterJourneyReplay({ boardColumns, journeySession, phase, qu
 	}, [journeySession, setBoardColumns, wacContent]);
 	const cancel = useCallback(() => { sequence.current += 1; setReplay(null); }, []);
 	useEffect(() => {
-		if (!replay || phase !== replay.target || started.current === replay.id) return;
+		if (!replay || boardPhase !== replay.target || started.current === replay.id) return;
 		const sourceColumn = replay.source === "invoke" ? "To do" : "In progress";
 		if (!boardColumns.some((column) => column.title === sourceColumn && column.cards.some((card) => card.code === BUTTER_SUGGESTION_DEMO_KEY))) return;
 		started.current = replay.id;
@@ -50,6 +48,6 @@ export function useButterJourneyReplay({ boardColumns, journeySession, phase, qu
 			if (replay.target === "merged") setBoardColumns((columns) => applyMerchantJourneyToBoard(columns, "merged", session));
 			setReplay((current) => current?.id === replay.id ? null : current);
 		}, "fade", "trace");
-	}, [boardColumns, journeySession, phase, queueUpdate, replay, setBoardColumns]);
-	return { active: replay !== null || autoMergePending, start, cancel };
+	}, [boardColumns, boardPhase, journeySession, queueUpdate, replay, setBoardColumns]);
+	return { active: replay !== null, boardPhase, start, cancel };
 }

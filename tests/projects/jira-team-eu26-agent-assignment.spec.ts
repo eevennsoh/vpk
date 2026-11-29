@@ -243,7 +243,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 	test(`finished assignment shows the human invoker (${reducedMotion})`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion });
 		await page.goto(appUrl("/jira-team-eu26"));
-		await page.getByRole("button", { name: "Claude: Finished", exact: true }).click();
+		await page.getByRole("button", { name: "Claude: Complete", exact: true }).click();
 		const row = page.getByTestId("agent-session-row-pay-101-inventory-claude-session");
 		const identity = row.getByRole("group", { name: "Claude, used by Maya Ferreira", exact: true });
 		await expect(identity).toBeVisible();
@@ -481,7 +481,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 for (const { issueKey, state, agent } of [
 	{ issueKey: "PAY-105", state: "Working", agent: "Cursor" },
 	{ issueKey: "PAY-112", state: "Needs input", agent: "Codex" },
-	{ issueKey: "PAY-101", state: "Finished", agent: "Claude" },
+	{ issueKey: "PAY-101", state: "Complete", agent: "Claude" },
 ]) {
 	test(`${state} session rows share the assignment flyout`, async ({ page }) => {
 		await page.goto(appUrl("/jira-team-eu26"));
@@ -562,7 +562,7 @@ test("activity clicks preserve linking and cancelled drags do not open the assig
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
-	test(`Finished session flyout supports keyboard access (${reducedMotion})`, async ({ page }) => {
+	test(`Complete session flyout supports keyboard access (${reducedMotion})`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion });
 		await page.goto(appUrl("/jira-team-eu26"));
 		await page.getByRole("button", { name: "More actions for PAY-101", exact: true }).focus();
@@ -570,7 +570,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 		await page.keyboard.press("Tab");
 		await expect(page.locator('[data-issue-key="PAY-101"]').getByRole("button", { name: /^Pull request merged #1839/u })).toBeFocused();
 		await page.keyboard.press("Tab");
-		const trigger = page.getByRole("button", { name: "Claude: Finished", exact: true });
+		const trigger = page.getByRole("button", { name: "Claude: Complete", exact: true });
 		await expect(trigger).toBeFocused();
 		await page.keyboard.press("Enter");
 		const flyout = page.locator('[data-slot="popover-content"][aria-label="Agent assignment"]');

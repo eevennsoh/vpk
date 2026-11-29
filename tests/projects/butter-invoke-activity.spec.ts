@@ -41,7 +41,7 @@ test("Claude's PR and fix updates contain the pull request Smart Link", async ({
 	await page.getByRole("button", { name: "Fix checks", exact: true }).click();
 	const item = page.getByRole("dialog", { name: "Project butter" });
 	const replies = item.locator('[data-jira-activity-entry-id^="invocation-"]').getByRole("group", { name: "Replies" });
-	await item.getByRole("button", { name: /Show \d+ replies/ }).click();
+	await item.getByRole("button", { name: /Show \d+ more/ }).click();
 	const links = replies.getByRole("link", { name: /#284: Add merchant onboarding quickstart.*Open/ });
 	await expect(links).toHaveCount(2, { timeout: 12_000 });
 	await expect(links.first()).toHaveAttribute("href", "#pull-request-284");
@@ -89,7 +89,7 @@ test("the live journey keeps acceptance before invocation and the PR update", as
 	await expectJourneyActivityOrder(item.getByRole("region", { name: "Activity" }));
 });
 
-test("Claude keeps progress in the acknowledgment thread and posts the merged PR separately", async ({ page }) => {
+test("Claude keeps progress, including the merged PR, in the acknowledgment thread", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/butter"));
 	await page.getByRole("button", { name: "Pull request", exact: true }).click();
@@ -104,15 +104,12 @@ test("Claude keeps progress in the acknowledgment thread and posts the merged PR
 	await card.click();
 	await expect(thread).toHaveCount(1);
 	const replies = thread.getByRole("group", { name: "Replies" });
-	await thread.getByRole("button", { name: /Show \d+ replies/ }).click();
-	await expect(replies.getByRole("link", { name: /#284: Add merchant onboarding quickstart.*Merged/ })).toHaveCount(2);
+	await thread.getByRole("button", { name: /Show \d+ more/ }).click();
+	await expect(replies.getByRole("link", { name: /#284: Add merchant onboarding quickstart.*Merged/ })).toHaveCount(3);
 	await expect(replies).toContainText("pushed a fix");
 	await expect(replies).toContainText("checks passed after the fix");
-	await expect(replies).not.toContainText("merged. PAY-999 is ready for the Done column.");
-	const finalComment = item.locator('[data-jira-activity-entry-id="merchant-merged"]');
-	await expect(finalComment).toHaveCount(1);
-	await expect(finalComment.getByRole("link", { name: /#284: Add merchant onboarding quickstart.*Merged/ })).toBeVisible();
-	await expect(finalComment).toContainText("merged. PAY-999 is ready for the Done column.");
-	await expect(item.getByRole("region", { name: "Activity" }).locator("[data-jira-activity-entry-id]").first()).toHaveAttribute("data-jira-activity-entry-id", "merchant-merged");
+	// The merged update closes the Claude thread instead of standing as its own comment.
+	await expect(replies).toContainText("merged. PAY-999 is ready for the Done column.");
+	await expect(item.locator('[data-jira-activity-entry-id="merchant-merged"]')).toHaveCount(0);
 	await expect(item.locator('[data-jira-activity-entry-id="merchant-pr"], [data-jira-activity-entry-id="merchant-fix"], [data-jira-activity-entry-id="merchant-passed"]')).toHaveCount(0);
 });

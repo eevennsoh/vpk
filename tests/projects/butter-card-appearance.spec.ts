@@ -699,7 +699,7 @@ test("Butter keeps card activation separate from its controls", async ({ page })
 	await agents.getByRole("option", { name: /^Claude/u }).click();
 	await page.getByText("Run on cloud", { exact: true }).click();
 	await expect(issue).toHaveAttribute("data-board-column-title", "In progress");
-	await expect(issue.locator("[data-jira-issue-agent-row-handle]")).toHaveAttribute("aria-label", /^Claude: (Working|Needs input|Finished)$/u);
+	await expect(issue.locator("[data-jira-issue-agent-row-handle]")).toHaveAttribute("aria-label", /^Claude: (Working|Needs input|Complete)$/u);
 	await expect(workItem).toHaveCount(0);
 	await title.click();
 	await expect(workItem).toBeVisible();

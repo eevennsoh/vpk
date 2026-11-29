@@ -135,7 +135,7 @@ test("agent status filter uses the board's lifecycle indicators", async ({ page 
 	await expect(spinner).toHaveCSS("width", "16.75px");
 	await expect.poll(() => spinner.evaluate((element) => element.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length)).toBe(0);
 	await expect(spinner.locator("circle")).toHaveCount(6);
-	const finished = menu.getByRole("menuitemcheckbox", { name: "Finished", exact: true });
+	const finished = menu.getByRole("menuitemcheckbox", { name: "Complete", exact: true });
 	const check = finished.locator('[data-slot="icon-tile"] svg');
 	await expect(check).toHaveCSS("width", "12px");
 	const color = await check.evaluate((element) => getComputedStyle(element).color);

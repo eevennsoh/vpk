@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 
 import GrowVerticalIcon from "@atlaskit/icon/core/grow-vertical";
 import ShrinkVerticalIcon from "@atlaskit/icon/core/shrink-vertical";
@@ -18,7 +18,7 @@ import TextContinuity from "@/components/visual/text-continuity";
 import { ArtifactList, type ArtifactListItem } from "@/components/ui-custom/artifact-list";
 import type { RichTextMentionItem } from "@/components/ui-custom/rich-text-editor";
 import { cn } from "@/lib/utils";
-import { motionDuration, motionEase } from "@/lib/motion";
+import { motionDuration } from "@/lib/motion";
 import { useLatestRef } from "@/lib/use-latest-ref";
 import "./jira-activity-replies.css";
 
@@ -31,6 +31,7 @@ import { JiraActivityComposer } from "./jira-activity-composer";
 import { JiraActivityImagePreviewDialog } from "./jira-activity-image-preview-dialog";
 import { JiraActivitySegments } from "./jira-activity-segments";
 import { JiraActivityTimestamp } from "./jira-activity-timestamp";
+import { ThreadReplyReveal } from "./thread-reply-reveal";
 import { toggleReaction as toggleActivityReaction } from "./lib/jira-activity-reducer";
 import type {
 	JiraActivityActor,
@@ -223,8 +224,9 @@ function ReopenThreadAction({
 	);
 }
 
-function ThreadContinuation() {
-	return <span aria-hidden className="pointer-events-none absolute -left-6 inset-y-0 w-px -translate-x-1/2 bg-bg-accent-gray-subtler" data-jira-activity-thread-continuation />;
+/** The thread rail running down past an item; `className` can trim where it starts (e.g. `top-3` below a padded row's top). */
+export function ThreadContinuation({ className }: Readonly<{ className?: string }> = {}) {
+	return <span aria-hidden className={cn("pointer-events-none absolute -left-6 inset-y-0 w-px -translate-x-1/2 bg-bg-accent-gray-subtler", className)} data-jira-activity-thread-continuation />;
 }
 
 export function ThreadConnector({ continued, centered = false, summary = false }: Readonly<{ continued: boolean; centered?: boolean; summary?: boolean }>) {
@@ -408,6 +410,7 @@ export function JiraActivityComment({
 	onRepliesExpandedChange,
 	forceThreadConnector = false,
 	continueThreadAfterReplies = false,
+	collapsibleReplyPreview = false,
 	renderTimestamp,
 	renderReplyBody,
 	renderReplyFooter,
@@ -423,6 +426,7 @@ export function JiraActivityComment({
 	commentActionsPlacement = "footer",
 	renderEarlierRepliesLabel,
 	replyCollapseKey,
+	replyRevealKey,
 	earlierRepliesSelectedAppearance,
 	earlierRepliesAppearance = "button",
 	showEarlierRepliesIcon = true,
@@ -446,10 +450,12 @@ export function JiraActivityComment({
 	onViewSession?: (item: AgentListItem) => void;
 	action?: ReactNode;
 	renderCommentTools?: (entry: JiraActivityCommentEntry, reply?: JiraActivityReply, collapseReplies?: () => void) => ReactNode;
-	renderCommentReplies?: (entry: JiraActivityCommentEntry, replies: ReactNode, expandReplies: () => void, disclosure: ReactNode, expanded: boolean) => ReactNode;
+	renderCommentReplies?: (entry: JiraActivityCommentEntry, replies: ReactNode, expandReplies: () => void, disclosure: ReactNode, expanded: boolean, threadVisible: boolean) => ReactNode;
 	onRepliesExpandedChange?: (expanded: boolean) => void;
 	forceThreadConnector?: boolean;
 	continueThreadAfterReplies?: boolean;
+	/** When the preview already shows every reply, still offer a disclosure that collapses the whole thread. */
+	collapsibleReplyPreview?: boolean;
 	renderTimestamp?: (item: JiraActivityEntry | JiraActivityReply) => ReactNode;
 	renderReplyBody?: (reply: JiraActivityReply) => ReactNode;
 	renderReplyFooter?: (reply: JiraActivityReply) => ReactNode;
@@ -465,6 +471,7 @@ export function JiraActivityComment({
 	commentActionsPlacement?: "footer" | "hover";
 	renderEarlierRepliesLabel?: (hiddenReplies: readonly JiraActivityReply[], expanded: boolean, entry: JiraActivityCommentEntry) => ReactNode;
 	replyCollapseKey?: string;
+	replyRevealKey?: string;
 	earlierRepliesSelectedAppearance?: "default" | "icon-only";
 	earlierRepliesAppearance?: "button" | "link";
 	showEarlierRepliesIcon?: boolean;
@@ -509,7 +516,7 @@ export function JiraActivityComment({
 	}
 	const [previewAttachment, setPreviewAttachment] = useState<JiraActivityImageAttachment | null>(null);
 	const [repliesExpanded, setRepliesExpanded] = useState(
-		replyCollapseKey === undefined ? entry.defaultRepliesExpanded ?? !nested : false,
+		replyRevealKey !== undefined || (replyCollapseKey === undefined ? entry.defaultRepliesExpanded ?? !nested : false),
 	);
 	const expandedChangeRef = useLatestRef(onRepliesExpandedChange);
 	useEffect(() => { expandedChangeRef.current?.(repliesExpanded); }, [entry.id, expandedChangeRef, repliesExpanded]);
@@ -522,10 +529,19 @@ export function JiraActivityComment({
 		setPreviousReplyCollapseKey(replyCollapseKey);
 		if (replyCollapseKey !== undefined) setRepliesExpanded(false);
 	}
+	const [previousReplyRevealKey, setPreviousReplyRevealKey] = useState(replyRevealKey);
+	if (replyRevealKey !== previousReplyRevealKey) {
+		setPreviousReplyRevealKey(replyRevealKey);
+		if (replyRevealKey !== undefined) setRepliesExpanded(true);
+	}
 	const composerId = useId();
 	const repliesId = useId();
 	const composerVisible = !onSelectReply && allowReply && (!collapsible || replyTarget !== null);
-	const visibleReplies = hasReplies && (repliesExpanded || (!forceThreadConnector && hasReplyPreview && replyPreviewCount > 0));
+	// Every reply already fits the preview, so the disclosure folds the whole thread instead of revealing earlier replies.
+	const previewDisclosure = collapsibleReplyPreview && hasReplyPreview && hasReplies && !forceThreadConnector && replies.length <= replyPreviewCount;
+	const [threadCollapsed, setThreadCollapsed] = useState(false);
+	const disclosureExpanded = previewDisclosure ? !threadCollapsed : repliesExpanded;
+	const visibleReplies = previewDisclosure ? !threadCollapsed : hasReplies && (repliesExpanded || (!forceThreadConnector && hasReplyPreview && replyPreviewCount > 0));
 	const replyButtonRef = useRef<HTMLButtonElement>(null);
 	const activeReplyButtonRef = useRef<HTMLButtonElement | null>(null);
 	// Only move focus once the viewer has actually toggled Reply, so the initial
@@ -590,31 +606,31 @@ export function JiraActivityComment({
 			{repliesExpanded ? <ShrinkVerticalIcon label="" /> : <GrowVerticalIcon label="" />}
 		</Button>
 	) : null;
-	const earlierRepliesToggle = hasReplyPreview && replies.length > replyPreviewCount ? (
+	const earlierRepliesToggle = hasReplyPreview && (replies.length > replyPreviewCount || previewDisclosure) ? (
 		<Button
 			aria-controls={repliesId}
-			aria-expanded={repliesExpanded}
+			aria-expanded={disclosureExpanded}
 			selectedAppearance={earlierRepliesSelectedAppearance}
 			// Threaded: trim the leading inset so faces and label start on the reply text column, while the hover plate stays clear of the connector curve.
 			className={cn("relative justify-self-start", threaded ? "-ml-1 font-normal text-text-subtle" : null, threaded ? (showEarlierRepliesIcon ? "pl-1" : "px-1") : null, earlierRepliesAppearance === "link" ? "text-text-subtle hover:bg-transparent hover:underline active:bg-transparent active:text-text-subtle aria-expanded:bg-transparent aria-expanded:text-text-subtle aria-expanded:hover:bg-transparent aria-expanded:active:bg-transparent" : null)}
-			onClick={() => changeRepliesExpanded(!repliesExpanded)}
+			onClick={() => previewDisclosure ? setThreadCollapsed((collapsed) => !collapsed) : changeRepliesExpanded(!repliesExpanded)}
 			size="compact"
 			type="button"
 			variant={earlierRepliesAppearance === "link" || !threaded ? "link" : "ghost"}
 		>
 			{threaded && showEarlierRepliesIcon ? (
 				<span aria-hidden className="absolute -left-[29px] flex h-5 w-4 items-center justify-center bg-surface text-icon-subtle [&>span]:inline-flex [&>span]:items-center [&>span]:justify-center" data-jira-activity-reply-toggle-icon>
-					{repliesExpanded ? <ShrinkVerticalIcon label="" size="small" /> : <GrowVerticalIcon label="" size="small" />}
+					{disclosureExpanded ? <ShrinkVerticalIcon label="" size="small" /> : <GrowVerticalIcon label="" size="small" />}
 				</span>
 			) : null}
-			{renderEarlierRepliesLabel ? renderEarlierRepliesLabel(replies.slice(0, replies.length - replyPreviewCount), repliesExpanded, entry) : <>
-				{repliesExpanded ? "Hide earlier replies" : "Show more replies"}
+			{renderEarlierRepliesLabel ? renderEarlierRepliesLabel(previewDisclosure ? replies : replies.slice(0, replies.length - replyPreviewCount), disclosureExpanded, entry) : <>
+				{previewDisclosure ? disclosureExpanded ? "Hide replies" : "Show replies" : repliesExpanded ? "Hide earlier replies" : "Show more replies"}
 			</>}
 		</Button>
 	) : null;
 	const repliesDisclosure = threaded && earlierRepliesToggle ? (
 		<div className="relative py-3" data-jira-activity-replies-disclosure>
-			{visibleReplies || composerVisible || forceThreadConnector ? <ThreadContinuation /> : null}
+			{visibleReplies || composerVisible || forceThreadConnector || previewDisclosure ? <ThreadContinuation /> : null}
 			<div className="relative flex">{earlierRepliesToggle}</div>
 		</div>
 	) : earlierRepliesToggle;
@@ -705,7 +721,7 @@ export function JiraActivityComment({
 			headerAvatar={nested ? <ActivityActorAvatar actor={entry.actor} /> : undefined}
 			hideLeadAvatar={!nested}
 			headerLayout={headerLayout}
-			threadConnector={threaded && (visibleReplies || composerVisible || forceThreadConnector)}
+			threadConnector={threaded && (visibleReplies || composerVisible || forceThreadConnector || previewDisclosure)}
 			item={entry.sessionItem}
 			onView={onViewSession}
 			details={
@@ -822,28 +838,11 @@ export function JiraActivityComment({
 								tools={renderCommentTools?.(entry, reply)}
 							/>;
 							const card = leading ? <Fragment key={reply.id}><div hidden={(earlier && !repliesExpanded && !threaded) || undefined}>{leading}</div>{replyCard}</Fragment> : replyCard;
-							return earlier && threaded ? <motion.div
-								animate={{ height: repliesExpanded ? "auto" : 0, opacity: repliesExpanded ? 1 : 0 }}
-								aria-hidden={!repliesExpanded || undefined}
-								className="-ml-6 overflow-hidden pl-6"
-								data-jira-activity-earlier-reply
-								hidden={!repliesExpanded}
-								inert={!repliesExpanded || undefined}
-								initial={false}
-								key={reply.id}
-								transition={reduceMotion ? { duration: 0 } : { duration: motionDuration.slow, ease: motionEase.outPractical }}
-							>{card}</motion.div> : arrivalIds.has(reply.id) && threaded ? <motion.div
-								animate={{ height: "auto", opacity: 1 }}
-								className="-ml-6 overflow-hidden pl-6"
-								data-jira-activity-reply-arrival
-								initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-								key={reply.id}
-								transition={reduceMotion ? { duration: 0 } : { duration: motionDuration.slow, ease: motionEase.outPractical }}
-							>{card}</motion.div> : card;
+							return threaded ? <ThreadReplyReveal arriving={arrivalIds.has(reply.id)} earlier={earlier} key={reply.id} reduceMotion={reduceMotion === true} shown={!earlier || repliesExpanded}>{card}</ThreadReplyReveal> : card;
 						})}
 					</div>
 					</>
-				), () => changeRepliesExpanded(true), repliesDisclosure, repliesExpanded) : undefined
+				), () => previewDisclosure ? setThreadCollapsed(false) : changeRepliesExpanded(true), repliesDisclosure, repliesExpanded, visibleReplies) : undefined
 			}
 			tag={entry.tag}
 			timestamp={entry.timestamp}

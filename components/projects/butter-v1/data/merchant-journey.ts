@@ -101,7 +101,7 @@ export function projectMerchantJourneyActivities(activities: readonly JourneyAct
 		...source,
 		stateTransition: "agent-session",
 		state: phase === "merged" ? "completed" : "working",
-		...(source.merchantJourneyCreated ? { label: phase === "merged" ? "Finished" : "Working" } : {}),
+		...(source.merchantJourneyCreated ? { label: phase === "merged" ? "Complete" : "Working" } : {}),
 	};
 	return existing
 		? activities?.map((activity) => activity.id === sessionId ? projected : activity)
@@ -139,6 +139,7 @@ function projectCard(card: JourneyCard, phase: MerchantJourneyPhase, session?: s
 	const authoredCard = merchantJourneyAuthoredCard(card);
 	const journeySession = session ?? card.agentActivities?.find((item) => "merchantJourneyCreated" in item && item.merchantJourneyCreated === true)?.id ?? (phase === "merged" ? "PAY-999:merchant-journey" : undefined);
 	const sessionId = typeof journeySession === "string" ? journeySession : journeySession?.id;
+	// While the merged card flies to Done the agent keeps working; it completes once the card lands.
 	const activities = projectMerchantJourneyActivities(card.agentActivities, phase === "merged" && deferCompletion ? "passed" : phase, journeySession);
 	const activity = activities?.find((item) => item.id === sessionId);
 	const otherRuns = (card.agentDoneRuns ?? []).filter((run) => run.id !== sessionId);
@@ -168,6 +169,16 @@ function projectCard(card: JourneyCard, phase: MerchantJourneyPhase, session?: s
 		agentActivities: activities,
 		agentDoneRuns: completedRun ? [...otherRuns, completedRun] : otherRuns.length ? otherRuns : undefined,
 	};
+}
+
+/**
+ * Board columns after jumping to a journey step, or null when the step replays its move.
+ * Only In progress (1) and Done (4) replay; Invoke, Open PR and Fix PR land the card in place
+ * so its new column and the cards it leaves or joins snap instead of sliding under the opening work item.
+ */
+export function merchantJourneyJumpColumns(columns: readonly JiraKanbanColumnData[], step: number, session: JiraIssueAgentActivity | undefined): JiraKanbanColumnData[] | null {
+	const phase = step === 0 && !session ? undefined : ({ 0: "invoke", 2: "working", 3: "failed" } as const)[step as 0 | 2 | 3];
+	return phase ? applyMerchantJourneyToBoard(columns, phase, session ?? "PAY-999:merchant-journey") : null;
 }
 
 /** Project journey-owned fields in either direction while retaining authored data. */

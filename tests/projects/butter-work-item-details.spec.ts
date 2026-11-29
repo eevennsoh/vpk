@@ -128,7 +128,7 @@ test("the agent row aligns with the other Details field icons and values", async
 	const agent = agentField.getByRole("button", { name: "Cursor", exact: true });
 	await expect(agent).toBeVisible();
 	await expect(fields.getByText("Agents", { exact: true })).toBeVisible();
-	await expect(agentField).not.toContainText(/Needs input|Working|Finished/);
+	await expect(agentField).not.toContainText(/Needs input|Working|Complete/);
 	await expect(agentField.locator('[data-slot="spinner"]')).toHaveCount(0);
 	const geometry = await fields.evaluate((root) => {
 		const assignee = root.querySelector('[data-field-id="assignee"] [data-slot="avatar"]');

@@ -9,7 +9,7 @@ import { token } from "@/lib/tokens";
  * Team EU's working chin uses the explicit experimental six-dot iconic orb
  * from the Jira prototype. The two departures are the outcome glyphs.
  * Awaiting-input: a question circle says the agent is blocked on an answer,
- * which a neutral status dot does not. Finished: the filled success status
+ * which a neutral status dot does not. Complete: the filled success status
  * names the outcome and pairs with the filled error status a failed run
  * already shows, where the block's neutral dot only said "this row ended".
  *

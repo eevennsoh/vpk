@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const { act } = require("react");
 const { renderComponent } = require("../../../../scripts/lib/render-component.js");
 
 const journeySession = { id: "journey-session", agent: { id: "claude", name: "Claude", brandName: "claude" }, title: "Merchant onboarding", host: "cloud", state: "running", message: "Authored session message", invokedBy: { name: "Venn" }, invokedAtMs: 1793836800000, timeLabel: "Just now" };
@@ -20,6 +21,7 @@ const mocks = {
 		<button onClick={() => content.setActivityEntries((entries) => [...entries, { id: "authored-comment", kind: "comment", actor: { id: "venn", name: "Venn", kind: "person" }, timestamp: "Just now", body: [{ type: "text", text: "Keep my comment" }] }])}>Add comment</button>
 		<button onClick={() => content.setActivityEntries((entries) => entries.map((entry) => entry.id === "authored-comment" ? { ...entry, replies: [...(entry.replies ?? []), { id: "authored-reply", actor: { id: "venn", name: "Venn", kind: "person" }, timestamp: "Just now", body: "Keep my reply" }] } : entry))}>Reply to journey</button>
 		<button onClick={() => content.setActivityEntries((entries) => entries.map((entry) => entry.id === "invocation-journey-session" ? { ...entry, replies: [...(entry.replies ?? []), { id: "claude-thread-reply", actor: { id: "venn", name: "Venn", kind: "person" }, timestamp: "Just now", body: "Keep my thread reply" }] } : entry))}>Reply to Claude</button>
+		<button onClick={() => content.setActivityEntries((entries) => entries.map((entry) => entry.id === "invocation-journey-session" ? { ...entry, replies: [...(entry.replies ?? []), { id: "claude-timed-reply", actor: { id: "venn", name: "Venn", kind: "person" }, timestamp: "Just now", createdAtMs: Date.now(), body: "My timed thread reply" }] } : entry))}>Reply to Claude now</button>
 		<button onClick={() => content.setActivityEntries((entries) => [...entries, { id: "merchant-pr", kind: "comment", actor: { id: "claude", name: "Claude", kind: "agent" }, timestamp: "Just now", body: [{ type: "text", text: "Earlier PR update" }], replies: [{ id: "legacy-reply", actor: { id: "venn", name: "Venn", kind: "person" }, timestamp: "Just now", body: "Keep my old PR reply" }] }])}>Add old PR reply</button>
 		<p data-field="activity">{content.activityEntries.map((entry) => entry.id + ":" + (entry.kind === "comment" ? (entry.headerLabel ?? "") + entry.body.map((part) => part.text).join("") + (entry.replies ?? []).map((reply) => reply.body).join("") + (entry.activityEvents ?? []).map((event) => event.id + " " + event.actor.name + " " + event.segments.map((part) => part.text).join("")).join("") : "audit " + entry.actor.name + " " + entry.segments.map((part) => part.text).join(""))).join("|")}</p>
 		<p data-field="suggestion-details">{(content.auditChanges["butter-accepted-suggestions"]?.changes ?? []).map((change) => change.label + ":" + change.after).join("|")}</p>
@@ -53,8 +55,11 @@ test("adding the generated acknowledgment publishes it and keeps it published", 
 	assert.doesNotMatch(reply().textContent, /Only visible to you/u);
 	assert.equal(view.queryByRole("button", { name: "Add reply" }) === null, true);
 	await view.rerender({ ...props, journeyPhase: "pr" });
-	assert.doesNotMatch(reply().textContent, /Only visible to you/u);
-	assert.match(reply().textContent, /I'm looking into this issue now/u);
+	const acknowledgment = [...reply().children].find((item) => item.textContent.includes("I'm looking into this issue now"));
+	assert.ok(acknowledgment, "the published acknowledgment stays in the thread");
+	assert.doesNotMatch(acknowledgment.textContent, /Only visible to you/u);
+	const update = [...reply().children].find((item) => item.textContent.includes("I added the guided SDK v2 quickstart"));
+	assert.match(update?.textContent ?? "", /Only visible to you/u, "the next agent update starts private until it is added");
 	await view.unmount();
 });
 
@@ -123,6 +128,61 @@ test("Claude's status change sits between the acknowledgment and the later PR re
 	const pr = text.indexOf("I added the guided SDK v2 quickstart");
 	assert.equal(acknowledgment >= 0 && status > acknowledgment && pr > status, true, `order: ack ${acknowledgment}, status ${status}, pr ${pr}`);
 	assert.equal(document.querySelectorAll('[data-jira-activity-entry-id="merchant-status-journey-session"]').length, 1);
+	const disclosure = thread?.querySelector("[data-jira-activity-replies-disclosure] button");
+	assert.equal(disclosure?.textContent.trim(), "Show less", "the thread opens with every reply");
+	disclosure?.click();
+	await new Promise((resolve) => setTimeout(resolve, 50));
+	// The journey thread is pinned, so Show less folds the whole story: both replies and the status change between them.
+	assert.equal(disclosure?.textContent.trim().startsWith("Show 3 more"), true, `the fold counts every nested item, got "${disclosure?.textContent}"`);
+	await view.unmount();
+});
+
+test("a status change trailing the last reply keeps the thread line running down to it", async () => {
+	const view = await renderComponent({ source: `import React from "react";
+		import { ThemeWrapper } from "@/components/utils/theme-wrapper";
+		import { ProjectButterActivity } from "@/components/blocks/jira-work-item/project-butter/project-butter-activity";
+		import { useProjectButterContent } from "@/components/blocks/jira-work-item/project-butter/use-project-butter-content";
+		import { projectMerchantJourney } from "@/components/blocks/jira-work-item/project-butter/merchant-journey-activity";
+		const venn = { name: "Venn", avatarUrl: "/avatar-user/venn/venn.png" };
+		const session = { id: "journey-session", title: "Merchant onboarding", state: "running", host: "cloud", message: "Working", agent: { id: "claude", name: "Claude", brandName: "claude" }, invokedBy: { name: "Venn" }, timeLabel: "Just now" };
+		export default function Harness() {
+			const content = useProjectButterContent("empty", { code: "PAY-999", title: "Merchant onboarding" }, [session], undefined, venn, { currentUser: venn, showAuditInActivity: true });
+			const projected = projectMerchantJourney({ content, sessions: [session], phase: "working", session, autoAssignTo: venn });
+			return <ThemeWrapper><ProjectButterActivity content={{ ...projected.content, activitySort: "oldest" }} sessions={projected.sessions} sidePanel={false} singleView onOpenSession={() => undefined} /></ThemeWrapper>;
+		}` });
+	const thread = document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
+	const disclosure = thread?.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]');
+	disclosure?.click();
+	await new Promise((resolve) => setTimeout(resolve, 50));
+	const replies = [...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
+	const last = replies.at(-1);
+	assert.ok(last?.textContent.includes("I'm looking into this issue now."), "the acknowledgment is the last reply");
+	assert.ok((thread?.textContent ?? "").indexOf("changed status from To do") > (thread?.textContent ?? "").indexOf("I'm looking into this issue now."), "the status change trails the reply");
+	assert.ok(last?.querySelector("[data-jira-activity-thread-continuation]"), "the last reply continues the line down to the trailing status change");
+	await view.unmount();
+});
+
+test("an auto-pinned invocation thread opens with its replies and status change in view", async () => {
+	const view = await renderComponent({ source: `import React from "react";
+		import { ThemeWrapper } from "@/components/utils/theme-wrapper";
+		import { ProjectButterActivity } from "@/components/blocks/jira-work-item/project-butter/project-butter-activity";
+		import { useProjectButterContent } from "@/components/blocks/jira-work-item/project-butter/use-project-butter-content";
+		import { projectMerchantJourney } from "@/components/blocks/jira-work-item/project-butter/merchant-journey-activity";
+		const venn = { name: "Venn", avatarUrl: "/avatar-user/venn/venn.png" };
+		const session = { id: "journey-session", title: "Merchant onboarding", state: "running", host: "cloud", message: "Working", agent: { id: "claude", name: "Claude", brandName: "claude" }, invokedBy: { name: "Venn" }, timeLabel: "Just now" };
+		export default function Harness() {
+			const content = useProjectButterContent("empty", { code: "PAY-999", title: "Merchant onboarding" }, [session], undefined, venn, { currentUser: venn, showAuditInActivity: true });
+			const projected = projectMerchantJourney({ content, sessions: [session], phase: "working", session, autoAssignTo: venn });
+			return <ThemeWrapper><ProjectButterActivity content={{ ...projected.content, pinnedCommentIds: ["invocation-journey-session"] }} sessions={projected.sessions} sidePanel={false} singleView onOpenSession={() => undefined} /></ThemeWrapper>;
+		}` });
+	const thread = document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
+	assert.ok(thread?.querySelector('button[aria-label="Unpin comment"]'), "the invocation thread is pinned");
+	const disclosure = thread.querySelector("[data-jira-activity-replies-disclosure] button");
+	assert.equal(disclosure?.textContent.trim(), "Show less", "the pinned thread opens expanded");
+	const shown = [...thread.querySelectorAll('[aria-label="Replies"] > :not([hidden])')];
+	assert.ok(shown.some((reply) => reply.textContent.includes("I'm looking into this issue now.")), "the acknowledgment is visible");
+	const status = thread.querySelector('[data-jira-activity-entry-id="merchant-status-journey-session"]');
+	assert.ok(status && !status.closest("[hidden]"), "the trailing status change is visible");
 	await view.unmount();
 });
 
@@ -132,13 +192,18 @@ test("direct jumps synthesize a session and rewind removes future progress witho
 	assert.equal(field("activity").includes("invocation-journey-session"), true);
 	assert.equal(field("activity").includes("I'm looking into this issue now"), true);
 	assert.equal(field("activity").includes("PR #284 merged"), true);
-	assert.equal(field("activity").includes("merchant-merged:PR #284 merged"), true);
+	assert.equal(field("activity").includes("merchant-merged:"), false, "the merged update is a reply in the Claude thread, not its own comment");
 	assert.equal(field("status"), "Done");
+	assert.equal(field("activity").includes("PAY-999 is done."), true);
+	assert.equal(field("activity").includes("merchant-done-journey-session"), false, "the Done status change waits for a beat after the merged update");
+	for (let waited = 0; waited < 6000 && !field("activity").includes("merchant-done-journey-session"); waited += 100) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
+	assert.equal(field("activity").includes("merchant-done-journey-session Claude changed status from In progress → Done"), true, "the merge then records Claude moving the item to Done");
 	await view.rerender({ ...props, journeyPhase: "pr" });
 	assert.equal(field("sessions").includes("journey-session:Merchant onboarding:running"), true);
 	assert.equal(field("activity").includes("opened PR #284"), true);
 	assert.equal(field("activity").includes("PR #284 merged"), false);
 	assert.equal(field("activity").includes("checks passed after"), false);
+	assert.equal(field("activity").includes("merchant-done-journey-session"), false, "rewinding before the merge removes the Done status change");
 	await view.rerender({ ...props, journeyPhase: "invoke" });
 	assert.equal(field("sessions"), "");
 	assert.equal(field("activity").includes("merchant-"), false);
@@ -187,6 +252,8 @@ test("Claude's updates share the first comment and preserve human replies across
 	assert.equal(field("activity").includes("Keep my old PR reply"), true);
 	await view.click(view.getByRole("button", { name: "Reply to Claude" }));
 	await view.rerender({ ...journeyProps, journeyPhase: "merged" });
+	assert.equal(field("activity").includes("pushed a fix"), false, "a stage reached while watching waits a tick for its arrival time");
+	await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
 	assert.equal(field("activity").includes("Keep my thread reply"), true);
 	assert.equal(field("activity").includes("Keep my old PR reply"), true);
 	assert.equal(field("activity").includes("pushed a fix"), true);
@@ -199,6 +266,21 @@ test("Claude's updates share the first comment and preserve human replies across
 	await view.rerender({ ...journeyProps, journeyPhase: "merged" });
 	assert.equal(field("activity").split("Keep my thread reply").length - 1, 1);
 	assert.equal(field("activity").split("PR #284 merged").length - 1, 1);
+	await view.unmount();
+});
+
+test("thread replies run oldest to newest, with the merged update inside the Claude thread", async () => {
+	const view = await renderJourney({ journeyPhase: "pr" });
+	await new Promise((resolve) => setTimeout(resolve, 10));
+	await view.click(view.getByRole("button", { name: "Reply to Claude now" }));
+	await new Promise((resolve) => setTimeout(resolve, 10));
+	await view.rerender({ ...props, journeyPhase: "merged" });
+	await new Promise((resolve) => setTimeout(resolve, 10));
+	const activity = field("activity");
+	const thread = activity.slice(activity.indexOf("invocation-journey-session:"));
+	const order = ["I'm looking into this issue now", "opened PR #284", "My timed thread reply", "pushed a fix", "PR #284 merged"].map((text) => thread.indexOf(text));
+	assert.equal(order.every((index, position) => index >= 0 && (position === 0 || index > order[position - 1])), true, `order: ${order.join(",")}`);
+	assert.equal(activity.includes("merchant-merged:"), false);
 	await view.unmount();
 });
 
@@ -383,3 +465,45 @@ test("the Claude activity snapshot keeps the original assignment action after re
 	assert.equal(field("activity").includes("Venn added Claude and self-assigned the issue"), true);
 	await view.unmount();
 });
+
+test("every reply from the owner's agent is marked only visible to you, not just the acknowledgment", async () => {
+	const view = await renderComponent({ source: `import React from "react";
+		import { ThemeWrapper } from "@/components/utils/theme-wrapper";
+		import { ProjectButterActivity } from "@/components/blocks/jira-work-item/project-butter/project-butter-activity";
+		import { useProjectButterContent } from "@/components/blocks/jira-work-item/project-butter/use-project-butter-content";
+		import { projectMerchantJourney } from "@/components/blocks/jira-work-item/project-butter/merchant-journey-activity";
+		const venn = { name: "Venn", avatarUrl: "/avatar-user/venn/venn.png" };
+		const session = { id: "journey-session", title: "Merchant onboarding", state: "running", host: "cloud", message: "Working", agent: { id: "claude", name: "Claude", brandName: "claude" }, invokedBy: { name: "Venn" }, timeLabel: "Just now" };
+		export default function Harness() {
+			const content = useProjectButterContent("empty", { code: "PAY-999", title: "Merchant onboarding" }, [session], undefined, venn, { currentUser: venn, showAuditInActivity: true });
+			const projected = projectMerchantJourney({ content, sessions: [session], phase: "merged", session, autoAssignTo: venn, showAcknowledgment: true });
+			return <ThemeWrapper><ProjectButterActivity content={{ ...projected.content, activitySort: "oldest" }} sessions={projected.sessions} sidePanel={false} singleView onOpenSession={() => undefined} /></ThemeWrapper>;
+		}` });
+	const thread = document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
+	thread?.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]')?.click();
+	await new Promise((resolve) => setTimeout(resolve, 50));
+	const replies = [...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
+	assert.ok(replies.length > 1, `expected the acknowledgment and later updates, got ${replies.length}`);
+	for (const reply of replies) assert.match(reply.querySelector("[data-visibility-metadata]")?.textContent ?? "", /Only visible to you/u, `missing private label on "${reply.textContent.slice(0, 60)}"`);
+	await view.unmount();
+});
+
+for (const journeyPhase of ["working", "pr", "failed", "merged"]) {
+	test(`the ${journeyPhase} step pins Claude's thread first, like Invoke, and the reader can unpin it`, async () => {
+		const view = await renderComponent({
+			entry: "components/blocks/jira-work-item/project-butter/project-butter-jira-work-item.tsx",
+			exportName: "ProjectButterJiraWorkItem",
+			props: { ...props, journeyPhase },
+			mocks: { ...mocks, "@/components/blocks/jira-work-item/project-butter/project-butter-body": `import { ProjectButterActivity } from "@/components/blocks/jira-work-item/project-butter/project-butter-activity";
+				export function ProjectButterBody({ content, sessions, detailsSlotRef }) { return <><ProjectButterActivity content={content} sessions={sessions} onOpenSession={() => {}} sidePanel={false} /><div ref={detailsSlotRef} /></>; }` },
+		});
+		const thread = () => document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
+		assert.equal(document.querySelector("li[data-jira-activity-entry-id]")?.dataset.jiraActivityEntryId, "invocation-journey-session", "the agent thread leads the feed");
+		assert.ok(thread().querySelector('button[aria-label="Unpin comment"]'), "the agent thread is pinned");
+		await view.click(thread().querySelector('button[aria-label="Unpin comment"]'));
+		assert.ok(thread().querySelector('button[aria-label="Pin comment"]'), "unpinning sticks instead of the projection re-pinning it");
+		await view.click(thread().querySelector('button[aria-label="Pin comment"]'));
+		assert.ok(thread().querySelector('button[aria-label="Unpin comment"]'), "pinning it again works");
+		await view.unmount();
+	});
+}

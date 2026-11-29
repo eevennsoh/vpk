@@ -24,7 +24,7 @@ export const AGENT_SESSION_FLYOUT_DETAIL: ComponentDetail = {
 		{
 			title: "Untracked work",
 			description:
-				"AgentSession uncaptured-work cards across Needs input, Working, and Finished. Hovering a card opens the untracked-work flyout with lifecycle metadata, a corner status indicator, and an embedded PR summary so the viewer can link, create, or add as a subtask.",
+				"AgentSession uncaptured-work cards across Needs input, Working, and Complete. Hovering a card opens the untracked-work flyout with lifecycle metadata, a corner status indicator, and an embedded PR summary so the viewer can link, create, or add as a subtask.",
 			demoSlug: "agent-session-flyout-demo-untracked-work",
 		},
 		{

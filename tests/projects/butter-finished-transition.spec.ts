@@ -19,6 +19,7 @@ test("the arriving agent row stays mounted while its status finishes", async ({ 
 	await steps.getByRole("button", { name: "In progress" }).click();
 	await expect(card).toHaveAttribute("data-board-column-title", "In progress");
 	await steps.getByRole("button", { name: "Done" }).click();
+	// Done leaves from In progress, Working, and the row finishes as Complete once it lands.
 	await expect(card).toHaveAttribute("data-board-column-title", "Done");
 	const row = card.locator('[data-slot="jira-issue-agent-row"]');
 	await expect(row).toContainText("Working");
@@ -33,17 +34,17 @@ test("the arriving agent row stays mounted while its status finishes", async ({ 
 		};
 		requestAnimationFrame(sample);
 	});
-	await expect(card.getByRole("button", { name: "Claude: Finished" })).toBeVisible();
-	// Sample for 350ms of frames after the status flips to Finished.
+	await expect(card.getByRole("button", { name: "Claude: Complete" })).toBeVisible();
+	// Sample for 350ms of frames after the status flips to Complete.
 	await page.waitForFunction(() => {
 		const samples = window.__finishedTransitionSamples;
-		const finished = samples.find((sample) => sample.label === "Claude: Finished");
+		const finished = samples.find((sample) => sample.label === "Claude: Complete");
 		const last = samples.at(-1);
 		return Boolean(finished && last && last.time - finished.time >= 350);
 	});
 	const continuity = await row.evaluate((element) => {
 		const state = window;
-		const finished = state.__finishedTransitionSamples.find((sample) => sample.label === "Claude: Finished");
+		const finished = state.__finishedTransitionSamples.find((sample) => sample.label === "Claude: Complete");
 		const samples = state.__finishedTransitionSamples.filter((sample) => finished && sample.time >= finished.time - 100);
 		return { row: state.__finishedTransitionRow === element, avatar: state.__finishedTransitionAvatar === element.querySelector('[data-slot="jira-issue-agent-avatar-handoff"]'), sampleCount: samples.length, rowRatio: Math.min(...samples.map((sample) => sample.rowWidth)) / Math.max(...samples.map((sample) => sample.rowWidth)), avatarRatio: Math.min(...samples.map((sample) => sample.avatarWidth)) / Math.max(...samples.map((sample) => sample.avatarWidth)) };
 	});

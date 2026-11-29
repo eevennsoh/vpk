@@ -7,7 +7,7 @@ import type {
 export const AGENT_ROW_STATUS_TOOLTIP = {
 	running: "Working",
 	waiting: "Needs input",
-	completed: "Finished",
+	completed: "Complete",
 } as const satisfies Record<AgentSessionStatus, string>;
 
 export type AgentRowStatusTooltip = (typeof AGENT_ROW_STATUS_TOOLTIP)[AgentSessionStatus];

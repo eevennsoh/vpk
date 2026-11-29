@@ -190,6 +190,7 @@ export function HumanAgentAvatar({
 				humanSize={humanSize}
 				positions={positions}
 				cutout={humanAgentAvatarCutout(geometry, agentFirst)}
+				cutoutAt={(progress) => humanAgentAvatarCutout(geometry, agentFirst, progress)}
 				topLeftInset={agentFirst ? geometry.agentInset : geometry.humanInset}
 				bottomRightInset={agentFirst ? geometry.humanInset : geometry.agentInset}
 				className={frameClass}

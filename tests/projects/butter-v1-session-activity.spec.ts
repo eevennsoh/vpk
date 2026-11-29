@@ -39,7 +39,7 @@ test("teammate session rows have equal spacing with and without reply disclosure
 	const annie = activity.locator('[data-jira-activity-entry-id="invocation-butter-coding"]:visible');
 	const card = await marcus.locator("[data-project-butter-session-start]").boundingBox();
 	const sarahHeader = await sarah.locator('[data-slot="jira-activity-comment-header"]').first().boundingBox();
-	const disclosure = await sarah.getByRole("button", { name: /^Show 1 reply/u }).boundingBox();
+	const disclosure = await sarah.getByRole("button", { name: /^Show 1 more/u }).boundingBox();
 	const annieHeader = await annie.locator('[data-slot="jira-activity-comment-header"]').first().boundingBox();
 	if (!card || !sarahHeader || !disclosure || !annieHeader) throw new Error("Missing session row geometry");
 	expect(Math.abs((sarahHeader.y - card.y - card.height) - (annieHeader.y - disclosure.y - disclosure.height))).toBeLessThanOrEqual(1);
@@ -58,7 +58,7 @@ test("only owned agent sessions offer thread summaries", async ({ page }) => {
 	const teammate = activity.locator('[data-jira-activity-entry-id="invocation-butter-sarah-onboarding-copy"]:visible');
 	await expect(teammate.getByText("Summary", { exact: true })).toHaveCount(0);
 	await expect(teammate.getByRole("button", { name: "Summarize thread" })).toHaveCount(0);
-	await teammate.getByRole("button", { name: /^Show 1 reply/u }).click();
+	await teammate.getByRole("button", { name: /^Show 1 more/u }).click();
 	await expect(teammate.getByText(/I reviewed the setup copy/)).toBeVisible();
 	await teammate.getByRole("button", { name: "Pin comment" }).click();
 	await expect(teammate.getByText("Summary", { exact: true })).toHaveCount(0);
@@ -305,7 +305,7 @@ test("expanded replies align in Timeline and Agent sessions", async ({ page }) =
 		expect(box?.height).toBe(24);
 	};
 	const measure = async () => {
-		const toggle = thread.getByRole("button", { name: "Hide replies", exact: true });
+		const toggle = thread.getByRole("button", { name: "Show less", exact: true });
 		const avatar = thread.locator('[aria-label="Replies"] > div:visible').first().locator("img").first();
 		await expect(avatar).toBeVisible();
 		const toggleBox = await toggle.boundingBox();
@@ -323,7 +323,7 @@ test("expanded replies align in Timeline and Agent sessions", async ({ page }) =
 		});
 		expect(geometry.size).toEqual([24, 24]);
 	}
-	await thread.getByRole("button", { name: /Show 4 replies/u }).click();
+	await thread.getByRole("button", { name: /Show 4 more/u }).click();
 	const timelineGap = await measure();
 	await assertAvatarSizes();
 	await activity.getByRole("tab", { name: "Agent sessions", exact: true }).click();

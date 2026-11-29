@@ -752,19 +752,19 @@ test("Jira issue completed agent flyouts retain hover through their visible shad
 	);
 });
 
-test("Jira issue aggregates completed agents into a Finished row with failure priority", () => {
+test("Jira issue aggregates completed agents into a Complete row with failure priority", () => {
 	assert.match(COMPLETED_RUNS_SOURCE, /export interface JiraIssueCompletedAgentRun \{[\s\S]*summary: string;[\s\S]*agentName: string;[\s\S]*agentAvatarSrc\?: string;[\s\S]*agentBrandName\?: ThirdPartyLogoName;[\s\S]*issueKey: string;[\s\S]*issueSummary: string;[\s\S]*relativeTime\?: string;[\s\S]*completedAtMs\?: number;[\s\S]*completedSecondsAgo\?: number;[\s\S]*state: JiraIssueCompletedAgentRunState;/);
 	assert.match(COMPLETED_RUNS_SOURCE, /completedAtMs: run\.completedAtMs,[\s\S]*completedSecondsAgo: run\.completedSecondsAgo,/u);
 	assert.equal((COMPLETED_RUNS_SOURCE.match(/brandName: run\.agentBrandName,/gu) ?? []).length, 1);
 	assert.match(COMPLETED_RUNS_SOURCE, /import \{[\s\S]*AgentList,[\s\S]*type AgentListItem,[\s\S]*toAgentSessionFlyoutItem,[\s\S]*\} from "@\/components\/blocks\/agent-list";/u);
 	assert.match(COMPLETED_RUNS_SOURCE, /import AiAgentIcon from "@atlaskit\/icon\/core\/ai-agent";/u);
 	assert.match(COMPLETED_RUNS_SOURCE, /function toCompletedAgentListItem\(run: JiraIssueCompletedAgentRun\): AgentListItem \{[\s\S]*state: "complete",[\s\S]*title: run\.summary,/u);
-	assert.match(COMPLETED_RUNS_SOURCE, /const finishedLabel = "Finished";/u);
-	assert.match(COMPLETED_RUNS_SOURCE, /if \(props\.runs\.length === 1\) \{[\s\S]*label=\{run\.state === "failed" \? "Failed" : "Finished"\}[\s\S]*showFlyout=\{false\}/u);
+	assert.match(COMPLETED_RUNS_SOURCE, /const finishedLabel = "Complete";/u);
+	assert.match(COMPLETED_RUNS_SOURCE, /if \(props\.runs\.length === 1\) \{[\s\S]*label=\{run\.state === "failed" \? "Failed" : "Complete"\}[\s\S]*showFlyout=\{false\}/u);
 	assert.match(COMPLETED_RUNS_SOURCE, /const hasFailedRun = runs\.some\(\(run\) => run\.state === "failed"\);/u);
 	assert.match(COMPLETED_RUNS_SOURCE, /<section aria-label="Agent review" className="flex w-full min-w-0 flex-col overflow-hidden px-1 py-1">/u);
-	// One finished agent reuses the split chin (avatar + "Finished") and
-	// skips the aggregate flyout. Two or more stay on the Team EU "Finished"
+	// One finished agent reuses the split chin (avatar + "Complete") and
+	// skips the aggregate flyout. Two or more stay on the Team EU "Complete"
 	// chin: generic agent mark, host-owned trailing glyph, HoverCard list.
 	// Failed aggregates keep the trailing error so success never paints over
 	// a failure.

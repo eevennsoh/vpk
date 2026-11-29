@@ -140,7 +140,7 @@ function ProjectButterCrewContent({ assignee, extraAgents = [], cloudAgentSelect
 	const picking = Boolean(onStartAgent) && ((field && !fieldSessionMenu) || view === "picker" || sessions.length === 0);
 	const label = `${members.length ? "Working on this work item. " : ""}${crew.map((member) => `${member.name}, ${member.state}`).join(". ")}. ${onStartAgent ? "Add agent" : "View agent sessions"}`;
 	const firstSession = agentSessions[0];
-	const fieldState = firstSession ? SESSION_STATE[firstSession.state] === "Completed" ? "Finished" : SESSION_STATE[firstSession.state] : "";
+	const fieldState = firstSession ? SESSION_STATE[firstSession.state] === "Completed" ? "Complete" : SESSION_STATE[firstSession.state] : "";
 	const fieldLabel = viewerOnly ? teammateSessionUsageLabel(sessions.length) : firstSession ? showSessionStatus ? `${agentSessions.length === 1 ? firstSession.agent.name : `${agentSessions.length} agents`}: ${fieldState}` : agentSessions.length === 1 ? firstSession.agent.name : `${agentSessions.length} agents` : onStartAgent ? "Add agent" : "No agent sessions";
 	const selectedAgent = phase === "handoff" || phase === "attached" ? preview.agent : null;
 	const selectedSession = selectedAgent ? agentSessions.find(({ id, agent }) => matchesInvocationAgent({ id, name: agent.name }, selectedAgent)) : undefined;

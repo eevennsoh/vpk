@@ -155,9 +155,9 @@ export function getAgentAssignmentDemoAssignedAgents(
 		if (agent.id === "code-reviewer" && options.codeReviewerFinished) {
 			return [{
 				...assigned,
-				status: "Finished",
+				status: "Complete",
 				statusKind: "finished",
-				statusLabel: "Finished",
+				statusLabel: "Complete",
 			}];
 		}
 		return [assigned];

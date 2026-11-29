@@ -27,7 +27,7 @@ test("finished activity preserves the run's human attribution", () => {
 	const activity = toJiraIssueAgentActivityFromCompletedRun(run);
 	assert.deepEqual(activity.invokedBy, invokedBy);
 	assert.equal(activity.state, "completed");
-	assert.equal(activity.label, "Finished");
+	assert.equal(activity.label, "Complete");
 	assert.equal(toJiraIssueAgentActivityFromCompletedRun({ ...run, invokedBy: undefined }).invokedBy, undefined);
 });
 
@@ -107,7 +107,7 @@ test("Jira issue agent activity experimental v2 duplicates the playground with l
 	assert.match(SOURCE, /from "@\/components\/blocks\/jira-issue\/completed-agent-runs-model"/u);
 	assert.doesNotMatch(COMPLETED_RUNS_SOURCE, /export function toJiraIssueAgentActivityFromCompletedRun/u);
 	assert.match(COMPLETED_RUNS_MODEL_SOURCE, /export function toJiraIssueAgentActivityFromCompletedRun/u);
-	assert.match(COMPLETED_RUNS_MODEL_SOURCE, /label: run\.state === "failed" \? "Failed" : "Finished"/u);
+	assert.match(COMPLETED_RUNS_MODEL_SOURCE, /label: run\.state === "failed" \? "Failed" : "Complete"/u);
 	assert.match(COMPLETED_RUNS_MODEL_SOURCE, /export function resolveComfortableCompletedRunViewChat/u);
 	assert.doesNotMatch(AGENT_ACTIVITY_SOURCE, /Open \$\{activities\[0\]\?\.name \?\? "agent"\} in Rovo chat: \$\{rowLabel\}/u);
 });

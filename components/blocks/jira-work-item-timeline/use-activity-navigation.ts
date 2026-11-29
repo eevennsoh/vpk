@@ -7,6 +7,8 @@ import { activityScrollport } from "@/components/blocks/jira-activity/activity-s
 // h-16: the header owns headroom for the timeline hover label above its dots.
 const HEADER_HEIGHT = 64;
 const FEED_CLEARANCE = 12;
+/** Room a row's top needs above the scrollport bottom (where the floating composer sits) to count as in view. */
+const IN_VIEW_ROOM = 160;
 
 /** A scroll position paired with the fractional row index it reads as. */
 type Knot = Readonly<{ scroll: number; index: number }>;
@@ -14,7 +16,12 @@ type Knot = Readonly<{ scroll: number; index: number }>;
 function scrollActivityRow(feed: HTMLDivElement | null, id: string, offset: number) {
 	const row = [...(feed?.querySelectorAll<HTMLElement>("[data-jira-activity-entry-id]") ?? [])].find((node) => node.dataset.jiraActivityEntryId === id);
 	const scrollport = activityScrollport(feed);
-	if (row && scrollport) scrollport.scrollTo({ top: scrollport.scrollTop + row.getBoundingClientRect().top - scrollport.getBoundingClientRect().top - offset, behavior: "auto" });
+	if (!row || !scrollport) return;
+	const rowBounds = row.getBoundingClientRect();
+	const viewport = scrollport.getBoundingClientRect();
+	// A row already in view stays put: jumping it to the reading line slides the whole feed under the reader.
+	if (rowBounds.top >= viewport.top + offset && rowBounds.top < viewport.bottom - IN_VIEW_ROOM) return;
+	scrollport.scrollTo({ top: scrollport.scrollTop + rowBounds.top - viewport.top - offset, behavior: "auto" });
 }
 
 /** Evenly spaced stop for row `index`, so every row is one equal target (`scrubber-entries`). */
