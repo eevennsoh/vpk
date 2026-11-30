@@ -74,7 +74,7 @@ import { ButterList } from "./components/butter-list";
 import { ButterAgentSelectorGallery } from "./components/butter-agent-selector-gallery";
 import { ButterAiSuggestionsControls, ButterAiSuggestionsGallery, type ButterAiSuggestionsView } from "./components/butter-ai-suggestions-gallery";
 import { ButterGalleryWorkItem } from "./components/butter-gallery-work-item";
-import { ButterGalleryAgentSessions, ButterGalleryBoardCard, ButterSessionPermissionControls, type ButterSessionPermission } from "./components/butter-gallery-showcases";
+import { ButterGalleryAgentSessions, ButterGalleryBoardCard, ButterSessionCountControls, ButterSessionPermissionControls, type ButterSessionCount, type ButterSessionPermission } from "./components/butter-gallery-showcases";
 import { JiraForYouProjectButter } from "@/components/projects/jira-for-you";
 import { ButterBoardCardControls, type ButterBoardCardState } from "./components/butter-board-card-controls";
 import type { ButterPullRequestStatus } from "./components/butter-gallery-pull-request";
@@ -85,8 +85,7 @@ import { MERCHANT_PROGRESS_DELAY_MS } from "@/components/blocks/jira-work-item/p
 import { BUTTER_DEFAULT_REPORTER, BUTTER_PAY_CURRENT_USER } from "./data/current-user";
 import { BUTTER_GALLERY_ITEMS } from "./data/gallery-items";
 import { BUTTER_SAVED_FILTERS } from "./data/saved-filters";
-import { BUTTER_GALLERY_SESSIONS, BUTTER_WORK_ITEM_SESSIONS } from "./data/gallery-work-item-sessions";
-
+import { BUTTER_GALLERY_SESSIONS, BUTTER_GALLERY_SINGLE_SESSIONS, BUTTER_WORK_ITEM_SESSIONS } from "./data/gallery-work-item-sessions";
 import { renderButterAgentActivityIndicator } from "./data/agent-activity-indicators";
 import { BUTTER_BOARD_AGENTS, BUTTER_PAY_112_THINKING_MESSAGE_ID, BUTTER_SUGGESTION_DEMO_KEY, butterPay112WorkingParts, getButterPay112ClarificationReply, toButterAgentActivityFromSession } from "@/components/projects/butter-v1/data/presentation-board";
 import { applyAssignedAgentIdsToCard, assignedAgentsFromCard, resumeButterPay112 } from "@/components/projects/butter-v1/lib/list-rows";
@@ -159,6 +158,7 @@ function ButterPageContent(): React.ReactElement {
 	const [collapsedBoardColumns, setCollapsedBoardColumns] = useState<ReadonlySet<string>>(() => new Set());
 	const [agentSelectorResetKey, setAgentSelectorResetKey] = useState(0);
 	const [duplicativeSessionsResetKey, setDuplicativeSessionsResetKey] = useState(0);
+	const [sessionCount, setSessionCount] = useState<ButterSessionCount>("multiple");
 	const [sessionPermission, setSessionPermission] = useState<ButterSessionPermission>("mine");
 	const [agentSessionsResetKey, setAgentSessionsResetKey] = useState(0);
 	const [boardCardResetKey, setBoardCardResetKey] = useState(0);
@@ -238,6 +238,7 @@ function ButterPageContent(): React.ReactElement {
 			<ToggleGroupItem value="merged">Merged PR</ToggleGroupItem>
 			<ToggleGroupItem value="multiple">Multiple PRs</ToggleGroupItem>
 		</ToggleGroup>
+		: selectedId === "duplicative-sessions" ? <ButterSessionCountControls value={sessionCount} onChange={setSessionCount} />
 		: selectedId === "agent-sessions" ? <ButterSessionPermissionControls permission={sessionPermission} onPermissionChange={setSessionPermission} />
 		: selectedId === "board-card" ? <ButterBoardCardControls value={boardCardState} onChange={setBoardCardState} />
 		: suggestionsActive ? <ButterAiSuggestionsControls onViewChange={setSuggestionsView} view={suggestionsView} /> : null;
@@ -286,7 +287,7 @@ function ButterPageContent(): React.ReactElement {
 				</div>
 			</RetainedView>
 			<RetainedView active={selectedId === "duplicative-sessions"} retain>
-				<ButterGalleryWorkItem key={duplicativeSessionsResetKey} compact galleryOpen={galleryOpen} initialSessions={BUTTER_GALLERY_SESSIONS} open={selectedId === "duplicative-sessions"} onClose={() => selectGalleryItem("board")} sessionActivityView={false} />
+				<ButterGalleryWorkItem key={`${sessionCount}:${duplicativeSessionsResetKey}`} compact galleryOpen={galleryOpen} initialSessions={sessionCount === "single" ? BUTTER_GALLERY_SINGLE_SESSIONS : BUTTER_GALLERY_SESSIONS} open={selectedId === "duplicative-sessions"} onClose={() => selectGalleryItem("board")} sessionActivityView={false} />
 			</RetainedView>
 			<RetainedView active={selectedId === "agent-sessions"} retain>
 				<ButterGalleryAgentSessions key={agentSessionsResetKey} active={selectedId === "agent-sessions"} galleryOpen={galleryOpen} permission={sessionPermission} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import AddIcon from "@atlaskit/icon/core/add";
@@ -11,7 +11,7 @@ import type { JiraActivityActor } from "@/components/blocks/jira-activity/jira-a
 import { ContextChip } from "@/components/ui-custom/context-chip";
 import type { AgentSessionItem } from "@/components/blocks/agent-session";
 import { AgentSessionCard } from "@/components/blocks/agent-session/agent-session-card";
-import { matchingAgentSessions } from "@/components/blocks/agent-assignment/components/session-choice-items";
+import { matchingAgentSessions, sessionChoiceTitle } from "@/components/blocks/agent-assignment/components/session-choice-items";
 import { createCommentEntry } from "@/components/blocks/jira-activity/lib/jira-activity-reducer";
 import { getProjectButterReplyExcerpt } from "@/components/blocks/jira-work-item/project-butter/activity-feed-model";
 import { ProjectButterCommentEditor, type ProjectButterCommentEditorHandle } from "@/components/blocks/jira-work-item/project-butter/project-butter-comment-editor";
@@ -79,9 +79,23 @@ export function ProjectButterCommentBar({ active, activityRows, content, keepVis
 	const mentionedAgent = mentions.length === 1 ? agents.find((agent) => agent.name === mentions[0]) : undefined;
 	const matchingSessions = mentionedAgent ? matchingAgentSessions(mentionedAgent, sessions, { includeCompleted: true }) : [];
 	const existingSession = matchingSessions[0];
+	// With only one session to continue, the menu names it and goes straight there instead of asking which.
+	const singleSession = matchingSessions.length === 1 ? existingSession : undefined;
+	const singleSessionTitle = singleSession ? sessionChoiceTitle(singleSession) : undefined;
+	// Stable items: the menu scrolls its selected row into view whenever they change, which would cut off the feed's smooth scroll to the preview.
+	const targetMenuItems = useMemo(() => singleSessionTitle ? SESSION_TARGET_MENU_ITEMS.map((item) => item.id === "continue" ? { ...item, label: `Continue in “${singleSessionTitle}”` } : item) : SESSION_TARGET_MENU_ITEMS, [singleSessionTitle]);
 	const showTargetMenu = Boolean(!replyTarget && existingSession && newSessionAgentName !== mentionedAgent?.name);
 	const menuLength = choosingSession ? matchingSessions.length : SESSION_TARGET_MENU_ITEMS.length;
 	const selectedIndex = Math.max(choosingSession ? -1 : 0, Math.min(selectedTargetIndex, menuLength - 1));
+	// The only session stands in for the session list: while its row is highlighted, the feed highlights and scrolls to it.
+	const singlePreviewId = showTargetMenu && singleSession && selectedIndex === 0 ? singleSession.id : null;
+	const previewRef = useRef(onPreviewSession);
+	useEffect(() => { previewRef.current = onPreviewSession; }, [onPreviewSession]);
+	useEffect(() => {
+		if (!singlePreviewId) return;
+		previewRef.current(singlePreviewId);
+		return () => previewRef.current(null);
+	}, [singlePreviewId]);
 	const reducedMotion = useReducedMotion();
 	const { barRef, elevated, inActivity, revealActivity } = useCommentBarVisibility(active, empty, sidePanel);
 	const visible = active && (keepVisible || Boolean(replyTarget) || empty || expanded || inActivity);
@@ -133,7 +147,8 @@ export function ProjectButterCommentBar({ active, activityRows, content, keepVis
 	}
 	function chooseTarget(choice: "continue" | "new") {
 		if (!existingSession) return;
-		if (choice === "continue") {
+		if (choice === "continue" && singleSession) openSelectedSession(singleSession);
+		else if (choice === "continue") {
 			setChoosingSession(true); setSelectedTargetIndex(0);
 			onPreviewSession(existingSession.id);
 		} else {
@@ -221,9 +236,9 @@ export function ProjectButterCommentBar({ active, activityRows, content, keepVis
 				{choosingSession ? <div className="rich-text-command-menu rich-text-command-menu-borderless w-full!" data-nested="true">
 					<MenuBackButton className={cn("h-9 pl-4 focus-visible:outline-hidden focus-visible:ring-0", selectedIndex === -1 && "bg-bg-neutral-subtle-hovered")} iconSize="compact" onClick={backToTargets} onFocus={() => { setSelectedTargetIndex(-1); onPreviewSession(null); }} onMouseDown={(event) => event.preventDefault()} onMouseEnter={() => { setSelectedTargetIndex(-1); onPreviewSession(null); }} ref={backRef} />
 					<ul aria-label="Choose a session" className="rich-text-command-menu-list p-1 pt-0!" ref={sessionListRef}>
-						{matchingSessions.map((session, index) => <AgentSessionCard animateLayout={false} density="long" hoverTone="menu" isSelected={index === selectedIndex} item={{ ...session, title: session.prompt?.replace(`@${session.agent.name}`, "").trim() || session.title }} key={session.id} onItemHover={(item) => { if (item) setSelectedTargetIndex(index); onPreviewSession(item?.id ?? null); }} onView={() => openSelectedSession(session)} padding="compact" showMoreMenu={false} />)}
+						{matchingSessions.map((session, index) => <AgentSessionCard animateLayout={false} density="long" hoverTone="menu" isSelected={index === selectedIndex} item={{ ...session, title: sessionChoiceTitle(session) }} key={session.id} onItemHover={(item) => { if (item) setSelectedTargetIndex(index); onPreviewSession(item?.id ?? null); }} onView={() => openSelectedSession(session)} padding="compact" showMoreMenu={false} />)}
 					</ul>
-				</div> : <RichTextSuggestionMenu className="rich-text-command-menu-borderless w-full!" emptyLabel="" items={SESSION_TARGET_MENU_ITEMS} onHover={setSelectedTargetIndex} onSelect={(item) => chooseTarget(item.id === "new" ? "new" : "continue")} selectedIndex={selectedIndex} title="Choose agent session" />}
+				</div> : <RichTextSuggestionMenu className="rich-text-command-menu-borderless w-full!" emptyLabel="" items={targetMenuItems} onHover={setSelectedTargetIndex} onSelect={(item) => chooseTarget(item.id === "new" ? "new" : "continue")} selectedIndex={selectedIndex} title="Choose agent session" />}
 			</div> : null}
 			<div onFocusCapture={() => setExpanded(true)}>
 				<ProjectButterCommentEditor agents={agents} focusRequest={focusRequest + replyFocusRequest} inputContext={replyTarget ? <ReplyContextChip entries={content.activityEntries} target={replyTarget} session={replySession} onRemove={() => { onClearReply?.(); setFocusRequest((value) => value + 1); }} /> : undefined} instructionPlaceholderForAgent={mentionedAgent && (showTargetMenu || newSessionAgentName === mentionedAgent.name) ? mentionedAgent.name : undefined} onCancel={cancel} onMentionChange={(names, hasAny) => { setMentions(names); setHasMentions(hasAny); if (!names.includes(mentionedAgent?.name ?? "")) { setNewSessionAgentName(null); setSelectedTargetIndex(0); setChoosingSession(false); onPreviewSession(null); } }} onReplyMentionRemove={onClearReply} onSave={submit} onValueChange={(value) => { currentDraft.current = value; content.setCommentDraft(value); }} ref={editorRef} replyMention={replyAgent ? { agent: replyAgent, requestKey: replyFocusRequest } : undefined} value={content.commentDraft} />

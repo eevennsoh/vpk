@@ -57,7 +57,7 @@ function ButterListAgentCellContent({ agentCatalog, onAgentAssigned, onAssignedA
 	const allowPuzzle = shouldCycle && Boolean(selectedAgent && cohort.some(({ id, agent }) => matchesInvocationAgent({ id, name: agent.name }, selectedAgent)));
 	return (
 			<div className="group/jira-issue flex min-w-0 items-center gap-2" data-butter-agent-surface>
-				{canAssign ? <ProjectButterAddAgent alwaysVisible side="left" issueKey={row.issueKey} assignment={{
+				{canAssign ? <ProjectButterAddAgent reveal={sessions.length > 0 ? "always" : "row"} side="left" issueKey={row.issueKey} assignment={{
 					agents: agentCatalog,
 					assignedAgents: assignedSessions.map((agent) => ({ ...agent, byline: agent.byline ?? "" })),
 					onAgentAssign: (agent) => onAgentAssigned?.(row.issueKey, agent),
