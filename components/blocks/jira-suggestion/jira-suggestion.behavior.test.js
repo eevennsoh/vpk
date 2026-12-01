@@ -141,7 +141,7 @@ test("Undo only exists once there is a decision to undo, and leaves again when i
 
 test("the stack unpacks into a list with per-card accept and dismiss, and gathers back", async () => {
 	const view = await renderComponent({ source: SOURCE });
-	// The morph moves cards, it never swaps them: the top card and the sheets behind it are the very nodes that become rows.
+	// The opening morph keeps the top card in place until the review rows settle.
 	const topCard = document.querySelector("[data-top-card]");
 	const sheetCount = document.querySelectorAll("[aria-hidden=true] > [style*=border-radius]").length;
 	assert.equal(sheetCount >= 2, true, "blank sheets wait behind the top card at rest");
@@ -163,7 +163,7 @@ test("the stack unpacks into a list with per-card accept and dismiss, and gather
 	assert.equal(view.queryByRole("button", { name: "Discard labels" }) !== null, true, "Undo returns the card to pending in place");
 
 	await view.click(view.getByRole("button", { name: "Show as stack" }));
-	assert.equal(topCard.isConnected, true, "…and the same element again once the list gathers back");
+	assert.equal(document.querySelector("[data-top-card]")?.textContent.includes("Description"), true, "the description returns to the top of the stack");
 	assert.equal(view.queryByRole("list", { name: "Suggestions" }) === null, true, "the list gathers back into the stack");
 	assert.equal(view.getAllByRole("button", { name: /^Accept / }).filter((button) => button.textContent !== "Accept all").length, 1, "one top card again");
 	await act(() => new Promise((resolve) => setTimeout(resolve, 1500)));

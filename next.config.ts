@@ -73,9 +73,8 @@ const nextConfig: NextConfig = {
 	}),
 	// Button, Spinner, Select and Tag are imported by the global UI. The default split can copy
 	// them into app/layout and shared chunks when other demos use the same dependencies. One
-	// named chunk keeps a single copy that every route shares. The two logo maps (C-8g) hold one
-	// loader per logo; they are small enough that the default split copied them into every chunk
-	// that renders a logo, so they get one named chunk as well.
+	// named chunk keeps a single copy that every route shares. The logo registry and per-logo
+	// loaders also share one named chunk to avoid duplication across route layouts.
 	webpack: (config, { isServer }) => {
 		if (!motionPlusAvailable) {
 			config.resolve.alias = {
@@ -89,7 +88,7 @@ const nextConfig: NextConfig = {
 			splitChunks.cacheGroups = {
 				...splitChunks.cacheGroups,
 				uiPrimitives: { chunks: "all", enforce: true, name: "ui-primitives", priority: 30, test: /[\\/]components[\\/]ui[\\/](button|empty|spinner|select|select-tags|tag)\.tsx$/ },
-				logoMaps: { chunks: "all", enforce: true, name: "logo-maps", priority: 30, test: /[\\/]components[\\/]ui[\\/](data[\\/]logo-data\.ts|data[\\/]logo-third-party-icons\.ts|lazy-glyph\.tsx)$/ },
+				logoMaps: { chunks: "all", enforce: true, name: "logo-maps", priority: 30, test: /[\\/]components[\\/]ui[\\/](data[\\/]logo-data\.ts|data[\\/]logo-third-party-(?:data|icons)\.ts|lazy-glyph\.tsx)$/ },
 			};
 		}
 		return config;

@@ -31,62 +31,8 @@ export function draftThreadInstruction(sources: readonly JiraActivityReply[]) {
 	const context = [recap.text, ...sources.slice(recap.fixtureReplyCount).map((reply) => `${reply.actor.name}: ${reply.body}`)].join("\n\n");
 	return `Follow up on the work-item discussion:\n\n${context}\n\nAddress the agreed changes and report what you verified. Flag any open questions before proceeding.`;
 }
-// A status change leading the shown replies brings its own top padding, so the disclosure drops its bottom padding
-// and the gap above the status matches the gap below it.
-export const THREAD_DISCLOSURE_SPACING = "[&_[data-jira-activity-replies-disclosure]]:pt-0 [&_[data-jira-activity-replies-disclosure]]:pb-6 [&_[data-jira-activity-entry-id]:has([aria-label=Replies]>:not([hidden],[aria-hidden]):not(:not([hidden],[aria-hidden])~*)>*>:first-child>[data-jira-activity-entry-id])_[data-jira-activity-replies-disclosure]]:pb-0 [&_[data-jira-activity-card-body]:has(>[data-jira-activity-thread-stem])]:pb-3 [&_[aria-label=Replies]>:not([hidden],[aria-hidden]):not(:not([hidden],[aria-hidden])~*)]:pt-0 [&_[aria-label=Replies]>:not([hidden],[aria-hidden]):not(:not([hidden],[aria-hidden])~*)>*]:pt-0 [&_[aria-label=Replies]>[aria-hidden]>*]:pt-0 [&_[aria-label=Replies]>:last-child:not([data-jira-activity-entry-id])>*]:pb-0 [&_:has(>div>div[data-jira-activity-entry-id])_[aria-label=Replies]>:last-child:not([data-jira-activity-entry-id])>*]:pb-3!";
-const VISIBLE_REPLIES_THREAD_RAIL = [
-	"[&_[data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden])>div:not([hidden])):not(:has([aria-hidden=true]_[aria-label=Replies]))_[data-jira-activity-thread-stem]]:bg-bg-accent-gray-subtler",
-	"[&_[data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden])>div:not([hidden])):not(:has([aria-hidden=true]_[aria-label=Replies]))_[data-jira-activity-thread-stem]]:[background-image:none]",
-	"[&_[data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden])>div:not([hidden])):not(:has([aria-hidden=true]_[aria-label=Replies]))_[data-jira-activity-replies-disclosure]>[data-jira-activity-thread-continuation]]:bg-bg-accent-gray-subtler",
-	"[&_[data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden])>div:not([hidden])):not(:has([aria-hidden=true]_[aria-label=Replies]))_[data-jira-activity-replies-disclosure]>[data-jira-activity-thread-continuation]]:[background-image:none]",
-	"[&_[data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden])>div:not([hidden])):not(:has([aria-hidden=true]_[aria-label=Replies]))_[data-jira-activity-replies-disclosure]>[data-jira-activity-thread-continuation]]:[mask-image:none]",
-].join(" ");
-const HIDDEN_REPLIES_THREAD_RAIL = [
-	"[&_[data-jira-activity-entry-id]:has([aria-hidden=true]_[aria-label=Replies]):not(:has([data-summary-active])):not(:has(button[aria-label^=Unpin]))_[data-jira-activity-thread-stem]]:hidden",
-	"[&_[data-jira-activity-entry-id]:has([aria-hidden=true]_[aria-label=Replies]):not(:has([data-summary-active])):not(:has(button[aria-label^=Unpin]))_[data-jira-activity-replies-disclosure]>[data-jira-activity-thread-continuation]]:hidden",
-].join(" ");
-const PINNED_COLLAPSED_THREAD_RAIL = [
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-card]:has(>[data-jira-activity-card-body]>[data-jira-activity-thread-stem])]:relative!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-card-body]:has(>[data-jira-activity-thread-stem])]:static!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-stem]]:bottom-8!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-stem]]:bg-transparent!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-stem]]:border-l!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-stem]]:border-dashed!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-stem]]:border-border!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-stem]]:[mask-image:linear-gradient(to_bottom,black_60%,transparent)]!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-continuation]]:hidden!",
-	"[&_[data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure]>div>button[aria-expanded=true]))_[data-jira-activity-thread-branch]]:hidden!",
-].join(" ");
-export const SESSION_THREAD_RAIL = [
-	"[&_[data-jira-activity-replies-disclosure]:not(:has(>div>button[aria-expanded=true]))]:pb-0",
-	"[&_[data-jira-activity-entry-id]:not(:has([data-summary-active]))_[data-jira-activity-card]:has(>[data-jira-activity-card-body]>[data-jira-activity-thread-stem])]:relative",
-	"[&_[data-jira-activity-entry-id]:not(:has([data-summary-active]))_[data-jira-activity-card-body]:has(>[data-jira-activity-thread-stem])]:static",
-	"[&_[data-jira-activity-entry-id]:not(:has([data-summary-active]))_[data-jira-activity-thread-stem]]:bottom-8",
-	"[&_[data-jira-activity-entry-id]:not(:has([data-summary-active]))_[data-jira-activity-thread-stem]]:[mask-image:linear-gradient(to_bottom,black_calc(100%-32px),transparent)]",
-	"[&_[data-jira-activity-entry-id]:not(:has([data-summary-active]))_[data-jira-activity-thread-continuation]]:hidden",
-	"[&_[data-jira-activity-entry-id]:not(:has([data-summary-active]))_[data-jira-activity-thread-branch]]:[clip-path:inset(0_0_0_1px)]",
-	"[&_[data-summary-thread-branch]]:[clip-path:none]",
-	"[&_[data-jira-activity-card]:has([data-summary-active])>[data-jira-activity-card-body]]:relative!",
-	"[&_[data-jira-activity-card]:has([data-summary-active])_[data-jira-activity-thread-stem]]:bottom-0!",
-	"[&_[data-jira-activity-card]:has([data-summary-active])_[data-jira-activity-thread-stem]]:[mask-image:none]!",
-	"[&_[data-jira-activity-card]:has([data-summary-active])_[data-jira-activity-thread-continuation]]:block!",
-	"[&_[data-jira-activity-card]:has([data-summary-active])_[data-jira-activity-thread-continuation]]:[mask-image:none]!",
-	"[&_[data-jira-activity-replies-disclosure]:not(:has(>div>button[aria-expanded=true]))>[data-jira-activity-thread-continuation]]:[mask-image:linear-gradient(to_bottom,black,transparent)]",
-	THREAD_DISCLOSURE_SPACING,
-	"[&_[data-jira-activity-replies-disclosure]:has(>div>button[aria-expanded=true])>[data-jira-activity-thread-continuation]]:[mask-image:none]",
-	VISIBLE_REPLIES_THREAD_RAIL,
-	HIDDEN_REPLIES_THREAD_RAIL,
-	PINNED_COLLAPSED_THREAD_RAIL,
-].join(" ");
-export const PINNED_THREAD_RAIL = [
-	"[&>div>ol>li:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-group-separator]))]:mb-3",
-	"[&>div>ol>li:has([data-jira-activity-group-separator])]:mb-10",
-	"[&>div>ol>li:has(button[aria-label^=Unpin]):not([data-jira-activity-has-more])_[data-jira-activity-timeline-stem]]:hidden",
-	VISIBLE_REPLIES_THREAD_RAIL,
-	HIDDEN_REPLIES_THREAD_RAIL,
-	PINNED_COLLAPSED_THREAD_RAIL,
-].join(" ");
-export const SUMMARY_TRANSITION = "[&_[data-jira-activity-entry-id]:has([data-summary-avatar-stack])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:transition-[padding] [&_[data-jira-activity-entry-id]:has([data-summary-avatar-stack])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:duration-slow [&_[data-jira-activity-entry-id]:has([data-summary-avatar-stack])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ease-out-practical [&_[data-jira-activity-entry-id]:has([data-summary-avatar-stack])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:motion-reduce:transition-none";
+export const SESSION_THREAD_RAIL = "butter-session-thread-rail butter-thread-rail butter-thread-disclosure";
+export const SUMMARY_TRANSITION = "butter-summary-transition";
 export const SUMMARIZED_THREAD = "[&_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ps-(--summary-header-inset)";
 const FOLD_TRANSITION = "transition-[grid-template-rows,opacity] duration-slow ease-out-practical motion-reduce:transition-none";
 const AVATAR_SIZE = 24;

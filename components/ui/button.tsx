@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils"
 const defaultButtonSize =
 	"h-8 gap-1.5 px-3 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"
 const compactIconSize =
-	"[&_[data-slot=icon]:not([class*='size-'])]:size-3! [&_[data-slot=icon]:not([class*='size-'])>span]:size-3! [&_svg:not([class*='size-'])]:size-3!"
+	"[&_[data-slot=icon]:not([class*='size-'])]:size-3! [&_[data-slot=icon]:not([class*='size-'])>span]:size-3! [&_[data-slot=icon]_svg:not([class*='size-'])]:size-3! [&>svg:not([class*='size-'])]:size-3!"
 const defaultIconSize =
-	"[&_[data-slot=icon]:not([class*='size-'])]:size-4! [&_[data-slot=icon]:not([class*='size-'])>span]:size-4! [&_svg:not([class*='size-'])]:size-4!"
+	"[&_[data-slot=icon]:not([class*='size-'])]:size-4! [&_[data-slot=icon]:not([class*='size-'])>span]:size-4! [&_[data-slot=icon]_svg:not([class*='size-'])]:size-4! [&>svg:not([class*='size-'])]:size-4!"
 const compactButtonSize =
 	`h-6 gap-1.5 rounded-md px-3 in-data-[slot=button-group]:rounded-md ${compactIconSize}`
 const defaultIconButtonSize = "size-8"
@@ -24,7 +24,7 @@ const selectedButtonState =
 	"aria-pressed:bg-bg-selected aria-pressed:text-text-selected aria-pressed:border-border-selected aria-pressed:hover:bg-bg-selected-hovered aria-pressed:active:bg-bg-selected-pressed aria-pressed:[&_[data-slot=icon]]:text-icon-selected aria-pressed:[&_svg]:text-icon-selected aria-expanded:bg-bg-selected aria-expanded:text-text-selected aria-expanded:border-border-selected aria-expanded:hover:bg-bg-selected-hovered aria-expanded:active:bg-bg-selected-pressed aria-expanded:[&_[data-slot=icon]]:text-icon-selected aria-expanded:[&_svg]:text-icon-selected"
 
 const buttonVariants = cva(
-	`${selectedButtonState} focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-[background-color,border-color,box-shadow,color,opacity] [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none`,
+	`${selectedButtonState} focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 [&_[data-slot=icon]_svg:not([class*='size-'])]:size-4 [&>svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-[background-color,border-color,box-shadow,color,opacity] [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none`,
 	{
 		variants: {
 			selectedAppearance: {

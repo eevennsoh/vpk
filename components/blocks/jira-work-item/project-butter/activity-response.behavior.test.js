@@ -347,7 +347,7 @@ test("a reply that finishes after another comment appears at the end of the thre
 	assert.equal(response?.closest("[hidden]") === null, true);
 });
 
-test("owned session replies stay private until the agent response is added publicly", { timeout: 45000 }, async () => {
+test("owned session replies stay private until the agent response is added publicly", async (t) => {
 	const view = await renderComponent({
 		source: `import React from "react";
 			import { ThemeWrapper } from "@/components/utils/theme-wrapper";
@@ -360,12 +360,13 @@ test("owned session replies stay private until the agent response is added publi
 				return <ThemeWrapper><button onClick={() => content.submitActivityReply("invocation-private-test", "Please review this", ["claude"], { session })}>Send private request</button><button onClick={() => setShowProgress((shown) => !shown)}>Toggle progress</button><ProjectButterActivity content={content} onOpenSession={() => {}} sessions={[session]} sidePanel={false} latestReplyEntryIds={new Set(["invocation-private-test"])} showAgentReplyProgress={showProgress} /></ThemeWrapper>;
 			}`,
 	});
+	t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
 	await view.click(view.getByRole("button", { name: "Send private request" }));
 	let thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-private-test"]');
 	assert.equal(thread.textContent.includes("Please review this"), true);
 	assert.equal(thread.textContent.includes("Only visible to you"), true);
 	assert.equal(thread.textContent.includes("👀"), false);
-	await act(async () => { await new Promise((resolve) => setTimeout(resolve, 2200)); });
+	await act(async () => t.mock.timers.tick(2000));
 	thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-private-test"]');
 	assert.equal(thread.textContent.includes("👀"), true);
 	assert.equal(thread.textContent.includes("I've received your request"), false);
@@ -377,11 +378,9 @@ test("owned session replies stay private until the agent response is added publi
 	assert.equal(Boolean(thread.querySelector('[role="progressbar"][aria-label="Agent is preparing a reply"]')), true);
 	await view.click(view.getByRole("button", { name: "Toggle progress" }));
 	assert.equal(Boolean(thread.querySelector('[role="progressbar"][aria-label="Agent is preparing a reply"]')), false);
-	const replyDeadline = Date.now() + 20000;
-	do {
-		await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
-		thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-private-test"]');
-	} while (!thread.textContent.includes("I've received your request") && Date.now() < replyDeadline);
+	await act(async () => t.mock.timers.tick(1000));
+	t.mock.timers.reset();
+	thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-private-test"]');
 	assert.equal(thread.textContent.includes("I've received your request"), true);
 	assert.equal(thread.textContent.includes("Only visible to you"), true);
 	const replyRows = () => [...thread.querySelectorAll('[aria-label="Replies"] > div')];
