@@ -12,6 +12,7 @@ test("expanding and collapsing a suggestion keeps its corners round", async ({ p
 	await expect(paper).toHaveCSS("border-top-left-radius", "8px");
 	for (const expanded of [true, false]) {
 		const samples = await why.evaluate(async (button) => {
+			if (!(button instanceof HTMLButtonElement)) throw new Error("Suggestion reason button is missing");
 			const paper = button.closest('[data-suggestion-field]')?.firstElementChild;
 			if (!(paper instanceof HTMLElement)) throw new Error("Suggestion card is missing");
 			const values: { radius: string; x: number; y: number; height: number }[] = [];
