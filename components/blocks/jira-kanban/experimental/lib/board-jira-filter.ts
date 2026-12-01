@@ -58,7 +58,7 @@ export function boardJiraFilterFields(columns: readonly JiraKanbanColumnData[], 
 	const options = (values: readonly string[]) => [...new Set(values)].map((value) => ({ value, label: value }));
 	return [
 		{ id: "agentStatus", label: "Agent status", multiple: true, options: [
-			{ value: "working", label: "Working" }, { value: "needsInput", label: "Needs input" }, { value: "finished", label: "Finished" },
+			{ value: "working", label: "Working" }, { value: "needsInput", label: "Needs input" }, { value: "finished", label: "Complete" },
 		] },
 		{ id: "prStatus", label: "Pull request", multiple: true, options: [
 			{ value: "draft", label: "Draft" }, { value: "open", label: "Open" }, { value: "failed", label: "Failed" },

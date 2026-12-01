@@ -8,7 +8,7 @@ const fields: readonly FilterChipField[] = [
 	{ id: "agentStatus", label: "Agent status", options: [
 		{ value: "needsInput", label: "Needs input" },
 		{ value: "working", label: "Working" },
-		{ value: "finished", label: "Finished" },
+		{ value: "finished", label: "Complete" },
 	] },
 	{ id: "priority", label: "Priority", options: [
 		{ value: "high", label: "High" },

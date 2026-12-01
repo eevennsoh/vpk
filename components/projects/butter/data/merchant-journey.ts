@@ -54,7 +54,7 @@ export function projectMerchantJourneyActivities(activities: readonly JourneyAct
 	const projected: JourneyActivity = {
 		...source,
 		state: phase === "merged" ? "completed" : "working",
-		...(source.merchantJourneyCreated ? { label: phase === "merged" ? "Finished" : "Working" } : {}),
+		...(source.merchantJourneyCreated ? { label: phase === "merged" ? "Complete" : "Working" } : {}),
 	};
 	return existing
 		? activities?.map((activity) => activity.id === sessionId ? projected : activity)

@@ -12,7 +12,7 @@ async function openBoard(page: Page): Promise<void> {
 test("finished agent sessions show their Cloud metadata in the assignment flyout", async ({ page }) => {
 	await openBoard(page);
 	const doneItems = page.getByRole("region", { name: "Done work items" });
-	await doneItems.getByRole("button", { name: "Claude: Finished", exact: true }).click();
+	await doneItems.getByRole("button", { name: "Claude: Complete", exact: true }).click();
 	const flyout = page.locator("[data-slot='popover-content']").filter({ hasText: "This week" });
 	await expect(flyout.getByRole("img", { name: "Cloud session", exact: true })).toBeVisible();
 	await expect(flyout.getByText("This week", { exact: true })).toBeVisible();

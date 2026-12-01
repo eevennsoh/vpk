@@ -137,10 +137,10 @@ function assignedStatusFromActivityState(
 		case "done":
 		case "failed":
 		case "review":
-			return { statusKind: "finished", statusLabel: "Finished" };
+			return { statusKind: "finished", statusLabel: "Complete" };
 		case undefined:
 			return fallback === "finished"
-				? { statusKind: "finished", statusLabel: "Finished" }
+				? { statusKind: "finished", statusLabel: "Complete" }
 				: { statusKind: "working", statusLabel: "Working" };
 		default:
 			return { statusKind: "idle", statusLabel: "Assigned" };

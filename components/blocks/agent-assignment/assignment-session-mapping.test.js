@@ -49,7 +49,7 @@ test("maps every assigned-agent status to the session and activity states users 
 	const cases = [
 		{ activity: "working", label: "Working", session: "running", statusKind: "working" },
 		{ activity: "awaiting-input", label: "Needs input", session: "needs-input", statusKind: "needs-input" },
-		{ activity: "completed", label: "Finished", session: "complete", statusKind: "finished" },
+		{ activity: "completed", label: "Complete", session: "complete", statusKind: "finished" },
 		{ activity: "completed", label: "Reviewing", session: "complete", statusKind: "idle" },
 	];
 

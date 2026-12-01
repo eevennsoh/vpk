@@ -792,3 +792,47 @@ test("the original playground can select the horizontal-group variation", async 
 		playground.getByRole("textbox", { name: "Orbit curvature", exact: true }),
 	).toHaveValue("2");
 });
+
+test("horizontal-group morph keeps one copy of each avatar and survives a busy main thread", async ({ page }) => {
+	await page.goto(`${BASE_URL}/components/ui-custom/human-agent-avatar#horizontal-group`);
+	const playground = page.locator("[data-human-agent-avatar-group-playground]");
+	await playground.getByRole("textbox", { name: "Pause between turns", exact: true }).fill("1200");
+	const frame = playground.locator('[data-slot="human-agent-avatar"]');
+	await frame.scrollIntoViewIfNeeded();
+	await playground.getByRole("button", { name: "Replay avatar animation", exact: true }).click();
+	const samples = await frame.evaluate(async (root) => {
+		const out: { t: number; humans: number; width: number }[] = [];
+		const start = performance.now();
+		let blocked = false;
+		const observer = new MutationObserver(() => {
+			// The first swap: block the main thread for 120ms, like an expanding thread does in a dev build.
+			if (blocked) return;
+			blocked = true;
+			const until = performance.now() + 120;
+			while (performance.now() < until) { /* busy */ }
+		});
+		observer.observe(root, { attributes: true, attributeFilter: ["data-composition"] });
+		await new Promise<void>((resolve) => {
+			const tick = () => {
+				const humans = [...root.querySelectorAll('[data-avatar-role="human"]')];
+				const box = humans[0]?.getBoundingClientRect();
+				const origin = root.getBoundingClientRect();
+				// Position plus size: the dot travels and (at some sizes) shrinks, so this moves on every morph.
+				out.push({ t: performance.now() - start, humans: humans.length, width: box ? box.left - origin.left + box.top - origin.top + box.width : 0 });
+				if (performance.now() - start < 1200) requestAnimationFrame(tick);
+				else resolve();
+			};
+			requestAnimationFrame(tick);
+		});
+		observer.disconnect();
+		return out;
+	});
+	expect(samples.every((sample) => sample.humans === 1), "never a second, fading copy of the human avatar").toBe(true);
+	const widths = samples.map((sample) => Math.round(sample.width * 10) / 10);
+	expect(new Set(widths).size, `sampled: ${widths.join(",")}`).toBeGreaterThan(1);
+	const low = Math.min(...widths);
+	const high = Math.max(...widths);
+	// The morph runs on the compositor, so after the blocked frame it is mid-flight rather than already at its end.
+	const between = widths.filter((width) => width > low + 0.5 && width < high - 0.5);
+	expect(between.length, `intermediate sizes: ${widths.join(",")}`).toBeGreaterThan(0);
+});

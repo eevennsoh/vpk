@@ -18,7 +18,7 @@ test("agent row tooltips map running, waiting, and completed sessions", async ()
 	);
 	assert.equal(
 		agentRowStatusTooltip([{ agentId: "claude-code", status: "completed" }], "claude-code"),
-		"Finished",
+		"Complete",
 	);
 });
 

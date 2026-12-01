@@ -1,4 +1,5 @@
 import { PROJECT_BUTTER_SESSION_EPOCH, PROJECT_BUTTER_SESSIONS, type ProjectButterSessionItem } from "@/components/blocks/jira-work-item/project-butter/data";
+import { matchingAgentSessions } from "@/components/blocks/agent-assignment/components/session-choice-items";
 import { projectButterPersonAvatar } from "@/components/blocks/jira-work-item/project-butter/people";
 import { BUTTER_PAY_CURRENT_USER } from "@/components/projects/butter-v1/data/current-user";
 
@@ -7,6 +8,12 @@ export const BUTTER_GALLERY_SESSIONS: readonly ProjectButterSessionItem[] = PROJ
 	invokedBy: { name: BUTTER_PAY_CURRENT_USER.name, avatarSrc: BUTTER_PAY_CURRENT_USER.avatarSrc },
 	role: "owner",
 }));
+
+/** The same work item when each agent has only one session to continue: its newest. */
+export const BUTTER_GALLERY_SINGLE_SESSIONS: readonly ProjectButterSessionItem[] = BUTTER_GALLERY_SESSIONS.filter((session) => {
+	const continuable = matchingAgentSessions({ id: session.agent.id ?? session.agent.name, name: session.agent.name }, BUTTER_GALLERY_SESSIONS, { includeCompleted: true });
+	return !continuable.includes(session) || continuable[0] === session;
+});
 
 export const BUTTER_WORK_ITEM_SESSIONS: readonly ProjectButterSessionItem[] = [...BUTTER_GALLERY_SESSIONS
 	.filter((session) => session.id === "butter-coding" || session.id === "butter-cursor-forecast")

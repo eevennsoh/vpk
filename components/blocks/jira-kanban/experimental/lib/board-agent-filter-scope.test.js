@@ -130,7 +130,7 @@ test("scoped columns report the surviving card count, not the original", () => {
 	assert.equal(scoped.find((column) => column.title === "To do").count, 0);
 });
 
-test("Working and Finished scope to their own linked chrome", () => {
+test("Working and Complete scope to their own linked chrome", () => {
 	const working = filterJiraKanbanColumnsByAgentFilter(columnsFixture(), "working");
 	const finished = filterJiraKanbanColumnsByAgentFilter(columnsFixture(), "finished");
 

@@ -17,9 +17,10 @@ test("the journey agent finishes after the card arrives in Done", async ({ page 
 	await steps.getByRole("button", { name: "Done" }).click();
 	await expect(page.locator('[data-issue-drop-flight="PAY-999"]')).toBeAttached();
 	await expect(card).toHaveAttribute("data-board-column-title", "Done");
+	// Done moves the card straight from In progress, so it stays Working until it lands.
 	await expect(card.locator('[data-slot="jira-issue-agent-row"]')).toContainText("Working");
-	await expect(card.getByRole("button", { name: "Claude: Finished" })).toBeVisible();
-	await expect(card.getByRole("button", { name: "Claude: Finished" })).toHaveCount(0, { timeout: 10_000 });
+	await expect(card.getByRole("button", { name: "Claude: Complete" })).toBeVisible();
+	await expect(card.getByRole("button", { name: "Claude: Complete" })).toHaveCount(0, { timeout: 10_000 });
 	await expect(card).toBeVisible();
 });
 
@@ -34,8 +35,8 @@ test("the journey agent finishes after moving to Done with reduced motion", asyn
 	await expect(card).toHaveAttribute("data-board-column-title", "In progress");
 	await steps.getByRole("button", { name: "Done" }).click();
 	await expect(card).toHaveAttribute("data-board-column-title", "Done");
-	await expect(card.getByRole("button", { name: "Claude: Finished" })).toBeVisible();
-	await expect(card.getByRole("button", { name: "Claude: Finished" })).toHaveCount(0, { timeout: 10_000 });
+	await expect(card.getByRole("button", { name: "Claude: Complete" })).toBeVisible();
+	await expect(card.getByRole("button", { name: "Claude: Complete" })).toHaveCount(0, { timeout: 10_000 });
 });
 
 for (const [answer, reply] of [
@@ -173,6 +174,8 @@ test("Claude starts before moving the work item to In progress", async ({ page }
 	await expect(card).toHaveAttribute("data-board-column-title", "To do");
 	await expect(statusChange).toHaveCount(0);
 	await page.clock.fastForward(3_000);
+	// A new invocation thread starts pinned, and a pinned thread folds its replies.
+	await thread.locator("[data-jira-activity-replies-disclosure] button").click();
 	await expect(thread.getByText(/I.m looking into this issue now/)).toBeVisible({ timeout: 6_000 });
 	await expect(statusChange).toHaveCount(0);
 	await item.getByRole("button", { name: "Close Project butter work item" }).click();
@@ -180,7 +183,8 @@ test("Claude starts before moving the work item to In progress", async ({ page }
 	await page.clock.fastForward(2_000);
 	await expect(card).toHaveAttribute("data-board-column-title", "In progress");
 	await card.locator('[data-slot="jira-issue-card"]').click();
-	await expect(statusChange).toContainText("changed status from To do to In progress", { timeout: 6_000 });
+	await thread.locator('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]').click();
+	await expect(statusChange).toContainText("changed status from To do → In progress", { timeout: 6_000 });
 	await expect(item.getByRole("button", { name: "Change status, In progress" })).toBeVisible();
 	await item.getByRole("button", { name: "Close Project butter work item" }).click();
 	await page.getByRole("button", { name: "Reset", exact: true }).click();
@@ -194,6 +198,28 @@ test("Claude starts before moving the work item to In progress", async ({ page }
 	await expect(card).toHaveAttribute("data-board-column-title", "To do");
 });
 
+test("jumping to Fix PR lands the card without sliding board cards under each other", async ({ page }) => {
+	await page.setViewportSize({ width: 1600, height: 1000 });
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-v1"));
+	await expect(page.locator('[data-issue-key="PAY-999"][data-board-column-title="To do"]')).toBeVisible();
+	const overlaps = await page.evaluate(() => new Promise<string[]>((resolve) => {
+		const found = new Set<string>();
+		const started = performance.now();
+		[...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Fix PR")?.click();
+		const sample = () => {
+			for (const column of ["To do", "In progress"]) {
+				const rects = [...document.querySelectorAll<HTMLElement>(`[data-butter-board-surface] [data-board-column-title="${column}"][data-issue-key]`)].map((card) => ({ key: card.dataset.issueKey, rect: card.getBoundingClientRect() })).sort((a, b) => a.rect.top - b.rect.top);
+				for (let index = 1; index < rects.length; index += 1) if (rects[index].rect.top < rects[index - 1].rect.bottom - 1) found.add(`${rects[index - 1].key}/${rects[index].key}`);
+			}
+			if (performance.now() - started < 1500) requestAnimationFrame(sample);
+			else resolve([...found]);
+		};
+		sample();
+	}));
+	expect(overlaps).toEqual([]);
+});
+
 test("the journey keeps its embedded session card across stages and rewind", async ({ page }) => {
 	await page.setViewportSize({ width: 1600, height: 1000 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
@@ -201,13 +227,13 @@ test("the journey keeps its embedded session card across stages and rewind", asy
 	await page.getByRole("button", { name: "Close gallery" }).click();
 	const item = page.getByRole("dialog", { name: "Project butter" });
 	const card = page.locator('[data-issue-key="PAY-999"][data-board-column-title] [data-slot="jira-issue-card"]');
-	for (const step of ["In progress", "Pull request", "Fix checks", "Done", "In progress"]) {
+	for (const step of ["In progress", "Open PR", "Fix PR", "Done", "In progress"]) {
 		if (await item.isVisible()) await item.getByRole("button", { name: "Close Project butter work item" }).click();
 		await page.getByRole("button", { name: step, exact: true }).click();
 		if (!await item.isVisible()) await card.click();
 		const thread = item.locator('[data-jira-activity-entry-id^="invocation-"]');
 		await expect(thread.locator("[data-project-butter-session-start]")).toContainText("Improve merchant onboarding");
-		await expect(thread.locator("[data-project-butter-session-start]")).toContainText(step === "Done" ? "Finished" : "Working");
+		await expect(thread.locator("[data-project-butter-session-start]")).toContainText(step === "Done" ? "Complete" : "Working");
 	}
 });
 
@@ -217,7 +243,7 @@ test("journey checks wait for the PR card before progressing and fixing", async 
 	await page.clock.install();
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Close gallery" }).click();
-	await page.getByRole("button", { name: "Pull request", exact: true }).click();
+	await page.getByRole("button", { name: "Open PR", exact: true }).click();
 	const card = page.locator('[data-issue-key="PAY-999"][data-board-column-title] [data-slot="jira-issue-card"]');
 	await card.click();
 	const item = page.getByRole("dialog", { name: "Project butter" });
@@ -235,7 +261,7 @@ test("journey checks wait for the PR card before progressing and fixing", async 
 	}
 	await expect(flyout).toContainText("Merged");
 	await item.getByRole("button", { name: "Close Project butter work item" }).click();
-	await page.getByRole("button", { name: "Fix checks", exact: true }).click();
+	await page.getByRole("button", { name: "Fix PR", exact: true }).click();
 	await expect(development).toHaveAttribute("data-project-butter-development", "failed");
 	await page.clock.fastForward(20_000);
 	await expect(development).toHaveAttribute("data-project-butter-development", "failed");
@@ -415,4 +441,20 @@ test("journey board filters survive switching gallery tiles", async ({ page }) =
 	await expect(page.getByRole("region", { name: "Payments SDK v2 Kanban board" })).toBeVisible();
 	await page.getByRole("button", { name: "Select e2e Journey" }).click();
 	await expect(filter).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Reset restarts the journey on the step being shown instead of returning to Invoke", async ({ page }) => {
+	const flushSyncErrors: string[] = [];
+	page.on("console", (message) => { if (message.type() === "error" && message.text().includes("flushSync")) flushSyncErrors.push(message.text()); });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(appUrl("/butter-v1"));
+	const steps = page.getByRole("group", { name: "Merchant onboarding journey steps" });
+	const card = page.locator('[data-issue-key="PAY-999"][data-board-column-title]');
+	await steps.getByRole("button", { name: "Open PR", exact: true }).evaluate((button: HTMLElement) => button.click());
+	await expect(card).toHaveAttribute("data-board-column-title", "In progress");
+	await page.getByRole("button", { name: "Reset" }).evaluate((button: HTMLElement) => button.click());
+	await expect(steps.getByRole("button", { name: "Open PR", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await expect(steps.getByRole("button", { name: "Invoke", exact: true })).toHaveAttribute("aria-pressed", "false");
+	await expect(card).toHaveAttribute("data-board-column-title", "In progress");
+	expect(flushSyncErrors).toEqual([]);
 });

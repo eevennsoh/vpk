@@ -32,7 +32,7 @@ for (const expanded of [true, false]) {
 			if (expanded) await expect(session.getByRole("img", { name: "Needs input", exact: true })).toBeVisible();
 			else await expect(session.locator('[data-agent-session-state-mark="needs-input"]')).toHaveCount(1);
 			await advance(4_000);
-			if (expanded) await expect(session.getByRole("img", { name: "Finished", exact: true })).toBeVisible();
+			if (expanded) await expect(session.getByRole("img", { name: "Complete", exact: true })).toBeVisible();
 			else await expect(session.locator('[data-agent-session-state-mark="complete"]')).toHaveCount(1);
 			await column.hover();
 			const pausedCount = await column.getAttribute("aria-label");

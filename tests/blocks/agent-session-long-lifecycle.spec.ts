@@ -144,8 +144,8 @@ test("long session lifecycle glyphs match the short row's 24px slot", async ({ p
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(`${AGENT_SESSION_URL}#local-—-long`);
 	for (const [section, states] of [
-		["Local — long", ["Finished"]],
-		["Cloud — long", ["Working", "Needs input", "Finished"]],
+		["Local — long", ["Complete"]],
+		["Cloud — long", ["Working", "Needs input", "Complete"]],
 	] as const) {
 		const example = page.getByRole("heading", { name: section }).locator("xpath=../../..");
 		for (const state of states) {
@@ -250,7 +250,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 			await expect(info).toBeVisible();
 			await expect(info).toHaveCSS("opacity", "1");
 			await expect(info.locator("..")).toHaveCSS("opacity", "1");
-			await expect(viewer.getByRole("button", { name: /^(Working|Needs input|Finished)$/u })).toHaveCount(0);
+			await expect(viewer.getByRole("button", { name: /^(Working|Needs input|Complete)$/u })).toHaveCount(0);
 			await expect(viewer.locator('[data-agent-session-lifecycle-current]')).toHaveCount(0);
 			await viewer.locator("article").hover({ position: { x: 8, y: 8 } });
 			const viewerTooltip = page.locator('[data-slot="tooltip-content"]').filter({ hasText: "Someone is using an agent." });

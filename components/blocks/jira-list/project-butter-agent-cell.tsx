@@ -57,7 +57,7 @@ function ButterListAgentCellContent({ agentCatalog, onAgentAssigned, onAssignedA
 	const allowPuzzle = shouldCycle && Boolean(selectedAgent && cohort.some(({ id, agent }) => matchesInvocationAgent({ id, name: agent.name }, selectedAgent)));
 	return (
 			<div className="group/jira-issue flex min-w-0 items-center gap-2" data-butter-agent-surface>
-				{canAssign ? <ProjectButterAddAgent alwaysVisible side="left" issueKey={row.issueKey} assignment={{
+				{canAssign ? <ProjectButterAddAgent reveal={sessions.length > 0 ? "always" : "row"} side="left" issueKey={row.issueKey} assignment={{
 					agents: agentCatalog,
 					assignedAgents: assignedSessions.map((agent) => ({ ...agent, byline: agent.byline ?? "" })),
 					onAgentAssign: (agent) => onAgentAssigned?.(row.issueKey, agent),
@@ -65,7 +65,6 @@ function ButterListAgentCellContent({ agentCatalog, onAgentAssigned, onAssignedA
 					onBrowseAgents,
 					onCreateAgent,
 				}} /> : null}
-				{canAssign && sessions.length === 0 && phase !== "choosing" && phase !== "handoff" ? <span className="pointer-events-none shrink-0 text-sm text-text-subtlest [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-focus-within/row:opacity-100">Add</span> : null}
 				<div className="min-w-0 flex-1 pt-1">
 					<ProjectButterInvocationChin activities={sessions} hasChin={sessions.length > 0} allowPuzzle={allowPuzzle} flushPreview renderIdentity={(session, sizePx, badgeEntrance, onBadgeReadyChange) => {
 						const catalogAgent = agentCatalog.find((agent) => agent.name.toLowerCase() === session.name.toLowerCase());

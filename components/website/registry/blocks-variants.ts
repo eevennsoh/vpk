@@ -148,6 +148,9 @@ export const BLOCK_VARIANT_DEMO_ENTRIES: Record<string, ComponentType> = {
 	"agent-session-demo-drag": dynamic(() => import("../demos/blocks/agent-session-demo").then((mod) => ({
 		default: mod.AgentSessionDemoDrag,
 	})), { ssr: false }),
+	"agent-session-demo-state-change": dynamic(() => import("../demos/blocks/agent-session-demo").then((mod) => ({
+		default: mod.AgentSessionDemoStateChange,
+	})), { ssr: false }),
 	"agent-session-demo-unlinked": dynamic(() => import("../demos/blocks/agent-session-demo").then((mod) => ({
 		default: mod.AgentSessionDemoUnlinked,
 	})), { ssr: false }),

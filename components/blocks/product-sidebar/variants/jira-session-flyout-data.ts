@@ -38,7 +38,7 @@ export const JIRA_SESSION_FLYOUT_STATE: Record<JiraSidebarSessionStatus, JiraSes
 export const JIRA_SESSION_FLYOUT_STATE_LABEL: Record<JiraSessionFlyoutState, string> = {
 	"needs-input": "Needs input",
 	working: "Working",
-	finished: "Finished",
+	finished: "Complete",
 };
 
 export function prStateLozenge(status: JiraSidebarSessionStatus): { label: string; variant: LozengeProps["variant"] } {

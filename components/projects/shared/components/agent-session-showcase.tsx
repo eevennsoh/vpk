@@ -46,7 +46,7 @@ function withPermission(item: AgentSessionItem, permission: ButterSessionPermiss
 	}
 }
 
-/** Working, Needs input, Ready for review, Finished — the lifecycle states every row shows. */
+/** Working, Needs input, Ready for review, Complete — the lifecycle states every row shows. */
 const SESSION_STATES = ["running", "needs-input", "ready-for-review", "complete"] as const satisfies readonly AgentSessionItem["state"][];
 // A short source list repeats its rows, so a reused row gets its own id for chat and answers.
 const withLifecycleStates = (items: readonly AgentSessionItem[]) => SESSION_STATES.map((state, index) => {

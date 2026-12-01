@@ -86,7 +86,7 @@ test("Working keeps every column that still shows a working session", () => {
 	assert.equal(collapsed.has("In review"), false);
 });
 
-test("Finished keeps only columns with completed-run chrome", () => {
+test("Complete keeps only columns with completed-run chrome", () => {
 	const collapsed = collapsedColumnsForAgentFilter({
 		columns: columnsFixture(),
 		filterId: "finished",
@@ -153,7 +153,7 @@ test("assignee filter only keeps columns whose remaining cards match the agent s
 	assert.equal(jordanWorking.has("In review"), true);
 });
 
-test("Untracked and Needs input expand the session column; Working and Finished collapse it", () => {
+test("Untracked and Needs input expand the session column; Working and Complete collapse it", () => {
 	assert.equal(agentSessionColumnCollapsedForAgentFilter("untracked"), false);
 	assert.equal(agentSessionColumnCollapsedForAgentFilter("needs-input"), false);
 	assert.equal(agentSessionColumnCollapsedForAgentFilter("working"), true);

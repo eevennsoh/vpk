@@ -195,14 +195,14 @@ test("compact session and assignment status glyphs are 12px", async ({ page }) =
 		await expect(info).toHaveCSS("height", "12px");
 	}
 	const local = page.getByRole("heading", { name: "Local — short" }).locator("xpath=../../..");
-	const finished = local.getByRole("img", { name: "Finished" }).locator("svg");
+	const finished = local.getByRole("img", { name: "Complete" }).locator("svg");
 	await expect(finished).toHaveCSS("width", "12px");
 	await expect(finished).toHaveCSS("height", "12px");
 
 	await page.goto(appUrl("/components/blocks/agent-assignment"), { waitUntil: "domcontentloaded" });
 	await page.locator("#preview").getByRole("button", { name: "Edit agents", exact: true }).click();
 	const menu = page.locator('[aria-label="Agent assignment"]');
-	for (const name of ["Finished", "Needs input", "Someone is using an agent. Only they can see the work."]) {
+	for (const name of ["Complete", "Needs input", "Someone is using an agent. Only they can see the work."]) {
 		const icon = menu.getByRole("button", { name, exact: true }).locator("svg");
 		await expect(icon).toHaveCSS("width", "12px");
 		await expect(icon).toHaveCSS("height", "12px");
@@ -283,7 +283,7 @@ test("assignment metadata truncates before lifecycle and privacy controls", asyn
 		for (const row of await rows.all()) {
 			const metadataEnd = await row.locator('span[title="Last update"]').boundingBox();
 			const status = await row.getByRole("button", {
-				name: /^(Working|Needs input|Finished|Someone is using an agent\. Only they can see the work\.)$/u,
+				name: /^(Working|Needs input|Complete|Someone is using an agent\. Only they can see the work\.)$/u,
 			}).boundingBox();
 			if (metadataEnd === null || status === null) {
 				throw new Error("Session metadata and trailing control must be visible");

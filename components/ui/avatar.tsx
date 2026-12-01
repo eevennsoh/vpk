@@ -589,7 +589,7 @@ const statusConfig: Record<
 		label: "Needs input",
 	},
 	// Agent alias of approved — same green fill, white check, and 2px white separator.
-	finished: { icon: CheckMarkIcon, className: "bg-success text-success-foreground", iconClassName: STATUS_ICON_CLASS_NAME, label: "Finished" },
+	finished: { icon: CheckMarkIcon, className: "bg-success text-success-foreground", iconClassName: STATUS_ICON_CLASS_NAME, label: "Complete" },
 }
 
 interface AvatarStatusIndicatorProps extends React.ComponentProps<"span"> {

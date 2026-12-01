@@ -14,7 +14,7 @@ import type { ProjectButterSessionItem } from "@/components/blocks/jira-work-ite
 import type { JiraWorkItemPreset } from "@/components/blocks/jira-work-item/data/session-state";
 
 import { AttachmentDropZone } from "@/components/blocks/jira-work-item/project-butter/attachment-drop-overlay";
-import { MERCHANT_ACKNOWLEDGMENT_DELAY_MS, merchantJourneyAuthoredActivity, merchantJourneyAuthoredUpdate, projectMerchantJourney, type ProjectButterJourneyPhase, type ProjectButterJourneyAuthoredField } from "@/components/blocks/jira-work-item/project-butter/merchant-journey-activity";
+import { MERCHANT_ACKNOWLEDGMENT_DELAY_MS, MERCHANT_DONE_STATUS_DELAY_MS, merchantJourneyAuthoredActivity, merchantJourneyAuthoredUpdate, projectMerchantJourney, recordMerchantJourneyStage, type MerchantJourneyStageTimes, type ProjectButterJourneyPhase, type ProjectButterJourneyAuthoredField } from "@/components/blocks/jira-work-item/project-butter/merchant-journey-activity";
 import { PROJECT_BUTTER_SUGGESTION_FIELDS, type ProjectButterSuggestionProfile } from "@/components/blocks/jira-work-item/project-butter/suggestion-model";
 import { ProjectButterSessionChat } from "@/components/blocks/jira-work-item/project-butter/project-butter-session-chat";
 import { ProjectButterShell } from "@/components/blocks/jira-work-item/project-butter/project-butter-shell";
@@ -194,7 +194,50 @@ export function ProjectButterJiraWorkItem({
 		const timer = window.setTimeout(() => setAcknowledgmentTime(Date.now()), remaining);
 		return () => window.clearTimeout(timer);
 	}, [invokedAtMs, journeyPhase]);
-	const projection = projectMerchantJourney({ content: currentContent, sessions: model.sessions, phase: journeyPhase, session: journeySession, autoAssignTo, authoredFields, showAcknowledgment });
+	// Stage arrival times are keyed by session, so a fresh journey times its updates from the moment each stage appears.
+	const [stageClock, setStageClock] = useState<{ sessionId?: string; times: MerchantJourneyStageTimes }>({ times: {} });
+	const journeySessionId = journeySession?.id;
+	useEffect(() => {
+		const timer = window.setTimeout(() => {
+			const nowMs = Date.now();
+			setStageClock((clock) => {
+				const base = clock.sessionId === journeySessionId ? clock.times : {};
+				const times = recordMerchantJourneyStage(base, journeyPhase, nowMs);
+				return times === clock.times ? clock : { sessionId: journeySessionId, times };
+			});
+		}, 0);
+		return () => window.clearTimeout(timer);
+	}, [journeyPhase, journeySessionId]);
+	const stageTimes = stageClock.sessionId === journeySessionId ? stageClock.times : undefined;
+	// The Done status change arrives after Claude says the PR merged, not with it.
+	const mergedAtMs = journeyPhase === "merged" ? stageTimes?.merged : undefined;
+	const [doneStatusTime, setDoneStatusTime] = useState(() => Date.now());
+	const showDoneStatus = mergedAtMs !== undefined && doneStatusTime >= mergedAtMs + MERCHANT_DONE_STATUS_DELAY_MS;
+	useEffect(() => {
+		if (mergedAtMs === undefined) return;
+		const timer = window.setTimeout(() => setDoneStatusTime(Date.now()), Math.max(0, mergedAtMs + MERCHANT_DONE_STATUS_DELAY_MS - Date.now()));
+		return () => window.clearTimeout(timer);
+	}, [mergedAtMs]);
+	const projection = projectMerchantJourney({ content: currentContent, sessions: model.sessions, phase: journeyPhase, session: journeySession, autoAssignTo, authoredFields, showAcknowledgment, showDoneStatus, stageTimes });
+	// TEMP(butter-debug): remove once the vanishing status row is found. Logs every render where the journey thread lacks its status change.
+	useEffect(() => {
+		if (!journeyPhase || journeyPhase === "invoke" || journeyPhase === "starting") return;
+		const thread = projection.content.activityEntries.find((entry) => entry.id.startsWith("invocation-") && entry.kind === "comment" && entry.actor.name === "Claude");
+		const events = thread?.kind === "comment" ? thread.activityEvents ?? [] : [];
+		if (thread && events.some((event) => event.id.startsWith("merchant-status-"))) return;
+		console.warn("[butter-debug] status row missing", {
+			journeyPhase,
+			journeySession: journeySession ? { id: journeySession.id, agent: journeySession.agent.name, state: journeySession.state, invokedAtMs: journeySession.invokedAtMs } : null,
+			modelSessions: model.sessions.map((session) => ({ id: session.id, agent: session.agent.name, state: session.state })),
+			projectedSessions: projection.sessions.map((session) => ({ id: session.id, agent: session.agent.name, state: session.state })),
+			thread: thread?.kind === "comment" ? { id: thread.id, replies: thread.replies?.map((reply) => ({ id: reply.id, createdAtMs: reply.createdAtMs })), events: events.map((event) => ({ id: event.id, createdAtMs: event.createdAtMs })) } : null,
+			storedThreadIds: currentContent.activityEntries.filter((entry) => entry.id.startsWith("invocation-")).map((entry) => entry.id),
+			stageTimes,
+			stageClockSession: stageClock.sessionId,
+			authoredFields: [...authoredFields],
+			pinned: projection.content.pinnedCommentIds,
+		});
+	});
 	function markJourneyAuthored(field: ProjectButterJourneyAuthoredField) {
 		if (!journeyPhase && !journeySession) return;
 		setJourneyEdits((items) => new Map(items).set(itemKey, new Set([...(items.get(itemKey) ?? []), field])));
@@ -214,7 +257,7 @@ export function ProjectButterJiraWorkItem({
 	}, [open, syncStoryPoints, workItem]);
 	function setPresentedActivityEntries(update: React.SetStateAction<typeof currentContent.activityEntries>) {
 		currentContent.setActivityEntries((stored) => {
-			const shown = projectMerchantJourney({ content: { ...currentContent, activityEntries: stored }, sessions: model.sessions, phase: journeyPhase, session: journeySession, autoAssignTo, authoredFields, showAcknowledgment }).content.activityEntries;
+			const shown = projectMerchantJourney({ content: { ...currentContent, activityEntries: stored }, sessions: model.sessions, phase: journeyPhase, session: journeySession, autoAssignTo, authoredFields, showAcknowledgment, showDoneStatus, stageTimes }).content.activityEntries;
 			const next = typeof update === "function" ? update(shown) : update;
 			return merchantJourneyAuthoredActivity(stored, shown, next, journeySession);
 		});
@@ -239,6 +282,16 @@ export function ProjectButterJiraWorkItem({
 			currentContent.setStatus(update);
 		},
 		setActivityEntries: setPresentedActivityEntries,
+		toggleCommentPin: (id: string) => {
+			// The journey pins its agent thread; the first toggle hands the pin back to the reader, keeping stored state as it was shown.
+			const journeyThreadId = journeySession ? `invocation-${journeySession.id}` : undefined;
+			if (id === journeyThreadId && projection.content.pinnedCommentIds.includes(id) !== currentContent.pinnedCommentIds.includes(id)) {
+				markJourneyAuthored("pin");
+				return;
+			}
+			if (id === journeyThreadId) markJourneyAuthored("pin");
+			currentContent.toggleCommentPin(id);
+		},
 		setAssignee: (update: React.SetStateAction<WorkItemPerson>) => {
 			const next = typeof update === "function" ? update(projection.content.assignee) : update;
 			markJourneyAuthored("assignee");

@@ -126,9 +126,9 @@ for (const scenario of [
 			await expect(todo.locator(`[data-issue-key="${code}"] [data-slot="jira-issue-agent-row"]`)).toHaveCount(0);
 		}
 		await expect(todo.getByRole("button", { name: "Figma: Working", exact: true })).toBeVisible();
-		await expect(page.getByRole("button", { name: "Claude: Finished", exact: true })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Claude: Complete", exact: true })).toBeVisible();
 		const completedValidation = page.getByRole("region", { name: "Done work items", exact: true }).locator('[data-issue-key="PAY-113"]');
-		await expect(completedValidation.getByRole("button", { name: "Codex: Finished", exact: true })).toBeVisible();
+		await expect(completedValidation.getByRole("button", { name: "Codex: Complete", exact: true })).toBeVisible();
 		await expect(completedValidation.getByRole("button", { name: "Codex: Working", exact: true })).toHaveCount(0);
 		await expect(page.getByRole("button", { name: /PAY-(102|126):/ })).toHaveCount(0);
 		await expect(page.getByRole("region", { name: "In progress work items", exact: true }).locator('[data-issue-key="PAY-105"] [data-slot="jira-issue-agent-row"]')).toHaveCount(0);

@@ -103,7 +103,7 @@ function JiraIssueCompletedRunRow({
 	run,
 	showFlyout = true,
 }: Readonly<{
-	/** Overrides the run summary, e.g. a single merged chin that just says Finished. */
+	/** Overrides the run summary, e.g. a single merged chin that just says Complete. */
 	label?: string;
 	onOpenChange?: (open: boolean) => void;
 	onView?: (run: JiraIssueCompletedAgentRun) => void;
@@ -241,7 +241,7 @@ export function JiraIssueAgentDone({
 		return (
 			<section aria-label="Agent review" className="flex w-full min-w-0 flex-col overflow-hidden px-1 py-1">
 				<JiraIssueCompletedRunRow
-					label={run.state === "failed" ? "Failed" : "Finished"}
+					label={run.state === "failed" ? "Failed" : "Complete"}
 					onView={props.onView}
 					renderAgentActivityIndicator={props.renderAgentActivityIndicator}
 					run={run}
@@ -273,7 +273,7 @@ function JiraIssueAgentDoneMerged({
 	onOpenChange?: (open: boolean) => void;
 	onView?: (run: JiraIssueCompletedAgentRun) => void;
 	/**
-	 * Host-owned finished glyph for the aggregate "Finished" chin. It paints
+	 * Host-owned finished glyph for the aggregate "Complete" chin. It paints
 	 * in the trailing status slot, same as working/awaiting-input. Without it
 	 * the slot stays empty; a failed aggregate still uses the trailing error
 	 * so success never paints over a failure.
@@ -283,7 +283,7 @@ function JiraIssueAgentDoneMerged({
 	usesStrokeChrome: boolean;
 }>) {
 	const [aggregateOpen, setAggregateOpen] = useState(false);
-	const finishedLabel = "Finished";
+	const finishedLabel = "Complete";
 	const hasFailedRun = runs.some((run) => run.state === "failed");
 	const finishedIndicator = !hasFailedRun && renderAgentActivityIndicator
 		? renderAgentActivityIndicator("finished")

@@ -84,7 +84,7 @@ function sessionMatchesAgentFilterState(
  * Does this unlink session belong in the Agents focus the header asked for?
  *
  * Needs input is "waiting on me": the row has to be awaiting input *and*
- * owned by the signed-in viewer. Working and Finished only match lifecycle.
+ * owned by the signed-in viewer. Working and Complete only match lifecycle.
  * Untracked is the whole column, so every row stays.
  */
 export function sessionMatchesAgentFilter(
@@ -224,7 +224,7 @@ export function collapsedColumnsForAgentFilter({
 
 /**
  * Untracked and Needs input keep the session column open so their matching
- * unlink rows stay on screen. Working and Finished collapse it — those
+ * unlink rows stay on screen. Working and Complete collapse it — those
  * focuses are about linked chrome on status columns.
  */
 export function agentSessionColumnCollapsedForAgentFilter(

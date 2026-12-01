@@ -424,7 +424,7 @@ test("the agent field shows an avatar stack without session state", async ({ pag
 	const avatarBounds = await field.locator('[data-agent-name] button').first().boundingBox();
 	if (!triggerBounds || !avatarBounds) throw new Error("Agent field geometry is unavailable");
 	expect(avatarBounds.y + avatarBounds.height / 2).toBeCloseTo(triggerBounds.y + triggerBounds.height / 2, 0);
-	await expect(field).not.toContainText(/Needs input|Working|Finished/);
+	await expect(field).not.toContainText(/Needs input|Working|Complete/);
 	await field.getByRole("button", { name: "2 agents" }).click();
 	await expect(page.getByRole("dialog", { name: "Add agent" })).toBeVisible();
 });

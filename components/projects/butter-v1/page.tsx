@@ -74,19 +74,18 @@ import { ButterList } from "./components/butter-list";
 import { ButterAgentSelectorGallery } from "./components/butter-agent-selector-gallery";
 import { ButterAiSuggestionsControls, ButterAiSuggestionsGallery, type ButterAiSuggestionsView } from "./components/butter-ai-suggestions-gallery";
 import { ButterGalleryWorkItem } from "./components/butter-gallery-work-item";
-import { ButterGalleryAgentSessions, ButterGalleryBoardCard, ButterSessionPermissionControls, type ButterSessionPermission } from "./components/butter-gallery-showcases";
+import { ButterGalleryAgentSessions, ButterGalleryBoardCard, ButterSessionCountControls, ButterSessionPermissionControls, type ButterSessionCount, type ButterSessionPermission } from "./components/butter-gallery-showcases";
 import { JiraForYouProjectButter } from "@/components/projects/jira-for-you/jira-for-you-project-butter";
 import { ButterBoardCardControls, type ButterBoardCardState } from "./components/butter-board-card-controls";
 import type { ButterPullRequestStatus } from "./components/butter-gallery-pull-request";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { MerchantJourneyCompactControls, MerchantJourneyControls } from "./components/merchant-journey-controls";
-import { applyMerchantJourneyToBoard, merchantJourneyAuthoredCard, merchantJourneyChatSnapshot, workItemChatSnapshot, type MerchantJourneyPhase } from "./data/merchant-journey";
+import { applyMerchantJourneyToBoard, merchantJourneyAuthoredCard, merchantJourneyChatSnapshot, merchantJourneyJumpColumns, workItemChatSnapshot, type MerchantJourneyPhase } from "./data/merchant-journey";
 import { MERCHANT_PROGRESS_DELAY_MS } from "@/components/blocks/jira-work-item/project-butter/merchant-journey-activity";
 import { BUTTER_DEFAULT_REPORTER, BUTTER_PAY_CURRENT_USER } from "./data/current-user";
 import { BUTTER_GALLERY_ITEMS } from "./data/gallery-items";
 import { BUTTER_SAVED_FILTERS } from "./data/saved-filters";
-import { BUTTER_GALLERY_SESSIONS, BUTTER_WORK_ITEM_SESSIONS } from "./data/gallery-work-item-sessions";
-
+import { BUTTER_GALLERY_SESSIONS, BUTTER_GALLERY_SINGLE_SESSIONS, BUTTER_WORK_ITEM_SESSIONS } from "./data/gallery-work-item-sessions";
 import { renderButterAgentActivityIndicator } from "./data/agent-activity-indicators";
 import { BUTTER_BOARD_AGENTS, BUTTER_PAY_112_THINKING_MESSAGE_ID, BUTTER_SUGGESTION_DEMO_KEY, butterPay112WorkingParts, getButterPay112ClarificationReply, toButterAgentActivityFromSession } from "@/components/projects/butter-v1/data/presentation-board";
 import { applyAssignedAgentIdsToCard, assignedAgentsFromCard, resumeButterPay112 } from "@/components/projects/butter-v1/lib/list-rows";
@@ -159,6 +158,7 @@ function ButterPageContent(): React.ReactElement {
 	const [collapsedBoardColumns, setCollapsedBoardColumns] = useState<ReadonlySet<string>>(() => new Set());
 	const [agentSelectorResetKey, setAgentSelectorResetKey] = useState(0);
 	const [duplicativeSessionsResetKey, setDuplicativeSessionsResetKey] = useState(0);
+	const [sessionCount, setSessionCount] = useState<ButterSessionCount>("multiple");
 	const [sessionPermission, setSessionPermission] = useState<ButterSessionPermission>("mine");
 	const [agentSessionsResetKey, setAgentSessionsResetKey] = useState(0);
 	const [boardCardResetKey, setBoardCardResetKey] = useState(0);
@@ -192,7 +192,7 @@ function ButterPageContent(): React.ReactElement {
 	const [jumpRevision, setJumpRevision] = useState(0);
 	const [pullRequestVisible, setPullRequestVisible] = useState(false);
 	const [checksStarted, setChecksStarted] = useState(false);
-	const journeyRef = useRef<{ selectStep: (step: number) => void; cancelReplay: () => void }>(null);
+	const journeyRef = useRef<{ selectStep: (step: number) => void; cancelReplay: () => void }>(null); const resetStep = useRef(0);
 	const [autoFixEnabled, setAutoFixEnabled] = useState(true);
 	const [autoMergeEnabled, setAutoMergeEnabled] = useState(true);
 	useEffect(() => {
@@ -230,7 +230,7 @@ function ButterPageContent(): React.ReactElement {
 		});
 		setJumpRevision((current) => current + 1);
 	}, []);
-	const reset = useCallback(() => { journeyRef.current?.cancelReplay(); setPhase("invoke"); setActiveStep(0); setJourneySession(undefined); setJumpRevision(0); setAutoFixEnabled(true); setAutoMergeEnabled(true); setPullRequestVisible(false); setChecksStarted(false); setJourneyResetKey((current) => current + 1); }, []);
+	const reset = useCallback(() => { resetStep.current = activeStep; journeyRef.current?.cancelReplay(); setPhase("invoke"); setActiveStep(0); setJourneySession(undefined); setJumpRevision(0); setAutoFixEnabled(true); setAutoMergeEnabled(true); setPullRequestVisible(false); setChecksStarted(false); setJourneyResetKey((current) => current + 1); }, [activeStep]); /* Reset remounts the journey, then replays the step that was showing. */ useEffect(() => { const step = resetStep.current; resetStep.current = 0; if (!journeyResetKey || step === 0) return; const frame = window.requestAnimationFrame(() => selectStep(step)); /* Outside the commit, so the step jump may flushSync. */ return () => window.cancelAnimationFrame(frame); }, [journeyResetKey, selectStep]);
 	const controls = { onSelectStep: selectStep, activeStep };
 	const galleryControls = selectedId === "pull-request"
 		? <ToggleGroup aria-label="Pull request status" onValueChange={(values) => { if (values[0] === "open" || values[0] === "merged" || values[0] === "multiple") setPullRequestStatus(values[0]); }} size="sm" value={[pullRequestStatus]} variant="outline">
@@ -238,6 +238,7 @@ function ButterPageContent(): React.ReactElement {
 			<ToggleGroupItem value="merged">Merged PR</ToggleGroupItem>
 			<ToggleGroupItem value="multiple">Multiple PRs</ToggleGroupItem>
 		</ToggleGroup>
+		: selectedId === "duplicative-sessions" ? <ButterSessionCountControls value={sessionCount} onChange={setSessionCount} />
 		: selectedId === "agent-sessions" ? <ButterSessionPermissionControls permission={sessionPermission} onPermissionChange={setSessionPermission} />
 		: selectedId === "board-card" ? <ButterBoardCardControls value={boardCardState} onChange={setBoardCardState} />
 		: suggestionsActive ? <ButterAiSuggestionsControls onViewChange={setSuggestionsView} view={suggestionsView} /> : null;
@@ -286,7 +287,7 @@ function ButterPageContent(): React.ReactElement {
 				</div>
 			</RetainedView>
 			<RetainedView active={selectedId === "duplicative-sessions"} retain>
-				<ButterGalleryWorkItem key={duplicativeSessionsResetKey} compact galleryOpen={galleryOpen} initialSessions={BUTTER_GALLERY_SESSIONS} open={selectedId === "duplicative-sessions"} onClose={() => selectGalleryItem("board")} sessionActivityView={false} />
+				<ButterGalleryWorkItem key={`${sessionCount}:${duplicativeSessionsResetKey}`} compact galleryOpen={galleryOpen} initialSessions={sessionCount === "single" ? BUTTER_GALLERY_SINGLE_SESSIONS : BUTTER_GALLERY_SESSIONS} open={selectedId === "duplicative-sessions"} onClose={() => selectGalleryItem("board")} sessionActivityView={false} />
 			</RetainedView>
 			<RetainedView active={selectedId === "agent-sessions"} retain>
 				<ButterGalleryAgentSessions key={agentSessionsResetKey} active={selectedId === "agent-sessions"} galleryOpen={galleryOpen} permission={sessionPermission} />
@@ -345,6 +346,7 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 	const createAgent = useCallback(() => { if (process.env.NEXT_PUBLIC_BUTTER_SCRIPTED_DEMO === "true" && scriptedCreation) { setAgentsDirectoryOpen(false); scriptedCreation.open("agent"); } else router.push("/studio"); }, [router, scriptedCreation]);
 	const createSkill = useCallback(() => { if (process.env.NEXT_PUBLIC_BUTTER_SCRIPTED_DEMO === "true" && scriptedCreation) { setSkillDirectoryOpen(false); scriptedCreation.open("skill"); } else router.push("/skills"); }, [router, scriptedCreation]);
 	const workItemRef = useRef<ButterWorkItemHandle>(null);
+	const startInstantLayoutTransition = useInstantLayoutTransition();
 	const pendingWorkItemAssignment = useRef<Readonly<{ issueKey: string; session: AgentSessionItem; journey: boolean }> | null>(null);
 	const [agentAssignmentRequest, setAgentAssignmentRequest] = useState<Readonly<{ issueKey: string; session: AgentSessionItem }>>();
 	const [addedBoardAgent, setAddedBoardAgent] = useState<Readonly<{ agent: AgentSessionItem["agent"]; activity: JiraIssueAgentActivity; card: JiraKanbanCardData }> | null>(null);
@@ -374,24 +376,24 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 		boardColumns,
 		setBoardColumns,
 	});
-	const { active: replayActive, cancel: cancelReplay, start: startReplay } = useButterJourneyReplay({ boardColumns, journeySession, phase, queueUpdate, setBoardColumns, wacContent });
+	const { active: replayActive, boardPhase, cancel: cancelReplay, start: startReplay } = useButterJourneyReplay({ boardColumns, journeySession, phase, queueUpdate, setBoardColumns, wacContent });
 	useEffect(() => {
-		if (!replayActive && !wacContent && (phase !== "invoke" || journeySession)) {
-			const boardPhase = phase === "pr" && !pullRequestVisible ? "working" : phase;
-			setBoardColumns((columns) => applyMerchantJourneyToBoard(columns, boardPhase, journeySession ? toButterAgentActivityFromSession(journeySession) : undefined));
+		if (!replayActive && !wacContent && (boardPhase !== "invoke" || journeySession)) {
+			const shownPhase = boardPhase === "pr" && !pullRequestVisible ? "working" : boardPhase;
+			setBoardColumns((columns) => applyMerchantJourneyToBoard(columns, shownPhase, journeySession ? toButterAgentActivityFromSession(journeySession) : undefined));
 		}
-	}, [journeySession, phase, pullRequestVisible, replayActive, setBoardColumns, wacContent]);
+	}, [boardPhase, journeySession, pullRequestVisible, replayActive, setBoardColumns, wacContent]);
 	const revealedBoardPhase = useRef<MerchantJourneyPhase | null>(null);
 	useEffect(() => {
-		if (replayActive || wacContent || (phase !== "working" && phase !== "pr" && phase !== "merged")) { revealedBoardPhase.current = null; return; }
-		const column = phase === "merged" ? "Done" : "In progress";
-		if (revealedBoardPhase.current === phase || !boardColumns.some((item) => item.title === column && item.cards.some((card) => card.code === BUTTER_SUGGESTION_DEMO_KEY))) return;
+		if (replayActive || wacContent || !["working", "pr", "merged"].includes(boardPhase)) { revealedBoardPhase.current = null; return; }
+		const column = boardPhase === "merged" ? "Done" : "In progress";
+		if (revealedBoardPhase.current === boardPhase || !boardColumns.some((item) => item.title === column && item.cards.some((card) => card.code === BUTTER_SUGGESTION_DEMO_KEY))) return;
 		const frame = window.requestAnimationFrame(() => {
-			revealedBoardPhase.current = phase;
+			revealedBoardPhase.current = boardPhase;
 			document.querySelector<HTMLElement>(`[data-butter-board-surface] [data-issue-key="${BUTTER_SUGGESTION_DEMO_KEY}"][data-board-column-title="${column}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
 		});
 		return () => window.cancelAnimationFrame(frame);
-	}, [boardColumns, phase, replayActive, wacContent]);
+	}, [boardColumns, boardPhase, replayActive, wacContent]);
 	// Same selector the Needs input focus uses, so the count names the rows it shows.
 	const needsInputCount = countNeedsInputAgents(boardColumns);
 	const {
@@ -618,7 +620,10 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 	}, [activeView, flashListRow, showBacklog]);
 	useImperativeHandle(ref, () => ({ cancelReplay, selectStep: (step) => {
 		startReplay(step);
-		const column = boardColumns.find((candidate) => candidate.cards.some((card) => card.code === BUTTER_SUGGESTION_DEMO_KEY));
+		const jumped = wacContent ? null : merchantJourneyJumpColumns(boardColumns, step, journeySession ? toButterAgentActivityFromSession(journeySession) : undefined);
+		if (jumped) startInstantLayoutTransition(() => flushSync(() => setBoardColumns(jumped)));
+		const columns = jumped ?? boardColumns;
+		const column = columns.find((candidate) => candidate.cards.some((card) => card.code === BUTTER_SUGGESTION_DEMO_KEY));
 		const card = column?.cards.find((candidate) => candidate.code === BUTTER_SUGGESTION_DEMO_KEY);
 		if (!card || !column) return;
 		if (step === 1 || step === 2 || step === 4) {
@@ -626,7 +631,7 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 			handleTabChange("Board");
 		}
 		else openButterWorkItem(card, column.title);
-	} }), [boardColumns, cancelReplay, handleTabChange, openButterWorkItem, startReplay]);
+	} }), [boardColumns, cancelReplay, handleTabChange, journeySession, openButterWorkItem, setBoardColumns, startInstantLayoutTransition, startReplay, wacContent]);
 	const openRelatedItem = useCallback<RelatedItemOpener>((issueKey) => {
 		for (const column of boardColumns) {
 			const card = column.cards.find((candidate) => candidate.code === issueKey);

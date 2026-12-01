@@ -117,7 +117,7 @@ test("rich activity cards leave a 4px gap in the connector above and below", () 
 test("card boundaries keep richer spacing between independent entry types", () => {
 	// Padding separates card/event clusters; spine breaks stay on the node track.
 	// Parent→nested comment and adjacent nested siblings stay flush; independent
-	// event→event is pb-2 (8px), card↔event pb-5, and card→card pb-6.
+	// event→event is pb-2 (8px); any card boundary (card↔event, card→card) is pb-6.
 	assert.match(INDEX_SOURCE, /const isCardEntry = entry\.kind !== "event"/u);
 	assert.match(
 		INDEX_SOURCE,
@@ -133,7 +133,7 @@ test("card boundaries keep richer spacing between independent entry types", () =
 	);
 	assert.match(
 		INDEX_SOURCE,
-		/isCardEntry && isNextEntryCard[\s\S]*\? "pb-6"[\s\S]*isCardEntry \|\| isNextEntryCard[\s\S]*\? "pb-5"[\s\S]*: "pb-2"/u,
+		/isCardEntry \|\| isNextEntryCard[\s\S]*?\? "pb-6"[\s\S]*?: "pb-2"/u,
 	);
 	assert.match(INDEX_SOURCE, /entry\.kind === "comment" \? "pb-4" : "pb-3"/u);
 	assert.match(INDEX_SOURCE, /hideHeader \? "pt-1" : null/u);

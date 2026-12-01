@@ -31,7 +31,9 @@ export function draftThreadInstruction(sources: readonly JiraActivityReply[]) {
 	const context = [recap.text, ...sources.slice(recap.fixtureReplyCount).map((reply) => `${reply.actor.name}: ${reply.body}`)].join("\n\n");
 	return `Follow up on the work-item discussion:\n\n${context}\n\nAddress the agreed changes and report what you verified. Flag any open questions before proceeding.`;
 }
-export const THREAD_DISCLOSURE_SPACING = "[&_[data-jira-activity-replies-disclosure]]:pb-1";
+// A status change leading the shown replies brings its own top padding, so the disclosure drops its bottom padding
+// and the gap above the status matches the gap below it.
+export const THREAD_DISCLOSURE_SPACING = "[&_[data-jira-activity-replies-disclosure]]:pt-0 [&_[data-jira-activity-replies-disclosure]]:pb-6 [&_[data-jira-activity-entry-id]:has([aria-label=Replies]>:not([hidden],[aria-hidden]):not(:not([hidden],[aria-hidden])~*)>*>:first-child>[data-jira-activity-entry-id])_[data-jira-activity-replies-disclosure]]:pb-0 [&_[data-jira-activity-card-body]:has(>[data-jira-activity-thread-stem])]:pb-3 [&_[aria-label=Replies]>:not([hidden],[aria-hidden]):not(:not([hidden],[aria-hidden])~*)]:pt-0 [&_[aria-label=Replies]>:not([hidden],[aria-hidden]):not(:not([hidden],[aria-hidden])~*)>*]:pt-0 [&_[aria-label=Replies]>[aria-hidden]>*]:pt-0 [&_[aria-label=Replies]>:last-child:not([data-jira-activity-entry-id])>*]:pb-0 [&_:has(>div>div[data-jira-activity-entry-id])_[aria-label=Replies]>:last-child:not([data-jira-activity-entry-id])>*]:pb-3!";
 const VISIBLE_REPLIES_THREAD_RAIL = [
 	"[&_[data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden])>div:not([hidden])):not(:has([aria-hidden=true]_[aria-label=Replies]))_[data-jira-activity-thread-stem]]:bg-bg-accent-gray-subtler",
 	"[&_[data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden])>div:not([hidden])):not(:has([aria-hidden=true]_[aria-label=Replies]))_[data-jira-activity-thread-stem]]:[background-image:none]",
@@ -89,7 +91,8 @@ export const SUMMARIZED_THREAD = "[&_[data-slot=jira-activity-comment-header]:no
 const FOLD_TRANSITION = "transition-[grid-template-rows,opacity] duration-slow ease-out-practical motion-reduce:transition-none";
 const AVATAR_SIZE = 24;
 const AVATAR_STEP = 16;
-const IDENTITY_MOTION = { durationMs: motionDuration.fast * 1000, pauseWhenOffscreen: false } as const;
+// The pair's morph also carries its wrapper's 4px nudge (applied instantly), so the two can never drift apart.
+const IDENTITY_MOTION = { durationMs: motionDuration.medium * 1000, pauseWhenOffscreen: false } as const;
 
 function threadParticipants(entry: JiraActivityCommentEntry) {
 	const author = entry.attributedBy;
@@ -118,7 +121,7 @@ function ThreadHeaderAvatars({ entry, participants, width, avatar, summarized }:
 		<div className="relative flex size-8 items-center justify-center">
 			{pair ? <>
 				<span className="sr-only" role="img" aria-label={summarized ? undefined : `${pair.agent.name}, used by ${pair.human.name}`} aria-hidden={summarized} />
-				<div aria-hidden className={cn("pointer-events-none absolute left-1 top-1 z-10 transition-transform duration-fast ease-in-out motion-reduce:transition-none", summarized ? "translate-x-1" : null)} data-summary-avatar-pair>
+				<div aria-hidden className="pointer-events-none absolute left-1 top-1 z-10 has-[[data-composition=group]]:translate-x-1" data-summary-avatar-pair>
 					<HumanAgentAvatar agent={{ name: pair.agent.name, appearance: pair.agent.appearance, avatarSrc: pair.agent.avatarSrc, brandName: pair.agent.brandName, vpkLogo: activityActorVpkLogo(pair.agent) }} human={pair.human} sizePx={24} groupSizePx={24} animate composition={summarized ? "horizontal-group" : "compact"} motion={IDENTITY_MOTION} onAnimationComplete={summarized ? onPairSettled : undefined} />
 				</div>
 			</> : <div aria-hidden={summarized} className={cn("transition-[opacity,scale] duration-slow ease-out-practical motion-reduce:transition-none", summarized ? "scale-75 opacity-0" : null)}>{avatar}</div>}
@@ -192,11 +195,12 @@ export function useWorkItemThreadSummaries(auto?: AutoSummary) {
 		}
 	}
 
-	return function summaryFor(entry: JiraActivityCommentEntry | undefined, visible = true) {
+	return function summaryFor(entry: JiraActivityCommentEntry | undefined, visible = true, previewCount = entry?.replyPreviewCount ?? 0) {
 		const entryId = entry?.id ?? "";
 		const run = runs.get(entryId);
 		const sources = run?.showing && (auto || run.sources === entry?.replies) ? run.sources : null;
-		const showAvatarStack = Boolean(entry?.replies?.length) && !expandedReplies.has(entryId);
+		const hiddenReplyCount = (entry?.replies?.length ?? 0) - (sources ? 0 : Math.max(0, Math.floor(previewCount)));
+		const showAvatarStack = hiddenReplyCount > 0 && !expandedReplies.has(entryId);
 		const participants = entry ? threadParticipants(entry) : [];
 		const avatarWidth = AVATAR_SIZE + Math.max(0, Math.min(participants.length, 4) - 1) * AVATAR_STEP;
 		const summaryId = `${idPrefix}-${encodeURIComponent(entryId)}`;

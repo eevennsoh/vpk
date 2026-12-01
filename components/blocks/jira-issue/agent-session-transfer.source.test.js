@@ -430,7 +430,7 @@ test("board-controlled moves cannot leave the same presence row mounted in two c
 
 test("Jira issue splits the finished review chin into one row per completed run", () => {
 	// Merged stays the default so every existing consumer keeps the aggregate
-	// "N Finished" row; only an explicit split opt-in fans the runs out.
+	// "N Complete" row; only an explicit split opt-in fans the runs out.
 	assert.match(COMPLETED_RUNS_SOURCE, /layout = "merged",/u);
 	assert.match(COMPLETED_RUNS_SOURCE, /layout\?: JiraIssueAgentActivityLayout;/u);
 	assert.match(COMPLETED_RUNS_SOURCE, /if \(layout === "split"\) \{[\s\S]*props\.runs\.map\(\(run\) => \([\s\S]*<JiraIssueCompletedRunRow/u);

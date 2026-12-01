@@ -741,11 +741,11 @@ export function AvatarDemoStatus() {
 				<div className="flex flex-col items-center gap-1 overflow-visible">
 					<AgentAvatarVisual
 						avatarSrc={AGENT_AVATAR_SRC}
-						label="Code planner, Finished"
+						label="Code planner, Complete"
 						sizePx={32}
 						status="finished"
 					/>
-					<span className="text-xs text-text-subtle">Finished</span>
+					<span className="text-xs text-text-subtle">Complete</span>
 				</div>
 			</div>
 		</div>

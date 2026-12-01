@@ -42,7 +42,7 @@ test("visible session replies use a continuous solid connector", async ({ page }
 	await expect(thread.locator("[data-jira-activity-thread-stem]")).toHaveCSS("border-left-style", "dashed");
 	await thread.getByRole("button", { name: "Show replies", exact: true }).click();
 	await expectSolidRail(thread);
-	await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+	await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	await expect(thread.locator("[data-jira-activity-thread-stem]")).toHaveCSS("border-left-style", "dashed");
 	await thread.getByRole("button", { name: /5 replies/u }).click();
 	await thread.getByRole("button", { name: "Reply", exact: true }).first().focus();
@@ -53,9 +53,9 @@ test("visible session replies use a continuous solid connector", async ({ page }
 	await expect(thread.getByText("A local follow-up", { exact: true })).toBeVisible();
 	const restore = thread.getByRole("button", { name: "Show replies", exact: true });
 	if (await restore.isVisible()) await restore.click();
-	const hide = thread.getByRole("button", { name: "Hide replies", exact: true });
+	const hide = thread.getByRole("button", { name: "Show less", exact: true });
 	if (await hide.isVisible()) await hide.click();
-	await expect(thread.getByRole("button", { name: /Show 5 replies/u })).toHaveAttribute("aria-expanded", "false");
+	await expect(thread.getByRole("button", { name: /Show 5 more/u })).toHaveAttribute("aria-expanded", "false");
 	await expect(thread.getByText("A local follow-up", { exact: true })).toBeVisible();
 	await expectSolidRail(thread);
 });

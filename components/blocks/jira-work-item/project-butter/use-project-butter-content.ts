@@ -319,7 +319,8 @@ export function useProjectButterContent(
 				const createdAtMs = Date.now();
 				updateState((previous) => {
 					if (previous.activityEntries.some((item) => item.id === entry.id)) return { ...previous, activityView: "Activity" };
-					const next = { ...previous, activityView: "Activity" as const, activityEntries: [...previous.activityEntries, entry] };
+					// A fresh invocation thread starts pinned so the agent's progress stays at the head of the feed.
+					const next = { ...previous, activityView: "Activity" as const, activityEntries: [...previous.activityEntries, entry], pinnedCommentIds: [entry.id, ...previous.pinnedCommentIds.filter((candidate) => candidate !== entry.id)] };
 					return autoAssignTo && (previous.assignee.name === "Unassigned" || previous.assignee.name === "Automatic")
 						? appendProjectButterAudit({ ...next, assignee: autoAssignTo }, { id, createdAtMs, label: "Assignee", before: "Unassigned", after: autoAssignTo.name, action: `automatically assigned this work item to ${autoAssignTo.name}` }, currentUser)
 						: next;

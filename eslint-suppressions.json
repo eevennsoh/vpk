@@ -1372,15 +1372,10 @@
   },
   "components/blocks/jira-suggestion/components/card-faces.tsx": {
     "vpk-tokens/no-off-grid-spacing": {
-      "count": 2
-    }
-  },
-  "components/blocks/jira-suggestion/components/card-value.tsx": {
-    "vpk-tokens/no-off-grid-spacing": {
       "count": 1
     }
   },
-  "components/blocks/jira-suggestion/components/caught-up.tsx": {
+  "components/blocks/jira-suggestion/components/card-value.tsx": {
     "vpk-tokens/no-off-grid-spacing": {
       "count": 1
     }
@@ -1745,7 +1740,7 @@
   },
   "components/blocks/jira-work-item/project-butter/use-project-butter-content.behavior.test.js": {
     "vpk-tests/no-dom-node-assert": {
-      "count": 7
+      "count": 6
     }
   },
   "components/blocks/jira-work-item/team-eu26/components/activity-composer-context-pills.tsx": {
@@ -3390,11 +3385,6 @@
       "count": 18
     }
   },
-  "components/ui-custom/human-agent-avatar-group-motion.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "components/ui-custom/human-agent-avatar-motion-config.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -3636,7 +3626,7 @@
   },
   "components/ui-custom/sources-menu.source.test.js": {
     "no-restricted-syntax": {
-      "count": 31
+      "count": 18
     }
   },
   "components/ui-custom/sources-menu.tsx": {

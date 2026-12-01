@@ -36,7 +36,7 @@ test("large session cards keep the status label when More actions replaces the i
 	await expect(page.getByRole("button", { name: "Large", exact: true })).toHaveAttribute("aria-pressed", "true");
 	for (const section of ["Local sessions", "Cloud sessions"]) {
 		const rows = page.getByRole("region", { name: section }).locator("article");
-		for (const [state, label] of [["running", "Working"], ["needs-input", "Needs input"], ["complete", "Finished"]] as const) {
+		for (const [state, label] of [["running", "Working"], ["needs-input", "Needs input"], ["complete", "Complete"]] as const) {
 			const row = rows.filter({ has: page.locator(`[data-agent-session-lifecycle-label="${state}"]`) });
 			const status = row.getByText(label, { exact: true });
 			const glyph = row.locator("[data-agent-session-lifecycle-glyph]");
@@ -382,7 +382,7 @@ test("session identity shows names in Large and states in Medium", async ({ page
 	const identities = page.getByRole("region", { name: /^(Local|Cloud) sessions$/ }).locator("[data-agent-session-agent]");
 	for (const size of ["Large", "Medium", "Small", "Large"]) {
 		await page.getByRole("button", { name: size, exact: true }).click();
-		await expect(identities).toHaveText(size === "Large" ? ["Claude", "Cursor", "Rovo", "Claude", "Canva", "Figma"] : size === "Medium" ? ["Working", "Needs input", "Finished", "Working", "Needs input", "Finished"] : ["", "", "", "", "", ""]);
+		await expect(identities).toHaveText(size === "Large" ? ["Claude", "Cursor", "Rovo", "Claude", "Canva", "Figma"] : size === "Medium" ? ["Working", "Needs input", "Complete", "Working", "Needs input", "Complete"] : ["", "", "", "", "", ""]);
 	}
 	await expect(page.getByRole("region", { name: /^(Local|Cloud) sessions$/ }).locator("[data-agent-session-tool-call]")).toHaveCount(0);
 });
@@ -394,7 +394,7 @@ test("Medium puts shimmering state text after the avatars and keeps Small status
 	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
 	await page.getByRole("button", { name: "Medium", exact: true }).click();
 	const rows = page.getByRole("region", { name: /^(Local|Cloud) sessions$/ }).locator("article");
-	for (const [index, state] of ["Working", "Needs input", "Finished", "Working", "Needs input", "Finished"].entries()) {
+	for (const [index, state] of ["Working", "Needs input", "Complete", "Working", "Needs input", "Complete"].entries()) {
 		const row = rows.nth(index);
 		const identity = row.locator("[data-agent-session-agent]");
 		await expect(identity).toHaveText(state);
@@ -476,7 +476,7 @@ test("private sessions keep their status on hover and focus without owner action
 			const sessions = page.getByRole("region", { name: `${host} sessions`, exact: true });
 			const rows = sessions.locator("article");
 			await expect(rows).toHaveCount(3);
-			for (const [index, state] of ["Working", "Needs input", "Finished"].entries()) {
+			for (const [index, state] of ["Working", "Needs input", "Complete"].entries()) {
 				const row = rows.nth(index);
 				const indicator = size === "Medium" ? row.locator("[data-agent-session-agent]").getByText(state, { exact: true }) : row.getByRole("img", { name: state, exact: true });
 				await row.hover();

@@ -9,7 +9,7 @@ const BOARD_CARD_STATES = [
 	{ value: "multiple-agents-working-viewer", label: "1-n agent (Viewer)" },
 	{ value: "mixed-agents-working", label: "1-n agents (Owner + Viewer)" },
 	{ value: "ready-for-review", label: "Ready for review" },
-	{ value: "finished", label: "Finished" },
+	{ value: "finished", label: "Complete" },
 ] as const;
 
 export type ButterBoardCardState = (typeof BOARD_CARD_STATES)[number]["value"];

@@ -88,7 +88,7 @@ const fields: JiraFilterField[] = [
 		options: [
 			{ value: "working", label: "Working" },
 			{ value: "needsInput", label: "Needs input" },
-			{ value: "finished", label: "Finished" },
+			{ value: "finished", label: "Complete" },
 		],
 	},
 	{

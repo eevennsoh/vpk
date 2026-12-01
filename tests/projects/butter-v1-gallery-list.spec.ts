@@ -33,7 +33,7 @@ test("Jira for you groups session cards and preserves their hover actions", asyn
 	for (const label of ["Needs input", "Ready for review", "Working", "Local sessions"]) {
 		await expect(section.locator('[data-slot="collapsible-trigger"]').getByText(label, { exact: true })).toBeVisible();
 	}
-	await expect(section.locator('[data-slot="collapsible-trigger"]').getByText("Finished", { exact: true })).toHaveCount(0);
+	await expect(section.locator('[data-slot="collapsible-trigger"]').getByText("Complete", { exact: true })).toHaveCount(0);
 	await expect(section.getByText("Complete", { exact: true })).toHaveCount(0);
 	const finished = section.locator('[data-slot="collapsible-trigger"]').filter({ hasText: "Ready for review" });
 	const chevron = finished.locator('[data-slot="icon"]');

@@ -64,7 +64,7 @@ test("hiding Needs input strips awaiting-input rows", () => {
 	assert.equal(next.agentActivityMode, undefined);
 });
 
-test("hiding Finished strips completed-run notifications", () => {
+test("hiding Complete strips completed-run notifications", () => {
 	const finished = card({
 		agentActivityMode: "completed",
 		agentDoneRuns: [{ id: "done-run", summary: "Captured inventory" }],
@@ -75,7 +75,7 @@ test("hiding Finished strips completed-run notifications", () => {
 	assert.equal(next.agentActivityMode, undefined);
 });
 
-test("hiding Finished also drops completed activities on the card", () => {
+test("hiding Complete also drops completed activities on the card", () => {
 	const finished = card({
 		agentActivities: [activity("done-agent", "completed")],
 		agentActivityMode: "completed",

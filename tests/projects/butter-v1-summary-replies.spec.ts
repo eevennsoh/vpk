@@ -10,16 +10,16 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) test(`earlier 
 	await preview.evaluate((node) => { node.setAttribute("data-preview-identity", "preserved"); });
 	const earlier = thread.locator("[data-jira-activity-earlier-reply]").first();
 	await expect(earlier).toHaveAttribute("inert", "");
-	await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+	await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	await expect(earlier).not.toHaveAttribute("inert", "");
 	if (reducedMotion === "no-preference") {
 		await expect.poll(() => earlier.evaluate((node) => node.getAnimations().some((animation) => animation.playState === "running"))).toBe(true);
 	}
 	await expect(preview).toHaveAttribute("data-preview-identity", "preserved");
-	await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+	await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	await expect(earlier).toHaveAttribute("inert", "");
 	await expect(preview).toHaveAttribute("data-preview-identity", "preserved");
-	await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+	await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	await expect(earlier).not.toHaveAttribute("inert", "");
 });
 
@@ -28,11 +28,11 @@ test("collapsing replies animates their height", async ({ page }) => {
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
-	await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+	await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	const earlier = thread.locator("[data-jira-activity-earlier-reply]").first();
 	await expect.poll(() => earlier.evaluate((node) => node.getAnimations().every((animation) => animation.playState !== "running"))).toBe(true);
 	const samples = thread.evaluate(async (element) => {
-		const button = [...element.querySelectorAll("button")].find((item) => item.textContent?.includes("Hide replies"));
+		const button = [...element.querySelectorAll("button")].find((item) => item.textContent?.includes("Show less"));
 		if (!button) throw new Error("Reply disclosure is missing");
 		await new Promise<void>((resolve) => button.addEventListener("click", () => resolve(), { once: true, capture: true }));
 		const frames: number[] = [];
@@ -44,7 +44,7 @@ test("collapsing replies animates their height", async ({ page }) => {
 		}
 		return frames;
 	});
-	await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+	await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	const heights = await samples;
 	const max = Math.max(...heights);
 	expect(max).toBeGreaterThan(20);
@@ -59,7 +59,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) test(`new thre
 	await page.getByRole("button", { name: "Close gallery", exact: true }).click();
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
 	await expect(thread.locator("[data-jira-activity-reply-arrival]")).toHaveCount(0);
-	await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+	await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	const latest = thread.locator('[aria-label="Replies"] > div').last();
 	await latest.hover();
 	await latest.getByRole("button", { name: "Reply", exact: true }).click();
@@ -117,7 +117,7 @@ test("expanded thread curves and spine use the same opaque color", async ({ page
 	const activity = page.getByRole("region", { name: "Activity", exact: true });
 	await activity.getByRole("tab", { name: "Agent sessions", exact: true }).click();
 	const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
-	await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+	await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	const stem = thread.locator("[data-jira-activity-thread-stem]");
 	const branch = thread.locator("[data-jira-activity-thread-branch]:visible").first();
 	await expect(stem).toHaveCSS("opacity", "1");
@@ -147,11 +147,11 @@ test("collapsed sessions hide thread lines while expanded replies remain connect
 	const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-sarah-onboarding-copy"]:visible');
 	const continuation = thread.locator("[data-jira-activity-replies-disclosure] > [data-jira-activity-thread-continuation]");
 	await expect(thread.locator("[data-jira-activity-thread-stem]:visible, [data-jira-activity-thread-continuation]:visible, [data-jira-activity-thread-branch]:visible")).toHaveCount(0);
-	await thread.getByRole("button", { name: /^Show \d+ repl/u }).click();
+	await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	await expect(thread.locator("[data-jira-activity-thread-stem]")).toBeVisible();
 	await expect(continuation).toBeHidden();
-	await expect(thread.getByRole("button", { name: "Hide replies", exact: true })).toBeVisible();
-	await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+	await expect(thread.getByRole("button", { name: "Show less", exact: true })).toBeVisible();
+	await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	await expect(thread.locator("[data-jira-activity-thread-stem]:visible, [data-jira-activity-thread-continuation]:visible, [data-jira-activity-thread-branch]:visible")).toHaveCount(0);
 });
 
@@ -165,7 +165,7 @@ test("collapsed pinned sessions show a dashed stem and expanded replies stay con
 	for (const view of ["Agent sessions", "Timeline"]) {
 		await activity.getByRole("tab", { name: view, exact: true }).click();
 		if (view === "Agent sessions") await activity.getByRole("button", { name: /Other agent activity/u }).click();
-		const hide = thread.getByRole("button", { name: "Hide replies", exact: true });
+		const hide = thread.getByRole("button", { name: "Show less", exact: true });
 		if (await hide.isVisible()) await hide.click();
 		const stem = thread.locator("[data-jira-activity-thread-stem]");
 		if (view === "Timeline") await expect(stem).toBeVisible();
@@ -174,7 +174,7 @@ test("collapsed pinned sessions show a dashed stem and expanded replies stay con
 		await thread.getByRole("button", { name: "Pin comment" }).click();
 		await expect(stem).toBeVisible();
 		await expect(stem).toHaveCSS("border-left-style", "dashed");
-		const show = thread.getByRole("button", { name: /^Show \d+ repl/u });
+		const show = thread.getByRole("button", { name: /^Show \d+ more/u });
 		await show.click();
 		await expect(stem).toHaveCSS("background-image", "none");
 		await hide.click();
@@ -232,9 +232,9 @@ test("expanded session reply branches do not repaint the thread stem", async ({ 
 	await activity.getByRole("tab", { name: "Agent sessions", exact: true }).click();
 	await activity.getByRole("button", { name: /Other agent activity/u }).click();
 	const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-sarah-onboarding-copy"]:visible');
-	const show = thread.getByRole("button", { name: /^Show \d+ repl/u });
+	const show = thread.getByRole("button", { name: /^Show \d+ more/u });
 	if (await show.isVisible()) await show.click();
-	await expect(thread.getByRole("button", { name: "Hide replies" })).toBeVisible();
+	await expect(thread.getByRole("button", { name: "Show less" })).toBeVisible();
 	const stem = thread.locator("[data-jira-activity-thread-stem]");
 	const branch = thread.locator("[data-jira-activity-thread-branch]:visible").first();
 	await expect(stem).toHaveCount(1);
@@ -322,11 +322,11 @@ test("teammate avatars stagger after the agent-owner pair", async ({ page }) => 
 	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
 	await page.getByRole("button", { name: "Close gallery", exact: true }).click();
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
-	await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+	await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	const avatars = thread.locator("[data-summary-avatar-stack] > span");
 	await expect(avatars.first()).toHaveCSS("opacity", "0");
 	const frames = thread.evaluate(async (element) => {
-		const button = [...element.querySelectorAll("button")].find((item) => item.textContent?.includes("Hide replies"));
+		const button = [...element.querySelectorAll("button")].find((item) => item.textContent?.includes("Show less"));
 		if (!button) throw new Error("Reply disclosure is missing");
 		await new Promise<void>((resolve) => button.addEventListener("click", () => resolve(), { capture: true, once: true }));
 		const samples: { opacity: number[]; width: number[] }[] = [];
@@ -338,7 +338,7 @@ test("teammate avatars stagger after the agent-owner pair", async ({ page }) => 
 		}
 		return samples;
 	});
-	await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+	await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	const samples = await frames;
 	expect(samples.some(({ opacity: [first] }) => first > 0.01 && first < 0.99)).toBe(true);
 	expect(samples.some(({ opacity: [first, second] }) => first > second + 0.05)).toBe(true);
@@ -362,10 +362,10 @@ test("reply disclosure animates between the participant stack and the agent-owne
 		if (view === "Timeline") {
 			await expect(pair).toHaveAttribute("data-composition", "group");
 			await expect(extra).toHaveCSS("opacity", "1");
-			await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+			await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 			await expect(pair).toHaveAttribute("data-composition", "compact");
 			await expect(extra).toHaveCSS("opacity", "0");
-			await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+			await thread.getByRole("button", { name: "Show less", exact: true }).click();
 			await expect(pair).toHaveAttribute("data-composition", "group");
 			await expect(extra).toHaveCSS("opacity", "1");
 			await thread.getByRole("button", { name: "Summarize thread" }).click();
@@ -383,14 +383,14 @@ test("reply disclosure animates between the participant stack and the agent-owne
 			}
 			requestAnimationFrame(sample);
 		}));
-		await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+		await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 		await expect(pair).toHaveAttribute("data-composition", "compact");
 		await expect(extra).toHaveCSS("opacity", "0");
 		await expect(thread.getByRole("img", { name: "Cursor, used by Venn" })).toBeAttached();
 		await expect(thread.getByText("Summary", { exact: true })).toBeVisible();
 		await expect.poll(async () => (await title.boundingBox())?.x ?? 0).toBeLessThan((stackedTitle?.x ?? 0) - 10);
 		expect((await frames).some((opacity) => opacity > 0.01 && opacity < 0.99)).toBe(true);
-		await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+		await thread.getByRole("button", { name: "Show less", exact: true }).click();
 		await expect(pair).toHaveAttribute("data-composition", "group");
 		await expect(extra).toHaveCSS("opacity", "1");
 		await expect.poll(async () => Math.abs(((await title.boundingBox())?.x ?? 0) - (stackedTitle?.x ?? 0))).toBeLessThanOrEqual(1);
@@ -411,7 +411,7 @@ test("summary reply disclosures work in both activity views", async ({ page }) =
 		const summary = thread.locator('[id][aria-hidden="false"]:has-text("Summary")');
 		await expect(summary).toBeVisible();
 		await expect(thread.getByRole("button", { name: "Show replies", exact: true })).toHaveCount(0);
-		const disclosure = thread.getByRole("button", { name: /^Show \d+ replies/u });
+		const disclosure = thread.getByRole("button", { name: /^Show \d+ more/u });
 		const disclosureBox = await disclosure.boundingBox();
 		const summaryBox = await summary.boundingBox();
 		expect(disclosureBox && summaryBox && disclosureBox.y < summaryBox.y).toBe(true);
@@ -436,7 +436,7 @@ test("summary reply disclosures work in both activity views", async ({ page }) =
 		}
 		await disclosure.focus();
 		await disclosure.press("Enter");
-		const hide = thread.getByRole("button", { name: "Hide replies", exact: true });
+		const hide = thread.getByRole("button", { name: "Show less", exact: true });
 		await expect(hide).toHaveAttribute("aria-expanded", "true");
 		await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeVisible();
 		await expect(summary).toBeVisible();
@@ -463,12 +463,12 @@ test("summary reply disclosures work in both activity views", async ({ page }) =
 			expect(lastLine && finalCurve && Math.abs(lastLine.y + lastLine.height - finalCurve.y) <= 1).toBe(true);
 		}
 		await thread.getByRole("button", { name: "Summarize thread" }).click();
-		await expect(thread.getByRole("button", { name: /^Show \d+ replies/u })).toBeVisible();
+		await expect(thread.getByRole("button", { name: /^Show \d+ more/u })).toBeVisible();
 		await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeHidden();
 		await expect(summary).toBeVisible();
-		await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+		await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 		await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeVisible();
-		await thread.getByRole("button", { name: "Hide replies", exact: true }).click();
+		await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	}
 });
 
@@ -498,7 +498,7 @@ test("automatic session summaries finish the attributed pair before showing othe
 	const activity = page.getByRole("region", { name: "Activity", exact: true });
 	await activity.getByRole("tab", { name: "Agent sessions", exact: true }).click();
 	const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
-	await expect(thread.getByRole("button", { name: /^Show \d+ replies/u })).toBeVisible();
+	await expect(thread.getByRole("button", { name: /^Show \d+ more/u })).toBeVisible();
 	const human = thread.locator('[data-summary-avatar-pair] [data-slot="avatar-group"] [data-avatar-role="human"]');
 	const extra = thread.locator("[data-summary-avatar-stack] > span").first();
 	await expect(extra).toHaveCSS("opacity", "1");
@@ -534,6 +534,6 @@ test("thread summaries show their text immediately with reduced motion", async (
 		await expect(summary.getByText(/Annie asked Marcus to check account setup/u)).toBeVisible();
 		await expect(summary.locator("[data-suggestion-text-reveal]")).toHaveCount(0);
 		await expect(thread.locator('[data-summary-avatar-pair] [data-slot="human-agent-avatar"]')).toHaveAttribute("data-animated", "false");
-		await thread.getByRole("button", { name: /^Show \d+ replies/u }).click();
+		await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
 	}
 });

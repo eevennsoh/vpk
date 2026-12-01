@@ -20,7 +20,7 @@ test("board card presets select and wrap with arrow keys", async () => {
 	const idle = view.getByRole("button", { name: "Idle" });
 	const owner = view.getByRole("button", { name: "1 agent (Owner)" });
 	const readyForReview = view.getByRole("button", { name: "Ready for review" });
-	const finished = view.getByRole("button", { name: "Finished" });
+	const finished = view.getByRole("button", { name: "Complete" });
 	assert.equal(idle.getAttribute("aria-pressed"), "true");
 	await view.focus(idle);
 	await view.press(idle, "ArrowRight");
@@ -147,7 +147,7 @@ test("board card opens each displayed agent's matching chat profile", async () =
 	}
 });
 
-test("board card keeps its mounted card across presets and replays Finished", async () => {
+test("board card keeps its mounted card across presets and replays Complete", async () => {
 	const originalSet = window.setTimeout;
 	const originalClear = window.clearTimeout;
 	const timers = new Map();

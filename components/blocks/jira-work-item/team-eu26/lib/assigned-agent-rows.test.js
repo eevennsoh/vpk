@@ -104,7 +104,7 @@ test("resolveAssignedAgentRows still labels agents that have no session", async 
 
 	assert.equal(finished.session, undefined);
 	assert.equal(Object.hasOwn(finished, "session"), false);
-	assert.equal(finished.statusLabel, "Finished");
+	assert.equal(finished.statusLabel, "Complete");
 	assert.equal(finished.statusKind, "finished");
 	// Documented weak default: an assigned agent with no history reads as Working.
 	assert.equal(unstarted.session, undefined);

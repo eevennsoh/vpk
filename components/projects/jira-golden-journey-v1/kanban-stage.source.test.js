@@ -112,7 +112,7 @@ test("JGP Kanban reuses the Jira Issue aggregate row for working agents", () => 
 	assert.match(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /<AgentSessionDragPill/u);
 	assert.match(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /avatarLayout = "animated"/u);
 	assert.match(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /<AgentLoading[\s\S]*agents=\{activities\.map\(toAgentLoadingAgent\)\}[\s\S]*className="shrink-0"/u);
-	assert.match(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /isCompletedRow\s*\? featuredActivity\?\.label \?\? "Finished"\s*: summary\.label;/u);
+	assert.match(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /isCompletedRow\s*\? featuredActivity\?\.label \?\? "Complete"\s*: summary\.label;/u);
 	assert.match(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /if \(isAwaitingInput\) \{[\s\S]*\{rowLabel\}[\s\S]*<AnimatedDot/u);
 	assert.match(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /className="block min-w-0 flex-1 truncate text-sm leading-5 text-text"[\s\S]*\{rowLabel\}/u);
 	assert.doesNotMatch(JIRA_ISSUE_AGENT_ACTIVITY_SOURCE, /JiraIssueCyclingAgentLabel|JIRA_ISSUE_AGENT_SHIMMER/u);
@@ -122,7 +122,7 @@ test("JGP Kanban reuses the Jira Issue aggregate row for working agents", () => 
 });
 
 test("completed Jira agent rows aggregate finished and failed states without hiding hover artifacts", () => {
-	assert.match(JIRA_ISSUE_COMPLETED_RUNS_SOURCE, /const finishedLabel = "Finished";/u);
+	assert.match(JIRA_ISSUE_COMPLETED_RUNS_SOURCE, /const finishedLabel = "Complete";/u);
 	assert.match(JIRA_ISSUE_COMPLETED_RUNS_SOURCE, /const hasFailedRun = runs\.some\(\(run\) => run\.state === "failed"\);/u);
 	assert.match(JIRA_ISSUE_COMPLETED_RUNS_SOURCE, /<StatusErrorIcon color="currentColor" label="" size="small" \/>/u);
 	assert.match(JIRA_ISSUE_COMPLETED_RUNS_SOURCE, /<AgentList[\s\S]*flyout="session"[\s\S]*items=\{completedItems\}/u);

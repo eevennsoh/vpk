@@ -61,7 +61,7 @@ function assignmentActivityLabel(kind: AgentAssignmentStatusKind, agent: AgentAs
 		case "ready-for-review":
 			return "Ready for review";
 		case "finished":
-			return "Finished";
+			return "Complete";
 		case "idle":
 			return agent.statusLabel.trim() || "Assigned";
 		default: {

@@ -12,7 +12,7 @@ import { AvatarGroup } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { motionDuration, motionEase } from "@/lib/motion";
-import { ProjectButterSessionStart } from "./activity-session-start";
+import { ProjectButterSessionStart, ProjectButterThreadEvents, renderThreadEventsBeforeReply, threadEventsHiddenWith, trailingThreadEvents } from "./activity-session-start";
 import { ProjectButterPinComment } from "./activity-comment-tools";
 import { latestVisibleActivityReply, pinProjectButterComments, projectButterReplyParticipants } from "./activity-feed-model";
 import { draftThreadInstruction, SESSION_THREAD_RAIL, summarizeReplies, SUMMARIZED_THREAD, SUMMARY_TRANSITION, useWorkItemThreadSummaries } from "./activity-thread-summary";
@@ -23,19 +23,20 @@ type DraftInstruction = (thread: SessionThread, text: string) => void;
 type SummaryControl = ReturnType<ReturnType<typeof useWorkItemThreadSummaries>>;
 type ThreadProps = Pick<ComponentProps<typeof JiraActivity>, "actors" | "currentUser" | "onEntriesChange" | "onSelectReply" | "renderCommentTools" | "renderReply" | "renderReplyBody" | "renderReplyFooter" | "renderTimestamp" | "selectedReply">;
 
-export function renderProjectButterEarlierRepliesLabel(replies: readonly JiraActivityReply[], expanded: boolean) {
-	return <EarlierRepliesLabel expanded={expanded} replies={replies} />;
+/** "Show N more" counts every folded item: hidden replies and the status events folded with them. */
+export function renderProjectButterEarlierRepliesLabel(replies: readonly JiraActivityReply[], expanded: boolean, entry: JiraActivityCommentEntry) {
+	return <EarlierRepliesLabel count={replies.length + threadEventsHiddenWith(entry, replies).length} expanded={expanded} replies={replies} />;
 }
 
-function EarlierRepliesLabel({ replies, expanded }: Readonly<{ replies: readonly JiraActivityReply[]; expanded: boolean }>) {
+function EarlierRepliesLabel({ count, replies, expanded }: Readonly<{ count: number; replies: readonly JiraActivityReply[]; expanded: boolean }>) {
 	const [wasExpanded, setWasExpanded] = useState(expanded);
 	const reduceMotion = useReducedMotion();
 	if (expanded && !wasExpanded) setWasExpanded(true);
-	if (expanded) return "Hide replies";
+	if (expanded) return "Show less";
 	const actors = projectButterReplyParticipants(replies).slice(0, 3);
 	return (
 		<>
-			<span>Show {replies.length} {replies.length === 1 ? "reply" : "replies"}</span>
+			<span>Show {count} more</span>
 			<AvatarGroup as="span" className="shrink-0" label={`Reply participants: ${actors.map(({ name }) => name).join(", ")}`} size="xs">
 				{actors.map((actor, index) => <motion.span
 					animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
@@ -75,20 +76,21 @@ function SessionThreadCard({ thread, summary, onDraft, onOpenSession, onTogglePi
 				className={cn(SESSION_THREAD_RAIL, SUMMARY_TRANSITION, summary.showAvatarStack && SUMMARIZED_THREAD)}
 				onRepliesExpandedChange={canSummarize ? (_entry, expanded) => summary.setRepliesExpanded(expanded) : undefined}
 				entries={pinProjectButterComments([{ ...entry, defaultRepliesExpanded: false, replyPreviewCount: previewLatest ? previewCount : 0 }], pinned ? [entry.id] : []).map((item) => previewLatest && item.kind === "comment" ? { ...item, replyPreviewCount: previewCount } : item)}
-				replyCollapseKey={(item) => previewLatest ? `reply:${latestVisibleActivityReply(item, showAgentReplyProgress)?.id}` : pinned ? `pinned:${item.id}` : undefined}
+				// Threads open with every reply in view; pinning reveals them again after a manual "Show less".
+				replyRevealKey={(item) => `${pinned ? "pinned" : "open"}:${item.id}`}
 				activeEntryId={activity.selectedReply?.entryId}
 				composer={null}
 				hideHeader
 				connectorStyle="thread"
 				forceThreadConnector={() => summary.summarized || pinned}
-				continueThreadAfterReplies={() => summary.summarized}
+				continueThreadAfterReplies={() => summary.summarized || trailingThreadEvents(entry).length > 0}
 				commentHeaderLayout="inline"
 				commentActionsPlacement="hover"
 				renderCommentAction={() => <ProjectButterPinComment onToggle={() => onTogglePin(entry.id)} pinned={pinned} />}
 				earlierRepliesAppearance="link"
 				earlierRepliesSelectedAppearance="icon-only"
 				showEarlierRepliesIcon={false}
-				renderCommentBody={() => <ProjectButterSessionStart onOpen={onOpenSession} session={session} />}
+				renderCommentBody={() => <><ProjectButterSessionStart onOpen={onOpenSession} session={session} />{!entry.replies?.length ? <ProjectButterThreadEvents events={entry.activityEvents} /> : null}</>}
 				renderCommentAvatar={canSummarize ? summary.renderAvatar : undefined}
 				renderCommentTools={(entry, reply, collapseReplies) => (
 					<>
@@ -96,7 +98,9 @@ function SessionThreadCard({ thread, summary, onDraft, onOpenSession, onTogglePi
 						{reply || !canSummarize ? null : summary.renderAction(entry.replies ?? [], collapseReplies)}
 					</>
 				)}
-				renderCommentReplies={(_entry, replies, expand, disclosure, expanded) => canSummarize ? summary.renderReplies(replies, expand, summarizeReplies(entry.replies ?? []), canDraft ? (sources) => onDraft(thread, draftThreadInstruction(sources)) : undefined, { disclosure, expanded }) : <>{disclosure}{replies}</>}
+				collapsibleReplyPreview
+				renderCommentReplies={(_entry, replies, expand, disclosure, expanded, threadVisible) => <>{canSummarize ? summary.renderReplies(replies, expand, summarizeReplies(entry.replies ?? []), canDraft ? (sources) => onDraft(thread, draftThreadInstruction(sources)) : undefined, { disclosure, expanded }) : <>{disclosure}{replies}</>}{threadVisible ? <ProjectButterThreadEvents events={trailingThreadEvents(entry)} /> : null}</>}
+				renderBeforeReply={renderThreadEventsBeforeReply}
 				renderEarlierRepliesLabel={renderProjectButterEarlierRepliesLabel}
 			/>
 		</div>
@@ -126,6 +130,11 @@ export function ProjectButterActivitySessionThreads({ entries, sessions, pinnedI
 	const mine = unpinned.filter(({ session }) => getAgentSessionRole(session) === "owner");
 	const teammates = unpinned.filter(({ session }) => getAgentSessionRole(session) !== "owner");
 	const teammatesSessions = teammates.map(({ session }) => session);
+	function sessionSummary(thread: SessionThread, visible = true) {
+		const previewLatest = props.latestReplyEntryIds?.has(thread.entry.id) && !pinnedIds.includes(thread.entry.id);
+		const previewCount = previewLatest ? (latestVisibleActivityReply(thread.entry, props.showAgentReplyProgress ?? false)?.actor.kind === "agent" ? 2 : 1) : 0;
+		return summaryFor(thread.entry, visible, previewCount);
+	}
 	function togglePin(entryId: string) {
 		if (pinnedIds.includes(entryId) && pinned.some(({ entry, session }) => entry.id === entryId && getAgentSessionRole(session) !== "owner")) setExpanded(true);
 		onTogglePin(entryId);
@@ -139,7 +148,7 @@ export function ProjectButterActivitySessionThreads({ entries, sessions, pinnedI
 		<div className="grid gap-3" ref={listRef}>
 			{[...pinned, ...mine].map((thread, index) => <Fragment key={thread.entry.id}>
 				<motion.div data-pin-motion-row layout={reduceMotion ? false : "position"} layoutId={reduceMotion ? undefined : thread.entry.id} layoutDependency={pinLayoutKey} transition={{ layout: { duration: motionDuration.slow, ease: motionEase.inOut } }}>
-					<SessionThreadCard thread={thread} summary={summaryFor(thread.entry)} pinned={pinnedIds.includes(thread.entry.id)} onTogglePin={togglePin} {...props} />
+					<SessionThreadCard thread={thread} summary={sessionSummary(thread)} pinned={pinnedIds.includes(thread.entry.id)} onTogglePin={togglePin} {...props} />
 				</motion.div>
 				{index === pinned.length - 1 && (mine.length > 0 || teammates.length > 0) ? <JiraActivityGroupSeparator className="relative my-5" label={`${pinned.length} pinned`} /> : null}
 			</Fragment>)}
@@ -158,7 +167,7 @@ export function ProjectButterActivitySessionThreads({ entries, sessions, pinnedI
 						<Icon className={expanded ? "rotate-90" : undefined} render={<ChevronRightIcon label="" size="small" />} />
 					</Button>
 					<div className={expanded ? "grid gap-3 pt-3" : undefined} hidden={!expanded} id={id}>
-						{teammates.map((thread) => <motion.div data-pin-motion-row key={thread.entry.id} layout={reduceMotion ? false : "position"} layoutId={reduceMotion ? undefined : thread.entry.id} layoutDependency={pinLayoutKey} transition={{ layout: { duration: motionDuration.slow, ease: motionEase.inOut } }}><SessionThreadCard thread={thread} summary={summaryFor(thread.entry, expanded)} pinned={false} onTogglePin={togglePin} {...props} /></motion.div>)}
+						{teammates.map((thread) => <motion.div data-pin-motion-row key={thread.entry.id} layout={reduceMotion ? false : "position"} layoutId={reduceMotion ? undefined : thread.entry.id} layoutDependency={pinLayoutKey} transition={{ layout: { duration: motionDuration.slow, ease: motionEase.inOut } }}><SessionThreadCard thread={thread} summary={sessionSummary(thread, expanded)} pinned={false} onTogglePin={togglePin} {...props} /></motion.div>)}
 					</div>
 				</div>
 			) : null}

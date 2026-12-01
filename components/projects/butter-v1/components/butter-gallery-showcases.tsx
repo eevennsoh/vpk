@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { ButterBoardCardState } from "./butter-board-card-controls";
 
 export { ButterSessionPermissionControls, type ButterSessionPermission } from "@/components/projects/shared/components/agent-session-showcase";
+export { ButterSessionCountControls, type ButterSessionCount } from "./butter-session-count-controls";
 
 const JiraIssuePage = dynamic(() => import("@/components/blocks/jira-issue/page"));
 const BOARD_CARD_CHAT_AGENTS = { profiles: BUTTER_CHAT_AGENT_PROFILES, resolveId: resolveButterChatAgentId };

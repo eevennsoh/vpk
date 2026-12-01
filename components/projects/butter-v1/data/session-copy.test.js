@@ -87,7 +87,7 @@ test("board activities and detached sessions retain work titles and agent names"
 			for (const activity of card.agentActivities ?? []) {
 				assert.ok(activity.sessionTitle, activity.id);
 				assert.notEqual(activity.sessionTitle, activity.name, activity.id);
-				assert.doesNotMatch(activity.sessionTitle, /^(?:Working|Needs input|Finished|Assigned)$/iu, activity.id);
+				assert.doesNotMatch(activity.sessionTitle, /^(?:Working|Needs input|Finished|Complete|Assigned)$/iu, activity.id);
 				const detached = data.toButterDetachedAgentSession(activity, card);
 				assert.equal(detached.title, activity.sessionTitle, activity.id);
 				assert.equal(detached.agent.name, activity.name, activity.id);

@@ -191,7 +191,7 @@ test("chin-row agent activity indicators use the Team EU renderer", () => {
 	assert.match(EXPERIMENTAL_PAGE_SOURCE, /<ExperimentalJiraKanban[\s\S]*renderAgentActivityIndicator=\{renderAgentActivityIndicator\}/u);
 	assert.match(EXPERIMENTAL_BOARD_SOURCE, /<ExperimentalJiraKanbanCard[\s\S]*renderAgentActivityIndicator=\{renderAgentActivityIndicator\}/u);
 	assert.match(EXPERIMENTAL_CARD_SOURCE, /<JiraIssue[\s\S]*renderAgentActivityIndicator=\{renderAgentActivityIndicator\}/u);
-	// Team EU's Done-column chin is the merged "N Finished" row, not a split
+	// Team EU's Done-column chin is the merged "N Complete" row, not a split
 	// per-run row. That path must call the same finished renderer in the
 	// trailing status slot so PAY-101's check sits on the far right, matching
 	// working/awaiting-input.

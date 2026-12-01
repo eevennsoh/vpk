@@ -64,13 +64,28 @@ export function ProjectButterMenuAgentSubmenu({ assignment, onRequestClose, trig
 	);
 }
 
+/**
+ * When the add control shows: on hover or keyboard focus of its card (`jira-issue` group), of its
+ * list row (`row` group), or always. Touch screens without hover always see the row variant.
+ */
+const REVEAL = {
+	card: {
+		frame: "group-hover/jira-issue:pointer-events-auto group-hover/jira-issue:opacity-100 group-has-[:focus-visible]/jira-issue:pointer-events-auto group-has-[:focus-visible]/jira-issue:opacity-100",
+		visual: "group-hover/jira-issue:scale-100 group-has-[:focus-visible]/jira-issue:scale-100",
+	},
+	row: {
+		frame: "group-hover/row:pointer-events-auto group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
+		visual: "group-hover/row:scale-100 group-focus-within/row:scale-100 [@media(hover:none)]:scale-100",
+	},
+} as const;
+
 export function ProjectButterAddAgent({
-	alwaysVisible = false,
+	reveal = "card",
 	issueKey,
 	assignment,
 	side = "right",
 }: Readonly<{
-	alwaysVisible?: boolean;
+	reveal?: keyof typeof REVEAL | "always";
 	issueKey: string;
 	assignment?: JiraIssueAgentAssignment;
 	side?: "left" | "right";
@@ -85,19 +100,21 @@ export function ProjectButterAddAgent({
 	const triggerRef = useRef<HTMLButtonElement | null>(null);
 	const assignAgent = useButterAgentAssignment(assignment, triggerRef);
 	const onAssign = assignment?.onAgentAssign;
+	const alwaysVisible = reveal === "always";
 	if (!assignment || (!onAssign && !assignment.onAssignedAgentIdsChange) || !actions) return null;
 
 	return (
 		<div
 			data-slot="jira-issue-add-agent"
+			data-reveal={reveal}
 			data-open={open || undefined}
 			className={cn(
-				"group/butter-add-agent pointer-events-none size-6 shrink-0 opacity-0 transition-opacity duration-normal ease-linear motion-reduce:transition-none group-hover/jira-issue:pointer-events-auto group-hover/jira-issue:opacity-100 group-has-[:focus-visible]/jira-issue:pointer-events-auto group-has-[:focus-visible]/jira-issue:opacity-100 data-[open=true]:pointer-events-auto data-[open=true]:opacity-100",
-				alwaysVisible && "pointer-events-auto opacity-100",
+				"group/butter-add-agent pointer-events-none size-6 shrink-0 opacity-0 transition-opacity duration-normal ease-linear motion-reduce:transition-none data-[open=true]:pointer-events-auto data-[open=true]:opacity-100",
+				alwaysVisible ? "pointer-events-auto opacity-100" : REVEAL[reveal].frame,
 				exiting && !alwaysVisible && "opacity-0! pointer-events-none!",
 			)}
 		>
-			<AgentAdd open={open} onOpenChange={(nextOpen) => (nextOpen ? actions.open("footer") : actions.close())} label={`Add agent to ${issueKey}`} disabled={exiting} triggerRef={triggerRef} visualClassName={alwaysVisible ? undefined : "scale-90 transition-transform duration-medium ease-out-practical motion-reduce:scale-100 motion-reduce:transition-none group-hover/jira-issue:scale-100 group-has-[:focus-visible]/jira-issue:scale-100 group-data-[open=true]/butter-add-agent:scale-100"}>
+			<AgentAdd open={open} onOpenChange={(nextOpen) => (nextOpen ? actions.open("footer") : actions.close())} label={`Add agent to ${issueKey}`} disabled={exiting} triggerRef={triggerRef} visualClassName={alwaysVisible ? undefined : cn("scale-90 transition-transform duration-medium ease-out-practical motion-reduce:scale-100 motion-reduce:transition-none group-data-[open=true]/butter-add-agent:scale-100", REVEAL[reveal].visual)}>
 				{inlinePicker ? <PopoverContent aria-label="Agents" side={side} align="start" alignOffset={-6} sideOffset={8} className="w-80 max-h-[min(26rem,var(--available-height,26rem))] overflow-hidden p-0 [&>div]:max-h-[var(--available-height,26rem)]" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
 					<ProjectButterCloudAgentPicker extraAgents={assignment.agents?.filter((agent) => agent.id.startsWith("demo-agent-"))} issueTriggerRef={triggerRef} onAssign={assignAgent} onBrowseAgents={assignment.onBrowseAgents ? () => { actions.close(); assignment.onBrowseAgents?.(); } : undefined} onCreateAgent={assignment.onCreateAgent ? () => { actions.close(); assignment.onCreateAgent?.(); } : undefined} />
 				</PopoverContent> : <ProjectButterAgentPicker

@@ -90,7 +90,7 @@ export function applyCardAgentSessionVisibility(
  * Hide linked-session chrome the viewer unchecked in View → Agent.
  *
  * Cards stay on the board. Working / Needs input strip matching activity
- * rows; Finished strips completed-run notifications. When every linked
+ * rows; Complete strips completed-run notifications. When every linked
  * state is still shown, the columns are returned as given.
  */
 export function filterJiraKanbanColumnsByAgentSessionState(

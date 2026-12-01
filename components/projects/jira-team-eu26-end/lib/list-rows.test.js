@@ -148,7 +148,7 @@ test("createListRows flattens board columns and maps agent sessions", () => {
 			byline: "Reviews every pull request",
 			brandName: "openai-codex",
 			statusKind: "finished",
-			statusLabel: "Finished",
+			statusLabel: "Complete",
 		},
 	]);
 	assert.equal(rows[0]?.assignee?.name, "Diego Santos");
