@@ -186,8 +186,10 @@ test("an auto-pinned invocation thread opens with its replies and status change 
 	await view.unmount();
 });
 
-test("direct jumps synthesize a session and rewind removes future progress without storing it", async () => {
+test("direct jumps synthesize a session and rewind removes future progress without storing it", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
 	const view = await renderJourney({ journeyPhase: "merged" });
+	await act(async () => t.mock.timers.tick(1));
 	assert.equal(field("sessions").includes("journey-session:Merchant onboarding:complete"), true);
 	assert.equal(field("activity").includes("invocation-journey-session"), true);
 	assert.equal(field("activity").includes("I'm looking into this issue now"), true);
@@ -196,7 +198,7 @@ test("direct jumps synthesize a session and rewind removes future progress witho
 	assert.equal(field("status"), "Done");
 	assert.equal(field("activity").includes("PAY-999 is done."), true);
 	assert.equal(field("activity").includes("merchant-done-journey-session"), false, "the Done status change waits for a beat after the merged update");
-	for (let waited = 0; waited < 6000 && !field("activity").includes("merchant-done-journey-session"); waited += 100) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
+	await act(async () => t.mock.timers.tick(2100));
 	assert.equal(field("activity").includes("merchant-done-journey-session Claude changed status from In progress → Done"), true, "the merge then records Claude moving the item to Done");
 	await view.rerender({ ...props, journeyPhase: "pr" });
 	assert.equal(field("sessions").includes("journey-session:Merchant onboarding:running"), true);
@@ -211,6 +213,7 @@ test("direct jumps synthesize a session and rewind removes future progress witho
 	await view.rerender(props);
 	assert.equal(field("status"), "To do");
 	assert.doesNotMatch(field("activity"), /merchant-|butter-accepted-suggestions/u);
+	await view.unmount();
 });
 
 test("Claude's status snapshot is shown once from working onward and disappears when rewound", async () => {
@@ -242,9 +245,11 @@ test("a started session appears before the status changes to in progress", async
 	await view.unmount();
 });
 
-test("Claude's updates share the first comment and preserve human replies across journey steps", async () => {
+test("Claude's updates share the first comment and preserve human replies across journey steps", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
 	const journeyProps = { ...props, journeySession: { ...journeySession, invokedAtMs: Date.now() - 10_000 } };
 	const view = await renderJourney({ ...journeyProps, journeyPhase: "pr" });
+	await act(async () => t.mock.timers.tick(1));
 	assert.equal(field("activity").includes("invocation-journey-session"), true);
 	assert.equal(field("activity").includes("opened PR #284"), true);
 	assert.equal(field("activity").includes("merchant-pr:"), false);
@@ -253,7 +258,7 @@ test("Claude's updates share the first comment and preserve human replies across
 	await view.click(view.getByRole("button", { name: "Reply to Claude" }));
 	await view.rerender({ ...journeyProps, journeyPhase: "merged" });
 	assert.equal(field("activity").includes("pushed a fix"), false, "a stage reached while watching waits a tick for its arrival time");
-	await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+	await act(async () => t.mock.timers.tick(1));
 	assert.equal(field("activity").includes("Keep my thread reply"), true);
 	assert.equal(field("activity").includes("Keep my old PR reply"), true);
 	assert.equal(field("activity").includes("pushed a fix"), true);
