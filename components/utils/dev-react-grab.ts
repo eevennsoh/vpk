@@ -29,12 +29,14 @@ export function isReactGrabDisabledPath(pathname: string | null): boolean {
 
 export function shouldDisableReactGrab({
 	hostname,
+	isInIframe,
 	pathname,
 }: Readonly<{
 	hostname?: string | null;
+	isInIframe: boolean;
 	pathname: string | null;
 }>): boolean {
-	return isReactGrabDisabledPath(pathname) || isAtlasTunnelHostname(hostname);
+	return isInIframe || isReactGrabDisabledPath(pathname) || isAtlasTunnelHostname(hostname);
 }
 
 // VPK runs the vpk-grab fork of React Grab (github.com/eevennsoh/vpk-grab).

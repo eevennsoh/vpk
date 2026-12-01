@@ -79,7 +79,11 @@ export function DevReactGrabMount() {
 			return;
 		}
 
-		if (shouldDisableReactGrab({ hostname: window.location.hostname, pathname })) {
+		if (shouldDisableReactGrab({
+			hostname: window.location.hostname,
+			isInIframe: window.self !== window.top,
+			pathname,
+		})) {
 			const reactGrab = (window as ReactGrabWindow).__REACT_GRAB__;
 			reactGrab?.deactivate?.();
 			reactGrab?.setEnabled?.(false);
