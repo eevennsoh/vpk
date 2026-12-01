@@ -42,7 +42,7 @@ feed. On the GPT lane that is the codex stderr stream; on the Claude lane
 a `working · 4m12s · 23 steps` line rewritten in place, then
 `done · 8m54s · $5.47 · 16 turns` or `failed · <reason>`. Pass it `--feed`
 only to debug a run (see
-[references/claude-executor.md](references/claude-executor.md)). The planner
+[claude-executor.md](claude-executor.md)). The planner
 reads only the report, as before. Each pane reports `working` to herdr while
 it runs. Worker and advisor panes close themselves the moment they exit,
 success or failure, and an emptied tab goes with them; the planner reports
