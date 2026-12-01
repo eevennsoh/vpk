@@ -15,7 +15,7 @@ import { resolveAgentBrandTint, resolveAgentBrandTintVariable } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ProjectButterActivitySessionThreads, renderProjectButterEarlierRepliesLabel } from "./activity-session-threads";
-import { draftThreadInstruction, PINNED_THREAD_RAIL, summarizeReplies, SUMMARY_TRANSITION, THREAD_DISCLOSURE_SPACING, useWorkItemThreadSummaries } from "./activity-thread-summary";
+import { draftThreadInstruction, summarizeReplies, useWorkItemThreadSummaries } from "./activity-thread-summary";
 import { matchingAgentSessions } from "@/components/blocks/agent-assignment/components/session-choice-items";
 import { getAgentSessionRole } from "@/components/blocks/agent-session/agent-session-types";
 import { RovoGeneration } from "@/components/ui-custom/rovo-generation";
@@ -56,16 +56,6 @@ import {
 
 const HISTORY = new Map(PROJECT_BUTTER_REFERENCE_HISTORY.map((item) => [item.id, item]));
 const ACTIVITY_EVENT_TEXT = "text-xs text-text [&_[data-jira-activity-agent-mention]]:align-[-0.2em] [&_[data-jira-activity-user-mention]]:align-[-0.2em]";
-/** Soft hover plate behind each comment thread, on its own isolated layer. Literal strings so Tailwind's scanner sees every class. */
-const FEED_ROWS = [
-	"[&>div>ol>li]:relative [&>div>ol>li]:isolate",
-	"[&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:pointer-events-none [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:absolute [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:-inset-x-2 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:-top-2 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:bottom-3 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:-z-10 [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:rounded-xl [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:transition-colors [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:duration-xxshort [&>div>ol>li[data-jira-activity-entry-kind=comment]]:after:ease-out-practical [&>div>ol>li[data-jira-activity-entry-kind=comment]]:hover:after:bg-bg-neutral-subtle-hovered",
-	"[&>div>ol>li[data-jira-activity-entry-kind=comment]:has(>div.pb-6)]:after:bottom-4 [&>div>ol>li[data-jira-activity-entry-kind=comment]:has(>div.pb-4)]:after:bottom-2",
-	// A thread ending on the reply's "Add reply" button has a hard bottom edge, so the plate reaches 4px further to match the avatar's optical top gap.
-	"[&>div>ol>li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden])>:last-child_[data-jira-activity-card-body]>[aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies]_*)))]:after:bottom-2 [&>div>ol>li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden])>:last-child_[data-jira-activity-card-body]>[aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies]_*))):has(>div.pb-6)]:after:bottom-3 [&>div>ol>li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden])>:last-child_[data-jira-activity-card-body]>[aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies]_*))):has(>div.pb-4)]:after:bottom-1",
-	"[&>div>ol>li[data-jira-activity-entry-kind=comment]:hover_[data-jira-activity-reply-toggle-icon]]:bg-linear-to-b [&>div>ol>li[data-jira-activity-entry-kind=comment]:hover_[data-jira-activity-reply-toggle-icon]]:from-bg-neutral-subtle-hovered [&>div>ol>li[data-jira-activity-entry-kind=comment]:hover_[data-jira-activity-reply-toggle-icon]]:to-bg-neutral-subtle-hovered",
-].join(" ");
-
 export function ProjectButterActivity({
 	content,
 	traceReplyId,
@@ -256,7 +246,7 @@ export function ProjectButterActivity({
 		<>
 			{header}
 			<div hidden={showSessions}>
-			<div hidden={showSessions} className={cn(FEED_ROWS, PINNED_THREAD_RAIL, SUMMARY_TRANSITION, THREAD_DISCLOSURE_SPACING, "[&_[data-jira-activity-entry-id]]:scroll-mt-28 [&_li:has([data-summary-inset='8'])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ps-2 [&_li:has([data-summary-inset='24'])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ps-6 [&_li:has([data-summary-inset='40'])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ps-10", (previewEntryId || selectedReply) && "[&_[data-active]]:after:bg-bg-neutral-subtle-hovered! [&_[data-active]_[data-jira-activity-reply-toggle-icon]]:bg-linear-to-b [&_[data-active]_[data-jira-activity-reply-toggle-icon]]:from-bg-neutral-subtle-hovered [&_[data-active]_[data-jira-activity-reply-toggle-icon]]:to-bg-neutral-subtle-hovered")} data-project-butter-activity-feed data-project-butter-preview-session={previewSessionId ?? undefined} ref={showSessions ? null : feedRef}>
+			<div hidden={showSessions} className={cn("butter-activity-rows butter-pinned-thread-rail butter-thread-rail butter-summary-transition butter-thread-disclosure [&_[data-jira-activity-entry-id]]:scroll-mt-28 [&_li:has([data-summary-inset='8'])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ps-2 [&_li:has([data-summary-inset='24'])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ps-6 [&_li:has([data-summary-inset='40'])_[data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header])]:ps-10", (previewEntryId || selectedReply) && "[&_[data-active]]:after:bg-bg-neutral-subtle-hovered! [&_[data-active]_[data-jira-activity-reply-toggle-icon]]:bg-linear-to-b [&_[data-active]_[data-jira-activity-reply-toggle-icon]]:from-bg-neutral-subtle-hovered [&_[data-active]_[data-jira-activity-reply-toggle-icon]]:to-bg-neutral-subtle-hovered")} data-project-butter-activity-feed data-project-butter-preview-session={previewSessionId ?? undefined} ref={showSessions ? null : feedRef}>
 				<JiraActivity
 					actorAvatarSize={24}
 					actors={activityMentionAgents.map((agent) => ({ id: agent.id, name: agent.name, kind: "agent" as const, avatarSrc: agent.avatarSrc, brandName: agent.brandName }))}
