@@ -183,7 +183,7 @@ test("selecting a gallery item animates its highlight", { tag: "@smoke" }, async
 	await page.goto(appUrl("/butter-v1"));
 	const button = page.getByRole("button", { name: "Select Work item" });
 	await expect(button).toBeVisible();
-	await button.click();
+	await button.click({ noWaitAfter: true });
 	const surface = button.locator("[style*='mask-image']").first();
 	await expect(surface).toBeAttached();
 	// The highlight grows on a Web Animation. Read that animation, not how many frames the runner paints;
