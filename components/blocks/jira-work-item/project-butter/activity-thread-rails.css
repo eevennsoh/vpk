@@ -1,0 +1,193 @@
+/* A leading status event supplies its own spacing below the reply disclosure. */
+@utility butter-thread-disclosure {
+	& [data-jira-activity-replies-disclosure] {
+		@apply pt-0 pb-6;
+	}
+
+	& [data-jira-activity-entry-id]:has([aria-label=Replies] > :not([hidden], [aria-hidden]):not(:not([hidden], [aria-hidden])~*) > * > :first-child > [data-jira-activity-entry-id]) [data-jira-activity-replies-disclosure] {
+		@apply pb-0;
+	}
+
+	& [data-jira-activity-card-body]:has(> [data-jira-activity-thread-stem]) {
+		@apply pb-3;
+	}
+
+	& [aria-label=Replies] > :not([hidden], [aria-hidden]):not(:not([hidden], [aria-hidden])~*) {
+		@apply pt-0;
+	}
+
+	& [aria-label=Replies] > :not([hidden], [aria-hidden]):not(:not([hidden], [aria-hidden])~*) > * {
+		@apply pt-0;
+	}
+
+	& [aria-label=Replies] > [aria-hidden] > * {
+		@apply pt-0;
+	}
+
+	& [aria-label=Replies] > :last-child:not([data-jira-activity-entry-id]) > * {
+		@apply pb-0;
+	}
+
+	& :has(> div > div[data-jira-activity-entry-id]) [aria-label=Replies] > :last-child:not([data-jira-activity-entry-id]) > * {
+		@apply pb-3!;
+	}
+}
+
+@utility butter-thread-rail {
+	& [data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden]) > div:not([hidden])):not(:has([aria-hidden=true] [aria-label=Replies])) [data-jira-activity-thread-stem] {
+		@apply bg-bg-accent-gray-subtler [background-image:none];
+	}
+
+	& [data-jira-activity-entry-id]:has([aria-label=Replies]:not([hidden]) > div:not([hidden])):not(:has([aria-hidden=true] [aria-label=Replies])) [data-jira-activity-replies-disclosure] > [data-jira-activity-thread-continuation] {
+		@apply bg-bg-accent-gray-subtler [background-image:none] [mask-image:none];
+	}
+
+	& [data-jira-activity-entry-id]:has([aria-hidden=true] [aria-label=Replies]):not(:has([data-summary-active])):not(:has(button[aria-label^=Unpin])) [data-jira-activity-thread-stem] {
+		@apply hidden;
+	}
+
+	& [data-jira-activity-entry-id]:has([aria-hidden=true] [aria-label=Replies]):not(:has([data-summary-active])):not(:has(button[aria-label^=Unpin])) [data-jira-activity-replies-disclosure] > [data-jira-activity-thread-continuation] {
+		@apply hidden;
+	}
+
+	& [data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure] > div > button[aria-expanded=true])) [data-jira-activity-card]:has(> [data-jira-activity-card-body] > [data-jira-activity-thread-stem]) {
+		@apply relative!;
+	}
+
+	& [data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure] > div > button[aria-expanded=true])) [data-jira-activity-card-body]:has(> [data-jira-activity-thread-stem]) {
+		@apply static!;
+	}
+
+	& [data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure] > div > button[aria-expanded=true])) [data-jira-activity-thread-stem] {
+		@apply bottom-8! bg-transparent! border-l! border-dashed! border-border! [mask-image:linear-gradient(to_bottom,black_60%,transparent)]!;
+	}
+
+	& [data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure] > div > button[aria-expanded=true])) [data-jira-activity-thread-continuation] {
+		@apply hidden!;
+	}
+
+	& [data-jira-activity-entry-id]:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-replies-disclosure] > div > button[aria-expanded=true])) [data-jira-activity-thread-branch] {
+		@apply hidden!;
+	}
+}
+
+@utility butter-session-thread-rail {
+	& [data-jira-activity-replies-disclosure]:not(:has(> div > button[aria-expanded=true])) {
+		@apply pb-0;
+	}
+
+	& [data-jira-activity-entry-id]:not(:has([data-summary-active])) [data-jira-activity-card]:has(> [data-jira-activity-card-body] > [data-jira-activity-thread-stem]) {
+		@apply relative;
+	}
+
+	& [data-jira-activity-entry-id]:not(:has([data-summary-active])) [data-jira-activity-card-body]:has(> [data-jira-activity-thread-stem]) {
+		@apply static;
+	}
+
+	& [data-jira-activity-entry-id]:not(:has([data-summary-active])) [data-jira-activity-thread-stem] {
+		@apply bottom-8 [mask-image:linear-gradient(to_bottom,black_calc(100%-32px),transparent)];
+	}
+
+	& [data-jira-activity-entry-id]:not(:has([data-summary-active])) [data-jira-activity-thread-continuation] {
+		@apply hidden;
+	}
+
+	& [data-jira-activity-entry-id]:not(:has([data-summary-active])) [data-jira-activity-thread-branch] {
+		@apply [clip-path:inset(0_0_0_1px)];
+	}
+
+	& [data-summary-thread-branch] {
+		@apply [clip-path:none];
+	}
+
+	& [data-jira-activity-card]:has([data-summary-active]) > [data-jira-activity-card-body] {
+		@apply relative!;
+	}
+
+	& [data-jira-activity-card]:has([data-summary-active]) [data-jira-activity-thread-stem] {
+		@apply bottom-0! [mask-image:none]!;
+	}
+
+	& [data-jira-activity-card]:has([data-summary-active]) [data-jira-activity-thread-continuation] {
+		@apply block! [mask-image:none]!;
+	}
+
+	& [data-jira-activity-replies-disclosure]:not(:has(> div > button[aria-expanded=true])) > [data-jira-activity-thread-continuation] {
+		@apply [mask-image:linear-gradient(to_bottom,black,transparent)];
+	}
+
+	& [data-jira-activity-replies-disclosure]:has(> div > button[aria-expanded=true]) > [data-jira-activity-thread-continuation] {
+		@apply [mask-image:none];
+	}
+}
+
+@utility butter-pinned-thread-rail {
+	& > div > ol > li:has(button[aria-label^=Unpin]):not(:has([data-jira-activity-group-separator])) {
+		@apply mb-3;
+	}
+
+	& > div > ol > li:has([data-jira-activity-group-separator]) {
+		@apply mb-10;
+	}
+
+	& > div > ol > li:has(button[aria-label^=Unpin]):not([data-jira-activity-has-more]) [data-jira-activity-timeline-stem] {
+		@apply hidden;
+	}
+}
+
+@utility butter-summary-transition {
+	& [data-jira-activity-entry-id]:has([data-summary-avatar-stack]) [data-slot=jira-activity-comment-header]:not([data-jira-activity-reply-header]) {
+		@apply transition-[padding] duration-slow ease-out-practical;
+
+		@media (prefers-reduced-motion: reduce) {
+			@apply transition-none;
+		}
+	}
+}
+
+/* The isolated hover plate follows the last visible reply or status event. */
+@utility butter-activity-rows {
+	& > div > ol > li {
+		@apply relative isolate;
+	}
+
+	& > div > ol > li[data-jira-activity-entry-kind=comment]::after {
+		content: var(--tw-content);
+		@apply pointer-events-none absolute -inset-x-2 -top-2 bottom-3 -z-10 rounded-xl transition-colors duration-xxshort ease-out-practical;
+	}
+
+	@media (hover: hover) {
+		& > div > ol > li[data-jira-activity-entry-kind=comment]:hover::after {
+			@apply bg-bg-neutral-subtle-hovered;
+		}
+	}
+
+	& > div > ol > li[data-jira-activity-entry-kind=comment]:has(> div.pb-6)::after {
+		content: var(--tw-content);
+		@apply bottom-4;
+	}
+
+	& > div > ol > li[data-jira-activity-entry-kind=comment]:has(> div.pb-4)::after {
+		content: var(--tw-content);
+		@apply bottom-2;
+	}
+
+	& > div > ol > li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden]) > :last-child [data-jira-activity-card-body] > [aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies] *)))::after {
+		content: var(--tw-content);
+		@apply bottom-2;
+	}
+
+	& > div > ol > li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden]) > :last-child [data-jira-activity-card-body] > [aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies] *))):has(> div.pb-6)::after {
+		content: var(--tw-content);
+		@apply bottom-3;
+	}
+
+	& > div > ol > li[data-jira-activity-entry-kind=comment]:has([aria-label=Replies]:not([hidden]) > :last-child [data-jira-activity-card-body] > [aria-label=Reactions]:last-child):not(:has(div[data-jira-activity-entry-id]:not([aria-label=Replies] *))):has(> div.pb-4)::after {
+		content: var(--tw-content);
+		@apply bottom-1;
+	}
+
+	& > div > ol > li[data-jira-activity-entry-kind=comment]:hover [data-jira-activity-reply-toggle-icon] {
+		@apply bg-linear-to-b from-bg-neutral-subtle-hovered to-bg-neutral-subtle-hovered;
+	}
+}

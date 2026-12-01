@@ -18,6 +18,7 @@
 @import "./dash-4-2.css";
 @import "./shadcn-theme.css";
 @import "./typeset.css";
+@import "../components/blocks/jira-work-item/project-butter/activity-thread-rails.css";
 @import "tailwindcss" source(none);
 
 @import "tw-animate-css";
