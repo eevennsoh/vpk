@@ -29,6 +29,7 @@ test("hides react-grab on Atlas Tunnel hosts even for project routes", () => {
 	assert.equal(
 		shouldDisableReactGrab({
 			hostname: "esoh-297426c52eae.public.atlastunnel.com",
+			isInIframe: false,
 			pathname: "/jira-golden-journey-v4",
 		}),
 		true,
@@ -36,10 +37,17 @@ test("hides react-grab on Atlas Tunnel hosts even for project routes", () => {
 	assert.equal(
 		shouldDisableReactGrab({
 			hostname: "project.localhost",
+			isInIframe: false,
 			pathname: "/jira-golden-journey-v4",
 		}),
 		false,
 	);
+});
+
+test("disables React Grab only in the iframe when a local preview is embedded", () => {
+	const preview = { hostname: "vpk.localhost", pathname: "/preview/projects/butter" };
+	assert.equal(shouldDisableReactGrab({ ...preview, isInIframe: true }), true);
+	assert.equal(shouldDisableReactGrab({ ...preview, isInIframe: false }), false);
 });
 
 test("loads the published React Grab build unless another build is configured", () => {
