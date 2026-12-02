@@ -28,7 +28,7 @@ an active checkout merely to make the local default ref current.
 
 Use `git branch -vv` to spot missing upstreams, and `clean-candidates` to decide
 landing. A missing upstream does not prove the local head landed. `git worktree list --porcelain` tells you which branches cannot be
-deleted until their owning worktree is removed.
+deleted until their owning worktree is detached or removed.
 
 ## Prove the working tree is empty
 
@@ -40,9 +40,10 @@ git --no-optional-locks -C <worktree> status --porcelain=v1 --untracked-files=al
 ```
 
 Any output from the second command is user work. Capture the exact path,
-branch or detached state, and file list. Retain it unless every changed file
-qualifies for the skill's verified, backed-up superseded tracked-edit exception.
-A merged PR proves only committed work; it says nothing about local files.
+branch or detached state, and file list. Keep the directory using
+[retained worktrees](retain-worktrees.md), unless every changed file qualifies
+for the backed-up superseded tracked-edit exception. A merged PR proves only
+committed work.
 
 ## Prove committed work landed
 
@@ -105,9 +106,9 @@ Delete a local branch only when it is unused by every registered worktree, and
 only with the head the report saw as the expected value
 (`git update-ref -d refs/heads/<branch> <evidence.head>`), so a commit added
 since the report fails the delete instead of being lost. If it is still checked
-out, first remove its landed, process-safe owning worktree with plain
-`git worktree remove`, except for the skill's backed-up superseded tracked-edit
-case; then recheck branch ownership and delete the ref. A
+out, [detach it at the same commit](retain-worktrees.md) to keep the files,
+or remove the worktree through the directory-removal checks in the skill.
+Recheck branch ownership and delete the ref. A
 content-proven head needs an exact recovery tag first, as in the skill. A
 non-exact merged-PR proof and patch equivalence alone do not permit deletion.
 

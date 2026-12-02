@@ -7794,7 +7794,7 @@
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-explain"
 			},
 			{
-				"description": "Remove only proven-landed VPK worktrees and branches, prune stale refs, and close explicitly abandoned PRs. Use when the user says \\\"vpk-git-clean\\\", \\\"clean up worktrees\\\", \\\"clean up branches\\\", \\\"remove merged worktrees\\\", \\\"prune stale refs\\\", or \\\"worktrees are piling up\\\".",
+				"description": "Clean up VPK local branches, worktrees, stashes, and stale refs. Use for vpk-git-clean, old or merged local branches still showing, worktree cleanup, prune stale refs, or clean up Git stashes. Preserve worktree files and work that has not landed. Close abandoned PRs only on explicit request.",
 				"name": "vpk-git-clean",
 				"path": ".agents/skills/vpk-git-clean/SKILL.md",
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-git-clean"

@@ -1,25 +1,25 @@
 ---
 name: vpk-git-clean
-description: "Remove only proven-landed VPK worktrees and branches, prune stale refs, and close explicitly abandoned PRs. Use when the user says \"vpk-git-clean\", \"clean up worktrees\", \"clean up branches\", \"remove merged worktrees\", \"prune stale refs\", or \"worktrees are piling up\"."
+description: "Clean up VPK local branches, worktrees, stashes, and stale refs. Use for vpk-git-clean, old or merged local branches still showing, worktree cleanup, prune stale refs, or clean up Git stashes. Preserve worktree files and work that has not landed. Close abandoned PRs only on explicit request."
 metadata:
   validation_command: git status --short
 ---
 
 # VPK Git Clean
 
-Use this skill for deferred VPK housekeeping after work has landed. Complete
-the cleanup of proven-safe local branches and their unused worktrees; report
-the exact blockers for everything retained.
+Use this skill for VPK housekeeping after work has landed. Remove redundant
+local branches even when their worktrees must stay. Report the exact blockers
+for remaining branches, worktree directories, and stashes.
 
 ## When to use
 
 Accept a PR number, branch, worktree path, or a broad landed-work scope. A bare
 `vpk-git-clean` requests a repository-wide cleanup, including eligible branches
-that are still checked out in removable worktrees. Investigate and resolve
-recoverable blockers, rather than stopping at the report: preserve reflog-only
-history, inspect ignored paths and stopped dev stacks, and check whether local
-work is already represented on main. Execute the safe set and re-scan. Inventory
-only when the user asks for an audit, dry run, or list of candidates.
+that are checked out in idle worktrees with files to retain, and stashes proven
+redundant on the default branch. A branch-only or stash-only request limits the
+scope accordingly. Old rows in a Git UI are clues: use the exact local refs,
+not the displayed age or upstream marker. Execute the safe set and re-scan.
+Inventory only for an audit, dry run, or list of candidates.
 
 Run from the surviving persistent checkout and use the verified default-branch
 ref as the landing baseline. Do not switch another task's checkout merely to
@@ -37,15 +37,14 @@ work, or clean Symphony issue state managed by `vpk-symphony`.
   `scripts/clean-candidates.js` says exactly what it writes). Run it outside the
   Claude sandbox: inside it `.env*` files cannot be read, so every worktree with
   env files is retained (safe, but nothing is cleaned). "Proven landed" is defined once, in
-  `scripts/lib/branch-landing.js`; do not re-derive it by hand. A target must
-  have status `main-synced` and no blockers, except for the narrowly verified
-  stopped-stack metadata in step 2. A dirty target is eligible only under
-  step 2's verified superseded tracked-edit exception; `unknown` is never a
-  candidate.
+  `scripts/lib/branch-landing.js`; do not re-derive it by hand. Directory deletion requires `main-synced` and no blockers or an
+  applicable step 2 exception. For local branch deletion with the directory
+  retained, use [retained worktrees](references/retain-worktrees.md).
   An `upstream gone` marker proves only remote branch deletion.
 - Uncommitted or untracked files are user work, regardless of whether the
-  branch merged. The only automatic exception is the verified, backed-up
-  superseded tracked edits in step 2. Untracked files are always retained.
+  branch merged. Preserve the files in their checkout by default. Deleting a
+  directory with tracked changes requires the backed-up superseded-edit
+  exception in step 2. Untracked files are always retained.
 - Never remove or switch the current/default worktree, an open-PR head, an
   ambiguous path, or a worktree with an unresolved interactive process owner.
 - Remove eligible worktrees with plain `git worktree remove`, then delete their
@@ -58,9 +57,12 @@ work, or clean Symphony issue state managed by `vpk-symphony`.
   Delete with the report's head as the expected value (step 6), so a commit
   added since the report is never deleted; record the SHA and PR first. A
   branch-name match or `git branch -d` alone is no proof (with an upstream set,
-  `-d` deletes a branch merged only into its upstream). Never detach a worktree
-  to clear a dirty branch. Force-removal is limited to step 2's verified,
-  backed-up superseded tracked edits.
+  `-d` deletes a branch merged only into its upstream). Use same-commit detachment to keep
+  an eligible idle worktree. Force-removal is limited to step 2's verified,
+  backed-up superseded tracked edits. An explicitly named unlanded branch
+  can be removed locally after the owner confirms that specific deletion
+  and its tip and otherwise-unreachable history are protected by recovery
+  refs. A broad cleanup request does not authorize it.
 - Stop only exact-path repository dev processes after the Git and PR checks
   pass. Preserve interactive shells, editors, other agents, and any process
   whose ownership or purpose remains unclear. Never use global
@@ -111,8 +113,11 @@ exists, retry read-only GitHub commands with
    branches and registered worktrees. Match every checked-out branch to its
    owning worktree. Classify `upstream gone` separately from landed work.
 2. First delete landed, unused branches; for a landed branch still checked out
-   in a worktree, evaluate and remove that worktree before deleting the branch.
-   Use targets with `cleanable: true`, or the narrowly verified stopped-stack
+   in a worktree, decide whether its directory can go or its files should stay.
+   If directory removal is blocked, or the request is branch-only, use
+   [retained worktrees](references/retain-worktrees.md) to remove the local branch
+   without losing the checkout. For directory removal use `cleanable: true`
+   targets or the narrowly verified stopped-stack
    and superseded tracked-edit exceptions below. The report checks committed
    landing, tracked/untracked/skip-worktree/assume-unchanged changes, ignored
    content outside its regenerable list, half-done operations, reflog-only
@@ -184,8 +189,10 @@ exists, retry read-only GitHub commands with
    running the report, and run it again after any prune; the report counts a
    remote-tracking ref as keeping a commit only after a successful `--fetch`
    and only while its branch still exists on origin.
-   A checked-out marker alone is not a reason to leave a clean, unused,
-   landed worktree behind.
+   The age threshold governs automatic directory deletion. A branch with
+   proven landing may be removed sooner after the same-commit checks pass.
+   A branch detached to preserve its directory in this run stays preserved
+   for the rest of the run, even if it becomes a detached candidate.
 3. For an eligible worktree with an exact-path dev stack, stop that stack before
    removal. From the surviving checkout, prefer the tested
    cwd-scoped helper:
@@ -244,6 +251,9 @@ exists, retry read-only GitHub commands with
    branch and rerun the report. After remote deletion, prove
    `git ls-remote --heads` is empty before removing a stale local tracking ref
    with `git update-ref -d`.
+8. For broad cleanup or a stash-specific request, use the
+   [stash workflow](references/stashes.md). It inventories by object ID,
+   proves redundancy against both default refs, and keeps recoverable copies.
 
 Portless routes left by a removed stack may be removed one alias at a time with
 `portless alias --remove <name>`. Global pruning can kill a different worktree
@@ -252,6 +262,9 @@ that reused the port, so it is outside this per-worktree flow.
 Repeat the branch/worktree scan after each batch until no currently eligible
 landed local branch or removable owning worktree remains. Concurrent tasks may
 create or activate paths mid-sweep; preserve those and record the new blocker.
+Recheck transient Git or shell activity before concluding that a path is busy.
+If LazyGit still shows deleted refs, use the current Git refs to verify removal
+and refresh the branch panel with `R` (Shift+R with the default binding).
 
 ## Validation
 
@@ -264,8 +277,7 @@ git branch -r -v
 git ls-remote --heads origin <deleted-branch>
 ```
 
-Report deleted local refs and worktrees; processes and ports stopped; remote and
-tracking refs deleted; explicitly abandoned PRs closed; and the remaining
-branches grouped as open-PR, dirty worktree, active or unresolved process,
-non-landed head, or other blocker. State separately how many merged branches
-remain checked out and how many unused merged local branches remain.
+Report deleted local refs, detached or removed worktrees, dropped and retained
+stashes, recovery manifests, remote changes, and exact blockers. Give the live
+local branch count, the number of landed branches still checked out, and the
+number of unused landed branches. List processes or ports stopped when applicable.
