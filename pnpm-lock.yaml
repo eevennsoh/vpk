@@ -543,8 +543,8 @@ importers:
         specifier: ^8.5.30
         version: 8.5.32
       react-grab:
-        specifier: https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.24/react-grab-0.2.0-vpk.24.tgz
-        version: https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.24/react-grab-0.2.0-vpk.24.tgz(@types/react@19.3.0)(react@19.3.1)
+        specifier: https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.25/react-grab-0.2.0-vpk.25.tgz
+        version: https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.25/react-grab-0.2.0-vpk.25.tgz(@types/react@19.3.0)(react@19.3.1)
       shadcn:
         specifier: ^4.23.0
         version: 4.23.0(supports-color@10.2.2)
@@ -998,7 +998,7 @@ packages:
     resolution: {integrity: sha512-JIpyaboYZeWYlyP0H+OoPPxd6nqueG/CmN6ixBiNFsIDHREevjIf0n0Ohh5gr5C8pEDknzgvz+pIJ8dMhzWIeg==}
 
   '@compiled/react@1.0.2':
-    resolution: {integrity: sha512-xGOChqGDvoJON+1QOgV4cYmy1W3oonJw43TQ7KR8TuPTlIAHuFBgfckmyMPG4WppF0FYem518LZknySU0uQhlg==}
+    resolution: {integrity: sha512-xGOChqGDvoJON+1QOgV4cYmy1W3oonJw43TQ7KR8TuPTlIAHuFBgfckmyMPG4WppF0FYem518LZknySU0uQhlg==, tarball: https://packages.atlassian.com/api/npm/atlassian-npm/@compiled/react/-/@compiled/react-1.0.2.tgz}
     peerDependencies:
       react: '>=18.0.0'
 
@@ -7464,9 +7464,9 @@ packages:
       react:
         optional: true
 
-  react-grab@https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.24/react-grab-0.2.0-vpk.24.tgz:
-    resolution: {integrity: sha512-gvzcqQHlFFBwb3fVmQuq38Snr23uj++/Rf6DdeKmzZDxzpPB8CPaEXEPyHOBXMp7u57wE3H4Kw059cuoNSThfg==, tarball: https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.24/react-grab-0.2.0-vpk.24.tgz}
-    version: 0.2.0-vpk.24
+  react-grab@https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.25/react-grab-0.2.0-vpk.25.tgz:
+    resolution: {integrity: sha512-C261m72vtKDMPgiKnBb/z/GfOvesS/TMPK6tNRvmHUbPECyZ5qn+HIheTs/OYjUalY0LnuahgLMR2XGsIT0Lrg==, tarball: https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.25/react-grab-0.2.0-vpk.25.tgz}
+    version: 0.2.0-vpk.25
     hasBin: true
     peerDependencies:
       react: '>=17.0.0'
@@ -16182,7 +16182,7 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  react-grab@https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.24/react-grab-0.2.0-vpk.24.tgz(@types/react@19.3.0)(react@19.3.1):
+  react-grab@https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.25/react-grab-0.2.0-vpk.25.tgz(@types/react@19.3.0)(react@19.3.1):
     dependencies:
       '@react-grab/cli': 0.2.0
       '@zumer/snapdom': 3.7.6
