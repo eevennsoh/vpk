@@ -71,3 +71,26 @@ test("a decorative sweep reads the scope’s current brand color on each play", 
 		window.matchMedia = originalMatchMedia;
 	}
 });
+
+test("the origin picker keeps the textbox and slider in sync at decimal percentages", async () => {
+	const view = await renderComponent({
+		source: `
+import { useState } from "react";
+import { GUIPointControl } from "@/components/utils/gui-point-control";
+export default function Example() {
+	const [origin, setOrigin] = useState([0.07, 0.15]);
+	return <GUIPointControl id="origin" label="Origin" value={origin} onChange={setOrigin} />;
+}`,
+	});
+	const input = view.getByRole("textbox", { name: "Horizontal origin" });
+	const verticalInput = view.getByRole("textbox", { name: "Vertical origin" });
+	const slider = view.getByRole("group", { name: "Horizontal origin" }).querySelector('input[type="range"]');
+	assert.equal(input.value, "7");
+	assert.equal(slider?.getAttribute("aria-valuenow"), "7");
+
+	await view.focus(input);
+	await view.fill(input, "33.3");
+	await view.focus(verticalInput);
+	assert.equal(input.value, "33.3");
+	assert.equal(verticalInput.value, "15");
+});
