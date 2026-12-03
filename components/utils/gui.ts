@@ -14,7 +14,10 @@ import {
 	GUIToggle,
 } from "@/components/utils/gui-components";
 import { GUIEasing, GUISpring } from "@/components/utils/gui-motion";
+import { GUIPointControl } from "@/components/utils/gui-point-control";
 import { GUITimeline } from "@/components/utils/gui-timeline";
+
+export type { GUIPoint, GUIPointControlProps } from "@/components/utils/gui-point-control";
 
 export {
 	type GUITimelineConfig,
@@ -59,6 +62,7 @@ export const GUI = {
 	ImageInput: GUIImageInput,
 	Panel: GUIPanel,
 	PercentControl: GUIPercentControl,
+	PointControl: GUIPointControl,
 	RgbaColorInput: GUIRgbaColorInput,
 	Section: GUISection,
 	SegmentedControl: GUISegmentedControl,

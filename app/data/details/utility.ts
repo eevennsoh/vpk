@@ -164,6 +164,7 @@ function TimelineExample() {
 			] },
 			{ name: "GUI.Control", description: "Numeric slider/input row with label, optional reset, min/max labels, step precision, disabled state, and unit suffix." },
 			{ name: "GUI.PercentControl", description: "Normalized 0..1 numeric control displayed and edited as a percentage." },
+			{ name: "GUI.PointControl", description: "Two-axis point picker with a draggable grid and editable horizontal and vertical percentages." },
 			{ name: "GUI.Toggle", description: "Boolean switch row with optional helper text and value-key registration." },
 			{ name: "GUI.Select", description: "Compact segmented select for short option sets or dropdown select for larger/enriched options. Options support swatch, description, meta text, sticky option, and default reset." },
 			{ name: "GUI.SegmentedControl", description: "Compact option group for string or boolean values with optional Atlaskit icons." },
