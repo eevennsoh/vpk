@@ -47,14 +47,15 @@ export function GlimmSweep({ children, className, options, renderer = "sweep", f
 				canvas.setAttribute("aria-hidden", "true");
 				canvas.className = "pointer-events-none absolute inset-0 size-full";
 				root.appendChild(canvas);
-				const common = { canvas, palette: resolvePalette(options?.palette), direction: options?.direction, bandTight: options?.bandTight };
-				const controller = renderer === "mesh" ? createMeshShader({ ...common, feather }) : renderer === "namedrop" ? createNamedropShader({ ...common, travelMode: 1 }) : createShader({ ...common, feather });
+				const palette = resolvePalette(options?.palette, root);
+				const common = { canvas, palette, direction: options?.direction, bandTight: options?.bandTight };
+				const controller = renderer === "mesh" ? createMeshShader({ ...common, feather }) : renderer === "namedrop" ? createNamedropShader({ ...common, travelMode: 1 }) : createShader({ ...common, feather, origin: options?.origin });
 				if (!controller) {
 					canvas.remove();
 					playInstantly();
 					return;
 				}
-				const handle = playSweep(controller, { ...options, onMidpoint: async () => { change?.(); await options?.onMidpoint?.(); } });
+				const handle = playSweep(controller, { ...options, palette, onMidpoint: async () => { change?.(); await options?.onMidpoint?.(); } });
 				activeRef.current = { controller, handle };
 				void handle.done.then(() => {
 					if (activeRef.current?.handle === handle) {
@@ -80,6 +81,6 @@ export function GlimmSweep({ children, className, options, renderer = "sweep", f
 }
 
 export { GlimmProvider, GlimmScope, GlimmScope as Glimm, useGlimm, usePageEffect, supportsHtmlInCanvas } from "glimm/react";
-export type { GlimmDefaults, GlimmScopeHandle, GlimmScopeHandle as GlimmHandle, GlimmScopeProps, GlimmScopeProps as GlimmProps, SweepOptions, Palette, PaletteName, Direction, EasingName } from "glimm/react";
-export { ACCENTS, EASINGS, PALETTES, accentChain, accentPair, cubicBezier, shuffleAccentPalette } from "glimm";
+export type { GlimmDefaults, GlimmScopeHandle, GlimmScopeHandle as GlimmHandle, GlimmScopeProps, GlimmScopeProps as GlimmProps, SweepOptions, Palette, PaletteInput, PaletteName, Direction, EasingName } from "glimm/react";
+export { ACCENTS, EASINGS, PALETTES, accentChain, accentPair, brandPalette, cubicBezier, shuffleAccentPalette } from "glimm";
 export { GlimmScope as default } from "glimm/react";

@@ -170,7 +170,7 @@
 		"embla-carousel-react": "^8.6.0",
 		"express": "^5.3.0",
 		"frimousse": "^0.4.0",
-		"glimm": "^0.4.1",
+		"glimm": "^0.5.0",
 		"html-to-image": "^1.11.13",
 		"input-otp": "^1.5.0",
 		"jpeg-js": "^0.4.4",

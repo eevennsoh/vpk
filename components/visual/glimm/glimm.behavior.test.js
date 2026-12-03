@@ -6,20 +6,23 @@ const { renderComponent } = require("../../../scripts/lib/render-component.js");
 const source = `
 import { useRef } from "react";
 import { GlimmSweep } from "@/components/visual/glimm";
-export default function Example({ onChange, onMidpoint, onComplete }) {
+export default function Example({ onChange, onMidpoint, onComplete, brand }) {
 	const ref = useRef(null);
-	return <GlimmSweep ref={ref} options={{ onMidpoint, onComplete }}>
+	return <GlimmSweep ref={ref} style={{ "--brand": brand }} options={{ onMidpoint, onComplete, palette: brand ? "var(--brand)" : undefined }}>
 		<button onClick={() => ref.current?.play(onChange)}>Play</button>
 	</GlimmSweep>;
 }`;
 
 const mocks = {
 	glimm: `
-		export const createShader = () => null;
+		export const createShader = ({ canvas, palette }) => palette.color ? { canvas, setAlpha() {}, destroy() {} } : null;
 		export const createMeshShader = () => null;
 		export const createNamedropShader = () => null;
-		export const resolvePalette = () => ({});
-		export const playSweep = () => { throw new Error("Unexpected animated sweep"); };
+		export const resolvePalette = (input, scope) => ({ color: input === "var(--brand)" ? scope.style.getPropertyValue("--brand") : "" });
+		export const playSweep = (controller, { palette }) => {
+			controller.canvas.dataset.color = palette.color;
+			return { cancel() {}, done: new Promise(() => {}) };
+		};
 	`,
 };
 
@@ -50,3 +53,21 @@ for (const reducedMotion of [true, false]) {
 		}
 	});
 }
+
+test("a decorative sweep reads the scope’s current brand color on each play", async () => {
+	const originalMatchMedia = window.matchMedia;
+	window.matchMedia = () => ({ matches: false });
+	try {
+		const view = await renderComponent({ source, mocks, props: { brand: "#2255ff" } });
+		const play = () => view.click(view.getByRole("button", { name: "Play" }));
+		await play();
+		assert.equal(view.container.querySelector("canvas")?.dataset.color, "#2255ff");
+
+		await view.rerender({ brand: "#ff3355" });
+		await play();
+		assert.equal(view.container.querySelectorAll("canvas").length, 1);
+		assert.equal(view.container.querySelector("canvas")?.dataset.color, "#ff3355");
+	} finally {
+		window.matchMedia = originalMatchMedia;
+	}
+});

@@ -19,6 +19,8 @@ minimumReleaseAgeExclude:
   - distortion-waves@0.1.0
   # Voice Glow's MIT release with all five requested looks. Remove after it matures.
   - voice-glow@0.4.0
+  # Glimm's requested origin sweeps and CSS palettes. Remove after it matures.
+  - glimm@0.5.0
   # ADS source-of-truth tokens; allow same-day design-system updates by request.
   - "@atlaskit/tokens"
   # Transitive runtime gate for current @atlaskit/tokens.
