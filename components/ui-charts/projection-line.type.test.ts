@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import type { ProjectionLineProps } from "./projection-line";
 
 const canonicalProps: ProjectionLineProps = {
@@ -11,5 +13,7 @@ const removedProps: ProjectionLineProps = {
 	showEndpoints: false,
 };
 
-void canonicalProps;
-void removedProps;
+test("ProjectionLine retains the canonical endpoint marker prop", () => {
+	assert.equal(canonicalProps.showEndMarker, false);
+	assert.equal(removedProps.data.length, 0);
+});
