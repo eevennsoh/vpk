@@ -288,6 +288,12 @@ export type GUIPercentControlProps = Omit<GUIControlProps, "value" | "defaultVal
 	onChange: (next: number) => void;
 }>;
 
+function shiftDecimal(value: number, places: number): number {
+	if (!Number.isFinite(value) || value === 0) return value;
+	const [coefficient, exponent] = value.toExponential().split("e");
+	return Number(`${coefficient}e${Number(exponent) + places}`);
+}
+
 export function GUIPercentControl({
 	value,
 	defaultValue,
@@ -300,13 +306,13 @@ export function GUIPercentControl({
 	return (
 		<GUIControl
 			{...props}
-			value={value * 100}
-			defaultValue={defaultValue === undefined ? undefined : defaultValue * 100}
-			min={min * 100}
-			max={max * 100}
-			step={step * 100}
+			value={shiftDecimal(value, 2)}
+			defaultValue={defaultValue === undefined ? undefined : shiftDecimal(defaultValue, 2)}
+			min={shiftDecimal(min, 2)}
+			max={shiftDecimal(max, 2)}
+			step={shiftDecimal(step, 2)}
 			unit="%"
-			onChange={(next) => onChange(next / 100)}
+			onChange={(next) => onChange(shiftDecimal(next, -2))}
 		/>
 	);
 }
