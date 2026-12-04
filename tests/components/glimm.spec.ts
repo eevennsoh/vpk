@@ -55,3 +55,30 @@ test("Glimm centers its preview and exposes the origin and palette controls", as
 	await preview.getByRole("button", { name: "Play transition" }).click();
 	await expect(preview.getByRole("heading", { name: "Something new" })).toBeVisible();
 });
+
+test("Glimm origin grid clamps captured pointer input to its bounds", { tag: "@smoke" }, async ({ page }) => {
+	await page.goto(appUrl("/components/visual/glimm"));
+
+	const preview = page.locator("#preview");
+	const grid = preview.locator('[data-slot="gui-point-grid"]');
+	await grid.scrollIntoViewIfNeeded();
+	const bounds = await grid.boundingBox();
+	expect(bounds).toBeTruthy();
+	if (!bounds) return;
+
+	const horizontal = preview.getByRole("textbox", { name: "Horizontal origin" });
+	const vertical = preview.getByRole("textbox", { name: "Vertical origin" });
+	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(bounds.x - 24, bounds.y + bounds.height + 24, { steps: 3 });
+	await page.mouse.up();
+	await expect(horizontal).toHaveValue("0");
+	await expect(vertical).toHaveValue("100");
+
+	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(bounds.x + bounds.width + 24, bounds.y - 24, { steps: 3 });
+	await page.mouse.up();
+	await expect(horizontal).toHaveValue("100");
+	await expect(vertical).toHaveValue("0");
+});
