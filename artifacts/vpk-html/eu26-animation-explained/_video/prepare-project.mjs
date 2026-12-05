@@ -10,18 +10,18 @@ function isolateHero() {
 	window.__eu26ExportReady = new Promise((resolve, reject) => {
 		async function prepare() {
 			try {
-				for (let attempts = 0; !window.__eu26Explorer && attempts < 300; attempts++) await new Promise(requestAnimationFrame);
-				if (!window.__eu26Explorer) throw new Error("Original EU26 animation did not initialize");
+				for (let attempts = 0; !window.__vpkStoryPlayer && attempts < 300; attempts++) await new Promise(requestAnimationFrame);
+				if (!window.__vpkStoryPlayer) throw new Error("Original EU26 animation did not initialize");
 				await document.fonts.ready;
 				const settings = parent.__eu26ExportSettings || { variant: "paper", theme: "light" };
 				window.__vpkStory?.suspendFollowing("hyperframes-export");
-				window.__eu26Explorer.pause();
-				window.__eu26Explorer.clearPreview();
-				window.__eu26Explorer.setVariant(settings.variant);
+				window.__vpkStoryPlayer.pause();
+				window.__vpkStoryPlayer.clearPreview();
+				window.__vpkStoryPlayer.setVariant(settings.variant);
 				document.documentElement.dataset.theme = settings.theme;
 				const hero = document.querySelector('[data-vpk-figure="eu26-hero"]');
 				document.body.append(hero);
-				document.body.id = "animation-explorer";
+				document.body.id = "story-hero";
 				document.body.removeAttribute("data-vpk-layout");
 				const style = document.createElement("style");
 				style.textContent = `
@@ -34,7 +34,7 @@ function isolateHero() {
 				document.head.append(style);
 				window.scrollTo(0, 0);
 				await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-				window.__eu26Explorer.seek(0);
+				window.__vpkStoryPlayer.seek(0);
 				resolve();
 			} catch (error) { reject(error); }
 		}
@@ -62,13 +62,13 @@ const ready = new Promise((resolve, reject) => frame.addEventListener("load", as
 	try {
 		await frame.contentWindow.__eu26ExportReady;
 		const clock = { seconds: 0 };
-		const draw = seconds => frame.contentWindow.__eu26Explorer.seek(Math.max(0, Math.min(20, seconds)) * 1.7);
+		const draw = seconds => frame.contentWindow.__vpkStoryPlayer.seek(Math.max(0, Math.min(20, seconds)) * 1.7);
 		const timeline = gsap.timeline({ paused: true });
 		timeline.fromTo(clock, { seconds: 0 }, { seconds: 20, duration: 20, ease: "none", onUpdate: () => draw(clock.seconds) }, 0);
 		window.addEventListener("hf-seek", event => draw(event.detail.time));
 		draw(0);
 		window.__timelines["eu26-animation"] = timeline;
-		window.__eu26Export = { seek: draw, getState: () => frame.contentWindow.__eu26Explorer.getState() };
+		window.__eu26Export = { seek: draw, getState: () => frame.contentWindow.__vpkStoryPlayer.getState() };
 		resolve();
 	} catch (error) { reject(error); }
 }, { once: true }));

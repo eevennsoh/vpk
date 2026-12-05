@@ -8,11 +8,11 @@ const artifact=fileURLToPath(new URL('../eu26-animation-explained.html',import.m
 const run=(...args)=>execFileSync('agent-browser',['--session',session,...args],{encoding:'utf8',timeout:45000});
 const evaluate=source=>JSON.parse(run('eval','-b',Buffer.from(source).toString('base64')));
 const scenario=source=>evaluate(`(async()=>{
-	const story=window.__vpkStory,explorer=window.__eu26Explorer,preview=window.__vpkVideoPreview;
+	const story=window.__vpkStory,explorer=window.__vpkStoryPlayer,preview=window.__vpkVideoPreview;
 	const root=document.querySelector('[data-vpk-story]'),stage=root.querySelector('[data-story-stage]'),reading=root.querySelector('[data-story-steps]');
 	const panel=root.querySelector('[data-story-video]'),hero=root.querySelector('[data-vpk-figure="eu26-hero"]'),svg=hero.querySelector('svg');
 	const control=action=>panel.querySelector('[data-video-action="'+action+'"]');
-	const progress=document.querySelector('#eu26-explorer-timeline');
+	const progress=document.querySelector('#story-player-timeline');
 	const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 	const until=async(condition,message)=>{const deadline=performance.now()+3500;while(performance.now()<deadline){if(condition())return;await wait(16);}throw new Error(message+': '+JSON.stringify(preview.getState()));};
 	${source}
@@ -20,7 +20,7 @@ const scenario=source=>evaluate(`(async()=>{
 
 test('Video is a live HTML preview and rendering starts only from Generate', {timeout:90000},async t=>{
 	run('set','viewport','1440','1000');run('set','media','light');run('open',`file://${artifact}`);
-	run('wait','--fn','Boolean(window.__vpkVideoPreview && window.__eu26Explorer && window.__vpkStory)');
+	run('wait','--fn','Boolean(window.__vpkVideoPreview && window.__vpkStoryPlayer && window.__vpkStory)');
 	try{
 		await t.test('four mode labels are exact and no MP4 is loaded for the HTML preview',()=>{
 			const result=scenario(`
@@ -38,16 +38,16 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 				return {modes:[...root.querySelectorAll('button[data-story-mode]')].map(button=>[button.dataset.storyMode,(button.getAttribute('aria-label')||button.textContent).trim()]),kind:preview.getState().kind,
 					media:document.querySelectorAll('video[src],source[type^="video"],link[as="video"]').length,heroes:root.querySelectorAll('[data-vpk-figure="eu26-hero"]').length,calls:window.__qaRenderCalls.length};
 			`);
-			assert.deepEqual(result.modes,[['story','Page'],['slides','Slides'],['twitter','X Threads'],['video','Video']]);
+			assert.deepEqual(result.modes,[['page','Page'],['carousel','Slides'],['lifeline','X Threads'],['theater','Video']]);
 			assert.equal(result.kind,'html');assert.equal(result.media,0);assert.equal(result.heroes,1);assert.equal(result.calls,0);
 		});
 
 		await t.test('paused Page and Video share the same diagram, fractional time and variant',()=>{
 			const result=scenario(`
-				explorer.pause();story.setMode('story');story.suspendFollowing();explorer.seek(12.345);
-				story.setMode('video');await wait(80);
+				explorer.pause();story.setMode('page');story.suspendFollowing();explorer.seek(12.345);
+				story.setMode('theater');await wait(80);
 				const during={state:preview.getState(),sameHero:hero===window.__qaPreviewHero&&svg===window.__qaPreviewSvg,visible:!stage.hidden&&!stage.inert&&svg.getBoundingClientRect().height>0,copyHidden:innerWidth>=1024?(!reading.hidden&&[...reading.querySelectorAll('[data-story-step]')].filter(step=>!step.hidden).length===1):(reading.hidden&&reading.inert),panelVisible:!panel.hidden&&!panel.inert};
-				story.setMode('story');await wait(80);
+				story.setMode('page');await wait(80);
 				return {during,after:explorer.getState(),restored:!stage.hidden&&!reading.hidden&&!reading.inert&&panel.hidden,calls:window.__qaRenderCalls.length};
 			`);
 			assert.equal(result.during.state.active,true);assert.equal(result.during.state.time,12.345);assert.equal(result.during.state.playing,false);assert.equal(result.during.state.variant,'paper');
@@ -57,7 +57,7 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 
 		await t.test('Video Play advances actual SVG geometry and Pause holds the same frame',()=>{
 			const result=scenario(`
-				story.setMode('video');explorer.seek(.5);const face=hero.querySelector('[data-eu26-piece="story.15"] .iso-top'),before=face.getAttribute('d');
+				story.setMode('theater');explorer.seek(.5);const face=hero.querySelector('[data-eu26-piece="story.15"] .iso-top'),before=face.getAttribute('d');
 				let mutations=0;const observer=new MutationObserver(records=>{mutations+=records.length;});observer.observe(svg,{subtree:true,attributes:true,childList:true});
 				control('play').click();await until(()=>preview.getState().playing&&preview.getState().time>.6,'HTML preview did not play');await wait(180);
 				const moved=face.getAttribute('d')!==before;control('play').click();const paused=preview.getState().time,pose=face.getAttribute('d');await wait(120);observer.disconnect();
@@ -68,14 +68,14 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 
 		await t.test('Video uses one horizontal ruler with intermediate marks and timestamps',()=>{
 			const result=scenario(`
-				story.setMode('video');explorer.seek(12.34);await wait(80);
-				const dock=document.querySelector('#eu26-explorer-controls'),ruler=dock.querySelector('.eu26-timeline-ruler'),range=progress.getBoundingClientRect();
+				story.setMode('theater');explorer.seek(12.34);await wait(80);
+				const dock=document.querySelector('#story-player-controls'),ruler=dock.querySelector('.story-timeline-ruler'),range=progress.getBoundingClientRect();
 				const during={sameInput:panel.contains(progress),orientation:progress.getAttribute('aria-orientation'),position:getComputedStyle(dock).position,
 					ranges:root.querySelectorAll('input[type="range"]').length,oldBar:root.querySelectorAll('.story-video-controls').length,horizontal:range.width>range.height*3,
-					intermediate:dock.querySelectorAll('[data-intermediate="true"]').length,timestamps:[...dock.querySelectorAll('.eu26-timeline-timestamp')].map(label=>label.textContent),
-					elapsed:dock.querySelector('.eu26-video-elapsed').textContent,controls:['play','replay','fullscreen'].every(action=>control(action)?.getBoundingClientRect().width>0)};
-				story.setMode('story');await wait(80);
-				return {during,restored:progress.getAttribute('aria-orientation')==='vertical'&&!panel.contains(progress)&&getComputedStyle(dock).position==='fixed',pageReplay:dock.querySelectorAll('[data-eu26-action="replay"]').length,pageTimes:dock.querySelectorAll('.eu26-timeline-timestamp,output').length,time:explorer.getState().time};
+					intermediate:dock.querySelectorAll('[data-intermediate="true"]').length,timestamps:[...dock.querySelectorAll('.story-timeline-timestamp')].map(label=>label.textContent),
+					elapsed:dock.querySelector('.story-video-elapsed').textContent,controls:['play','replay','fullscreen'].every(action=>control(action)?.getBoundingClientRect().width>0)};
+				story.setMode('page');await wait(80);
+				return {during,restored:progress.getAttribute('aria-orientation')==='vertical'&&!panel.contains(progress)&&getComputedStyle(dock).position==='fixed',pageReplay:dock.querySelectorAll('[data-timeline-action="replay"]').length,pageTimes:dock.querySelectorAll('.story-timeline-timestamp,output').length,time:explorer.getState().time};
 			`);
 			assert.equal(result.during.sameInput,true);assert.equal(result.during.orientation,'horizontal');assert.equal(result.during.position,'relative');
 			assert.equal(result.during.ranges,1);assert.equal(result.during.oldBar,0);assert.equal(result.during.horizontal,true);assert.ok(result.during.intermediate>5,'Video retains intermediate marks with responsive shared spacing');
@@ -85,11 +85,11 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 
 		await t.test('preview progress and chapter selection use the canonical authored clock',()=>{
 			const result=scenario(`
-				story.setMode('video');progress.value='12.34';progress.dispatchEvent(new Event('input',{bubbles:true}));
+				story.setMode('theater');progress.value='12.34';progress.dispatchEvent(new Event('input',{bubbles:true}));
 				const scrub={state:preview.getState(),pose:Number(hero.dataset.heroTime),value:Number(progress.value)};
-				window.__eu26Timeline.setExpanded(true);await wait(220);root.querySelector('[data-eu26-state-index="8"]').click();
+				window.__vpkStoryTimeline.setExpanded(true);await wait(220);root.querySelector('[data-story-state-index="8"]').click();
 				await until(()=>!explorer.getState().transitioning&&explorer.getState().time===19,'chapter jump');
-				window.__eu26Timeline.dismiss();
+				window.__vpkStoryTimeline.dismiss();
 				return {scrub,jump:preview.getState(),calls:window.__qaRenderCalls.length};
 			`);
 			assert.ok(Math.abs(result.scrub.state.time-20.978)<.00001);assert.ok(Math.abs(result.scrub.pose-20.978)<.00001);assert.equal(result.scrub.value,12.34);assert.equal(result.scrub.state.playing,false);
@@ -97,20 +97,20 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 		});
 
 		await t.test('the horizontal ruler keeps native keyboard seeking and video time labels',()=>{
-			scenario(`story.setMode('video');explorer.pause();progress.focus({preventScroll:true});return null;`);
+			scenario(`story.setMode('theater');explorer.pause();progress.focus({preventScroll:true});return null;`);
 			run('press','Home');assert.equal(scenario('return explorer.getState().time;'),0);
 			run('press','ArrowRight');assert.ok(scenario('return explorer.getState().time;')>0);
 			run('press','End');
-			const result=scenario(`return {time:explorer.getState().time,value:Number(progress.value),focused:document.activeElement===progress,label:progress.getAttribute('aria-valuetext'),elapsed:document.querySelector('.eu26-video-elapsed').textContent};`);
+			const result=scenario(`return {time:explorer.getState().time,value:Number(progress.value),focused:document.activeElement===progress,label:progress.getAttribute('aria-valuetext'),elapsed:document.querySelector('.story-video-elapsed').textContent};`);
 			assert.equal(result.time,34);assert.equal(result.value,20);assert.equal(result.focused,true);assert.ok(result.label.startsWith('0:20 of 0:20.'));assert.equal(result.elapsed,'0:20 / 0:20');
 			scenario(`root.focus({preventScroll:true});return null;`);
 		});
 
 		await t.test('playing intent survives Page and Video switches without resetting the clock',()=>{
 			const result=scenario(`
-				story.setMode('story');explorer.seek(6);explorer.play();await until(()=>explorer.getState().playing&&explorer.getState().time>6.05,'Page play');
-				const before=explorer.getState().time;story.setMode('video');const entered=preview.getState();await wait(120);const advanced=preview.getState();
-				const leaving=advanced.time;story.setMode('story');const returned=explorer.getState();await wait(120);const resumed=explorer.getState();explorer.pause();
+				story.setMode('page');explorer.seek(6);explorer.play();await until(()=>explorer.getState().playing&&explorer.getState().time>6.05,'Page play');
+				const before=explorer.getState().time;story.setMode('theater');const entered=preview.getState();await wait(120);const advanced=preview.getState();
+				const leaving=advanced.time;story.setMode('page');const returned=explorer.getState();await wait(120);const resumed=explorer.getState();explorer.pause();
 				return {before,entered,advanced,leaving,returned,resumed,calls:window.__qaRenderCalls.length};
 			`);
 			assert.equal(result.entered.playing,true);assert.ok(result.entered.time>=result.before&&result.entered.time-result.before<.2);assert.ok(result.advanced.time>result.entered.time);
@@ -119,10 +119,10 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 
 		await t.test('Video stops at twenty seconds while Page retains its infinite wall',()=>{
 			const result=scenario(`
-				story.setMode('video');explorer.seek(33.99);control('play').click();await until(()=>preview.getState().time===34&&!preview.getState().playing,'finite video endpoint');await wait(120);
+				story.setMode('theater');explorer.seek(33.99);control('play').click();await until(()=>preview.getState().time===34&&!preview.getState().playing,'finite video endpoint');await wait(120);
 				const ended={time:preview.getState().time,pose:Number(hero.dataset.heroTime),playing:preview.getState().playing,value:Number(progress.value)};
 				control('replay').click();await until(()=>preview.getState().playing&&preview.getState().time>0&&preview.getState().time<1,'preview replay');explorer.pause();
-				story.setMode('story');explorer.seek(33.99);explorer.play();await until(()=>explorer.getState().time>34.1&&explorer.getState().playing,'Page wall continuation');const page=explorer.getState();explorer.pause();
+				story.setMode('page');explorer.seek(33.99);explorer.play();await until(()=>explorer.getState().time>34.1&&explorer.getState().playing,'Page wall continuation');const page=explorer.getState();explorer.pause();
 				return {ended,page,calls:window.__qaRenderCalls.length};
 			`);
 			assert.deepEqual(result.ended,{time:34,pose:34,playing:false,value:20});assert.ok(result.page.time>34.1);assert.equal(result.page.playing,true);assert.equal(result.calls,0);
@@ -132,12 +132,12 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 			run('set','viewport',String(width),'844');
 			await t.test(`${width}px Video keeps its live diagram and native preview controls within the page`,()=>{
 				const result=scenario(`
-					story.setMode('video');explorer.seek(8);await wait(80);
+					story.setMode('theater');explorer.seek(8);await wait(80);
 					const fit=element=>{const r=element.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1;};
-					window.__eu26Timeline.setExpanded(true);await wait(220);
-					const tray=document.querySelector('.eu26-dock-tray').getBoundingClientRect(),header=root.querySelector('.story-bar').getBoundingClientRect();
+					window.__vpkStoryTimeline.setExpanded(true);await wait(220);
+					const tray=document.querySelector('.story-dock-tray').getBoundingClientRect(),header=root.querySelector('.story-bar').getBoundingClientRect();
 					const gallery=tray.top>=header.bottom+8&&tray.bottom<=innerHeight-8;
-					window.__eu26Timeline.dismiss();
+					window.__vpkStoryTimeline.dismiss();
 					return {overflow:document.documentElement.scrollWidth>innerWidth+1,hero:fit(hero),controls:[...panel.querySelectorAll('button,input')].filter(element=>getComputedStyle(element).visibility!=='hidden'&&!element.closest('[inert]')).every(fit),same:svg===window.__qaPreviewSvg,copyHidden:reading.hidden&&reading.inert,gallery,calls:window.__qaRenderCalls.length};
 				`);
 				assert.deepEqual(result,{overflow:false,hero:true,controls:true,same:true,copyHidden:true,gallery:true,calls:0});

@@ -2,14 +2,14 @@
 	function mountPreview() {
 		const root = document.querySelector('[data-vpk-story]');
 		const panel = root?.querySelector('[data-story-video]');
-		const explorer = window.__eu26Explorer;
-		const island = document.querySelector('[data-eu26-explorer-model]');
+		const explorer = window.__vpkStoryPlayer;
+		const island = document.querySelector('[data-story-player-model]');
 		if (!root || !panel || !explorer || !island || root.dataset.videoMounted) return;
 		let model = null;
 		try { model = JSON.parse(island.textContent || ''); } catch { return; }
 		const duration = Number(model?.duration);
 		if (!(duration > 0)) return;
-		const active = () => root.dataset.storyMode === 'video';
+		const active = () => root.dataset.storyMode === 'theater';
 		const generateButton = panel.querySelector('[data-video-action="generate"]');
 		const status = panel.querySelector('[data-video-status]');
 		const download = panel.querySelector('[data-video-download]');
@@ -68,9 +68,9 @@
 		// Generate lives in the timeline's action row, after Fullscreen, so the player has no separate title bar.
 		const fullscreenButton = root.querySelector('[data-video-action="fullscreen"]');
 		if (fullscreenButton) fullscreenButton.after(generateButton, download);
-		root.addEventListener('eu26:state', sync);
+		root.addEventListener('vpk:story-player-state', sync);
 		root.addEventListener('vpk:story-mode', event => {
-			if (event.detail.mode !== 'video') return;
+			if (event.detail.mode !== 'theater') return;
 			if (explorer.getState().time > duration) explorer.seek(0);
 			sync();
 		});

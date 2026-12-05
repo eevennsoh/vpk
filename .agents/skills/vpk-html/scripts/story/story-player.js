@@ -1,13 +1,17 @@
 (() => {
-	function mountExplorer() {
-		const root = document.querySelector('[data-vpk-figure="eu26-hero"]');
-		const controls = document.querySelector('#eu26-explorer-controls');
-		const island = document.querySelector('[data-eu26-explorer-model]');
+	// The story player: one clock for the figure, the chapter timeline and the story layout. The figure is any
+	// [data-vpk-figure] inside #story-hero that answers vpk:figure-seek (and optionally vpk:figure-capture and
+	// vpk:figure-variant); the model island names it and supplies states, duration, rate, variants and an optional loop tail.
+	function mountPlayer() {
+		const island = document.querySelector('[data-story-player-model]');
+		const controls = document.querySelector('#story-player-controls');
 		const loop = window.vpkFrameLoop;
-		if (!root || !controls || !island || !loop || controls.dataset.mounted) return;
-		const { states, duration, playbackRate: configuredRate = 1.7, variants = [], timelineIcons = {}, layout } = JSON.parse(island.textContent);
+		if (!island || !controls || !loop || controls.dataset.mounted) return;
+		const { figure, states, duration, playbackRate: configuredRate = 1.7, variants = [], timelineIcons = {}, loop: tail = null } = JSON.parse(island.textContent);
+		const root = document.querySelector(figure ? `[data-vpk-figure="${CSS.escape(figure)}"]` : '#story-hero [data-vpk-figure]');
+		if (!root) return;
 		const storyRoot = document.querySelector('[data-vpk-story]');
-		const storyLayout = layout === 'story' && !!storyRoot;
+		const storyLayout = !!storyRoot;
 		let storyDriving = false;
 		const detachStory = reason => { if (storyLayout && !storyDriving) window.__vpkStory?.suspendFollowing(reason); };
 		if (!states?.length || !(duration > 0)) return;
@@ -22,9 +26,11 @@
 		const stage = root.querySelector('.iso-stage') || root;
 		const clampTime = value => Math.max(0, Math.min(duration, Number(value) || 0));
 		const playbackTime = value => Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0;
-		const wallStart = 27;
+		// After loop.from the figure keeps its own clock past the last chapter (an endless tail) until paused.
+		const loopStart = Number.isFinite(tail?.from) ? tail.from : Infinity;
+		const loopLabel = tail?.label || 'Looping';
 		const stateAt = time => Math.max(0, states.findLastIndex(state => state.time <= time + 0.00001));
-		const isVideoPreview = () => storyRoot?.dataset.storyMode === 'video';
+		const isVideoPreview = () => storyRoot?.dataset.storyMode === 'theater';
 		const node = (tag, className, text) => {
 			const element = document.createElement(tag);
 			if (className) element.className = className;
@@ -47,44 +53,44 @@
 			hoverPreview: null,
 			focusIndex: null,
 			apiPreviewIndex: null,
-			// Scroll can only reach the last chapter, so the endless wall keeps its own clock on top of it.
+			// Scroll can only reach the last chapter, so a loop tail keeps its own clock on top of it.
 			idle: 0,
 		};
 		const previewIndex = () => player.apiPreviewIndex ?? player.hoverPreview?.index ?? player.focusIndex;
 		const running = () => player.wantsPlay && player.visible && !document.hidden && !player.printing && previewIndex() === null && !player.tween;
-		const idling = () => storyLayout && !isVideoPreview() && !player.wantsPlay && !player.tween && player.time >= wallStart && player.visible && !document.hidden && !player.printing && previewIndex() === null && !loop.reducedMotion();
-		const shownTime = () => player.time + (storyLayout && !isVideoPreview() && player.time >= wallStart ? player.idle : 0);
+		const idling = () => storyLayout && !isVideoPreview() && !player.wantsPlay && !player.tween && player.time >= loopStart && player.visible && !document.hidden && !player.printing && previewIndex() === null && !loop.reducedMotion();
+		const shownTime = () => player.time + (storyLayout && !isVideoPreview() && player.time >= loopStart ? player.idle : 0);
 		const wantsPause = () => player.wantsPlay || (player.tween && !player.tween.paused);
 		const renderPose = (time, transition = null) => {
 			player.renderTime = playbackTime(time);
-			root.dispatchEvent(new CustomEvent('eu26:seek', { detail: { time: transition ? player.time : player.renderTime, transition } }));
+			root.dispatchEvent(new CustomEvent('vpk:figure-seek', { detail: { time: transition ? player.time : player.renderTime, transition } }));
 		};
 		const capturePose = () => {
 			const detail = {};
-			root.dispatchEvent(new CustomEvent('eu26:capture', { detail }));
+			root.dispatchEvent(new CustomEvent('vpk:figure-capture', { detail }));
 			return detail.state;
 		};
 		const renderTween = tween => renderPose(tween.currentTime, { from: tween.fromState, progress: tween.progress });
-		const variantControls = document.querySelector('#eu26-variant-controls');
+		const variantControls = document.querySelector('#story-variant-controls');
 		const variantButtons = [];
-		const variantDescription = node('p', 'eu26-variant-description');
-		variantDescription.id = 'eu26-variant-description';
+		const variantDescription = node('p', 'story-variant-description');
+		variantDescription.id = 'story-variant-description';
 		variantDescription.setAttribute('aria-live', 'polite');
 		if (variantControls && variants.length > 1) {
 			variantControls.setAttribute('data-vpkh-no-lightbox', '');
-			const variantLabel = node('p', 'eu26-variant-label', 'Visual direction');
-			variantLabel.id = 'eu26-variant-label';
-			const options = node('div', 'eu26-variant-options');
+			const variantLabel = node('p', 'story-variant-label', 'Visual direction');
+			variantLabel.id = 'story-variant-label';
+			const options = node('div', 'story-variant-options');
 			options.setAttribute('role', 'group');
 			options.setAttribute('aria-labelledby', variantLabel.id);
 			options.setAttribute('aria-describedby', variantDescription.id);
 			for (const variant of variants) {
-				const choice = node('button', 'eu26-variant-choice');
+				const choice = node('button', 'story-variant-choice');
 				choice.type = 'button';
-				choice.dataset.eu26Variant = variant.id;
-				const marker = node('span', 'eu26-variant-marker');
+				choice.dataset.storyVariant = variant.id;
+				const marker = node('span', 'story-variant-marker');
 				marker.setAttribute('aria-hidden', 'true');
-				choice.append(marker, node('span', '', storyLayout ? variant.title.replace(' model', '') : variant.title));
+				choice.append(marker, node('span', '', variant.title));
 				options.append(choice);
 				variantButtons.push(choice);
 			}
@@ -93,8 +99,8 @@
 		const anatomyCss = document.querySelector('style[data-vpk-anatomy-css]');
 		if (anatomyCss) {
 			const thumbnailCss = node('style');
-			thumbnailCss.dataset.eu26ThumbnailCss = '';
-			thumbnailCss.textContent = anatomyCss.textContent.replaceAll(':where([data-vpk-engine="anatomy-hero"])', ':where(.eu26-state-thumb)');
+			thumbnailCss.dataset.storyThumbnailCss = '';
+			thumbnailCss.textContent = anatomyCss.textContent.replaceAll(':where([data-vpk-engine="anatomy-hero"])', ':where(.story-state-thumb)');
 			controls.prepend(thumbnailCss);
 		}
 
@@ -108,10 +114,10 @@
 				const source = sourceElements[item];
 				if (source.closest('defs')) continue;
 				const style = getComputedStyle(source);
-				if (style.display === 'none' || style.visibility === 'hidden' || source.matches('script, animate, animateTransform, set, [data-eu26-hover]')) copiedElements[item].remove();
+				if (style.display === 'none' || style.visibility === 'hidden' || source.matches('script, animate, animateTransform, set, [data-story-snapshot-skip]')) copiedElements[item].remove();
 			}
 			const elements = [copy, ...copy.querySelectorAll('*')];
-			const ids = new Map(elements.filter(element => element.id).map(element => [element.id, `eu26-${scope}-${index}-${element.id}`]));
+			const ids = new Map(elements.filter(element => element.id).map(element => [element.id, `story-${scope}-${index}-${element.id}`]));
 			const rewriteUrls = value => value.replace(/url\(\s*(['"]?)#([^\s)'"]+)\1\s*\)/g, (match, quote, id) => ids.has(id) ? `url(#${ids.get(id)})` : match);
 			for (const element of elements) {
 				if (element.id) element.id = ids.get(element.id);
@@ -125,7 +131,7 @@
 				if (element.tagName.toLowerCase() === 'style') element.textContent = rewriteUrls(element.textContent);
 			}
 			copy.classList.remove('iso-svg');
-			copy.classList.add('eu26-thumb-svg');
+			copy.classList.add('story-thumb-svg');
 			copy.removeAttribute('role');
 			copy.removeAttribute('aria-label');
 			copy.removeAttribute('aria-labelledby');
@@ -135,7 +141,7 @@
 			return copy;
 		}
 
-		const dock = window.mountEu26Timeline({
+		const dock = window.mountStoryTimeline({
 			controls, states, duration, playbackRate, icons: timelineIcons, snapshot,
 			onAction: (action, index) => {
 				if (action === 'select') select(index);
@@ -166,20 +172,20 @@
 			const preview = previewIndex();
 			const variant = variants.find(option => option.id === player.variant);
 			if (variant) setText(variantDescription, variant.description || '');
-			for (const choice of variantButtons) choice.setAttribute('aria-pressed', String(choice.dataset.eu26Variant === player.variant));
+			for (const choice of variantButtons) choice.setAttribute('aria-pressed', String(choice.dataset.storyVariant === player.variant));
 			const playing = running();
 			const action = wantsPause() ? 'Pause' : 'Play';
 			const timelineTime = clampTime(player.time);
-			const status = preview !== null ? 'Temporary preview' : player.tween && !player.tween.paused ? 'Moving to state' : playing ? player.time >= wallStart ? 'Wall scrolling' : 'Playing' : 'Paused';
+			const status = preview !== null ? 'Temporary preview' : player.tween && !player.tween.paused ? 'Moving to state' : playing ? player.time >= loopStart ? loopLabel : 'Playing' : 'Paused';
 			dock.render({ time: timelineTime, displayTime: clampTime(player.renderTime), selectedIndex: player.selectedIndex, previewIndex: preview, playAction: action, status, infinite: player.time >= duration });
 			controls.dataset.previewing = String(preview !== null);
 			root.dataset.playbackTime = player.time.toFixed(3);
 			root.dataset.playbackElapsed = (player.time / playbackRate).toFixed(3);
 			root.dataset.playbackRate = String(playbackRate);
 			root.dataset.playbackState = preview !== null ? 'preview' : player.tween ? 'seeking' : playing ? 'playing' : 'paused';
-			root.dataset.wallLooping = String(player.time >= wallStart);
+			root.dataset.playbackLooping = String(player.time >= loopStart);
 			if (storyLayout) window.__vpkStory?.reflect(player.selectedIndex, player.time, { scroll: scrollStory, previewIndex: preview, playing });
-			storyRoot?.dispatchEvent(new CustomEvent('eu26:state', { detail: {
+			storyRoot?.dispatchEvent(new CustomEvent('vpk:story-player-state', { detail: {
 				time: player.time, playing, wantsPlay: player.wantsPlay,
 				selectedIndex: player.selectedIndex, transitioning: !!player.tween,
 			} }));
@@ -240,13 +246,13 @@
 			time: player.time, renderTime: player.renderTime, selectedIndex: player.selectedIndex,
 			previewIndex: previewIndex(), playing: running(), wantsPlay: player.wantsPlay,
 			visible: player.visible, reducedMotion: loop.reducedMotion(), duration, transitioning: !!player.tween,
-			timelineTime: clampTime(player.time), wallElapsed: Math.max(0, player.time - wallStart), looping: player.time >= wallStart,
+			timelineTime: clampTime(player.time), loopElapsed: Math.max(0, player.time - loopStart), looping: player.time >= loopStart,
 			playbackRate, durationSeconds, elapsedSeconds: player.time / playbackRate, timelineSeconds: clampTime(player.time) / playbackRate,
 		});
-		// The wall's teammates plan their holds for the frame they are drawn in, so thumbnails are retaken when the frame resizes.
-		root.addEventListener('eu26:resized', () => {
+		// A figure may plan its poses for the frame it is drawn in (vpk:figure-resized), so thumbnails are retaken when the frame resizes.
+		root.addEventListener('vpk:figure-resized', () => {
 			const renderTime = player.renderTime;
-			for (const [index, choice] of stateButtons.entries()) choice.querySelector('.eu26-state-thumb').replaceChildren(snapshot(index));
+			for (const [index, choice] of stateButtons.entries()) choice.querySelector('.story-state-thumb').replaceChildren(snapshot(index));
 			if (player.tween) renderTween(player.tween);
 			else renderPose(renderTime);
 		});
@@ -254,9 +260,9 @@
 			if (id === player.variant || !variants.some(variant => variant.id === id)) return getState();
 			const renderTime = player.renderTime;
 			player.variant = id;
-			root.dispatchEvent(new CustomEvent('eu26:variant', { detail: { variant: id } }));
+			root.dispatchEvent(new CustomEvent('vpk:figure-variant', { detail: { variant: id } }));
 			for (const [index, choice] of stateButtons.entries()) {
-				const thumbnail = choice.querySelector('.eu26-state-thumb');
+				const thumbnail = choice.querySelector('.story-state-thumb');
 				thumbnail.dataset.heroVariant = id;
 				thumbnail.replaceChildren(snapshot(index));
 			}
@@ -272,7 +278,7 @@
 			player.tween = null;
 			clearPreviewSources();
 			player.time = playbackTime(time);
-			if (player.time < wallStart) player.idle = 0;
+			if (player.time < loopStart) player.idle = 0;
 			player.selectedIndex = stateAt(player.time);
 			renderPose(shownTime());
 			wake(options);
@@ -323,7 +329,7 @@
 				player.selectedIndex = 0;
 				player.tween = null;
 			}
-			if (player.time >= wallStart) { player.time = shownTime(); player.idle = 0; }
+			if (player.time >= loopStart) { player.time = shownTime(); player.idle = 0; }
 			if (player.tween) player.tween.paused = false;
 			else player.selectedIndex = stateAt(player.time);
 			player.wantsPlay = true;
@@ -344,7 +350,7 @@
 			seek(0);
 			return play();
 		};
-		window.__eu26Explorer = { getState, seek, select, preview, clearPreview, play, pause, replay, setVariant };
+		window.__vpkStoryPlayer = { getState, seek, select, preview, clearPreview, play, pause, replay, setVariant };
 		if (storyLayout) {
 			storyRoot.addEventListener('vpk:story-frame', event => {
 				storyDriving = true;
@@ -363,7 +369,7 @@
 			if (window.__vpkStory) attachStory();
 			else storyRoot.addEventListener('vpk:story-ready', attachStory, { once: true });
 		}
-		for (const choice of variantButtons) choice.addEventListener('click', () => setVariant(choice.dataset.eu26Variant));
+		for (const choice of variantButtons) choice.addEventListener('click', () => setVariant(choice.dataset.storyVariant));
 		if (window.IntersectionObserver) {
 			const observer = new IntersectionObserver(entries => {
 				for (const entry of entries) {
@@ -401,6 +407,6 @@
 		});
 		wake();
 	}
-	if (document.readyState === 'complete') mountExplorer();
-	else window.addEventListener('load', mountExplorer, { once: true });
+	if (document.readyState === 'complete') mountPlayer();
+	else window.addEventListener('load', mountPlayer, { once: true });
 })();

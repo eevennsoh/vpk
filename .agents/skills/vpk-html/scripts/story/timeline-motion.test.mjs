@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTimelineMotion } from '../_layout/timeline-motion.mjs';
-import { resolveMagneticAxisOffset } from '../../../../components/ui-custom/hooks/magnetic-proximity-model.ts';
+import { createTimelineMotion } from './timeline-motion.mjs';
+import { resolveMagneticAxisOffset } from '../../../../../components/ui-custom/hooks/magnetic-proximity-model.ts';
 
 const motion = createTimelineMotion(resolveMagneticAxisOffset);
 

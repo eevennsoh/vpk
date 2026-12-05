@@ -12,7 +12,7 @@
 		const steps = config.steps;
 		if (!Array.isArray(steps) || !steps.length || steps.length !== articles.length || steps.some(step => !Number.isFinite(step.time))) return;
 		root.dataset.storyMounted = 'true';
-		const modes = ['story', 'slides', 'twitter', 'video'];
+		const modes = ['page', 'carousel', 'lifeline', 'theater'];
 		const clampIndex = value => Math.max(0, Math.min(steps.length - 1, Math.trunc(Number(value) || 0)));
 		const modeButtons = [...root.querySelectorAll('button[data-story-mode]')];
 		const jumpLinks = [...root.querySelectorAll('[data-story-jump]')];
@@ -22,7 +22,7 @@
 		const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const supportsTimeline = Boolean(window.CSS?.supports('animation-timeline', 'scroll()') && window.CSS.supports('animation-range', '0% 100%'));
 		const abort = new AbortController();
-		let mode = modes.includes(config.mode) ? config.mode : 'story';
+		let mode = modes.includes(config.mode) ? config.mode : 'page';
 		let index = clampIndex(config.index), time = steps[index].time, following = true, suspendedReason = '';
 		let preview = null;
 		let reducedMotion = loop?.reducedMotion() ?? reducedQuery.matches;
@@ -38,16 +38,16 @@
 		const getState = () => ({ mode, index, time, displayIndex: preview?.index ?? index, progress: progress(), following, reducedMotion, readingLine, stepCount: steps.length, stepId: steps[index].id || articles[index].id, suspendedReason });
 		const wideQuery = window.matchMedia('(min-width: 1024px)');
 		let syncedWide = null;
-		wideQuery.addEventListener('change', () => { if (mode === 'video') sync(); });
+		wideQuery.addEventListener('change', () => { if (mode === 'theater') sync(); });
 		function sync() {
 			const displayIndex = preview?.index ?? index;
 			root.dataset.storyMode = mode;
-			const isVideo = mode === 'video';
+			const isVideo = mode === 'theater';
 			// Wide Video keeps Page's columns: the current chapter's text on the left, the player on the right.
-			const videoText = isVideo && wideQuery.matches, single = mode === 'slides' || videoText;
+			const videoText = isVideo && wideQuery.matches, single = mode === 'carousel' || videoText;
 			const currentFocus = document.activeElement;
 			if (isVideo && !videoText && container.contains(currentFocus)) {
-				root.querySelector('button[data-story-mode="video"]')?.focus({ preventScroll: true });
+				root.querySelector('button[data-story-mode="theater"]')?.focus({ preventScroll: true });
 			} else if (!isVideo && videoPanel?.contains(currentFocus)) {
 				root.querySelector(`button[data-story-mode="${mode}"]`)?.focus({ preventScroll: true });
 			}
@@ -59,7 +59,7 @@
 			root.dataset.storyNativeProgress = String(supportsTimeline && !reducedMotion);
 			if (syncedIndex !== displayIndex || syncedMode !== mode || syncedWide !== wideQuery.matches) {
 				syncedWide = wideQuery.matches;
-				if (syncedMode !== mode) for (const detail of stepDetails) detail.open = mode !== 'twitter';
+				if (syncedMode !== mode) for (const detail of stepDetails) detail.open = mode !== 'lifeline';
 				const focused = document.activeElement;
 				if (single && articles.some((article, position) => position !== displayIndex && article.contains(focused))) {
 					articles[displayIndex].hidden = false;
@@ -105,7 +105,7 @@
 			// The Slides carousel centres on the screen at the figure page's width.
 			root.style.setProperty('--story-stage-width', `${Math.round(beside ? stageRect.width : document.documentElement.clientWidth)}px`);
 			const scrollY = window.scrollY;
-			anchors = mode === 'slides' || mode === 'video' ? [] : articles.map(article => {
+			anchors = mode === 'carousel' || mode === 'theater' ? [] : articles.map(article => {
 				const target = article.querySelector('h2') || article;
 				const rect = target.getBoundingClientRect();
 				return scrollY + rect.top;
@@ -119,7 +119,7 @@
 			root.dispatchEvent(new CustomEvent('vpk:story-frame', { bubbles: true, detail: { ...getState(), reason, fromIndex } }));
 		}
 		function readScroll(force = false) {
-			if (printing || !following || mode === 'slides' || mode === 'video' || !connected) return;
+			if (printing || !following || mode === 'carousel' || mode === 'theater' || !connected) return;
 			if (awaitingUserScroll && !force) return;
 			preview = null;
 			if (dirtyGeometry) measure();
@@ -130,7 +130,7 @@
 			const span = anchors[upper] - anchors[lower];
 			const fraction = span > 0 ? Math.max(0, Math.min(1, (point - anchors[lower]) / span)) : 0;
 			if (point >= anchors[anchors.length - 1]) { index = steps.length - 1; time = steps[index].time; }
-			else if (mode === 'twitter' || reducedMotion) { index = fraction < 0.5 ? lower : upper; time = steps[index].time; }
+			else if (mode === 'lifeline' || reducedMotion) { index = fraction < 0.5 ? lower : upper; time = steps[index].time; }
 			else { index = lower; time = steps[lower].time + (steps[upper].time - steps[lower].time) * fraction; }
 			emit('scroll', fromIndex, force);
 		}
@@ -149,7 +149,7 @@
 			else fallbackFrame = window.requestAnimationFrame(flush);
 		}
 		function align(targetIndex = index) {
-			if (mode === 'slides' || mode === 'video') {
+			if (mode === 'carousel' || mode === 'theater') {
 				window.scrollTo({ top: Math.max(0, window.scrollY + root.getBoundingClientRect().top), behavior: 'instant' });
 				lastScrollY = window.scrollY;
 				return;
@@ -193,7 +193,7 @@
 		function follow() {
 			following = true; suspendedReason = ''; connected = true; dirtyGeometry = true; awaitingUserScroll = false;
 			measure();
-			if (mode === 'slides') emit('navigate', index, true);
+			if (mode === 'carousel') emit('navigate', index, true);
 			else readScroll(true);
 			return getState();
 		}
@@ -204,7 +204,7 @@
 			else if (!following) time = steps[index].time;
 			preview = previewIndex === null ? null : { index: clampIndex(previewIndex), scrollY: previousPreview?.scrollY ?? window.scrollY };
 			sync();
-			if (mode !== 'video' && !printing) {
+			if (mode !== 'theater' && !printing) {
 				if (scroll) align(index);
 				else if (preview && preview.index !== previousPreview?.index) align(preview.index);
 				else if (playing && index !== previousIndex) align(index);
@@ -239,7 +239,7 @@
 		}, { passive: true, signal: abort.signal });
 		window.addEventListener('keydown', event => {
 			if (interactive(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
-			if (mode === 'slides' && (root.contains(event.target) || event.target === document.body)) {
+			if (mode === 'carousel' && (root.contains(event.target) || event.target === document.body)) {
 				const offset = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
 				if (offset !== undefined) { event.preventDefault(); select(index + offset); return; }
 			}
@@ -248,7 +248,7 @@
 		window.addEventListener('scroll', () => {
 			const moved = window.scrollY !== lastScrollY;
 			lastScrollY = window.scrollY;
-			if (printing || !moved || mode === 'slides' || mode === 'video') return;
+			if (printing || !moved || mode === 'carousel' || mode === 'theater') return;
 			if (!following) {
 				if (performance.now() - userIntentAt > 1200) return;
 				following = true; suspendedReason = '';

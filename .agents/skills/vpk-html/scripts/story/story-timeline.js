@@ -1,12 +1,12 @@
 (() => {
-	window.mountEu26Timeline = ({ controls, states, duration, playbackRate, icons = {}, snapshot, onAction, onSeek, onPreview, onClearPreview }) => {
+	window.mountStoryTimeline = ({ controls, states, duration, playbackRate, icons = {}, snapshot, onAction, onSeek, onPreview, onClearPreview }) => {
 		const loop = window.vpkFrameLoop;
-		const motion = window.eu26TimelineMotion;
+		const motion = window.vpkTimelineMotion;
 		const storyRoot = document.querySelector('[data-vpk-story]');
 		const home = document.createComment('timeline home');
 		controls.before(home);
 		let horizontal = false;
-		let pageBased = ['story', 'slides'].includes(storyRoot?.dataset.storyMode);
+		let pageBased = ['page', 'carousel'].includes(storyRoot?.dataset.storyMode);
 		const node = (tag, className, text) => {
 			const element = document.createElement(tag);
 			if (className) element.className = className;
@@ -15,26 +15,26 @@
 		};
 		const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 		const setIcon = (element, action, fallback) => {
-			if (element.dataset.eu26Icon === action) return;
-			element.dataset.eu26Icon = action;
+			if (element.dataset.storyIcon === action) return;
+			element.dataset.storyIcon = action;
 			if (icons[action]) element.innerHTML = icons[action];
 			else element.textContent = fallback;
 		};
 		const durationSeconds = duration / playbackRate;
 		const timeIntervals = Math.max(12, Math.min(32, Math.ceil(durationSeconds)));
 		let tickGap = 20;
-		controls.classList.add('eu26-timeline-dock');
+		controls.classList.add('story-timeline-dock');
 		controls.setAttribute('role', 'group');
 		controls.setAttribute('aria-label', 'Chapter navigation');
-		const bar = node('div', 'eu26-dock-bar');
-		const transport = node('div', 'eu26-dock-transport');
+		const bar = node('div', 'story-dock-bar');
+		const transport = node('div', 'story-dock-transport');
 		const actionButton = (action, symbol, label, className = '') => {
-			const button = node('button', `eu26-explorer-button ${className}`.trim());
+			const button = node('button', `story-player-button ${className}`.trim());
 			button.type = 'button';
-			button.dataset.eu26Action = action;
+			button.dataset.timelineAction = action;
 			button.setAttribute('aria-label', label);
 			button.dataset.tip = label;
-			const icon = node('span', 'eu26-dock-icon');
+			const icon = node('span', 'story-dock-icon');
 			icon.setAttribute('aria-hidden', 'true');
 			setIcon(icon, action, symbol);
 			button.append(icon);
@@ -43,20 +43,20 @@
 		const playButton = actionButton('play', '▶', 'Play animation');
 		const replayButton = actionButton('replay', '↻', 'Replay story');
 		transport.append(playButton);
-		const rulerGroup = node('div', 'eu26-dock-ruler');
-		const label = node('label', 'eu26-dock-sr', 'Chapter navigation');
-		label.htmlFor = 'eu26-explorer-timeline';
-		const ruler = node('div', 'eu26-timeline-ruler');
-		const ticks = node('div', 'eu26-timeline-ticks');
+		const rulerGroup = node('div', 'story-dock-ruler');
+		const label = node('label', 'story-dock-sr', 'Chapter navigation');
+		label.htmlFor = 'story-player-timeline';
+		const ruler = node('div', 'story-timeline-ruler');
+		const ticks = node('div', 'story-timeline-ticks');
 		ticks.setAttribute('aria-hidden', 'true');
-		const videoPlayhead = node('span', 'eu26-video-playhead');
+		const videoPlayhead = node('span', 'story-video-playhead');
 		videoPlayhead.setAttribute('aria-hidden', 'true');
 		const tickLines = [];
 		let tickCount = 0, tickPositions = [];
 		const tickRows = [];
-		const timestampLabels = node('div', 'eu26-timeline-timestamps');
+		const timestampLabels = node('div', 'story-timeline-timestamps');
 		timestampLabels.setAttribute('aria-hidden', 'true');
-		const elapsed = node('output', 'eu26-video-elapsed');
+		const elapsed = node('output', 'story-video-elapsed');
 		elapsed.setAttribute('aria-hidden', 'true');
 		const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 		const buildTicks = videoIntervals => {
@@ -67,9 +67,9 @@
 			tickLines.length = tickRows.length = 0;
 			ticks.replaceChildren(); timestampLabels.replaceChildren();
 			for (const [index, position] of tickPositions.entries()) {
-				const mark = node('span', 'eu26-timeline-mark');
+				const mark = node('span', 'story-timeline-mark');
 				mark.dataset.timelinePosition = String(position.fraction);
-				const tick = node('span', 'eu26-timeline-tick');
+				const tick = node('span', 'story-timeline-tick');
 				tick.dataset.timelineTick = String(index);
 				tick.dataset.intermediate = String(horizontal && !pageBased && index % 4 !== 0);
 				mark.append(tick); ticks.append(mark); tickLines.push(tick); tickRows.push(mark);
@@ -77,7 +77,7 @@
 			if (horizontal && !pageBased) {
 				const times=[];for(let seconds=0;seconds<durationSeconds;seconds+=5)times.push(seconds);times.push(durationSeconds);
 				for(const seconds of times) {
-					const label=node('span','eu26-timeline-timestamp',formatTime(seconds));
+					const label=node('span','story-timeline-timestamp',formatTime(seconds));
 					label.dataset.timelinePosition=String(seconds/durationSeconds);
 					label.dataset.edge=seconds===0?'start':seconds===durationSeconds?'end':'';
 					timestampLabels.append(label);
@@ -88,51 +88,51 @@
 		const timeline = node('input');
 		timeline.type = 'range';
 		timeline.setAttribute('aria-orientation', 'vertical');
-		timeline.id = 'eu26-explorer-timeline';
+		timeline.id = 'story-player-timeline';
 		timeline.min = '0';
 		timeline.value = '0';
-		timeline.setAttribute('aria-describedby', 'eu26-explorer-hint');
+		timeline.setAttribute('aria-describedby', 'story-player-hint');
 		buildTicks();
 		ruler.append(timeline);
 		rulerGroup.append(label, ruler);
-		const playbackStatus = node('span', 'eu26-explorer-status eu26-dock-sr');
-		playbackStatus.dataset.eu26PlaybackStatus = '';
-		const framesButton = actionButton('frames', '▦', 'Preview frames', 'eu26-dock-frames');
-		framesButton.setAttribute('aria-controls', 'eu26-dock-tray');
+		const playbackStatus = node('span', 'story-player-status story-dock-sr');
+		playbackStatus.dataset.storyPlaybackStatus = '';
+		const framesButton = actionButton('frames', '▦', 'Preview frames', 'story-dock-frames');
+		framesButton.setAttribute('aria-controls', 'story-dock-tray');
 		framesButton.setAttribute('aria-expanded', 'false');
-		const fullscreen = node('button', 'eu26-explorer-button eu26-video-fullscreen', 'Fullscreen');
+		const fullscreen = node('button', 'story-player-button story-video-fullscreen', 'Fullscreen');
 		fullscreen.type = 'button'; fullscreen.dataset.videoAction = 'fullscreen'; fullscreen.hidden = true;
-		const dockActions = node('div', 'eu26-dock-actions');
+		const dockActions = node('div', 'story-dock-actions');
 		dockActions.append(framesButton, fullscreen);
 		bar.append(transport, rulerGroup, dockActions);
-		const context = node('button', 'eu26-chapter-context');
+		const context = node('button', 'story-chapter-context');
 		context.type = 'button';
-		const contextThumb = node('span', 'eu26-state-thumb eu26-context-thumb');
+		const contextThumb = node('span', 'story-state-thumb story-context-thumb');
 		contextThumb.setAttribute('aria-hidden', 'true');
-		const contextTitle = node('span', 'eu26-context-title');
+		const contextTitle = node('span', 'story-context-title');
 		context.append(contextThumb, contextTitle);
-		const tray = node('div', 'eu26-dock-tray');
-		tray.id = 'eu26-dock-tray';
+		const tray = node('div', 'story-dock-tray');
+		tray.id = 'story-dock-tray';
 		tray.setAttribute('role', 'group');
 		tray.setAttribute('aria-label', 'All chapters');
-		const list = node('ol', 'eu26-dock-filmstrip');
+		const list = node('ol', 'story-dock-filmstrip');
 		list.setAttribute('role', 'list');
 		list.setAttribute('aria-label', 'Chapters');
 		const stateButtons = states.map((state, index) => {
-			const item = node('li', 'eu26-dock-frame');
-			const choice = node('button', 'eu26-state-choice');
+			const item = node('li', 'story-dock-frame');
+			const choice = node('button', 'story-state-choice');
 			choice.type = 'button';
-			choice.dataset.eu26StateIndex = String(index);
+			choice.dataset.storyStateIndex = String(index);
 			choice.setAttribute('aria-label', state.title);
 			choice.setAttribute('aria-pressed', 'false');
 			choice.tabIndex = -1;
-			const thumbnail = node('span', 'eu26-state-thumb');
+			const thumbnail = node('span', 'story-state-thumb');
 			thumbnail.setAttribute('aria-hidden', 'true');
 			const image = snapshot(index);
 			thumbnail.dataset.heroVariant = image.dataset.heroVariant;
 			thumbnail.append(image);
-			const text = node('span', 'eu26-state-text');
-			text.append(node('span', 'eu26-state-title', state.title));
+			const text = node('span', 'story-state-text');
+			text.append(node('span', 'story-state-title', state.title));
 			choice.append(thumbnail, text);
 			item.append(choice);
 			list.append(item);
@@ -140,23 +140,23 @@
 		});
 		tray.append(list);
 		// Slides navigates with a left-to-right thumbnail carousel instead of the tick ruler. It reuses the gallery's
-		// snapshots and its select path; only the Slides view shows it (footer-timeline.css).
-		const carousel = node('ol', 'eu26-slide-carousel');
+		// snapshots and its select path; only the Slides view shows it (story-timeline.css).
+		const carousel = node('ol', 'story-slide-carousel');
 		carousel.setAttribute('role', 'list');
 		carousel.setAttribute('aria-label', 'Slides');
 		const slideButtons = states.map((state, index) => {
-			const item = node('li', 'eu26-slide-item');
-			const choice = node('button', 'eu26-slide-thumb');
+			const item = node('li', 'story-slide-item');
+			const choice = node('button', 'story-slide-thumb');
 			choice.type = 'button';
-			choice.dataset.eu26SlideIndex = String(index);
+			choice.dataset.storySlideIndex = String(index);
 			choice.setAttribute('aria-label', `${index + 1}. ${state.title}`);
 			choice.tabIndex = index === 0 ? 0 : -1;
-			const thumbnail = node('span', 'eu26-state-thumb eu26-slide-image');
+			const thumbnail = node('span', 'story-state-thumb story-slide-image');
 			thumbnail.setAttribute('aria-hidden', 'true');
 			thumbnail.append(snapshot(index, 'slide'));
-			const caption = node('span', 'eu26-slide-caption');
+			const caption = node('span', 'story-slide-caption');
 			caption.setAttribute('aria-hidden', 'true');
-			caption.append(node('span', 'eu26-slide-number', String(index + 1).padStart(2, '0')), node('span', 'eu26-slide-title', state.title));
+			caption.append(node('span', 'story-slide-number', String(index + 1).padStart(2, '0')), node('span', 'story-slide-title', state.title));
 			choice.append(thumbnail, caption);
 			item.append(choice);
 			carousel.append(item);
@@ -166,9 +166,9 @@
 			const card = slideButtons[index].getBoundingClientRect(), track = carousel.getBoundingClientRect();
 			carousel.scrollTo({ left: Math.max(0, carousel.scrollLeft + card.left - track.left - (carousel.clientWidth - card.width) / 2), behavior: 'instant' });
 		};
-		const hint = node('p', 'eu26-explorer-hint eu26-dock-sr', 'Explore chapters with the rail. Select a preview to move there. Frames opens every chapter. Use the arrow keys to navigate. Escape closes previews.');
-		hint.id = 'eu26-explorer-hint';
-		const announcement = node('p', 'eu26-explorer-announcement');
+		const hint = node('p', 'story-player-hint story-dock-sr', 'Explore chapters with the rail. Select a preview to move there. Frames opens every chapter. Use the arrow keys to navigate. Escape closes previews.');
+		hint.id = 'story-player-hint';
+		const announcement = node('p', 'story-player-announcement');
 		announcement.setAttribute('aria-live', 'polite');
 		announcement.setAttribute('aria-atomic', 'true');
 		controls.append(bar, carousel, context, tray, playbackStatus, hint, announcement);
@@ -227,12 +227,12 @@
 			for (const [index, choice] of stateButtons.entries()) choice.tabIndex = expanded && index === rovingIndex ? 0 : -1;
 		};
 		const syncContextImage = () => {
-			const source = stateButtons[contextIndex].querySelector('.eu26-state-thumb svg');
+			const source = stateButtons[contextIndex].querySelector('.story-state-thumb svg');
 			if (!source || source === contextImageSource) return;
 			contextImageSource = source;
 			const copy = source.cloneNode(true);
 			const elements = [copy, ...copy.querySelectorAll('*')];
-			const prefix = `eu26-context-${++imageSerial}-`;
+			const prefix = `story-context-${++imageSerial}-`;
 			const ids = new Map(elements.filter(element => element.id).map(element => [element.id, `${prefix}${element.id}`]));
 			const rewriteUrls = value => value.replace(/url\(\s*(['"]?)#([^\s)'"]+)\1\s*\)/g, (match, quote, id) => ids.has(id) ? `url(#${ids.get(id)})` : match);
 			for (const element of elements) {
@@ -249,7 +249,7 @@
 			contextThumb.replaceChildren(copy);
 			setText(contextTitle, states[contextIndex].title);
 			context.setAttribute('aria-label', states[contextIndex].title);
-			context.dataset.eu26ContextIndex = String(contextIndex);
+			context.dataset.storyContextIndex = String(contextIndex);
 			geometryDirty = true;
 		};
 		const refreshContext = () => {
@@ -324,9 +324,9 @@
 			spacingDirty = false;
 			const headerHeight=storyRoot.querySelector('.story-bar').getBoundingClientRect().height;
 			tickGap=Math.max(1,Math.floor(Math.min(20,(window.innerWidth-160)/Math.max(1,states.length-1),(window.innerHeight-headerHeight-144)/timeIntervals)));
-			controls.style.setProperty('--eu26-tick-gap',`${tickGap}px`);
-			controls.style.setProperty('--eu26-page-span',`${(states.length-1)*tickGap+1}px`);
-			controls.style.setProperty('--eu26-time-span',`${timeIntervals*tickGap+1}px`);
+			controls.style.setProperty('--story-tick-gap',`${tickGap}px`);
+			controls.style.setProperty('--story-page-span',`${(states.length-1)*tickGap+1}px`);
+			controls.style.setProperty('--story-time-span',`${timeIntervals*tickGap+1}px`);
 		};
 		const measure = () => {
 			const bounds = ruler.getBoundingClientRect();
@@ -360,9 +360,9 @@
 		const paintTicks = () => {
 			const nearest = motion.nearest(tickPositions, fraction);
 			if (nearest !== activeTick) {
-				if (activeTick >= 0) tickLines[activeTick].classList.remove('eu26-timeline-playhead');
+				if (activeTick >= 0) tickLines[activeTick].classList.remove('story-timeline-playhead');
 				activeTick = nearest;
-				tickLines[activeTick].classList.add('eu26-timeline-playhead');
+				tickLines[activeTick].classList.add('story-timeline-playhead');
 			}
 			const translate = horizontal ? `${magnet.y.value.toFixed(3)}px ${magnet.x.value.toFixed(3)}px` : `${magnet.x.value.toFixed(3)}px ${magnet.y.value.toFixed(3)}px`;
 			if (ticks.style.translate !== translate) ticks.style.translate = translate;
@@ -464,10 +464,10 @@
 			else {
 				pendingRailY = null;
 				scheduleLens(null);
-				const choice = event.target.closest('[data-eu26-state-index]');
-				hoverFrameIndex = choice && list.contains(choice) ? Number(choice.dataset.eu26StateIndex) : null;
-				const slide = event.target.closest('[data-eu26-slide-index]');
-				if (slide && carousel.contains(slide)) { if (!slideHoverPaused) previewFrame(Number(slide.dataset.eu26SlideIndex), 'hover'); }
+				const choice = event.target.closest('[data-story-state-index]');
+				hoverFrameIndex = choice && list.contains(choice) ? Number(choice.dataset.storyStateIndex) : null;
+				const slide = event.target.closest('[data-story-slide-index]');
+				if (slide && carousel.contains(slide)) { if (!slideHoverPaused) previewFrame(Number(slide.dataset.storySlideIndex), 'hover'); }
 				else if (expanded && hoverFrameIndex !== null) previewFrame(hoverFrameIndex, 'hover');
 				else if (!context.contains(event.target) && !(horizontal && event.target === controls) && !carousel.contains(event.target)) clearSource('hover');
 			}
@@ -511,7 +511,7 @@
 			hoverFrameIndex = null;
 			clearSources();
 			lockHover();
-			onAction(button.dataset.eu26Action);
+			onAction(button.dataset.timelineAction);
 		});
 		timeline.addEventListener('pointerdown', event => {
 			browseIntent = false;
@@ -586,7 +586,7 @@
 			});
 		}
 		document.addEventListener('pointerdown', event => { if (!controls.contains(event.target) && (expanded || contextVisible)) dismiss(); });
-		const inSlides = () => controls.dataset.timelineView === 'slides';
+		const inSlides = () => controls.dataset.timelineView === 'carousel';
 		// Selecting re-centres the strip under a still pointer; hover previews wait until the pointer really moves.
 		let slideHoverPaused = false;
 		carousel.addEventListener('pointermove', () => { slideHoverPaused = false; }, { passive: true });
@@ -622,7 +622,7 @@
 			const selectedChanged = currentIndex !== selectedIndex;
 			selectedIndex = currentIndex;
 			if (selectedChanged && expanded && !browsingFrames()) { rovingIndex = selectedIndex; scrollFrame(selectedIndex); syncTabStops(); }
-			setIcon(playButton.querySelector('.eu26-dock-icon'), playAction === 'Pause' ? 'pause' : 'play', playAction === 'Pause' ? 'Ⅱ' : '▶');
+			setIcon(playButton.querySelector('.story-dock-icon'), playAction === 'Pause' ? 'pause' : 'play', playAction === 'Pause' ? 'Ⅱ' : '▶');
 			playButton.setAttribute('aria-label', `${playAction} ${horizontal && !pageBased ? 'video preview' : 'animation'}`);
 			playButton.dataset.tip = `${playAction} ${horizontal && !pageBased ? 'video preview' : 'animation'}`;
 			playButton.setAttribute('aria-pressed', String(playAction === 'Pause'));
@@ -653,13 +653,13 @@
 		const getState = () => ({ orientation: horizontal ? 'horizontal' : 'vertical', navigation: pageBased ? 'pages' : 'time', expanded, pinned, dismissed, dragging, selectedIndex, hoverLocked, hoverIndex, focusIndex, gestureActive, browseIntent, contextVisible, contextIndex, contextFraction, contextY, activeTick, magnet: { x: magnet.x.value, y: magnet.y.value, amount: magnet.amount.value }, scrolling: scrollingUntil > performance.now() });
 		const orient = () => {
 			configureSpacing();
-			const nextVideo = storyRoot?.dataset.storyMode === 'video';
-			const nextHorizontal = nextVideo || storyRoot?.dataset.storyMode === 'slides';
-			const nextPageBased = ['story', 'slides'].includes(storyRoot?.dataset.storyMode);
+			const nextVideo = storyRoot?.dataset.storyMode === 'theater';
+			const nextHorizontal = nextVideo || storyRoot?.dataset.storyMode === 'carousel';
+			const nextPageBased = ['page', 'carousel'].includes(storyRoot?.dataset.storyMode);
 			controls.dataset.orientation = nextHorizontal ? 'horizontal' : 'vertical';
-			controls.dataset.timelineView = storyRoot?.dataset.storyMode || 'story';
+			controls.dataset.timelineView = storyRoot?.dataset.storyMode || 'page';
 			// Slides swaps the tick ruler for the carousel; the unused set leaves layout, tab order and the a11y tree.
-			const slidesView = storyRoot?.dataset.storyMode === 'slides';
+			const slidesView = storyRoot?.dataset.storyMode === 'carousel';
 			carousel.hidden = carousel.inert = !slidesView;
 			bar.hidden = bar.inert = slidesView;
 			if (horizontal === nextHorizontal && pageBased === nextPageBased) return;
@@ -698,7 +698,7 @@
 		context.tabIndex = -1;
 		context.setAttribute('aria-hidden', 'true');
 		orient();
-		window.__eu26Timeline = { getState, setExpanded, dismiss, showContext: () => { dismissed = false; pulseContext(); }, hideContext: dismiss };
+		window.__vpkStoryTimeline = { getState, setExpanded, dismiss, showContext: () => { dismissed = false; pulseContext(); }, hideContext: dismiss };
 		return { render, lockHover, stateButtons, announcement };
 	};
 })();

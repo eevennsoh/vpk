@@ -2,7 +2,7 @@
 
 The four reading modes of the story explainer. Load when you build, change or test a mode. Back to [SKILL.md](../SKILL.md).
 
-Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#copy-the-kit-then-rename-its-mode-ids) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
+Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#import-the-kit) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
 
 ## One figure, one clock, four ways to read it
 
@@ -20,43 +20,45 @@ From 1024px every mode shares the columns of [paper system](paper-system.md) § 
 | Page, Slides, X Threads, Video (labels); `page`, `carousel`, `lifeline`, `theater` (ids) | Story mode, Deck, Twitter, Thread view, Player; the label as an id; a fifth mode |
 | A mode, when the user asks for a mode | a [presentation](presentation.md) deck, an [x-thread](x-thread.md) post or a [video-export](video-export.md) MP4 |
 
-## Copy the kit, then rename its mode ids
+<a id="copy-the-kit-then-rename-its-mode-ids"></a>
 
-The kit is repo-only: it lives in `artifacts/vpk-html/eu26-animation-explained/` and `build-explorer.mjs` imports VPK app code (`components/ui-custom/hooks/magnetic-proximity-model.ts`). When that folder is missing, as in a copy installed outside the VPK repository, say a story explainer needs the VPK repository, offer a template page instead, and stop before Phase C.
+## Import the kit
 
-Two rules hold throughout: never edit the originals in `eu26-animation-explained/`, and never run a blanket `sed s/story/page/`, which rewrites `data-vpk-layout="story"`, `layout === 'story'`, class names and APIs. The script below touches only quoted mode ids on lines that name a mode; the kit predates the ids above and still says `story`, `slides`, `twitter`, `video`.
+The kit lives in the skill at `.agents/skills/vpk-html/scripts/story/` and is imported, never copied; its [README](../scripts/story/README.md) holds the full contract. It is repo-only: the timeline inlines VPK app code (`components/ui-custom/hooks/magnetic-proximity-model.ts`). When that file is missing, as in a copy installed outside the VPK repository, say a story explainer needs the VPK repository, offer a template page instead, and stop before Phase C.
 
-1. Copy the seven code files (`*.mjs`, `*.js`, `*.css`) in `artifacts/vpk-html/eu26-animation-explained/_layout/` into your artifact’s `_layout/`, and `_figures/build-explorer.mjs` and `_figures/story-content.mjs` into its `_figures/`.
-2. Point the build at your hero module and steps.
-3. From `artifacts/vpk-html/<slug>/`, run the rename script below once.
-4. Add any figure script that reads `dataset.storyMode` or `detail.mode` outside `_figures/`.
-5. Run `node artifacts/vpk-html/<slug>/_figures/build-explorer.mjs` after every edit; it inlines `_layout/*`, the hero region, the accent and code CSS into `<slug>.html`.
-6. Run the [accessibility](accessibility.md#hidden-chrome-is-hidden-and-inert) checks in every mode.
+A story folder holds only its content, its figure and one build file; `artifacts/vpk-html/eu26-animation-explained/` is the worked example. The kit already uses the mode ids above, so there is nothing to rename.
 
-```sh
-find _layout _figures -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.css' \) -print0 | xargs -0 node -e '
-const fs = require("fs"), ids = { story: "page", slides: "carousel", twitter: "lifeline", video: "theater" };
-const ctx = /\bmodes?\b|[sS]toryMode|setMode|timelineView|data-story-mode|data-timeline-view/;
-for (const f of process.argv.slice(1)) {
-	const src = fs.readFileSync(f, "utf8"), out = src.split("\n").map(l => ctx.test(l) ? l.replace(/(?<!data-vpk-layout=)(["\x27])(story|slides|twitter|video)\1/g, (m, q, id) => q + ids[id] + q) : l).join("\n");
-	if (out !== src) { fs.writeFileSync(f, out); console.log("renamed", f); }
-}'
-find _layout _figures -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.css' \) -print0 | xargs -0 grep -nE "['\"](story|slides|twitter|video)['\"]" | grep -v 'data-vpk-layout="story"'
-# check: a second run prints no "renamed" line; the grep lists only non-mode strings (layout === 'story', piece kinds, as="video")
-# find skips a missing folder or extension with a warning instead of failing on an unmatched glob in zsh or bash
-# proof on a scratch EU26 copy, from the repo root: both suites pass after the rename
-#   cp -R artifacts/vpk-html/eu26-animation-explained output/vpk-html/eu26-renamed && cd output/vpk-html/eu26-renamed  # then run the rename
-#   node _figures/build-explorer.mjs && node --test --test-concurrency=1 _figures/story-layout.behavior.test.mjs _figures/slides-timeline.behavior.test.mjs
-```
+1. Write the hero module (`_figures/<id>.hero.mjs`) and the steps (`_figures/story-content.mjs` or inline).
+2. Write `_figures/build.mjs` calling `buildStory()` (below) with `output` set to `artifacts/vpk-html/<slug>/<slug>.html`.
+3. Run `node artifacts/vpk-html/<slug>/_figures/build.mjs` after every edit, in the story or the kit; it writes the whole document from nothing, so there is no HTML to patch.
+4. Run the [accessibility](accessibility.md#hidden-chrome-is-hidden-and-inert) checks in every mode.
 
 ```js
-// <body data-vpk-layout="story" data-vpk-docnav="off" data-vpk-enhancements="off">
-renderStoryShell({ title, description, eyebrow, hero, controls, appearance, sourcesHref, icons, steps });
-// step: { id, title, description, body, time, seconds?, href?, source?, code? }; time is the renderer’s authored position
-root.addEventListener('vpk:story-frame', ({ detail: { index, time, reason, mode } }) => figure.seek(time)); // scroll seeks an exact pose
+import { buildStory } from '../../../../.agents/skills/vpk-html/scripts/story/build-story.mjs';
+await buildStory({
+	output,                       // absolute path of <slug>.html; written atomically
+	title, description, eyebrow,  // page title and h1, intro deck, kicker
+	steps,                        // [{ id, title, description, body, time, seconds?, href?, source?, code? }]; time is the figure’s authored position
+	hero,                         // figure markup in #story-hero, e.g. an empty vpk-anatomy-hero:start/end region the hero builder fills
+	heroLabel,                    // accessible name of the figure region
+	player,                       // optional { figure, states, duration, playbackRate, variants, loop: { from, label } }: timeline, player and Video
+	controls, appearance,         // slot overrides; default to the player’s timeline and variant mounts
+	sourcesHref, sourcesLabel, readingHint, skipLabel, keywords, lang,
+	css,                          // document CSS (figure shading, tokens), before the layout CSS
+	scripts,                      // extra runtime: strings or { attributes, code }, after the kit’s
+	audit,                        // default true: a failed anatomy audit throws and writes nothing
+});
+// the figure answers vpk:figure-seek { time, transition } (and vpk:figure-capture, vpk:figure-variant) dispatched by the player
+root.addEventListener('vpk:story-frame', ({ detail: { index, time, reason, mode } }) => figure.seek(time)); // without a player: scroll seeks an exact pose
 root.story.follow();                                                    // once the renderer is ready
 root.story.reflect(index, time, { scroll, previewIndex, playing });     // the figure reports its chapter back
 root.story.getState(); // { mode, index, time, displayIndex, progress, following, reducedMotion, readingLine, stepCount, stepId, suspendedReason }
+```
+
+Never run a blanket `sed s/story/page/` over kit or story code: `data-vpk-layout="story"`, `layout === 'story'`, class names and APIs are not mode ids. Check that no old id survives as a mode value; the grep lists only non-mode strings (piece kinds, icon names, `as="video"`):
+
+```sh
+find .agents/skills/vpk-html/scripts/story artifacts/vpk-html/<slug>/_figures -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.css' \) -print0 | xargs -0 grep -nE "['\"](story|slides|twitter|video)['\"]" | grep -v 'data-vpk-layout="story"'
 ```
 
 ## Carousel (Slides): Page above a centred thumbnail strip
@@ -79,7 +81,7 @@ CSS blocks here and in [paper system](paper-system.md) hold values only: diff th
 }
 ```
 
-| Part (source footer-timeline.css:555-641) | Value |
+| Part (source story-timeline.css:555-641) | Value |
 | --- | --- |
 | Strip | fixed and centred, bottom `max(16px, env(safe-area-inset-bottom))`, `inline-size: min(var(--story-stage-width), calc(100dvw - 32px))`, `scroll-snap-type: x proximity`, 24px edge fade mask, gap 10px |
 | Item | 120px wide (96px at 760px and below), thumbnail `aspect-ratio: 8 / 5`, radius 5px inside an 8px button |
@@ -127,7 +129,7 @@ Below 1024px the reading column hides and the figure fills the viewport above th
 [data-story-mode="theater"] .story-layout { box-sizing: border-box; block-size: 100svh; padding-block: 16px 12px; display: flex; flex-direction: column; }
 [data-story-mode="theater"] .story-stage { flex: 1 1 0; min-block-size: 220px; }
 @media (min-width: 1024px) {
-	[data-story-mode="theater"] .story-layout { display: grid; grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr); grid-template-rows: minmax(0, 1fr) auto; padding-block: var(--story-figure-inset) 12px; --story-video-centre-shift: calc((var(--eu26-dock-reserve, 0px) + var(--story-rail-room, 0px)) / 2); }
+	[data-story-mode="theater"] .story-layout { display: grid; grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr); grid-template-rows: minmax(0, 1fr) auto; padding-block: var(--story-figure-inset) 12px; --story-video-centre-shift: calc((var(--story-dock-reserve, 0px) + var(--story-rail-room, 0px)) / 2); }
 	[data-story-mode="theater"] .story-reading { grid-column: 1; grid-row: 1; align-self: safe center; max-block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 	[data-story-mode="theater"] .story-stage { grid-column: 2; grid-row: 1; min-block-size: 0; }
 	[data-story-mode="theater"] .story-video-timeline { grid-column: 1 / -1; grid-row: 2; justify-self: center; box-sizing: border-box; inline-size: min(960px, calc(100% - 2 * var(--story-video-centre-shift))); translate: var(--story-video-centre-shift) 0; }
