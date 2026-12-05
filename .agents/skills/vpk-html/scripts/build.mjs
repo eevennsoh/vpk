@@ -18,7 +18,6 @@
  *   node scripts/build.mjs --publish <artifacts|gist> <file> [--confirm] [--access private|open|shared] [--name <t>] [--description <t>] [--new] [--public|--private] [--allow-local-paths]
  *   node scripts/build.mjs --write-styles          # regenerate styles.css from tokens.json
  *   node scripts/build.mjs --refresh-library [--check]  # refresh every committed skill HTML through the runtime pipeline (--check: drift guard)
- *   node scripts/build.mjs --build-hero <file> [--audit] [--check] [--json]   # rebuild anatomy hero regions from _figures/<id>.hero.mjs (anatomy/build-hero.mjs)
  *   node scripts/build.mjs --check-figures <file> [--strict] [--json]   # figure-engine record, anatomy structure and advisories (figures/check-figures.mjs)
  *   node scripts/build.mjs --check-iso <file> [--strict] [--json]   # iso-kit figure audit A1–A12, A15–A17 (iso/audit.mjs); advisory unless --strict
  */
@@ -39,11 +38,10 @@ function parseArgs(argv) {
 	const args = {
 		mode: "default", file: null, files: [], out: null, gate: null, strict: false, check: false, repo: null, visibility: "public",
 		json: false, online: false, launch: true, html: null, target: null, confirm: false, access: null, name: null, description: null, forceNew: false,
-		allowLocalPaths: false, theme: "both", viewport: null, visibilityExplicit: false, audit: false,
+		allowLocalPaths: false, theme: "both", viewport: null, visibilityExplicit: false,
 	};
 	const GATE_FLAGS = {
 		"--check-density": "density",
-		"--check-rhythm": "rhythm",
 		"--check-orphans": "orphans",
 		"--check-focal": "focal",
 		"--check-motion-budget": "motion-budget",
@@ -66,10 +64,8 @@ if (arg === "--check-placeholders") { args.mode = "placeholders"; args.file = ar
 		else if (arg === "--check-content") { args.mode = "content"; args.file = argv[++i]; if (argv[i + 1] && !argv[i + 1].startsWith("--")) args.html = argv[++i]; }
 		else if (arg === "--publish") { args.mode = "publish"; args.target = argv[++i]; args.file = argv[++i]; }
 		else if (arg === "--screenshot") { args.mode = "screenshot"; args.file = argv[++i]; }
-		else if (arg === "--build-hero") { args.mode = "build-hero"; args.file = argv[++i]; }
 		else if (arg === "--check-figures") { args.mode = "check-figures"; args.file = argv[++i]; }
 		else if (arg === "--check-iso") { args.mode = "check-iso"; args.file = argv[++i]; }
-		else if (arg === "--audit") { args.audit = true; }
 		else if (arg === "--json") { args.json = true; }
 		else if (arg === "--online") { args.online = true; }
 		else if (arg === "--no-launch") { args.launch = false; }
@@ -210,10 +206,9 @@ Usage:
   node scripts/build.mjs --screenshot <file> [--out <dir>] [--theme light|dark|both] [--viewport WxH]   # review captures, light + dark + mobile
   node scripts/build.mjs --publish <artifacts|gist> <file> [--confirm] [--access private|open|shared] [--name <t>] [--description <t>] [--new] [--public|--private] [--allow-local-paths]   # plan, then --confirm
   node scripts/build.mjs --refresh-library [--check]   # refresh committed skill HTML through the runtime pipeline; --check fails on drift
-  node scripts/build.mjs --build-hero <file> [--audit] [--check] [--json]   # rebuild anatomy hero regions from their _figures/<id>.hero.mjs; --check fails when stale
   node scripts/build.mjs --check-figures <file> [--strict] [--json]   # figure-engine record (E1–E3), anatomy structure (H1–H8) and advisories (A1–A6)
   node scripts/build.mjs --check-iso <file> [--strict] [--json]   # iso-kit figure audit (A1–A12, A15–A17); advisory, --strict exits 1 on errors
-  node scripts/build.mjs --check-density|--check-rhythm|--check-orphans|--check-focal|--check-motion-budget|--check-caption-echo|--check-layout <file> [--strict]
+  node scripts/build.mjs --check-density|--check-orphans|--check-focal|--check-motion-budget|--check-caption-echo|--check-layout <file> [--strict]
   node scripts/build.mjs --write-styles
   node scripts/build.mjs --help`);
 }
@@ -312,7 +307,6 @@ async function main() {
 	if (args.mode === "publish") { const { runPublish } = await import("./publish.mjs"); process.exitCode = await runPublish(args, { checkPlaceholders, verify, validateHtmlFile }); return; }
 	if (args.mode === "screenshot") { const { runScreenshot } = await import("./screenshot.mjs"); process.exitCode = await runScreenshot(args); return; }
 	// ws4b figure engines (references/figure-engines.md). Both runners return an exit code and are awaited.
-	if (args.mode === "build-hero") { const { runBuildHero } = await import("./anatomy/build-hero.mjs"); process.exitCode = await runBuildHero({ file: args.file, audit: args.audit, check: args.check, json: args.json }); return; }
 	if (args.mode === "check-figures") { const { runCheckFigures } = await import("./figures/check-figures.mjs"); process.exitCode = await runCheckFigures({ file: args.file, strict: args.strict, json: args.json }); return; }
 	// ws3 iso kit (references/illustrations.md § Acceptance checks): advisory unless --strict. The runner returns an
 	// exit code: 0 ok, 1 errors under --strict, 2 missing argument or unreadable file (a clean message, no stack).

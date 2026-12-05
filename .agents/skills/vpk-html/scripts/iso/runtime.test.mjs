@@ -10,7 +10,7 @@ import { renderRegion } from "./emit.mjs";
 import { blink, tagLines } from "./manual-runtime.mjs";
 import { REST_MOTION } from "./accent.mjs";
 import { ISO_CSS } from "./runtime-css.mjs";
-import { bezier, createIsoRuntime, REST_IDLE_MS, restMs, EASE_LIFT, explodeReducer, explodeTarget, selectDelay, selectReducer, slideFit, spring, stepS, tdone, tset, tval, tween } from "./runtime.mjs";
+import { bezier, createIsoRuntime, REST_IDLE_MS, restMs, EASE_LIFT, explodeReducer, explodeTarget, selectDelay, selectReducer, spring, stepS, tdone, tset, tval, tween } from "./runtime.mjs";
 import { buildScene } from "./scene.mjs";
 
 const SOURCE = fs.readFileSync(new URL("./runtime.mjs", import.meta.url), "utf8");
@@ -509,109 +509,6 @@ test("rehearsal delegates to window.vpkSmil and is defined once", async () => {
 		assert.equal(api.rehearsal.time(), 0.3);
 		assert.equal(api.rehearsal.duration, 1.44);
 	});
-});
-
-test("slideFit: no write when the slide fits; the whole flow while every SVG keeps half; else the plate only, floored at half", () => {
-	assert.deepEqual(slideFit(-4, -20, [400]), [null], "fits: nothing written");
-	assert.deepEqual(slideFit(0.4, 0.4, [400]), [null], "sub-pixel overflow is ignored");
-	assert.deepEqual(slideFit(150, 150, [400]), [250], "flow fit");
-	assert.deepEqual(slideFit(260, 40, [400]), [360], "the flow would need 140 < 200: fit the plate, trailing content is the author's");
-	assert.deepEqual(slideFit(300, 260, [400]), [200], "never below half");
-	assert.deepEqual(slideFit(100, 100, [400, 300]), [350, 250], "two SVGs split the overflow");
-	assert.deepEqual(slideFit(150, -3, [300]), [150], "the flow still fits at exactly half");
-	assert.deepEqual(slideFit(250.06, 0, [400]), [null], "flow beyond half and the plate already fits: no write");
-});
-
-// Deck host (round-3 verifier): slides.html's fixed 158 mm slide, scaled by a transform. happy-dom
-// has no layout, so the geometry is stubbed in CSS px at scale 2: slide content box ends at 540
-// (600 − 60 padding), the plate runs from 200 to 640 with a 400 px SVG.
-test("deck fit: a slide's ResizeObserver writes the SVG max-height in CSS px; pinned children below the plate cut the room", async () => {
-	GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 800 });
-	try {
-		const observers = [];
-		window.ResizeObserver = class {
-			constructor(callback) {
-				this.callback = callback;
-				this.targets = [];
-				observers.push(this);
-			}
-			observe(target) {
-				this.targets.push(target);
-			}
-		};
-		const page = trailing => `<section class="slide" style="padding-bottom: 60px"><h2>T</h2>${renderRegion(buildScene(EXEMPLAR))}${trailing}<div class="page-num" style="position: absolute">01</div><aside style="display: none">n</aside></section>`;
-		const k = 2;
-		const at = (el, top, bottom) => {
-			el.getBoundingClientRect = () => ({ left: 0, right: 100, width: 100, top: 100 + top * k, bottom: 100 + bottom * k, height: (bottom - top) * k, x: 0, y: 100 + top * k });
-		};
-		const run = (trailing, place) => {
-			document.body.innerHTML = page(trailing);
-			const slide = document.querySelector(".slide");
-			for (const [name, value] of [["offsetHeight", 600], ["clientHeight", 600], ["clientTop", 0]]) Object.defineProperty(slide, name, { configurable: true, value });
-			at(slide, 0, 600);
-			at(slide.querySelector("h2"), 0, 60);
-			at(slide.querySelector("figure"), 200, 640);
-			at(slide.querySelector("svg[data-vpk-iso-id]"), 240, 640);
-			at(slide.querySelector(".page-num"), 560, 575);
-			at(slide.querySelector("aside"), 0, 0);
-			place(slide);
-			const loop = { register: () => ({ wake() {}, unregister() {} }), reducedMotion: () => false };
-			createIsoRuntime(window, loop, core).scan();
-			const fitters = observers.filter(observer => observer.targets.includes(slide));
-			assert.equal(fitters.length, 1, "one observer on the slide");
-			fitters[0].callback([{ target: slide }]);
-			return slide.querySelector("svg[data-vpk-iso-id]").style.maxHeight;
-		};
-		assert.equal(run("", () => {}), "300px", "the plate ends on the 540 px content line: 400 − 100");
-		assert.equal(run('<p class="note">n</p>', slide => at(slide.querySelector(".note"), 640, 680)), "260px", "a short trailing note fits too: 400 − 140");
-		assert.equal(run('<p class="c2">n</p>', slide => at(slide.querySelector(".c2"), 640, 900)), "300px", "trailing content that cannot fit at half: only the plate is fitted");
-		assert.equal(run('<div class="co" style="position: absolute">c</div>', slide => at(slide.querySelector(".co"), 500, 530)), "260px", "a pinned callout at 500 cuts the room");
-		assert.equal(run("", slide => Object.defineProperty(slide, "offsetHeight", { value: 0 })), "", "a hidden slide is left alone");
-	} finally {
-		await GlobalRegistrator.unregister();
-	}
-});
-
-// Run 8: a second iso figure on the same slide inside a hidden container (an inactive tab panel, a
-// narrow-screen variant, a closed <details>) measured 0 px, took half the overflow share, so the
-// visible plate still ran 91 px past the slide, and was written max-height: 0px, so it stayed
-// invisible when shown. Only rendered SVGs share the room now.
-test("deck fit: a hidden iso SVG on the slide neither takes a share of the room nor gets a max-height", async () => {
-	GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 800 });
-	try {
-		const observers = [];
-		window.ResizeObserver = class {
-			constructor(callback) {
-				this.callback = callback;
-				this.targets = [];
-				observers.push(this);
-			}
-			observe(target) {
-				this.targets.push(target);
-			}
-		};
-		const alt = renderRegion(buildScene({ ...EXEMPLAR, id: "alt-stack", figId: "FIG_002" }));
-		document.body.innerHTML = `<section class="slide" style="padding-bottom: 60px"><h2>T</h2>${renderRegion(buildScene(EXEMPLAR))}<div class="alt" style="display: none">${alt}</div><div class="page-num" style="position: absolute">01</div></section>`;
-		const slide = document.querySelector(".slide");
-		for (const [name, value] of [["offsetHeight", 600], ["clientHeight", 600], ["clientTop", 0]]) Object.defineProperty(slide, name, { configurable: true, value });
-		const at = (el, top, bottom) => {
-			el.getBoundingClientRect = () => ({ left: 0, right: 100, width: 100, top: 100 + top * 2, bottom: 100 + bottom * 2, height: (bottom - top) * 2, x: 0, y: 100 + top * 2 });
-		};
-		at(slide, 0, 600);
-		at(slide.querySelector("h2"), 0, 60);
-		at(slide.querySelector("#vpk-iso-exploded-stack"), 200, 640);
-		at(slide.querySelector("#vpk-iso-exploded-stack svg"), 240, 640);
-		at(slide.querySelector(".page-num"), 560, 575);
-		const hidden = slide.querySelector("#vpk-iso-alt-stack svg");
-		hidden.style.maxHeight = "123px";
-		const loop = { register: () => ({ wake() {}, unregister() {} }), reducedMotion: () => false };
-		createIsoRuntime(window, loop, core).scan();
-		observers.find(observer => observer.targets.includes(slide)).callback([{ target: slide }]);
-		assert.equal(slide.querySelector("#vpk-iso-exploded-stack svg").style.maxHeight, "300px", "the visible SVG takes the whole overflow: 400 − 100");
-		assert.equal(hidden.style.maxHeight, "", "the hidden SVG is reset and left unfitted");
-	} finally {
-		await GlobalRegistrator.unregister();
-	}
 });
 
 // Motion at rest (accent.mjs REST_MOTION; prototype SPEC 17.3): the runtime only flips data-vpk-iso-rest; the CSS animates.

@@ -6,9 +6,8 @@
 // `figure { display: flex !important; align-items: center !important; … }`) would otherwise shrink
 // the stage to the SVG's 300 px intrinsic width. `!important` at (0,2,0) beats both, and the
 // stretched children keep the stage full width even if a stronger host rule keeps the plate a
-// flex column. The SVG rule stays at zero specificity, so a host may cap it: slides.html's
-// `svg { max-height: 105mm; width: auto }` makes it narrower than the stage, and `margin-inline:
-// auto` centres it there (the runtime's deck fit then sizes it to the slide). The reduced-motion rule is the other deliberate
+// flex column. The SVG rule stays at zero specificity, so a host may cap it, and `margin-inline:
+// auto` centres it when a cap makes it narrower than the stage. The reduced-motion rule is the other deliberate
 // exception: styles.css sets `body[data-vpk-motion] * { transition-duration: 200ms !important }`
 // under reduce, and with the initial `transition-property: all` that would glide every SMIL landing
 // and runtime transform/d write for 200 ms. Same specificity, also !important, later in the

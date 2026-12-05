@@ -94,19 +94,17 @@ test("buildStylesCssFromTokens emits the shared motion contract", async () => {
 	assert.match(css, /--ease-in-out:\s*cubic-bezier\(0\.65,0,0\.35,1\);/);
 	assert.match(css, /--vpk-dur-enter:\s*140ms;/);
 	assert.match(css, /@keyframes vpk-enter/);
-	assert.match(css, /@keyframes vpk-slide-in/);
 	assert.match(css, /@keyframes vpk-chart-draw/);
 	assert.match(css, /@keyframes vpk-chart-grow/);
 	assert.match(css, /@keyframes vpk-chart-focal-pulse/);
 	assert.match(css, /\.vpk-chart-draw[\s\S]*stroke-dasharray:\s*var\(--vpk-draw-length, 1\);/);
 	assert.match(css, /\.vpk-chart-grow[\s\S]*transform-origin:\s*center bottom;/);
 	assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.vpk-chart-draw[\s\S]*stroke-dashoffset:\s*0 !important;/);
-	assert.match(css, /transform:\s*var\(--vpk-slide-enter-from, translateX\(24px\)\);/);
-	assert.match(css, /transform:\s*var\(--vpk-slide-enter-to, translateX\(0\)\);/);
 	assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*--vpk-enter-y:\s*0px;/);
 	assert.match(css, /@media print[\s\S]*animation:\s*none !important;/);
 	assert.doesNotMatch(css, /(^|[^-])ease-in(?!-)/i);
 	assert.doesNotMatch(css, /--grid-(?:background|dot|line|major|dot-gap)/);
+	assert.doesNotMatch(css, /vpk-slide-(?:in|out|enter)|\.slide\b|data-vpk-motion="deck"/, "the retired deck's slide motion stays out");
 
 	const enterDuration = Number(css.match(/--vpk-dur-enter:\s*(\d+)ms;/)?.[1]);
 	assert.ok(enterDuration <= 300, "entrance duration stays under 300ms");
@@ -412,10 +410,10 @@ test("check-html enforces the Algebrica SVG grammar", async () => {
 
 test("v2 agent tooling surface", () => {
 	const help = execFileSync(process.execPath, [path.join(__dirname, "build.mjs"), "--help"], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
-	for (const flag of ["--doctor", "--check-content", "--screenshot", "--publish <artifacts|gist>", "--allow-local-paths", "--confirm", "--check-iso", "--build-hero", "--check-figures", "--check-layout"]) {
+	for (const flag of ["--doctor", "--check-content", "--screenshot", "--publish <artifacts|gist>", "--allow-local-paths", "--confirm", "--check-iso", "--check-figures", "--check-layout"]) {
 		assert.ok(help.includes(flag), `--help lists ${flag}`);
 	}
-	for (const retired of ["--inject-runtime", "--check-templates", "--playbook", "--include-review", "--inject-review", "--stamp", "--embed-review", "--strip-review", "--check-resume-balance", "scripts/lab/", "scripts/media/capture.mjs"]) {
+	for (const retired of ["--inject-runtime", "--check-templates", "--playbook", "--include-review", "--inject-review", "--stamp", "--embed-review", "--strip-review", "--check-resume-balance", "--build-hero", "--check-rhythm", "scripts/lab/", "scripts/media/capture.mjs"]) {
 		assert.ok(!help.includes(retired), `--help no longer lists ${retired}`);
 	}
 });

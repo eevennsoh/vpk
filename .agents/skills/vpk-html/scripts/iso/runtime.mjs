@@ -117,17 +117,6 @@ export const REST_IDLE_MS = 3000;
 export const LIVE_CLEAR_MS = 1500;
 export const restMs = dur => (parseFloat(dur) || 0) * (/ms\s*$/.test(dur) ? 1 : /s\s*$/.test(dur) ? 1000 : 0);
 
-// Deck fit share (CSS px). `flow` is how far the slide's in-flow content runs past the room on the
-// slide, `plate` how far the lowest iso plate does; the iso SVGs on the slide split the overflow
-// equally. The whole flow is fitted when every SVG keeps at least half its unfitted height
-// (labels stay legible); otherwise only the plates are, and content after them is the author's.
-// No SVG goes below half; null where nothing has to give (no write).
-export function slideFit(flow, plate, heights) {
-	const share = over => over / heights.length;
-	const over = heights.every(h => h - share(flow) >= h / 2) ? flow : plate;
-	return heights.map(h => (over > 0.5 ? Math.floor(Math.max(h - share(over), h / 2) * 10) / 10 : null));
-}
-
 export function createIsoRuntime(win, loop, core) {
 	const doc = win.document;
 	const seen = new WeakSet();
@@ -635,55 +624,7 @@ export function createIsoRuntime(win, loop, core) {
 	win.addEventListener("afterprint", posePrint);
 	media?.addEventListener?.("change", posePrint);
 
-	// Deck fit (ws3 risk R6). A deck slide is a fixed frame (slides.html `.slide { height: 158mm }`, scaled to the viewport
-	// by a transform) and the template caps every SVG at 105 mm, so a plate below a heading runs past the slide: the Gap
-	// slider and the caption leave the frame and cover the page number. A ResizeObserver on each slide that holds iso SVGs
-	// fires when the slide is shown (the fit never resizes the slide, so it cannot loop), and once more after the fonts
-	// load. The SVGs are reset, then the room is the slide's content box, cut at the top of any pinned (absolute) child
-	// that starts below the first plate (slides.html's `.co` callout), and slideFit's share becomes each SVG's inline
-	// max-height. Rects are divided by the slide's scale (rect height / offsetHeight), so values are CSS px at every
-	// viewport size. Auto-height `.slide` hosts never overflow, so nothing is written there; a hidden slide keeps its last
-	// fit. Only rendered SVGs share the room: one in a hidden container once took half the overflow and kept max-height 0
-	// when shown, and refitting on its own visibility change loops the ResizeObserver.
-	const ISO_SVG = "[data-vpk-engine=\"iso-kit\"] svg[data-vpk-iso-id]";
-	const slides = [];
-	const fitSlide = slide => {
-		if (!slide.offsetHeight) return;
-		const all = [...slide.querySelectorAll(ISO_SVG)];
-		for (const svg of all) svg.style.maxHeight = "";
-		const svgs = all.filter(svg => (svg.checkVisibility ? svg.checkVisibility() : svg.getClientRects().length > 0));
-		if (!svgs.length) return;
-		const box = slide.getBoundingClientRect();
-		const k = box.height / slide.offsetHeight;
-		const y = v => (v - box.top) / k;
-		const plates = svgs.map(svg => svg.closest("[data-vpk-engine]").getBoundingClientRect());
-		const top = Math.min(...plates.map(r => r.top));
-		let room = slide.clientTop + slide.clientHeight - parseFloat(win.getComputedStyle(slide).paddingBottom);
-		let flow = 0;
-		for (const el of slide.children) {
-			const cs = win.getComputedStyle(el);
-			const r = el.getBoundingClientRect();
-			if (cs.display === "none") continue;
-			if (cs.position !== "absolute" && cs.position !== "fixed") flow = Math.max(flow, y(r.bottom));
-			else if (r.top > top) room = Math.min(room, y(r.top));
-		}
-		const heights = svgs.map(svg => svg.getBoundingClientRect().height / k);
-		slideFit(flow - room, Math.max(...plates.map(r => y(r.bottom))) - room, heights).forEach((h, i) => {
-			if (h !== null) svgs[i].style.maxHeight = `${h}px`;
-		});
-	};
-	const fitter = win.ResizeObserver ? new win.ResizeObserver(list => list.forEach(entry => fitSlide(entry.target))) : null;
-	doc.fonts?.ready?.then(() => slides.forEach(fitSlide));
-
 	function scan() {
-		if (fitter) {
-			for (const slide of doc.querySelectorAll(".slide")) {
-				if (seen.has(slide) || !slide.querySelector(ISO_SVG)) continue;
-				seen.add(slide);
-				slides.push(slide);
-				fitter.observe(slide);
-			}
-		}
 		for (const stage of doc.querySelectorAll("[data-vpk-engine=\"iso-kit\"] [data-vpk-iso-stage][data-vpk-iso-behavior]")) {
 			if (seen.has(stage)) continue;
 			seen.add(stage);

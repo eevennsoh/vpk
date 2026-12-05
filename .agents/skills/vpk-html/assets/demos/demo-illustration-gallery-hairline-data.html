@@ -319,22 +319,6 @@
 	}
 }
 
-@keyframes vpk-slide-in {
-	from {
-		opacity: 0;
-		transform: var(--vpk-slide-enter-from, translateX(24px));
-	}
-	to {
-		opacity: 1;
-		transform: var(--vpk-slide-enter-to, translateX(0));
-	}
-}
-
-@keyframes vpk-slide-out {
-	from { opacity: 1; }
-	to { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 	from { stroke-dashoffset: var(--vpk-draw-length, 1); }
 	to { stroke-dashoffset: 0; }
@@ -542,11 +526,6 @@ button:active,
 	body[data-vpk-motion] *::after {
 		animation-duration: 200ms !important;
 		transition-duration: 200ms !important;
-	}
-
-	body[data-vpk-motion] .slide.is-active,
-	body[data-vpk-motion] .slide.is-leaving {
-		transform: var(--vpk-slide-enter-to, none) !important;
 	}
 
 	.vpk-chart-draw {
@@ -1218,16 +1197,12 @@ button {
 		background: var(--paper-background);
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+	/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+	html body:not([data-vpk-chrome]) {
 		max-width: 100% !important;
 		min-width: 0 !important;
 		overflow-x: hidden;
 		padding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-		width: 100% !important;
-	}
-
-	body[data-vpk-motion="deck"] {
-		max-width: 100% !important;
 		width: 100% !important;
 	}
 
@@ -1240,10 +1215,10 @@ button {
 		min-width: 0 !important;
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+	html body:not([data-vpk-chrome]) .page,
+	html body:not([data-vpk-chrome]) .sheet,
+	html body:not([data-vpk-chrome]) .doc-page,
+	html body:not([data-vpk-chrome]) .document-page {
 		padding-left: var(--page-pad-x-compact) !important;
 		padding-right: var(--page-pad-x-compact) !important;
 	}

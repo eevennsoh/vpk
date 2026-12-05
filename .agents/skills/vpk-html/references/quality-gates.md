@@ -21,7 +21,6 @@ The gates were written for many document shapes; on a story some read the kit’
 | `orphans` | run it | a step title or body whose last line is a lone word |
 | `caption-echo` | run it | a step body or caption that repeats its title or the drawing’s `aria-label` ([writing](writing.md) checklist row 10) |
 | `density` | clean; skip | the kit sizes steps itself |
-| `rhythm` | clean; skip | there are no `.slide` sections; Slides is a mode, not markup |
 | `focal` | noise with step figures | the stage nests every step’s drawing in one SVG, and the thumbnails copy them, so focal marks add up across steps (16 and 21 findings on the examples) |
 | `motion-budget` | noise from assets | iso illustration CSS carries durations above 300ms (6 findings on `page-read-path`) |
 
@@ -32,7 +31,6 @@ Report a skipped gate’s findings under Not verified only if you ran it. `--ver
 | Gate | Flags | Threshold (`checks-thresholds.json`) | Fix |
 | --- | --- | --- | --- |
 | density | A non-final `section` taller than `minSectionHeightPx` whose trailing empty space exceeds `maxTrailingRatio` (25%) | `density` | Fill the section with content or shorten it |
-| rhythm | `maxIdenticalConsecutive` (3) or more consecutive slides with one fingerprint (child count, heading count, child tag sequence) | `rhythm` | Vary the slide layouts |
 | orphans | A multi-line block whose last line is under `minLastLineWidthRatio` of the widest line and under `minLastLineChars`; a heading of 3+ words whose last word sits alone on a line under `minHeadingLastLineWidthRatio` (0.5) | `orphans` | Rewrite the line; `text-wrap: balance` on headings |
 | focal | More than `maxFocalElements` uses of `var(--focal)` in an ordinary SVG. `data-vpk-illustration` SVGs are exempt | `focal` | Keep one focal element per diagram |
 | motion-budget | An authored CSS duration above `maxDurationMs` (300ms) in `<style>` or inline styles. The `vpk-shared`, `vpk-algebrica-v2` and trailing `vpk presentation mode` regions are skipped | `motionBudget` | Use `--vpk-dur-*` tokens for interface motion |
@@ -77,7 +75,7 @@ A module script (`type="module"`) is not parsed by `inline-script-syntax`; the `
 node .agents/skills/vpk-html/scripts/build.mjs --check-iso <file> [--strict] [--json]
 ```
 
-Audits every iso-kit plate (`scripts/iso/audit.mjs`): A1 grayscale paint (plus the one accent pair of `scripts/iso/accent.mjs`), A2 at most 5 face fills, A3 one focal on the accent faces, A4 stroke widths and the one style (`data-vpk-iso-style="manual"`), A5 painter order, A6 guides before plates, A7 labels outside, leaders on target and one numbered `data-vpk-iso-tag` per label for narrow stages (pose and slider-stop checks also run from the HTML), A8 label type, A9 ids, A10 camera, A11 static art, A12 SMIL assembly, A15 local patterns, A16 guide grammar, A17 weight and precision. Advisory unless `--strict`. `scripts/iso/build-figure.mjs` treats errors as fatal: `--inject` writes nothing while the audit has errors and warns when the engine meta does not cover `iso-kit`. Exit codes: 0 ok, 1 errors under `--strict`, 2 a missing file or usage. A13 and A14 (pointer, loop) run in `tests/vpk-html/iso-runtime*.spec.ts`.
+Audits every iso-kit plate (`scripts/iso/audit.mjs`): A1 grayscale paint (plus the one accent pair of `scripts/iso/accent.mjs`), A2 at most 5 face fills, A3 one focal on the accent faces, A4 stroke widths and the one style (`data-vpk-iso-style="manual"`), A5 painter order, A6 guides before plates, A7 labels outside, leaders on target and one numbered `data-vpk-iso-tag` per label for narrow stages (pose and slider-stop checks also run from the HTML), A8 label type, A9 ids, A10 camera, A11 static art, A12 SMIL assembly, A15 local patterns, A16 guide grammar, A17 weight and precision. Advisory unless `--strict`. `scripts/iso/build-figure.mjs` treats errors as fatal: it exits 1 and writes nothing while the audit has errors. Exit codes: 0 ok, 1 errors under `--strict`, 2 a missing file or usage. A13 and A14 (pointer, loop) run in `tests/vpk-html/iso-runtime*.spec.ts`.
 
 ### figures
 
@@ -87,7 +85,7 @@ node .agents/skills/vpk-html/scripts/build.mjs --check-figures <file> [--strict]
 
 Hard checks also run inside check-html: E1 roots without `<meta name="vpk-figure-engine">`; E2 an unknown meta value or a root the meta does not cover; E3 (warning) meta `both` with one kind of root, or an engine meta with no root; anatomy H1-H8 (blocks, ids and island, grayscale grammar, print-safe rest, ws1 block and lightbox opt-out, markers and relative `src`, stage role and ARIA, live scripts that never own a loop). Advisories: A1 heroes per document (off: `maxHeroes` null), A2 camera parity, A3 lit accent and one `data-focal`, A4 parts per tier, A5 budgets, A6 flow and pulse animations. `--strict` fails only A4 below the part bar; size advisories (A5, A7) never fail. Thresholds: `checks-thresholds.json` → `figures`.
 
-Browser checks run unsandboxed: `scripts/anatomy/check-lines.mjs` and `scripts/figures/check-runtime.mjs` ([figure engines § 7](figure-engines.md#7-verify-checklist)). `check-runtime` records B6 (no page or console errors) across the reduced-motion page and both full-motion phases; with an iso-kit figure on the page it also records B12 iso (grayscale apart from the iso accent) and B2 mixed (one outstanding rAF, both boards on the one `vpkFrameLoop`). `--build-hero --audit` writes nothing when its audit fails.
+Browser checks run unsandboxed: `scripts/anatomy/check-lines.mjs` and `scripts/figures/check-runtime.mjs` ([figure engines § 7](figure-engines.md#7-verify-checklist)). `check-runtime` records B6 (no page or console errors) across the reduced-motion page and both full-motion phases; with an iso-kit figure on the page it also records B12 iso (grayscale apart from the iso accent) and B2 mixed (one outstanding rAF, both boards on the one `vpkFrameLoop`). `buildStory()` writes nothing when a hero fails its audit.
 
 ## Tune thresholds for a document class, never for one page
 
@@ -104,4 +102,4 @@ Keys are camelCase (`motionBudget`, `captionEcho`). Change a value only when the
 
 The tell: a thresholds edit in the same change as the page it unblocks.
 
-A gate that does not apply reports clean (`rhythm` on a story, which has no slides markup). Content coverage (`--check-content`) and the environment doctor (`--doctor`) are correctness checks, not gates: they take no `--strict` and live in [contract](contract.md) and [production](production.md).
+Content coverage (`--check-content`) and the environment doctor (`--doctor`) are correctness checks, not gates: they take no `--strict` and live in [contract](contract.md) and [production](production.md).

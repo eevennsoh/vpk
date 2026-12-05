@@ -3,9 +3,6 @@
 		"maxTrailingRatio": 0.25,
 		"minSectionHeightPx": 120
 	},
-	"rhythm": {
-		"maxIdenticalConsecutive": 3
-	},
 	"orphans": {
 		"minLastLineChars": 12,
 		"minLastLineWidthRatio": 0.15,

@@ -71,7 +71,6 @@ test("only the kit scope is renamed: the frame loop keeps its names (the spec's 
 	for (const kept of ["function createFrameLoop(", "function getFrameLoop(", "gen&&run()", "window.vpkIso??=kit.createIsoRuntime(window,getFrameLoop(window),kit)"]) assert.ok(SCRIPT.includes(kept), kept);
 	assert.equal(count(SCRIPT, "function createIsoRuntime("), 0, "kit locals are renamed");
 	assert.match(SCRIPT, /return\{createIsoRuntime:[\w$]+,hull:[\w$]+,padHull:[\w$]+,parsePolyPath:[\w$]+,parseVec:[\w$]+,topmostHit:[\w$]+,blink:[\w$]+,tagLines:[\w$]+,mountStates:[\w$]+,mountTour:[\w$]+,partPoly:[\w$]+\}/);
-	assert.ok(SCRIPT.includes('querySelectorAll(".slide")') && SCRIPT.includes("maxHeight"), "the deck fit ships in the block");
 });
 
 function fakeWindow() {

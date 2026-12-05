@@ -639,7 +639,7 @@ function tempArtifact(html) {
 
 const runCli = (...args) => spawnSync(process.execPath, [BUILD_HERO, ...args], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
 
-test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-over", async () => {
+test("T10 buildHeroFile: idempotent insert and ws1 id carry-over; the CLI only audits a module", async () => {
 	const { buildHeroFile } = await load("build-hero.mjs");
 	const file = tempArtifact(page(EMPTY_REGION));
 	const first = await buildHeroFile(file);
@@ -652,13 +652,6 @@ test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-ov
 	assert.equal(count(html, "<script data-vpk-anatomy-live="), 1);
 	assert.equal(count(html, '<meta name="vpk-figure-engine" content="anatomy-hero">'), 1, "R4: the meta is inserted when absent");
 	assert.equal((await buildHeroFile(file)).changed, false, "a second run changes nothing");
-	const clean = runCli(file, "--check");
-	assert.equal(clean.status, 0, clean.stdout + clean.stderr);
-
-	fs.writeFileSync(file, html.replace(">Fig 1<", ">Fig 9<"));
-	const stale = runCli(file, "--check");
-	assert.equal(stale.status, 1, stale.stdout);
-	assert.match(stale.stdout, /is stale: rebuild with/);
 
 	const stamped = html.replace(/(<div data-vpk-engine="anatomy-hero"[^>]*)>/, '$1 data-vpk-id="k7f3qa" data-vpk-revision="r2">');
 	fs.writeFileSync(file, stamped);
@@ -667,36 +660,32 @@ test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-ov
 	assert.match(after, /data-vpkh-no-lightbox data-vpk-id="k7f3qa" data-vpk-revision="r2">/);
 	const region = after.match(/<!-- vpk-anatomy-hero:start[\s\S]*?<!-- vpk-anatomy-hero:end[^>]*-->/)[0];
 	assert.equal(count(region, "data-vpk-id="), 1, "no other data-vpk-id inside the region");
-	assert.equal(runCli(file, "--check").status, 0);
 	assert.equal(fs.readFileSync(file, "utf8").includes(" data-vpk-id='"), false);
 	const meta = after.replace('content="anatomy-hero"', 'content="both"');
 	fs.writeFileSync(file, meta);
 	await buildHeroFile(file);
 	assert.match(fs.readFileSync(file, "utf8"), /<meta name="vpk-figure-engine" content="both">/, "R4: an existing meta is never overwritten");
+
 	assert.equal(runCli("--audit-only", FIXTURE_MODULE).status, 0);
 	assert.equal(runCli().status, 2, "usage");
+	const untouched = fs.readFileSync(file, "utf8");
+	for (const args of [[file], [file, "--audit"], [file, "--check"]]) assert.equal(runCli(...args).status, 2, `no in-place document mode: ${args.slice(1).join(" ")}`);
+	assert.equal(fs.readFileSync(file, "utf8"), untouched, "the CLI never rewrites a document");
 
-	// Unmatched markers are a validation error (exit 1, file untouched), never "no regions"; build.mjs delegates.
+	// Unmatched markers are a validation error (file untouched), never "no regions".
 	const START = '<!-- vpk-anatomy-hero:start id="carriage" src="_figures/carriage.hero.mjs" -->';
 	const END = '<!-- vpk-anatomy-hero:end id="carriage" -->';
 	const broken = [
-		["start without end", START, /✗ anatomy hero carriage: H6 start marker without a matching <!-- vpk-anatomy-hero:end id="carriage" -->/],
+		["start without end", START, /anatomy hero carriage: H6 start marker without a matching <!-- vpk-anatomy-hero:end id="carriage" -->/],
 		["misspelled end", `${START}<!-- vpk-anatomy-hero:stop id="carriage" -->`, /H6 unknown marker <!-- vpk-anatomy-hero:stop[\s\S]*✗ anatomy hero carriage: H6 start marker without a matching/],
-		["end without start", END, /✗ anatomy hero carriage: H6 end marker without a start marker/],
+		["end without start", END, /anatomy hero carriage: H6 end marker without a start marker/],
 		["nested start", `${START}${START}${END}${END}`, /H6 start marker inside the unclosed region carriage[\s\S]*H6 end marker without a start marker/],
-		["duplicate id", `${START}${END}\n${START}${END}`, /✗ anatomy hero carriage: H2 more than one region with id "carriage"/],
+		["duplicate id", `${START}${END}\n${START}${END}`, /anatomy hero carriage: H2 more than one region with id "carriage"/],
 	];
 	for (const [label, body, message] of broken) {
 		const target = tempArtifact(page(body));
 		const before = fs.readFileSync(target, "utf8");
-		for (const args of [[target], [target, "--check"], [target, "--audit"]]) {
-			const result = runCli(...args);
-			assert.equal(result.status, 1, `${label} ${args.slice(1).join(" ")}: ${result.stdout}${result.stderr}`);
-			assert.match(result.stderr, message, label);
-			assert.doesNotMatch(result.stdout, /no vpk-anatomy-hero regions/, label);
-		}
-		const delegated = spawnSync(process.execPath, [path.join(HERE, "..", "build.mjs"), "--build-hero", target], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
-		assert.equal(delegated.status, 1, `${label} via build.mjs: ${delegated.stdout}${delegated.stderr}`);
+		for (const audit of [false, true]) await assert.rejects(buildHeroFile(target, { audit }), message, `${label} audit=${audit}`);
 		const figures = spawnSync(process.execPath, [path.join(HERE, "..", "figures", "check-figures.mjs"), target, "--strict"], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
 		assert.equal(figures.status, 1, `${label} --check-figures --strict: ${figures.stdout}`);
 		assert.match(figures.stdout, /H6 /, label);
@@ -704,37 +693,33 @@ test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-ov
 	}
 });
 
-test("T10b build-hero --audit: a failing audit writes nothing and prints no check mark (decision 18b)", async () => {
+test("T10b buildHeroFile audit: a failing audit writes nothing; --audit-only reports it (decision 18b)", async () => {
 	const { buildHeroFile } = await load("build-hero.mjs");
 	// The probe arm lifted off its post: the audit reports one unsupported solid, and the SVG is unchanged.
 	const source = fs.readFileSync(FIXTURE_MODULE, "utf8");
 	const lifted = source.replace('A.slab(arm, 32, 4, { name: "probe" }, 3)', 'A.slab(arm, 60, 4, { name: "probe" }, 3)');
 	assert.notEqual(lifted, source, "the mutation applies");
 	const file = tempArtifact(page(EMPTY_REGION));
-	fs.writeFileSync(path.join(path.dirname(file), "_figures", "carriage.hero.mjs"), lifted);
+	const liftedModule = path.join(path.dirname(file), "_figures", "carriage.hero.mjs");
+	fs.writeFileSync(liftedModule, lifted);
 	const before = fs.readFileSync(file, "utf8");
 	const failed = await buildHeroFile(file, { audit: true });
 	assert.equal(failed.ok, false);
 	assert.equal(failed.written, false);
 	assert.ok(failed.auditFailures > 0, "the lifted arm fails the audit");
 	assert.equal(fs.readFileSync(file, "utf8"), before, "the document is untouched");
-	for (const args of [[file, "--audit"], [file, "--audit", "--json"]]) {
+	for (const args of [["--audit-only", liftedModule], ["--audit-only", liftedModule, "--json"]]) {
 		const run = runCli(...args);
 		assert.equal(run.status, 1, run.stdout + run.stderr);
-		assert.doesNotMatch(run.stdout, /✓/, "no check mark on a failed audit");
-		assert.equal(fs.readFileSync(file, "utf8"), before, `${args.slice(1).join(" ")}: nothing written`);
+		assert.doesNotMatch(run.stdout, /✓|audit passed/, "no pass on a failed audit");
 	}
-	assert.match(runCli(file, "--audit").stdout, /✗ .*fixture\.html: not written \(audit failed: \d+ problems?\)/);
-	const delegated = spawnSync(process.execPath, [path.join(HERE, "..", "build.mjs"), "--build-hero", file, "--audit"], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
-	assert.equal(delegated.status, 1, delegated.stdout + delegated.stderr);
-	assert.doesNotMatch(delegated.stdout, /✓/);
-	assert.equal(fs.readFileSync(file, "utf8"), before, "build.mjs --build-hero --audit: nothing written");
-	// Without --audit the audit never runs, so the same module still builds, and a clean --audit still writes.
+	assert.match(runCli("--audit-only", liftedModule).stdout, /audit failed: \d+ problems?/);
+	// Without the audit the same module still builds, and a clean audited build still writes.
 	assert.equal((await buildHeroFile(file)).written, true);
 	const clean = tempArtifact(page(EMPTY_REGION));
-	const ok = runCli(clean, "--audit");
-	assert.equal(ok.status, 0, ok.stdout + ok.stderr);
-	assert.match(ok.stdout, /audit passed[\s\S]*✓ wrote /);
+	const ok = await buildHeroFile(clean, { audit: true });
+	assert.equal(ok.ok, true);
+	assert.equal(ok.written, true);
 	assert.match(fs.readFileSync(clean, "utf8"), /vpk-anatomy-hero:start/);
 });
 

@@ -97,7 +97,7 @@ The slider tour starts `delay` after load, visits `stops` every `dwell`, pauses 
 - One CSS and one runtime block per engine. Anatomy rules are scoped to `:where([data-vpk-engine="anatomy-hero"])`; bare `.iso-*` classes are anatomy’s, `vpk-iso-*` the iso kit’s.
 - Each engine keeps its own label grammar and stroke weight (§ 1); tone parity makes one system.
 - Interactive roots carry `data-vpkh-no-lightbox`; static iso figures stay zoomable.
-- Each hero root is one atomic review block (`data-vpk-block`; the inner figure is `data-vpk-review-ignore`), and `build-hero` carries its `data-vpk-id`/`data-vpk-revision` over byte-exact.
+- Each hero root is one atomic review block (`data-vpk-block`; the inner figure is `data-vpk-review-ignore`), and the hero builder carries its `data-vpk-id`/`data-vpk-revision` over byte-exact.
 
 | Wrong | Right |
 |---|---|
@@ -108,18 +108,16 @@ The tell: B2 mixed counts two rAF callbacks, or check-figures A2 warns on the ca
 
 ## 6. Files and commands
 
-`build-hero` writes these region markers; `src` is relative to the document’s folder.
+Pass an empty region as `buildStory({ hero })`; `src` is relative to the document’s folder.
 
 ```html
 <!-- vpk-anatomy-hero:start id="dial" src="_figures/dial.hero.mjs" -->
 <!-- vpk-anatomy-hero:end id="dial" -->
 ```
 
-The builder fills the region (root `div[data-vpk-engine="anatomy-hero"][data-vpk-figure][data-vpk-camera][data-vpk-anatomy-tier][data-vpk-anatomy-parts]`, plate, data island, live script), inserts the meta when absent, and refreshes `<style data-vpk-anatomy-css>` in `<head>` and `<script data-vpk-anatomy-runtime>` before `</body>`.
+`buildStory()` fills the region (root `div[data-vpk-engine="anatomy-hero"][data-vpk-figure][data-vpk-camera][data-vpk-anatomy-tier][data-vpk-anatomy-parts]`, plate, data island, live script), inserts the meta when absent, and refreshes `<style data-vpk-anatomy-css>` in `<head>` and `<script data-vpk-anatomy-runtime>` before `</body>`.
 
 ```bash
-node .agents/skills/vpk-html/scripts/build.mjs --build-hero artifacts/vpk-html/<slug>/<slug>.html --audit
-node .agents/skills/vpk-html/scripts/build.mjs --build-hero artifacts/vpk-html/<slug>/<slug>.html --check
 node .agents/skills/vpk-html/scripts/anatomy/build-hero.mjs --audit-only artifacts/vpk-html/<slug>/_figures/<id>.hero.mjs
 node .agents/skills/vpk-html/scripts/build.mjs --check-figures artifacts/vpk-html/<slug>/<slug>.html --strict
 node .agents/skills/vpk-html/scripts/anatomy/check-lines.mjs artifacts/vpk-html/<slug>/<slug>.html --theme both
@@ -128,7 +126,7 @@ node .agents/skills/vpk-html/scripts/figures/build-engine-demo.mjs --page anatom
 node .agents/skills/vpk-html/scripts/build.mjs --check-iso artifacts/vpk-html/<slug>/<slug>.html --strict   # documents with both engines
 ```
 
-- A failed `--build-hero --audit` writes nothing and exits 1 (“not written”), so no document keeps a hero that failed its audit.
+- `buildStory()` audits every hero (`audit: true` by default); a failed audit throws and writes nothing, so no document keeps a hero that failed its audit. `--audit-only` prints one module’s audit without a document.
 - `check-lines`, `check-runtime` and `build-engine-demo` run Chromium: run them unsandboxed.
 - `assets/demos/demo-figure-engines.html` is the worked example under meta `both`: the iso brief `scripts/figures/briefs/round-trip.json` and the dial hero. Rebuild it whenever the iso kit’s output changes; its table prints measured bytes.
 - The check ids (E1–E3, H1–H8, A1–A7, L1–L2) and their thresholds live in [quality-gates.md](quality-gates.md); read it when a check fails.
@@ -137,7 +135,7 @@ node .agents/skills/vpk-html/scripts/build.mjs --check-iso artifacts/vpk-html/<s
 
 | Check | Passes when |
 |---|---|
-| `--build-hero --audit` | 0 problems |
+| `build-hero.mjs --audit-only` | 0 problems |
 | `check-lines --theme both` | 0 floating ends in light and dark |
 | `--check-figures --strict` | Clean |
 | `check-runtime` | Clean, and you reviewed its contact sheet at 1× and 4× in both themes. It runs B18 (collapsed plate) first; B0 fails a page with no engine root or a step that throws; B6 (no page or console errors) spans the reduced-motion page and both full-motion phases; B10 (reduced motion, settled 1.5 s, 0 rAF calls over 2 s) runs once per theme |

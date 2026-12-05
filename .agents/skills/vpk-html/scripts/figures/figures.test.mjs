@@ -291,7 +291,7 @@ test("F3 collectAnatomyHeroIssues: H1–H8 fixtures", async () => {
 	expect(valid.replace(root, tag => tag.replace(" data-vpkh-no-lightbox", "")), /H5 root without data-vpkh-no-lightbox/, "lightbox opt-out missing");
 	expect(valid.replace(root, tag => tag.replace(" data-vpk-block", "")), /H5 root without data-vpk-block/, "ws1 block missing");
 	expect(valid.replace("<figure class=\"iso-figure\" data-vpk-review-ignore>", "<figure class=\"iso-figure\">"), /H5 inner <figure class="iso-figure"> without data-vpk-review-ignore/);
-	expect(valid.replace(/<!-- vpk-anatomy-hero:(?:start|end)[^>]*-->/g, ""), /H6 anatomy figure without markers: rebuild with build.mjs --build-hero/, "no markers");
+	expect(valid.replace(/<!-- vpk-anatomy-hero:(?:start|end)[^>]*-->/g, ""), /H6 anatomy figure without markers: pass the empty region to buildStory\(\) as the hero and rebuild/, "no markers");
 	// Every marker outside script and style text that is not part of a complete same-id pair is H6, built root or not
 	// (round 5: these pages passed check-html, --check-figures and build-hero as "no hero").
 	const START = '<!-- vpk-anatomy-hero:start id="carriage" src="_figures/carriage.hero.mjs" -->';

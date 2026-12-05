@@ -261,22 +261,6 @@ export function buildMotionCssBlock() {
 \t}
 }
 
-@keyframes vpk-slide-in {
-\tfrom {
-\t\topacity: 0;
-\t\ttransform: var(--vpk-slide-enter-from, translateX(24px));
-\t}
-\tto {
-\t\topacity: 1;
-\t\ttransform: var(--vpk-slide-enter-to, translateX(0));
-\t}
-}
-
-@keyframes vpk-slide-out {
-\tfrom { opacity: 1; }
-\tto { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 \tfrom { stroke-dashoffset: var(--vpk-draw-length, 1); }
 \tto { stroke-dashoffset: 0; }
@@ -484,11 +468,6 @@ button:active,
 \tbody[data-vpk-motion] *::after {
 \t\tanimation-duration: 200ms !important;
 \t\ttransition-duration: 200ms !important;
-\t}
-
-\tbody[data-vpk-motion] .slide.is-active,
-\tbody[data-vpk-motion] .slide.is-leaving {
-\t\ttransform: var(--vpk-slide-enter-to, none) !important;
 \t}
 
 \t.vpk-chart-draw {
@@ -1164,16 +1143,12 @@ export function buildResponsiveCssBlock() {
 \t\tbackground: var(--paper-background);
 \t}
 
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+\t/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+\thtml body:not([data-vpk-chrome]) {
 \t\tmax-width: 100% !important;
 \t\tmin-width: 0 !important;
 \t\toverflow-x: hidden;
 \t\tpadding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-\t\twidth: 100% !important;
-\t}
-
-\tbody[data-vpk-motion="deck"] {
-\t\tmax-width: 100% !important;
 \t\twidth: 100% !important;
 \t}
 
@@ -1186,10 +1161,10 @@ export function buildResponsiveCssBlock() {
 \t\tmin-width: 0 !important;
 \t}
 
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+\thtml body:not([data-vpk-chrome]) .page,
+\thtml body:not([data-vpk-chrome]) .sheet,
+\thtml body:not([data-vpk-chrome]) .doc-page,
+\thtml body:not([data-vpk-chrome]) .document-page {
 \t\tpadding-left: var(--page-pad-x-compact) !important;
 \t\tpadding-right: var(--page-pad-x-compact) !important;
 \t}

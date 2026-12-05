@@ -19,12 +19,14 @@ folder holds only what is Jira’s:
   its own clock: `loop.from`) and the figure CSS, then refreshes the content
   contract.
 - `_video/`: the local Hyperframes exporter for Generate video.
-- `_figures/playback.js` and the six `*.iso.json` briefs: the earlier
-  per-chapter iso figures, kept for reference; the story page does not use
-  them. The script that embedded them, `build-playback.mjs`, patched the story
-  HTML in place and was removed with `build-figure.mjs --inject`; recover it
-  from commit `0900b2e8f` if you need its timings. To show one of these drawings
-  now, pass `buildFigure({ brief, fragment: true }).region` as a step figure.
+- `_figures/playback.js`, `_figures/build-playback.mjs` and the six `*.iso.json`
+  briefs: the earlier per-chapter iso figures. The story page does not use
+  them; the script and the briefs are kept for their timings and captions.
+  `build-playback.mjs` no longer runs: its last step calls
+  `build-figure.mjs --inject`, and `--inject` is gone. To show one of these
+  drawings today, build it in `build-explorer.mjs` with
+  `buildFigure({ brief, fragment: true })` and pass its `.region` to
+  `buildStory()` as a step figure (`figure: { svg: region, label }`).
 - `timeline-review.md`: the critic rounds behind the vertical rail.
 
 Rebuild the HTML from the repository root after any edit, here or in the kit:
