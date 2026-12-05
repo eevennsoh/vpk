@@ -32,20 +32,65 @@ function isPathInside(root, file, pathModule) {
 	return relativePath !== "" && relativePath !== ".." && !relativePath.startsWith(`..${pathModule.sep}`) && !pathModule.isAbsolute(relativePath);
 }
 
-function resolveContainedFile(filePath, rootPath, { fsModule, pathModule, repoRoot }) {
-	try {
-		const realRoot = fsModule.realpathSync(rootPath);
-		if (repoRoot && !isPathInside(fsModule.realpathSync(repoRoot), realRoot, pathModule)) {
+function isMissingPathError(error) {
+	return error?.code === "ENOENT" || error?.code === "ENOTDIR";
+}
+
+function resolveDeepestExistingPath(filePath, fsModule, pathModule) {
+	let candidate = filePath;
+	while (true) {
+		try {
+			return { realPath: fsModule.realpathSync(candidate), missing: candidate !== filePath };
+		} catch (error) {
+			if (!isMissingPathError(error)) {
+				return null;
+			}
+		}
+		try {
+			// A dangling symlink exists but its destination cannot be proven to be inside the root.
+			fsModule.lstatSync(candidate);
+			return null;
+		} catch (error) {
+			if (!isMissingPathError(error)) {
+				return null;
+			}
+		}
+		const parent = pathModule.dirname(candidate);
+		if (parent === candidate) {
 			return null;
 		}
-		const realFile = fsModule.realpathSync(filePath);
-		return isPathInside(realRoot, realFile, pathModule) ? { filePath: realFile } : null;
-	} catch (error) {
-		if (error?.code === "ENOENT" || error?.code === "ENOTDIR") {
-			return { filePath, missing: true };
-		}
+		candidate = parent;
+	}
+}
+
+function isResolvedPathInside(root, { realPath, missing }, pathModule) {
+	return realPath === root ? missing : isPathInside(root, realPath, pathModule);
+}
+
+function resolveContainedFile(filePath, rootPath, { fsModule, pathModule, repoRoot, isAllowedRealPath }) {
+	const root = resolveDeepestExistingPath(rootPath, fsModule, pathModule);
+	if (!root) {
 		return null;
 	}
+	if (repoRoot) {
+		const repo = resolveDeepestExistingPath(repoRoot, fsModule, pathModule);
+		if (!repo || repo.missing || !isResolvedPathInside(repo.realPath, root, pathModule)) {
+			return null;
+		}
+	}
+	if (root.missing) {
+		return { filePath, missing: true };
+	}
+
+	const file = resolveDeepestExistingPath(filePath, fsModule, pathModule);
+	if (!file || !isResolvedPathInside(root.realPath, file, pathModule)) {
+		return null;
+	}
+	if (file.missing) {
+		return { filePath, missing: true };
+	}
+	const relativePath = pathModule.relative(root.realPath, file.realPath).split(pathModule.sep).join("/");
+	return isAllowedRealPath(relativePath) ? { filePath: file.realPath } : null;
 }
 
 function resolveCatalogAsset(assetPath, {
@@ -69,7 +114,7 @@ function resolveCatalogAsset(assetPath, {
 		return null;
 	}
 
-	const file = resolveContainedFile(resolvedPath, resolvedRoot, { fsModule, pathModule });
+	const file = resolveContainedFile(resolvedPath, resolvedRoot, { fsModule, pathModule, isAllowedRealPath: isAllowedVpkHtmlAssetPath });
 	return file ? { ...file, pagePath } : null;
 }
 
@@ -124,7 +169,12 @@ function resolveLocalArtifact(localPath, {
 		return null;
 	}
 
-	const file = resolveContainedFile(filePath, rootPath, { fsModule, pathModule, repoRoot: resolvedRepoRoot });
+	const file = resolveContainedFile(filePath, rootPath, {
+		fsModule,
+		pathModule,
+		repoRoot: resolvedRepoRoot,
+		isAllowedRealPath: (relativePath) => LOCAL_ARTIFACT_PATTERN.test(`${match[1]}/${relativePath}`),
+	});
 	return file ? { ...file, pagePath: `${LOCAL_PAGE_PREFIX}${localPath}` } : null;
 }
 
@@ -214,11 +264,16 @@ const FINDING_LABELS = new Map([
 	["size", "Document size warning"],
 ]);
 
-// The scanner embeds aggregate counts in its messages. Extract only digits in those positions.
+// The scanner embeds offsets and aggregate counts in its messages. Extract only those digits.
 function describeFinding({ id, rule, severity, message }) {
+	let offset;
 	let count;
-	if (rule === "local-path" || rule === "local-url") {
-		count = / at offset \d+ \((\d+) occurrences\)/u.exec(message)?.[1];
+	if (rule === "secret") {
+		offset = / at offset (\d+) \(/u.exec(message)?.[1];
+	} else if (rule === "local-path" || rule === "local-url") {
+		const match = / at offset (\d+)(?: \((\d+) occurrences\))?(?=;|$)/u.exec(message);
+		offset = match?.[1];
+		count = match?.[2];
 	} else if (rule === "review-data") {
 		count = /^(?:publishing )?(\d+) embedded review comments?\b/u.exec(message)?.[1];
 	} else if (rule === "data-needed") {
@@ -226,7 +281,22 @@ function describeFinding({ id, rule, severity, message }) {
 	}
 	const label = FINDING_LABELS.get(rule) ?? "Preflight issue detected";
 	const matches = count && count !== "1" ? `${count} matches` : "1 match";
-	return { id, rule, severity, message: `${label} (${matches})` };
+	const finding = { id, rule, severity, message: `${label} (${matches})` };
+	const numericOffset = Number(offset);
+	if (Number.isSafeInteger(numericOffset)) {
+		finding.offset = numericOffset;
+	}
+	return finding;
+}
+
+function decodePublishHtml(bytes) {
+	try {
+		const html = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+		// BOM-less UTF-16 with ASCII content can decode as UTF-8 with interleaved NULs.
+		return html.includes("\0") ? null : html;
+	} catch {
+		return null;
+	}
 }
 
 function createVpkHtmlRouter({
@@ -261,16 +331,11 @@ function createVpkHtmlRouter({
 			return res.status(404).json({ error: "vpk-html asset not found" });
 		}
 
-		const { filePath, pagePath } = reference;
+		const { filePath } = reference;
 		return fsModule.stat(filePath, (statError, stats) => {
 			if (statError || !stats.isFile()) {
 				return res.status(404).json({ error: "vpk-html asset not found" });
 			}
-			const pageExtension = pathModule.extname(pagePath);
-			if (pageExtension !== pathModule.extname(filePath)) {
-				res.type(pageExtension || "application/octet-stream");
-			}
-
 			return res.sendFile(filePath, { dotfiles: "allow" }, (sendError) => {
 				if (!sendError || res.headersSent) {
 					return;
@@ -358,8 +423,12 @@ function createVpkHtmlRouter({
 		let findings;
 		try {
 			bytes = fsModule.readFileSync(reference.filePath);
+			const html = decodePublishHtml(bytes);
+			if (html === null) {
+				return res.status(422).json({ error: "Publish preflight requires UTF-8 text without NUL characters" });
+			}
 			const scan = prepublishScanImpl ?? await loadPrepublishScan();
-			findings = scan(bytes.toString("utf8"), { label: reference.pagePath }).map(describeFinding);
+			findings = scan(html, { label: reference.pagePath }).map(describeFinding);
 		} catch (error) {
 			return res.status(500).json({ error: `Publish preflight could not run: ${error instanceof Error ? error.message : String(error)}` });
 		}
@@ -385,7 +454,11 @@ function createVpkHtmlRouter({
 					`vpk-html: ${reference.pagePath}`,
 				]);
 			} finally {
-				fsModule.rmSync(snapshotDir, { recursive: true, force: true });
+				try {
+					fsModule.rmSync(snapshotDir, { recursive: true, force: true });
+				} catch {
+					// Preserve the result of the publish attempt even when cleanup fails.
+				}
 			}
 			const url = parseGistUrl(stdout);
 			if (!url) {
