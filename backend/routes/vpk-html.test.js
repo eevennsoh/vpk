@@ -189,6 +189,22 @@ test("vpk-html route rejects traversal outside the skill root", (t) => {
 	assert.equal(resolveVpkHtmlFilePath("assets/\0/demo.html", { rootDir }), null);
 });
 
+test("vpk-html refuses diagram symlinks outside the skill root for GET and publish", async (t) => {
+	const rootDir = createFixtureRoot(t);
+	const outsideDir = createFixtureRoot(t);
+	const page = "assets/diagrams/symlink.html";
+	fs.symlinkSync(path.join(outsideDir, "index.html"), path.join(rootDir, page));
+	const execFileImpl = t.mock.fn((_file, _args, callback) => callback(null, "https://gist.github.com/user/ignored"));
+
+	await withServer(rootDir, async (baseUrl) => {
+		const asset = await fetch(`${baseUrl}/api/vpk-html/${page}`);
+		const publish = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, { body: JSON.stringify({ page }) });
+		assert.deepEqual([asset.status, publish.status, execFileImpl.mock.callCount()], [400, 400, 0]);
+		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent(page)}`);
+		assert.equal(notes.status, 400);
+	}, { execFileImpl, notesPath: path.join(rootDir, "notes.json"), prepublishScanImpl: () => [] });
+});
+
 test("vpk-html route returns a 404 for missing assets", async (t) => {
 	const rootDir = createFixtureRoot(t);
 
@@ -196,19 +212,24 @@ test("vpk-html route returns a 404 for missing assets", async (t) => {
 		const response = await fetch(`${baseUrl}/api/vpk-html/assets/demos/missing.html`);
 		assert.equal(response.status, 404);
 		assert.deepEqual(await response.json(), { error: "vpk-html asset not found" });
+		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/missing.html`);
+		assert.equal(notes.status, 404);
+		assert.deepEqual(await notes.json(), { error: "vpk-html asset not found" });
 	});
 });
 
 test("vpk-html notes persist by validated artifact page", async (t) => {
 	const rootDir = createFixtureRoot(t);
 	const notesPath = path.join(rootDir, "notes-output", "notes.json");
+	const page = "assets/demos/notes-alias.html";
+	fs.symlinkSync("demo.html", path.join(rootDir, page));
 
 	await withServer(rootDir, async (baseUrl) => {
-		const empty = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`);
+		const empty = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
 		assert.equal(empty.status, 200);
 		assert.deepEqual(await empty.json(), { notes: "" });
 
-		const saved = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`, {
+		const saved = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`, {
 			body: JSON.stringify({ notes: "Presenter reminder" }),
 			headers: { "Content-Type": "application/json" },
 			method: "PUT",
@@ -216,7 +237,7 @@ test("vpk-html notes persist by validated artifact page", async (t) => {
 		assert.equal(saved.status, 200);
 		assert.deepEqual(await saved.json(), { ok: true });
 
-		const loaded = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`);
+		const loaded = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
 		assert.equal(loaded.status, 200);
 		assert.deepEqual(await loaded.json(), { notes: "Presenter reminder" });
 
@@ -226,7 +247,7 @@ test("vpk-html notes persist by validated artifact page", async (t) => {
 	}, { notesPath });
 
 	assert.deepEqual(JSON.parse(fs.readFileSync(notesPath, "utf8")), {
-		"assets/demos/demo.html": "Presenter reminder",
+		[page]: "Presenter reminder",
 	});
 });
 
@@ -266,11 +287,25 @@ test("vpk-html notes validate payloads and are dev-only", async (t) => {
 	}, { env: { NODE_ENV: "production" } });
 });
 
-test("vpk-html publish-gist creates a secret gist with the validated artifact path", async (t) => {
+test("vpk-html publish-gist publishes the scanned bytes after a rebuild and removes the snapshot", async (t) => {
 	const rootDir = createFixtureRoot(t);
+	const artifactPath = path.join(rootDir, "assets", "demos", "demo.html");
+	const original = Buffer.concat([fs.readFileSync(artifactPath), Buffer.from([0xff])]);
+	fs.writeFileSync(artifactPath, original);
+	let scanned;
+	const prepublishScanImpl = (html) => {
+		scanned = html;
+		fs.writeFileSync(artifactPath, "<!doctype html><title>Rebuilt</title>");
+		return [];
+	};
 	const calls = [];
-	const execFileImpl = (file, args, callback) => {
-		calls.push({ args, file });
+	const execFileImpl = (file, [command, action, snapshot, ...flags], callback) => {
+		calls.push({
+			file, command, action, snapshot, flags,
+			bytes: fs.readFileSync(snapshot),
+			directoryMode: fs.statSync(path.dirname(snapshot)).mode,
+			fileMode: fs.statSync(snapshot).mode,
+		});
 		callback(null, "https://gist.github.com/user/abc123\n", "");
 	};
 
@@ -283,25 +318,32 @@ test("vpk-html publish-gist creates a secret gist with the validated artifact pa
 
 		assert.equal(response.status, 200);
 		assert.deepEqual(await response.json(), { ok: true, url: "https://gist.github.com/user/abc123" });
-	}, { execFileImpl });
+	}, { execFileImpl, prepublishScanImpl });
 
-	assert.deepEqual(calls, [{
-		file: "gh",
-		args: [
-			"gist",
-			"create",
-			path.join(rootDir, "assets", "demos", "demo.html"),
-			"--desc",
-			"vpk-html: assets/demos/demo.html",
-		],
-	}]);
-	assert.equal(calls[0].args.includes("--public"), false);
+	assert.equal(scanned, original.toString("utf8"));
+	assert.equal(calls.length, 1);
+	const { file, command, action, snapshot, flags, bytes, directoryMode, fileMode } = calls[0];
+	assert.equal(Buffer.compare(bytes, original), 0, "gh reads the bytes from before the rebuild");
+	assert.deepEqual([file, command, action], ["gh", "gist", "create"]);
+	assert.deepEqual(flags, ["--desc", "vpk-html: assets/demos/demo.html"]);
+	assert.equal(path.basename(snapshot), "demo.html");
+	assert.equal(path.dirname(path.dirname(snapshot)), os.tmpdir());
+	assert.equal(directoryMode & 0o077, 0);
+	assert.equal(fileMode & 0o777, 0o400);
+	assert.equal(fs.existsSync(path.dirname(snapshot)), false);
 });
 
 test("vpk-html publish-gist maps validation and gh failures", async (t) => {
 	const rootDir = createFixtureRoot(t);
-	const execFileImpl = (_file, _args, callback) => {
-		callback(new Error("failed"), "", "gh: not authenticated\n");
+	const snapshots = [];
+	const failures = [
+		{ error: new Error("failed"), stderr: "  gh: not authenticated\n", expected: "gh: not authenticated" },
+		{ error: new Error("spawn gh ENOENT"), stderr: " \n", expected: "spawn gh ENOENT" },
+	];
+	const execFileImpl = (_file, args, callback) => {
+		const { error, stderr } = failures[snapshots.length];
+		snapshots.push(args[2]);
+		callback(error, "", stderr);
 	};
 
 	await withServer(rootDir, async (baseUrl) => {
@@ -315,19 +357,23 @@ test("vpk-html publish-gist maps validation and gh failures", async (t) => {
 			headers: { "Content-Type": "application/json" },
 			method: "POST",
 		});
-		const ghFailure = await fetch(`${baseUrl}/api/vpk-html/publish-gist`, {
-			body: JSON.stringify({ page: "assets/demos/demo.html" }),
-			headers: { "Content-Type": "application/json" },
-			method: "POST",
-		});
-
 		assert.equal(invalidPath.status, 400);
 		assert.deepEqual(await invalidPath.json(), { error: "Invalid vpk-html asset path" });
 		assert.equal(missingFile.status, 404);
 		assert.deepEqual(await missingFile.json(), { error: "vpk-html asset not found" });
-		assert.equal(ghFailure.status, 500);
-		assert.deepEqual(await ghFailure.json(), { error: "gh: not authenticated" });
+
+		for (const { expected } of failures) {
+			const failure = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, {
+				body: JSON.stringify({ page: "assets/demos/demo.html" }),
+			});
+			assert.equal(failure.status, 500);
+			assert.deepEqual(JSON.parse(failure.text), { error: expected });
+		}
 	}, { execFileImpl });
+	assert.equal(snapshots.length, failures.length);
+	for (const snapshot of snapshots) {
+		assert.equal(fs.existsSync(path.dirname(snapshot)), false);
+	}
 
 	await withServer(rootDir, async (baseUrl) => {
 		const response = await fetch(`${baseUrl}/api/vpk-html/publish-gist`, {
@@ -339,6 +385,21 @@ test("vpk-html publish-gist maps validation and gh failures", async (t) => {
 		assert.equal(response.status, 404);
 		assert.deepEqual(await response.json(), { error: "Not available" });
 	}, { env: { NODE_ENV: "production" }, execFileImpl });
+});
+
+test("vpk-html publish-gist reports why the preflight could not run", async (t) => {
+	const rootDir = createFixtureRoot(t);
+	const execFileImpl = t.mock.fn((_file, _args, callback) => callback(null, "https://gist.github.com/user/ignored"));
+	const prepublishScanImpl = () => { throw new Error("scanner unavailable"); };
+
+	await withServer(rootDir, async (baseUrl) => {
+		const response = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, {
+			body: JSON.stringify({ page: "assets/demos/demo.html" }),
+		});
+		assert.equal(response.status, 500);
+		assert.deepEqual(JSON.parse(response.text), { error: "Publish preflight could not run: scanner unavailable" });
+		assert.equal(execFileImpl.mock.callCount(), 0);
+	}, { execFileImpl, prepublishScanImpl });
 });
 
 function createLocalRepo(t) {
@@ -393,6 +454,22 @@ test("T-BE2 local pages reject traversal, dot files, _src sources, other roots, 
 	}, { env: { NODE_ENV: "development" }, repoRoot });
 });
 
+test("vpk-html refuses local artifact roots that resolve outside the repository", async (t) => {
+	const { repoRoot, rootDir } = createLocalRepo(t);
+	const outsideDir = createFixtureRoot(t);
+	fs.symlinkSync(outsideDir, path.join(repoRoot, "output", "vpk-html-external"), "dir");
+	const page = "local/output/vpk-html-external/index.html";
+	const execFileImpl = t.mock.fn((_file, _args, callback) => callback(null, "https://gist.github.com/user/ignored"));
+
+	await withServer(rootDir, async (baseUrl) => {
+		const asset = await fetch(`${baseUrl}/api/vpk-html/${page}`);
+		const publish = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, { body: JSON.stringify({ page }) });
+		assert.deepEqual([asset.status, publish.status, execFileImpl.mock.callCount()], [400, 400, 0]);
+		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent(page)}`);
+		assert.equal(notes.status, 400);
+	}, { repoRoot, execFileImpl, notesPath: path.join(rootDir, "notes.json"), prepublishScanImpl: () => [] });
+});
+
 test("T-BE3 local pages are 404 in production", async (t) => {
 	const { repoRoot, rootDir } = createLocalRepo(t);
 	await withServer(rootDir, async (baseUrl) => {
@@ -434,7 +511,11 @@ test("T-BE5 publish-gist publishes a local artifact once the preflight scan pass
 		execFileImpl: (file, args, callback) => { calls.push({ args, file }); callback(null, "https://gist.github.com/user/local123\n", ""); },
 		repoRoot,
 	});
-	assert.deepEqual(calls, [{ file: "gh", args: ["gist", "create", path.join(repoRoot, "artifacts", "vpk-html", "eu26", "eu26.html"), "--desc", "vpk-html: local/artifacts/vpk-html/eu26/eu26.html"] }]);
+	assert.equal(calls.length, 1);
+	const { file, args: [command, action, snapshot, ...flags] } = calls[0];
+	assert.deepEqual([file, command, action], ["gh", "gist", "create"]);
+	assert.equal(path.basename(snapshot), "eu26.html");
+	assert.deepEqual(flags, ["--desc", "vpk-html: local/artifacts/vpk-html/eu26/eu26.html"]);
 });
 
 test("T-BE6 publish-gist refuses a local artifact with a planted secret, never runs gh and never echoes the secret", async (t) => {
@@ -447,12 +528,43 @@ test("T-BE6 publish-gist refuses a local artifact with a planted secret, never r
 		const text = await response.text();
 		assert.equal(response.status, 422);
 		const payload = JSON.parse(text);
-		assert.match(payload.error, /^Publish preflight failed for local\/artifacts\/vpk-html\/eu26\/leaky\.html: P1 secret: OpenAI API Key at offset \d+$/u);
+		assert.match(payload.error, /^Publish preflight failed \(1 error\)/u);
 		assert.deepEqual(payload.findings.map(({ id, rule, severity }) => ({ id, rule, severity })), [{ id: "P1", rule: "secret", severity: "error" }]);
 		assert.equal(text.includes(FAKE_SECRET.slice(0, 12)), false, "the response carries no part of the matched secret");
 		assert.equal(text.includes("sk-p"), false, "not even the scanner's four-character preview");
 	}, { env: { NODE_ENV: "development" }, execFileImpl: () => { called = true; }, repoRoot });
 	assert.equal(called, false, "gh never runs when the scan fails");
+});
+
+test("vpk-html publish-gist redacts a planted secret inside a matched local path", async (t) => {
+	const { prepublishScan } = await import("../../.agents/skills/vpk-html/scripts/publish.mjs");
+	const { repoRoot, rootDir } = createLocalRepo(t);
+	const page = "local/artifacts/vpk-html/eu26/leaky.html";
+	const localPath = `/Users/${FAKE_SECRET}/`;
+	const html = `<!doctype html>
+<p>${localPath} /home/reviewer/ http://localhost:3000 http://127.0.0.1:8080</p>
+<p>[DATA NEEDED: inbox] [DATA NEEDED: projects]</p>
+<script type="application/json" data-vpk-review>{"comments":["first","second"]}</script>`;
+	fs.writeFileSync(path.join(repoRoot, page.slice("local/".length)), html);
+	const prepublishScanImpl = (source, options) => prepublishScan(source, { ...options, weightWarnings: () => [`Size warning for ${localPath}`] });
+	const execFileImpl = t.mock.fn((_file, _args, callback) => callback(null, "https://gist.github.com/user/ignored"));
+
+	await withServer(rootDir, async (baseUrl) => {
+		const response = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, { body: JSON.stringify({ page }) });
+		assert.equal(response.status, 422);
+		assert.equal(execFileImpl.mock.callCount(), 0);
+		for (const sensitiveText of [FAKE_SECRET, localPath, "/home/reviewer/", "http://localhost:3000", page]) {
+			assert.equal(response.text.includes(sensitiveText), false);
+		}
+		assert.deepEqual(JSON.parse(response.text).findings, [
+			{ id: "P1", rule: "secret", severity: "error", message: "Potential credential detected (1 match)" },
+			{ id: "P2", rule: "local-path", severity: "error", message: "Local filesystem path detected (2 matches)" },
+			{ id: "P3", rule: "local-url", severity: "warning", message: "Local URL detected (2 matches)" },
+			{ id: "P4", rule: "review-data", severity: "error", message: "Embedded review data detected (2 matches)" },
+			{ id: "P5", rule: "data-needed", severity: "warning", message: "Unresolved data marker detected (2 matches)" },
+			{ id: "P6", rule: "size", severity: "warning", message: "Document size warning (1 match)" },
+		]);
+	}, { repoRoot, execFileImpl, prepublishScanImpl });
 });
 
 test("T-BE7 publish-gist scans catalog pages too and stays local-only and dev-only for local artifacts", async (t) => {

@@ -3,6 +3,7 @@
 const express = require("express");
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { createRequireLocalDevRequest } = require("../middleware/local-only");
@@ -26,7 +27,29 @@ function getWildcardRouteValue(value) {
 	return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-function resolveVpkHtmlFilePath(assetPath, {
+function isPathInside(root, file, pathModule) {
+	const relativePath = pathModule.relative(root, file);
+	return relativePath !== "" && relativePath !== ".." && !relativePath.startsWith(`..${pathModule.sep}`) && !pathModule.isAbsolute(relativePath);
+}
+
+function resolveContainedFile(filePath, rootPath, { fsModule, pathModule, repoRoot }) {
+	try {
+		const realRoot = fsModule.realpathSync(rootPath);
+		if (repoRoot && !isPathInside(fsModule.realpathSync(repoRoot), realRoot, pathModule)) {
+			return null;
+		}
+		const realFile = fsModule.realpathSync(filePath);
+		return isPathInside(realRoot, realFile, pathModule) ? { filePath: realFile } : null;
+	} catch (error) {
+		if (error?.code === "ENOENT" || error?.code === "ENOTDIR") {
+			return { filePath, missing: true };
+		}
+		return null;
+	}
+}
+
+function resolveCatalogAsset(assetPath, {
+	fsModule = fs,
 	pathModule = path,
 	rootDir = DEFAULT_VPK_HTML_ROOT,
 } = {}) {
@@ -37,19 +60,21 @@ function resolveVpkHtmlFilePath(assetPath, {
 
 	const resolvedRoot = pathModule.resolve(rootDir);
 	const resolvedPath = pathModule.resolve(resolvedRoot, normalizedAssetPath);
-	const rootPrefix = `${resolvedRoot}${pathModule.sep}`;
-
-	if (resolvedPath !== resolvedRoot && !resolvedPath.startsWith(rootPrefix)) {
+	if (!isPathInside(resolvedRoot, resolvedPath, pathModule)) {
 		return null;
 	}
 
-	const relativePath = pathModule.relative(resolvedRoot, resolvedPath);
-	const normalizedRelativePath = relativePath.split(pathModule.sep).join("/");
-	if (!isAllowedVpkHtmlAssetPath(normalizedRelativePath)) {
+	const pagePath = pathModule.relative(resolvedRoot, resolvedPath).split(pathModule.sep).join("/");
+	if (!isAllowedVpkHtmlAssetPath(pagePath)) {
 		return null;
 	}
 
-	return resolvedPath;
+	const file = resolveContainedFile(resolvedPath, resolvedRoot, { fsModule, pathModule });
+	return file ? { ...file, pagePath } : null;
+}
+
+function resolveVpkHtmlFilePath(assetPath, options) {
+	return resolveCatalogAsset(assetPath, options)?.filePath ?? null;
 }
 
 // The gallery's pages besides assets/demos/: example documents (their build and content sources stay private) and the
@@ -79,7 +104,7 @@ function isLocalPagePath(pagePath) {
 	return typeof pagePath === "string" && pagePath.startsWith(LOCAL_PAGE_PREFIX);
 }
 
-function resolveLocalArtifactFilePath(localPath, {
+function resolveLocalArtifact(localPath, {
 	fsModule = fs,
 	pathModule = path,
 	repoRoot = DEFAULT_REPO_ROOT,
@@ -95,23 +120,16 @@ function resolveLocalArtifactFilePath(localPath, {
 	const resolvedRepoRoot = pathModule.resolve(repoRoot);
 	const filePath = pathModule.resolve(resolvedRepoRoot, localPath);
 	const rootPath = pathModule.resolve(resolvedRepoRoot, match[1]);
-	if (!filePath.startsWith(`${rootPath}${pathModule.sep}`)) {
+	if (!isPathInside(rootPath, filePath, pathModule)) {
 		return null;
 	}
 
-	let realRoot;
-	let realFile;
-	try {
-		realRoot = fsModule.realpathSync(rootPath);
-	} catch {
-		return filePath;
-	}
-	try {
-		realFile = fsModule.realpathSync(filePath);
-	} catch {
-		return filePath;
-	}
-	return realFile.startsWith(`${realRoot}${pathModule.sep}`) ? filePath : null;
+	const file = resolveContainedFile(filePath, rootPath, { fsModule, pathModule, repoRoot: resolvedRepoRoot });
+	return file ? { ...file, pagePath: `${LOCAL_PAGE_PREFIX}${localPath}` } : null;
+}
+
+function resolveLocalArtifactFilePath(localPath, options) {
+	return resolveLocalArtifact(localPath, options)?.filePath ?? null;
 }
 
 function getVpkHtmlPageReference(assetPath, {
@@ -125,20 +143,10 @@ function getVpkHtmlPageReference(assetPath, {
 		if (!allowLocal) {
 			return null;
 		}
-		const localPath = assetPath.slice(LOCAL_PAGE_PREFIX.length);
-		const localFile = resolveLocalArtifactFilePath(localPath, { fsModule, pathModule, repoRoot });
-		return localFile ? { filePath: localFile, pagePath: `${LOCAL_PAGE_PREFIX}${localPath}` } : null;
+		return resolveLocalArtifact(assetPath.slice(LOCAL_PAGE_PREFIX.length), { fsModule, pathModule, repoRoot });
 	}
 
-	const filePath = resolveVpkHtmlFilePath(assetPath, { pathModule, rootDir });
-	if (!filePath) {
-		return null;
-	}
-
-	return {
-		filePath,
-		pagePath: pathModule.relative(pathModule.resolve(rootDir), filePath).split(pathModule.sep).join("/"),
-	};
+	return resolveCatalogAsset(assetPath, { fsModule, pathModule, rootDir });
 }
 
 function isPlainObject(value) {
@@ -175,11 +183,12 @@ function execFileAsync(execFileImpl, file, args) {
 	return new Promise((resolve, reject) => {
 		execFileImpl(file, args, (error, stdout = "", stderr = "") => {
 			if (error) {
-				reject({ error, stderr: String(stderr || ""), stdout: String(stdout || "") });
+				const detail = String(stderr || "").trim();
+				reject(detail ? new Error(detail) : error);
 				return;
 			}
 
-			resolve({ stdout: String(stdout || ""), stderr: String(stderr || "") });
+			resolve(String(stdout || ""));
 		});
 	});
 }
@@ -196,11 +205,28 @@ function loadPrepublishScan() {
 	return publishModulePromise.then((module) => module.prepublishScan);
 }
 
-// A finding names its check, rule and offset. P1 messages end with a short preview of the match; it is dropped so a
-// refusal never echoes any part of a secret.
-function describeFinding(finding) {
-	const message = finding.id === "P1" ? finding.message.replace(/\s*\([^()]*\)$/u, "") : finding.message;
-	return { id: finding.id, rule: finding.rule, severity: finding.severity, message };
+const FINDING_LABELS = new Map([
+	["secret", "Potential credential detected"],
+	["local-path", "Local filesystem path detected"],
+	["local-url", "Local URL detected"],
+	["review-data", "Embedded review data detected"],
+	["data-needed", "Unresolved data marker detected"],
+	["size", "Document size warning"],
+]);
+
+// The scanner embeds aggregate counts in its messages. Extract only digits in those positions.
+function describeFinding({ id, rule, severity, message }) {
+	let count;
+	if (rule === "local-path" || rule === "local-url") {
+		count = / at offset \d+ \((\d+) occurrences\)/u.exec(message)?.[1];
+	} else if (rule === "review-data") {
+		count = /^(?:publishing )?(\d+) embedded review comments?\b/u.exec(message)?.[1];
+	} else if (rule === "data-needed") {
+		count = /^(\d+) \[DATA NEEDED:/u.exec(message)?.[1];
+	}
+	const label = FINDING_LABELS.get(rule) ?? "Preflight issue detected";
+	const matches = count && count !== "1" ? `${count} matches` : "1 match";
+	return { id, rule, severity, message: `${label} (${matches})` };
 }
 
 function createVpkHtmlRouter({
@@ -222,21 +248,27 @@ function createVpkHtmlRouter({
 		if (isLocal && isProduction(env)) {
 			return res.status(404).json({ error: "Not available" });
 		}
-		const filePath = isLocal
-			? resolveLocalArtifactFilePath(assetPath.slice(LOCAL_PAGE_PREFIX.length), { fsModule, pathModule, repoRoot })
-			: resolveVpkHtmlFilePath(assetPath, { pathModule, rootDir });
+		const reference = getVpkHtmlPageReference(assetPath, { allowLocal: true, fsModule, pathModule, repoRoot, rootDir });
 
-		if (!filePath) {
+		if (!reference) {
 			return res.status(400).json({ error: "Invalid vpk-html asset path" });
 		}
 		if (isLocal) {
 			res.set("Cache-Control", "no-store");
 			res.set("X-Content-Type-Options", "nosniff");
 		}
+		if (reference.missing) {
+			return res.status(404).json({ error: "vpk-html asset not found" });
+		}
 
+		const { filePath, pagePath } = reference;
 		return fsModule.stat(filePath, (statError, stats) => {
 			if (statError || !stats.isFile()) {
 				return res.status(404).json({ error: "vpk-html asset not found" });
+			}
+			const pageExtension = pathModule.extname(pagePath);
+			if (pageExtension !== pathModule.extname(filePath)) {
+				res.type(pageExtension || "application/octet-stream");
 			}
 
 			return res.sendFile(filePath, { dotfiles: "allow" }, (sendError) => {
@@ -259,7 +291,7 @@ function createVpkHtmlRouter({
 			res.status(400).json({ error: "Invalid vpk-html asset path" });
 			return null;
 		}
-		if (!statFile(fsModule, reference.filePath)) {
+		if (reference.missing || !statFile(fsModule, reference.filePath)) {
 			res.status(404).json({ error: "vpk-html asset not found" });
 			return null;
 		}
@@ -318,42 +350,50 @@ function createVpkHtmlRouter({
 		if (!reference) {
 			return res.status(400).json({ error: "Invalid vpk-html asset path" });
 		}
-		if (!statFile(fsModule, reference.filePath)) {
+		if (reference.missing || !statFile(fsModule, reference.filePath)) {
 			return res.status(404).json({ error: "vpk-html asset not found" });
 		}
 
+		let bytes;
 		let findings;
 		try {
+			bytes = fsModule.readFileSync(reference.filePath);
 			const scan = prepublishScanImpl ?? await loadPrepublishScan();
-			findings = scan(fsModule.readFileSync(reference.filePath, "utf8"), { label: reference.pagePath }).map(describeFinding);
+			findings = scan(bytes.toString("utf8"), { label: reference.pagePath }).map(describeFinding);
 		} catch (error) {
 			return res.status(500).json({ error: `Publish preflight could not run: ${error instanceof Error ? error.message : String(error)}` });
 		}
 		const errors = findings.filter((finding) => finding.severity === "error");
 		if (errors.length > 0) {
 			return res.status(422).json({
-				error: `Publish preflight failed for ${reference.pagePath}: ${errors.map((finding) => `${finding.id} ${finding.rule}: ${finding.message}`).join("; ")}`,
+				error: `Publish preflight failed (${errors.length} ${errors.length === 1 ? "error" : "errors"}). ${errors.map((finding) => finding.message).join(". ")}`,
 				findings,
 			});
 		}
 
 		try {
-			const { stdout } = await execFileAsync(execFileImpl, "gh", [
-				"gist",
-				"create",
-				reference.filePath,
-				"--desc",
-				`vpk-html: ${reference.pagePath}`,
-			]);
+			const snapshotDir = fsModule.mkdtempSync(pathModule.join(os.tmpdir(), "vpk-html-gist-"));
+			let stdout;
+			try {
+				const snapshotPath = pathModule.join(snapshotDir, pathModule.basename(reference.pagePath));
+				fsModule.writeFileSync(snapshotPath, bytes, { flag: "wx", mode: 0o400 });
+				stdout = await execFileAsync(execFileImpl, "gh", [
+					"gist",
+					"create",
+					snapshotPath,
+					"--desc",
+					`vpk-html: ${reference.pagePath}`,
+				]);
+			} finally {
+				fsModule.rmSync(snapshotDir, { recursive: true, force: true });
+			}
 			const url = parseGistUrl(stdout);
 			if (!url) {
 				return res.status(500).json({ error: "Failed to parse gist URL" });
 			}
 			return res.json({ ok: true, url });
-		} catch (failure) {
-			const stderr = failure && typeof failure.stderr === "string" ? failure.stderr.trim() : "";
-			const error = failure && failure.error instanceof Error ? failure.error.message : String(failure);
-			return res.status(500).json({ error: stderr || error });
+		} catch (error) {
+			return res.status(500).json({ error: error instanceof Error ? error.message : String(error) });
 		}
 	});
 
