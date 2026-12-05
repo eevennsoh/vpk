@@ -350,7 +350,15 @@
 			seek(0);
 			return play();
 		};
-		window.__vpkStoryPlayer = { getState, seek, select, preview, clearPreview, play, pause, replay, setVariant };
+		// One still per chapter for print (story-actions.js), with the live pose restored afterwards.
+		const snapshots = (scope = 'print') => {
+			const renderTime = player.renderTime;
+			const images = states.map((_, index) => snapshot(index, scope));
+			if (player.tween) renderTween(player.tween);
+			else renderPose(renderTime);
+			return images;
+		};
+		window.__vpkStoryPlayer = { getState, seek, select, preview, clearPreview, play, pause, replay, setVariant, snapshots };
 		if (storyLayout) {
 			storyRoot.addEventListener('vpk:story-frame', event => {
 				storyDriving = true;

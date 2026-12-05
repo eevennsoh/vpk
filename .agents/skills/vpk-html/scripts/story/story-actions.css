@@ -1,0 +1,163 @@
+/* Document actions: the Notes panel, the Publish dialog and the print reading. Paper tokens only; panels float, so
+   opening one never moves the figure or the reading line. story-actions.js owns the behaviour. */
+body[data-vpk-layout="story"] .story-doc-status {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+body[data-vpk-layout="story"] .story-panel {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 12px 16px 16px;
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	background: var(--surface-raised);
+	color: var(--body-text);
+	font: 14px/1.5 var(--font-body);
+	box-shadow: none;
+}
+
+body[data-vpk-layout="story"] .story-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-block-end: 4px;
+}
+
+/* story-base.css sets every p to 17px mono with !important; panel copy restates its own type. */
+body[data-vpk-layout="story"] .story-panel p { margin: 0; font-family: var(--font-body) !important; font-size: 13px !important; line-height: 1.5 !important; hyphens: none !important; }
+body[data-vpk-layout="story"] .story-panel .story-panel-title { color: var(--ink); font-size: 14px !important; font-weight: 500; }
+
+body[data-vpk-layout="story"] :is(.story-panel-close, .story-dialog-button) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--muted-text);
+	font: 13px/1.3 var(--font-body);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+body[data-vpk-layout="story"] .story-panel-close { margin-inline-end: -12px; padding: 0; }
+body[data-vpk-layout="story"] .story-panel-close svg { display: block; inline-size: 15px; block-size: 15px; }
+body[data-vpk-layout="story"] .story-panel [data-tip]::after { inset-inline-end: auto; inset-inline-start: 50%; inset-block-start: calc(100% + 4px); translate: -50% -8px; }
+body[data-vpk-layout="story"] .story-panel [data-tip]:is(:hover, :focus-visible)::after { translate: -50% 0; }
+/* An open panel already names itself; its trigger's tip would sit underneath it. */
+body[data-vpk-layout="story"] .story-doc-action[aria-expanded="true"]::after { display: none; }
+body[data-vpk-layout="story"] .story-dialog-button { border-color: var(--rule-strong); color: var(--ink); }
+body[data-vpk-layout="story"] :is(.story-panel-close, .story-dialog-button):hover { background: var(--surface-sunken); color: var(--ink); }
+body[data-vpk-layout="story"] .story-dialog-button:disabled { cursor: progress; opacity: .6; }
+body[data-vpk-layout="story"] .story-dialog-primary { border-color: var(--accent); background: var(--accent); color: var(--inverse-text); }
+body[data-vpk-layout="story"] .story-dialog-primary:hover { border-color: var(--ink); background: var(--ink); color: var(--inverse-text); }
+
+/* Notes: beside the rail from 761px (left of the control stack), a bottom sheet below it. */
+body[data-vpk-layout="story"] .story-notes {
+	position: fixed;
+	inset-block-start: 16px;
+	inset-inline-end: calc(var(--story-dock-right, 16px) + 3px + var(--story-tool-size, 44px) + 12px);
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	inline-size: min(360px, calc(100vw - 2 * var(--story-gutter, 20px)));
+	max-block-size: calc(100dvh - 32px);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+body[data-vpk-layout="story"] .story-panel .story-notes-step { color: var(--muted-text); font-family: var(--font-mono) !important; font-size: 11px !important; line-height: 1.4 !important; }
+body[data-vpk-layout="story"] .story-notes-authored { color: var(--ink); font-size: 15px; line-height: 1.55; white-space: pre-line; }
+body[data-vpk-layout="story"] .story-notes-authored[data-empty] { color: var(--muted-text); font-size: 13px; }
+body[data-vpk-layout="story"] .story-notes-label { display: block; margin-block-start: 4px; color: var(--muted-text); font-size: 12px; }
+
+body[data-vpk-layout="story"] :is(.story-notes-mine, .story-dialog-url input) {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 44px;
+	margin: 0;
+	padding: 8px 10px;
+	border: 1px solid var(--rule-strong);
+	border-radius: 6px;
+	background: var(--paper);
+	color: var(--ink);
+	font: 14px/1.5 var(--font-body);
+}
+
+body[data-vpk-layout="story"] .story-notes-mine { resize: vertical; }
+body[data-vpk-layout="story"] :is(.story-notes-mine, .story-dialog-url input):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+body[data-vpk-layout="story"] .story-panel :is(.story-notes-status, .story-dialog-status) { min-block-size: 1.5em; color: var(--muted-text); font-size: 12px !important; }
+
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] .story-notes {
+		inset-block: auto max(12px, env(safe-area-inset-bottom, 0px));
+		inset-inline: 12px;
+		inline-size: auto;
+		max-block-size: min(60svh, calc(100svh - var(--story-bar-height) - 24px));
+	}
+}
+
+/* Publish: a modal dialog, centred. */
+body[data-vpk-layout="story"] .story-dialog {
+	margin: auto;
+	inline-size: min(440px, calc(100vw - 32px));
+	max-block-size: calc(100dvh - 32px);
+	overflow: auto;
+}
+
+body[data-vpk-layout="story"] .story-dialog:not([open]) { display: none; }
+body[data-vpk-layout="story"] .story-dialog::backdrop { background: color-mix(in oklab, var(--ink) 32%, transparent); }
+body[data-vpk-layout="story"] .story-panel .story-dialog-body { margin: 0 0 12px; font-size: 14px !important; }
+body[data-vpk-layout="story"] .story-panel .story-dialog-error { margin: 0 0 12px; padding: 8px 10px; border-inline-start: 2px solid var(--ill-accent, var(--ink)); background: var(--surface-sunken); color: var(--ink); font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+body[data-vpk-layout="story"] .story-dialog-result { margin-block-end: 12px; }
+body[data-vpk-layout="story"] .story-dialog-url { display: flex; gap: 8px; margin-block-start: 4px; }
+body[data-vpk-layout="story"] .story-dialog-url input { flex: 1 1 auto; min-inline-size: 0; font: 13px/1.4 var(--font-mono, var(--font-body)); }
+body[data-vpk-layout="story"] .story-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-block-start: 8px; }
+
+/* Authored speaker notes live in their step for the Notes panel only. */
+body[data-vpk-layout="story"] .speaker-notes { display: none !important; }
+
+/* Print reads the whole story from any mode: no rail, controls, panels or notes; every step with its figure still. */
+body[data-vpk-layout="story"] .story-print-still { display: none; }
+
+@media print {
+	body[data-vpk-layout="story"] :is(.story-bar, .story-notes, .story-dialog, .story-video, #story-player-controls, .story-thread-labels, .story-step-detail > summary, .skip-link) { display: none !important; }
+	body[data-vpk-layout="story"] [data-vpk-story]:has(.story-print-still) .story-stage { display: none !important; }
+	body[data-vpk-layout="story"] #content[data-vpk-story] { padding: 0 !important; }
+	body[data-vpk-layout="story"] [data-vpk-story] .story-layout { block-size: auto !important; min-block-size: 0 !important; padding: 0 !important; }
+	body[data-vpk-layout="story"] [data-vpk-story] .story-reading { display: block !important; inline-size: auto !important; max-inline-size: none !important; }
+	body[data-vpk-layout="story"] [data-vpk-story] .story-step { break-inside: auto !important; }
+	body[data-vpk-layout="story"] [data-vpk-story] .story-step-detail { display: block !important; }
+	body[data-vpk-layout="story"] [data-vpk-story] .story-step-detail > .story-step-body { display: block !important; }
+	body[data-vpk-layout="story"] .story-print-still {
+		display: block;
+		inline-size: min(100%, 16cm);
+		margin: 12px 0 16px;
+		padding: 0;
+		break-inside: avoid;
+	}
+	body[data-vpk-layout="story"] .story-print-still .story-state-thumb {
+		display: block;
+		inline-size: 100%;
+		aspect-ratio: 8 / 5;
+		border: 1px solid var(--rule);
+		border-radius: 4px;
+		background: var(--paper);
+		overflow: clip;
+		opacity: 1;
+	}
+	body[data-vpk-layout="story"] [data-vpk-story] .story-step > :is(.story-step-kicker, h2, .story-step-summary, .story-print-still) { break-after: avoid; }
+}

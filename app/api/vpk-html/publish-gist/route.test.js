@@ -48,3 +48,24 @@ test("POST /api/vpk-html/publish-gist forwards valid publish payloads", async (t
 		url: "http://backend.local/api/vpk-html/publish-gist",
 	}]);
 });
+
+test("POST /api/vpk-html/publish-gist relays a failed preflight scan with its findings in the error", async (t) => {
+	const { POST } = await loadBundledRoute(t, "publish-gist/route.ts");
+	const error = "Publish preflight failed for local/artifacts/vpk-html/demo/demo.html: P1 secret: OpenAI API Key at offset 42";
+	const requests = mockBackendFetch(t, () => new Response(
+		JSON.stringify({ error, findings: [{ id: "P1", rule: "secret", severity: "error", message: "OpenAI API Key at offset 42" }] }),
+		{ headers: { "Content-Type": "application/json" }, status: 422 },
+	));
+	const body = { page: "local/artifacts/vpk-html/demo/demo.html" };
+
+	const response = await POST(new Request("http://localhost/api/vpk-html/publish-gist", {
+		body: JSON.stringify(body),
+		headers: { "Content-Type": "application/json" },
+		method: "POST",
+	}));
+
+	assert.equal(response.status, 422);
+	assert.deepEqual(await response.json(), { error });
+	assert.equal(requests.length, 1);
+	assert.equal(requests[0].body, JSON.stringify(body));
+});

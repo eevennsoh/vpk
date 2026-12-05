@@ -613,6 +613,14 @@
 		if (window.ResizeObserver) {
 			const resize = new ResizeObserver(() => { geometryDirty = true; contextBoard.wake(); });
 			resize.observe(ruler); resize.observe(context);
+			// The reading controls grow when the document actions appear, so the rail re-fits its ticks below them.
+			const bar = storyRoot?.querySelector('.story-bar');
+			if (bar) new ResizeObserver(() => {
+				const fixed = getComputedStyle(bar).position === 'fixed';
+				if (fixed) document.body.style.setProperty('--story-tools-block', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+				else document.body.style.removeProperty('--story-tools-block');
+				spacingDirty = geometryDirty = true; contextBoard.wake();
+			}).observe(bar);
 		}
 		window.addEventListener('resize', () => { spacingDirty = geometryDirty = true; contextBoard.wake(); }, { passive: true });
 		document.addEventListener('scroll', event => {

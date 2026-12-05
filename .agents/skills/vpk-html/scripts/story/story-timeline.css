@@ -667,7 +667,10 @@ body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"
 		--story-bar-height: 0px;
 		--story-top: 0px;
 		--story-tool-size: 44px;
-		--story-dock-top: calc(16px + 6 * var(--story-tool-size) + 5 * 2px + 13px + 24px);
+		/* 24px below the control stack. story-timeline.js measures the stack into --story-tools-block, because the
+		   document actions it holds depend on where the file is served; the fallback is the file:// stack of 8 buttons
+		   (7 gaps, 13px = 6px margin + 1px rule + 6px padding). */
+		--story-dock-top: calc(16px + var(--story-tools-block, calc(8 * var(--story-tool-size) + 7 * 2px + 13px)) + 24px);
 	}
 	body[data-vpk-layout="story"] .story-bar {
 		position: fixed;
@@ -690,7 +693,13 @@ body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"
 	body[data-vpk-layout="story"] .story-bar :is(.story-modes, .story-tools) { flex-direction: column; align-items: center; gap: 2px; justify-self: auto; }
 	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 1px solid var(--rule); }
 }
-body[data-vpk-layout="story"] .story-bar :is(.story-modes button, .story-sources, .story-tools .vpk-theme-toggle) {
+/* Short windows: the tools column keeps the tick centre line and the modes sit in a second column to its left, so the
+   stack never eats the rail's height. */
+@media (min-width: 761px) and (max-height: 820px) {
+	body[data-vpk-layout="story"] .story-bar { flex-direction: row-reverse; align-items: flex-start; inline-size: auto; }
+	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; margin-inline-start: 6px; padding-inline-start: 6px; border-inline-start: 1px solid var(--rule); }
+}
+body[data-vpk-layout="story"] .story-bar :is(.story-modes button, .story-sources, .story-doc-action, .story-tools .vpk-theme-toggle) {
 	inline-size: var(--story-tool-size, 44px);
 	block-size: var(--story-tool-size, 44px);
 	min-inline-size: 0;
@@ -702,8 +711,9 @@ body[data-vpk-layout="story"] .story-bar :is(.story-modes button, .story-sources
 body[data-vpk-layout="story"] .story-bar .story-sources { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 body[data-vpk-layout="story"] .story-bar .story-sources:hover { background: var(--surface-sunken); color: var(--ink); }
 /* Same box and glyph as the rail's Frames button (44px, 15px icon), so the stack and the ticks read as one column. */
-body[data-vpk-layout="story"] .story-bar :is(.story-modes button, .story-sources, .vpk-theme-toggle) svg { display: block; inline-size: 15px !important; block-size: 15px !important; }
-body[data-vpk-layout="story"] .story-bar .story-modes button[aria-pressed="true"] { color: var(--ink); }
+body[data-vpk-layout="story"] .story-bar :is(.story-modes button, .story-sources, .story-doc-action, .vpk-theme-toggle) svg { display: block; inline-size: 15px !important; block-size: 15px !important; }
+body[data-vpk-layout="story"] .story-bar :is(.story-modes button[aria-pressed="true"], .story-doc-action[aria-expanded="true"]) { color: var(--ink); }
+body[data-vpk-layout="story"] .story-bar .story-doc-action[aria-expanded="true"] { background: var(--surface-sunken); }
 
 /* Rail tooltips, matching VPK's Tooltip (components/ui/tooltip.tsx): bg-bg-neutral-bold (vpk-html --accent is ADS
    color.background.neutral.bold), text-text-inverse, rounded-md, px-3 py-1.5, text-xs, no border, sideOffset 4. Enter:
@@ -750,9 +760,12 @@ body[data-vpk-layout="story"] #story-player-controls[data-expanded="true"] [data
 }
 @media print { body[data-vpk-layout="story"] [data-tip]::after { display: none; } }
 
-/* At 760px and below the rail is narrow, so the controls stay a single row at the top of the page. */
+/* At 760px and below the rail is narrow, so the controls sit at the top of the page in two rows: the tools (sources,
+   document actions, theme) end-aligned above the modes. One row cannot hold eight to ten 44px targets at 390px. */
 @media (max-width: 760px) {
-	body[data-vpk-layout="story"] { --story-bar-height: 52px; --story-top: 52px; }
-	body[data-vpk-layout="story"] .story-bar { display: flex; justify-content: space-between; align-items: center; min-block-size: var(--story-bar-height); padding-block: 4px; }
+	body[data-vpk-layout="story"] { --story-bar-height: 97px; --story-top: 97px; }
+	body[data-vpk-layout="story"] .story-bar { display: flex; flex-direction: column-reverse; justify-content: center; align-items: stretch; gap: 0; block-size: var(--story-bar-height); min-block-size: var(--story-bar-height); padding-block: 4px; box-sizing: border-box; }
 	body[data-vpk-layout="story"] .story-bar :is(.story-modes, .story-tools) { flex-direction: row; gap: 2px; }
+	body[data-vpk-layout="story"] .story-bar .story-modes { justify-content: flex-start; }
+	body[data-vpk-layout="story"] .story-bar .story-tools { justify-content: flex-end; }
 }

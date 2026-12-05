@@ -45,4 +45,6 @@ await exportPdf("artifacts/vpk-html/q2-status/q2-status.html", "artifacts/vpk-ht
 
 Chromium emulates **print media** when generating a PDF, so the export renders a template’s `@media print` / unscoped CSS, *not* its screen-only override block (`@media screen`: drop caps, dotted dividers, masthead sizing, etc.). This is by design: the print layer is the one that paginates cleanly. When adding or editing a template, keep its **print layer self-sufficient** so the PDF is not visually degraded relative to the on-screen HTML.
 
+A story document carries its own **Export to PDF** button in the rail, which prints the same layer. In any mode its print layer hides the rail, the controls, the Notes panel and authored speaker notes, and reads the title and every step with a still of the figure, taken from the player on `beforeprint` (which `page.pdf()` also fires).
+
 Because PDF is optional, a weak print layer never blocks the core HTML path, but it does reduce PDF quality, so treat print-CSS parity as part of "done" for any template likely to be exported.

@@ -44,6 +44,9 @@ console.log(document.querySelectorAll('[data-tip]:not([aria-label]):not(:has([ar
 | Slides at every width, Video from 1024px | every chapter except the current one |
 | Video below 1024px | the reading column |
 | Closed Frames tray, closed preview | `inert` only; cards stay painted for the slide-out |
+| Every mode | the closed Notes panel; Download until the document is served over http(s); Publish to Gist until a VPK host answers |
+
+The Notes panel is a non-modal region: Notes carries `aria-expanded`, Escape inside the panel closes it and returns focus to Notes. Publish to Gist opens a modal `<dialog>`: Escape or Cancel closes it and focus returns to the button; errors show in place in a `role="alert"` line.
 
 ## Focus stays visible and stays put
 

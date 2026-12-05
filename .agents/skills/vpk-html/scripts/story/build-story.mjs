@@ -23,6 +23,8 @@ const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll(
 const icons = names => Object.fromEntries(Object.entries(names).map(([key, name]) => [key, inlineIcon(name)]));
 
 export const MODE_ICONS = Object.freeze({ page: 'page', slides: 'screen', threads: 'comment', video: 'video', sources: 'link-external' });
+// The rail's document actions (story-actions.js) and the close glyph its panels share.
+export const DOCUMENT_ICONS = Object.freeze({ notes: 'note', print: 'printer', download: 'download', publish: 'share', close: 'cross' });
 export const TIMELINE_ICONS = Object.freeze({ previous: 'arrow-up', next: 'arrow-down', play: 'video-play', pause: 'video-pause', replay: 'retry', frames: 'grid' });
 // Mount points the player fills: the chapter timeline (controls slot) and one button per figure variant (appearance slot).
 export const PLAYER_CONTROLS = '<div id="story-player-controls" data-vpkh-no-lightbox></div>';
@@ -60,8 +62,9 @@ ${CSS_MARKERS.end}
  * @param {string} story.title         Page title and h1.
  * @param {string} story.description   Meta description and intro deck.
  * @param {string} story.eyebrow       Kicker above the title.
- * @param {Array<{id: string, title: string, description: string, body: string, time: number, seconds?: number, href?: string, source?: string, code?: string}>} story.steps
- *        One entry per chapter; `time` is the figure’s authored position (it need not be a clock second).
+ * @param {Array<{id: string, title: string, description: string, body: string, time: number, seconds?: number, href?: string, source?: string, code?: string, notes?: string}>} story.steps
+ *        One entry per chapter; `time` is the figure’s authored position (it need not be a clock second). `notes` is the
+ *        step’s speaker notes: shown in the Notes panel, never on the page or in print.
  * @param {string} story.hero          Figure markup placed in #story-hero. An anatomy hero is an empty
  *        `<!-- vpk-anatomy-hero:start id="…" src="_figures/….hero.mjs" -->` … `end` region, which the hero builder fills.
  * @param {string} [story.heroLabel]   Accessible name of the figure region.
@@ -84,14 +87,16 @@ export async function buildStory({
 	if (!output || !path.isAbsolute(output)) throw new Error('buildStory: output must be an absolute path');
 	if (!Array.isArray(steps) || !steps.length || steps.some(step => !step?.id || !Number.isFinite(step.time))) throw new Error('buildStory: every step needs an id and a finite time');
 	if (typeof hero !== 'string' || !hero.trim()) throw new Error('buildStory: hero markup is required');
-	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, readingHint, icons: icons(MODE_ICONS) });
+	if (steps.some(step => step.notes !== undefined && typeof step.notes !== 'string')) throw new Error('buildStory: step notes must be a string');
+	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, readingHint, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
 	const styles = `${ACCENT_TOKENS_CSS}
 ${CODE_BLOCK_CSS}
 ${kitFile('story-player.css')}
 ${css}
 ${kitFile('story-layout.css')}
-${kitFile('story-timeline.css')}`;
-	const runtime = [`<!-- vpk-story-runtime:begin -->${script('data-vpk-story-runtime', kitFile('story-layout.js'))}<!-- vpk-story-runtime:end -->`];
+${kitFile('story-timeline.css')}
+${kitFile('story-actions.css')}`;
+	const runtime = [`<!-- vpk-story-runtime:begin -->${script('data-vpk-story-runtime', kitFile('story-layout.js'))}${script('data-vpk-story-actions', kitFile('story-actions.js'))}<!-- vpk-story-runtime:end -->`];
 	if (player) {
 		const model = { ...player, timelineIcons: icons(TIMELINE_ICONS) };
 		runtime.push(`<!-- story-player-runtime:begin -->${[

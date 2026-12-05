@@ -507,15 +507,63 @@ test("T-BE4 speaker notes round-trip for local pages", async (t) => {
 	}, { env: { NODE_ENV: "development" }, notesPath, repoRoot });
 });
 
-test("T-BE5 publish-gist refuses local pages", async (t) => {
+// Built at runtime so no credential-shaped literal sits in the repository.
+const FAKE_SECRET = ["sk", "proj", "Zz9".repeat(9)].join("-");
+
+test("T-BE5 publish-gist publishes a local artifact once the preflight scan passes", async (t) => {
 	const { repoRoot, rootDir } = createLocalRepo(t);
-	let called = false;
+	const calls = [];
 	await withServer(rootDir, async (baseUrl) => {
 		const response = await fetch(`${baseUrl}/api/vpk-html/publish-gist`, { body: JSON.stringify({ page: "local/artifacts/vpk-html/eu26/eu26.html" }), headers: { "Content-Type": "application/json" }, method: "POST" });
-		assert.equal(response.status, 400);
-		assert.match((await response.json()).error, /build\.mjs --publish/);
+		assert.equal(response.status, 200);
+		assert.deepEqual(await response.json(), { ok: true, url: "https://gist.github.com/user/local123" });
+	}, {
+		env: { NODE_ENV: "development" },
+		execFileImpl: (file, args, callback) => { calls.push({ args, file }); callback(null, "https://gist.github.com/user/local123\n", ""); },
+		repoRoot,
+	});
+	assert.deepEqual(calls, [{ file: "gh", args: ["gist", "create", path.join(repoRoot, "artifacts", "vpk-html", "eu26", "eu26.html"), "--desc", "vpk-html: local/artifacts/vpk-html/eu26/eu26.html"] }]);
+});
+
+test("T-BE6 publish-gist refuses a local artifact with a planted secret, never runs gh and never echoes the secret", async (t) => {
+	const { repoRoot, rootDir } = createLocalRepo(t);
+	const leaky = path.join(repoRoot, "artifacts", "vpk-html", "eu26", "leaky.html");
+	fs.writeFileSync(leaky, `<!doctype html><title>Leaky</title><script>const key = "${FAKE_SECRET}";</script>`);
+	let called = false;
+	await withServer(rootDir, async (baseUrl) => {
+		const response = await fetch(`${baseUrl}/api/vpk-html/publish-gist`, { body: JSON.stringify({ page: "local/artifacts/vpk-html/eu26/leaky.html" }), headers: { "Content-Type": "application/json" }, method: "POST" });
+		const text = await response.text();
+		assert.equal(response.status, 422);
+		const payload = JSON.parse(text);
+		assert.match(payload.error, /^Publish preflight failed for local\/artifacts\/vpk-html\/eu26\/leaky\.html: P1 secret: OpenAI API Key at offset \d+$/u);
+		assert.deepEqual(payload.findings.map(({ id, rule, severity }) => ({ id, rule, severity })), [{ id: "P1", rule: "secret", severity: "error" }]);
+		assert.equal(text.includes(FAKE_SECRET.slice(0, 12)), false, "the response carries no part of the matched secret");
+		assert.equal(text.includes("sk-p"), false, "not even the scanner's four-character preview");
 	}, { env: { NODE_ENV: "development" }, execFileImpl: () => { called = true; }, repoRoot });
-	assert.equal(called, false, "gh never runs for local pages");
+	assert.equal(called, false, "gh never runs when the scan fails");
+});
+
+test("T-BE7 publish-gist scans catalog pages too and stays local-only and dev-only for local artifacts", async (t) => {
+	const { repoRoot, rootDir } = createLocalRepo(t);
+	fs.writeFileSync(path.join(rootDir, "assets", "demos", "leaky.html"), `<!doctype html><title>Leaky demo</title><p>${FAKE_SECRET}</p>`);
+	const execCalls = [];
+	const execFileImpl = (...args) => { execCalls.push(args); args.at(-1)(null, "https://gist.github.com/x", ""); };
+	await withServer(rootDir, async (baseUrl) => {
+		const catalog = await fetch(`${baseUrl}/api/vpk-html/publish-gist`, { body: JSON.stringify({ page: "assets/demos/leaky.html" }), headers: { "Content-Type": "application/json" }, method: "POST" });
+		assert.equal(catalog.status, 422);
+		for (const headers of [{ Host: "rebound.example" }, { Origin: "https://evil.example" }]) {
+			const response = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", headers, { body: JSON.stringify({ page: "local/artifacts/vpk-html/eu26/eu26.html" }) });
+			assert.equal(response.status, 403, JSON.stringify(headers));
+		}
+		const escape = await fetch(`${baseUrl}/api/vpk-html/publish-gist`, { body: JSON.stringify({ page: "local/elsewhere/secret.html" }), headers: { "Content-Type": "application/json" }, method: "POST" });
+		assert.equal(escape.status, 400);
+	}, { env: { NODE_ENV: "development" }, execFileImpl, repoRoot });
+	await withServer(rootDir, async (baseUrl) => {
+		const response = await fetch(`${baseUrl}/api/vpk-html/publish-gist`, { body: JSON.stringify({ page: "local/artifacts/vpk-html/eu26/eu26.html" }), headers: { "Content-Type": "application/json" }, method: "POST" });
+		assert.equal(response.status, 404);
+		assert.deepEqual(await response.json(), { error: "Not available" });
+	}, { env: { NODE_ENV: "production" }, execFileImpl, repoRoot });
+	assert.equal(execCalls.length, 0);
 });
 
 test("vpk-html write routes refuse non-local requests", async (t) => {

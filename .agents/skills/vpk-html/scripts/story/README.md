@@ -7,13 +7,14 @@ The one vpk-html layout: an anchored story the reader reads as Page, Slides, X T
 | File | Owns |
 | --- | --- |
 | `build-story.mjs` | `buildStory()`, the one entry point: base document, shell, CSS and runtime, written atomically |
-| `story-shell.mjs` | `renderStoryShell()`: reading bar, mode buttons, `#story-hero`, reading column, Video panel; `STORY_MODES`, `jsonIsland` |
+| `story-shell.mjs` | `renderStoryShell()`: reading bar, mode buttons, document actions, `#story-hero`, reading column, Notes panel, Publish dialog, Video panel; `STORY_MODES`, `DOCUMENT_ACTIONS`, `jsonIsland` |
 | `story-base.css` | page base the layout was tuned on (element defaults, `.page`, skip link), after the shared VPK CSS |
 | `story-layout.css`, `story-layout.js` | anchored reading layout, the four modes, scroll following, keyboard, print; no figure dependency |
 | `story-timeline.css`, `story-timeline.js` | the chapter rail, Slides carousel, Video ruler and Frames gallery (`window.mountStoryTimeline`) |
 | `timeline-motion.mjs` | chapter grid, nearest tick, proximity wave and bounded spring; acceptance in `marks-reference.md` |
 | `story-player.css`, `story-player.js` | the figure player: one clock for figure, timeline and layout (`window.__vpkStoryPlayer`) |
 | `video-view.js` | coded Video preview; only Generate video calls a local exporter (`window.__vpkVideoPreview`) |
+| `story-actions.css`, `story-actions.js` | document actions: Notes, Export to PDF (print stills), Download, Publish to Gist; host detection |
 
 ## Build a story
 
@@ -23,7 +24,7 @@ import { buildStory } from '../../../../.agents/skills/vpk-html/scripts/story/bu
 await buildStory({
 	output: path.resolve(dir, '../<slug>.html'),        // absolute; replaced atomically, so the live file is never partial
 	title, description, eyebrow,
-	steps,                                              // [{ id, title, description, body, time, seconds?, href?, source?, code? }]
+	steps,                                              // [{ id, title, description, body, time, seconds?, href?, source?, code?, notes? }]
 	hero: `<!-- vpk-anatomy-hero:start id="<id>" src="_figures/<id>.hero.mjs" -->\n<!-- vpk-anatomy-hero:end id="<id>" -->`,
 	heroLabel,                                          // accessible name of #story-hero
 	player: { figure: '<id>', states, duration, playbackRate, variants, loop: { from, label } }, // optional
@@ -35,7 +36,7 @@ await buildStory({
 });
 ```
 
-`time` is the figure’s authored position, not necessarily a clock second; `seconds` sets the displayed time. `code` is a block from `../code/highlight.mjs`. Every visible string uses typographic apostrophes.
+`time` is the figure’s authored position, not necessarily a clock second; `seconds` sets the displayed time. `notes` is the step’s speaker notes, shown only in the Notes panel. `code` is a block from `../code/highlight.mjs`. Every visible string uses typographic apostrophes.
 
 The base document carries the embedded Geist faces and shared tokens (`../shared.mjs`), favicons, the accent pair (`../iso/accent.mjs`) and code CSS. `buildHeroFile` fills anatomy hero regions, then the runtime pipeline (`../runtime/pipeline.mjs`) places the theme and figure runtimes; the kit runtime follows them. The body is `<body data-vpk-layout="story" data-vpk-docnav="off" data-vpk-enhancements="off">`.
 
@@ -66,3 +67,7 @@ Page and X Threads use one fixed right-edge rail with Play and Frames; hover and
 ## Video
 
 Entering Video, playing and seeking never request a render or load an MP4. Generate video posts `{ variant, theme }` to the `endpoint` in the `data-vpk-video-export` island with its `token` as `X-VPK-Render-Key`, then polls the returned `statusUrl`. The file on disk ships an empty island; a local exporter fills it in the copy it serves. The exporter is per story (EU26’s is `artifacts/vpk-html/eu26-animation-explained/_video/`).
+
+## Document actions
+
+The rail’s tools group carries Notes, Export to PDF, Download and Publish to Gist with no host wrapper. Download appears only over http(s) and Publish only when a VPK host answers `GET /api/vpk-html/notes?page=<page>` for a document served at `/api/vpk-html/<page>`; until then both are `hidden` and `inert`, and a `file://` document makes no request. Reader notes always live in `localStorage` (`vpk-html:notes:<page or path>`) and sync through `PUT /api/vpk-html/notes` under a host. Print builds one figure still per step from `__vpkStoryPlayer.snapshots('print')` on `beforeprint`. Download fetches the file as served and blanks a filled `data-vpk-video-export` island. The stack’s height is measured into `--story-tools-block`, so the rail always starts 24px below it.

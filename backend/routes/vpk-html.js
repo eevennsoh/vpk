@@ -4,6 +4,7 @@ const express = require("express");
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const { createRequireLocalDevRequest } = require("../middleware/local-only");
 
 const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..", "..");
@@ -316,10 +317,26 @@ function parseGistUrl(stdout) {
 	return stdout.match(/https?:\/\/\S+/u)?.[0] ?? null;
 }
 
+// The publish preflight scan (P1 secrets, P2 local paths, P4 review data, and its warnings) is the skill's own
+// prepublishScan, the same one `build.mjs --publish` runs; the route never carries a second scanner.
+let publishModulePromise = null;
+function loadPrepublishScan() {
+	publishModulePromise ??= import(pathToFileURL(path.join(DEFAULT_VPK_HTML_ROOT, "scripts", "publish.mjs")).href);
+	return publishModulePromise.then((module) => module.prepublishScan);
+}
+
+// A finding names its check, rule and offset. P1 messages end with a short preview of the match; it is dropped so a
+// refusal never echoes any part of a secret.
+function describeFinding(finding) {
+	const message = finding.id === "P1" ? finding.message.replace(/\s*\([^()]*\)$/u, "") : finding.message;
+	return { id: finding.id, rule: finding.rule, severity: finding.severity, message };
+}
+
 function createVpkHtmlRouter({
 	env = process.env,
 	execFileImpl = execFile,
 	fsModule = fs,
+	prepublishScanImpl = null,
 	notesPath = DEFAULT_NOTES_PATH,
 	pathModule = path,
 	repoRoot = DEFAULT_REPO_ROOT,
@@ -443,14 +460,31 @@ function createVpkHtmlRouter({
 		}
 	});
 
+	// Catalog pages and local artifacts (local/artifacts/vpk-html/**, local/output/vpk-html*/**) publish only after the
+	// preflight scan passes; a failed scan answers 422 with its findings and gh never runs.
 	router.post("/publish-gist", requireLocalDevRequest, async (req, res) => {
 		const page = req.body && typeof req.body.page === "string" ? req.body.page : "";
-		const reference = getVpkHtmlPageReference(page, { allowLocal: false, fsModule, pathModule, repoRoot, rootDir });
+		const reference = getVpkHtmlPageReference(page, { allowLocal: true, fsModule, pathModule, repoRoot, rootDir });
 		if (!reference) {
-			return res.status(400).json({ error: isLocalPagePath(page) ? "Publish local artifacts with build.mjs --publish (it runs the preflight scan)" : "Invalid vpk-html asset path" });
+			return res.status(400).json({ error: "Invalid vpk-html asset path" });
 		}
 		if (!statFile(fsModule, reference.filePath)) {
 			return res.status(404).json({ error: "vpk-html asset not found" });
+		}
+
+		let findings;
+		try {
+			const scan = prepublishScanImpl ?? await loadPrepublishScan();
+			findings = scan(fsModule.readFileSync(reference.filePath, "utf8"), { label: reference.pagePath }).map(describeFinding);
+		} catch (error) {
+			return res.status(500).json({ error: `Publish preflight could not run: ${error instanceof Error ? error.message : String(error)}` });
+		}
+		const errors = findings.filter((finding) => finding.severity === "error");
+		if (errors.length > 0) {
+			return res.status(422).json({
+				error: `Publish preflight failed for ${reference.pagePath}: ${errors.map((finding) => `${finding.id} ${finding.rule}: ${finding.message}`).join("; ")}`,
+				findings,
+			});
 		}
 
 		try {

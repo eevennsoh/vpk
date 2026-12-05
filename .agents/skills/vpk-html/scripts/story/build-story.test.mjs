@@ -65,7 +65,31 @@ test('a player model adds the timeline, player and Video runtimes with a credent
 	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('every story carries its document actions, and authored notes stay out of the page', { timeout: 60000 }, async () => {
+	const { dir, output, done } = buildTiny({ steps: [{ ...steps[0], notes: 'Pause on the filled square.' }, steps[1]] });
+	try {
+		await done;
+		const html = fs.readFileSync(output, 'utf8');
+		const actions = [...html.matchAll(/<button type="button" class="story-doc-action" data-story-doc="([a-z]+)" aria-label="([^"]+)" data-tip="([^"]+)"([^>]*)>/g)].map(([, id, label, tip, rest]) => ({ id, label, tip, hidden: / hidden inert/.test(rest) }));
+		assert.deepEqual(actions, [
+			{ id: 'notes', label: 'Notes', tip: 'Notes', hidden: false },
+			{ id: 'print', label: 'Export to PDF', tip: 'Export to PDF', hidden: false },
+			{ id: 'download', label: 'Download HTML', tip: 'Download', hidden: true },
+			{ id: 'publish', label: 'Publish to GitHub Gist', tip: 'Publish to Gist', hidden: true },
+		]);
+		assert.ok(html.indexOf('data-story-doc="publish"') < html.indexOf('<div data-story-theme'), 'the actions sit before the theme toggle');
+		assert.match(html, /<section id="story-notes" class="story-notes story-panel" data-story-notes aria-labelledby="story-notes-title" hidden inert>/);
+		assert.match(html, /<dialog class="story-dialog story-panel" data-story-publish /);
+		assert.match(html, /<script data-vpk-story-actions>/);
+		assert.equal((html.match(/<aside class="speaker-notes" aria-hidden="true" hidden>/g) || []).length, 1, 'one step has notes');
+		assert.ok(html.includes('<aside class="speaker-notes" aria-hidden="true" hidden>Pause on the filled square.</aside>'));
+		assert.doesNotMatch(html, /fetch\(\s*['"]https?:/, 'no network dependency');
+		assert.deepEqual(collectStoryExplainerIssues(html), []);
+	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('buildStory rejects a relative output path and steps without a time', async () => {
 	await assert.rejects(buildStory({ output: 'tiny.html', steps, hero }), /absolute path/);
 	await assert.rejects(buildStory({ output: path.join(os.tmpdir(), 'never.html'), steps: [{ id: 'a' }], hero }), /finite time/);
+	await assert.rejects(buildStory({ output: path.join(os.tmpdir(), 'never.html'), steps: [{ id: 'a', time: 0, notes: 3 }], hero }), /notes must be a string/);
 });

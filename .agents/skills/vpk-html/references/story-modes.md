@@ -15,6 +15,17 @@ Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#import-t
 
 From 1024px every mode shares the columns of [paper system](paper-system.md) § 3; all share its rail and tooltips (§ 5). Switching modes keeps the exact player time. Slides, X Threads and wide Video hide the intro header.
 
+Every mode also carries the document actions in the rail’s tools group, after Sources and before the theme (`story-actions.js`, `story-actions.css`):
+
+| Action | Does | `file://` | http(s) without a host | VPK host (`/api/vpk-html/<page>` answers its notes route) |
+| --- | --- | --- | --- | --- |
+| Notes | toggles a floating panel: the current step’s authored `notes`, following the step in every mode, and the reader’s own notes | shown; reader notes in `localStorage` | shown; `localStorage` | shown; `localStorage` plus `GET`/`PUT /api/vpk-html/notes` |
+| Export to PDF | `window.print()`; the print layer reads every step with a figure still | shown | shown | shown |
+| Download | saves the file as served (a filled Video export island is blanked), named after the file | hidden, inert | shown | shown |
+| Publish to Gist | confirms, posts to `/api/vpk-html/publish-gist`, shows the link or the preflight findings | hidden, inert | hidden, inert | shown |
+
+The notes panel floats beside the control stack (a bottom sheet at 760px and below), so it never moves the figure or the reading line; Escape inside it closes it and returns focus to Notes. Authored notes render as `<aside class="speaker-notes" aria-hidden="true" hidden>` in their step, the [presentation](presentation.md) shape, and never show on the page or in print. At 760px and below the controls take two rows: the tools above the modes.
+
 | Use exactly | Avoid |
 | --- | --- |
 | Page, Slides, X Threads, Video (labels); `page`, `carousel`, `lifeline`, `theater` (ids) | Story mode, Deck, Twitter, Thread view, Player; the label as an id; a fifth mode |
@@ -38,7 +49,7 @@ import { buildStory } from '../../../../.agents/skills/vpk-html/scripts/story/bu
 await buildStory({
 	output,                       // absolute path of <slug>.html; written atomically
 	title, description, eyebrow,  // page title and h1, intro deck, kicker
-	steps,                        // [{ id, title, description, body, time, seconds?, href?, source?, code? }]; time is the figure’s authored position
+	steps,                        // [{ id, title, description, body, time, seconds?, href?, source?, code?, notes? }]; time is the figure’s authored position; notes are speaker notes
 	hero,                         // figure markup in #story-hero, e.g. an empty vpk-anatomy-hero:start/end region the hero builder fills
 	heroLabel,                    // accessible name of the figure region
 	player,                       // optional { figure, states, duration, playbackRate, variants, loop: { from, label } }: timeline, player and Video
