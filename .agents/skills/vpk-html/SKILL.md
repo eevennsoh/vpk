@@ -23,7 +23,7 @@ Two failure modes, and the first is worse:
 
 ## Six rules every page keeps
 
-1. **Offline, single file.** Inline every font, script, style and image, except in a derived landing site ([landing](references/landing.md)), which may load remote images and ships companion files.
+1. **Offline, single file.** Inline every font, script, style and image.
 2. **Copy a template, or the story kit for a story explainer.** Keep its structure, runtime hooks and single `<main>`.
 3. **One look.** Story explainers use the [paper system](references/paper-system.md); other templates keep [design](references/design.md). Never offer a style picker.
 4. **No text inside product-UI figures** except the named exceptions in [figure fidelity § 2](references/figure-fidelity.md#2-no-text-in-product-ui-scenes-except-named-exceptions). Diagrams and charts keep their labels.
@@ -53,7 +53,7 @@ Two failure modes, and the first is worse:
 | Proving an artifact against frames | [verification](references/verification.md) |
 | Running or tuning a `--check-*` gate | [quality gates](references/quality-gates.md), [checks-thresholds.json](references/checks-thresholds.json) |
 | Making an MP4 | [video export](references/video-export.md) |
-| Deriving a PDF or landing site | [PDF export](references/pdf-export.md), [landing](references/landing.md) |
+| Deriving a PDF | [PDF export](references/pdf-export.md) |
 | Publishing to Artifacts, a gist or GitHub Pages | [publish](references/publish.md), [GitHub Pages](references/github-pages.md) |
 | Changing shared runtime or tokens, or the environment fails | [production](references/production.md), [tokens.json](references/tokens.json), `build.mjs --doctor` |
 | Changing this skill | [evaluation](references/evaluation.md), [evals](evals/README.md) |
@@ -62,7 +62,7 @@ Open a todo list with one item per phase.
 
 ## Phase A: Frame
 
-Define the reader’s job: what they decide after a 30-second scan, and what they audit in a deeper read. Pick a template, lock the seven contract fields and write `artifacts/vpk-html/<slug>/<slug>.content.json` ([contract](references/contract.md)). Which question to ask, if any, is decided by [contract § Question budget](references/contract.md#question-budget); the engine question’s wording lives in [contract § Figure engine](references/contract.md#figure-engine). If you ask, stop and wait for the answer.
+Define the reader’s job: what they decide after a 30-second scan, and what they audit in a deeper read. Lock the five contract fields and write `artifacts/vpk-html/<slug>/<slug>.content.json` ([contract](references/contract.md)). Which question to ask, if any, is decided by [contract § Question budget](references/contract.md#question-budget); the engine question’s wording lives in [contract § Figure engine](references/contract.md#figure-engine). If you ask, stop and wait for the answer.
 
 Completion criterion:
 - [ ] The one-line contract is stated, or your one question ended the turn.
@@ -112,7 +112,7 @@ Completion criterion:
 
 ## Phase F: Deliver
 
-Derive PDF, landing or MP4 only from HTML that passed Phase E. Publish only on request, per [publish](references/publish.md).
+Derive PDF or MP4 only from HTML that passed Phase E. Publish only on request, per [publish](references/publish.md).
 
 Completion criterion:
 - [ ] Every deliverable keeps the [write scope](#write-only-inside-your-slug-folder).

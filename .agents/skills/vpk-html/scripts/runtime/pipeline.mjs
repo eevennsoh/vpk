@@ -10,20 +10,18 @@
  * Kinds (classifyTarget, first match wins, relative to the realpathed skill root):
  *   index.html → index · assets/demos/*.html → demo
  *   assets/diagrams/*.html → diagram · assets/illustrations/*.html → illustration
- *   assets/landing/*.html → landing · assets/video/** → skip
  *   anything else, including paths outside the skill → artifact
  * New asset directories add a row here; until then they classify as artifact.
  *
  * Steps, in this fixed order (a step not listed for a kind is skipped):
  *   retrofit      demo index diagram illustration            retrofitHtml (shared CSS, chart runtime, favicons, docnav)
- *   font-faces    every kind except skip                      repairFontFaces (invalid faces, corrupted font-family declarations)
- *   theme         demo index landing artifact                 retrofitThemeRuntime
+ *   font-faces    every kind                                  repairFontFaces (invalid faces, corrupted font-family declarations)
+ *   theme         demo index artifact                         retrofitThemeRuntime
  *   RUNTIME_STEPS each step's own `kinds`                     runtime/registry.mjs, in registry order
  *   enhancements  demo index artifact                         injectEnhancements, ALWAYS LAST
  * Diagram and illustration primitives get no theme, docnav, or enhancement chrome: they are copy
- * sources pasted into documents that already carry it. Landing gets no retrofit/enhancements
- * because landing.mjs owns its shells. Artifacts (story documents) get no docnav: the story
- * layout carries its own navigation.
+ * sources pasted into documents that already carry it. Artifacts (story documents) get no docnav:
+ * the story layout carries its own navigation.
  *
  * Fixed-point rules: registry steps replace their block in place and insert before the last
  * </body> only when absent (never move a block). Enhancements strip and re-append, so they must
@@ -49,24 +47,22 @@ import { retrofitHtml } from "../retrofit.mjs";
 import { retrofitThemeRuntime } from "../theme.mjs";
 import { RUNTIME_STEPS } from "./registry.mjs";
 
-export const KINDS = ["demo", "index", "diagram", "illustration", "landing", "artifact", "skip"];
+export const KINDS = ["demo", "index", "diagram", "illustration", "artifact"];
 
-const LIBRARY_KINDS = ["demo", "index", "diagram", "illustration", "landing"];
-const LIBRARY_DIRECTORIES = ["assets/demos", "assets/diagrams", "assets/illustrations", "assets/landing"];
+const LIBRARY_KINDS = ["demo", "index", "diagram", "illustration"];
+const LIBRARY_DIRECTORIES = ["assets/demos", "assets/diagrams", "assets/illustrations"];
 
 const KIND_ROWS = [
 	[/^index\.html$/, "index"],
 	[/^assets\/demos\/[^/]+\.html$/, "demo"],
 	[/^assets\/diagrams\/[^/]+\.html$/, "diagram"],
 	[/^assets\/illustrations\/[^/]+\.html$/, "illustration"],
-	[/^assets\/landing\/[^/]+\.html$/, "landing"],
-	[/^assets\/video\//, "skip"],
 ];
 
 const CLASSIC_STEPS = [
 	{ id: "retrofit", kinds: ["demo", "index", "diagram", "illustration"], apply: (html, ctx) => retrofitHtml(html, ctx.filePath) },
-	{ id: "font-faces", kinds: ["demo", "index", "diagram", "illustration", "landing", "artifact"], apply: html => repairFontFaces(html) },
-	{ id: "theme", kinds: ["demo", "index", "landing", "artifact"], apply: html => retrofitThemeRuntime(html) },
+	{ id: "font-faces", kinds: ["demo", "index", "diagram", "illustration", "artifact"], apply: html => repairFontFaces(html) },
+	{ id: "theme", kinds: ["demo", "index", "artifact"], apply: html => retrofitThemeRuntime(html) },
 ];
 
 const ENHANCEMENTS_STEP = { id: "enhancements", kinds: ["demo", "index", "artifact"], apply: (html, ctx) => injectEnhancements(html, ctx.filePath) };
@@ -97,7 +93,6 @@ export function classifyTarget(absPath, { root = ROOT } = {}) {
 }
 
 export function pipelineStepsFor(kind, { steps = RUNTIME_STEPS } = {}) {
-	if (kind === "skip") return [];
 	return [...CLASSIC_STEPS, ...steps, ENHANCEMENTS_STEP]
 		.filter(step => step.kinds.includes(kind))
 		.map(({ id, apply }) => ({ id, apply }));

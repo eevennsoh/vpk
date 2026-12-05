@@ -10,11 +10,7 @@ const { createRequireLocalDevRequest } = require("../middleware/local-only");
 const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..", "..");
 const DEFAULT_VPK_HTML_ROOT = path.resolve(__dirname, "..", "..", ".agents", "skills", "vpk-html");
 const DEFAULT_NOTES_PATH = path.join(DEFAULT_REPO_ROOT, "output", "vpk-html", "notes.json");
-const MAX_TOKEN_OVERRIDES = 500;
-const MAX_TOKEN_VALUE_CHARS = 200;
 const MAX_NOTES_BYTES = 32 * 1024;
-const TOKEN_NAME_PATTERN = /^--[a-z0-9-]+$/i;
-const FORBIDDEN_TOKEN_VALUE_PATTERN = /[{}<>;]/u;
 const CATALOG_ROOT_FILES = new Set([
 	"CHEATSHEET.md",
 	"README.md",
@@ -56,8 +52,6 @@ function resolveVpkHtmlFilePath(assetPath, {
 	return resolvedPath;
 }
 
-const CATALOG_MEDIA_EXTENSIONS = new Set([".mp4", ".webm", ".mov"]);
-const SELECTOR_ASSET_EXTENSIONS = new Set([".css", ".js"]);
 // The gallery's pages besides assets/demos/: example documents (their build and content sources stay private) and the
 // asset files a story step names as its figure.
 const GALLERY_PAGE_PATTERN = /^assets\/(?:examples\/[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*|diagrams\/[a-z0-9][a-z0-9-]*|illustrations\/[a-z0-9][a-z0-9-]*)\.html$/u;
@@ -71,29 +65,10 @@ function isAllowedVpkHtmlAssetPath(relativePath) {
 		return true;
 	}
 
-	if (relativePath.startsWith("assets/selector/")) {
-		const selectorFileName = relativePath.slice("assets/selector/".length);
-		if (!selectorFileName || selectorFileName.includes("/")) {
-			return false;
-		}
-
-		const extension = path.extname(selectorFileName).toLowerCase();
-		return SELECTOR_ASSET_EXTENSIONS.has(extension);
-	}
-
-	if (!relativePath.startsWith("assets/demos/")) {
-		return false;
-	}
-
-	if (relativePath.endsWith(".html")) {
-		return true;
-	}
-
-	const extension = path.extname(relativePath).toLowerCase();
-	return CATALOG_MEDIA_EXTENSIONS.has(extension);
+	return relativePath.startsWith("assets/demos/") && relativePath.endsWith(".html");
 }
 
-// Dev-only, read-only artifact pages for the review loop (ws1 §4.14): `local/<rel>` serves
+// Dev-only, read-only artifact pages for the gallery (ws1 §4.14): `local/<rel>` serves
 // repo-relative .html files under artifacts/vpk-html/** or output/vpk-html*/** only. No dot or
 // underscore segments (so no traversal and no _src/ sources), and the realpath must stay under
 // the matched root (no symlink escape). A missing file resolves so the caller can return 404.
@@ -168,113 +143,6 @@ function getVpkHtmlPageReference(assetPath, {
 
 function isPlainObject(value) {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function validateTokenPayload(body) {
-	const tokens = body && isPlainObject(body.tokens) ? body.tokens : null;
-	if (!tokens) {
-		return { error: "tokens must be an object with 1 to 500 entries" };
-	}
-
-	const entries = Object.entries(tokens);
-	if (entries.length < 1 || entries.length > MAX_TOKEN_OVERRIDES) {
-		return { error: "tokens must be an object with 1 to 500 entries" };
-	}
-
-	for (const [name, value] of entries) {
-		if (!TOKEN_NAME_PATTERN.test(name)) {
-			return { error: `Invalid token name: ${name}` };
-		}
-		if (
-			typeof value !== "string" ||
-			value.length > MAX_TOKEN_VALUE_CHARS ||
-			FORBIDDEN_TOKEN_VALUE_PATTERN.test(value)
-		) {
-			return { error: `Invalid token value for ${name}` };
-		}
-	}
-
-	return { tokens: entries };
-}
-
-function escapeRegExp(value) {
-	return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-}
-
-function applyTokenOverridesToHtml(html, tokenEntries) {
-	let changed = false;
-	const nextHtml = html.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/giu, (match, openTag, styleBody, closeTag) => {
-		// Rewrite only inside base `:root { ... }` blocks. Scoped theme
-		// overrides (e.g. `[data-theme="dark"] { --focal: ... }`) keep their
-		// own values — flattening them breaks dark mode across artifacts.
-		const nextStyleBody = styleBody.replace(/(^|[\s}])(:root\s*\{)([^{}]*)(\})/gu, (_block, lead, blockOpen, blockBody, blockClose) => {
-			let nextBlockBody = blockBody;
-			for (const [tokenName, tokenValue] of tokenEntries) {
-				const tokenPattern = new RegExp(
-					`(^|[\\s{;])(${escapeRegExp(tokenName)}\\s*:\\s*)([^;{}<>]*)(;)`,
-					"gimu",
-				);
-				nextBlockBody = nextBlockBody.replace(tokenPattern, (_declaration, prefix, declarationStart, oldValue, suffix) => {
-					if (oldValue === tokenValue) {
-						return `${prefix}${declarationStart}${oldValue}${suffix}`;
-					}
-
-					changed = true;
-					return `${prefix}${declarationStart}${tokenValue}${suffix}`;
-				});
-			}
-
-			return `${lead}${blockOpen}${nextBlockBody}${blockClose}`;
-		});
-
-		return `${openTag}${nextStyleBody}${closeTag}`;
-	});
-
-	return { changed, html: nextHtml };
-}
-
-function collectTokenTargetFiles({
-	fsModule,
-	pathModule,
-	rootDir,
-}) {
-	const files = [];
-	const indexPath = pathModule.join(rootDir, "index.html");
-	if (fsModule.existsSync(indexPath)) {
-		files.push(indexPath);
-	}
-
-	const demosDir = pathModule.join(rootDir, "assets", "demos");
-	if (!fsModule.existsSync(demosDir)) {
-		return files;
-	}
-
-	for (const dirent of fsModule.readdirSync(demosDir, { withFileTypes: true })) {
-		if (dirent.isFile() && dirent.name.endsWith(".html")) {
-			files.push(pathModule.join(demosDir, dirent.name));
-		}
-	}
-
-	return files;
-}
-
-function applyTokenOverrides({
-	fsModule,
-	pathModule,
-	rootDir,
-	tokenEntries,
-}) {
-	let updatedFiles = 0;
-	for (const filePath of collectTokenTargetFiles({ fsModule, pathModule, rootDir })) {
-		const html = fsModule.readFileSync(filePath, "utf8");
-		const result = applyTokenOverridesToHtml(html, tokenEntries);
-		if (result.changed && result.html !== html) {
-			fsModule.writeFileSync(filePath, result.html, "utf8");
-			updatedFiles += 1;
-		}
-	}
-
-	return updatedFiles;
 }
 
 function readNotesStore(fsModule, notesPath) {
@@ -398,27 +266,6 @@ function createVpkHtmlRouter({
 		return reference;
 	}
 
-	router.post("/apply-tokens", requireLocalDevRequest, (req, res) => {
-		const validation = validateTokenPayload(req.body);
-		if (validation.error) {
-			return res.status(400).json({ error: validation.error });
-		}
-
-		try {
-			const updatedFiles = applyTokenOverrides({
-				fsModule,
-				pathModule,
-				rootDir,
-				tokenEntries: validation.tokens,
-			});
-			return res.json({ ok: true, updatedFiles });
-		} catch (error) {
-			return res.status(500).json({
-				error: error instanceof Error ? error.message : String(error),
-			});
-		}
-	});
-
 	router.get("/notes", (req, res) => {
 		if (isProduction(env)) {
 			return res.status(404).json({ error: "Not available" });
@@ -521,7 +368,6 @@ function registerVpkHtmlRoutes(app, dependencies = {}) {
 }
 
 module.exports = {
-	applyTokenOverridesToHtml,
 	createVpkHtmlRouter,
 	getWildcardRouteValue,
 	getVpkHtmlPageReference,
@@ -530,5 +376,4 @@ module.exports = {
 	registerVpkHtmlRoutes,
 	resolveLocalArtifactFilePath,
 	resolveVpkHtmlFilePath,
-	validateTokenPayload,
 };

@@ -419,7 +419,7 @@ test("F6 check-html wiring: a hero without its runtime fails validateHtmlString 
 
 test("F7 no regressions: every library file is clean under the anatomy checks", async () => {
 	const { collectAnatomyHeroIssues, collectFigureEngineIssues, engineRoots } = await load("figures/check-figures.mjs");
-	const directories = ["demos", "diagrams", "illustrations", "landing"].map(name => path.join(SKILL, "assets", name));
+	const directories = ["demos", "diagrams", "illustrations"].map(name => path.join(SKILL, "assets", name));
 	const files = [...directories.flatMap(dir => (fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => name.endsWith(".html")).map(name => path.join(dir, name)) : [])), path.join(SKILL, "index.html")];
 	assert.ok(files.length > 150, `${files.length} library files`);
 	for (const file of files) {

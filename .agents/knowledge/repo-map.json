@@ -10,7 +10,7 @@
 	},
 	"routes": {
 		"summary": {
-			"ownerCount": 101
+			"ownerCount": 96
 		},
 		"owners": [
 			{
@@ -342,12 +342,6 @@
 						"runtimeAdmin": false
 					},
 					{
-						"method": "POST",
-						"path": "/api/agents/rfp-demo/vpk-html-report",
-						"source": "backend/routes/demos.js",
-						"runtimeAdmin": false
-					},
-					{
 						"method": "DELETE",
 						"path": "/api/claim-test",
 						"source": "backend/routes/demos.js",
@@ -393,24 +387,6 @@
 						"method": "POST",
 						"path": "/api/genui-export",
 						"source": "backend/routes/genui.js",
-						"runtimeAdmin": false
-					}
-				]
-			},
-			{
-				"kind": "backend",
-				"owner": "backend/routes/html-selector.js",
-				"routes": [
-					{
-						"method": "POST",
-						"path": "/api/html-selector/dispatch",
-						"source": "backend/routes/html-selector.js",
-						"runtimeAdmin": false
-					},
-					{
-						"method": "GET",
-						"path": "/api/html-selector/tokens",
-						"source": "backend/routes/html-selector.js",
 						"runtimeAdmin": false
 					}
 				]
@@ -846,12 +822,6 @@
 						"runtimeAdmin": false
 					},
 					{
-						"method": "POST",
-						"path": "/api/vpk-html/apply-tokens",
-						"source": "backend/routes/vpk-html.js",
-						"runtimeAdmin": false
-					},
-					{
 						"method": "GET",
 						"path": "/api/vpk-html/notes",
 						"source": "backend/routes/vpk-html.js",
@@ -980,24 +950,6 @@
 								"method": "POST",
 								"path": "/api/agents/rfp-demo/state",
 								"source": "app/api/agents/rfp-demo/state/route.ts"
-							}
-						]
-					}
-				]
-			},
-			{
-				"kind": "next-api",
-				"owner": "app/api/agents/rfp-demo/vpk-html-report/route.ts",
-				"routes": [
-					{
-						"method": "POST",
-						"path": "/api/agents/rfp-demo/vpk-html-report",
-						"source": "app/api/agents/rfp-demo/vpk-html-report/route.ts",
-						"targets": [
-							{
-								"method": "POST",
-								"path": "/api/agents/rfp-demo/vpk-html-report",
-								"source": "app/api/agents/rfp-demo/vpk-html-report/route.ts"
 							}
 						]
 					}
@@ -1502,42 +1454,6 @@
 								"method": "GET",
 								"path": "/api/health",
 								"source": "app/api/health/route.ts"
-							}
-						]
-					}
-				]
-			},
-			{
-				"kind": "next-api",
-				"owner": "app/api/html-selector/dispatch/route.ts",
-				"routes": [
-					{
-						"method": "POST",
-						"path": "/api/html-selector/dispatch",
-						"source": "app/api/html-selector/dispatch/route.ts",
-						"targets": [
-							{
-								"method": "POST",
-								"path": "/api/html-selector/dispatch",
-								"source": "app/api/html-selector/dispatch/route.ts"
-							}
-						]
-					}
-				]
-			},
-			{
-				"kind": "next-api",
-				"owner": "app/api/html-selector/tokens/route.ts",
-				"routes": [
-					{
-						"method": "GET",
-						"path": "/api/html-selector/tokens",
-						"source": "app/api/html-selector/tokens/route.ts",
-						"targets": [
-							{
-								"method": "GET",
-								"path": "/api/html-selector/tokens",
-								"source": "app/api/html-selector/tokens/route.ts"
 							}
 						]
 					}
@@ -2492,24 +2408,6 @@
 								"method": "GET",
 								"path": "/api/vpk-html/*assetPath",
 								"source": "app/api/vpk-html/[...assetPath]/route.ts"
-							}
-						]
-					}
-				]
-			},
-			{
-				"kind": "next-api",
-				"owner": "app/api/vpk-html/apply-tokens/route.ts",
-				"routes": [
-					{
-						"method": "POST",
-						"path": "/api/vpk-html/apply-tokens",
-						"source": "app/api/vpk-html/apply-tokens/route.ts",
-						"targets": [
-							{
-								"method": "POST",
-								"path": "/api/vpk-html/apply-tokens",
-								"source": "app/api/vpk-html/apply-tokens/route.ts"
 							}
 						]
 					}
@@ -4409,10 +4307,10 @@
 	},
 	"components": {
 		"summary": {
-			"manifestEntryCount": 455,
+			"manifestEntryCount": 454,
 			"categoryCount": 8,
 			"statusCounts": {
-				"live": 449,
+				"live": 448,
 				"frozen": 5,
 				"superseded": 1
 			}
@@ -4461,7 +4359,7 @@
 			},
 			{
 				"category": "blocks",
-				"entryCount": 124,
+				"entryCount": 123,
 				"entries": [
 					{
 						"category": "blocks",
@@ -4769,13 +4667,6 @@
 						"slug": "generative-card",
 						"name": "Generative Card",
 						"importPath": "@/components/blocks/generative-card",
-						"status": "live"
-					},
-					{
-						"category": "blocks",
-						"slug": "html-selector",
-						"name": "HTML Selector",
-						"importPath": "@/components/blocks/html-selector",
 						"status": "live"
 					},
 					{

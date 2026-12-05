@@ -421,14 +421,6 @@ function hasAttribute(tag, attribute) {
 export function validateHtmlString(html, label = "document") {
 	const failures = [];
 
-	// Landing/product-site mode (opt-in, parallels data-vpk-upstream-demo): a
-	// screen-first page may legitimately load remote assets (analytics, OG images)
-	// and link companion files (sitemap, canonical). This loosens ONLY the
-	// remote-asset + external-stylesheet rules; every other offline invariant
-	// (embedded fonts, dark block, a11y, main landmark, no unresolved {{...}})
-	// still applies.
-	const isLanding = /<html\b[^>]*\bdata-vpk-landing=["']true["']/i.test(html);
-
 	if (/{{[^}]+}}/.test(html) && !/data-vpk-literal-double-braces="true"/.test(html)) {
 		failures.push("contains unresolved {{...}} placeholder tokens");
 	}
@@ -440,12 +432,10 @@ export function validateHtmlString(html, label = "document") {
 		/url\(\s*["']?https?:\/\//gi,
 		/@import\s+(?:url\()?["']?https?:\/\//gi,
 	];
-	if (!isLanding) {
-		for (const pattern of remotePatterns) {
-			const matches = collectMatches(pattern, html);
-			if (matches.length > 0) {
-				failures.push(`contains remote runtime asset reference: ${matches[0]}`);
-			}
+	for (const pattern of remotePatterns) {
+		const matches = collectMatches(pattern, html);
+		if (matches.length > 0) {
+			failures.push(`contains remote runtime asset reference: ${matches[0]}`);
 		}
 	}
 
@@ -454,7 +444,7 @@ export function validateHtmlString(html, label = "document") {
 	}
 	failures.push(...collectFontFaceIssues(html));
 
-	if (!isLanding && /<link\b[^>]*rel=["'][^"']*stylesheet/i.test(html)) {
+	if (/<link\b[^>]*rel=["'][^"']*stylesheet/i.test(html)) {
 		failures.push("contains an external stylesheet link instead of inline CSS");
 	}
 

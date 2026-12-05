@@ -38,7 +38,7 @@ const PLACEHOLDER_PATTERN = /\{\{[^}]+\}\}/g;
 
 function parseArgs(argv) {
 	const args = {
-		mode: "default", file: null, files: [], out: null, gate: null, strict: false, check: false, origin: null, repo: null, visibility: "public",
+		mode: "default", file: null, files: [], out: null, gate: null, strict: false, check: false, repo: null, visibility: "public",
 		json: false, online: false, launch: true, html: null, target: null, confirm: false, access: null, name: null, description: null, forceNew: false,
 		allowLocalPaths: false, theme: "both", viewport: null, visibilityExplicit: false, audit: false,
 	};
@@ -59,7 +59,6 @@ if (arg === "--check-placeholders") { args.mode = "placeholders"; args.file = ar
 		else if (arg === "--check-evals") { args.mode = "evals"; }
 		else if (arg === "--verify") { args.mode = "verify"; args.file = argv[++i]; }
 		else if (arg === "--pdf") { args.mode = "pdf"; args.file = argv[++i]; }
-		else if (arg === "--landing") { args.mode = "landing"; args.file = argv[++i]; }
 		else if (arg === "--github") { args.mode = "github"; args.file = argv[++i]; }
 		else if (arg === "--inject-runtime") { args.mode = "inject-runtime"; args.files = argv.slice(i + 1); break; }
 		else if (arg === "--refresh-library") { args.mode = "refresh-library"; }
@@ -85,7 +84,6 @@ if (arg === "--check-placeholders") { args.mode = "placeholders"; args.file = ar
 		else if (arg === "--theme") { args.theme = argv[++i]; }
 		else if (arg === "--viewport") { args.viewport = argv[++i]; }
 		else if (arg === "--out") { args.out = argv[++i]; }
-		else if (arg === "--origin") { args.origin = argv[++i]; }
 		else if (arg === "--repo") { args.repo = argv[++i]; }
 		else if (arg === "--public") { args.visibility = "public"; args.visibilityExplicit = true; }
 		else if (arg === "--private") { args.visibility = "private"; args.visibilityExplicit = true; }
@@ -216,7 +214,6 @@ Usage:
   node scripts/build.mjs --check-evals
   node scripts/build.mjs --verify <file>
   node scripts/build.mjs --pdf <file> [--out <file.pdf>]   # optional derived PDF export
-  node scripts/build.mjs --landing <file> [--out <dir>] [--origin <url>]   # emit companions + responsive verify
   node scripts/build.mjs --github <file> [--repo owner/name] [--public|--private] [--allow-local-paths]   # publish index.html to GitHub Pages (runs the publish preflight)
   node scripts/build.mjs --doctor [--json] [--online] [--no-launch]   # environment + capability check
   node scripts/build.mjs --check-content <file.html|content.json> [<file.html>] [--json]   # contract + content IR + coverage
@@ -290,20 +287,6 @@ async function main() {
 			console.log(`✓ ${path.relative(process.cwd(), result.out)} — ${(result.bytes / 1024).toFixed(0)} KB`);
 		} else {
 			console.error(`✗ PDF export produced an empty file: ${result.out}`);
-			process.exitCode = 1;
-		}
-		return;
-	}
-	if (args.mode === "landing") {
-		if (!args.file) { console.error("--landing requires a file path"); process.exitCode = 1; return; }
-		const { processLanding } = await import("./landing.mjs");
-		const { companions, outDir, verify } = await processLanding(args.file, { out: args.out, origin: args.origin });
-		console.log(`✓ emitted ${companions.length} companion files → ${path.relative(process.cwd(), outDir)} (${companions.join(", ")})`);
-		if (verify.ok) {
-			console.log("✓ responsive verify clean (1280/880/480: no overflow, fonts load, no console errors)");
-		} else {
-			console.log("✗ responsive verify");
-			for (const issue of verify.issues) console.log(`  ${issue}`);
 			process.exitCode = 1;
 		}
 		return;

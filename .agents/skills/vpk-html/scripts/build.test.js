@@ -236,7 +236,6 @@ test("user render docs route generated HTML into per-slug artifact folders", () 
 		"SKILL.md",
 		"README.md",
 		"CHEATSHEET.md",
-		"references/landing.md",
 		"references/pdf-export.md",
 		"references/production.md",
 		"references/contract.md",
@@ -497,6 +496,6 @@ test("SKILL.md workflow skeleton", () => {
 test("P4 cycle 2 item 1: a question turn still ends with the one-line contract", () => {
 	const contract = fs.readFileSync(path.join(__dirname, "..", "references", "contract.md"), "utf8");
 	const budget = contract.split(/^## Question budget$/m)[1].split(/^## /m)[0].replace(/\s+/g, " ");
-	assert.ok(budget.includes("When you ask, end the message with the rest of the contract as one line in the usual format (all seven fields, including the length/viewport target and the verification commands), with the engine marked open."), "the question budget says what the contract line looks like on a question turn");
+	assert.ok(budget.includes("When you ask, end the message with the rest of the contract as one line in the usual format (all five fields, including the length/viewport target and the verification commands), with the engine marked open."), "the question budget says what the contract line looks like on a question turn");
 	assert.ok(budget.indexOf("When you ask") < budget.indexOf("When nothing needs asking"), "the question-turn rule comes before the no-question rule");
 });

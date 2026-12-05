@@ -20,7 +20,6 @@
 		"figures": [
 			{ "id": "velocity", "kind": "chart", "engine": "static", "job": "Show PRs merged per day and the Thursday feature-train spike." }
 		],
-		"review": { "runtime": false },
 		"required_facts": [
 			"14 PRs merged",
 			"one SEV-2 mitigated in 47 minutes",

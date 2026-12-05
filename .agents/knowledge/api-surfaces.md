@@ -25,7 +25,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/agents/rfp-demo/reset` | no | `backend/routes/demos.js` |
 | `GET` | `/api/agents/rfp-demo/state` | no | `backend/routes/demos.js` |
 | `POST` | `/api/agents/rfp-demo/state` | no | `backend/routes/demos.js` |
-| `POST` | `/api/agents/rfp-demo/vpk-html-report` | no | `backend/routes/demos.js` |
 | `GET` | `/api/browser-workspaces` | yes | `backend/routes/browser-workspaces.js` |
 | `POST` | `/api/browser-workspaces` | yes | `backend/routes/browser-workspaces.js` |
 | `DELETE` | `/api/browser-workspaces/:workspaceId` | yes | `backend/routes/browser-workspaces.js` |
@@ -72,8 +71,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/genui-description-summary` | no | `backend/routes/ai-utilities.js` |
 | `POST` | `/api/genui-export` | no | `backend/routes/genui.js` |
 | `GET` | `/api/health` | no | `backend/routes/status.js` |
-| `POST` | `/api/html-selector/dispatch` | no | `backend/routes/html-selector.js` |
-| `GET` | `/api/html-selector/tokens` | no | `backend/routes/html-selector.js` |
 | `GET` | `/api/image-proxy` | no | `backend/routes/media.js` |
 | `POST` | `/api/local-folder` | no | `backend/routes/local-folder.js` |
 | `DELETE` | `/api/orchestrator/log` | yes | `backend/routes/orchestrator.js` |
@@ -136,7 +133,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/ticket-classify` | no | `backend/routes/demos.js` |
 | `GET` | `/api/vpk-html` | no | `backend/routes/vpk-html.js` |
 | `GET` | `/api/vpk-html/*assetPath` | no | `backend/routes/vpk-html.js` |
-| `POST` | `/api/vpk-html/apply-tokens` | no | `backend/routes/vpk-html.js` |
 | `GET` | `/api/vpk-html/notes` | no | `backend/routes/vpk-html.js` |
 | `PUT` | `/api/vpk-html/notes` | no | `backend/routes/vpk-html.js` |
 | `POST` | `/api/vpk-html/publish-gist` | no | `backend/routes/vpk-html.js` |
@@ -154,7 +150,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/agents/rfp-demo/reset` | `POST /api/agents/rfp-demo/reset` | `app/api/agents/rfp-demo/reset/route.ts` |
 | `GET` | `/api/agents/rfp-demo/state` | `GET /api/agents/rfp-demo/state` | `app/api/agents/rfp-demo/state/route.ts` |
 | `POST` | `/api/agents/rfp-demo/state` | `POST /api/agents/rfp-demo/state` | `app/api/agents/rfp-demo/state/route.ts` |
-| `POST` | `/api/agents/rfp-demo/vpk-html-report` | `POST /api/agents/rfp-demo/vpk-html-report` | `app/api/agents/rfp-demo/vpk-html-report/route.ts` |
 | `GET` | `/api/browser-workspaces` | `GET /api/browser-workspaces` | `app/api/browser-workspaces/route.ts` |
 | `POST` | `/api/browser-workspaces` | `POST /api/browser-workspaces` | `app/api/browser-workspaces/route.ts` |
 | `DELETE` | `/api/browser-workspaces/:workspaceId` | `DELETE /api/browser-workspaces/:workspaceId` | `app/api/browser-workspaces/[workspaceId]/route.ts` |
@@ -185,8 +180,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/genui-description-summary` | `POST /api/genui-description-summary` | `app/api/genui-description-summary/route.ts` |
 | `POST` | `/api/genui-export` | `POST /api/genui-export` | `app/api/genui-export/route.ts` |
 | `GET` | `/api/health` | `GET /api/health` | `app/api/health/route.ts` |
-| `POST` | `/api/html-selector/dispatch` | `POST /api/html-selector/dispatch` | `app/api/html-selector/dispatch/route.ts` |
-| `GET` | `/api/html-selector/tokens` | `GET /api/html-selector/tokens` | `app/api/html-selector/tokens/route.ts` |
 | `DELETE` | `/api/orchestrator/log` | `DELETE /api/orchestrator/log` | `app/api/orchestrator/log/route.ts` |
 | `GET` | `/api/orchestrator/log` | `GET /api/orchestrator/log` | `app/api/orchestrator/log/route.ts` |
 | `GET` | `/api/orchestrator/timeline` | `GET /api/orchestrator/timeline` | `app/api/orchestrator/timeline/route.ts` |
@@ -245,7 +238,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/ticket-classify` | `POST /api/ticket-classify` | `app/api/ticket-classify/route.ts` |
 | `GET` | `/api/vpk-html` | `GET /api/vpk-html` | `app/api/vpk-html/route.ts` |
 | `GET` | `/api/vpk-html/*assetPath` | `GET /api/vpk-html/*assetPath` | `app/api/vpk-html/[...assetPath]/route.ts` |
-| `POST` | `/api/vpk-html/apply-tokens` | `POST /api/vpk-html/apply-tokens` | `app/api/vpk-html/apply-tokens/route.ts` |
 | `GET` | `/api/vpk-html/notes` | `GET /api/vpk-html/notes` | `app/api/vpk-html/notes/route.ts` |
 | `PUT` | `/api/vpk-html/notes` | `PUT /api/vpk-html/notes` | `app/api/vpk-html/notes/route.ts` |
 | `POST` | `/api/vpk-html/publish-gist` | `POST /api/vpk-html/publish-gist` | `app/api/vpk-html/publish-gist/route.ts` |

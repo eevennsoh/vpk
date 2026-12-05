@@ -37,7 +37,6 @@ Load conditions live in SKILL.md § Read when; each reference repeats its own in
 - references/figure-motion.md: time-pure motion, production matching
 - references/github-pages.md: GitHub Pages track
 - references/illustrations.md: iso-kit briefs
-- references/landing.md: landing-site derivation
 - references/paper-system.md: story layout, rail, code
 - references/pdf-export.md: PDF derivation
 - references/production.md: shared runtime and tokens

@@ -42,7 +42,7 @@ Each generated user artifact should live in its own ignored folder at `artifacts
 Every runtime that ships inside an HTML file (shared CSS, fonts, theme toggle, document nav runtime, SMIL starter, in-page runtime modules, and the enhancement chrome) reaches the file through one pipeline, `scripts/runtime/pipeline.mjs`, with two commands:
 
 ```bash
-# Committed skill library: demos, diagrams, illustrations, landing, index.html
+# Committed skill library: demos, diagrams, illustrations, index.html
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library          # write
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library --check  # drift guard, exit 1 on drift
 # A user artifact (the same pipeline, steps chosen by path)
@@ -58,11 +58,9 @@ The kind of a file comes from its path relative to the skill root (symlinked `.c
 | `index.html` | index | retrofit, font-faces, theme, runtimes, enhancements |
 | `assets/demos/*.html` | demo | retrofit, font-faces, theme, runtimes, enhancements |
 | `assets/diagrams/*.html`, `assets/illustrations/*.html` | diagram, illustration | retrofit, font-faces, runtimes |
-| `assets/landing/*.html` | landing | font-faces, theme, runtimes |
-| `assets/video/**` | skip | none |
 | anything else (user artifacts) | artifact | font-faces, theme, runtimes, enhancements |
 
-Order rule: `retrofit → font-faces → theme → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration primitives get no theme, docnav or enhancement chrome because their `<svg>` blocks are pasted into documents that already carry it. Landing shells belong to `landing.mjs`.
+Order rule: `retrofit → font-faces → theme → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration primitives get no theme, docnav or enhancement chrome because their `<svg>` blocks are pasted into documents that already carry it.
 
 Run `--refresh-library` after any committed-HTML edit, any runtime or shared CSS edit, and any dependency update that touches `@atlaskit/icon` (its glyphs are baked into the theme runtime and the enhancement block). `library.test.js` enforces the fixed point in CI and fails with the file list and this fix.
 

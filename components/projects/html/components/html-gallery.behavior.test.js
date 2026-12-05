@@ -26,7 +26,7 @@ test("?page= opens that gallery page in the frame; other pages fall back to the 
 	const { frame } = await renderGallery("/html?page=assets/examples/page-read-path/page-read-path.html");
 	assert.equal(frame.getAttribute("src"), "/api/vpk-html/assets/examples/page-read-path/page-read-path.html");
 	assert.equal(frame.getAttribute("title"), "vpk-html gallery");
-	const fallback = await renderGallery("/html?page=assets/templates/one-pager.html");
+	const fallback = await renderGallery("/html?page=assets/unlisted/page.html");
 	assert.equal(fallback.frame.getAttribute("src"), "/api/vpk-html/index.html");
 });
 

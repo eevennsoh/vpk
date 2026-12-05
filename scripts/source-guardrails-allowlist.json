@@ -1391,13 +1391,6 @@
 			"filePath": "tests/vpk-html/iso-runtime-print.spec.ts",
 			"occurrence": 3,
 			"reason": "existing fixed wait; replace with a wait on an observable condition",
-			"text": "await page.waitForTimeout(900);",
-			"type": "playwright-fixed-wait"
-		},
-		{
-			"filePath": "tests/vpk-html/iso-runtime-print.spec.ts",
-			"occurrence": 3,
-			"reason": "existing fixed wait; replace with a wait on an observable condition",
 			"text": "await page.waitForTimeout(2200);",
 			"type": "playwright-fixed-wait"
 		},
@@ -1420,13 +1413,6 @@
 			"occurrence": 1,
 			"reason": "existing fixed wait; replace with a wait on an observable condition",
 			"text": "await page.waitForTimeout(400);",
-			"type": "playwright-fixed-wait"
-		},
-		{
-			"filePath": "tests/vpk-html/iso-runtime-print.spec.ts",
-			"occurrence": 4,
-			"reason": "existing fixed wait; replace with a wait on an observable condition",
-			"text": "await page.waitForTimeout(900);",
 			"type": "playwright-fixed-wait"
 		},
 		{

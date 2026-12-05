@@ -83,7 +83,6 @@ const BODY_LIMIT_DECLARATIONS = Object.freeze({
 	"POST /api/standup": { limit: "1mb", body: "site, hours, project keys" },
 	"POST /api/studio/agent-data-flow": { limit: "1mb", body: "agent config" },
 	"POST /api/ticket-classify": { limit: "1mb", body: "site, project key, statuses" },
-	"POST /api/vpk-html/apply-tokens": { limit: "1mb", body: "at most 500 token entries, capped by the route" },
 	"PUT /api/vpk-html/notes": { limit: "1mb", body: "notes string, at most 32 KB (route cap)" },
 	"POST /api/vpk-html/publish-gist": { limit: "1mb", body: "`page` name" },
 });

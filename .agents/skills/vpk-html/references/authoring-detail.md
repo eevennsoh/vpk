@@ -99,4 +99,4 @@ Keep `<meta name="generator" content="vpk-html">` unchanged.
 | Headings with no anchor | → visible heading self-links with `scroll-margin-top` |
 | TOC page metadata `03` beside section `3` | → `Pg 03` |
 
-When using the shared document-navigation runtime, keep visible previous/next controls, section counter, progress, keyboard navigation, and presenter support. Speaker notes are the last child of each `main > section` and remain hidden from the audience and print output. Scope dimming to navigation focus and release it on manual wheel or touch scrolling. Read `presentation.md` for the full runtime contract.
+When using the shared document-navigation runtime, keep visible previous/next controls, section counter, progress, keyboard navigation, and presenter support. Speaker notes are the last child of each `main > section` and remain hidden from the audience and print output. Scope dimming to navigation focus and release it on manual wheel or touch scrolling. The contract lives in `scripts/docnav.mjs`.

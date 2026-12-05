@@ -8,7 +8,7 @@ test("deep links open examples, figure assets and iso-kit collections; anything 
 	assert.equal(resolveGalleryPageSrc("assets/diagrams/line-chart.html"), "/api/vpk-html/assets/diagrams/line-chart.html");
 	assert.equal(resolveGalleryPageSrc("assets/illustrations/iso-card-stack-ui.html"), "/api/vpk-html/assets/illustrations/iso-card-stack-ui.html");
 	assert.equal(resolveGalleryPageSrc(" assets/demos/demo-illustration-gallery.html "), "/api/vpk-html/assets/demos/demo-illustration-gallery.html");
-	for (const page of [null, undefined, "", "index.html", "assets/templates/one-pager.html", "assets/examples/a/build.mjs", "assets/examples/a.html", "assets/diagrams/../templates/x.html", "https://example.com/x.html", "scripts/build.mjs"]) {
+	for (const page of [null, undefined, "", "index.html", "assets/unlisted/page.html", "assets/examples/a/build.mjs", "assets/examples/a.html", "assets/diagrams/../unlisted/x.html", "https://example.com/x.html", "scripts/build.mjs"]) {
 		assert.equal(resolveGalleryPageSrc(page), VPK_HTML_INDEX_URL, String(page));
 	}
 });

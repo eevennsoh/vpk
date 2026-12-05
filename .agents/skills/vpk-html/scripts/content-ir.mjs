@@ -33,12 +33,11 @@ const record = (properties, required = []) => ({ type: "object", additionalPrope
 
 export const FIGURE_ENGINE_IDS = Object.freeze(["none", "iso-kit", "anatomy-hero", "both"]);
 export const FIGURE_ROOT_ENGINES = Object.freeze(["static", "iso-kit", "anatomy-hero"]);
-export const BRIEF_FORMATS = Object.freeze(["html", "pdf", "landing", "github", "artifacts", "gist", "mp4"]);
+export const BRIEF_FORMATS = Object.freeze(["html", "pdf", "github", "artifacts", "gist", "mp4"]);
 
 export const BRIEF_SCHEMA = deepFreeze(record({
 	reader_job: record({ quick_read: text(240), deep_audit: text(240) }, ["quick_read", "deep_audit"]),
-	template: text(80),
-	formats: { type: "array", minItems: 1, maxItems: 7, items: choice(...BRIEF_FORMATS) },
+	formats: { type: "array", minItems: 1, maxItems: 6, items: choice(...BRIEF_FORMATS) },
 	acceptance_checks: { type: "array", minItems: 1, maxItems: 100, items: text(240) },
 	audience: text(240),
 	length_target: text(120),
@@ -50,7 +49,6 @@ export const BRIEF_SCHEMA = deepFreeze(record({
 		id: { type: "string", pattern: "^[a-z][a-z0-9-]{0,39}$" }, kind: choice("chart", "diagram", "illustration", "explainer", "film", "lab"),
 		engine: choice(...FIGURE_ROOT_ENGINES), job: text(240), tier: choice("figure", "hero"),
 	}, ["id", "kind", "engine", "job"]) },
-	review: record({ runtime: { type: "boolean" } }, ["runtime"]),
 	publish: { type: "array", maxItems: 2, items: choice("artifacts", "gist") },
 	narrative: text(800),
 	required_facts: textList(100, 240), preserve: textList(100, 240), assumptions: textList(100, 240), explicit_deviations: textList(100, 240),

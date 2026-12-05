@@ -2,7 +2,6 @@
   "type": "document",
   "lang": "en",
   "brief": {
-    "template": "code-understanding.html",
     "reader_job": {
       "quick_read": "Understand the six visible stages from a card drop to the endless mega bento.",
       "deep_audit": "Trace each effect to the exact Bitbucket commit, timing cues, shaders and DOM handoffs."
@@ -28,9 +27,6 @@
         "job": "One anchored animation follows the reader through twelve states in Page, Slides, X Threads and Video views."
       }
     ],
-    "review": {
-      "runtime": false
-    },
     "acceptance_checks": [
       "check-placeholders",
       "verify",

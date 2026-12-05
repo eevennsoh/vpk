@@ -2,7 +2,7 @@
 
 <!-- vpk-html-catalog-counts: diagrams=61 demos=91 -->
 
-Offline, single-file HTML documents for the VPK monorepo, including two-column story explainers whose figure scrubs with the text (repo-only: the story kit lives in `artifacts/vpk-html/eu26-animation-explained/`). **[See the index →](index.html)** Agents start at [SKILL.md](SKILL.md), whose hard rules set the look.
+Offline, single-file HTML documents for the VPK monorepo, including two-column story explainers whose figure scrubs with the text (repo-only: the story kit lives in `scripts/story/`). **[See the index →](index.html)** Agents start at [SKILL.md](SKILL.md), whose hard rules set the look.
 
 vpk-html uses [kami’s](https://github.com/tw93/Kami) template-edit architecture: copy an HTML template, fill its `{{placeholders}}` with real content, and ship one self-contained file.
 
@@ -14,12 +14,12 @@ vpk-html uses [kami’s](https://github.com/tw93/Kami) template-edit architectur
 - **A story-explainer kit** (Page, Slides, X Threads, Video) copied from the reference artifact per [story modes](references/story-modes.md).
 - **Figure engines**: the iso kit, the anatomy hero, hairline and anatomy-gl ([figure engines](references/figure-engines.md)).
 - **Contract and content IR**: `<slug>.content.json`, checked by `build.mjs --check-content` (schemas in `references/schemas/`).
-- PDF, landing, MP4 and publishing tracks.
+- PDF, MP4 and publishing tracks.
 - **Evals** in `evals/`: frozen task scenarios, trigger queries, a rubric and a critic brief ([evals](evals/README.md)).
 
 ## Invoking the skill
 
-Name the skill in Claude Code, Codex or Cursor: `/vpk-html resume`, `/vpk-html one-pager`. Add `--github` to go live on GitHub Pages; [publish](references/publish.md) owns every publishing track. [CHEATSHEET](CHEATSHEET.md) maps intent to template and diagram.
+Name the skill in Claude Code, Codex or Cursor: `/vpk-html` with the material to render. Add `--github` to go live on GitHub Pages; [publish](references/publish.md) owns every publishing track. [CHEATSHEET](CHEATSHEET.md) maps intent to template and diagram.
 
 ## Quick start
 
@@ -45,7 +45,7 @@ Each artifact keeps its HTML, sidecar, PDFs and captures in `artifacts/vpk-html/
 | `SKILL.md`, `CHEATSHEET.md`, `llms.txt` | Agent router, intent lookup, machine index |
 | `index.html` | Demo catalog |
 | `assets/diagrams/`, `assets/illustrations/`, `assets/demos/` | The catalog counted above |
-| `assets/fonts/`, `assets/video/` | Geist fonts, the MP4 worked example |
+| `assets/fonts/` | Geist fonts |
 | `styles.css`, `references/tokens.json` | Shared stylesheet and its token source |
 | `references/` | One owner per topic; [SKILL.md § Read when](SKILL.md#read-when) says when to load each |
 | `evals/` | Scenarios, triggers, rubric, critic brief |

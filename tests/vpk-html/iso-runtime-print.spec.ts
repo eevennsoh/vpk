@@ -1,11 +1,11 @@
 // vpk-html iso kit in Chromium, second file (split from iso-runtime.spec.ts per B2 decision 6):
-// print after interaction (7b, 7c; verifier round 2), host templates (12 status-report, verifier
-// round 1; 14 deck host, round 3), narrow plate (15, H6) and touch taps (13a, 13b, round 1).
+// print after interaction (7b, 7c; verifier round 2), narrow plate (15, H6) and touch taps
+// (13a, 13b, round 1).
 // file:// only. Run: pnpm exec playwright test tests/vpk-html/iso-runtime*.spec.ts (unsandboxed).
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { activeParts, buildPage, centroid, DEMO, EXEMPLAR, file, inject, lineDs, open, printPose, readout, SELECT_BRIEF, SKILL, stageBox, url } from "./iso-runtime.helpers";
+import { activeParts, buildPage, centroid, DEMO, EXEMPLAR, file, lineDs, open, printPose, readout, SELECT_BRIEF, SKILL, stageBox, url } from "./iso-runtime.helpers";
 
 // The print CSS forces part transforms to none, but guide and leader `d` and the active stroke are
 // runtime writes it cannot reach, so after an interaction the runtime itself must print the rest
@@ -109,93 +109,6 @@ test("(7d) print while at rest: no rest attribute or animation in print, the sta
 	await expect.poll(() => stage.getAttribute("data-vpk-iso-rest"), { timeout: 5000 }).toBe("");
 });
 
-// The documented --inject path (ws3 §4.9) into a real template. status-report carries the unlayered
-// vpk-algebrica-v2 `figure { display: flex !important; align-items: center !important; … }`, which
-// once shrank the stage to the SVG's 300 px intrinsic width.
-test("(12) host template: an injected plate keeps a full-width stage under the template's !important figure rules", async ({ page }) => {
-	const host = file("host");
-	fs.mkdirSync(path.join(host, "_figures"), { recursive: true });
-	fs.writeFileSync(path.join(host, "_figures/fig-001.iso.json"), JSON.stringify({ ...EXEMPLAR, id: "fig-001" }));
-	const template = fs.readFileSync(path.join(SKILL, "assets/templates/status-report.html"), "utf8").replace(/\{\{[^}]*\}\}/g, "Filler");
-	expect(template).toContain("vpk-algebrica-v2");
-	const at = template.indexOf("</p>", template.indexOf("<main")) + 4;
-	const marker = '<!-- vpk-figure:begin engine="iso-kit" id="fig-001" src="_figures/fig-001.iso.json" --><!-- vpk-figure:end id="fig-001" -->';
-	const target = path.join(host, "status-report.html");
-	fs.writeFileSync(target, `${template.slice(0, at)}\n${marker}\n${template.slice(at)}`);
-	inject(target);
-	await page.setViewportSize({ width: 1280, height: 800 });
-	await open(page, target);
-	const m = await page.locator("figure.vpk-iso-plate").evaluate(fig => {
-		const probe = document.createElement("figure");
-		fig.parentElement?.append(probe);
-		const host = getComputedStyle(probe);
-		const width = (el: Element | null) => (el ? el.getBoundingClientRect().width : 0);
-		const result = { hostDisplay: host.display, hostAlign: host.alignItems, display: getComputedStyle(fig).display, plate: width(fig), stage: width(fig.querySelector(".vpk-iso-stage")), svg: width(fig.querySelector("svg[data-vpk-iso-id]")) };
-		probe.remove();
-		return result;
-	});
-	expect(m.hostDisplay, "the template's figure rule is in force").toBe("flex");
-	expect(m.hostAlign).toBe("center");
-	expect(m.display).toBe("block");
-	expect(m.svg).toBeGreaterThan(m.plate * 0.8);
-	expect(Math.abs(m.svg - m.stage)).toBeLessThanOrEqual(2);
-});
-
-// Round-3 verifier: the deck host. slides.html caps every SVG at 105 mm (`svg { max-height; width:
-// auto }`) inside a fixed 158 mm slide, which once left the SVG at the stage's left edge and pushed
-// the Gap slider, the caption and the page number out of the frame. Same placements as the
-// verifier: explode after slide 2's lead (two columns follow), select after slide 4's body (the
-// pinned `.co` callout follows).
-test("(14) deck host: injected plates are centred and end inside the slide at three desktop sizes", async ({ page }) => {
-	const host = file("deck");
-	fs.mkdirSync(path.join(host, "_figures"), { recursive: true });
-	fs.writeFileSync(path.join(host, "_figures/fig-001.iso.json"), JSON.stringify({ ...EXEMPLAR, id: "fig-001" }));
-	fs.writeFileSync(path.join(host, "_figures/fig-002.iso.json"), JSON.stringify({ ...SELECT_BRIEF, id: "fig-002", figId: "FIG_002" }));
-	let html = fs.readFileSync(path.join(SKILL, "assets/templates/slides.html"), "utf8").replace(/\{\{[^}]*\}\}/g, "Filler");
-	const marker = (id: string) => `<!-- vpk-figure:begin engine="iso-kit" id="${id}" src="_figures/${id}.iso.json" --><!-- vpk-figure:end id="${id}" -->`;
-	const after = (slide: number, needle: string, id: string) => {
-		const at = html.indexOf(needle, [...html.matchAll(/<section class="slide[^"]*">/g)][slide].index) + needle.length;
-		html = `${html.slice(0, at)}\n${marker(id)}\n${html.slice(at)}`;
-	};
-	after(3, '<p class="mb">Filler</p>', "fig-002");
-	after(1, '<p class="lead">Filler</p>', "fig-001");
-	const target = path.join(host, "slides.html");
-	fs.writeFileSync(target, html);
-	inject(target);
-	const errors: string[] = [];
-	page.on("pageerror", error => errors.push(error.message));
-	for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
-		await page.setViewportSize(viewport);
-		for (const [slide, id] of [[2, "fig-001"], [4, "fig-002"]] as const) {
-			await page.goto("about:blank");
-			await page.goto(`${url(target)}#slide-${slide}`);
-			await page.waitForTimeout(900);
-			const m = await page.locator(`#vpk-iso-${id}`).evaluate(fig => {
-				const r = (el: Element | null) => (el as Element).getBoundingClientRect();
-				const slide = fig.closest("section.slide") as HTMLElement;
-				const k = r(slide).height / slide.offsetHeight;
-				const pinned = slide.querySelector(".co");
-				const room = Math.min(r(slide).top + (slide.clientHeight - parseFloat(getComputedStyle(slide).paddingBottom)) * k, pinned ? r(pinned).top : Infinity);
-				const svg = r(fig.querySelector("svg")), stage = r(fig.querySelector(".vpk-iso-stage"));
-				return { active: slide.classList.contains("is-active"), offset: (svg.left + svg.right - stage.left - stage.right) / 2, over: r(fig).bottom - room, pageNum: r(slide.querySelector(".page-num")).top - r(fig).bottom, low: Math.max(r(fig.querySelector("figcaption")).bottom, r(fig.querySelector(".vpk-iso-plate__foot") ?? fig).bottom) - innerHeight, half: svg.height / k / ((105 * 96) / 25.4 / 2) };
-			});
-			const where = `${viewport.width} ${id}`;
-			expect(m.active, where).toBe(true);
-			expect(Math.abs(m.offset), `${where}: svg centred in the stage`).toBeLessThanOrEqual(2);
-			expect(m.over, `${where}: the plate ends inside the slide's room`).toBeLessThanOrEqual(1);
-			expect(m.pageNum, `${where}: the plate clears the page number`).toBeGreaterThanOrEqual(0);
-			expect(m.low, `${where}: foot and caption in the viewport`).toBeLessThanOrEqual(0);
-			expect(m.half, `${where}: at least half the template's 105 mm`).toBeGreaterThanOrEqual(0.99);
-		}
-	}
-	await page.goto(`${url(target)}#slide-2`);
-	await page.locator("#vpk-iso-fig-001 [data-vpk-iso-control]").focus();
-	await page.keyboard.press("End");
-	await expect.poll(() => page.locator("#vpk-iso-fig-001 [data-vpk-iso-readout]").textContent(), { timeout: 2000 }).toBe("gap 1.00");
-	expect(new URL(page.url()).hash, "slider keys stay with the slider").toBe("#slide-2");
-	expect(errors).toEqual([]);
-});
-
 // H6 (reads at 320 px). validateBrief allows a 48-char title and a 40-char meta.corner. The kit's one style draws no
 // corner chrome (the frame holds the drawing and its readout only), so a schema-length title and meta never reach the
 // plate: at every width the frame stays inside the plate and the stage (which clips the cropped SVG) inside the frame, with no corner text at all.
@@ -263,44 +176,6 @@ test("(16) back navigation: the Gap slider, readout and parts agree after End �
 		await page.waitForTimeout(400);
 		expect((await pose()).svg, `${name}: the leave settles on the same pose`).toBe(after.svg);
 	}
-});
-
-// Run 8: a second iso figure on a deck slide inside a hidden container (an inactive tab panel, a
-// narrow-screen variant) measured 0 px. It took half the overflow, so the visible plate ran 91 px
-// past the slide and over the page number, and it was written max-height: 0px, so it stayed
-// invisible once shown. Only rendered SVGs share the room.
-test("(17) deck host: a hidden second figure on the slide neither shrinks the visible fit nor stays at 0 px", async ({ page }) => {
-	const host = file("deck-hidden");
-	fs.mkdirSync(path.join(host, "_figures"), { recursive: true });
-	for (const [id, figId] of [["fig-001", "FIG_001"], ["fig-002", "FIG_002"]]) fs.writeFileSync(path.join(host, `_figures/${id}.iso.json`), JSON.stringify({ ...EXEMPLAR, id, figId }));
-	let html = fs.readFileSync(path.join(SKILL, "assets/templates/slides.html"), "utf8").replace(/\{\{[^}]*\}\}/g, "Filler");
-	const marker = (id: string) => `<!-- vpk-figure:begin engine="iso-kit" id="${id}" src="_figures/${id}.iso.json" --><!-- vpk-figure:end id="${id}" -->`;
-	const lead = '<p class="lead">Filler</p>';
-	const at = html.indexOf(lead, [...html.matchAll(/<section class="slide[^"]*">/g)][1].index) + lead.length;
-	html = `${html.slice(0, at)}\n${marker("fig-001")}\n<div hidden id="alt">\n${marker("fig-002")}\n</div>\n${html.slice(at)}`;
-	const target = path.join(host, "slides.html");
-	fs.writeFileSync(target, html);
-	inject(target);
-	const errors: string[] = [];
-	page.on("pageerror", error => errors.push(error.message));
-	await page.setViewportSize({ width: 1280, height: 800 });
-	await page.goto(`${url(target)}#slide-2`);
-	await page.waitForTimeout(900);
-	const m = await page.locator("#vpk-iso-fig-001").evaluate(fig => {
-		const r = (el: Element) => el.getBoundingClientRect();
-		const slide = fig.closest("section.slide") as HTMLElement;
-		const k = r(slide).height / slide.offsetHeight;
-		const room = r(slide).top + (slide.clientHeight - parseFloat(getComputedStyle(slide).paddingBottom)) * k;
-		return { over: r(fig).bottom - room, pageNum: r(slide.querySelector(".page-num") as Element).top - r(fig).bottom, hidden: (document.querySelector("#vpk-iso-fig-002 svg") as SVGElement).style.maxHeight };
-	});
-	expect(m.over, "the visible plate ends inside the slide's room").toBeLessThanOrEqual(1);
-	expect(m.pageNum, "the visible plate clears the page number").toBeGreaterThanOrEqual(0);
-	expect(m.hidden, "the hidden SVG gets no max-height").toBe("");
-	await page.evaluate(() => {
-		(document.getElementById("alt") as HTMLElement).hidden = false;
-	});
-	expect(await page.locator("#vpk-iso-fig-002 svg").evaluate(svg => svg.getBoundingClientRect().height), "shown later, it renders").toBeGreaterThan(100);
-	expect(errors).toEqual([]);
 });
 
 // G2 J2: under reduced motion styles.css gives every element `transition-duration: 200ms !important`

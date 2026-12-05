@@ -1,6 +1,6 @@
 {
 	"name": "vpk-html",
-	"description": "Renders supplied material into offline, single-file HTML: reports, one-pagers, briefs, memos, decks, changelogs, portfolios, resumes and engineering pages. Two-column story explainers are repo-only: their kit lives in the VPK repository under artifacts/vpk-html/eu26-animation-explained/ and imports VPK app code, so an installed copy outside that repository renders the templates only.",
+	"description": "Renders supplied material into one offline, single-file HTML story document: a two-column layout with Page, Slides, X Threads and Video modes. The story kit lives in the VPK repository under .agents/skills/vpk-html/scripts/story/ and imports VPK app code, so it needs the VPK repository.",
 	"owner": {
 		"name": "Ee Venn Soh",
 		"email": "esoh@atlassian.com"
@@ -8,7 +8,7 @@
 	"plugins": [
 		{
 			"name": "vpk-html",
-			"description": "Renders supplied material into offline, single-file HTML: reports, one-pagers, briefs, memos, decks, changelogs, portfolios, resumes and engineering pages. Two-column story explainers are repo-only: their kit lives in the VPK repository under artifacts/vpk-html/eu26-animation-explained/ and imports VPK app code, so an installed copy outside that repository renders the templates only.",
+			"description": "Renders supplied material into one offline, single-file HTML story document: a two-column layout with Page, Slides, X Threads and Video modes. The story kit lives in the VPK repository under .agents/skills/vpk-html/scripts/story/ and imports VPK app code, so it needs the VPK repository.",
 			"category": "documents",
 			"source": "./",
 			"homepage": "https://github.com/eevennsoh/vpk",

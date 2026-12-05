@@ -2,31 +2,29 @@
 
 Owner of the contract, the content IR and the definition of done for [SKILL.md](../SKILL.md). Load when you lock the contract or content IR in Phase A, or write the closing reply.
 
-Contents: [Lock seven contract fields before any HTML](#lock-seven-contract-fields-before-any-html) · [Question budget](#question-budget) · [Figure engine](#figure-engine) · [Content IR](#content-ir) · [Each mode locks its own brief fields](#each-mode-locks-its-own-brief-fields) · [After two rounds on one element, show variants](#after-two-rounds-on-one-element-show-variants) · [Definition of done](#definition-of-done)
+Contents: [Lock five contract fields before any HTML](#lock-five-contract-fields-before-any-html) · [Question budget](#question-budget) · [Figure engine](#figure-engine) · [Content IR](#content-ir) · [Each mode locks its own brief fields](#each-mode-locks-its-own-brief-fields) · [After two rounds on one element, show variants](#after-two-rounds-on-one-element-show-variants) · [Definition of done](#definition-of-done)
 
 The content IR records the contract and the supplied facts beside the artifact, so a check can prove the page kept them.
 
 Credits: the contract and definition-of-done wording are adapted from kami (MIT).
 
-## Lock seven contract fields before any HTML
+## Lock five contract fields before any HTML
 
 | # | Field | Value |
 |---|---|---|
-| 1 | **Template** | The template |
-| 2 | **Reader job** | The 30-second quick read and the deeper audit |
-| 3 | **Formats** | Always `html`; optionally `pdf`, `landing`, `github`, `artifacts`, `gist`, `mp4` |
-| 4 | **Length or page-weight target** | Plus the review viewport (default 1440×900, the eval viewport) |
-| 5 | **Figures** | Each planned figure and its **engine** (see Figure engine) |
-| 6 | **Review runtime** | On or off. When on, all four return paths ship. Live send turns on by itself when a VPK host answers the handshake, so it is never a choice |
-| 7 | **Verification commands** | The commands you will run and report |
+| 1 | **Reader job** | The 30-second quick read and the deeper audit |
+| 2 | **Formats** | Always `html`; optionally `pdf`, `github`, `artifacts`, `gist`, `mp4` |
+| 3 | **Length or page-weight target** | Plus the review viewport (default 1440×900, the eval viewport) |
+| 4 | **Figures** | Each planned figure and its **engine** (see Figure engine) |
+| 5 | **Verification commands** | The commands you will run and report |
 
 State the contract to the user in one line, then continue:
 
-> Contract: `status-report.html` · decide the 50% rollout in 30 s, audit latency/error/capacity · HTML + PDF · ≤ 2 screens at 1440 · 2 static charts + 1 iso-kit pipeline figure · review runtime off · checks: placeholders, verify, check-html, check-content.
+> Contract: decide the 50% rollout in 30 s, audit latency/error/capacity · HTML + PDF · ≤ 2 screens at 1440 · 2 static charts + 1 iso-kit pipeline figure · checks: placeholders, verify, check-html, check-content.
 
 ## Question budget
 
-Ask at most one compact question, and only when two or more of purpose, audience, hard constraints or success cannot be inferred, when the figure engine is open, or when a product-UI or animation port has neither a production video nor a production route to capture from ([verification § 2](verification.md#reference-is-a-live-route)). When both are open, ask for both in that one question. **Asking ends the turn**: wait for the answer before drafting figures. When you ask, end the message with the rest of the contract as one line in the usual format (all seven fields, including the length/viewport target and the verification commands), with the engine marked open. When nothing needs asking, state the contract and continue; adjust if the user pushes back.
+Ask at most one compact question, and only when two or more of purpose, audience, hard constraints or success cannot be inferred, when the figure engine is open, or when a product-UI or animation port has neither a production video nor a production route to capture from ([verification § 2](verification.md#reference-is-a-live-route)). When both are open, ask for both in that one question. **Asking ends the turn**: wait for the answer before drafting figures. When you ask, end the message with the rest of the contract as one line in the usual format (all five fields, including the length/viewport target and the verification commands), with the engine marked open. When nothing needs asking, state the contract and continue; adjust if the user pushes back.
 
 | Open at contract lock | → Your turn |
 |---|---|
@@ -67,7 +65,7 @@ Every new document gets `artifacts/vpk-html/<slug>/<slug>.content.json`, written
 {
 	"type": "document",
 	"lang": "en",
-	"brief": { "reader_job": { "quick_read": "…", "deep_audit": "…" }, "template": "status-report.html", "formats": ["html"], "acceptance_checks": ["…"] },
+	"brief": { "reader_job": { "quick_read": "…", "deep_audit": "…" }, "formats": ["html"], "acceptance_checks": ["…"] },
 	"content": { "title": "…", "facts": [{ "label": "…", "value": "…" }] }
 }
 ```
@@ -75,24 +73,22 @@ Every new document gets `artifacts/vpk-html/<slug>/<slug>.content.json`, written
 - Only `type`, `lang`, `brief` and `content` are allowed; `content` is optional, so a brief-only sidecar is a valid contract record.
 - `type` is a stem of `references/schemas/*.json`: `document`.
 - `lang` is a language tag such as `en` or `en-GB`.
-- Tooling never requires a sidecar: legacy artifacts and the backend report generator have none. New work always writes one.
+- Tooling never requires a sidecar: legacy artifacts have none. New work always writes one.
 
-A worked example that passes full coverage against a shipped demo: `references/schemas/examples/document.content.json` with `assets/demos/demo-status-report.html`.
+A worked example: `references/schemas/examples/document.content.json`.
 
 ### Brief
 
 | Field | Rule |
 | --- | --- |
 | `reader_job` (required) | `{ quick_read, deep_audit }`, each 1–240 characters |
-| `template` | Optional and unchecked. A story explainer records `figure_engine: "anatomy-hero"`; its layout comes from the story kit, which evals.json names `story-kit` |
-| `formats` (required) | 1–7 of `html, pdf, landing, github, artifacts, gist, mp4`; includes `html` |
-| `acceptance_checks` (required) | the verification commands (field 7) |
+| `formats` (required) | 1–6 of `html, pdf, github, artifacts, gist, mp4`; includes `html` |
+| `acceptance_checks` (required) | the verification commands (field 5) |
 | `audience`, `length_target`, `narrative` | short strings |
 | `viewport` | `{ width: 320–3840, height: 320–3000 }`; `--screenshot` uses it |
 | `size_budget_kb` | 10–20000; a contract target, separate from the 1.57 MB data-URL warning |
 | `figure_engine`, `figure_engine_source` | `none, iso-kit, anatomy-hero, both`; `user, default` |
 | `figures` | ≤ 40 × `{ id, kind, engine, job, tier? }`; kind `chart, diagram, illustration, explainer, film, lab`; engine `static, iso-kit, anatomy-hero`; `tier` (`figure`, `hero`) only for anatomy; `id` equals the root’s `data-vpk-figure` |
-| `review` | `{ runtime: boolean }` |
 | `publish` | `artifacts`, `gist` (GitHub Pages is the `github` format) |
 | `required_facts`, `preserve`, `assumptions`, `explicit_deviations`, `required_assets`, `evidence` | string lists |
 | `target` | `{ surface, viewport, theme, state, element }` for a visual repair |

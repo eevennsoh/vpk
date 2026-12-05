@@ -27,11 +27,9 @@ test("T-P1 classifyTarget maps every kind row, symlinked paths and outside paths
 		["assets/demos/demo-diagram-gantt.html", "demo"],
 		["assets/diagrams/gantt.html", "diagram"],
 		["assets/illustrations/exploded-assembly.html", "illustration"],
-		["assets/landing/docs-site.html", "landing"],
-		["assets/video/landing-demo-separation/index.html", "skip"],
 		["assets/demos/media/nested.html", "artifact"],
 		["assets/demos/not-yet-created.html", "demo"],
-		["assets/templates/one-pager.html", "artifact"],
+		["assets/examples/page-read-path/page-read-path.html", "artifact"],
 	];
 	for (const [rel, kind] of rows) assert.equal(classifyTarget(path.join(SKILL_ROOT, rel)), kind, rel);
 	assert.equal(classifyTarget(path.join(REPO_ROOT, "artifacts/vpk-html/x/x.html")), "artifact");
@@ -41,14 +39,13 @@ test("T-P1 classifyTarget maps every kind row, symlinked paths and outside paths
 	assert.equal(classifyTarget(path.join(virtualRoot, "assets/demos/x.html"), { root: virtualRoot }), "demo");
 });
 
-test("T-P2 the pipeline is idempotent for artifact, demo, diagram, landing and index kinds", async () => {
+test("T-P2 the pipeline is idempotent for artifact, demo, diagram and index kinds", async () => {
 	const { runRuntimePipeline } = await load("runtime/pipeline.mjs");
 	const corrupt = ARTIFACT_PAGE.replace("<style>", "<style>@font-face { font-family: var(--font-mono)\"Geist Mono\"; src: url(data:font/woff2;base64,AA==); } body { font-family: var(--font-mono)\"Geist\", var(--font-sans); } ");
 	const fixtures = [
 		[path.join(REPO_ROOT, "artifacts/vpk-html/x/x.html"), "artifact"],
 		[path.join(SKILL_ROOT, "assets/demos/__fixture.html"), "demo"],
 		[path.join(SKILL_ROOT, "assets/diagrams/__fixture.html"), "diagram"],
-		[path.join(SKILL_ROOT, "assets/landing/__fixture.html"), "landing"],
 		[path.join(SKILL_ROOT, "index.html"), "index"],
 	];
 	for (const [filePath, kind] of fixtures) {

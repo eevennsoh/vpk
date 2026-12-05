@@ -24,18 +24,18 @@ Every mode also carries the document actions in the rail’s tools group, after 
 | Download | saves the file as served (a filled Video export island is blanked), named after the file | hidden, inert | shown | shown |
 | Publish to Gist | confirms, posts to `/api/vpk-html/publish-gist`, shows the link or the preflight findings | hidden, inert | hidden, inert | shown |
 
-The notes panel floats beside the control stack (a bottom sheet at 760px and below), so it never moves the figure or the reading line; Escape inside it closes it and returns focus to Notes. Authored notes render as `<aside class="speaker-notes" aria-hidden="true" hidden>` in their step, the [presentation](presentation.md) shape, and never show on the page or in print. At 760px and below the controls take two rows: the tools above the modes.
+The notes panel floats beside the control stack (a bottom sheet at 760px and below), so it never moves the figure or the reading line; Escape inside it closes it and returns focus to Notes. Authored notes render as `<aside class="speaker-notes" aria-hidden="true" hidden>` in their step and never show on the page or in print. At 760px and below the controls take two rows: the tools above the modes.
 
 | Use exactly | Avoid |
 | --- | --- |
 | Page, Slides, X Threads, Video (labels); `page`, `carousel`, `lifeline`, `theater` (ids) | Story mode, Deck, Twitter, Thread view, Player; the label as an id; a fifth mode |
-| A mode, when the user asks for a mode | a [presentation](presentation.md) deck, an [x-thread](x-thread.md) post or a [video-export](video-export.md) MP4 |
+| A mode, when the user asks for a mode | a separate deck, X post or [video-export](video-export.md) MP4 |
 
 <a id="copy-the-kit-then-rename-its-mode-ids"></a>
 
 ## Import the kit
 
-The kit lives in the skill at `.agents/skills/vpk-html/scripts/story/` and is imported, never copied; its [README](../scripts/story/README.md) holds the full contract. It is repo-only: the timeline inlines VPK app code (`components/ui-custom/hooks/magnetic-proximity-model.ts`). When that file is missing, as in a copy installed outside the VPK repository, say a story explainer needs the VPK repository, offer a template page instead, and stop before Phase C.
+The kit lives in the skill at `.agents/skills/vpk-html/scripts/story/` and is imported, never copied; its [README](../scripts/story/README.md) holds the full contract. It is repo-only: the timeline inlines VPK app code (`components/ui-custom/hooks/magnetic-proximity-model.ts`). When that file is missing, as in a copy installed outside the VPK repository, say a story explainer needs the VPK repository and stop before Phase C.
 
 A story folder holds only its content, its figure and one build file; `artifacts/vpk-html/eu26-animation-explained/` is the worked example. The kit already uses the mode ids above, so there is nothing to rename.
 

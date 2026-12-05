@@ -692,12 +692,6 @@
 			"source": "backend/routes/vpk-html.js"
 		},
 		{
-			"method": "POST",
-			"path": "/api/vpk-html/apply-tokens",
-			"runtimeAdmin": false,
-			"source": "backend/routes/vpk-html.js"
-		},
-		{
 			"method": "GET",
 			"path": "/api/vpk-html/notes",
 			"runtimeAdmin": false,
@@ -1860,18 +1854,6 @@
 					"method": "GET",
 					"path": "/api/vpk-html/*assetPath",
 					"source": "app/api/vpk-html/[...assetPath]/route.ts"
-				}
-			]
-		},
-		{
-			"method": "POST",
-			"nextPath": "/api/vpk-html/apply-tokens",
-			"source": "app/api/vpk-html/apply-tokens/route.ts",
-			"targets": [
-				{
-					"method": "POST",
-					"path": "/api/vpk-html/apply-tokens",
-					"source": "app/api/vpk-html/apply-tokens/route.ts"
 				}
 			]
 		},
