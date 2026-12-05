@@ -1,4 +1,4 @@
-// vpk anatomy mount runtime (ws4b spec sections 4.4 and 6.3; integration K4, K15, K26, R33).
+// vpk anatomy mount runtime (ws4b spec sections 4.4 and 6.3; integration K4, K15, R33).
 // Inlined into <script data-vpk-anatomy-runtime> with `export `, indentation and full-line comments
 // stripped, so: no imports, browser APIs only through `win`, no multi-line strings, and no top-level name
 // shared with the kit subset or the frame loop. Motion helpers follow upstream anatomy references/motion.md.
@@ -45,12 +45,7 @@ export function createAnatomyRuntime(win, loop, kit) {
 	const heroes = new Map();
 	const drops = [];
 	const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-	// K26: never react to events from the review UI.
-	const foreign = event => event.composedPath().some(node => node.matches?.("[data-vpk-review-ui]"));
-	// Every stage handler goes through `on`, so none can forget the guard (decision 18e).
-	const on = (node, names, fn) => names.split(" ").forEach(name => node.addEventListener(name, event => {
-		if (!foreign(event)) fn(event);
-	}));
+	const on = (node, names, fn) => names.split(" ").forEach(name => node.addEventListener(name, fn));
 
 	// Mount-owned slider: pointer, keys, ARIA and the idle tour (R33).
 	function slider(hero) {

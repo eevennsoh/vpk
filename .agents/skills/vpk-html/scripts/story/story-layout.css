@@ -16,7 +16,7 @@ body[data-vpk-layout="story"] [data-vpk-story] :is(p, li, dd) { text-align: star
 body[data-vpk-layout="story"] .page { inline-size: 100% !important; max-inline-size: none !important; margin: 0 !important; padding: 0 !important; }
 body[data-vpk-layout="story"]:not([data-vpk-chrome]),
 body[data-vpk-layout="story"]:not([data-vpk-chrome]) .page { margin: 0 !important; padding: 0 !important; }
-body[data-vpk-layout="story"] :is(.docnav-controls, .vpk-slide-counter, .vpkh-scroll-fade) { display: none !important; }
+body[data-vpk-layout="story"] :is(.docnav-controls, .vpkh-scroll-fade) { display: none !important; }
 
 body[data-vpk-layout="story"] #content[data-vpk-story] {
 	display: block;

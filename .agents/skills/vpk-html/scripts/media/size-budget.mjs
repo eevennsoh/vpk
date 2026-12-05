@@ -73,7 +73,7 @@ function mimeShare(weight, prefix) {
 // One sentence chosen by what makes the document heavy: fonts or images at 40% or more of its bytes.
 export function weightRemedy(weight) {
 	const share = prefix => mimeShare(weight, prefix) / Math.max(1, weight.bytes);
-	if (share("font/") >= 0.4) return `Fonts are ${formatMB(mimeShare(weight, "font/"))}: run build.mjs --inject-runtime <file> to drop invalid @font-face payload, or --refresh-library for skill assets.`;
+	if (share("font/") >= 0.4) return `Fonts are ${formatMB(mimeShare(weight, "font/"))}: rebuild the story with its _figures/build.mjs to drop invalid @font-face payload, or run build.mjs --refresh-library for skill assets.`;
 	if (share("image/") >= 0.4) return `Images are ${formatMB(mimeShare(weight, "image/"))}: re-encode them (WebP q60–72) or link them instead of embedding.`;
 	return "Split the document or move media out of the HTML.";
 }

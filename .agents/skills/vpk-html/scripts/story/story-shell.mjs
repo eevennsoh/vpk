@@ -57,10 +57,12 @@ ${hero}
 </section>
 			</div>
 		</aside>
+		<!-- Generate video, its status and its download only work with a local exporter, so they start hidden and inert;
+		video-view.js reveals Generate when the served copy fills the data-vpk-video-export island with an endpoint. -->
 		<section class="story-video" data-story-video hidden inert aria-label="Video preview">
-			<button type="button" data-video-action="generate" class="story-video-generate">Generate video</button>
+			<button type="button" data-video-action="generate" class="story-video-generate" hidden inert>Generate video</button>
 			<div class="story-video-timeline" data-video-timeline></div>
-			<p class="story-video-status" data-video-status role="status"></p><a class="story-video-download" data-video-download hidden download>Download video</a>
+			<p class="story-video-status" data-video-status role="status" hidden inert></p><a class="story-video-download" data-video-download hidden inert download>Download video</a>
 		</section>
 		<div class="story-reading" data-story-steps>
 			<div class="story-thread-labels" aria-hidden="true"><span>Step</span><span></span><span>Time</span></div>

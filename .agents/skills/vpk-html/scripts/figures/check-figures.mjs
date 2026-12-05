@@ -38,7 +38,7 @@ export const DEFAULT_FIGURE_THRESHOLDS = Object.freeze({
 	hairline: Object.freeze({ runtimeWarnBytes: Infinity, pageWarnBytes: Infinity }),
 });
 const THRESHOLDS_URL = new URL("../../references/checks-thresholds.json", import.meta.url);
-const STALE_RUNTIME = "run build.mjs --inject-runtime (or --build-hero) on this file";
+const STALE_RUNTIME = "rebuild the story with its _figures/build.mjs (buildStory writes the whole file)";
 
 const TAG = "(?:[^>\"']|\"[^\"]*\"|'[^']*')*";
 const bytes = text => Buffer.byteLength(text ?? "", "utf8");

@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const session=process.env.EU26_VIDEO_SESSION||`eu26-coded-video-test-${process.pid}`;
-const artifact=fileURLToPath(new URL('../eu26-animation-explained.html',import.meta.url));
+// The export-enabled copy a local exporter serves: the same file with its data-vpk-video-export island filled before load.
+const exportDir=fs.mkdtempSync(path.join(os.tmpdir(),'eu26-media-ui-'));
+const artifact=path.join(exportDir,'eu26-animation-explained.html');
+fs.writeFileSync(artifact,fs.readFileSync(fileURLToPath(new URL('../eu26-animation-explained.html',import.meta.url)),'utf8').replace(/(<script type="application\/json" data-vpk-video-export>)\{\}(<\/script>)/,`$1${JSON.stringify({endpoint:'https://qa-render.invalid/render',token:'qa-render-key'})}$2`));
 const run=(...args)=>execFileSync('agent-browser',['--session',session,...args],{encoding:'utf8',timeout:45000});
 const evaluate=source=>JSON.parse(run('eval','-b',Buffer.from(source).toString('base64')));
 const scenario=source=>evaluate(`(async()=>{
@@ -24,9 +30,6 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 	try{
 		await t.test('four mode labels are exact and no MP4 is loaded for the HTML preview',()=>{
 			const result=scenario(`
-				let config=document.querySelector('[data-vpk-video-export]');
-				if(!config){config=document.createElement('script');config.type='application/json';config.setAttribute('data-vpk-video-export','');document.body.append(config);}
-				config.textContent=JSON.stringify({endpoint:'https://qa-render.invalid/render',token:'qa-render-key'});
 				window.__qaRenderCalls=[];
 				window.fetch=async(input,init={})=>{
 					const url=String(input),method=init.method||'GET';window.__qaRenderCalls.push({url,method,headers:Object.fromEntries(new Headers(init.headers).entries()),body:init.body||null});
@@ -154,5 +157,5 @@ test('Video is a live HTML preview and rendering starts only from Generate', {ti
 			assert.equal(result.calls.length,2);assert.equal(result.calls[0].method,'POST');assert.equal(result.calls[0].url,'https://qa-render.invalid/render');assert.equal(result.calls[0].headers['x-vpk-render-key'],'qa-render-key');assert.deepEqual(JSON.parse(result.calls[0].body),{variant:'paper',theme:'light'});
 			assert.equal(result.calls[1].method,'GET');assert.equal(result.calls[1].url,'https://qa-render.invalid/jobs/qa-guide');
 		});
-	}finally{run('close');}
+	}finally{run('close');fs.rmSync(exportDir,{recursive:true,force:true});}
 });

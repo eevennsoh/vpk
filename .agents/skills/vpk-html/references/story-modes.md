@@ -115,7 +115,7 @@ Below 1024px the reading column hides and the figure fills the viewport above th
 | Part | Value |
 | --- | --- |
 | Ruler | 84px tall; ticks 14px, intermediate ticks 8px (every 4th is full); mono 10px stamps every 5 seconds; elapsed/total mono 11px, `aria-hidden` |
-| Generate video | inside the timeline row after Fullscreen; `--ill-accent` fill, `--ill-accent-ink` text, 44px tall, 14px inline padding, its own progress label |
+| Generate video | only when the served copy’s `data-vpk-video-export` island names an endpoint, otherwise `hidden` and `inert` with its status and download; inside the timeline row after Fullscreen; `--ill-accent` fill, `--ill-accent-ink` text, 44px tall, 14px inline padding, its own progress label |
 | Removed | title bar, chapter line, visible status line; `aria-valuetext` names time and chapter, `role="status"` is visually hidden |
 | Below 880px height | step padding 12px, h2 28px, summary 15px/1.55, body 13px/1.65, code 11px/1.55, code caption hidden; every chapter fits beside the figure from 1280 × 720 |
 

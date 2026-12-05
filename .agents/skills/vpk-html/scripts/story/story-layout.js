@@ -29,7 +29,7 @@
 		let anchors = [], readingLine = 0, dirtyGeometry = true, queued = false, fallbackFrame = null;
 		let connected = false, destroyed = false, lastScrollY = window.scrollY, userIntentAt = -Infinity, awaitingUserScroll = false;
 		let printOpen = null, printing = false;
-		let syncedIndex = -1, syncedMode = '', syncedFollowing = null, lastFrame = null;
+		let syncedIndex = -1, syncedMode = '', syncedFollowing = null, lastFrame = null, announcedIndex = -1;
 		const interactive = target => target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [role="textbox"]'));
 		const progress = () => {
 			const span = steps[steps.length - 1].time - steps[0].time;
@@ -92,6 +92,12 @@
 			if (syncedFollowing !== following) {
 				for (const button of actions) if (button.dataset.storyAction === 'follow') button.setAttribute('aria-pressed', String(following));
 				syncedFollowing = following;
+			}
+			// Every path that moves the current step ends here (scroll, navigation, and the player's reflect while it plays
+			// or scrubs), so vpk:story-step reports each change once. Unlike vpk:story-frame, nothing seeks the player on it.
+			if (announcedIndex !== index) {
+				announcedIndex = index;
+				root.dispatchEvent(new CustomEvent('vpk:story-step', { bubbles: true, detail: { index, mode } }));
 			}
 		}
 		function measure() {

@@ -89,7 +89,7 @@ const weightOf = (bytes, dataUrls) => ({ bytes, dataUrls, nonMediaBytes: 0, larg
 
 test("T-B6 weightRemedy picks fonts, images or the generic split by the 40% rule", () => {
 	const generic = "Split the document or move media out of the HTML.";
-	assert.match(weightRemedy(weightOf(3000000, { "font/otf": 900000, "font/ttf": 600000 })), /^Fonts are 1\.50 MB: run build\.mjs --inject-runtime <file>/);
+	assert.match(weightRemedy(weightOf(3000000, { "font/otf": 900000, "font/ttf": 600000 })), /^Fonts are 1\.50 MB: rebuild the story with its _figures\/build\.mjs/);
 	assert.match(weightRemedy(weightOf(2000000, { "image/png": 900000 })), /^Images are 0\.90 MB: re-encode them \(WebP q60–72\)/);
 	assert.equal(weightRemedy(weightOf(4428225, { "video/mp4": 3596258 })), generic, "video has no dedicated remedy");
 	assert.equal(weightRemedy(weightOf(2000000, { "font/woff2": 700000, "image/png": 700000 })), generic);

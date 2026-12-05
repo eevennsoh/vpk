@@ -92,7 +92,7 @@ export async function buildHeroFile(filePath, { audit = false, check = false } =
 	const { html, heroes } = await rebuildHeroRegions(before, { baseDir: path.dirname(abs), audit });
 	const changed = html !== before;
 	const auditFailures = heroes.reduce((sum, hero) => sum + (hero.audit?.failures ?? 0), 0);
-	// A failed audit writes nothing (decision 18b): the document stays as it was, like build-figure --inject.
+	// A failed audit writes nothing (decision 18b): the document stays as it was.
 	const written = !check && changed && auditFailures === 0;
 	if (written) fs.writeFileSync(abs, html, "utf8");
 	return { file: abs, heroes, changed, written, stale: check && changed, auditFailures, ok: auditFailures === 0 && !(check && changed) };

@@ -355,42 +355,6 @@ test("T5 runtime script: valid markup, no name clashes, and only three globals",
 	assert.deepEqual([shared.calls.raf, shared.calls.io], [0, 0], "the runtime never calls rAF or new IntersectionObserver itself");
 });
 
-// K26 (decision 18e): every stage handler ignores an event whose composedPath() holds a [data-vpk-review-ui] node.
-// A fake slider hero records its stage listeners; each one is called with a foreign event (it must do nothing at
-// all) and with an ordinary one (it must act), so a handler added without the guard cannot slip through.
-test("T5b K26: every stage handler ignores events from the review UI and acts on ordinary ones", async () => {
-	const { anatomyRuntimeScript } = await load("runtime.mjs");
-	const seen = { writes: 0, wakes: 0, clears: 0, prevented: 0 };
-	const listeners = [];
-	const rect = { left: 0, top: 0, width: 100, height: 100 };
-	const stage = {
-		addEventListener: (name, fn) => listeners.push([name, fn]),
-		setAttribute: () => (seen.writes += 1),
-		matches: () => false,
-		closest: () => null,
-		querySelector: () => svg,
-	};
-	const svg = { getBoundingClientRect: () => rect };
-	const island = { textContent: JSON.stringify({ P: { origin: [0, 0] }, control: { role: "slider", min: 0, max: 10, step: 1, rest: 5, pointer: { axis: "x", from: 0, to: 1 }, tour: { stops: [5, 1], dwell: 2, delay: 1, resume: 3 } }, data: {} }) };
-	const root = { getAttribute: name => (name === "data-vpk-figure" ? "t5b" : null), querySelector: selector => (selector === "[data-vpk-anatomy-data]" ? island : selector === ".iso-stage" ? stage : null) };
-	const loop = { register: () => ({ wake: () => (seen.wakes += 1), unregister() {} }), reducedMotion: () => false, onReducedMotionChange: () => () => {} };
-	const { win } = stubWindow({ loop, heroes: [root] });
-	win.vpkAnatomyQueue = [];
-	win.clearTimeout = () => (seen.clears += 1);
-	vm.runInNewContext(scriptBody(anatomyRuntimeScript()), win);
-	assert.deepEqual(listeners.map(([name]) => name).sort(), ["blur", "focus", "keydown", "pointercancel", "pointerdown", "pointerenter", "pointerleave", "pointermove", "pointerup"]);
-	const review = { matches: selector => selector === "[data-vpk-review-ui]" };
-	const event = (name, path) => ({ type: name, key: "End", clientX: 90, clientY: 50, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, composedPath: () => path, preventDefault: () => (seen.prevented += 1) });
-	const snapshot = () => JSON.stringify(seen);
-	for (const [name, handler] of listeners) {
-		const before = snapshot();
-		handler(event(name, [review, stage]));
-		assert.equal(snapshot(), before, `${name}: a review-UI event changed the hero`);
-		handler(event(name, [stage]));
-		assert.notEqual(snapshot(), before, `${name}: an ordinary event did nothing, so the guard proves nothing`);
-	}
-});
-
 test("T6 truth model: the stamped readout and ARIA come from present(model(rest)), and the serialized functions agree", async () => {
 	for (const [file, build] of [[FIXTURE_MODULE, fixtureBuild], [DIAL_MODULE, dialBuild]]) {
 		const mod = await import(pathToFileURL(file).href);

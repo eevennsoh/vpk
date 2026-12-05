@@ -13,6 +13,7 @@
 		const generateButton = panel.querySelector('[data-video-action="generate"]');
 		const status = panel.querySelector('[data-video-status]');
 		const download = panel.querySelector('[data-video-download]');
+		const show = (element, shown) => { if (element) element.hidden = element.inert = !shown; };
 		let exportStatus = 'idle', pollTimer = null;
 		// The timeline's own aria-valuetext names the chapter, so Video shows no separate chapter line.
 		const sync = () => {};
@@ -26,12 +27,18 @@
 			if (message && !busy) generateButton.dataset.tip = message;
 			else delete generateButton.dataset.tip;
 		};
-		const readConfig = () => JSON.parse(document.querySelector('[data-vpk-video-export]')?.textContent || '{}');
+		const readConfig = () => {
+			try { return JSON.parse(document.querySelector('[data-vpk-video-export]')?.textContent || '{}') || {}; } catch { return {}; }
+		};
+		// The file on disk ships an empty export island, so Generate, its status and its download stay hidden and inert;
+		// only a copy served by a local exporter, with an endpoint in the island, can generate a video.
+		const exportable = typeof readConfig().endpoint === 'string' && readConfig().endpoint !== '';
+		show(generateButton, exportable);
+		show(status, exportable);
 		const generate = async () => {
-			if (exportStatus === 'running') return;
+			if (exportStatus === 'running' || !exportable) return;
 			const config = readConfig();
-			if (!config.endpoint) { renderState('Open the export-enabled preview to generate a video.'); return; }
-			exportStatus = 'running'; download.hidden = true;
+			exportStatus = 'running'; show(download, false);
 			renderState('Preparing your video…', true);
 			try {
 				const result = await fetch(config.endpoint, {
@@ -49,7 +56,7 @@
 						if (current.status === 'complete') {
 							exportStatus = 'complete';
 							download.href = new URL(current.downloadUrl, config.endpoint).href;
-							download.hidden = false; renderState('Your video is ready.'); return;
+							show(download, true); renderState('Your video is ready.'); return;
 						}
 						if (current.status === 'failed') throw new Error(current.error || 'Video generation failed.');
 						renderState('Generating your video…', true);

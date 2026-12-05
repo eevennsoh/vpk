@@ -3,9 +3,9 @@
  *
  * Commands:
  *   node .agents/skills/vpk-html/scripts/build.mjs --refresh-library [--check]   # the committed skill library
- *   node .agents/skills/vpk-html/scripts/build.mjs --inject-runtime <file…>      # user artifacts (kind by path)
- * Both write under .agents/skills/ or artifacts/, so run them unsandboxed. inject-enhancements.mjs
- * and build-index.mjs are aliases of --refresh-library.
+ * It writes under .agents/skills/, so run it unsandboxed. inject-enhancements.mjs and build-index.mjs
+ * are aliases of --refresh-library. Story documents (kind artifact) get the pipeline from buildStory(),
+ * which writes the whole file; no command patches an existing story.
  *
  * Kinds (classifyTarget, first match wins, relative to the realpathed skill root):
  *   index.html → index · assets/demos/*.html → demo
@@ -195,27 +195,6 @@ export function formatRefreshReport(result, { check = false } = {}) {
 		lines.push(`✓ ${count} of ${result.total} files changed`);
 	}
 	return lines.join("\n");
-}
-
-// --inject-runtime body: one pipeline run per file, kind chosen by path.
-export async function injectRuntimeFiles(filePaths) {
-	if (!filePaths || filePaths.length === 0) throw new Error("--inject-runtime requires at least one file path");
-	let changed = 0;
-	let unchanged = 0;
-	for (const filePath of filePaths) {
-		const abs = path.resolve(filePath);
-		if (!fs.existsSync(abs)) throw new Error(`File not found: ${abs}`);
-		const before = fs.readFileSync(abs, "utf8");
-		const after = applyRuntimePipeline(before, { filePath: abs });
-		if (after === before) {
-			unchanged += 1;
-			continue;
-		}
-		fs.writeFileSync(abs, after, "utf8");
-		changed += 1;
-	}
-	console.log(`✓ injected runtime into ${changed} changed, ${unchanged} unchanged file${filePaths.length === 1 ? "" : "s"}`);
-	return { ok: true, changed, unchanged };
 }
 
 // Shared body of the alias CLIs (inject-enhancements.mjs, build-index.mjs). → exit code

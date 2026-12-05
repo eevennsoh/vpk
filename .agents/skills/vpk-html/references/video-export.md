@@ -2,7 +2,7 @@
 
 Owner of MP4 output for [SKILL.md](../SKILL.md). Load when the user asks for an MP4 file, not the Video mode. Video mode plays inside the document and needs nothing from this page ([story modes](story-modes.md#theater-video-the-player-fits-one-viewport)).
 
-Video mode never renders or loads an MP4. Its **Generate video** button posts `{ variant, theme }` to the endpoint in the document’s `data-vpk-video-export` island, with the island’s `token` as `X-VPK-Render-Key`, and polls the returned `statusUrl`. `buildStory()` always writes that island empty, so a story opened from disk or published anywhere has no exporter and Generate video does nothing. A local exporter fills the island in the copy it serves; Download blanks a filled island again.
+Video mode never renders or loads an MP4. Its **Generate video** button posts `{ variant, theme }` to the endpoint in the document’s `data-vpk-video-export` island, with the island’s `token` as `X-VPK-Render-Key`, and polls the returned `statusUrl`. `buildStory()` always writes that island empty, so a story opened from disk or published anywhere has no exporter, and Generate video, its status and its download link stay `hidden` and `inert`. A local exporter fills the island in the copy it serves, and only then does Generate video appear. The render key lives only in that served copy: Download blanks a filled island, Export to PDF prints no script or hidden control, and the finished MP4’s keyed link exists only in the live page.
 
 ## An exporter is per story
 

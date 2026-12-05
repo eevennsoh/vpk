@@ -32,6 +32,32 @@ test('scopeSvgIds prefixes ids and every url(), href and style reference to them
 	assert.equal(scopeSvgIds(svg, 'sf1-'), '<svg><defs><marker id="sf1-arrow"/><clipPath id="sf1-clip"/></defs><style>#sf1-arrow { fill: red } #other { fill: blue }</style><path marker-end="url(#sf1-arrow)" clip-path="url(#sf1-clip)"/><use href="#sf1-arrow"/><use xlink:href="#missing"/></svg>');
 });
 
+test('single-quoted and bare attributes are read, scoped and survive into the built document', { timeout: 60000 }, async () => {
+	const quotedSquare = `<svg viewBox='0 0 10 10' role='img' aria-label='A single-quoted square' data-mark=a&gt;b data-note='say "hi"' focusable><defs><clipPath id='clip'><rect width='10' height='10'/></clipPath></defs><rect id='box' class='vpk-chart-grow keep' tabindex='0' clip-path='url(#clip)' x='2' y='2' width='6' height='6'/><use href='#box'/></svg>`;
+	assert.equal(scopeSvgIds(quotedSquare, 'sf0-').includes(`id="sf0-clip"`) && scopeSvgIds(quotedSquare, 'sf0-').includes(`href="#sf0-box"`), true, 'single-quoted ids and hrefs are scoped');
+	assert.match(stillSvg(quotedSquare), /<rect id='box' class="keep" clip-path='url\(#clip\)'/, 'single-quoted clock classes and focus stops come off');
+	assert.equal(resolveStepFigure(quotedSquare).label, 'A single-quoted square');
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vpk-story-figures-quotes-'));
+	try {
+		const output = path.join(dir, 'quotes.html');
+		await buildStory({ output, title: 'Quotes', description: 'One drawing written with single quotes.', eyebrow: 'Kit / Test', steps: [{ ...steps[2], figure: quotedSquare }], audit: false });
+		const html = fs.readFileSync(output, 'utf8');
+		assert.ok(html.includes('<svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" viewBox="0 0 10 10" data-mark="a&gt;b" data-note="say &quot;hi&quot;" focusable>'), 'the root viewBox keeps all four numbers, and a quote inside a value stays escaped');
+		assert.match(html, /aria-label="A single-quoted square"/, 'the stage takes the single-quoted name');
+		assert.ok(html.includes(`<use href="#sf0-box"/>`), 'a single-quoted reference keeps its scoped target');
+	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('an iso-kit brief becomes a step figure through buildFigure({ fragment: true }), as references/illustrations.md says', async () => {
+	const { buildFigure } = await import('../iso/build-figure.mjs');
+	const built = await buildFigure({ brief: path.join(KIT, '../iso/briefs/exploded-stack.json'), fragment: true });
+	assert.deepEqual(built.findings.filter(finding => finding.severity === 'error'), []);
+	const figures = buildStepFigures([{ ...steps[0], figure: { svg: built.region, label: 'An exploded stack' } }]);
+	assert.deepEqual(figures.model.labels, ['An exploded stack']);
+	assert.match(figures.css, /svg\[data-vpk-iso\]/, 'the iso CSS comes with it');
+	assert.doesNotMatch(figures.hero, /data-vpk-iso-id=|<input\b|vpk-figure:begin/, 'a still: no interactive runtime hook, no Gap control, no region markers');
+});
+
 test('resolveStepFigure reads every library diagram and illustration as a still with an accessible name', () => {
 	const root = path.resolve(KIT, '../..');
 	for (const folder of ['diagrams', 'illustrations']) {

@@ -18,7 +18,6 @@
  *   node scripts/build.mjs --publish <artifacts|gist> <file> [--confirm] [--access private|open|shared] [--name <t>] [--description <t>] [--new] [--public|--private] [--allow-local-paths]
  *   node scripts/build.mjs --write-styles          # regenerate styles.css from tokens.json
  *   node scripts/build.mjs --refresh-library [--check]  # refresh every committed skill HTML through the runtime pipeline (--check: drift guard)
- *   node scripts/build.mjs --inject-runtime <file...>  # apply the runtime pipeline (fonts, theme, runtime modules, enhancements) to artifacts
  *   node scripts/build.mjs --build-hero <file> [--audit] [--check] [--json]   # rebuild anatomy hero regions from _figures/<id>.hero.mjs (anatomy/build-hero.mjs)
  *   node scripts/build.mjs --check-figures <file> [--strict] [--json]   # figure-engine record, anatomy structure and advisories (figures/check-figures.mjs)
  *   node scripts/build.mjs --check-iso <file> [--strict] [--json]   # iso-kit figure audit A1–A12, A15–A17 (iso/audit.mjs); advisory unless --strict
@@ -60,7 +59,6 @@ if (arg === "--check-placeholders") { args.mode = "placeholders"; args.file = ar
 		else if (arg === "--verify") { args.mode = "verify"; args.file = argv[++i]; }
 		else if (arg === "--pdf") { args.mode = "pdf"; args.file = argv[++i]; }
 		else if (arg === "--github") { args.mode = "github"; args.file = argv[++i]; }
-		else if (arg === "--inject-runtime") { args.mode = "inject-runtime"; args.files = argv.slice(i + 1); break; }
 		else if (arg === "--refresh-library") { args.mode = "refresh-library"; }
 		else if (arg === "--check") { args.check = true; }
 		else if (arg in GATE_FLAGS) { args.mode = "gate"; args.gate = GATE_FLAGS[arg]; args.file = argv[++i]; }
@@ -119,14 +117,6 @@ function checkPlaceholders(filePath) {
 		console.log(`  …and ${matches.length - samples.length} more`);
 	}
 	return { ok: false, count: matches.length };
-}
-
-/* ============ --inject-runtime ============ */
-
-// The runtime pipeline (scripts/runtime/pipeline.mjs) picks the steps by each file's kind.
-async function injectRuntime(filePaths) {
-	const { injectRuntimeFiles } = await import("./runtime/pipeline.mjs");
-	return injectRuntimeFiles(filePaths);
 }
 
 /* ============ --sync ============ */
@@ -220,7 +210,6 @@ Usage:
   node scripts/build.mjs --screenshot <file> [--out <dir>] [--theme light|dark|both] [--viewport WxH]   # review captures, light + dark + mobile
   node scripts/build.mjs --publish <artifacts|gist> <file> [--confirm] [--access private|open|shared] [--name <t>] [--description <t>] [--new] [--public|--private] [--allow-local-paths]   # plan, then --confirm
   node scripts/build.mjs --refresh-library [--check]   # refresh committed skill HTML through the runtime pipeline; --check fails on drift
-  node scripts/build.mjs --inject-runtime <file...>   # apply the runtime pipeline (fonts, theme, runtime modules, enhancements) to artifacts
   node scripts/build.mjs --build-hero <file> [--audit] [--check] [--json]   # rebuild anatomy hero regions from their _figures/<id>.hero.mjs; --check fails when stale
   node scripts/build.mjs --check-figures <file> [--strict] [--json]   # figure-engine record (E1–E3), anatomy structure (H1–H8) and advisories (A1–A6)
   node scripts/build.mjs --check-iso <file> [--strict] [--json]   # iso-kit figure audit (A1–A12, A15–A17); advisory, --strict exits 1 on errors
@@ -238,10 +227,6 @@ async function main() {
 	if (args.mode === "placeholders") {
 		const result = checkPlaceholders(args.file);
 		if (!result.ok) process.exitCode = 1;
-		return;
-	}
-	if (args.mode === "inject-runtime") {
-		await injectRuntime(args.files);
 		return;
 	}
 	if (args.mode === "refresh-library") {

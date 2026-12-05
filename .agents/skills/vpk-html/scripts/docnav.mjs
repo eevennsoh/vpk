@@ -40,51 +40,11 @@ function injectBodyScript(html, js, marker) {
 	return html.replace(/<\/body>/i, `\n<script ${marker}>\n${js}\n</script>\n</body>`);
 }
 
+// The section pager the library refresh gives demos and index.html: previous/next, a counter, a progress ring and a
+// short focus on the section it lands on. Stories set data-vpk-docnav="off" and carry their own navigation.
 export function buildDocNavCss() {
 	return `/* vpk presentation mode */
-.speaker-notes {
-\tdisplay: none !important;
-}
-
 @media screen {
-\tbody[data-vpk-motion="deck"] {
-\t\tbackground: var(--paper-background);
-\t\toverflow: hidden;
-\t}
-
-\tbody[data-vpk-motion="deck"] main {
-\t\theight: 100vh;
-\t\tpadding: 0;
-\t\tposition: relative;
-\t\twidth: 100vw;
-\t}
-
-\tbody[data-vpk-motion="deck"] .slide {
-\t\t--vpk-slide-rest-transform: translate(-50%, -50%) scale(var(--vpk-slide-scale, 1));
-\t\t--vpk-slide-enter-from: translate(calc(-50% + 24px), -50%) scale(var(--vpk-slide-scale, 1));
-\t\t--vpk-slide-enter-to: var(--vpk-slide-rest-transform);
-\t\tdisplay: none;
-\t\tleft: 50%;
-\t\tposition: absolute;
-\t\ttop: 50%;
-\t\ttransform: var(--vpk-slide-rest-transform);
-\t\ttransform-origin: center center;
-\t}
-
-\tbody[data-vpk-motion="deck"]:not([data-vpk-deck-ready="true"]) .slide:first-of-type,
-\tbody[data-vpk-motion="deck"] .slide.is-active {
-\t\tdisplay: block;
-\t}
-
-\tbody[data-vpk-motion="deck"] .slide.is-active {
-\t\tanimation: vpk-slide-in var(--vpk-dur-enter) var(--ease-out) both;
-\t}
-
-\tbody[data-vpk-motion="deck"] .slide.is-leaving {
-\t\tanimation: vpk-slide-out var(--vpk-dur-slide-out) var(--ease-out) both;
-\t}
-
-\t.vpk-slide-counter,
 \t.docnav-controls {
 \t\talign-items: center;
 \t\tbackdrop-filter: blur(10px);
@@ -104,7 +64,6 @@ export function buildDocNavCss() {
 \t\tz-index: 2147483001;
 \t}
 
-\t.vpk-slide-counter button,
 \t.docnav-controls button {
 \t\talign-items: center;
 \t\tbackground: transparent;
@@ -122,13 +81,10 @@ export function buildDocNavCss() {
 \t\twidth: 24px;
 \t}
 
-\t.vpk-slide-counter button svg,
 \t.docnav-controls button svg {
 \t\tdisplay: block;
 \t}
 
-\t.vpk-slide-counter button:hover,
-\t.vpk-slide-counter button:focus-visible,
 \t.docnav-controls button:hover,
 \t.docnav-controls button:focus-visible {
 \t\tbackground: var(--vpk-control-surface-hover, var(--accent-soft));
@@ -136,13 +92,11 @@ export function buildDocNavCss() {
 \t\toutline: none;
 \t}
 
-\t.vpk-slide-counter button:disabled,
 \t.docnav-controls button:disabled {
 \t\tcursor: default;
 \t\topacity: 0.35;
 \t}
 
-\t.vpk-nav-counter,
 \t.docnav-counter {
 \t\tcolor: var(--vpk-control-text, var(--muted-text));
 \t\tfont-family: var(--font-mono);
@@ -176,14 +130,11 @@ export function buildDocNavCss() {
 
 \t.vpk-nav-progress__arc {
 \t\tfill: none;
-\t\tstroke-width: 1;
-\t}
-
-\t.vpk-nav-progress__arc {
 \t\tstroke: var(--ink);
 \t\tstroke-dasharray: var(--vpk-progress-circumference, 72.26);
 \t\tstroke-dashoffset: var(--vpk-progress-offset, 72.26);
 \t\tstroke-linecap: round;
+\t\tstroke-width: 1;
 \t\topacity: 0;
 \t\ttransition: stroke-dashoffset 180ms var(--ease-out);
 \t}
@@ -206,78 +157,6 @@ export function buildDocNavCss() {
 \t\tfilter: none !important;
 \t\ttransform: translateY(-2px) !important;
 \t}
-
-\thtml[data-vpk-presenter="true"],
-\thtml[data-vpk-presenter="true"] body {
-\t\theight: 100%;
-\t\toverflow: hidden;
-\t}
-
-\tbody.vpk-presenter-window {
-\t\tbackground: var(--paper-background);
-\t\tcolor: var(--ink);
-\t\tfont-family: var(--font-body);
-\t}
-
-\t.vpk-presenter {
-\t\tdisplay: grid;
-\t\tgap: 24px;
-\t\tgrid-template-columns: minmax(0, 1fr) minmax(280px, 0.44fr);
-\t\theight: 100vh;
-\t\tpadding: 24px;
-\t}
-
-\t.vpk-presenter-preview,
-\t.vpk-presenter-notes {
-\t\tbackground: var(--surface-raised);
-\t\tborder: 1px solid var(--rule);
-\t\tbox-shadow: var(--shadow);
-\t\tmin-width: 0;
-\t\tpadding: 18px;
-\t}
-
-\t.vpk-presenter-preview-frame {
-\t\talign-items: center;
-\t\taspect-ratio: 280 / 158;
-\t\tbackground: var(--paper);
-\t\tborder: 1px solid var(--rule);
-\t\tdisplay: flex;
-\t\tjustify-content: center;
-\t\toverflow: hidden;
-\t}
-
-\t.vpk-presenter-preview-frame .slide {
-\t\tdisplay: block !important;
-\t\tposition: static !important;
-\t\ttransform: scale(0.28) !important;
-\t\ttransform-origin: center center !important;
-\t}
-
-\t.vpk-presenter-kicker {
-\t\tcolor: var(--muted-text);
-\t\tfont-family: var(--font-body);
-\t\tfont-size: 13px;
-\t\tletter-spacing: 0;
-\t\tmargin-bottom: 10px;
-\t\ttext-transform: none;
-\t}
-
-\t.vpk-presenter-notes-text {
-\t\tfont-size: 22px;
-\t\tline-height: 1.45;
-\t\twhite-space: pre-wrap;
-\t}
-
-\t.vpk-presenter-timer {
-\t\tcolor: var(--muted-text);
-\t\tfont-family: var(--font-mono);
-\t\tfont-size: 14px;
-\t\tmargin-top: 20px;
-\t}
-
-\tbody.vpk-presenter-window .vpk-theme-toggle {
-\t\tdisplay: none !important;
-\t}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -287,21 +166,14 @@ export function buildDocNavCss() {
 }
 
 @media print {
-\t.speaker-notes,
-\t.vpk-slide-counter,
-\t.docnav-controls,
-\t.vpk-presenter {
+\t.docnav-controls {
 \t\tdisplay: none !important;
 \t}
 
-\tbody[data-vpk-motion="deck"] .slide,
 \tbody[data-vpk-docnav] main > section {
 \t\tanimation: none !important;
 \t\ttransition: none !important;
 \t\ttransform: none !important;
-\t}
-
-\tbody[data-vpk-docnav] main > section {
 \t\topacity: 1 !important;
 \t\tfilter: none !important;
 \t}
@@ -318,115 +190,15 @@ export function buildDocNavJs() {
 \t\t: [...document.querySelectorAll('main h1, main h2, main section[id]')]
 \t\t\t.filter(el => el.getBoundingClientRect().height > 0);
 \tif (targets.length < 2) return;
-\tconst channel = (() => {
-\t\ttry { return new BroadcastChannel('vpk-deck'); }
-\t\tcatch { return null; }
-\t})();
-\tlet activeIndex = readPresenterIndex();
+\tlet activeIndex = 0;
 \tlet focusTimer = 0;
 \tlet manualTimer = 0;
-\tlet presenterWindow = null;
-\tlet startedAt = Date.now();
-\tlet controls = null;
-\tlet lastBroadcastIndex = -1;
-
-\tfunction readPresenterIndex() {
-\t\tconst match = location.hash.match(/presenter-section-(\\d+)/);
-\t\tif (!match) return 0;
-\t\treturn Math.max(0, Math.min(targets.length - 1, Number(match[1]) - 1));
-\t}
-
-\tfunction sectionTitle(section) {
-\t\treturn (section.querySelector('h1,h2,h3,.title')?.textContent || 'Section').trim();
-\t}
-
-\tfunction sectionNotes(section) {
-\t\treturn (section.querySelector('.speaker-notes')?.textContent || '').trim() || 'No speaker notes for this section.';
-\t}
 
 \tfunction progressSvg() {
 \t\treturn '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
 \t}
 
-\tfunction clonePreview(section) {
-\t\tconst clone = section?.cloneNode(true);
-\t\tclone?.querySelectorAll('.speaker-notes').forEach(note => note.remove());
-\t\treturn clone;
-\t}
-
-\tfunction broadcast() {
-\t\tif (activeIndex === lastBroadcastIndex) return;
-\t\tlastBroadcastIndex = activeIndex;
-\t\tconst payload = { type: 'state', index: activeIndex, total: targets.length, title: sectionTitle(targets[activeIndex]), notes: sectionNotes(targets[activeIndex]) };
-\t\ttry { channel?.postMessage(payload); } catch { /* noop */ }
-\t\ttry { presenterWindow?.postMessage({ source: 'vpk-deck', ...payload }, '*'); } catch { /* noop */ }
-\t}
-
-\tfunction updateControls() {
-\t\tif (!controls) return;
-\t\tconst prevButton = controls.querySelector('[data-docnav-prev]');
-\t\tconst nextButton = controls.querySelector('[data-docnav-next]');
-\t\tconst counter = controls.querySelector('.docnav-counter');
-\t\tconst arc = controls.querySelector('[data-vpk-progress-arc]');
-\t\tif (prevButton) prevButton.disabled = activeIndex === 0;
-\t\tif (nextButton) nextButton.disabled = activeIndex === targets.length - 1;
-\t\tif (counter) counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
-\t\tif (arc) {
-\t\t\tconst radius = Number(arc.getAttribute('r') || 11.5);
-\t\t\tconst circumference = 2 * Math.PI * radius;
-\t\t\tconst progress = targets.length <= 1 ? 0 : activeIndex / (targets.length - 1);
-\t\t\tarc.style.setProperty('--vpk-progress-circumference', String(circumference));
-\t\t\tarc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
-\t\t\tarc.style.opacity = progress <= 0 ? '0' : '1';
-\t\t}
-\t}
-
-\tfunction buildPresenter() {
-\t\tdocument.documentElement.dataset.vpkPresenter = 'true';
-\t\tdocument.body.className = (document.body.className + ' vpk-presenter-window').trim();
-\t\tdocument.body.innerHTML = '<main class="vpk-presenter"><section class="vpk-presenter-preview"><p class="vpk-presenter-kicker">Next section</p><div class="vpk-presenter-preview-frame" data-vpk-next-preview></div></section><section class="vpk-presenter-notes"><p class="vpk-presenter-kicker" data-vpk-presenter-title></p><div class="vpk-presenter-notes-text" data-vpk-presenter-notes contenteditable="true" role="textbox" aria-label="Speaker notes" spellcheck="false"></div><p class="vpk-presenter-timer" data-vpk-presenter-timer></p></section></main>';
-\t\tconst title = document.querySelector('[data-vpk-presenter-title]');
-\t\tconst notes = document.querySelector('[data-vpk-presenter-notes]');
-\t\tconst timer = document.querySelector('[data-vpk-presenter-timer]');
-\t\tconst preview = document.querySelector('[data-vpk-next-preview]');
-\t\tfunction render(payload = {}) {
-\t\t\tconst current = payload.index ?? activeIndex;
-\t\t\tconst bounded = Math.max(0, Math.min(targets.length - 1, current));
-\t\t\tconst next = clonePreview(targets[Math.min(targets.length - 1, bounded + 1)]);
-\t\t\tif (title) title.textContent = 'Section ' + String(bounded + 1) + ' / ' + targets.length + ' - ' + (payload.title || sectionTitle(targets[bounded]));
-\t\t\tif (notes) notes.textContent = payload.notes || sectionNotes(targets[bounded]);
-\t\t\tif (preview) {
-\t\t\t\tpreview.textContent = '';
-\t\t\t\tif (next) preview.append(next);
-\t\t\t}
-\t\t}
-\t\trender();
-\t\tsetInterval(() => {
-\t\t\tconst elapsed = Math.floor((Date.now() - startedAt) / 1000);
-\t\t\tif (timer) timer.textContent = Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0');
-\t\t}, 500);
-\t\tchannel?.addEventListener('message', event => {
-\t\t\tif (event.data?.type === 'state') render(event.data);
-\t\t});
-\t\twindow.addEventListener('message', event => {
-\t\t\tif (event.data?.source === 'vpk-deck' && event.data?.type === 'state') render(event.data);
-\t\t});
-\t\tdocument.addEventListener('keydown', event => {
-\t\t\tif (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-\t\t\t\tif (channel) channel.postMessage({ type: 'request', delta: 1 });
-\t\t\t}
-\t\t\tif (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-\t\t\t\tif (channel) channel.postMessage({ type: 'request', delta: -1 });
-\t\t\t}
-\t\t});
-\t}
-
-\tif (location.hash.startsWith('#presenter')) {
-\t\tbuildPresenter();
-\t\treturn;
-\t}
-
-\tcontrols = document.createElement('nav');
+\tconst controls = document.createElement('nav');
 \tcontrols.className = 'docnav-controls';
 \tcontrols.setAttribute('aria-label', 'Document section navigation');
 \tcontrols.innerHTML = '<button type="button" data-docnav-prev aria-label="Previous section">' + ${JSON.stringify(ICON_ARROW_UP)} + '</button><span class="docnav-counter" aria-live="polite"></span><span class="vpk-nav-next-wrap"><button type="button" data-docnav-next aria-label="Next section">' + ${JSON.stringify(ICON_ARROW_DOWN)} + '</button>' + progressSvg() + '</span>';
@@ -434,15 +206,28 @@ export function buildDocNavJs() {
 
 \tconst prevButton = controls.querySelector('[data-docnav-prev]');
 \tconst nextButton = controls.querySelector('[data-docnav-next]');
+\tconst counter = controls.querySelector('.docnav-counter');
+\tconst arc = controls.querySelector('[data-vpk-progress-arc]');
 
-\tfunction setActive(index, shouldBroadcast = true) {
+\tfunction updateControls() {
+\t\tprevButton.disabled = activeIndex === 0;
+\t\tnextButton.disabled = activeIndex === targets.length - 1;
+\t\tcounter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
+\t\tconst radius = Number(arc.getAttribute('r') || 11.5);
+\t\tconst circumference = 2 * Math.PI * radius;
+\t\tconst progress = activeIndex / (targets.length - 1);
+\t\tarc.style.setProperty('--vpk-progress-circumference', String(circumference));
+\t\tarc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
+\t\tarc.style.opacity = progress <= 0 ? '0' : '1';
+\t}
+
+\tfunction setActive(index) {
 \t\tactiveIndex = Math.max(0, Math.min(targets.length - 1, index));
 \t\ttargets.forEach((target, targetIndex) => {
 \t\t\ttarget.classList.toggle('is-docnav-active', targetIndex === activeIndex);
 \t\t});
 \t\tupdateControls();
 \t\tdocument.body.dataset.docnavReady = 'true';
-\t\tif (shouldBroadcast) broadcast();
 \t}
 
 \tfunction setFocusMode() {
@@ -488,23 +273,11 @@ export function buildDocNavJs() {
 \t\tif (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
 \t\tconst editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
 \t\tif (editable) return;
-\t\tif (event.key.toLowerCase() === 'p') { event.preventDefault(); openPresenter(); return; }
 \t\tif (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 \t\tevent.preventDefault();
-\t\tconst delta = event.key === 'ArrowDown' ? 1 : -1;
-\t\tgo(delta);
+\t\tgo(event.key === 'ArrowDown' ? 1 : -1);
 \t});
 
-\tfunction openPresenter() {
-\t\tconst url = new URL(location.href);
-\t\turl.hash = 'presenter-section-' + String(activeIndex + 1);
-\t\ttry { presenterWindow = window.open(url.href, 'vpk-presenter', 'popup,width=1180,height=760'); }
-\t\tcatch { /* noop */ }
-\t}
-
-\tchannel?.addEventListener('message', event => {
-\t\tif (event.data?.type === 'request') go(Number(event.data.delta || 0));
-\t});
 \tdocument.addEventListener('scroll', () => setActive(currentIndex()), { passive: true });
 \tdocument.addEventListener('wheel', releaseFocusModeSoon, { passive: true });
 \tdocument.addEventListener('touchstart', releaseFocusModeSoon, { passive: true });

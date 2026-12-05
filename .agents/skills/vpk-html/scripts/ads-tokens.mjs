@@ -25,7 +25,7 @@ import { resolveRepoRoot } from "./repo-root.mjs";
 const SKILL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TOKENS_FILE = path.join(SKILL_ROOT, "references", "tokens.json");
 
-// role -> ADS token. Grouped as references/design.md § ADS token map lists them.
+// role -> ADS token, grouped by role. This map is the only copy; references/production.md § Tokens describes it.
 export const ADS_TOKEN_MAP = Object.freeze({
 	// Page and surfaces: pure white in light (elevation.surface).
 	paper: "elevation.surface",

@@ -258,7 +258,7 @@ export function collectSmilMotionIssues(source) {
 	}
 	if (gated) {
 		const starters = [...source.matchAll(STARTER_SCRIPT)];
-		if (starters.length === 0) push("SMIL animations require a data-vpk-smil-starter script (run build.mjs --inject-runtime <file>)");
+		if (starters.length === 0) push("SMIL animations require a data-vpk-smil-starter script (rebuild the story with its _figures/build.mjs, or run build.mjs --refresh-library for skill assets)");
 		else if (starters.some(match => !match[1].includes("prefers-reduced-motion"))) push("data-vpk-smil-starter must return early under prefers-reduced-motion: reduce");
 	}
 	const ranges = smilMaskedRanges(source);

@@ -117,7 +117,7 @@ test("T-P5 every marked runtime block fits its budget, carries its markers and v
 	}
 });
 
-test("T-P6 --inject-runtime output for an artifact is complete, valid, carries no docnav, and drops the starter with the SVG", async () => {
+test("T-P6 the pipeline output for an artifact (what buildStory writes) is complete, valid, carries no docnav, and drops the starter with the SVG", async () => {
 	const { applyRuntimePipeline } = await load("runtime/pipeline.mjs");
 	const { validateHtmlString } = await load("check-html.mjs");
 	const filePath = path.join(REPO_ROOT, "artifacts/vpk-html/x/x.html");

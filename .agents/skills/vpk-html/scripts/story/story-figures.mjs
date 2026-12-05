@@ -40,29 +40,70 @@ export function extractSvg(html, label = 'figure') {
 	throw new Error(`buildStory: ${label} has an unclosed <svg>`);
 }
 
-const attributeValue = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? null;
+// SVG attributes come double-quoted, single-quoted or bare. TAG matches an opening tag whose attribute values may hold
+// `>`; ATTRIBUTE reads one attribute with its leading whitespace. An edited attribute is written back double-quoted.
+const ATTRIBUTE_SOURCE = String.raw`(\s+)([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+)))?`;
+const ATTRIBUTES_SOURCE = `(?:${ATTRIBUTE_SOURCE.replace(/\((?!\?)/g, '(?:')})*`;
+const ATTRIBUTE = new RegExp(ATTRIBUTE_SOURCE, 'g');
+const TAG = new RegExp(String.raw`<([a-zA-Z][\w:.-]*)(${ATTRIBUTES_SOURCE})(\s*\/?)>`, 'g');
+const firstTag = svg => new RegExp(`^${TAG.source}`).exec(svg)[0];
+const quoted = value => `"${value.replaceAll('"', '&quot;')}"`;
+
+// The attributes of one opening tag, in order: [{ space, name, value }], value null for a bare attribute.
+export function parseAttributes(openTag) {
+	const inner = openTag.replace(/^<[a-zA-Z][\w:.-]*/, '').replace(/\/?>$/, '');
+	return [...inner.matchAll(ATTRIBUTE)].map(([, space, name, double, single, bare]) => ({ space, name, value: double ?? single ?? bare ?? null }));
+}
+
+// Rewrites attributes in every tag: edit(tag, name, value) returns undefined to keep one as written, null to drop it,
+// or a new value. A tag nobody edits keeps its exact bytes.
+function editAttributes(svg, edit) {
+	return svg.replace(TAG, (whole, tag, attributes, tail) => {
+		let changed = false;
+		const next = attributes.replace(ATTRIBUTE, (match, space, name, double, single, bare) => {
+			const result = edit(tag, name, double ?? single ?? bare ?? null);
+			if (result === undefined) return match;
+			changed = true;
+			return result === null ? '' : `${space}${name}=${quoted(result)}`;
+		});
+		return changed ? `<${tag}${next}${tail}>` : whole;
+	});
+}
+
+const attributeValue = (openTag, name) => parseAttributes(openTag).find(attribute => attribute.name === name)?.value ?? null;
 
 // A still drawing: no SMIL, no CSS-clock reveal classes, no focus stops or tooltip points, no full-canvas fill.
 export function stillSvg(svg) {
-	return svg
-		.replace(SMIL, '')
-		.replace(/\sclass="([^"]*)"/g, (_match, value) => {
-			const kept = value.split(/\s+/).filter(name => name && !CLOCK_CLASSES.has(name));
-			return kept.length ? ` class="${kept.join(' ')}"` : '';
-		})
-		.replace(/\s(?:tabindex="[^"]*"|role="button"|data-vpk-point(?:="[^"]*")?)/g, '')
-		.replace(/<rect\b(?=[^>]*\swidth="100%")(?=[^>]*\sheight="100%")[^>]*\/>/g, '');
+	const canvas = new RegExp(String.raw`<rect(${ATTRIBUTES_SOURCE})\s*\/>`, 'g');
+	return editAttributes(svg.replace(SMIL, ''), (_tag, name, value) => {
+		if (name === 'class') {
+			const classes = (value ?? '').split(/\s+/).filter(Boolean);
+			const kept = classes.filter(className => !CLOCK_CLASSES.has(className));
+			return kept.length === classes.length ? undefined : kept.length ? kept.join(' ') : null;
+		}
+		if (name === 'tabindex' || name === 'data-vpk-point' || (name === 'role' && value === 'button')) return null;
+		return undefined;
+	}).replace(canvas, (rect, attributes) => {
+		const read = name => attributeValue(`<rect${attributes}>`, name);
+		return read('width') === '100%' && read('height') === '100%' ? '' : rect;
+	});
 }
 
 // Prefixes every id, and every reference to it, so several drawings can share one document.
 export function scopeSvgIds(svg, prefix) {
-	const ids = new Set([...svg.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]));
+	const ids = new Set();
+	for (const [openTag] of svg.matchAll(TAG)) {
+		const id = attributeValue(openTag, 'id');
+		if (id) ids.add(id);
+	}
 	if (!ids.size) return svg;
 	const scoped = id => (ids.has(id) ? `${prefix}${id}` : id);
-	return svg
-		.replace(/\sid="([^"]+)"/g, (_match, id) => ` id="${scoped(id)}"`)
+	return editAttributes(svg, (_tag, name, value) => {
+		if (name === 'id' && value) return scoped(value);
+		if ((name === 'href' || name === 'xlink:href') && value?.startsWith('#') && ids.has(value.slice(1))) return `#${scoped(value.slice(1))}`;
+		return undefined;
+	})
 		.replace(/url\(\s*(['"]?)#([^\s)'"]+)\1\s*\)/g, (_match, _quote, id) => `url(#${scoped(id)})`)
-		.replace(/(\s(?:xlink:)?href=")#([^"]+)"/g, (_match, lead, id) => `${lead}#${scoped(id)}"`)
 		.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (_match, open, css, close) => `${open}${css.replace(/#([A-Za-z][\w-]*)/g, (hit, id) => (ids.has(id) ? `#${scoped(id)}` : hit))}${close}`);
 }
 
@@ -81,7 +122,7 @@ export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' }
 		svg = svg.replaceAll(from, to);
 	}
 	if (/\{\{[^}]*\}\}/.test(svg)) throw new Error(`buildStory: figure ${spec.asset ?? 'inline'} still has a {{placeholder}}; fill it with replace`);
-	const label = spec.label ?? attributeValue(svg.match(/<svg\b[^>]*>/i)[0], 'aria-label') ?? fallback;
+	const label = spec.label ?? attributeValue(firstTag(svg), 'aria-label') ?? fallback;
 	if (!label) throw new Error(`buildStory: figure ${spec.asset ?? 'inline'} needs a label (its accessible name)`);
 	return { svg: stillSvg(svg), label, key: spec.asset ? JSON.stringify([spec.asset, spec.replace ?? {}, spec.label ?? '']) : svg };
 }
@@ -90,10 +131,10 @@ export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' }
 function nestedSvg(svg, prefix) {
 	const [width, height] = STORY_FIGURE_VIEWBOX;
 	const scopedSvg = scopeSvgIds(svg, prefix);
-	const open = scopedSvg.match(/<svg\b[^>]*>/i)[0];
-	const kept = [...open.slice(4, -1).matchAll(/\s([\w:-]+)(?:="([^"]*)")?/g)]
-		.filter(([, name]) => !DROPPED_ROOT_ATTRIBUTES.test(name))
-		.map(([, name, value]) => (value === undefined ? ` ${name}` : ` ${name}="${value}"`))
+	const open = firstTag(scopedSvg);
+	const kept = parseAttributes(open)
+		.filter(({ name }) => !DROPPED_ROOT_ATTRIBUTES.test(name))
+		.map(({ name, value }) => (value === null ? ` ${name}` : ` ${name}=${quoted(value)}`))
 		.join('');
 	return `<svg x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"${kept}>${scopedSvg.slice(open.length)}`;
 }

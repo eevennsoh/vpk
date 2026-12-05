@@ -184,10 +184,10 @@ export function unitView(cfg, pose, unit) {
 }
 
 // The DOM side. `x` carries what runtime.mjs mount() already built: { win, loop, core, stage, root, svg, attr, find, role,
-// setText, restore, now, fromReview, line, measure, toView, clocks: { tween, tset, tval, tdone, spring, stepS } }. Returns the
+// setText, restore, now, line, measure, toView, clocks: { tween, tset, tval, tdone, spring, stepS } }. Returns the
 // print pose and the stillness getter for the shared rest motion.
 export function mountStates(x) {
-	const { loop, core, stage, root, svg, attr, find, role, setText, speak, restore, now, fromReview, line, measure, toView, clocks: C } = x;
+	const { loop, core, stage, root, svg, attr, find, role, setText, speak, restore, now, line, measure, toView, clocks: C } = x;
 	const cfg = JSON.parse(attr(stage, "states") || "null");
 	if (!cfg || !Array.isArray(cfg.states) || cfg.states.length < 2) throw new Error("states");
 	const step = attr(stage, "behavior") === "step";
@@ -353,7 +353,6 @@ export function mountStates(x) {
 	};
 	const hoverable = step || cfg.input !== "pointer-x";
 	stage.addEventListener("pointermove", e => {
-		if (fromReview(e)) return;
 		if (!step) {
 			if (st.sc.drag) return void scrub({ type: "move", x: xOf(e) });
 			if (e.pointerType === "mouse" && cfg.input === "pointer-x") scrub({ type: "hover", x: xOf(e) });
@@ -368,13 +367,12 @@ export function mountStates(x) {
 	});
 	if (step) {
 		stage.addEventListener("click", e => {
-			if (fromReview(e)) return;
 			st.block = st.hover;
 			commitStep(stepReducer({ at: st.at }, { type: "click" }, model));
 		});
 	} else {
 		stage.addEventListener("pointerdown", e => {
-			if (fromReview(e) || cfg.input === "keys" || (e.pointerType === "mouse" && e.button)) return;
+			if (cfg.input === "keys" || (e.pointerType === "mouse" && e.button)) return;
 			if (stage.setPointerCapture && e.pointerId !== undefined) try {
 				stage.setPointerCapture(e.pointerId);
 			} catch (error) {
@@ -391,7 +389,7 @@ export function mountStates(x) {
 		}
 	}
 	stage.addEventListener("keydown", e => {
-		if (fromReview(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
 		if (step) {
 			const next = stepReducer({ at: st.at }, { type: "key", key: e.key }, model);
 			if (!next.handled) return;

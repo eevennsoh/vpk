@@ -5,8 +5,7 @@
 //   buildScene(brief) → Scene                        camera fit, painter order, layers, guides, labels
 //   renderFigure(scene, { src }) → { region, svg, sizes }
 //   renderIsoFigure(brief, { src }) → { region, sizes: { region, svg } }   (ws4b engine demo)
-//   buildFigure({ brief, … }) → page / fragment      build-figure.mjs; never writes
-//   injectIsoFigures(file, { check })                --inject: rebuild src regions, meta, pipeline
+//   buildFigure({ brief, … }) → page / fragment      build-figure.mjs; never writes (a fragment is a story step figure)
 //   auditHtml(html) / auditHtmlFile(file) / formatFindings(result)   A1–A12, A15–A17
 //   isoStyleTag(), isoRuntimeScript(), isoRuntimeBlock(), hasIsoFigures(html)   the `vpk-iso` block
 // Browser: window.vpkIso (runtime.mjs), motion through window.vpkFrameLoop (runtime/frame-loop.mjs).
@@ -18,5 +17,5 @@ export { enterAnimation, fadeAnimation, manualTiming } from "./motion.mjs";
 export { renderDefs, renderFigure, renderLabels, renderPart, renderPlate, renderRegion, renderSvg } from "./emit.mjs";
 export { auditHtml, auditHtmlFile, auditScene, auditSvg, formatFindings } from "./audit.mjs";
 export { ISO_BUDGET_BYTES, ISO_RUNTIME_ID, hasIsoFigures, isoRuntimeBlock, isoRuntimeBlockBody, isoRuntimeScript, isoStyleTag } from "./inline.mjs";
-export { buildFigure, injectIsoFigures, injectIsoRegions, loadBrief, renderIsoFigure } from "./build-figure.mjs";
+export { buildFigure, loadBrief, renderIsoFigure } from "./build-figure.mjs";
 export { ISO_CSS } from "./runtime-css.mjs";

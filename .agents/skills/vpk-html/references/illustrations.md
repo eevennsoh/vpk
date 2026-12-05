@@ -196,21 +196,30 @@ Human checks (the rubric): **H1** the point is obvious in 5 s; **H2** craft (lin
 
 The viewBox height of a figure shrinks to its drawing plus the camera pad (a 720 × 450 brief renders 720 × 318 for the Done column), and the svg fills its frame up to 1.5 times its viewBox width. Every document with an iso figure inlines the same runtime block (the style’s CSS, the select blink and the runtime), measured against one budget, `ISO_BUDGET_BYTES` = 53,248 B in `scripts/iso/inline.mjs` (50,380 B measured 2026-10-27 with the step, scrub and variant runtime and the camera tour).
 
-**Commands** (writes under `.agents/skills/` or `artifacts/` are unsandboxed):
+**Commands** (writes under `.agents/skills/` are unsandboxed):
 
 ```bash
-# brief → standalone page (validate, audit, runtime pipeline, check-html; exit 1 on any failure)
-node .agents/skills/vpk-html/scripts/iso/build-figure.mjs --brief _figures/fig-001.iso.json --out fig.html
-# in a document: keep briefs in _figures/, place empty regions, then inject (idempotent)
-#   <!-- vpk-figure:begin engine="iso-kit" id="fig-001" src="_figures/fig-001.iso.json" --><!-- vpk-figure:end id="fig-001" -->
-node .agents/skills/vpk-html/scripts/iso/build-figure.mjs --inject artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/iso/build-figure.mjs --inject artifacts/vpk-html/<slug>/<slug>.html --check   # exit 1 if stale
-# checks
-node .agents/skills/vpk-html/scripts/check-html.mjs artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/build.mjs --check-iso artifacts/vpk-html/<slug>/<slug>.html --strict
+# brief → standalone page (validate, audit, runtime pipeline, check-html; exit 1 on any failure): preview and audit a brief
+node .agents/skills/vpk-html/scripts/iso/build-figure.mjs --brief artifacts/vpk-html/<slug>/_figures/fig-001.iso.json --out output/vpk-html/<slug>/fig-001.html
+node .agents/skills/vpk-html/scripts/build.mjs --check-iso output/vpk-html/<slug>/fig-001.html --strict
 ```
 
-`build-figure.mjs` also takes `--style manual` (any other value is a usage error), `--fragment` (region only), `--no-runtime` and `--print-bytes`. `--inject` rebuilds only regions with a `src` (relative to the document’s folder, no `..`), keeps the plate root’s `data-vpk-id`/`data-vpk-revision`, inserts the engine meta when absent and runs the runtime pipeline. An audit error is fatal: it exits 1 and leaves the document as it was. Place regions in the body: a marker inside `<script>` or `<style>` text is ignored with a warning. Copying a plate from `assets/illustrations/` by hand also works; then run `build.mjs --inject-runtime <file>`.
+`build-figure.mjs` also takes `--style manual` (any other value is a usage error), `--fragment` (region only, printed), `--no-runtime` and `--print-bytes`. An audit error is fatal: it exits 1 and writes nothing.
+
+### Iso drawings as step figures
+
+A story never takes a region patched into its HTML; its build file hands the drawing to `buildStory()` as a step figure. A library illustration is `{ asset: 'illustrations/<name>.html', label }`. A drawing of your own is a brief in `_figures/`, built in the build file:
+
+```js
+// artifacts/vpk-html/<slug>/_figures/build.mjs
+import { buildFigure } from '../../../../.agents/skills/vpk-html/scripts/iso/build-figure.mjs';
+
+const drop = await buildFigure({ brief: path.resolve(dir, 'fig-001.iso.json'), fragment: true });
+if (drop.findings.some(finding => finding.severity === 'error')) throw new Error('fig-001 fails the iso audit');
+// steps: [{ id: 'drop', …, figure: { svg: drop.region, label: 'A card lands in the Done column' } }, …]
+```
+
+The kit reads the region’s `<svg>` as a still like any step figure: the rest pose with its labels, the iso CSS, and no `select`, `explode` or tour runtime, so a brief’s `interact` does nothing in a story. Rebuilding the story rebuilds the drawing from the brief. To show a pose other than rest, write a brief for that pose.
 
 **Runtime.** The pipeline adds one `vpk-iso` block (`<style data-vpk-iso-css>` plus `<script data-vpk-iso-runtime>`, one block for every document, within `ISO_BUDGET_BYTES`; the kit’s locals are renamed, the frame loop’s are not) whenever a document has an `svg[data-vpk-iso-id]`, and removes it when none remains. `window.vpkIso` drives `select` and `explode`, keyboard and live regions; `window.__vpkIsoRehearsal` (and `__vpkRehearsal` when absent) delegates to `window.vpkSmil` for captures. Printing (`beforeprint` through the frame loop’s `rest`, or a print media change) writes one rest frame, because the print CSS cannot reach the runtime’s guide and leader `d` or the active stroke; `afterprint` puts the interactive state back. A native range input stands in for an SVG drag handle, so the control is keyboard- and AT-accessible without custom ARIA; it carries `autocomplete="off"`, so after Back the browser does not restore a gap the figure no longer shows.
 

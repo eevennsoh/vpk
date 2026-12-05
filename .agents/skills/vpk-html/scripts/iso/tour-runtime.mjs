@@ -57,11 +57,11 @@ export function tourFrame(points, pad, vb) {
 }
 
 // The DOM side. `x` carries what runtime.mjs mount() built: { win, loop, core, stage, root, svg, attr, find, setText, speak,
-// now, fromReview, keys, clocks: { tween, tval, tdone } }. `keys` says whether the stage's own arrow keys tour (a figure with no
+// now, keys, clocks: { tween, tval, tdone } }. `keys` says whether the stage's own arrow keys tour (a figure with no
 // behaviour; otherwise the behaviour owns them and the tour buttons take the keys). Returns the print pose and the stillness
 // getter for the shared rest motion.
 export function mountTour(x) {
-	const { loop, core, stage, root, svg, attr, find, setText, speak, fromReview, keys, clocks: C } = x;
+	const { loop, core, stage, root, svg, attr, find, setText, speak, keys, clocks: C } = x;
 	const cfg = JSON.parse(attr(stage, "tour") || "null");
 	if (!cfg || !Array.isArray(cfg.s) || !cfg.s.length) throw new Error("tour");
 	const n = cfg.s.length;
@@ -151,11 +151,10 @@ export function mountTour(x) {
 		return next;
 	};
 	for (const b of buttons) b.addEventListener("click", e => {
-		if (fromReview(e)) return;
 		go({ type: "go", by: Number(b.getAttribute("data-vpk-iso-tour-go")) });
 	});
 	const onKey = e => {
-		if (fromReview(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
 		if (go({ type: "key", key: e.key }).handled) {
 			e.preventDefault();
 			e.stopPropagation();

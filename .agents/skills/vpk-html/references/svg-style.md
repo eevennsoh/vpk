@@ -85,7 +85,7 @@ One contract for every SVG that uses `<animate>`, `<animateTransform>`, `<animat
 7. No infinite repeats (`repeatCount`/`repeatDur="indefinite"`): WCAG 2.2.2 would need a pause control. Use a finite repeat.
 8. SMIL paint values (`fill`, `stroke`, `stop-color`, `color`, `flood-color`, `lighting-color` animations: every `values` item and `from`/`to`/`by`) use the grayscale figure tokens.
 9. One shared `data-vpk-smil-starter` block (`<!-- vpk-smil-starter:start -->`) starts each figure once on viewport entry, does nothing under `prefers-reduced-motion: reduce`, lands every figure when reduced motion turns on, and lands on print. No other script starts, arms or strips SMIL. Runtimes control figures only through `window.vpkSmil` (`version`, `figures()`, `start(svg?)`, `land(svg?)`, `hold(t, svg?)`, `duration(svg?)`), read lazily at call time because block order is not guaranteed.
-10. `build.mjs --inject-runtime <file>` (artifacts) and `--refresh-library` (skill assets) normalise autoplay SMIL to the gated form and insert the starter. `check-html.mjs` enforces the static rules; `--verify` and `scripts/runtime/smil-starter.mjs --sweep` check behaviour in Chromium.
+10. `buildStory()` (stories, through the same pipeline as it writes the file) and `build.mjs --refresh-library` (skill assets) normalise autoplay SMIL to the gated form and insert the starter. `check-html.mjs` enforces the static rules; `--verify` and `scripts/runtime/smil-starter.mjs --sweep` check behaviour in Chromium.
 11. Prefer the `.vpk-chart-*` CSS utilities (`references/charts.md`) for single-step chart entrances; use SMIL for choreography they cannot express.
 
 ## Strokes stay numeric, 0.5 to 2.5

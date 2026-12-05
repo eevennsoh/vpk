@@ -1389,49 +1389,7 @@ figcaption {
 }
 
 /* vpk presentation mode */
-.speaker-notes {
-	display: none !important;
-}
-
 @media screen {
-	body[data-vpk-motion="deck"] {
-		background: var(--paper-background);
-		overflow: hidden;
-	}
-
-	body[data-vpk-motion="deck"] main {
-		height: 100vh;
-		padding: 0;
-		position: relative;
-		width: 100vw;
-	}
-
-	body[data-vpk-motion="deck"] .slide {
-		--vpk-slide-rest-transform: translate(-50%, -50%) scale(var(--vpk-slide-scale, 1));
-		--vpk-slide-enter-from: translate(calc(-50% + 24px), -50%) scale(var(--vpk-slide-scale, 1));
-		--vpk-slide-enter-to: var(--vpk-slide-rest-transform);
-		display: none;
-		left: 50%;
-		position: absolute;
-		top: 50%;
-		transform: var(--vpk-slide-rest-transform);
-		transform-origin: center center;
-	}
-
-	body[data-vpk-motion="deck"]:not([data-vpk-deck-ready="true"]) .slide:first-of-type,
-	body[data-vpk-motion="deck"] .slide.is-active {
-		display: block;
-	}
-
-	body[data-vpk-motion="deck"] .slide.is-active {
-		animation: vpk-slide-in var(--vpk-dur-enter) var(--ease-out) both;
-	}
-
-	body[data-vpk-motion="deck"] .slide.is-leaving {
-		animation: vpk-slide-out var(--vpk-dur-slide-out) var(--ease-out) both;
-	}
-
-	.vpk-slide-counter,
 	.docnav-controls {
 		align-items: center;
 		backdrop-filter: blur(10px);
@@ -1451,7 +1409,6 @@ figcaption {
 		z-index: 2147483001;
 	}
 
-	.vpk-slide-counter button,
 	.docnav-controls button {
 		align-items: center;
 		background: transparent;
@@ -1469,13 +1426,10 @@ figcaption {
 		width: 24px;
 	}
 
-	.vpk-slide-counter button svg,
 	.docnav-controls button svg {
 		display: block;
 	}
 
-	.vpk-slide-counter button:hover,
-	.vpk-slide-counter button:focus-visible,
 	.docnav-controls button:hover,
 	.docnav-controls button:focus-visible {
 		background: var(--vpk-control-surface-hover, var(--accent-soft));
@@ -1483,13 +1437,11 @@ figcaption {
 		outline: none;
 	}
 
-	.vpk-slide-counter button:disabled,
 	.docnav-controls button:disabled {
 		cursor: default;
 		opacity: 0.35;
 	}
 
-	.vpk-nav-counter,
 	.docnav-counter {
 		color: var(--vpk-control-text, var(--muted-text));
 		font-family: var(--font-mono);
@@ -1523,14 +1475,11 @@ figcaption {
 
 	.vpk-nav-progress__arc {
 		fill: none;
-		stroke-width: 1;
-	}
-
-	.vpk-nav-progress__arc {
 		stroke: var(--ink);
 		stroke-dasharray: var(--vpk-progress-circumference, 72.26);
 		stroke-dashoffset: var(--vpk-progress-offset, 72.26);
 		stroke-linecap: round;
+		stroke-width: 1;
 		opacity: 0;
 		transition: stroke-dashoffset 180ms var(--ease-out);
 	}
@@ -1553,78 +1502,6 @@ figcaption {
 		filter: none !important;
 		transform: translateY(-2px) !important;
 	}
-
-	html[data-vpk-presenter="true"],
-	html[data-vpk-presenter="true"] body {
-		height: 100%;
-		overflow: hidden;
-	}
-
-	body.vpk-presenter-window {
-		background: var(--paper-background);
-		color: var(--ink);
-		font-family: var(--font-body);
-	}
-
-	.vpk-presenter {
-		display: grid;
-		gap: 24px;
-		grid-template-columns: minmax(0, 1fr) minmax(280px, 0.44fr);
-		height: 100vh;
-		padding: 24px;
-	}
-
-	.vpk-presenter-preview,
-	.vpk-presenter-notes {
-		background: var(--surface-raised);
-		border: 1px solid var(--rule);
-		box-shadow: var(--shadow);
-		min-width: 0;
-		padding: 18px;
-	}
-
-	.vpk-presenter-preview-frame {
-		align-items: center;
-		aspect-ratio: 280 / 158;
-		background: var(--paper);
-		border: 1px solid var(--rule);
-		display: flex;
-		justify-content: center;
-		overflow: hidden;
-	}
-
-	.vpk-presenter-preview-frame .slide {
-		display: block !important;
-		position: static !important;
-		transform: scale(0.28) !important;
-		transform-origin: center center !important;
-	}
-
-	.vpk-presenter-kicker {
-		color: var(--muted-text);
-		font-family: var(--font-body);
-		font-size: 13px;
-		letter-spacing: 0;
-		margin-bottom: 10px;
-		text-transform: none;
-	}
-
-	.vpk-presenter-notes-text {
-		font-size: 22px;
-		line-height: 1.45;
-		white-space: pre-wrap;
-	}
-
-	.vpk-presenter-timer {
-		color: var(--muted-text);
-		font-family: var(--font-mono);
-		font-size: 14px;
-		margin-top: 20px;
-	}
-
-	body.vpk-presenter-window .vpk-theme-toggle {
-		display: none !important;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1634,21 +1511,14 @@ figcaption {
 }
 
 @media print {
-	.speaker-notes,
-	.vpk-slide-counter,
-	.docnav-controls,
-	.vpk-presenter {
+	.docnav-controls {
 		display: none !important;
 	}
 
-	body[data-vpk-motion="deck"] .slide,
 	body[data-vpk-docnav] main > section {
 		animation: none !important;
 		transition: none !important;
 		transform: none !important;
-	}
-
-	body[data-vpk-docnav] main > section {
 		opacity: 1 !important;
 		filter: none !important;
 	}
@@ -1901,115 +1771,15 @@ figcaption {
 		: [...document.querySelectorAll('main h1, main h2, main section[id]')]
 			.filter(el => el.getBoundingClientRect().height > 0);
 	if (targets.length < 2) return;
-	const channel = (() => {
-		try { return new BroadcastChannel('vpk-deck'); }
-		catch { return null; }
-	})();
-	let activeIndex = readPresenterIndex();
+	let activeIndex = 0;
 	let focusTimer = 0;
 	let manualTimer = 0;
-	let presenterWindow = null;
-	let startedAt = Date.now();
-	let controls = null;
-	let lastBroadcastIndex = -1;
-
-	function readPresenterIndex() {
-		const match = location.hash.match(/presenter-section-(\d+)/);
-		if (!match) return 0;
-		return Math.max(0, Math.min(targets.length - 1, Number(match[1]) - 1));
-	}
-
-	function sectionTitle(section) {
-		return (section.querySelector('h1,h2,h3,.title')?.textContent || 'Section').trim();
-	}
-
-	function sectionNotes(section) {
-		return (section.querySelector('.speaker-notes')?.textContent || '').trim() || 'No speaker notes for this section.';
-	}
 
 	function progressSvg() {
 		return '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
 	}
 
-	function clonePreview(section) {
-		const clone = section?.cloneNode(true);
-		clone?.querySelectorAll('.speaker-notes').forEach(note => note.remove());
-		return clone;
-	}
-
-	function broadcast() {
-		if (activeIndex === lastBroadcastIndex) return;
-		lastBroadcastIndex = activeIndex;
-		const payload = { type: 'state', index: activeIndex, total: targets.length, title: sectionTitle(targets[activeIndex]), notes: sectionNotes(targets[activeIndex]) };
-		try { channel?.postMessage(payload); } catch { /* noop */ }
-		try { presenterWindow?.postMessage({ source: 'vpk-deck', ...payload }, '*'); } catch { /* noop */ }
-	}
-
-	function updateControls() {
-		if (!controls) return;
-		const prevButton = controls.querySelector('[data-docnav-prev]');
-		const nextButton = controls.querySelector('[data-docnav-next]');
-		const counter = controls.querySelector('.docnav-counter');
-		const arc = controls.querySelector('[data-vpk-progress-arc]');
-		if (prevButton) prevButton.disabled = activeIndex === 0;
-		if (nextButton) nextButton.disabled = activeIndex === targets.length - 1;
-		if (counter) counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
-		if (arc) {
-			const radius = Number(arc.getAttribute('r') || 11.5);
-			const circumference = 2 * Math.PI * radius;
-			const progress = targets.length <= 1 ? 0 : activeIndex / (targets.length - 1);
-			arc.style.setProperty('--vpk-progress-circumference', String(circumference));
-			arc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
-			arc.style.opacity = progress <= 0 ? '0' : '1';
-		}
-	}
-
-	function buildPresenter() {
-		document.documentElement.dataset.vpkPresenter = 'true';
-		document.body.className = (document.body.className + ' vpk-presenter-window').trim();
-		document.body.innerHTML = '<main class="vpk-presenter"><section class="vpk-presenter-preview"><p class="vpk-presenter-kicker">Next section</p><div class="vpk-presenter-preview-frame" data-vpk-next-preview></div></section><section class="vpk-presenter-notes"><p class="vpk-presenter-kicker" data-vpk-presenter-title></p><div class="vpk-presenter-notes-text" data-vpk-presenter-notes contenteditable="true" role="textbox" aria-label="Speaker notes" spellcheck="false"></div><p class="vpk-presenter-timer" data-vpk-presenter-timer></p></section></main>';
-		const title = document.querySelector('[data-vpk-presenter-title]');
-		const notes = document.querySelector('[data-vpk-presenter-notes]');
-		const timer = document.querySelector('[data-vpk-presenter-timer]');
-		const preview = document.querySelector('[data-vpk-next-preview]');
-		function render(payload = {}) {
-			const current = payload.index ?? activeIndex;
-			const bounded = Math.max(0, Math.min(targets.length - 1, current));
-			const next = clonePreview(targets[Math.min(targets.length - 1, bounded + 1)]);
-			if (title) title.textContent = 'Section ' + String(bounded + 1) + ' / ' + targets.length + ' - ' + (payload.title || sectionTitle(targets[bounded]));
-			if (notes) notes.textContent = payload.notes || sectionNotes(targets[bounded]);
-			if (preview) {
-				preview.textContent = '';
-				if (next) preview.append(next);
-			}
-		}
-		render();
-		setInterval(() => {
-			const elapsed = Math.floor((Date.now() - startedAt) / 1000);
-			if (timer) timer.textContent = Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0');
-		}, 500);
-		channel?.addEventListener('message', event => {
-			if (event.data?.type === 'state') render(event.data);
-		});
-		window.addEventListener('message', event => {
-			if (event.data?.source === 'vpk-deck' && event.data?.type === 'state') render(event.data);
-		});
-		document.addEventListener('keydown', event => {
-			if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-				if (channel) channel.postMessage({ type: 'request', delta: 1 });
-			}
-			if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-				if (channel) channel.postMessage({ type: 'request', delta: -1 });
-			}
-		});
-	}
-
-	if (location.hash.startsWith('#presenter')) {
-		buildPresenter();
-		return;
-	}
-
-	controls = document.createElement('nav');
+	const controls = document.createElement('nav');
 	controls.className = 'docnav-controls';
 	controls.setAttribute('aria-label', 'Document section navigation');
 	controls.innerHTML = '<button type="button" data-docnav-prev aria-label="Previous section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 15V3.56l3.72 3.72 1.06-1.06-5-5a.75.75 0 0 0-1.06 0l-5 5 1.06 1.06 3.72-3.72V15z\" clip-rule=\"evenodd\"/></svg>" + '</button><span class="docnav-counter" aria-live="polite"></span><span class="vpk-nav-next-wrap"><button type="button" data-docnav-next aria-label="Next section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 1v11.44l3.72-3.72 1.06 1.06-5 5a.75.75 0 0 1-1.06 0l-5-5 1.06-1.06 3.72 3.72V1z\" clip-rule=\"evenodd\"/></svg>" + '</button>' + progressSvg() + '</span>';
@@ -2017,15 +1787,28 @@ figcaption {
 
 	const prevButton = controls.querySelector('[data-docnav-prev]');
 	const nextButton = controls.querySelector('[data-docnav-next]');
+	const counter = controls.querySelector('.docnav-counter');
+	const arc = controls.querySelector('[data-vpk-progress-arc]');
 
-	function setActive(index, shouldBroadcast = true) {
+	function updateControls() {
+		prevButton.disabled = activeIndex === 0;
+		nextButton.disabled = activeIndex === targets.length - 1;
+		counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
+		const radius = Number(arc.getAttribute('r') || 11.5);
+		const circumference = 2 * Math.PI * radius;
+		const progress = activeIndex / (targets.length - 1);
+		arc.style.setProperty('--vpk-progress-circumference', String(circumference));
+		arc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
+		arc.style.opacity = progress <= 0 ? '0' : '1';
+	}
+
+	function setActive(index) {
 		activeIndex = Math.max(0, Math.min(targets.length - 1, index));
 		targets.forEach((target, targetIndex) => {
 			target.classList.toggle('is-docnav-active', targetIndex === activeIndex);
 		});
 		updateControls();
 		document.body.dataset.docnavReady = 'true';
-		if (shouldBroadcast) broadcast();
 	}
 
 	function setFocusMode() {
@@ -2071,23 +1854,11 @@ figcaption {
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
 		const editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
 		if (editable) return;
-		if (event.key.toLowerCase() === 'p') { event.preventDefault(); openPresenter(); return; }
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 		event.preventDefault();
-		const delta = event.key === 'ArrowDown' ? 1 : -1;
-		go(delta);
+		go(event.key === 'ArrowDown' ? 1 : -1);
 	});
 
-	function openPresenter() {
-		const url = new URL(location.href);
-		url.hash = 'presenter-section-' + String(activeIndex + 1);
-		try { presenterWindow = window.open(url.href, 'vpk-presenter', 'popup,width=1180,height=760'); }
-		catch { /* noop */ }
-	}
-
-	channel?.addEventListener('message', event => {
-		if (event.data?.type === 'request') go(Number(event.data.delta || 0));
-	});
 	document.addEventListener('scroll', () => setActive(currentIndex()), { passive: true });
 	document.addEventListener('wheel', releaseFocusModeSoon, { passive: true });
 	document.addEventListener('touchstart', releaseFocusModeSoon, { passive: true });

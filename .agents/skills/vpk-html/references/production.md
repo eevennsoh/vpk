@@ -33,7 +33,7 @@ Never hand-edit token copies into a document, an asset or a figure; route colour
 
 ## Runtime pipeline and library refresh
 
-Every runtime that ships inside a library HTML file (shared CSS, fonts, theme toggle, SMIL starter, in-page runtime modules, and the enhancement chrome) reaches the file through one pipeline, `scripts/runtime/pipeline.mjs`, with two commands:
+Every runtime that ships inside a library HTML file (shared CSS, fonts, theme toggle, SMIL starter, in-page runtime modules, and the enhancement chrome) reaches the file through one pipeline, `scripts/runtime/pipeline.mjs`, with one command:
 
 ```bash
 # Committed skill library: asset demos, diagrams, illustrations, index.html
@@ -51,7 +51,7 @@ The kind of a file comes from its path relative to the skill root (symlinked `.c
 | `assets/demos/*.html` | demo | retrofit, font-faces, theme, runtimes, enhancements |
 | `assets/diagrams/*.html`, `assets/illustrations/*.html` | diagram, illustration | retrofit, font-faces, runtimes |
 
-Order rule: `retrofit → font-faces → theme → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration assets get no theme or enhancement chrome because the story kit reads only their `<svg>`. Story documents (the examples, EU26, every user story) are not library files: `buildStory()` calls the same pipeline for the theme and figure runtimes as it writes the file, and turns the enhancement chrome off (`data-vpk-enhancements="off"`). Rebuild a story with its build file, never with `--refresh-library` or `--inject-runtime`.
+Order rule: `retrofit → font-faces → theme → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration assets get no theme or enhancement chrome because the story kit reads only their `<svg>`. Story documents (the examples, EU26, every user story) are not library files: `buildStory()` calls the same pipeline for the theme and figure runtimes as it writes the file, and turns the enhancement chrome off (`data-vpk-enhancements="off"`). Rebuild a story with its build file, never with `--refresh-library`; no command patches an existing story’s HTML.
 
 Run `--refresh-library` after any committed-HTML edit, any runtime or shared CSS edit, and any dependency update that touches `@atlaskit/icon` (its glyphs are baked into the theme runtime and the enhancement block). `library.test.js` enforces the fixed point in CI and fails with the file list and this fix.
 
@@ -81,8 +81,7 @@ Chromium caps URLs at 2 MiB (2,097,152 characters). A viewer that opens HTML as 
 ## One-shot and generator scripts
 
 - Generators (`build-illustrations.mjs`) regenerate from source and drop later in-place migrations: review their diff and finish with `--refresh-library`.
-- `build-illustrations.mjs` (v2) writes only the iso-kit brief exemplars by default, through the runtime pipeline; `--check` exits 1 on drift and `--legacy` also rewrites the five hand-drawn exemplars (review that diff). Iso figures in documents: `scripts/iso/build-figure.mjs --inject
-  <file> [--check]`. Lint the skill scripts explicitly, because `pnpm run lint` skips `.agents/`:
+- `build-illustrations.mjs` (v2) writes only the iso-kit brief exemplars by default, through the runtime pipeline; `--check` exits 1 on drift and `--legacy` also rewrites the five hand-drawn exemplars (review that diff). An iso figure in a story is a step figure: its build file passes `buildFigure({ brief, fragment: true }).region` ([illustrations § Iso drawings as step figures](illustrations.md#iso-drawings-as-step-figures)). Lint the skill scripts explicitly, because `pnpm run lint` skips `.agents/`:
   `./node_modules/.bin/eslint --max-warnings 0 .agents/skills/vpk-html/scripts/iso`. `build.mjs --check-iso`
   exits 0 when clean, 1 on errors under `--strict`, and 2 for a missing file or bad usage.
 - The iso kit has one style (`manual`, `references/illustrations.md` § 7 "Style"); there is no preset to choose or compare.

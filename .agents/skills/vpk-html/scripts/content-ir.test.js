@@ -124,10 +124,8 @@ test("brief rules B2–B9 each fire", async t => {
 	assert.match(text(brief({ figure_engine: "none", figures: [iso] })), /B4:/);
 	assert.match(text(brief({ figure_engine: "iso-kit", figures: [iso, hero] })), /B5: figure_engine iso-kit excludes anatomy-hero figures/);
 	assert.match(text(brief({ figure_engine: "anatomy-hero", figures: [iso, hero] })), /B5: figure_engine anatomy-hero excludes iso-kit figures/);
-	assert.match(text(brief({ figure_engine: "both", figures: [iso] })), /B5: figure_engine both needs/);
-	assert.deepEqual(run(brief({ figure_engine: "both", figures: [iso, hero] })), []);
 	const twoHeroes = [hero, { ...hero, id: "dial-2" }];
-	// B6 is retired: several anatomy heroes need no deviation.
+	// B6 is retired from the checker: buildStory() takes one hero markup, so the brief rules do not count them.
 	assert.deepEqual(run(brief({ figure_engine: "anatomy-hero", figures: twoHeroes })), []);
 	const b7 = run(brief({ figure_engine: "iso-kit", figure_engine_source: "default", figures: [iso] }));
 	assert.equal(b7.length, 1);
@@ -136,12 +134,17 @@ test("brief rules B2–B9 each fire", async t => {
 	assert.match(text(brief({ figures: [{ ...iso, tier: "hero" }, iso], figure_engine: "iso-kit" })), /tier applies only to anatomy-hero[\s\S]*duplicate figure id "flow"/);
 
 	const withMeta = page("").replace("<head>", "<head><meta name=\"vpk-figure-engine\" content=\"iso-kit\">");
-	assert.match(text(brief({ figure_engine: "both", figures: [iso, hero] }), { html: withMeta }), /B9: brief\.figure_engine is "both" but the HTML records/);
+	assert.match(text(brief({ figure_engine: "anatomy-hero", figures: [hero] }), { html: withMeta }), /B9: brief\.figure_engine is "anatomy-hero" but the HTML records/);
 	assert.match(text(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: page("") }), /B9: the brief plans engine figures; record the engine/);
 	assert.deepEqual(run(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: withMeta }), []);
 	assert.deepEqual(run(brief(), { html: page("") }), [], "absent meta means none");
+	// Iso-kit step figures are stills in the story-figures root: no engine root, so no meta to record.
+	const stepFigures = page('<div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0"></div>');
+	assert.deepEqual(run(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: stepFigures }), []);
+	assert.match(text(brief({ figure_engine: "anatomy-hero", figures: [hero] }), { html: stepFigures }), /B9: the brief plans engine figures/, "a hero still needs its meta");
+	assert.match(messages(validateEnvelope({ type: "document", lang: "en", brief: brief({ figure_engine: "both", figures: [iso, hero] }) }, { skillRoot }).findings), /^brief\.figure_engine: must be one of: none, iso-kit, anatomy-hero$/m, "a story never mixes a hero with step figures");
 	const schemaErrors = validateEnvelope({ type: "document", lang: "en", brief: brief({ figure_engine: "iso", figures: [{ id: "Bad_Id", kind: "chart", engine: "iso", job: "x" }] }) }, { skillRoot }).findings;
-	assert.match(messages(schemaErrors), /^brief\.figure_engine: must be one of: none, iso-kit, anatomy-hero, both$/m, "R3 vocabulary only");
+	assert.match(messages(schemaErrors), /^brief\.figure_engine: must be one of: none, iso-kit, anatomy-hero$/m, "R3 vocabulary only");
 	assert.match(messages(schemaErrors), /^brief\.figures\[0\]\.id: must match/m);
 	assert.match(messages(schemaErrors), /^brief\.figures\[0\]\.engine: must be one of: static, iso-kit, anatomy-hero$/m);
 });

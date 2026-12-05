@@ -10,7 +10,7 @@ Record the engine in one meta tag. The question that picks it lives in [contract
 <meta name="vpk-figure-engine" content="none|iso-kit|anatomy-hero|both|hairline|anatomy-gl">
 ```
 
-`both` means iso kit plus anatomy hero; it never covers `hairline` or `anatomy-gl` (`FIGURE_ENGINES` in `scripts/figures/check-figures.mjs`). Every engine is built into this skill from vendored or ported upstream code, so never install or load the upstream anatomy, hairline or 3d-assembly-manual skills.
+A story shows one figure kind, a hero or step figures, so its meta is `anatomy-hero` or absent ([contract § Figure engine](contract.md#figure-engine)); the other values record library pages. `both` means iso kit plus anatomy hero on one library page (`assets/demos/demo-figure-engines.html`); it never covers `hairline` or `anatomy-gl` (`FIGURE_ENGINES` in `scripts/figures/check-figures.mjs`). Every engine is built into this skill from vendored or ported upstream code, so never install or load the upstream anatomy, hairline or 3d-assembly-manual skills.
 
 ## 1. Choosing an engine
 
@@ -224,7 +224,7 @@ Ten anatomy machines (afterburner, glory hole, tokamak, plasma cutter, forge, tu
 
 ## 12. Measure frame cost, never cap detail
 
-Keep every part, layer and byte the figure needs to match its reference, and a document may carry several heroes. The runtime byte budgets (§ 9) cover vendored kit code, never figure parts or layers. When motion stutters, measure where the frame goes and fix that path; the fix is never “draw less”. How to draw surface detail cheaply is [figure-fidelity.md](figure-fidelity.md); load it before you add per-surface line work.
+Keep every part, layer and byte the figure needs to match its reference; a story carries one hero. The runtime byte budgets (§ 9) cover vendored kit code, never figure parts or layers. When motion stutters, measure where the frame goes and fix that path; the fix is never “draw less”. How to draw surface detail cheaply is [figure-fidelity.md](figure-fidelity.md); load it before you add per-surface line work.
 
 | Measure | How | Budget |
 |---|---|---|

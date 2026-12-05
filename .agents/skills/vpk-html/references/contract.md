@@ -37,23 +37,16 @@ With nobody to ask (evals, automation), a missing video never stalls the run: us
 
 ## Figure engine
 
-This section holds the only copy of the engine question. Ask it when the plan includes technical figures you will author (a hero, or new iso-kit drawings) and the user has not named an engine. Assets, data charts and diagrams never trigger it. Offer three options:
+This section holds the only copy of the engine question. Ask it when the plan includes technical figures you will author (a hero, or new iso-kit drawings) and the user has not named an engine. Assets, data charts and diagrams never trigger it. A story shows one figure kind, a hero or step figures, and `buildStory()` throws on both, so offer two options:
 
-- **iso kit** (default): light isometric drawings built from a JSON brief. In a story they show as step figures. Use as many as the page needs.
-- **anatomy hero**: one detailed drawing of a real machine whose one small model drives its motion and live numbers. Use it for the figure the page is built around, at the Hero tier of [figure engines](figure-engines.md) when the figure needs it. There is no part or size cap, and a page may carry several.
-- **both**: anatomy heroes plus iso-kit figures, sharing one camera and one loop.
+- **iso kit** (default): light isometric drawings built from a JSON brief, each one a step figure, as many as the steps need. In a story each drawing is a still at its rest pose ([illustrations § Iso drawings as step figures](illustrations.md#iso-drawings-as-step-figures)).
+- **anatomy hero**: the one figure the story is built around, a detailed drawing of a real machine whose one small model drives its motion and live numbers over time, at the Hero tier of [figure engines](figure-engines.md) when the figure needs it. There is no part or size cap. A story carries one hero.
 
-When you ask, say which planned figure each option would draw and what the others become. With the anatomy hero alone, the other figures are static diagrams.
+When you ask, say which planned figure each option would draw and what the others become. With the anatomy hero the hero is the only figure, so what the other planned figures would show moves into the steps’ text.
 
 With nobody to ask (evals, automation), use the iso kit: write `figure_engine: "iso-kit"` and `figure_engine_source: "default"` in the brief, and list the choice in `assumptions` and under **Not verified** in the [Definition of done](#definition-of-done). Exception: a hero defaults to `anatomy-hero` (`figure_engine_source: "default"`), because only the hero module takes `model({ time })`.
 
-**Engine record.** Record it in the `vpk-figure-engine` meta; values and the `both` rule live in [figure engines](figure-engines.md). An absent meta means `none`. Engine roots carry `data-vpk-engine="iso-kit"` or `"anatomy-hero"`, `data-vpk-figure="<id>"` (`^[a-z][a-z0-9-]{0,39}$`) and `data-vpk-camera="45 30"`:
-
-```html
-<figure class="vpk-iso-plate" data-vpk-engine="iso-kit" data-vpk-figure="pipeline" data-vpk-camera="45 30">…</figure>
-```
-
-check-html enforces the meta once an engine root exists, and the builders insert it when absent. The brief’s `figure_engine` mirrors the meta, and `--check-content` fails on a mismatch (B9). Changing the engine in a later round re-locks the contract: update the meta, the brief and the one-line contract together.
+**Engine record.** The brief’s `figure_engine` names the story’s figure kind: `anatomy-hero` for a hero, `iso-kit` for step figures that include a drawing built from an iso brief, `none` for step figures that are only assets and inline SVG. A hero story also records `anatomy-hero` in the `vpk-figure-engine` meta, which the hero builder inserts; its root carries `data-vpk-engine="anatomy-hero"`, `data-vpk-figure="<id>"` (`^[a-z][a-z0-9-]{0,39}$`) and `data-vpk-camera="45 30"`. Step figures are stills inside one `story-figures` root with no engine root, so a step-figure story has no meta. `--check-content` compares the brief with the HTML (B9). Changing the figure kind in a later round re-locks the contract: update the brief, the build file and the one-line contract together. The meta values, including the library-only ones, live in [figure engines](figure-engines.md).
 
 ## Content IR
 
@@ -87,7 +80,7 @@ A worked example: `references/schemas/examples/document.content.json`.
 | `audience`, `length_target`, `narrative` | short strings |
 | `viewport` | `{ width: 320–3840, height: 320–3000 }`; `--screenshot` uses it |
 | `size_budget_kb` | 10–20000; a contract target, separate from the 1.57 MB data-URL warning |
-| `figure_engine`, `figure_engine_source` | `none, iso-kit, anatomy-hero, both`; `user, default` |
+| `figure_engine`, `figure_engine_source` | `none, iso-kit, anatomy-hero` (the story’s figure kind, [Figure engine](#figure-engine)); `user, default` |
 | `figures` | ≤ 40 × `{ id, kind, engine, job, tier? }`; kind `chart, diagram, illustration, explainer, film, lab`; engine `static, iso-kit, anatomy-hero`; `tier` (`figure`, `hero`) only for anatomy; an engine figure’s `id` equals its root’s `data-vpk-figure` (step figures share one root, `story-figures`, so their ids are your own names) |
 | `publish` | `artifacts`, `gist` (GitHub Pages is the `github` format) |
 | `required_facts`, `preserve`, `assumptions`, `explicit_deviations`, `required_assets`, `evidence` | string lists |
@@ -97,10 +90,10 @@ Rules checked by `--check-content` (E error, W warning):
 
 - **B2 E** formats include `html`. **B3 E** every `publish` entry is also a format.
 - **B4 E** iso-kit or anatomy-hero figures need a `figure_engine` other than `none`.
-- **B5 E** `iso-kit` excludes anatomy figures and `anatomy-hero` excludes iso figures; `both` needs one of each.
-- **B6** is retired: a page may carry several anatomy heroes.
+- **B5 E** `iso-kit` excludes anatomy figures and `anatomy-hero` excludes iso figures: a story shows a hero or step figures, never both.
+- **B6** is retired from the checker; `buildStory()` takes one hero.
 - **B7 W** `figure_engine_source: "default"` with no `assumptions`.
-- **B9 E** with the HTML: the meta and `figure_engine` agree, and engine figures have a meta.
+- **B9 E** with the HTML: the meta and `figure_engine` agree, and engine figures have a meta, except iso-kit step figures, which are stills in the `story-figures` root and carry none.
 - Figure ids are unique, and `tier` appears only on anatomy-hero figures.
 
 ### Content schemas and coverage

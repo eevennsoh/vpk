@@ -31,7 +31,8 @@ const choice = (...values) => ({ type: "string", enum: values });
 const int = (minimum, maximum) => ({ type: "integer", minimum, maximum });
 const record = (properties, required = []) => ({ type: "object", additionalProperties: false, required, properties });
 
-export const FIGURE_ENGINE_IDS = Object.freeze(["none", "iso-kit", "anatomy-hero", "both"]);
+// A story shows one figure kind (buildStory() throws on a hero with step figures), so there is no "both".
+export const FIGURE_ENGINE_IDS = Object.freeze(["none", "iso-kit", "anatomy-hero"]);
 export const FIGURE_ROOT_ENGINES = Object.freeze(["static", "iso-kit", "anatomy-hero"]);
 export const BRIEF_FORMATS = Object.freeze(["html", "pdf", "github", "artifacts", "gist", "mp4"]);
 
@@ -163,11 +164,10 @@ export function briefContractIssues(brief, { html = null } = {}) {
 	if (!formats.includes("html")) error("brief.formats", "B2: formats must include html");
 	for (const target of Array.isArray(brief.publish) ? brief.publish : []) if (!formats.includes(target)) error("brief.publish", `B3: publish target ${target} is missing from formats`);
 	const hasEngineFigures = [...engines].some(id => ENGINE_FIGURES.has(id));
-	if (hasEngineFigures && (engine === undefined || engine === "none")) error("brief.figure_engine", "B4: iso-kit or anatomy-hero figures need figure_engine iso-kit, anatomy-hero or both");
+	if (hasEngineFigures && (engine === undefined || engine === "none")) error("brief.figure_engine", "B4: iso-kit or anatomy-hero figures need figure_engine iso-kit or anatomy-hero");
 	const excluded = { "iso-kit": "anatomy-hero", "anatomy-hero": "iso-kit" }[engine];
 	if (excluded && engines.has(excluded)) error("brief.figure_engine", `B5: figure_engine ${engine} excludes ${excluded} figures`);
-	if (engine === "both" && !(engines.has("iso-kit") && engines.has("anatomy-hero"))) error("brief.figure_engine", "B5: figure_engine both needs at least one iso-kit and one anatomy-hero figure");
-	// B6 is retired: a document may carry several anatomy heroes.
+	// B6 is retired from the checker; buildStory() takes one hero.
 	if (brief.figure_engine_source === "default" && !(Array.isArray(brief.assumptions) && brief.assumptions.length > 0)) {
 		issues.push(finding("content.brief", "warning", "brief.assumptions", "B7: a defaulted figure engine must be listed in assumptions"));
 	}
@@ -180,7 +180,10 @@ export function briefContractIssues(brief, { html = null } = {}) {
 	if (typeof html === "string") {
 		const meta = readFigureEngineMeta(html);
 		if (meta !== null && (engine ?? "none") !== meta) error("brief.figure_engine", `B9: brief.figure_engine is "${engine ?? "none"}" but the HTML records <meta name="vpk-figure-engine" content="${meta}">`);
-		if (meta === null && hasEngineFigures) error("brief.figure_engine", "B9: the brief plans engine figures; record the engine: <meta name=\"vpk-figure-engine\" content=\"…\">");
+		// Step figures are stills in the one story-figures root, with no engine root and so no meta; an iso brief drawn
+		// as a step figure needs none.
+		const stepFigures = /\bdata-vpk-figure\s*=\s*["']story-figures["']/.test(html);
+		if (meta === null && hasEngineFigures && !(stepFigures && engine === "iso-kit")) error("brief.figure_engine", "B9: the brief plans engine figures; record the engine: <meta name=\"vpk-figure-engine\" content=\"…\">");
 	}
 	return issues;
 }

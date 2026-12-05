@@ -1708,7 +1708,7 @@ body[data-vpk-layout="story"] [data-vpk-story] :is(p, li, dd) { text-align: star
 body[data-vpk-layout="story"] .page { inline-size: 100% !important; max-inline-size: none !important; margin: 0 !important; padding: 0 !important; }
 body[data-vpk-layout="story"]:not([data-vpk-chrome]),
 body[data-vpk-layout="story"]:not([data-vpk-chrome]) .page { margin: 0 !important; padding: 0 !important; }
-body[data-vpk-layout="story"] :is(.docnav-controls, .vpk-slide-counter, .vpkh-scroll-fade) { display: none !important; }
+body[data-vpk-layout="story"] :is(.docnav-controls, .vpkh-scroll-fade) { display: none !important; }
 
 body[data-vpk-layout="story"] #content[data-vpk-story] {
 	display: block;
@@ -4763,10 +4763,12 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 </section>
 			</div>
 		</aside>
+		<!-- Generate video, its status and its download only work with a local exporter, so they start hidden and inert;
+		video-view.js reveals Generate when the served copy fills the data-vpk-video-export island with an endpoint. -->
 		<section class="story-video" data-story-video hidden inert aria-label="Video preview">
-			<button type="button" data-video-action="generate" class="story-video-generate">Generate video</button>
+			<button type="button" data-video-action="generate" class="story-video-generate" hidden inert>Generate video</button>
 			<div class="story-video-timeline" data-video-timeline></div>
-			<p class="story-video-status" data-video-status role="status"></p><a class="story-video-download" data-video-download hidden download>Download video</a>
+			<p class="story-video-status" data-video-status role="status" hidden inert></p><a class="story-video-download" data-video-download hidden inert download>Download video</a>
 		</section>
 		<div class="story-reading" data-story-steps>
 			<div class="story-thread-labels" aria-hidden="true"><span>Step</span><span></span><span>Time</span></div>
@@ -5442,10 +5444,7 @@ const entries = new Map();
 const heroes = new Map();
 const drops = [];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const foreign = event => event.composedPath().some(node => node.matches?.("[data-vpk-review-ui]"));
-const on = (node, names, fn) => names.split(" ").forEach(name => node.addEventListener(name, event => {
-if (!foreign(event)) fn(event);
-}));
+const on = (node, names, fn) => names.split(" ").forEach(name => node.addEventListener(name, fn));
 
 function slider(hero) {
 const { stage, control: { min, max, step, rest, pointer, tour } } = hero;
@@ -5778,7 +5777,7 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 		let anchors = [], readingLine = 0, dirtyGeometry = true, queued = false, fallbackFrame = null;
 		let connected = false, destroyed = false, lastScrollY = window.scrollY, userIntentAt = -Infinity, awaitingUserScroll = false;
 		let printOpen = null, printing = false;
-		let syncedIndex = -1, syncedMode = '', syncedFollowing = null, lastFrame = null;
+		let syncedIndex = -1, syncedMode = '', syncedFollowing = null, lastFrame = null, announcedIndex = -1;
 		const interactive = target => target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [role="textbox"]'));
 		const progress = () => {
 			const span = steps[steps.length - 1].time - steps[0].time;
@@ -5841,6 +5840,12 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 			if (syncedFollowing !== following) {
 				for (const button of actions) if (button.dataset.storyAction === 'follow') button.setAttribute('aria-pressed', String(following));
 				syncedFollowing = following;
+			}
+			// Every path that moves the current step ends here (scroll, navigation, and the player's reflect while it plays
+			// or scrubs), so vpk:story-step reports each change once. Unlike vpk:story-frame, nothing seeks the player on it.
+			if (announcedIndex !== index) {
+				announcedIndex = index;
+				root.dispatchEvent(new CustomEvent('vpk:story-step', { bubbles: true, detail: { index, mode } }));
 			}
 		}
 		function measure() {
@@ -6148,7 +6153,9 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 		const mine = panel?.querySelector('[data-story-notes-mine]');
 		const notesStatus = panel?.querySelector('[data-story-notes-status]');
 		const storageKey = `vpk-html:notes:${hostPage ?? location.pathname}`;
-		let host = false, saveTimer = null, saving = null, editedSinceLoad = false, stepIndex = 0;
+		// Saves run one at a time: a PUT starts only after the previous one answered, so the server always stores the
+		// latest text last. `queued` is the text still to send; `stored` is the text the server last confirmed.
+		let host = false, saveTimer = null, saving = null, queued = null, stored = null, editedSinceLoad = false, stepIndex = 0;
 		const readLocal = () => {
 			try { const value = JSON.parse(localStorage.getItem(storageKey) || 'null'); return value && typeof value.text === 'string' ? value : null; }
 			catch { return null; }
@@ -6159,21 +6166,29 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 		};
 		const setNotesStatus = message => { if (notesStatus) notesStatus.textContent = message; };
 		const notesUrl = () => `${API}/notes?page=${encodeURIComponent(hostPage)}`;
-		async function pushNotes() {
+		function pushNotes() {
 			saveTimer = null;
-			if (!host || !mine) return;
-			const text = mine.value;
+			if (!host || !mine) return saving;
+			queued = mine.value;
 			setNotesStatus('Saving…');
-			const request = fetch(notesUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: text }) })
-				.then(response => readJson(response, 'The notes could not be saved.'))
-				.then(() => {
-					if (mine.value === text) writeLocal(text, true);
-					setNotesStatus('Saved to VPK and this browser');
-				})
-				.catch(error => setNotesStatus(`Saved in this browser only. ${error.message}`));
-			saving = request;
-			await request;
-			if (saving === request) saving = null;
+			if (saving) return saving;
+			saving = (async () => {
+				while (queued !== null) {
+					const text = queued;
+					queued = null;
+					try {
+						await readJson(await fetch(notesUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: text }) }), 'The notes could not be saved.');
+						stored = text;
+						if (queued !== null) continue;
+						// Synced means the server holds exactly this text; anything typed since stays unsynced.
+						if (mine.value === text) writeLocal(text, true);
+						setNotesStatus('Saved to VPK and this browser');
+					} catch (error) {
+						if (queued === null) setNotesStatus(`Saved in this browser only. ${error.message}`);
+					}
+				}
+			})().finally(() => { saving = null; });
+			return saving;
 		}
 		function renderStep(index) {
 			stepIndex = index;
@@ -6209,12 +6224,16 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 				} else setNotesStatus(kept ? 'Saved in this browser' : 'This browser cannot keep notes.');
 			});
 			mine.addEventListener('blur', () => { if (saveTimer !== null) { clearTimeout(saveTimer); pushNotes(); } });
+			// The page cannot wait for a save in flight, so the keepalive PUT may still reach the server before it. The text
+			// stays unsynced in localStorage until the server confirms it, and the next load pushes it again.
 			window.addEventListener('pagehide', () => {
-				if (saveTimer === null || !host) return;
-				clearTimeout(saveTimer); saveTimer = null;
+				if (!host) return;
+				if (saveTimer !== null) { clearTimeout(saveTimer); saveTimer = null; }
+				if (!saving && mine.value === stored) return;
+				queued = null;
 				fetch(notesUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: mine.value }), keepalive: true }).catch(() => {});
 			});
-			root.addEventListener('vpk:story-frame', event => { if (Number.isInteger(event.detail?.index)) renderStep(event.detail.index); });
+			root.addEventListener('vpk:story-step', event => { if (Number.isInteger(event.detail?.index)) renderStep(event.detail.index); });
 			document.addEventListener('keydown', event => {
 				if (event.key !== 'Escape' || panel.hidden) return;
 				if (!panel.contains(event.target) && event.target !== buttons.notes) return;
@@ -6296,6 +6315,7 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 				.then(payload => {
 					if (typeof payload.notes !== 'string') return;
 					host = true;
+					stored = payload.notes;
 					show(buttons.publish, Boolean(publish));
 					if (!mine) return;
 					const local = readLocal();
@@ -7507,6 +7527,7 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 		const generateButton = panel.querySelector('[data-video-action="generate"]');
 		const status = panel.querySelector('[data-video-status]');
 		const download = panel.querySelector('[data-video-download]');
+		const show = (element, shown) => { if (element) element.hidden = element.inert = !shown; };
 		let exportStatus = 'idle', pollTimer = null;
 		// The timeline's own aria-valuetext names the chapter, so Video shows no separate chapter line.
 		const sync = () => {};
@@ -7520,12 +7541,18 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 			if (message && !busy) generateButton.dataset.tip = message;
 			else delete generateButton.dataset.tip;
 		};
-		const readConfig = () => JSON.parse(document.querySelector('[data-vpk-video-export]')?.textContent || '{}');
+		const readConfig = () => {
+			try { return JSON.parse(document.querySelector('[data-vpk-video-export]')?.textContent || '{}') || {}; } catch { return {}; }
+		};
+		// The file on disk ships an empty export island, so Generate, its status and its download stay hidden and inert;
+		// only a copy served by a local exporter, with an endpoint in the island, can generate a video.
+		const exportable = typeof readConfig().endpoint === 'string' && readConfig().endpoint !== '';
+		show(generateButton, exportable);
+		show(status, exportable);
 		const generate = async () => {
-			if (exportStatus === 'running') return;
+			if (exportStatus === 'running' || !exportable) return;
 			const config = readConfig();
-			if (!config.endpoint) { renderState('Open the export-enabled preview to generate a video.'); return; }
-			exportStatus = 'running'; download.hidden = true;
+			exportStatus = 'running'; show(download, false);
 			renderState('Preparing your video…', true);
 			try {
 				const result = await fetch(config.endpoint, {
@@ -7543,7 +7570,7 @@ self.vpkAnatomy = createAnatomyRuntime(self, getFrameLoop(self), kit);
 						if (current.status === 'complete') {
 							exportStatus = 'complete';
 							download.href = new URL(current.downloadUrl, config.endpoint).href;
-							download.hidden = false; renderState('Your video is ready.'); return;
+							show(download, true); renderState('Your video is ready.'); return;
 						}
 						if (current.status === 'failed') throw new Error(current.error || 'Video generation failed.');
 						renderState('Generating your video…', true);

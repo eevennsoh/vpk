@@ -82,7 +82,7 @@ With `player`, the figure is the `[data-vpk-figure="<figure>"]` inside `#story-h
 
 The figure dispatches `vpk:figure-resized` when its frame changes size, so thumbnails are retaken. Elements marked `data-story-snapshot-skip` stay out of thumbnails. `loop.from` starts an endless tail: past it the figure keeps its own clock beyond the last chapter until paused, and the status reads `loop.label`.
 
-The layout API is `root.story` (also `window.__vpkStory`): `getState()`, `setMode(id)`, `select(index)`, `follow()`, `suspendFollowing(reason)`, `reflect(index, time, { scroll, previewIndex, playing })`. It emits `vpk:story-frame` `{ index, time, reason, mode }`, `vpk:story-mode` and `vpk:story-ready`; the player emits `vpk:story-player-state`. Scrolling seeks an exact pose; navigation may blend. Text changes instantly at each chapter boundary, never with a transition.
+The layout API is `root.story` (also `window.__vpkStory`): `getState()`, `setMode(id)`, `select(index)`, `follow()`, `suspendFollowing(reason)`, `reflect(index, time, { scroll, previewIndex, playing })`. It emits `vpk:story-frame` `{ index, time, reason, mode }` for its own scroll and navigation (the player seeks on it), `vpk:story-step` `{ index, mode }` whenever the current step changes by any path, the player’s `reflect` included (the Notes panel follows it; nothing seeks on it), `vpk:story-mode` and `vpk:story-ready`; the player emits `vpk:story-player-state`. Scrolling seeks an exact pose; navigation may blend. Text changes instantly at each chapter boundary, never with a transition.
 
 ## Timeline
 
@@ -94,7 +94,7 @@ Page and X Threads use one fixed right-edge rail with Play and Frames; hover and
 
 ## Video
 
-Entering Video, playing and seeking never request a render or load an MP4. Generate video posts `{ variant, theme }` to the `endpoint` in the `data-vpk-video-export` island with its `token` as `X-VPK-Render-Key`, then polls the returned `statusUrl`. The file on disk ships an empty island; a local exporter fills it in the copy it serves. The exporter is per story (EU26’s is `artifacts/vpk-html/eu26-animation-explained/_video/`).
+Entering Video, playing and seeking never request a render or load an MP4. Generate video, its status and its download link are `hidden` and `inert` unless the export island names an `endpoint`; then Generate video posts `{ variant, theme }` to the `endpoint` in the `data-vpk-video-export` island with its `token` as `X-VPK-Render-Key`, then polls the returned `statusUrl`. The file on disk ships an empty island; a local exporter fills it in the copy it serves. The exporter is per story (EU26’s is `artifacts/vpk-html/eu26-animation-explained/_video/`).
 
 ## Document actions
 

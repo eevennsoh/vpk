@@ -106,7 +106,9 @@
 		const mine = panel?.querySelector('[data-story-notes-mine]');
 		const notesStatus = panel?.querySelector('[data-story-notes-status]');
 		const storageKey = `vpk-html:notes:${hostPage ?? location.pathname}`;
-		let host = false, saveTimer = null, saving = null, editedSinceLoad = false, stepIndex = 0;
+		// Saves run one at a time: a PUT starts only after the previous one answered, so the server always stores the
+		// latest text last. `queued` is the text still to send; `stored` is the text the server last confirmed.
+		let host = false, saveTimer = null, saving = null, queued = null, stored = null, editedSinceLoad = false, stepIndex = 0;
 		const readLocal = () => {
 			try { const value = JSON.parse(localStorage.getItem(storageKey) || 'null'); return value && typeof value.text === 'string' ? value : null; }
 			catch { return null; }
@@ -117,21 +119,29 @@
 		};
 		const setNotesStatus = message => { if (notesStatus) notesStatus.textContent = message; };
 		const notesUrl = () => `${API}/notes?page=${encodeURIComponent(hostPage)}`;
-		async function pushNotes() {
+		function pushNotes() {
 			saveTimer = null;
-			if (!host || !mine) return;
-			const text = mine.value;
+			if (!host || !mine) return saving;
+			queued = mine.value;
 			setNotesStatus('Saving…');
-			const request = fetch(notesUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: text }) })
-				.then(response => readJson(response, 'The notes could not be saved.'))
-				.then(() => {
-					if (mine.value === text) writeLocal(text, true);
-					setNotesStatus('Saved to VPK and this browser');
-				})
-				.catch(error => setNotesStatus(`Saved in this browser only. ${error.message}`));
-			saving = request;
-			await request;
-			if (saving === request) saving = null;
+			if (saving) return saving;
+			saving = (async () => {
+				while (queued !== null) {
+					const text = queued;
+					queued = null;
+					try {
+						await readJson(await fetch(notesUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: text }) }), 'The notes could not be saved.');
+						stored = text;
+						if (queued !== null) continue;
+						// Synced means the server holds exactly this text; anything typed since stays unsynced.
+						if (mine.value === text) writeLocal(text, true);
+						setNotesStatus('Saved to VPK and this browser');
+					} catch (error) {
+						if (queued === null) setNotesStatus(`Saved in this browser only. ${error.message}`);
+					}
+				}
+			})().finally(() => { saving = null; });
+			return saving;
 		}
 		function renderStep(index) {
 			stepIndex = index;
@@ -167,12 +177,16 @@
 				} else setNotesStatus(kept ? 'Saved in this browser' : 'This browser cannot keep notes.');
 			});
 			mine.addEventListener('blur', () => { if (saveTimer !== null) { clearTimeout(saveTimer); pushNotes(); } });
+			// The page cannot wait for a save in flight, so the keepalive PUT may still reach the server before it. The text
+			// stays unsynced in localStorage until the server confirms it, and the next load pushes it again.
 			window.addEventListener('pagehide', () => {
-				if (saveTimer === null || !host) return;
-				clearTimeout(saveTimer); saveTimer = null;
+				if (!host) return;
+				if (saveTimer !== null) { clearTimeout(saveTimer); saveTimer = null; }
+				if (!saving && mine.value === stored) return;
+				queued = null;
 				fetch(notesUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: mine.value }), keepalive: true }).catch(() => {});
 			});
-			root.addEventListener('vpk:story-frame', event => { if (Number.isInteger(event.detail?.index)) renderStep(event.detail.index); });
+			root.addEventListener('vpk:story-step', event => { if (Number.isInteger(event.detail?.index)) renderStep(event.detail.index); });
 			document.addEventListener('keydown', event => {
 				if (event.key !== 'Escape' || panel.hidden) return;
 				if (!panel.contains(event.target) && event.target !== buttons.notes) return;
@@ -254,6 +268,7 @@
 				.then(payload => {
 					if (typeof payload.notes !== 'string') return;
 					host = true;
+					stored = payload.notes;
 					show(buttons.publish, Boolean(publish));
 					if (!mine) return;
 					const local = readLocal();

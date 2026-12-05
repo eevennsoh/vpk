@@ -133,7 +133,6 @@ export function createIsoRuntime(win, loop, core) {
 	const seen = new WeakSet();
 	const now = () => (win.performance ? win.performance.now() : Date.now());
 	const r1 = v => Math.round(v * 10) / 10;
-	const fromReview = e => (e.composedPath ? e.composedPath() : []).some(n => n && n.hasAttribute && n.hasAttribute("data-vpk-review-ui"));
 	const restore = el => {
 		el.classList.remove("is-active");
 		if (!el.classList.length) el.removeAttribute("class");
@@ -211,7 +210,7 @@ export function createIsoRuntime(win, loop, core) {
 		};
 		// A camera tour (tour-runtime.mjs, data-vpk-iso-tour) rides on any behaviour as its own board; a figure with a tour and no
 		// other behaviour (behavior "tour") gives the tour the stage's arrow keys too.
-		const tour = stage.hasAttribute("data-vpk-iso-tour") ? core.mountTour({ win, loop, core, stage, root, svg, attr, find, setText, speak, now, fromReview, keys: behavior === "tour", clocks: { tween, tval, tdone } }) : null;
+		const tour = stage.hasAttribute("data-vpk-iso-tour") ? core.mountTour({ win, loop, core, stage, root, svg, attr, find, setText, speak, now, keys: behavior === "tour", clocks: { tween, tval, tdone } }) : null;
 		if (tour) poses.push(tour.pose);
 		if (behavior === "tour") {
 			if (!tour) throw new Error("tour");
@@ -219,7 +218,7 @@ export function createIsoRuntime(win, loop, core) {
 		}
 		// Step and scrub figures (state-runtime.mjs): states, variants and per-state painter order.
 		if (behavior === "step" || behavior === "scrub") {
-			const states = core.mountStates({ win, loop, core, stage, root, svg, attr, find, role, setText, speak, restore, now, fromReview, line, measure, toView, clocks: { tween, tset, tval, tdone, spring, stepS } });
+			const states = core.mountStates({ win, loop, core, stage, root, svg, attr, find, role, setText, speak, restore, now, line, measure, toView, clocks: { tween, tset, tval, tdone, spring, stepS } });
 			poses.push(on => {
 				states.pose(on);
 				rests.forEach(fn => fn());
@@ -346,7 +345,6 @@ export function createIsoRuntime(win, loop, core) {
 			return -1;
 		};
 		const move = e => {
-			if (fromReview(e)) return;
 			if (cfg && !teardown) {
 				st.ex = explodeReducer(st.ex, { type: e.pointerType === "mouse" ? "hover" : "toggle" }, cfg);
 				wake();
@@ -389,7 +387,7 @@ export function createIsoRuntime(win, loop, core) {
 		}
 		if (teardown || !cfg) {
 			stage.addEventListener("keydown", e => {
-				if (fromReview(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+				if (e.altKey || e.ctrlKey || e.metaKey) return;
 				const next = selectReducer(st.sel, { type: "key", key: e.key });
 				if (!next.handled) return;
 				e.preventDefault();
