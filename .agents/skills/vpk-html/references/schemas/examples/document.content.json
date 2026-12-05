@@ -6,7 +6,6 @@
 			"quick_read": "See whether week 11 shipped safely: merges, deploys, and the one SEV-2.",
 			"deep_audit": "Audit the shipped PRs, the sync API latency change, the incident, and the carryover risks."
 		},
-		"template": "status-report.html",
 		"formats": ["html"],
 		"acceptance_checks": [
 			"build.mjs --check-placeholders",

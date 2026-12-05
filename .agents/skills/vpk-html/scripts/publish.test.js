@@ -11,7 +11,6 @@ const test = require("node:test");
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 const PUBLISH_ARTIFACT = path.join(REPO_ROOT, "scripts", "publish-artifact.mjs");
-const REVIEW_CLI = path.join(__dirname, "review", "cli.mjs");
 const TOKEN = () => "gh" + "p_" + "x".repeat(36);
 
 async function load() {
@@ -258,9 +257,4 @@ test("runPreflight awaits checkContent and the standard checks; --github skips t
 	assert.match(formatPreflight(throwing), /✗ content: file not found: x/);
 	const sizeless = await runPreflight(file, {}, { ...deps, weightWarnings: async () => { throw Object.assign(new Error("missing"), { code: "ERR_MODULE_NOT_FOUND" }); } });
 	assert.match(formatPreflight(sizeless), /⚠ P6 size: size budget unavailable \(ERR_MODULE_NOT_FOUND\)/);
-});
-
-test("the review CLI never mistakes --include-review for a review command", { skip: !fs.existsSync(REVIEW_CLI) && "review/cli.mjs lands with ws1 M1" }, async () => {
-	const { isReviewCommand } = await import(REVIEW_CLI);
-	assert.equal(isReviewCommand(["--publish", "gist", "x.html", "--include-review"]), false);
 });

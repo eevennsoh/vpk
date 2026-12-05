@@ -214,7 +214,7 @@ export function buildSmilStarterBlock() {
 
 export const smilStarterStep = defineMarkedRuntime({
 	id: "smil-starter",
-	kinds: ["template", "demo", "index", "diagram", "illustration", "landing", "artifact"],
+	kinds: ["demo", "index", "diagram", "illustration", "landing", "artifact"],
 	normalize: normalizeSmilBegin,
 	appliesTo: html => listSmilElements(html).some(element => isGatedBegin(element.attrs)),
 	legacy: /\n?<script\b[^>]*\bdata-vpk-smil-starter\b[^>]*>[\s\S]*?<\/script>/gi,

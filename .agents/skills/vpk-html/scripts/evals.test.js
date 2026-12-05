@@ -2,7 +2,6 @@
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
@@ -17,12 +16,10 @@ test("committed vpk-html evaluation corpus is complete and catalog claims are cu
 	const result = checkEvaluationSystem();
 
 	assert.equal(result.ok, true, result.issues.join("\n"));
-	assert.equal(result.evalCount, 14);
-	assert.equal(result.playbookCount, 4);
+	assert.equal(result.evalCount, 3);
 	assert.deepEqual(result.catalogCounts, {
-		demos: 133,
+		demos: 91,
 		diagrams: 61,
-		templates: 35,
 	});
 });
 
@@ -35,9 +32,9 @@ test("evaluation corpus rejects duplicate ids and incomplete reader jobs", async
 			{
 				id: 1,
 				name: "first",
-				category: "brief",
-				template: "one-pager.html",
-				prompt: "/vpk-html one-pager Create the supplied brief.",
+				category: "story-explainer",
+				template: "story-kit",
+				prompt: "/vpk-html Build the supplied story.",
 				expected_output: "A single offline HTML brief.",
 				files: [],
 				viewport: { width: 1280, height: 800 },
@@ -48,9 +45,9 @@ test("evaluation corpus rejects duplicate ids and incomplete reader jobs", async
 			{
 				id: 1,
 				name: "second",
-				category: "brief",
-				template: "one-pager.html",
-				prompt: "/vpk-html one-pager Create another supplied brief.",
+				category: "story-explainer",
+				template: "story-kit",
+				prompt: "/vpk-html Build another supplied story.",
 				expected_output: "A single offline HTML brief.",
 				files: [],
 				viewport: { width: 1280, height: 800 },
@@ -64,12 +61,12 @@ test("evaluation corpus rejects duplicate ids and incomplete reader jobs", async
 		],
 	};
 
-	const issues = validateEvalCorpus(fixture, { minimumEvalCount: 2, skillRoot: SKILL_ROOT });
+	const issues = validateEvalCorpus(fixture, { minimumEvalCount: 2 });
 	assert.match(issues.join("\n"), /duplicate id 1/);
 	assert.match(issues.join("\n"), /reader_job\.deep_audit/);
 });
 
-test("the story-kit template is valid only for a story-explainer scenario", async () => {
+test("every scenario uses the story kit, and only as a story-explainer", async () => {
 	const { validateEvalCorpus, STORY_KIT } = await loadEvals();
 	const scenario = (id, category) => ({
 		id,
@@ -84,70 +81,40 @@ test("the story-kit template is valid only for a story-explainer scenario", asyn
 		expectations: ["The output is a single HTML file."],
 		human_rubric: ["The figure matches the reference."],
 	});
-	const issues = validateEvalCorpus({ version: 1, skill_name: "vpk-html", evals: [scenario(1, "story-explainer"), scenario(2, "brief")] }, { minimumEvalCount: 2, skillRoot: SKILL_ROOT }).join("\n");
+	const template = { ...scenario(3, "story-explainer"), template: "one-pager.html" };
+	const issues = validateEvalCorpus({ version: 1, skill_name: "vpk-html", evals: [scenario(1, "story-explainer"), scenario(2, "brief"), template] }, { minimumEvalCount: 3 }).join("\n");
 	assert.doesNotMatch(issues, /evals\[0\]\.template/);
-	assert.match(issues, /template "story-kit" is only for category "story-explainer"/);
+	assert.match(issues, /evals\[1\]\.template "story-kit" is only for category "story-explainer"/);
+	assert.match(issues, /evals\[2\]\.template must be "story-kit"/);
 });
 
 test("catalog documentation check reports stale generated counts", async () => {
 	const { validateCatalogSnapshot } = await loadEvals();
 	const documents = {
-		"README.md": "<!-- vpk-html-catalog-counts: templates=28 diagrams=39 demos=77 -->",
-		"llms.txt": "# vpk-html-catalog-counts: templates=28 diagrams=39 demos=77",
+		"README.md": "<!-- vpk-html-catalog-counts: diagrams=39 demos=77 -->",
+		"llms.txt": "# vpk-html-catalog-counts: diagrams=39 demos=77",
 	};
-	const counts = { templates: 35, diagrams: 61, demos: 111 };
+	const counts = { diagrams: 61, demos: 111 };
 
 	const issues = validateCatalogSnapshot(documents, counts);
 	assert.equal(issues.length, 2);
 	assert.match(issues[0], /README\.md/);
-	assert.match(issues.join("\n"), /expected templates=35 diagrams=61 demos=111/);
+	assert.match(issues.join("\n"), /expected diagrams=61 demos=111/);
 });
 
 test("catalog documentation check catches stale prose even when its snapshot is current", async () => {
 	const { validateCatalogClaims } = await loadEvals();
 	const documents = {
 		"README.md": [
-			"<!-- vpk-html-catalog-counts: templates=35 diagrams=61 demos=111 -->",
-			"- **28 document templates**",
-			"- **61 SVG diagram/chart primitives**",
+			"<!-- vpk-html-catalog-counts: diagrams=61 demos=111 -->",
+			"- **39 SVG diagram/chart primitives**",
 			"- **111 HTML demos**",
 		].join("\n"),
 	};
 
-	const issues = validateCatalogClaims(documents, { templates: 35, diagrams: 61, demos: 111 });
+	const issues = validateCatalogClaims(documents, { diagrams: 61, demos: 111 });
 	assert.equal(issues.length, 1);
-	assert.match(issues[0], /README\.md: documented template count is 28; expected 35/);
-});
-
-test("catalog check reports routing drift, stale playbook baselines and unknown eval names", async () => {
-	const { checkEvaluationSystem } = await loadEvals();
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), "vpk-evals-routing-"));
-	const write = (relativePath, text) => {
-		fs.mkdirSync(path.dirname(path.join(root, relativePath)), { recursive: true });
-		fs.writeFileSync(path.join(root, relativePath), text);
-	};
-	try {
-		write("assets/templates/letter.html", "<!doctype html>");
-		write("assets/templates/resume.html", "<!doctype html>");
-		write("assets/demos/demo-letter.html", "<!doctype html>");
-		write("index.html", `<a class="demo-row" href="assets/demos/demo-letter.html">Letter</a>`);
-		write("CHEATSHEET.md", "| Memo | `assets/templates/letter.html` |\n");
-		write("references/authoring-detail.md", "| Memo | `letter.html` |\n| Resume | `resume.html` |\n");
-		write("references/playbooks/letter.md", [
-			"---", "template: letter.html", "demo: demo-letter.html", "evals: [no-such-scenario]", "figure_engines: [none]", "---", "",
-			"## Use when", "- a memo", "## Choose", "- one-pager.html for a decision", "## Structure", "- salutation, body", "## Pitfalls", "- no ask", "",
-		].join("\n"));
-		write("evals/evals.json", JSON.stringify({ version: 1, skill_name: "vpk-html", evals: [] }));
-		const result = checkEvaluationSystem({ corpusPath: path.join(root, "evals", "evals.json"), skillRoot: root });
-		const issues = result.issues.join("\n");
-		assert.equal(result.ok, false);
-		assert.equal(result.playbookCount, 1);
-		assert.match(issues, /CHEATSHEET\.md does not route assets\/templates\/resume\.html/);
-		assert.match(issues, /LEGACY_TEMPLATES_WITHOUT_PLAYBOOK lists letter\.html, which now has a playbook: remove it; the baseline may only shrink/);
-		assert.match(issues, /evals entry "no-such-scenario" names no scenario in evals\/evals\.json/);
-	} finally {
-		fs.rmSync(root, { recursive: true, force: true });
-	}
+	assert.match(issues[0], /README\.md: documented diagram count is 39; expected 61/);
 });
 
 test("build command exposes the vpk-html evaluation health check", () => {
@@ -181,15 +148,4 @@ test("evaluation.md's run-every-suite glob reaches every test file under scripts
 	assert.ok(onDisk.length > 20, `found the nested suites (${onDisk.length})`);
 	const missed = onDisk.filter(file => !matched.has(file)).map(file => path.relative(SKILL_ROOT, file));
 	assert.deepEqual(missed, [], `the glob misses ${missed.length} suites`);
-});
-
-test("design-system demo derives catalog metrics instead of hard-coding them", () => {
-	const source = fs.readFileSync(path.join(__dirname, "generate-design-pages.mjs"), "utf8");
-
-	assert.match(source, /collectCatalogCounts/);
-	assert.doesNotMatch(source, /<strong>111<\/strong>/);
-	assert.doesNotMatch(source, /<strong>110<\/strong>/);
-	assert.doesNotMatch(source, /<strong>35<\/strong>/);
-	assert.doesNotMatch(source, /<strong>105<\/strong>/);
-	assert.doesNotMatch(source, /<strong>33<\/strong>/);
 });

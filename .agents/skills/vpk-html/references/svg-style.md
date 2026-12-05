@@ -160,5 +160,3 @@ Use this only for externally supplied assets. Generated vpk-html diagrams and il
 | `--accent*` or `--link*` appears inside SVG paint/style | `--focal` or an `--ill-*` token |
 
 The lint does not reject chart keyframes, transforms, `data-*` attributes, ARIA attributes, or inline progressive-enhancement scripts by themselves.
-
-`scripts/build.mjs --check-templates` runs the same SVG grammar lint across all templates.

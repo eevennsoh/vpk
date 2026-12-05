@@ -6,7 +6,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const ROOT = path.resolve(__dirname, "..");
-export const TEMPLATES = path.join(ROOT, "assets", "templates");
 export const DIAGRAMS = path.join(ROOT, "assets", "diagrams");
 export const ILLUSTRATIONS = path.join(ROOT, "assets", "illustrations");
 export const DEMOS = path.join(ROOT, "assets", "demos");
@@ -71,10 +70,6 @@ export function buildFaviconLinkBlock() {
 		const mediaAttribute = media ? ` media="${media}"` : "";
 		return `<link rel="icon" type="image/svg+xml" sizes="any"${mediaAttribute} href="${href}">`;
 	}).join("\n");
-}
-
-export function stripSelfReferentialCustomProperties(source) {
-	return source.replace(/^[\t ]*(--[\w-]+)\s*:\s*var\(\1\);\s*$/gm, "");
 }
 
 export function hasVpkFaviconLinks(html) {
@@ -1467,7 +1462,6 @@ export function checkStyleConsumers() {
 	const sharedCss = readStylesCss();
 	const expected = collectStyleVars(sharedCss);
 	const files = [
-		...listHtmlFiles(TEMPLATES),
 		...listHtmlFiles(DIAGRAMS),
 		...listHtmlFiles(ILLUSTRATIONS),
 		...listHtmlFiles(DEMOS),
@@ -1507,7 +1501,7 @@ export function buildSharedCssBlock() {
 
 // Wrap the body's visible content in a <main> landmark, closing before any
 // trailing <script> (or </body> when there is none). Idempotent. Slice-based
-// placement; used by the editorial templates (see scripts/build.test.js).
+// placement (see scripts/build.test.js).
 export function addMainLandmark(text) {
 	if (/<main\b/i.test(text)) return text;
 	const bodyOpenMatch = /<body([^>]*)>/i.exec(text);

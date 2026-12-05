@@ -14,7 +14,7 @@ import { ANATOMY_BLOCKS_BUDGET_BYTES, refreshAnatomyRuntime } from "../anatomy/r
 
 export const anatomyHeroStep = Object.freeze({
 	id: "anatomy-hero",
-	kinds: Object.freeze(["template", "demo", "illustration", "artifact"]),
+	kinds: Object.freeze(["demo", "illustration", "artifact"]),
 	budgetBytes: ANATOMY_BLOCKS_BUDGET_BYTES,
 	apply: html => refreshAnatomyRuntime(html),
 });

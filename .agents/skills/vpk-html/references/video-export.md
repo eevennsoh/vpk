@@ -6,7 +6,7 @@ Contents: [Contract](#contract) · [Each slide dwells for its narration](#each-s
 
 The Video *mode* (Theater) of a story explainer plays in the page and lives in [story modes](story-modes.md).
 
-Two different things are called video here. A **captured film** goes the other way: a running page is held one frame at a time (or screencast), encoded to H.264 and embedded *into* an HTML document, as in `motion-case-study.html`. That pipeline is `scripts/media/{capture,encode,embed}.mjs`; see [media pipeline](media-pipeline.md). This page covers the second thing: turning a **deck into an MP4** deliverable.
+This page covers turning a **deck into an MP4** deliverable.
 
 vpk-html’s browser presentation mode does not render MP4. Video export is a conversion contract: re-author the deck into a HyperFrames general-video composition.
 
@@ -62,8 +62,6 @@ The rendered MP4 is derived output; the source of truth remains the vpk-html dec
 ## Worked example: landing demo separation
 
 Example directory: `assets/video/landing-demo-separation/`
-
-Source deck: `assets/demos/demo-slides.html`
 
 This example re-authors the five-slide "Landing Demo Separation" deck into a narrated HyperFrames composition. The speaker notes become the narration script; the scene DOM contains only visible slide content.
 

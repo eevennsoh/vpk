@@ -137,11 +137,10 @@ Do not use color to distinguish series: the encodings are in [svg style § Separ
 
 ## Regenerate through the library refresh
 
-The committed diagrams are maintained in place; `port-kami.mjs` re-ports from a Kami checkout into a scratch folder for comparison only. For shared CSS/font/token/runtime refreshes, use (unsandboxed):
+The committed diagrams are maintained in place. For shared CSS/font/token/runtime refreshes, use (unsandboxed):
 
 ```bash
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library
-node .agents/skills/vpk-html/scripts/build.mjs --check-templates
 ```
 
 For advisory checks against finished documents:

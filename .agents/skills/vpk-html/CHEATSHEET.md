@@ -1,6 +1,6 @@
 # vpk-html cheatsheet
 
-The one intent → template, diagram and illustration lookup for [SKILL.md](SKILL.md). Load when you pick what to copy in Phase A or C. Copy the pick into `artifacts/vpk-html/<slug>/<slug>.html`, then read `references/playbooks/<template>.md` if it exists.
+The one intent → template, diagram and illustration lookup for [SKILL.md](SKILL.md). Load when you pick what to copy in Phase A or C. Copy the pick into `artifacts/vpk-html/<slug>/<slug>.html`.
 
 ## Story explainers and the names that collide with them
 
@@ -8,54 +8,7 @@ The one intent → template, diagram and illustration lookup for [SKILL.md](SKIL
 |---|---|
 | Two-column explainer: text left, a figure right that scrubs with scroll | Copy the kit per [story modes](references/story-modes.md#copy-the-kit-then-rename-its-mode-ids); look per [paper system](references/paper-system.md); the sidecar fields are in [contract § Content IR](references/contract.md#content-ir) |
 | Read it as Slides, X Threads or Video | A mode of the same page: [story modes](references/story-modes.md) |
-| A slide deck with presenter view | A standalone deck: [Documents](#documents) or [Engineering templates](#engineering-templates) |
-| An X thread to approve and post | A standalone composer: [Documents](#documents) |
 | An MP4 file | [video export](references/video-export.md) |
-
-## Documents
-
-| User intent | Template |
-|---|---|
-| Executive summary / proposal / brief | `assets/templates/one-pager.html` |
-| White paper / long-form report / chapter | `assets/templates/long-doc.html` |
-| Memo / formal letter / cover letter | `assets/templates/letter.html` |
-| Portfolio / case studies / work samples | `assets/templates/portfolio.html` |
-| Resume / CV | `assets/templates/resume.html` |
-| Slide deck / keynote with presenter view | `assets/templates/slides.html` ([presentation](references/presentation.md)) |
-| Investment memo / valuation / equity research | `assets/templates/equity-report.html` |
-| Release notes / changelog | `assets/templates/changelog.html` |
-| Broadsheet / index / issue opener | `assets/templates/broadsheet.html` |
-| Annual report / brand book / colophon | `assets/templates/annual-report.html` |
-| Interview / Q&A / profile | `assets/templates/interview.html` |
-| Lookbook / artifact gallery | `assets/templates/lookbook.html` |
-| Long-form or data essay | `assets/templates/feature-essay.html` |
-| Motion case study: captured film, cue sheet, Gantt, labs | `assets/templates/motion-case-study.html` |
-| X thread to approve and post one at a time | `assets/templates/x-thread.html` ([x-thread](references/x-thread.md)) |
-
-## Engineering templates
-
-| User intent | Template |
-|---|---|
-| Compare technical implementation approaches | `assets/templates/exploration-code-approaches.html` |
-| Compare UI / visual design directions | `assets/templates/exploration-visual-designs.html` |
-| Pull request review findings | `assets/templates/code-review-pr.html` |
-| Explain a code path or module | `assets/templates/code-understanding.html` |
-| Design system / token contract | `assets/templates/design-system.html` |
-| Component variant matrix | `assets/templates/component-variants.html` |
-| Motion / animation prototype spec | `assets/templates/prototype-animation.html` |
-| Interaction prototype spec | `assets/templates/prototype-interaction.html` |
-| Engineering slide deck plan | `assets/templates/slide-deck.html` ([presentation](references/presentation.md)) |
-| SVG / technical illustration brief | `assets/templates/svg-illustrations.html` |
-| Engineering status report | `assets/templates/status-report.html` |
-| Incident report / postmortem | `assets/templates/incident-report.html` |
-| Flowchart / process diagram plan | `assets/templates/flowchart-diagram.html` |
-| Feature explainer / capability research | `assets/templates/research-feature-explainer.html` |
-| Concept explainer / technical research note | `assets/templates/research-concept-explainer.html` |
-| Implementation plan / rollout plan | `assets/templates/implementation-plan.html` |
-| Pull request writeup | `assets/templates/pr-writeup.html` |
-| Static triage board snapshot | `assets/templates/editor-triage-board.html` |
-| Feature flag matrix / rollout controls | `assets/templates/editor-feature-flags.html` |
-| Prompt tuning / prompt eval worksheet | `assets/templates/editor-prompt-tuner.html` |
 
 ## Diagrams to embed inside a template
 

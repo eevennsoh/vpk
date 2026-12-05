@@ -4,14 +4,13 @@
 // Runs on the Tier A demo; the cases marked (B) and B8 (isolation and one look across engines) run on Tier B's
 // demo-figure-engines.html and skip until it exists.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { islandTour } from "../anatomy/hero.mjs";
-import { CONTRAST_MIN, CORNERS_VISIBLE, CORNER_FIT, HERO_LAYOUT, TEXT_CONTRAST, VISIBLE_VIEWPORTS, checkFigureRuntime, reducedMotionToggle } from "./check-runtime.mjs";
+import { CONTRAST_MIN, CORNERS_VISIBLE, CORNER_FIT, TEXT_CONTRAST, VISIBLE_VIEWPORTS, checkFigureRuntime, reducedMotionToggle } from "./check-runtime.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = path.resolve(HERE, "..");
@@ -55,75 +54,6 @@ test("B2–B7, B9a, B11, B12, B14–B17 on the Tier A demo (check-runtime, light
 	for (const id of ["B2", "B3", "B4", "B5", "B6", "B7", "B9a", "B11", "B12", "B14", "B15", "B16", "B17", "B18"]) assert.ok(ran.has(id), `${id} ran`);
 	assert.equal(result.checks.filter(check => check.id.startsWith("B5")).length, 10, "B5 max, min, step, pointer and full in both themes");
 	assert.deepEqual(result.checks.filter(check => check.id === "B5 full").map(check => check.theme), ["light", "dark"], "B5 full: Home then End under full motion");
-});
-
-// A hero built into a template carrying the identity block (scripts/migrate-identity.mjs: figure{display:flex!important;
-// align-items:center!important;...}, 27 of 35 templates) once collapsed to a 50px plate and a 0x0 drawing.
-test("B18 identity template: a hero built into research-concept-explainer.html fills its column, and check-runtime names the collapse", { skip }, async () => {
-	const { buildHeroFile } = await import(pathToFileURL(path.join(SCRIPTS, "anatomy", "build-hero.mjs")).href);
-	const template = fs.readFileSync(path.join(SCRIPTS, "..", "assets", "templates", "research-concept-explainer.html"), "utf8");
-	assert.ok(template.includes("/* vpk-algebrica-v2:start */") && /figure,\n\.pb-svg \{\n\tdisplay: flex !important;/.test(template), "the template carries the identity block's figure rule");
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vpk-anatomy-identity-"));
-	fs.mkdirSync(path.join(dir, "_figures"));
-	fs.copyFileSync(path.join(SCRIPTS, "anatomy", "fixtures", "carriage.hero.mjs"), path.join(dir, "_figures", "carriage.hero.mjs"));
-	const file = path.join(dir, "explainer.html");
-	const at = template.indexOf("</h2>") + "</h2>".length;
-	fs.writeFileSync(file, `${template.slice(0, at)}\n<!-- vpk-anatomy-hero:start id="carriage" src="_figures/carriage.hero.mjs" -->\n<!-- vpk-anatomy-hero:end id="carriage" -->\n${template.slice(at)}`);
-	assert.equal((await buildHeroFile(file)).heroes.length, 1);
-	const selector = '[data-vpk-figure="carriage"]';
-	const geometry = () => {
-		const root = document.querySelector('[data-vpk-figure="carriage"]');
-		const size = el => [Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)];
-		return { root: size(root), plate: size(root.querySelector(".iso-plate")), svg: size(root.querySelector(".iso-stage svg")), display: getComputedStyle(root.querySelector(".iso-figure")).display };
-	};
-	const stripIdentity = () => {
-		for (const style of document.querySelectorAll("style")) {
-			const start = style.textContent.indexOf("/* vpk-algebrica-v2:start */");
-			if (start >= 0) style.textContent = style.textContent.slice(0, start) + style.textContent.slice(style.textContent.indexOf("/* vpk-algebrica-v2:end */"));
-		}
-	};
-	for (const theme of ["light", "dark"]) {
-		for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-			await withPage(file, { reducedMotion: "reduce", colorScheme: theme, viewport }, async (page, errors) => {
-				await page.evaluate(value => (document.documentElement.dataset.theme = value), theme);
-				// Stripping the identity block starts column transitions (main 650 px to 602 px over about 400 ms at 1280).
-				// Without this, the stripped box depends on how late the measurement lands, so a loaded machine failed it.
-				await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
-				const label = `${theme} ${viewport.width}px`;
-				assert.deepEqual(await page.evaluate(HERO_LAYOUT, selector), [], label);
-				const shipped = await page.evaluate(geometry);
-				assert.equal(shipped.display, "block", label);
-				assert.ok(shipped.svg[0] > 200 && shipped.svg[1] > 100 && shipped.plate[0] === shipped.root[0], `${label}: ${JSON.stringify(shipped)}`);
-				await page.evaluate(stripIdentity);
-				const stripped = await page.evaluate(geometry);
-				assert.equal(stripped.display, "block", `${label} stripped`);
-				assert.ok(stripped.svg[0] > 200 && stripped.svg[1] > 100 && stripped.plate[0] === stripped.root[0], `${label} stripped: ${JSON.stringify(stripped)}`);
-				// The identity block sets the page column, so the hero scales with it. Its own chrome and drawing ratio stay put.
-				const near = (a, b) => Math.abs(a - b) <= 1;
-				assert.ok(near(shipped.plate[0] - shipped.svg[0], stripped.plate[0] - stripped.svg[0]) && near(shipped.root[1] - shipped.plate[1], stripped.root[1] - stripped.plate[1]), `${label}: the identity block changes no hero chrome (${JSON.stringify({ shipped, stripped })})`);
-				assert.ok(Math.abs(shipped.svg[0] / shipped.svg[1] - stripped.svg[0] / stripped.svg[1]) < 0.02, `${label}: the identity block changes the drawing ratio (${JSON.stringify({ shipped, stripped })})`);
-				assert.deepEqual(errors, []);
-			});
-		}
-	}
-	// The pre-fix rule (no !important) collapses the hero again; the layout probe and check-runtime name it.
-	const SHIPPED = "display:block!important;margin:32px 0 36px!important;text-align:left!important";
-	const html = fs.readFileSync(file, "utf8");
-	assert.equal(html.split(SHIPPED).length - 1, 1, "the page ships the hardened figure rule once");
-	const mutant = path.join(dir, "explainer-prefix.html");
-	fs.writeFileSync(mutant, html.replace(SHIPPED, "display:block;margin:32px 0 36px;text-align:left"));
-	await withPage(mutant, { reducedMotion: "reduce", viewport: { width: 1280, height: 800 } }, async page => {
-		const collapsed = await page.evaluate(geometry);
-		assert.ok(collapsed.display === "flex" && collapsed.svg[0] === 0 && collapsed.plate[0] < 100, JSON.stringify(collapsed));
-		const issues = await page.evaluate(HERO_LAYOUT, selector);
-		assert.ok(issues.some(issue => /^plate \d+ px wide in a \d+ px hero/.test(issue)) && issues.some(issue => /^stage drawing 0x0 px/.test(issue)), issues.join("; "));
-	});
-	const runtime = await checkFigureRuntime(mutant, { themes: ["light"] });
-	assert.equal(runtime.ok, false);
-	// B10 is page-level and runs whether or not the hero collapsed; every hero check after B18 is skipped.
-	assert.deepEqual(runtime.checks.filter(check => check.id !== "B10").map(check => `${check.id} ${check.ok}`), ["B18 layout false"], JSON.stringify(runtime.checks));
-	assert.match(runtime.checks[0].detail, /plate \d+ px wide[\s\S]*the remaining checks are skipped/);
-	fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test("B14 bites: the vendored absolute, nowrap corners overflow the plate at phone widths", { skip }, async () => {
@@ -395,31 +325,4 @@ test("P4 items 6 and 12: an iso-only page runs B6, B12 iso, B2 idle and B10; a p
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
-});
-
-test("B13 review compatibility: typing in the review composer never moves the hero", { skip: skip || (!fs.existsSync(path.join(SCRIPTS, "review", "cli.mjs")) && "ws1 review/cli.mjs is not present yet") }, async () => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vpk-anatomy-review-"));
-	const file = path.join(dir, "demo-anatomy-hero.html");
-	fs.copyFileSync(DEMO, file);
-	const injected = spawnSync(process.execPath, [path.join(SCRIPTS, "build.mjs"), "--inject-review", file, "--no-ledger", "--seed", "b13"], { encoding: "utf8" });
-	assert.equal(injected.status, 0, injected.stdout + injected.stderr);
-	await withPage(file, { reducedMotion: "reduce" }, async (page, errors) => {
-		const stage = '[data-vpk-figure="dial"] .iso-stage';
-		const state = () => page.evaluate(selector => ({ readout: document.querySelector('[data-vpk-figure="dial"] [data-readout]').textContent, now: document.querySelector(selector).getAttribute("aria-valuenow") }), stage);
-		await wait(500);
-		await page.evaluate(() => window.__VPK_REVIEW__.setIdentity({ name: "Figure reviewer" }));
-		await page.keyboard.press("c");
-		await page.click("main h1");
-		const composer = page.locator("textarea.vr-text");
-		await composer.waitFor({ state: "visible", timeout: 5000 });
-		await composer.focus();
-		const before = await state();
-		// The slider's keys, typed into the composer (Escape is left out: it closes the composer).
-		for (const key of ["Home", "End", "ArrowLeft", "ArrowRight", "PageUp", "PageDown"]) await page.keyboard.press(key);
-		await page.keyboard.type("Reading looks right at block 1.");
-		assert.equal(await composer.inputValue(), "Reading looks right at block 1.", "the keys landed in the composer");
-		await wait(300);
-		assert.deepEqual(await state(), before, "hero readout and aria-valuenow unchanged");
-		assert.deepEqual(errors, []);
-	});
 });

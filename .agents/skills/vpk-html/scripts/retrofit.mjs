@@ -1,9 +1,4 @@
-#!/usr/bin/env node
-
-import fs from "node:fs";
 import path from "node:path";
-import process from "node:process";
-import { fileURLToPath } from "node:url";
 import {
 	SHARED_CSS_END,
 	SHARED_CSS_START,
@@ -13,7 +8,7 @@ import {
 	readStylesCss,
 	wrapSharedCss,
 } from "./shared.mjs";
-import { isDeck, retrofitDeck, retrofitDocumentNav } from "./presentation.mjs";
+import { retrofitDocumentNav } from "./docnav.mjs";
 import { escapeRegExp } from "./runtime/blocks.mjs";
 
 function replaceRange(source, start, end, replacement) {
@@ -88,41 +83,18 @@ function normalizeDiagramPage(html, filePath) {
 	return output;
 }
 
-// Pure: the shared-CSS, chart-runtime, favicon, deck/docnav, and diagram-page refresh for one
-// committed file. html-effectiveness snapshots are returned unchanged. runtime/pipeline.mjs
-// runs this as its `retrofit` step for templates, demos, index, diagrams, and illustrations.
+// Pure: the shared-CSS, chart-runtime, favicon, docnav, and diagram-page refresh for one
+// committed file. runtime/pipeline.mjs runs this as its `retrofit` step for demos, index,
+// diagrams, and illustrations.
 export function retrofitHtml(html, filePath) {
-	if (/[/\\]assets[/\\]html-effectiveness[/\\]/.test(filePath)) return html;
 	let after = refreshSharedCss(html);
 	after = refreshChartRuntime(after);
 	after = ensureFaviconLinks(after);
 
-	const speakerNotePlaceholders = path.basename(filePath) === "slides.html" && filePath.includes(`${path.sep}assets${path.sep}templates${path.sep}`);
-	if (isDeck(after)) {
-		after = retrofitDeck(after, { speakerNotePlaceholders });
-	} else if (!filePath.includes(`${path.sep}assets${path.sep}diagrams${path.sep}`) && !filePath.includes(`${path.sep}assets${path.sep}illustrations${path.sep}`)) {
+	if (!filePath.includes(`${path.sep}assets${path.sep}diagrams${path.sep}`) && !filePath.includes(`${path.sep}assets${path.sep}illustrations${path.sep}`)) {
 		after = retrofitDocumentNav(after);
 	} else {
 		after = after.replace(/<body\b(?![^>]*\bdata-vpk-motion=)([^>]*)>/i, `<body$1 data-vpk-motion="document">`);
 	}
 	return normalizeDiagramPage(after, filePath);
-}
-
-// Alias CLI: the per-file retrofit now runs inside the full library refresh.
-async function main() {
-	const { runLibraryRefreshCli } = await import("./runtime/pipeline.mjs");
-	process.exitCode = await runLibraryRefreshCli({ script: "retrofit.mjs", argv: process.argv.slice(2) });
-}
-
-function isMainModule() {
-	try {
-		return Boolean(process.argv[1]) && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
-	} catch {
-		return false;
-	}
-}
-
-// Not awaited: pipeline.mjs imports this module, so its evaluation must finish first.
-if (isMainModule()) {
-	main().catch(error => { console.error(error); process.exitCode = 1; });
 }

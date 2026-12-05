@@ -1,29 +1,27 @@
-/*! review/layout-audit: the layout-issues audit (ws1 M2, 4.18). Detectors adapted from lavish-axi
+/*! layout-audit: the layout-issues audit. Detectors adapted from lavish-axi
  * src/artifact-sdk.js and src/layout-warnings.js (MIT, (c) 2026 Kun Chen, see SKILL/LICENSE). */
 
 /*
  * measureLayout is ONE self-contained function: every detector is nested inside it, so
- * gates.mjs can serialize it with toString() and run it in the page (the gates contract), and the
- * review runtime serializes it too. It returns string[] ("rule . target . 12px at 1280"), or the
- * finding objects when asObjects is true; layoutFindings(thresholds) is that runtime wrapper.
+ * gates.mjs can serialize it with toString() and run it in the page (the gates contract). It
+ * returns string[] ("rule . target . 12px at 1280").
  *
  * Detectors (a trimmed port; the lavish viewport-unreachable-* rules and the sibling-chain
- * occlusion walk are dropped to keep the runtime inside its byte budget, P3 decision 21):
+ * occlusion walk are dropped):
  *   page-horizontal-overflow  the page scrolls sideways because text or a control escapes the viewport
  *   clipped-text              text cut off by its own or an ancestor's clipping box
  *   clipped-control           a button, link or field cut off by a clipping ancestor
  *   overlapping-text          text almost wholly covered by an opaque surface drawn over it
  * Truncation that is intended (text-overflow: ellipsis, line clamp), scrollers, masked or clip-pathed
- * boxes, hidden and 1px (screen-reader-only) elements, svg, and the review UI are skipped. Passive
+ * boxes, hidden and 1px (screen-reader-only) elements, and svg are skipped. Passive
  * and read-only: it reads geometry only and never writes to the page.
  *
  * Thresholds (references/checks-thresholds.json "layout"): minOutsidePx, minOutsideRatio,
  * minOcclusionRatio, minOcclusionSamples, maxFindings.
- * Serialized module (ws1 4.6): export function declarations only, plain ASCII, no tags, no
- * colour literals.
+ * Serialized function: plain ASCII, no tags, no colour literals.
  */
 
-export function measureLayout(thresholds, asObjects) {
+export function measureLayout(thresholds) {
 	const t = Object.assign({ minOutsidePx: 4, minOutsideRatio: 0.2, minOcclusionRatio: 0.9, minOcclusionSamples: 5, maxFindings: 20 }, thresholds || {});
 	const win = window;
 	const doc = document;
@@ -31,7 +29,7 @@ export function measureLayout(thresholds, asObjects) {
 	const vw = win.innerWidth || root.clientWidth || 0;
 	const vh = win.innerHeight || 0;
 	const material = Math.max(24, vw * 0.05);
-	const ui = "[data-vpk-review-ui],[data-vpkh-no-layout],svg";
+	const ui = "[data-vpkh-no-layout],svg";
 	const findings = [];
 	const seen = new Set();
 	const moving = new Set();
@@ -159,12 +157,6 @@ export function measureLayout(thresholds, asObjects) {
 		if (total >= t.minOcclusionSamples && hidden / total >= t.minOcclusionRatio) push("overlapping-text", el, "horizontal", 0);
 	}
 	const limited = findings.slice(0, Math.max(1, t.maxFindings));
-	if (asObjects === true) return limited;
 	const dot = " " + String.fromCharCode(183) + " ";
 	return limited.map((item) => item.rule + dot + item.selector + dot + (item.overflowPx ? item.overflowPx + "px " : "") + "at " + item.viewportWidth);
-}
-
-// The runtime wrapper: the same audit, as finding objects (the Layout tab; ws1 4.18).
-export function layoutFindings(thresholds) {
-	return measureLayout(thresholds, true);
 }
