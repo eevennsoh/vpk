@@ -2,7 +2,7 @@
 
 Owner of the advisory content-quality gates for [SKILL.md](../SKILL.md). Load when you run a `--check-*` gate, read a gate finding, or tune `checks-thresholds.json`. Proving a figure against production is [verification](verification.md).
 
-Contents: [Run gates on filled artifacts](#run-gates-on-filled-artifacts-never-raw-templates) · [Fix each finding in the page](#fix-each-finding-in-the-page-not-in-the-report) · [Story-explainer checks](#story-explainer-checks-in-check-html-and-the-three-left-by-hand) · [Audit engine figures](#audit-engine-figures-with---check-iso-and---check-figures) · [Check lab and film documents](#check-lab-and-film-documents-with-kitmjs---check) · [Tune thresholds](#tune-thresholds-for-a-document-class-never-for-one-page)
+Contents: [Run gates on filled artifacts](#run-gates-on-filled-artifacts-never-raw-templates) · [Fix each finding in the page](#fix-each-finding-in-the-page-not-in-the-report) · [Story-explainer checks](#story-explainer-checks-in-check-html-and-the-three-left-by-hand) · [Audit engine figures](#audit-engine-figures-with---check-iso-and---check-figures) · [Tune thresholds](#tune-thresholds-for-a-document-class-never-for-one-page)
 
 The gates are heuristics on the same headless-Chromium DOM that `--verify` opens (`scripts/gates.mjs`). They never modify the artifact and only warn; `--strict` makes a finding exit 1. Thresholds live in `references/checks-thresholds.json`.
 
@@ -10,7 +10,6 @@ The gates are heuristics on the same headless-Chromium DOM that `--verify` opens
 
 ```bash
 node .agents/skills/vpk-html/scripts/build.mjs --check-density        <file> [--strict]
-node .agents/skills/vpk-html/scripts/build.mjs --check-resume-balance <file> [--strict]
 node .agents/skills/vpk-html/scripts/build.mjs --check-rhythm         <file> [--strict]
 node .agents/skills/vpk-html/scripts/build.mjs --check-orphans        <file> [--strict]
 node .agents/skills/vpk-html/scripts/build.mjs --check-focal          <file> [--strict]
@@ -21,20 +20,19 @@ node .agents/skills/vpk-html/scripts/build.mjs --check-layout         <file> [--
 node .agents/skills/vpk-html/scripts/gates.mjs <file> --check-density --check-orphans --check-focal
 ```
 
-Run gates on filled demos and artifacts. Raw templates keep `{{...}}` placeholders by design; gate them with `build.mjs --check-templates`. `--verify` and `check-html.mjs` report page weight and the data-URL budget as advisories ([production § Size budget](production.md#size-budget)); never shrink a figure to clear them. `--verify` and `scripts/runtime/smil-starter.mjs --sweep` check SMIL behaviour.
+Run gates on filled demos and artifacts. `--verify` and `check-html.mjs` report page weight and the data-URL budget as advisories ([production § Size budget](production.md#size-budget)); never shrink a figure to clear them. `--verify` and `scripts/runtime/smil-starter.mjs --sweep` check SMIL behaviour.
 
 ## Fix each finding in the page, not in the report
 
 | Gate | Flags | Threshold (`checks-thresholds.json`) | Fix |
 | --- | --- | --- | --- |
 | density | A non-final `section` taller than `minSectionHeightPx` whose trailing empty space exceeds `maxTrailingRatio` (25%) | `density` | Fill the section with content or shorten it |
-| resume-balance | Paged content (`scrollHeight / pageHeightPx`, A4 1123px) that spills onto a last page under `minLastPageFill` (20%) full, once at least `onlyWhenPagesAtLeast` pages | `resumeBalance` | Tighten to fit the page |
 | rhythm | `maxIdenticalConsecutive` (3) or more consecutive slides with one fingerprint (child count, heading count, child tag sequence) | `rhythm` | Vary the slide layouts |
 | orphans | A multi-line block whose last line is under `minLastLineWidthRatio` of the widest line and under `minLastLineChars`; a heading of 3+ words whose last word sits alone on a line under `minHeadingLastLineWidthRatio` (0.5) | `orphans` | Rewrite the line; `text-wrap: balance` on headings |
 | focal | More than `maxFocalElements` uses of `var(--focal)` in an ordinary SVG. `data-vpk-illustration` SVGs are exempt | `focal` | Keep one focal element per diagram |
 | motion-budget | An authored CSS duration above `maxDurationMs` (300ms) in `<style>` or inline styles. The `vpk-shared`, `vpk-algebrica-v2` and trailing `vpk presentation mode` regions are skipped | `motionBudget` | Use `--vpk-dur-*` tokens for interface motion |
 | caption-echo | A caption that repeats a nearby heading (`minSharedWords`) or an SVG title or `aria-label` (also `minCaptionCoverage`, 0.6, of the caption’s content words). Words count once; words of 2 characters or fewer never count | `captionEcho` | State what the reader learns, per the [writing](writing.md) “adds to its heading” box |
-| layout | `page-horizontal-overflow`, `clipped-text`, `clipped-control`, `overlapping-text`, each as `- rule · target · amount at <width>`. Same audit as the review drawer’s Layout tab (`scripts/review/layout-audit.mjs`); skips intended truncation, scrollers, hidden and 1px elements, svg and the review UI | `layout` (`minOutsidePx`, `minOutsideRatio`, `minOcclusionRatio`, `minOcclusionSamples`, `maxFindings`) | Fix the overflowing or clipped element |
+| layout | `page-horizontal-overflow`, `clipped-text`, `clipped-control`, `overlapping-text`, each as `- rule · target · amount at <width>`. `scripts/layout-audit.mjs`; skips intended truncation, scrollers, hidden and 1px elements, and svg | `layout` (`minOutsidePx`, `minOutsideRatio`, `minOcclusionRatio`, `minOcclusionSamples`, `maxFindings`) | Fix the overflowing or clipped element |
 
 A figure camera move timed from the production reference can exceed 300ms and warn under motion-budget. Keep the reference timing and note the finding under Not verified.
 
@@ -86,21 +84,6 @@ Hard checks also run inside check-html: E1 roots without `<meta name="vpk-figure
 
 Browser checks run unsandboxed: `scripts/anatomy/check-lines.mjs` and `scripts/figures/check-runtime.mjs` ([figure engines § 7](figure-engines.md#7-verify-checklist)). `check-runtime` records B6 (no page or console errors) across the reduced-motion page and both full-motion phases; with an iso-kit figure on the page it also records B12 iso (grayscale apart from the iso accent) and B2 mixed (one outstanding rAF, both boards on the one `vpkFrameLoop`). `--build-hero --audit` writes nothing when its audit fails.
 
-## Check lab and film documents with kit.mjs --check
-
-```bash
-node .agents/skills/vpk-html/scripts/lab/kit.mjs --check <file>
-node .agents/skills/vpk-html/scripts/lab/render-case-study.mjs <content.json> --into <file> --check
-VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/lab/kit.browser.test.mjs .agents/skills/vpk-html/scripts/media/pipeline.browser.test.mjs .agents/skills/vpk-html/scripts/lab/mixed.browser.test.mjs
-```
-
-| Check | Rule |
-| --- | --- |
-| Size | No check. A file is as large as its figures and media need. `scripts/media/size-budget.mjs` sizes only the optional lite copy for films |
-| Grayscale | Lab canvases and the Gantt paint with grayscale tokens plus one `--focal`; hue only through `vpkLab.swatches()` ([lab kit § Decision 2](lab-kit.md)) |
-| Dead cue sheet | `kit.mjs --check` warns when a cue or the Gantt follows a `data-clock` segment the embedded film lacks; `embed.mjs` refuses to write that film |
-| Browser behaviour | Opt-in and unsandboxed; `mixed.browser.test.mjs` needs the iso and hero builders and checks one shared frame loop |
-
 ## Tune thresholds for a document class, never for one page
 
 ```bash
@@ -108,7 +91,7 @@ node -p 'require("./.agents/skills/vpk-html/references/checks-thresholds.json").
 # { maxTrailingRatio: 0.25, minSectionHeightPx: 120 }
 ```
 
-Keys are camelCase (`resumeBalance`, `motionBudget`, `captionEcho`). Change a value only when the same false positive recurs across documents, per [evaluation § Land each correction](evaluation.md#land-each-correction-in-the-narrowest-owner).
+Keys are camelCase (`motionBudget`, `captionEcho`). Change a value only when the same false positive recurs across documents, per [evaluation § Land each correction](evaluation.md#land-each-correction-in-the-narrowest-owner).
 
 | Wrong | Right |
 | --- | --- |

@@ -779,7 +779,7 @@ test("T11 runtime step: in place, idempotent, removed with the last hero, and wi
 	const { anatomyHeroStep } = await import(pathToFileURL(path.join(HERE, "..", "runtime", "anatomy-hero.mjs")).href);
 	const { validateHtmlString } = await import(pathToFileURL(path.join(HERE, "..", "check-html.mjs")).href);
 	const { collectFigureEngineIssues } = await import(pathToFileURL(path.join(HERE, "..", "figures", "check-figures.mjs")).href);
-	assert.deepEqual([anatomyHeroStep.id, [...anatomyHeroStep.kinds], anatomyHeroStep.budgetBytes], ["anatomy-hero", ["template", "demo", "illustration", "artifact"], 40960]);
+	assert.deepEqual([anatomyHeroStep.id, [...anatomyHeroStep.kinds], anatomyHeroStep.budgetBytes], ["anatomy-hero", ["demo", "illustration", "artifact"], 40960]);
 	assert.equal("build" in anatomyHeroStep, false, "two blocks, not one marked block (pipeline T-P5 skips it)");
 	// Every flag pair a hero can reach (kit L(…, { flow: true }) and D(…, { pulse: true })); the worst case is both.
 	for (const flags of [{}, { flow: true }, { pulse: true }, { flow: true, pulse: true }]) {
@@ -802,29 +802,4 @@ test("T11 runtime step: in place, idempotent, removed with the last hero, and wi
 	assert.equal(count(gone, "vpk-anatomy-css"), 0);
 	assert.equal(count(gone, "vpk-anatomy-runtime"), 0);
 	assert.equal(refreshAnatomyRuntime(page("")), page(""), "inert without heroes");
-});
-
-test("T12 ws1 round trip: a block comment on the hero root resolves exact after a rebuild", async t => {
-	const stampPath = path.join(HERE, "..", "review", "stamp.mjs");
-	if (!fs.existsSync(stampPath)) return t.skip("ws1 review/stamp.mjs is not present yet");
-	const { stampBlocks, parseDocument } = await import(pathToFileURL(stampPath).href);
-	const { buildTextIndex, createBlockAnchor, resolveAnchor } = await import(pathToFileURL(path.join(HERE, "..", "review", "anchor.mjs")).href);
-	const { buildHeroFile } = await load("build-hero.mjs");
-	const file = tempArtifact(page(EMPTY_REGION));
-	await buildHeroFile(file);
-	const stamped = stampBlocks(fs.readFileSync(file, "utf8"), { seed: "anatomy-t12" });
-	const rootTag = stamped.html.match(/<div data-vpk-engine="anatomy-hero"[^>]*>/)[0];
-	const id = rootTag.match(/data-vpk-id="([^"]+)"/)?.[1];
-	assert.ok(id, "ws1 stamps the hero root (data-vpk-block / data-vpk-engine)");
-	const region = stamped.html.match(/<!-- vpk-anatomy-hero:start[\s\S]*?<!-- vpk-anatomy-hero:end[^>]*-->/)[0];
-	assert.equal(count(region, "data-vpk-id="), 1, "data-vpk-review-ignore keeps the plate, SVG and legend unstamped");
-	const doc = parseDocument(stamped.html);
-	const anchor = createBlockAnchor(buildTextIndex(doc.querySelector("main")), doc.querySelector(`[data-vpk-id="${id}"]`));
-	fs.writeFileSync(file, stamped.html);
-	assert.equal((await buildHeroFile(file)).changed, false, "rebuild keeps the stamped root byte-exact");
-	const rebuilt = fs.readFileSync(file, "utf8");
-	const restamped = stampBlocks(rebuilt, { seed: "anatomy-t12-again", ledger: { blocks: stamped.blocks } });
-	assert.equal(restamped.html.match(/<div data-vpk-engine="anatomy-hero"[^>]*>/)[0], rootTag, "re-stamping is a no-op for the root id");
-	const after = parseDocument(restamped.html);
-	assert.equal(resolveAnchor(buildTextIndex(after.querySelector("main")), anchor).status, "exact");
 });

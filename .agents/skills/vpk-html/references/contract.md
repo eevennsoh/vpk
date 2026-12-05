@@ -2,7 +2,7 @@
 
 Owner of the contract, the content IR and the definition of done for [SKILL.md](../SKILL.md). Load when you lock the contract or content IR in Phase A, or write the closing reply.
 
-Contents: [Lock seven contract fields before any HTML](#lock-seven-contract-fields-before-any-html) · [Question budget](#question-budget) · [Figure engine](#figure-engine) · [Content IR](#content-ir) · [Each mode locks its own brief fields](#each-mode-locks-its-own-brief-fields) · [After two rounds on one element, show variants](#after-two-rounds-on-one-element-show-variants) · [Definition of done](#definition-of-done) · [Playbooks](#playbooks)
+Contents: [Lock seven contract fields before any HTML](#lock-seven-contract-fields-before-any-html) · [Question budget](#question-budget) · [Figure engine](#figure-engine) · [Content IR](#content-ir) · [Each mode locks its own brief fields](#each-mode-locks-its-own-brief-fields) · [After two rounds on one element, show variants](#after-two-rounds-on-one-element-show-variants) · [Definition of done](#definition-of-done)
 
 The content IR records the contract and the supplied facts beside the artifact, so a check can prove the page kept them.
 
@@ -12,7 +12,7 @@ Credits: the contract and definition-of-done wording are adapted from kami (MIT)
 
 | # | Field | Value |
 |---|---|---|
-| 1 | **Template** | The template, plus its playbook when `references/playbooks/<template>.md` exists |
+| 1 | **Template** | The template |
 | 2 | **Reader job** | The 30-second quick read and the deeper audit |
 | 3 | **Formats** | Always `html`; optionally `pdf`, `landing`, `github`, `artifacts`, `gist`, `mp4` |
 | 4 | **Length or page-weight target** | Plus the review viewport (default 1440×900, the eval viewport) |
@@ -23,8 +23,6 @@ Credits: the contract and definition-of-done wording are adapted from kami (MIT)
 State the contract to the user in one line, then continue:
 
 > Contract: `status-report.html` · decide the 50% rollout in 30 s, audit latency/error/capacity · HTML + PDF · ≤ 2 screens at 1440 · 2 static charts + 1 iso-kit pipeline figure · review runtime off · checks: placeholders, verify, check-html, check-content.
-
-A template’s playbook can add items, for example the film source and labs of a motion case study.
 
 ## Question budget
 
@@ -75,7 +73,7 @@ Every new document gets `artifacts/vpk-html/<slug>/<slug>.content.json`, written
 ```
 
 - Only `type`, `lang`, `brief` and `content` are allowed; `content` is optional, so a brief-only sidecar is a valid contract record.
-- `type` is a stem of `references/schemas/*.json`: `document` for prose templates; data-driven templates bring their own (`x-thread`, `motion-case-study`). When `type` is not `document`, the brief’s template stem must equal it.
+- `type` is a stem of `references/schemas/*.json`: `document`.
 - `lang` is a language tag such as `en` or `en-GB`.
 - Tooling never requires a sidecar: legacy artifacts and the backend report generator have none. New work always writes one.
 
@@ -86,7 +84,7 @@ A worked example that passes full coverage against a shipped demo: `references/s
 | Field | Rule |
 | --- | --- |
 | `reader_job` (required) | `{ quick_read, deep_audit }`, each 1–240 characters |
-| `template` (required) | `x.html` or `x`; must exist in `assets/templates/`. A story explainer records `template: "code-understanding.html"` and `figure_engine: "anatomy-hero"`; its layout comes from the story kit. evals.json names this deliverable `story-kit`; the sidecar still records `code-understanding.html`, because B1 requires a file in `assets/templates/` |
+| `template` | Optional and unchecked. A story explainer records `figure_engine: "anatomy-hero"`; its layout comes from the story kit, which evals.json names `story-kit` |
 | `formats` (required) | 1–7 of `html, pdf, landing, github, artifacts, gist, mp4`; includes `html` |
 | `acceptance_checks` (required) | the verification commands (field 7) |
 | `audience`, `length_target`, `narrative` | short strings |
@@ -101,12 +99,11 @@ A worked example that passes full coverage against a shipped demo: `references/s
 
 Rules checked by `--check-content` (E error, W warning):
 
-- **B1 E** the template exists. **B2 E** formats include `html`. **B3 E** every `publish` entry is also a format.
+- **B2 E** formats include `html`. **B3 E** every `publish` entry is also a format.
 - **B4 E** iso-kit or anatomy-hero figures need a `figure_engine` other than `none`.
 - **B5 E** `iso-kit` excludes anatomy figures and `anatomy-hero` excludes iso figures; `both` needs one of each.
 - **B6** is retired: a page may carry several anatomy heroes.
 - **B7 W** `figure_engine_source: "default"` with no `assumptions`.
-- **B8 E** a non-`document` type uses its own template.
 - **B9 E** with the HTML: the meta and `figure_engine` agree, and engine figures have a meta.
 - Figure ids are unique, and `tier` appears only on anatomy-hero figures.
 
@@ -124,7 +121,7 @@ Data-driven templates also embed `content` in the page:
 <script type="application/json" data-vpk-content="<type>">…</script>
 ```
 
-Write it with `scripts/json-island.mjs` `serializeJsonIsland`, never by hand. `--check-content` validates each island against its schema, requires it to equal the sidecar’s `content` when a sidecar exists, and runs the template’s extra rules from `CONTENT_TYPE_HOOKS` in `scripts/content-ir.mjs` (x-thread: `scripts/x-thread/check.mjs`). An unknown type is an error. Runtime state islands (thread state, film data, anatomy data, review data, revisions) are not content IR.
+Write it with `scripts/json-island.mjs` `serializeJsonIsland`, never by hand. `--check-content` validates each island against its schema and requires it to equal the sidecar’s `content` when a sidecar exists. An unknown type is an error. Runtime state islands (thread state, film data, anatomy data, review data, revisions) are not content IR.
 
 ### `--check-content`
 
@@ -143,11 +140,6 @@ node .agents/skills/vpk-html/scripts/build.mjs --check-content <file.html|conten
 | New document | The contract and the sidecar | Draft |
 | Content-only edit | Nothing new | Change content; preserve CSS and layout |
 | Visual repair | `brief.target`, `brief.preserve`, `brief.evidence` | The smallest change that fixes the target |
-| Review round | Each review task as a `brief.target` entry; an engine change re-locks the contract | Work one task at a time, below |
-
-**Review round.** Run `build.mjs --review <files> <artifact> --format json` (`vpk-review-tasks/1`) and work one task at a time: `brief.target.element` = `[data-vpk-id="<blockId>"]` (or the quote when `blockId` is null); `brief.target.surface` = the artifact basename; viewport and theme from the comment’s `layout` field, else "any" and "light"; `brief.preserve` = the block ids of the other open tasks; `brief.evidence` = the saved `--review` output. Finish with the printed `--stamp … --addresses <ids>`. See [review loop](review-loop.md).
-
-Set `review.runtime` per [review loop § When the runtime ships](review-loop.md#when-the-runtime-ships-contract-field-6).
 
 ## After two rounds on one element, show variants
 
@@ -156,8 +148,6 @@ Set `review.runtime` per [review loop § When the runtime ships](review-loop.md#
 | 1 | Name the concrete defect: the surface, viewport or theme, and the class (density, hierarchy, alignment, type, figure, cropping, text fit) |
 | 2 | Lock `target` and `preserve`, make the smallest change, and verify the affected matrix |
 | 3 | **After two rounds on the same element**, stop nudging. Write one comparison page, `artifacts/vpk-html/<slug>/<slug>-variants.html`, with the current state plus 2–3 labelled variants (A, B, C) that change only the compared property. Apply the pick everywhere it reaches |
-
-A template that reaches step 3, or gets an eval finding, earns a playbook.
 
 ## Definition of done
 
@@ -168,7 +158,7 @@ This section owns the closing reply; [SKILL.md § Phase F](../SKILL.md#phase-f-d
 3. **Checks run**: each command run in this session and its result, plus whether the prose passed the [writing](writing.md) review checklist. Never report a check you did not run.
 4. **Not verified**: every skipped step, `[DATA NEEDED]` gap, assumption (a defaulted figure engine included), open finding and `warn` line.
 5. **Verdict**, one word: VERIFIED, NOT VERIFIED or INCONCLUSIVE, per [verification § 9](verification.md#9-show-frames-before-you-claim-done).
-6. **Decisions**: what the user chooses next, and how to review it. When the review runtime ships: "Select text and press C, or use the Review button at the bottom left. Return comments with Copy for agent, Download review, Save reviewed copy, or Send to agent inside VPK (`/html?page=…`)", and the agent then runs `build.mjs --review <files> <artifact>`. When it does not ship, offer `--inject-review` in one line. If published, give the URL and access level; otherwise one line offering GitHub Pages, a gist, or Atlassian Artifacts (view and copy only).
+6. **Decisions**: what the user chooses next, and how to review it. If published, give the URL and access level; otherwise one line offering GitHub Pages, a gist, or Atlassian Artifacts (view and copy only).
 
 The reply skeleton, filled in order:
 
@@ -180,31 +170,3 @@ The reply skeleton, filled in order:
 **Verdict**: VERIFIED | NOT VERIFIED | INCONCLUSIVE
 **Decisions**: <what the user chooses next, and how to review it>
 ```
-
-## Playbooks
-
-`references/playbooks/<template-stem>.md` holds template-specific guidance. Read it before drafting when it exists; `build.mjs --playbook` lists them. The format follows lavish-axi’s playbooks (MIT):
-
-```markdown
----
-template: one-pager.html
-demo: demo-one-pager.html
-schema: <type>                  # optional: references/schemas/<type>.json, same stem as the template
-evals: [renewal-recommendation] # scenario names from evals/evals.json, never ids
-figure_engines: [none, iso-kit] # subset of none, iso-kit, anatomy-hero, both
----
-
-# one-pager playbook
-
-<load line: see below>
-
-## Use when
-## Choose
-## Structure
-## Pitfalls
-```
-
-- The line under the H1 is exactly `playbookLoadLine(template)` from `scripts/playbooks.mjs`: "Load before you draft" and the template name in backticks, then "Back to" and a markdown link to `../../SKILL.md`.
-- Use when, Choose, Structure and Pitfalls are required, each with at least one `- ` bullet; Design rules, Figures and Contract are optional. At most 150 lines.
-- The demo must exist and be linked from `index.html`.
-- `--check-evals` enforces the format, and that every template outside the legacy baselines in `scripts/playbooks.mjs` has a playbook and an eval scenario. The baselines may only shrink.

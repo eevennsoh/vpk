@@ -5,7 +5,7 @@
  * algorithm is adapted from kami's content.py (MIT). CLI: build.mjs --check-content.
  * Sidecar <slug>.content.json = { type, lang, brief, content? }; the in-file island
  * <script type="application/json" data-vpk-content="<type>"> holds the same `content`.
- * `type` is a stem of references/schemas/*.json; each schema belongs to its template owner.
+ * `type` is a stem of references/schemas/*.json.
  */
 
 import fs from "node:fs";
@@ -13,7 +13,6 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findJsonIslands, parseJsonIsland } from "./json-island.mjs";
-import { caseStudyContentIssues } from "./lab/render-case-study.mjs";
 
 const SKILL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -57,14 +56,7 @@ export const BRIEF_SCHEMA = deepFreeze(record({
 	required_facts: textList(100, 240), preserve: textList(100, 240), assumptions: textList(100, 240), explicit_deviations: textList(100, 240),
 	required_assets: textList(100, 500), evidence: textList(100, 500),
 	target: record({ surface: text(240), viewport: text(40), theme: choice("light", "dark"), state: text(240), element: text(240) }),
-}, ["reader_job", "template", "formats", "acceptance_checks"]));
-
-// In-file rules beyond the schema, owned by the template's workstream (R8). A hook module
-// is required once its template exists; until then the island gets schema checks only.
-export const CONTENT_TYPE_HOOKS = deepFreeze({
-	"x-thread": { template: "x-thread.html", module: "./x-thread/check.mjs", check: "checkThreadHtml" },
-	"motion-case-study": { template: "motion-case-study.html", module: "./lab/render-case-study.mjs", check: "checkCaseStudyHtml" },
-});
+}, ["reader_job", "formats", "acceptance_checks"]));
 
 // Sidecar `content` rules beyond the schema: (content) → [{ severity, path, message }].
 export const CONTRACT_HOOKS = Object.freeze({
@@ -78,7 +70,6 @@ export const CONTRACT_HOOKS = Object.freeze({
 		}
 		return findings;
 	},
-	"motion-case-study": caseStudyContentIssues,
 });
 
 export const SCHEMA_KEYWORDS = Object.freeze(["type", "enum", "required", "properties", "additionalProperties", "items", "minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum", "pattern", "x-coverage", "$comment", "$schema", "$id", "title", "description"]);
@@ -163,7 +154,7 @@ export function readFigureEngineMeta(html) {
 	return tag === undefined ? null : (/\bcontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1].trim() ?? "");
 }
 
-export function briefContractIssues(brief, { type = "document", skillRoot = SKILL_ROOT, fileSystem = fs, html = null } = {}) {
+export function briefContractIssues(brief, { html = null } = {}) {
 	const issues = [];
 	const error = (at, message) => issues.push(finding("content.brief", "error", at, message));
 	if (!isPlainObject(brief)) return issues;
@@ -171,11 +162,6 @@ export function briefContractIssues(brief, { type = "document", skillRoot = SKIL
 	const engines = new Set(figures.map(figure => figure.engine));
 	const formats = Array.isArray(brief.formats) ? brief.formats : [];
 	const engine = brief.figure_engine;
-	if (typeof brief.template === "string") {
-		const file = brief.template.endsWith(".html") ? brief.template : `${brief.template}.html`;
-		if (path.basename(file) !== file || !fileSystem.existsSync(path.join(skillRoot, "assets", "templates", file))) error("brief.template", `B1: template ${file} does not exist in assets/templates/`);
-		if (type !== "document" && file.slice(0, -5) !== type) error("brief.template", `B8: a "${type}" sidecar must use ${type}.html, not ${file}`);
-	}
 	if (!formats.includes("html")) error("brief.formats", "B2: formats must include html");
 	for (const target of Array.isArray(brief.publish) ? brief.publish : []) if (!formats.includes(target)) error("brief.publish", `B3: publish target ${target} is missing from formats`);
 	const hasEngineFigures = [...engines].some(id => ENGINE_FIGURES.has(id));
@@ -213,7 +199,7 @@ export function validateEnvelope(envelope, { skillRoot = SKILL_ROOT, fileSystem 
 	if (Object.hasOwn(envelope, "lang") && !(typeof envelope.lang === "string" && LANG_PATTERN.test(envelope.lang))) contract("lang", "must be a language tag such as en or en-GB");
 	if (Object.hasOwn(envelope, "brief")) {
 		for (const issue of validateNode(envelope.brief, BRIEF_SCHEMA, "brief")) findings.push(finding("content.brief", "error", issue.path, issue.message));
-		findings.push(...briefContractIssues(envelope.brief, { type: type ?? "document", skillRoot, fileSystem, html }));
+		findings.push(...briefContractIssues(envelope.brief, { html }));
 	}
 	const { schema = null, issues = [] } = type ? loadSchema(type, { skillRoot, fileSystem }) : {};
 	issues.forEach(issue => contract("type", issue));
@@ -310,26 +296,7 @@ function canonicalJson(value) {
 	return JSON.stringify(value);
 }
 
-async function runHook(type, hook, html, { skillRoot, fileSystem, importModule }) {
-	const at = `island[${type}]`;
-	const moduleFile = path.resolve(skillRoot, "scripts", hook.module);
-	if (!fileSystem.existsSync(moduleFile)) {
-		return fileSystem.existsSync(path.join(skillRoot, "assets", "templates", hook.template))
-			? [finding("content.island", "error", at, `validator ${hook.module} not found for ${type}`)]
-			: [finding("content.island", "info", at, `validator ${hook.module} lands with ${hook.template}; schema checks only`)];
-	}
-	const check = (await importModule(moduleFile))?.[hook.check];
-	if (typeof check !== "function") return [finding("content.island", "error", at, `${hook.module} does not export ${hook.check}`)];
-	const result = (await check(String(html))) ?? {};
-	const findings = [
-		...(result.errors ?? []).map(message => finding("content.island", "error", at, String(message))),
-		...(result.warnings ?? []).map(message => finding("content.island", "warning", at, String(message))),
-	];
-	if (result.ok === false && !hasError(findings)) findings.push(finding("content.island", "error", at, `${hook.check} reported a failure`));
-	return findings;
-}
-
-export async function checkIslands(html, { sidecar = null, skillRoot = SKILL_ROOT, fileSystem = fs, hooks = CONTENT_TYPE_HOOKS, importModule = file => import(pathToFileURL(file).href) } = {}) {
+export function checkIslands(html, { sidecar = null, skillRoot = SKILL_ROOT, fileSystem = fs } = {}) {
 	const findings = [];
 	const islands = [];
 	const known = contentSchemaTypes(skillRoot, fileSystem);
@@ -353,12 +320,6 @@ export async function checkIslands(html, { sidecar = null, skillRoot = SKILL_ROO
 		}
 		findings.push(...own);
 		islands.push({ type, ok: !hasError(own) });
-	}
-	for (const type of new Set(islands.map(island => island.type))) {
-		if (!Object.hasOwn(hooks, type)) continue;
-		const own = await runHook(type, hooks[type], html, { skillRoot, fileSystem, importModule });
-		findings.push(...own);
-		if (hasError(own)) islands.filter(island => island.type === type).forEach(island => { island.ok = false; });
 	}
 	return { islands, findings };
 }
@@ -411,7 +372,7 @@ export async function checkContent(target, second, options = {}) {
 		findings.push(finding("content.contract", "info", "sidecar", `no ${relPath(expectedSidecar)}; new documents record their contract there`));
 	}
 	const sidecar = isPlainObject(envelope) ? envelope : null;
-	const { islands = [], findings: islandFindings = [] } = html === null ? {} : await checkIslands(html, { ...settings, skillRoot, fileSystem, sidecar });
+	const { islands = [], findings: islandFindings = [] } = html === null ? {} : checkIslands(html, { skillRoot, fileSystem, sidecar });
 	findings.push(...islandFindings);
 	let coverage = { checked: 0, skipped: 0, findings: [] };
 	if (html !== null && sidecar && Object.hasOwn(sidecar, "content") && validated.schema) coverage = coverageIssues(sidecar.content, validated.schema, html);

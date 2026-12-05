@@ -5,7 +5,6 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { collectFaviconIssues, cssVarName, loadTokens } from "./shared.mjs";
-import { isDeck } from "./presentation.mjs";
 import { collectFigureEngineIssues } from "./figures/check-figures.mjs";
 import { collectFontFaceIssues } from "./font-faces.mjs";
 import { collectStoryExplainerIssues } from "./check-html-story.mjs";
@@ -25,8 +24,7 @@ function collectMatches(regex, source) {
 	return matches;
 }
 
-export function collectColorTokenIssues(source, label = "document") {
-	if (/[/\\]assets[/\\]html-effectiveness[/\\]/.test(label)) return [];
+export function collectColorTokenIssues(source) {
 	if (/data-vpk-raw-colors-allowed=["']true["']/.test(source)) return [];
 
 	const stripped = source
@@ -416,144 +414,6 @@ export function collectBorderStripeIssues(source) {
 	return [];
 }
 
-export function collectPresentationIssues(source) {
-	if (!isDeck(source)) return [];
-	const issues = [];
-	if (!/<script\b[^>]*\bdata-vpk-presentation-runtime\b/i.test(source)) {
-		issues.push("deck is missing the shared presentation runtime script");
-	}
-	if (!/\.speaker-notes\s*\{[\s\S]*?display:\s*none\s*!important/i.test(source)) {
-		issues.push("deck does not hide .speaker-notes by default");
-	}
-	if (!/@media\s+print\s*\{[\s\S]*?(?:animation|transition|transform):\s*none\s*!important/i.test(source)) {
-		issues.push("deck is missing the print motion neutralizer");
-	}
-	return issues;
-}
-
-// ws1 review markup (ws1 §4.16; integration K6 collector 4). Static markup only: comments are
-// dropped and <template>, <script> and <style> contents are blanked (their tags stay, so
-// script attributes still count). Attribute names match exactly (data-vpk-review never
-// matches data-vpk-review-runtime). Inert without review markup.
-const REVIEW_MARKER_IDS = ["review", "review-data", "revisions", "review-content"];
-
-function reviewStaticMarkup(source) {
-	return source
-		.replace(/<!--[\s\S]*?-->/g, "")
-		.replace(/<template\b[\s\S]*?<\/template\s*>/gi, "")
-		.replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2\s*>)/gi, "$1$3");
-}
-
-function reviewIslands(source, attribute) {
-	const islands = [];
-	const pattern = /<script\b((?:[^"'>]|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\s*>/gi;
-	const named = new RegExp(`(?:^|\\s)${attribute}(?=[\\s>=/]|$)`, "i");
-	let match;
-	while ((match = pattern.exec(source)) !== null) {
-		if (/\btype\s*=\s*["']?application\/json/i.test(match[1]) && named.test(match[1])) islands.push(match[2]);
-	}
-	return islands;
-}
-
-function reviewMetaContent(markup, name) {
-	for (const tag of markup.match(/<meta\b[^>]*>/gi) ?? []) {
-		if (!new RegExp(`\\bname\\s*=\\s*["']?${name}["'\\s>]`, "i").test(tag)) continue;
-		const content = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
-		return content ? (content[1] ?? content[2] ?? content[3] ?? "") : "";
-	}
-	return null;
-}
-
-// Review blocks are indexed and stamped only inside <main>. Returns the visible text of the
-// block elements that sit in <body> outside <main> (headings, paragraphs, list items, cells).
-const OUTSIDE_MAIN_BLOCKS = /<(h[1-6]|p|li|td|th|dt|dd|blockquote|figcaption)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi;
-const REVIEW_IGNORED_ATTRIBUTE = /data-vpk-review-ignore|data-vpk-generated|data-vpk-review-ui|speaker-notes/;
-
-function textOutsideMain(markup) {
-	const open = markup.search(/<main\b/i);
-	const close = markup.toLowerCase().lastIndexOf("</main");
-	const body = markup.search(/<body\b/i);
-	if (open < 0 || close < open || body < 0) return [];
-	const outside = (markup.slice(body, open) + markup.slice(close))
-		.replace(/<(svg|nav|noscript|script|style|template|select|button)\b[\s\S]*?<\/\1\s*>/gi, "");
-	const found = [];
-	for (const [, , attrs, inner] of outside.matchAll(OUTSIDE_MAIN_BLOCKS)) {
-		if (REVIEW_IGNORED_ATTRIBUTE.test(attrs)) continue;
-		const text = inner.replace(/<[^>]*>/g, "").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
-		if (text) found.push(text);
-	}
-	return found;
-}
-
-export function collectReviewIssues(source) {
-	const failures = [];
-	const warnings = [];
-	if (!/data-vpk-|vpk-doc-|<!-- vpk-review/.test(source)) return { failures, warnings };
-	const markup = reviewStaticMarkup(source);
-	const hasRuntime = /<script\b[^>]*\bdata-vpk-review-runtime(?=[\s>=/])/i.test(markup);
-	if (hasRuntime || reviewMetaContent(markup, "vpk-doc-id") !== null || /\sdata-vpk-id\s*=/i.test(markup)) {
-		const outside = textOutsideMain(markup);
-		if (outside.length) {
-			const sample = outside.slice(0, 3).map(text => `"${text.length > 40 ? `${text.slice(0, 37)}...` : text}"`).join(", ");
-			warnings.push(`${outside.length} text block${outside.length === 1 ? "" : "s"} outside <main> cannot take review comments (the review loop indexes and stamps only <main>): ${sample}. Move them inside <main>.`);
-		}
-	}
-	if (/<fieldset\b[^>]*\bdata-vpk-decision\s*=/i.test(markup) && !hasRuntime) {
-		warnings.push("decision blocks are inert without the review runtime (answers are not captured); run build.mjs --inject-review");
-	}
-	const docId = reviewMetaContent(markup, "vpk-doc-id");
-	if (hasRuntime && !/^[a-z0-9]{8,32}$/.test(docId ?? "")) failures.push("review runtime present without a valid vpk-doc-id meta");
-	const counts = new Map();
-	for (const match of markup.matchAll(/<[a-zA-Z][^\s/>]*\b[^>]*?\sdata-vpk-id\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-		const id = match[1] ?? match[2];
-		counts.set(id, (counts.get(id) ?? 0) + 1);
-	}
-	const duplicates = [...counts].filter(([, count]) => count > 1).map(([id]) => id);
-	if (duplicates.length) failures.push(`duplicate data-vpk-id values: ${duplicates.slice(0, 12).join(", ")}${duplicates.length > 12 ? ` and ${duplicates.length - 12} more` : ""}`);
-	let registry = null;
-	for (const attribute of ["data-vpk-review", "data-vpk-revisions"]) {
-		for (const text of reviewIslands(source, attribute)) {
-			if (text.includes("<")) {
-				failures.push(`${attribute} island contains a raw "<" (write it with serializeJsonIsland)`);
-				continue;
-			}
-			try {
-				const value = JSON.parse(text);
-				if (attribute === "data-vpk-revisions") registry = value;
-			} catch (error) {
-				failures.push(`${attribute} island is not valid JSON (${error.message})`);
-			}
-		}
-	}
-	const entries = registry && Array.isArray(registry.entries) ? registry.entries : [];
-	if (entries.length) {
-		const last = entries[entries.length - 1]?.id;
-		const revision = reviewMetaContent(markup, "vpk-doc-revision");
-		if (revision !== last) failures.push(`vpk-doc-revision meta (${revision ?? "missing"}) does not match the last revision entry (${last})`);
-	}
-	for (const id of REVIEW_MARKER_IDS) {
-		const start = source.split(`<!-- vpk-${id}:start -->`).length - 1;
-		const end = source.split(`<!-- vpk-${id}:end -->`).length - 1;
-		if (start > 1 || end > 1) failures.push(`duplicated vpk-${id} markers`);
-		else if (start !== end || (start === 1 && source.indexOf(`<!-- vpk-${id}:end -->`) < source.indexOf(`<!-- vpk-${id}:start -->`))) failures.push(`unbalanced vpk-${id} markers`);
-	}
-	return { failures, warnings };
-}
-
-// Templates stay review-free (ws1 §4.16 template guard; build.mjs --check-templates).
-export function collectTemplateReviewIssues(source) {
-	if (!/data-vpk-|vpk-doc-|<!-- vpk-review/.test(source)) return [];
-	const markup = reviewStaticMarkup(source);
-	const issues = [];
-	if (/\sdata-vpk-id\s*=/i.test(markup)) issues.push("template carries data-vpk-id (stamp copies, never templates)");
-	if (/\sdata-vpk-revision\s*=/i.test(markup)) issues.push("template carries data-vpk-revision marks");
-	if (reviewMetaContent(markup, "vpk-doc-id") !== null || reviewMetaContent(markup, "vpk-doc-revision") !== null) issues.push("template carries a vpk-doc-id or vpk-doc-revision meta");
-	if (reviewIslands(source, "data-vpk-review").length || reviewIslands(source, "data-vpk-revisions").length) issues.push("template carries a review or revisions island");
-	if (/<script\b[^>]*\bdata-vpk-review-runtime(?=[\s>=/])/i.test(markup)) issues.push("template carries the review runtime");
-	if (/<style\b[^>]*\bdata-vpk-review-content(?=[\s>=/])/i.test(markup) || source.includes("<!-- vpk-review-content:start -->")) issues.push("template carries the review-content block");
-	return issues;
-}
-
 function hasAttribute(tag, attribute) {
 	return new RegExp(`\\s${attribute}(?:\\s*=|\\s|>)`, "i").test(tag);
 }
@@ -606,17 +466,14 @@ export function validateHtmlString(html, label = "document") {
 		failures.push("does not contain inline CSS");
 	}
 
-	failures.push(...collectColorTokenIssues(html, label));
+	failures.push(...collectColorTokenIssues(html));
 	failures.push(...collectSelfReferentialCustomPropertyIssues(html));
 	failures.push(...collectBorderStripeIssues(html));
 	failures.push(...collectFaviconIssues(html));
-	failures.push(...collectPresentationIssues(html));
 	failures.push(...collectSmilMotionIssues(html));
 	failures.push(...collectSvgGrammarIssues(html));
 	// Story explainers only (body data-vpk-layout="story"): rail-title, duplicate-id, straight-apostrophe, inline-script-syntax.
 	failures.push(...collectStoryExplainerIssues(html));
-	const reviewIssues = collectReviewIssues(html);
-	failures.push(...reviewIssues.failures);
 	// Figure engines (ws4b, K6 row 5): engine record E1–E3 and anatomy hero H1–H8; inert without their markup.
 	const figureIssues = collectFigureEngineIssues(html);
 	failures.push(...figureIssues.failures);
@@ -671,7 +528,7 @@ export function validateHtmlString(html, label = "document") {
 	}
 
 	// Advisory only: warnings never change `ok` or the exit code.
-	const warnings = [...reviewIssues.warnings, ...figureIssues.warnings];
+	const warnings = [...figureIssues.warnings];
 
 	return {
 		ok: failures.length === 0,
@@ -689,9 +546,9 @@ export function validateHtmlFile(filePath) {
 export function auditColorTokensFile(filePath) {
 	const html = fs.readFileSync(filePath, "utf8");
 	return {
-		ok: collectColorTokenIssues(html, filePath).length === 0,
+		ok: collectColorTokenIssues(html).length === 0,
 		label: filePath,
-		failures: collectColorTokenIssues(html, filePath),
+		failures: collectColorTokenIssues(html),
 	};
 }
 

@@ -21,7 +21,7 @@ import { pathToFileURL } from "node:url";
 import { resolveRepoRoot, SKILL_ROOT } from "./repo-root.mjs";
 import { FONT_FILES, checkStyleSource } from "./shared.mjs";
 
-export const DOCTOR_CHECK_IDS = Object.freeze(["node", "skill-files", "fonts", "styles-sync", "playwright", "chromium", "chromium-launch", "git", "gh", "twg", "artifact-scripts", "ffmpeg", "ffprobe"]);
+export const DOCTOR_CHECK_IDS = Object.freeze(["node", "skill-files", "fonts", "styles-sync", "playwright", "chromium", "chromium-launch", "git", "gh", "twg", "artifact-scripts"]);
 const SANDBOX_FAILURE = /Target page, context or browser has been closed|EPERM|Operation not permitted/;
 const SANDBOX_FIX = "Chromium could not start: inside an OS sandbox, run Chromium commands unsandboxed";
 const CHROMIUM_PURPOSE = "--verify, --pdf, gates, --screenshot";
@@ -104,10 +104,7 @@ export async function collectDoctorReport(args = {}, deps = {}) {
 	checks.push({ id: "node", label: "Node.js", required: true, status: nodeOk ? "ok" : "missing", version: d.nodeVersion, purpose: "build scripts", ...(nodeOk ? {} : { fix: "install Node 22+" }) });
 
 	const absent = ["SKILL.md", "styles.css", "references/tokens.json", "assets/fonts/MANIFEST.md"].filter(rel => !d.fs.existsSync(path.join(d.skillRoot, rel)));
-	const templatesDir = path.join(d.skillRoot, "assets", "templates");
-	const templates = d.fs.existsSync(templatesDir) ? d.fs.readdirSync(templatesDir).filter(name => name.endsWith(".html")).length : 0;
-	if (templates === 0) absent.push("assets/templates/*.html");
-	checks.push({ id: "skill-files", label: "Skill files", required: true, status: absent.length ? "missing" : "ok", purpose: "skill integrity", ...(absent.length ? { detail: `missing: ${absent.join(", ")}`, fix: "restore from git" } : { detail: `${templates} templates` }) });
+	checks.push({ id: "skill-files", label: "Skill files", required: true, status: absent.length ? "missing" : "ok", purpose: "skill integrity", ...(absent.length ? { detail: `missing: ${absent.join(", ")}`, fix: "restore from git" } : {}) });
 	checks.push(fontCheck(d));
 
 	let styleIssues = [];
@@ -164,9 +161,6 @@ export async function collectDoctorReport(args = {}, deps = {}) {
 	checks.push(twg);
 	const scripts = d.repoRoot ? ["publish-artifact.mjs", "verify-artifact-html.mjs"].filter(name => !d.fs.existsSync(path.join(d.repoRoot, "scripts", name))) : null;
 	checks.push({ id: "artifact-scripts", label: "Artifacts scripts", required: false, status: scripts && scripts.length === 0 ? "ok" : "missing", purpose: "--publish artifacts", ...(scripts && scripts.length === 0 ? {} : { detail: scripts ? `missing: ${scripts.join(", ")}` : "no VPK repository root (standalone skill)", fix: "use twg or the MCP flow in references/publish.md" }) });
-	for (const id of ["ffmpeg", "ffprobe"]) {
-		checks.push(await binaryCheck(d, { id, label: id, purpose: "media pipeline (capture, encode, embed)", command: id, args: ["-version"], fix: "brew install ffmpeg" }));
-	}
 	const ok = checks.filter(check => check.required).every(check => check.status === "ok" || check.status === "skipped");
 	return { ok, skill: "vpk-html", node: d.nodeVersion, checks };
 }

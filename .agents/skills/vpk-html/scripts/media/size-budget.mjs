@@ -66,24 +66,15 @@ function mediaBreakdown(dataUrls) {
 	return [...groups].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, chars]) => `${key} ${formatMB(chars)}`);
 }
 
-// ws4a extension (integration §3 P4): the lite-film target and the composition-specific remedy.
-
-// Byte target for the re-encoded lite film, so `<slug>.lite.html` fits `budgetBytes` with `marginBytes` to spare:
-// the non-film bytes stay, and the film's data URL may use what is left (base64 is 4 chars per 3 bytes).
-export function liteFilmTargetBytes({ htmlBytes, filmDataUrlChars, budgetBytes = DATA_URL_SAFE_HTML_BYTES, marginBytes = 16384 }) {
-	return Math.floor(((budgetBytes - (htmlBytes - filmDataUrlChars) - marginBytes) * 3) / 4);
-}
-
 function mimeShare(weight, prefix) {
 	return Object.entries(weight.dataUrls).filter(([mime]) => mime.startsWith(prefix)).reduce((sum, [, chars]) => sum + chars, 0);
 }
 
-// One sentence chosen by what makes the document heavy: video, fonts or images at 40% or more of its bytes.
-export function weightRemedy(weight, { slug = "<slug>" } = {}) {
+// One sentence chosen by what makes the document heavy: fonts or images at 40% or more of its bytes.
+export function weightRemedy(weight) {
 	const share = prefix => mimeShare(weight, prefix) / Math.max(1, weight.bytes);
-	if (share("video/") >= 0.4) return `Ship ${slug}.lite.html (scripts/media/embed.mjs writes it automatically).`;
 	if (share("font/") >= 0.4) return `Fonts are ${formatMB(mimeShare(weight, "font/"))}: run build.mjs --inject-runtime <file> to drop invalid @font-face payload, or --refresh-library for skill assets.`;
-	if (share("image/") >= 0.4) return `Images are ${formatMB(mimeShare(weight, "image/"))}: re-encode them (encode.mjs stills, WebP q60–72) or link them instead of embedding.`;
+	if (share("image/") >= 0.4) return `Images are ${formatMB(mimeShare(weight, "image/"))}: re-encode them (WebP q60–72) or link them instead of embedding.`;
 	return "Split the document or move media out of the HTML.";
 }
 
@@ -92,8 +83,7 @@ export function weightWarnings(html, { label = "document", budgetBytes = DATA_UR
 	if (weight.bytes <= budgetBytes) return [];
 	const breakdown = mediaBreakdown(weight.dataUrls);
 	const detail = breakdown.length > 0 ? ` (${breakdown.join(", ")})` : "";
-	const slug = String(label).split(/[\\/]/).pop().replace(/\.html?$/i, "") || "document";
-	return [`${label}: ${formatMB(weight.bytes)} exceeds the ${formatMB(budgetBytes)} data-URL viewer budget${detail}. Full browsers are fine; viewers that open HTML as a base64 data: URL render it blank, and percent-encoded viewers fail earlier. ${weightRemedy(weight, { slug })}`];
+	return [`${label}: ${formatMB(weight.bytes)} exceeds the ${formatMB(budgetBytes)} data-URL viewer budget${detail}. Full browsers are fine; viewers that open HTML as a base64 data: URL render it blank, and percent-encoded viewers fail earlier. ${weightRemedy(weight)}`];
 }
 
 // One-line page-weight summary for --verify.

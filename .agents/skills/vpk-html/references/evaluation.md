@@ -9,11 +9,11 @@ node .agents/skills/vpk-html/scripts/build.mjs --check-evals
 node scripts/validate-skills.js
 ```
 
-It validates `evals/evals.json` (schema, template references, reader jobs) and the catalog counts on disk. Every template outside the legacy baseline in `scripts/playbooks.mjs` needs at least one scenario; playbooks name scenarios by `name`, never by id. Every file in `assets/diagrams/` needs a CHEATSHEET row; `--check-evals` fails when one is missing.
+It validates `evals/evals.json` (schema, the story-kit template, reader jobs) and the catalog counts on disk. Every file in `assets/diagrams/` needs a CHEATSHEET row; `--check-evals` fails when one is missing.
 
 `validate-skills.js` is the repo’s skill gate (frontmatter, links, INDEX row); it must exit 0.
 
-To run every script suite, pass a quoted recursive glob; a bare folder fails with `Cannot find module`, and a single `*` misses the suites in `iso/`, `anatomy/`, `lab/`, `runtime/`, `review/`, `code/`, `media/`, `x-thread/` and the other subfolders:
+To run every script suite, pass a quoted recursive glob; a bare folder fails with `Cannot find module`, and a single `*` misses the suites in `iso/`, `anatomy/`, `runtime/`, `code/`, `media/` and the other subfolders:
 
 ```bash
 node --test ".agents/skills/vpk-html/scripts/**/*.test.{js,mjs}"

@@ -260,8 +260,8 @@ test("F3 collectAnatomyHeroIssues: H1–H8 fixtures", async () => {
 	const { collectAnatomyHeroIssues } = await load("figures/check-figures.mjs");
 	const { anatomyRuntimeBlock } = await load("anatomy/runtime.mjs");
 	const valid = await validPage();
-	const template = fs.readFileSync(path.join(SKILL, "assets", "templates", "one-pager.html"), "utf8");
-	assert.deepEqual(collectAnatomyHeroIssues(template), [], "plain template");
+	const plain = fs.readFileSync(path.join(SKILL, "assets", "demos", "demo-diagram-bump-chart.html"), "utf8");
+	assert.deepEqual(collectAnatomyHeroIssues(plain), [], "plain page");
 	assert.deepEqual(collectAnatomyHeroIssues(valid), [], "valid slider hero");
 	const fixture = await import(pathToFileURL(FIXTURE_MODULE).href);
 	const staticHero = await heroPage({ hero: { ...fixture.hero, stage: { role: "img", label: "A carriage on two rails." } }, live: undefined });
@@ -419,7 +419,7 @@ test("F6 check-html wiring: a hero without its runtime fails validateHtmlString 
 
 test("F7 no regressions: every library file is clean under the anatomy checks", async () => {
 	const { collectAnatomyHeroIssues, collectFigureEngineIssues, engineRoots } = await load("figures/check-figures.mjs");
-	const directories = ["templates", "demos", "diagrams", "illustrations", "landing"].map(name => path.join(SKILL, "assets", name));
+	const directories = ["demos", "diagrams", "illustrations", "landing"].map(name => path.join(SKILL, "assets", name));
 	const files = [...directories.flatMap(dir => (fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => name.endsWith(".html")).map(name => path.join(dir, name)) : [])), path.join(SKILL, "index.html")];
 	assert.ok(files.length > 150, `${files.length} library files`);
 	for (const file of files) {

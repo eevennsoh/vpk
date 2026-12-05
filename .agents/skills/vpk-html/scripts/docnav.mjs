@@ -3,17 +3,6 @@ import { inlineIcon } from "./icons.mjs";
 // Inline @atlaskit arrow glyphs baked in at build time for the pure-HTML pager (no React import).
 const ICON_ARROW_UP = inlineIcon("arrow-up", { size: 12 });
 const ICON_ARROW_DOWN = inlineIcon("arrow-down", { size: 12 });
-const ICON_ARROW_LEFT = inlineIcon("arrow-left", { size: 12 });
-const ICON_ARROW_RIGHT = inlineIcon("arrow-right", { size: 12 });
-
-const SLIDE_SECTION = /<section\b[^>]*\bclass=["'][^"']*\bslide\b[^"']*["'][^>]*>/gi;
-
-function escapeHtml(value) {
-	return value
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;");
-}
 
 function ensureBodyAttribute(html, name, value = null) {
 	const bodyOpen = /<body\b([^>]*)>/i.exec(html);
@@ -51,18 +40,7 @@ function injectBodyScript(html, js, marker) {
 	return html.replace(/<\/body>/i, `\n<script ${marker}>\n${js}\n</script>\n</body>`);
 }
 
-// Tempered: a match never crosses a `</script>`, so a bare `<script>` that is not
-// the legacy deck runtime cannot reach into a later runtime block (iso, lab,
-// anatomy) that also mentions IntersectionObserver.
-function removeLegacyDeckRuntime(html) {
-	return html.replace(/\n?<script>(?:(?!<\/script>)[\s\S])*?(?:IntersectionObserver|scrollIntoView)(?:(?!<\/script>)[\s\S])*?<\/script>\s*/gi, "\n");
-}
-
-export function isDeck(html) {
-	return [...html.matchAll(SLIDE_SECTION)].length >= 2;
-}
-
-export function buildPresentationCss() {
+export function buildDocNavCss() {
 	return `/* vpk presentation mode */
 .speaker-notes {
 \tdisplay: none !important;
@@ -330,175 +308,6 @@ export function buildPresentationCss() {
 }`;
 }
 
-export function buildPresentationJs() {
-	return `(() => {
-\tconst slides = [...document.querySelectorAll('section.slide')];
-\tif (slides.length < 2) return;
-
-\tconst channel = (() => {
-\t\ttry { return new BroadcastChannel('vpk-deck'); }
-\t\tcatch { return null; }
-\t})();
-\tlet index = readIndexFromHash();
-\tlet startedAt = Date.now();
-\tlet presenterWindow = null;
-
-\tfunction readIndexFromHash() {
-\t\tconst match = location.hash.match(/slide-(\\d+)/);
-\t\tif (!match) return 0;
-\t\treturn Math.max(0, Math.min(slides.length - 1, Number(match[1]) - 1));
-\t}
-
-\tfunction slideTitle(slide) {
-\t\treturn (slide.querySelector('h1,h2,h3,.title')?.textContent || 'Slide').trim();
-\t}
-
-\tfunction slideNotes(slide) {
-\t\treturn (slide.querySelector('.speaker-notes')?.textContent || '').trim() || 'No speaker notes for this slide.';
-\t}
-
-\tfunction progressSvg() {
-\t\treturn '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
-\t}
-
-\tfunction ensureControls() {
-\t\tlet controls = document.querySelector('[data-vpk-slide-counter]');
-\t\tif (controls) return controls;
-\t\tcontrols = document.createElement('nav');
-\t\tcontrols.className = 'vpk-slide-counter';
-\t\tcontrols.dataset.vpkSlideCounter = 'true';
-\t\tcontrols.setAttribute('aria-label', 'Slide navigation');
-\t\tcontrols.innerHTML = '<button type="button" data-vpk-slide-prev aria-label="Previous slide">' + ${JSON.stringify(ICON_ARROW_LEFT)} + '</button><span class="vpk-nav-counter" data-vpk-slide-count aria-live="polite"></span><span class="vpk-nav-next-wrap"><button type="button" data-vpk-slide-next aria-label="Next slide">' + ${JSON.stringify(ICON_ARROW_RIGHT)} + '</button>' + progressSvg() + '</span>';
-\t\tcontrols.querySelector('[data-vpk-slide-prev]')?.addEventListener('click', () => show(index - 1));
-\t\tcontrols.querySelector('[data-vpk-slide-next]')?.addEventListener('click', () => show(index + 1));
-\t\tdocument.body.append(controls);
-\t\treturn controls;
-\t}
-
-\tfunction updateControls() {
-\t\tconst controls = ensureControls();
-\t\tconst previous = controls.querySelector('[data-vpk-slide-prev]');
-\t\tconst next = controls.querySelector('[data-vpk-slide-next]');
-\t\tconst counter = controls.querySelector('[data-vpk-slide-count]');
-\t\tconst arc = controls.querySelector('[data-vpk-progress-arc]');
-\t\tif (previous) previous.disabled = index === 0;
-\t\tif (next) next.disabled = index === slides.length - 1;
-\t\tif (counter) counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
-\t\tif (arc) {
-\t\t\tconst radius = Number(arc.getAttribute('r') || 11.5);
-\t\t\tconst circumference = 2 * Math.PI * radius;
-\t\t\tconst progress = slides.length <= 1 ? 0 : index / (slides.length - 1);
-\t\t\tarc.style.setProperty('--vpk-progress-circumference', String(circumference));
-\t\t\tarc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
-\t\t\tarc.style.opacity = progress <= 0 ? '0' : '1';
-\t\t}
-\t}
-
-\tfunction fitSlide() {
-\t\tconst slide = slides[0];
-\t\tif (!slide) return;
-\t\tconst scale = Math.min(window.innerWidth / slide.offsetWidth, window.innerHeight / slide.offsetHeight) * 0.96;
-\t\tdocument.documentElement.style.setProperty('--vpk-slide-scale', String(Math.max(0.1, scale)));
-\t}
-
-\tfunction broadcast() {
-\t\tconst payload = { type: 'state', index, total: slides.length, title: slideTitle(slides[index]), notes: slideNotes(slides[index]) };
-\t\ttry { channel?.postMessage(payload); } catch { /* noop */ }
-\t\ttry { presenterWindow?.postMessage({ source: 'vpk-deck', ...payload }, '*'); } catch { /* noop */ }
-\t}
-
-\tfunction show(next, shouldBroadcast = true) {
-\t\tconst bounded = Math.max(0, Math.min(slides.length - 1, next));
-\t\tif (bounded === index && document.querySelector('.slide.is-active')) {
-\t\t\tupdateControls();
-\t\t\tif (shouldBroadcast) broadcast();
-\t\t\treturn;
-\t\t}
-\t\tconst previous = slides[index];
-\t\tindex = bounded;
-\t\tslides.forEach(slide => slide.classList.remove('is-active', 'is-leaving'));
-\t\tif (previous && previous !== slides[index]) previous.classList.add('is-leaving');
-\t\tslides[index].classList.add('is-active');
-\t\tupdateControls();
-\t\tif (!location.hash.startsWith('#presenter')) history.replaceState(null, '', '#slide-' + String(index + 1));
-\t\tif (shouldBroadcast) broadcast();
-\t}
-
-\tfunction openPresenter() {
-\t\tconst url = new URL(location.href);
-\t\turl.hash = 'presenter-slide-' + String(index + 1);
-\t\ttry { presenterWindow = window.open(url.href, 'vpk-presenter', 'popup,width=1180,height=760'); }
-\t\tcatch { /* noop */ }
-\t}
-
-\tfunction buildPresenter() {
-\t\tdocument.documentElement.dataset.vpkPresenter = 'true';
-\t\tdocument.body.className = (document.body.className + ' vpk-presenter-window').trim();
-\t\tdocument.body.innerHTML = '<main class="vpk-presenter"><section class="vpk-presenter-preview"><p class="vpk-presenter-kicker">Next slide</p><div class="vpk-presenter-preview-frame" data-vpk-next-preview></div></section><section class="vpk-presenter-notes"><p class="vpk-presenter-kicker" data-vpk-presenter-title></p><div class="vpk-presenter-notes-text" data-vpk-presenter-notes contenteditable="true" role="textbox" aria-label="Speaker notes" spellcheck="false"></div><p class="vpk-presenter-timer" data-vpk-presenter-timer></p></section></main>';
-\t\tconst title = document.querySelector('[data-vpk-presenter-title]');
-\t\tconst notes = document.querySelector('[data-vpk-presenter-notes]');
-\t\tconst timer = document.querySelector('[data-vpk-presenter-timer]');
-\t\tconst preview = document.querySelector('[data-vpk-next-preview]');
-\t\tfunction render(payload = {}) {
-\t\t\tconst current = payload.index ?? index;
-\t\t\tconst next = slides[Math.min(slides.length - 1, current + 1)]?.cloneNode(true);
-\t\t\tnext?.querySelectorAll('.speaker-notes').forEach(note => note.remove());
-\t\t\tif (title) title.textContent = 'Slide ' + String(current + 1) + ' / ' + slides.length + ' - ' + (payload.title || slideTitle(slides[current]));
-\t\t\tif (notes) notes.textContent = payload.notes || slideNotes(slides[current]);
-\t\t\tif (preview) {
-\t\t\t\tpreview.textContent = '';
-\t\t\t\tif (next) preview.append(next);
-\t\t\t}
-\t\t}
-\t\trender();
-\t\tsetInterval(() => {
-\t\t\tconst elapsed = Math.floor((Date.now() - startedAt) / 1000);
-\t\t\tif (timer) timer.textContent = Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0');
-\t\t}, 500);
-\t\tchannel?.addEventListener('message', event => {
-\t\t\tif (event.data?.type === 'state') render(event.data);
-\t\t});
-\t\twindow.addEventListener('message', event => {
-\t\t\tif (event.data?.source === 'vpk-deck' && event.data?.type === 'state') render(event.data);
-\t\t});
-\t\tdocument.addEventListener('keydown', event => {
-\t\t\tif (event.key === 'ArrowRight') {
-\t\t\t\tif (channel) channel.postMessage({ type: 'request', delta: 1 });
-\t\t\t\telse { index = Math.min(slides.length - 1, index + 1); render(); }
-\t\t\t}
-\t\t\tif (event.key === 'ArrowLeft') {
-\t\t\t\tif (channel) channel.postMessage({ type: 'request', delta: -1 });
-\t\t\t\telse { index = Math.max(0, index - 1); render(); }
-\t\t\t}
-\t\t});
-\t}
-
-\tif (location.hash.startsWith('#presenter')) {
-\t\tbuildPresenter();
-\t\treturn;
-\t}
-
-\twindow.addEventListener('resize', fitSlide);
-\tdocument.addEventListener('keydown', event => {
-\t\tif (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-\t\tconst editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
-\t\tif (editable) return;
-\t\tif (event.key === 'ArrowRight') { event.preventDefault(); show(index + 1); }
-\t\telse if (event.key === 'ArrowLeft') { event.preventDefault(); show(index - 1); }
-\t\telse if (event.key === 'Home') { event.preventDefault(); show(0); }
-\t\telse if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
-\t\telse if (event.key.toLowerCase() === 'p') { event.preventDefault(); openPresenter(); }
-\t});
-\tchannel?.addEventListener('message', event => {
-\t\tif (event.data?.type === 'request') show(index + Number(event.data.delta || 0));
-\t});
-\twindow.addEventListener('hashchange', () => show(readIndexFromHash()));
-\tfitSlide();
-\tdocument.body.dataset.vpkDeckReady = 'true';
-\tshow(index);
-})();`;
-}
-
 export function buildDocNavJs() {
 	return `(() => {
 \tif (!document.body.matches('[data-vpk-docnav]:not([data-vpk-docnav="off"])')) return;
@@ -703,33 +512,11 @@ export function buildDocNavJs() {
 })();`;
 }
 
-export function ensureSpeakerNotes(html, { placeholders = false } = {}) {
-	let slideIndex = 0;
-	return html.replace(/(<section\b[^>]*\bclass=["'][^"']*\bslide\b[^"']*["'][^>]*>)([\s\S]*?)(<\/section>)/gi, (match, open, body, close) => {
-		slideIndex += 1;
-		const cleanBody = body.replace(/[ \t]+$/gm, "");
-		if (/\bclass=["'][^"']*\bspeaker-notes\b/i.test(cleanBody)) return `${open}${cleanBody}${close}`;
-		const notes = placeholders ? `{{Speaker notes ${slideIndex}}}` : "";
-		return `${open}${cleanBody.trimEnd()}\n<aside class="speaker-notes" aria-hidden="true">${escapeHtml(notes)}</aside>\n${close}`;
-	});
-}
-
-export function retrofitDeck(html, { speakerNotePlaceholders = false } = {}) {
-	if (!isDeck(html)) return html;
-	let out = removeLegacyDeckRuntime(html);
-	out = ensureBodyAttribute(out, "data-vpk-motion", "deck");
-	out = ensureSpeakerNotes(out, { placeholders: speakerNotePlaceholders });
-	out = injectStyle(out, buildPresentationCss(), "vpk presentation mode");
-	out = injectBodyScript(out, buildPresentationJs(), "data-vpk-presentation-runtime");
-	return out;
-}
-
 export function retrofitDocumentNav(html) {
 	if (/<body\b[^>]*\bdata-vpk-docnav=["']off["']/i.test(html)) return html;
-	if (isDeck(html)) return html;
 	let out = ensureBodyAttribute(html, "data-vpk-motion", "document");
 	out = ensureBodyAttribute(out, "data-vpk-docnav", "true");
-	out = injectStyle(out, buildPresentationCss(), "vpk presentation mode");
+	out = injectStyle(out, buildDocNavCss(), "vpk presentation mode");
 	out = injectBodyScript(out, buildDocNavJs(), "data-vpk-docnav-runtime");
 	return out;
 }

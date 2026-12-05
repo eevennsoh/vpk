@@ -88,4 +88,4 @@ Run it on the distilled notes before you fill the template. Run it again on the 
 
 Run vpk-explain’s advisory checker on substantial saved prose: `python3 .agents/skills/vpk-explain/scripts/writing-check.py <file>`. Save the visible text as plain text or Markdown first, because it does not read HTML. Review its findings against meaning. A clean report does not prove clarity.
 
-Resumes also follow [resume writing](resume-writing.md). Banned content patterns are in [anti-patterns](anti-patterns.md).
+Banned content patterns are in [anti-patterns](anti-patterns.md).
