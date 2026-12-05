@@ -17,7 +17,6 @@ import {
 import {
 	buildWorkItemReportRequestContext,
 	isWorkItemReportIntent,
-	VPK_HTML_SKILL_ID,
 } from "@/lib/work-item-report-intent";
 
 export interface SendPromptOptions {
@@ -173,7 +172,6 @@ export function resolveWorkItemReportPromptOptions(
 	const reportContextBlock = buildWorkItemReportRequestContext({
 		contextDescription: options?.contextDescription,
 		promptText: prompt,
-		skillId: VPK_HTML_SKILL_ID,
 	});
 	if (!reportContextBlock) {
 		return options;

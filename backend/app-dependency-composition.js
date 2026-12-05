@@ -60,7 +60,6 @@ function buildBackendAppDependencies({
 		generateTextViaGateway,
 	} = gatewayTextGeneration;
 	const {
-		agentsRfpDemoChatStreamOwner,
 		generateSuggestedQuestions,
 		maybeMigratePersistedRovoAppThreadBrowserScreenshots,
 		persistRovoAppMessageFiles,
@@ -114,7 +113,6 @@ function buildBackendAppDependencies({
 		detachPausedRovoToolCall,
 		ensureThreadBrowserWorkspace,
 		generateAgentDataFlowText: (options) => aiGatewayProvider.generateText(options),
-		generateAgentsRfpDemoReportPreview: agentsRfpDemoChatStreamOwner.generateAgentsRfpDemoReportPreview,
 		generatedFilesManager: rovoAppGeneratedFilesManager,
 		generatedMediaOwnerStore,
 		generateSuggestedQuestions,

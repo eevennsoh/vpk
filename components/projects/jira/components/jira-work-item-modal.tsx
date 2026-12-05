@@ -23,7 +23,7 @@
  * ```
  */
 
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import { WorkItemModalProvider } from "@/app/contexts/context-work-item-modal";
 import type { WorkItemAttachment, WorkItemData } from "@/app/contexts/context-work-item-modal";
@@ -31,11 +31,10 @@ import { getAgentsWorkItemForCard } from "../data/rfp-work-items";
 import WorkItemModal from "./work-item-modal/index";
 
 interface JiraWorkItemModalProps {
+	children?: ReactNode;
 	isOpen: boolean;
 	onClose: () => void;
 	onAttachmentOpen?: (attachment: WorkItemAttachment) => void;
-	highlightedAttachmentId?: string | null;
-	highlightedAttachmentKey?: number;
 	workItem?: WorkItemData | null;
 	workItemTitle?: string;
 	workItemCode?: string;
@@ -44,11 +43,10 @@ interface JiraWorkItemModalProps {
 }
 
 export default function JiraWorkItemModal({
+	children,
 	isOpen,
 	onClose,
 	onAttachmentOpen,
-	highlightedAttachmentId,
-	highlightedAttachmentKey,
 	workItem,
 	workItemTitle = "Acmecorp: Prepare for bid recommendation for ESM RFP",
 	workItemCode = "RFP-101",
@@ -64,8 +62,6 @@ export default function JiraWorkItemModal({
 			isOpen={isOpen}
 			onClose={onClose}
 			onAttachmentOpen={onAttachmentOpen}
-			highlightedAttachmentId={highlightedAttachmentId}
-			highlightedAttachmentKey={highlightedAttachmentKey}
 			workItem={resolvedWorkItem}
 		>
 			<WorkItemModal.Root finalFocusFallback={finalFocusFallback}>
@@ -91,6 +87,7 @@ export default function JiraWorkItemModal({
 						</WorkItemModal.RightColumn>
 					</WorkItemModal.TwoColumnLayout>
 				</WorkItemModal.Container>
+				{children}
 			</WorkItemModal.Root>
 		</WorkItemModalProvider>
 	);

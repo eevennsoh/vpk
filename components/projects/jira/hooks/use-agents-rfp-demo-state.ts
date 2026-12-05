@@ -3,36 +3,19 @@
 import { useCallback, useEffect, useState, type SetStateAction } from "react";
 import { useLatestRef } from "@/lib/use-latest-ref";
 import {
-	attachRfpReportToWorkItem,
-	approveRfpReport,
 	createDefaultAgentsRfpDemoState,
 	dismissRfpDemoToast,
-	exportRfpReportPdf,
-	generateRfpReport,
 	moveRfpDemoCard,
 	normalizeAgentsRfpDemoProfileMetadata,
-	recordRfpReportArtifactUpdate,
-	refineRfpReport,
-	selectRfpReportVersion,
 	clearRfpDraftingAgentTrigger,
 	setRfp101AnswerSummary,
 	setRfpDraftingAgentTrigger,
-	setRfpDemoCanvasOpen,
-	setRfpDemoCanvasView,
 	setRfpDemoCardsAgentAssignment,
-	type AgentsRfpDemoCanvasViewId,
 	type AgentsRfpDemoState,
 } from "../lib/rfp-demo-state";
 
-export interface AgentsRfpDemoActions {
+interface AgentsRfpDemoActions {
 	reset: () => Promise<void>;
-	generateReport: () => void;
-	refineReport: () => void;
-	recordReportUpdate: () => void;
-	selectReportVersion: (versionId: string) => void;
-	approveReport: () => void;
-	exportPdf: () => void;
-	attachReport: (reportPreviewHtml?: string) => void;
 	createAgent: () => void;
 	applyAgent: () => void;
 	scheduleAgent: () => void;
@@ -42,8 +25,6 @@ export interface AgentsRfpDemoActions {
 	moveCards: (cardCodes: readonly string[], targetColumnTitle: string) => void;
 	setCardsAgentAssignment: (cardCodes: readonly string[], agentId: string, assigned: boolean) => void;
 	setAnswerSummary: (answerSummary: string) => void;
-	setCanvasOpen: (open: boolean, mode?: "editable" | "read-only") => void;
-	setCanvasView: (viewId: AgentsRfpDemoCanvasViewId) => void;
 	dismissToast: (toastId: string) => void;
 }
 
@@ -163,25 +144,6 @@ export function useAgentsRfpDemoState(): AgentsRfpDemoController {
 	}, [postStateMutation, updateState]);
 
 	const reset = useCallback(() => postStateMutation(RFP_DEMO_RESET_ENDPOINT), [postStateMutation]);
-	const generateReport = useCallback(() => persistStateMutation(generateRfpReport), [persistStateMutation]);
-	const refineReport = useCallback(() => persistStateMutation(refineRfpReport), [persistStateMutation]);
-	const recordReportUpdate = useCallback(
-		() => persistStateMutation(recordRfpReportArtifactUpdate),
-		[persistStateMutation],
-	);
-	const selectReportVersion = useCallback(
-		(versionId: string) => persistStateMutation((currentState) => selectRfpReportVersion(currentState, versionId)),
-		[persistStateMutation],
-	);
-	const approveReport = useCallback(() => persistStateMutation(approveRfpReport), [persistStateMutation]);
-	const exportPdf = useCallback(() => persistStateMutation(exportRfpReportPdf), [persistStateMutation]);
-	const attachReport = useCallback(
-		(reportPreviewHtml?: string) => persistStateMutation((currentState) => attachRfpReportToWorkItem(
-			currentState,
-			reportPreviewHtml,
-		)),
-		[persistStateMutation],
-	);
 	const applyAgent = useCallback(() => {
 		void postStateMutation(RFP_DEMO_APPLY_AGENT_ENDPOINT);
 	}, [postStateMutation]);
@@ -243,16 +205,6 @@ export function useAgentsRfpDemoState(): AgentsRfpDemoController {
 		(answerSummary: string) => persistStateMutation((currentState) => setRfp101AnswerSummary(currentState, answerSummary)),
 		[persistStateMutation],
 	);
-	const setCanvasOpen = useCallback(
-		(open: boolean, mode?: "editable" | "read-only") => persistStateMutation((currentState) => (
-			setRfpDemoCanvasOpen(currentState, open, mode)
-		)),
-		[persistStateMutation],
-	);
-	const setCanvasView = useCallback(
-		(viewId: AgentsRfpDemoCanvasViewId) => persistStateMutation((currentState) => setRfpDemoCanvasView(currentState, viewId)),
-		[persistStateMutation],
-	);
 	const dismissToast = useCallback(
 		(toastId: string) => persistStateMutation((currentState) => dismissRfpDemoToast(currentState, toastId)),
 		[persistStateMutation],
@@ -260,13 +212,6 @@ export function useAgentsRfpDemoState(): AgentsRfpDemoController {
 
 	const actions: AgentsRfpDemoActions = {
 		reset,
-		generateReport,
-		refineReport,
-		recordReportUpdate,
-		selectReportVersion,
-		approveReport,
-		exportPdf,
-		attachReport,
 		createAgent,
 		applyAgent,
 		scheduleAgent,
@@ -276,13 +221,8 @@ export function useAgentsRfpDemoState(): AgentsRfpDemoController {
 		moveCards,
 		setCardsAgentAssignment,
 		setAnswerSummary,
-		setCanvasOpen,
-		setCanvasView,
 		dismissToast,
 	};
 
-	return {
-		state,
-		actions,
-	};
+	return { state, actions };
 }

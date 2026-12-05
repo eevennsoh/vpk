@@ -55,17 +55,6 @@ function createHarness(overrides = {}) {
 			calls.push(["generateSuggestedQuestions", options]);
 			return ["What should change next?"];
 		},
-		generateTextViaGateway: async (options) => {
-			calls.push(["generateTextViaGateway", options]);
-			return "gateway text";
-		},
-		generateWorkItemVpkHtmlReport: async (options) => {
-			calls.push(["generateWorkItemVpkHtmlReport", options]);
-			await options.generateText({ prompt: "extract fields" });
-			return {
-				html: "<!doctype html><html><body><h1>Report</h1></body></html>",
-			};
-		},
 		logger: {
 			warn: (...args) => calls.push(["warn", args]),
 		},
@@ -171,7 +160,7 @@ test("artifact tool response streams deterministic content and artifact result",
 	]);
 });
 
-test("artifact tool response routes active Work Item HTML reports through AI Gateway", async () => {
+test("artifact tool response streams Work Item HTML through the shared artifact generator", async () => {
 	const activeWorkItemContext = [
 		ACTIVE_WORK_ITEM_CONTEXT_START,
 		"Key: RFP-101",
@@ -192,26 +181,12 @@ test("artifact tool response routes active Work Item HTML reports through AI Gat
 	await response.run();
 
 	assert.equal(
-		calls.some((call) => call[0] === "generateWorkItemVpkHtmlReport"),
-		true,
+		calls.find((call) => call[0] === "generateRovoAppArtifactText")[1].contextDescription,
+		activeWorkItemContext,
 	);
-	assert.equal(
-		calls.some((call) => call[0] === "generateRovoAppArtifactText"),
-		false,
-	);
-	assert.deepEqual(
-		calls.find((call) => call[0] === "generateTextViaGateway")[1],
-		{
-			prompt: "extract fields",
-			backendPreference: "ai-gateway",
-			provider: "openai",
-			signal: null,
-		},
-	);
-	assert.equal(
-		writes.find((part) => part.type === "data-textDelta").data,
-		"<!doctype html><html><body><h1>Report</h1></body></html>",
-	);
+	assert.equal(calls.find((call) => call[0] === "generateRovoAppArtifactText")[1].backendPreference, "ai-gateway");
+	assert.equal(writes.find((part) => part.type === "data-textDelta").data, "generated delta");
+	assert.equal(writes.find((part) => part.type === "data-artifact-result").data.kind, "html");
 	assert.equal(
 		writes.find((part) => part.type === "text-delta").delta,
 		"Created report: Final artifact.",

@@ -10,18 +10,33 @@ const { accessibleName, renderComponent } = require(path.join(process.cwd(), "sc
 
 const TITLE = "Acmecorp: Prepare for bid recommendation for ESM RFP";
 
-async function renderModalWithOpener() {
+async function renderModalWithOpener(attachment) {
 	const view = await renderComponent({
+		props: { attachment },
 		source: `import React from "react";
 			import { ThemeWrapper } from "@/components/utils/theme-wrapper";
 			import JiraWorkItemModal from "@/components/projects/jira/components/jira-work-item-modal";
-			export default function ModalProbe() {
+			import { RfpAttachmentPreviewDialog } from "@/components/projects/jira/components/rfp-attachment-preview-dialog";
+			import { RFP_101_WORK_ITEM } from "@/components/projects/jira/data/rfp-work-items";
+			export default function ModalProbe({ attachment }) {
 				const [open, setOpen] = React.useState(false);
+				const [preview, setPreview] = React.useState(null);
+				const workItem = attachment ? { ...RFP_101_WORK_ITEM, attachments: [attachment] } : undefined;
 				return (
 					<ThemeWrapper>
 						<button type="button" onClick={() => setOpen(true)}>Open work item</button>
 						<button type="button">Outside action</button>
-						<JiraWorkItemModal isOpen={open} onClose={() => setOpen(false)} />
+						<JiraWorkItemModal
+							isOpen={open}
+							onClose={() => setOpen(false)}
+							onAttachmentOpen={setPreview}
+							workItem={workItem}
+						>
+							<RfpAttachmentPreviewDialog
+								attachment={preview}
+								onOpenChange={(open) => { if (!open) setPreview(null); }}
+							/>
+						</JiraWorkItemModal>
 					</ThemeWrapper>
 				);
 			}`,
@@ -104,6 +119,33 @@ test("clicking the backdrop still closes the modal, and the backdrop is not a fo
 	await mousePress(backdrop);
 	await settle();
 	assert.equal(document.body.textContent.includes(TITLE), false, "the modal closed");
+});
+
+test("the HTML attachment opens its own draft and closes back to the work item", async () => {
+	const draftName = "RFP-101 response draft.html";
+	const previewHtml = "<!doctype html><h1>Draft response for RFP-101</h1>";
+	const { opener, view } = await renderModalWithOpener({
+		name: draftName,
+		displayName: draftName,
+		date: "Now",
+		ext: "html",
+		previewKind: "html-report",
+		previewHtml,
+	});
+
+	await view.click(opener);
+	await settle();
+	const attachmentButton = view.getByRole("button", { name: `Open ${draftName}` });
+	await view.click(attachmentButton);
+	await settle();
+	const preview = view.getByRole("dialog", { name: draftName });
+	assert.equal(preview.querySelector("iframe")?.getAttribute("srcdoc"), previewHtml);
+	assert.equal(preview.querySelector("iframe")?.getAttribute("sandbox"), "");
+
+	await view.click(view.getByRole("button", { name: "Close", exact: true }));
+	await settle();
+	assert.equal(view.queryByRole("dialog", { name: draftName }) === null, true);
+	assert.equal(accessibleName(view.getByRole("dialog", { name: TITLE })), TITLE);
 });
 
 // Surfaces that float above the modal (the Rovo chat, an attachment preview) live outside its

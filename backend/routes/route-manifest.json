@@ -44,12 +44,6 @@
 			"source": "backend/routes/demos.js"
 		},
 		{
-			"method": "POST",
-			"path": "/api/agents/rfp-demo/vpk-html-report",
-			"runtimeAdmin": false,
-			"source": "backend/routes/demos.js"
-		},
-		{
 			"method": "GET",
 			"path": "/api/browser-workspaces",
 			"runtimeAdmin": true,
@@ -828,18 +822,6 @@
 					"method": "POST",
 					"path": "/api/agents/rfp-demo/state",
 					"source": "app/api/agents/rfp-demo/state/route.ts"
-				}
-			]
-		},
-		{
-			"method": "POST",
-			"nextPath": "/api/agents/rfp-demo/vpk-html-report",
-			"source": "app/api/agents/rfp-demo/vpk-html-report/route.ts",
-			"targets": [
-				{
-					"method": "POST",
-					"path": "/api/agents/rfp-demo/vpk-html-report",
-					"source": "app/api/agents/rfp-demo/vpk-html-report/route.ts"
 				}
 			]
 		},

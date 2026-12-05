@@ -12,7 +12,6 @@ const BODY_LIMIT_DECLARATIONS = Object.freeze({
 	"POST /api/agents/rfp-demo/events/ticket-entered-column": { limit: "1mb", body: "ticket code and run id" },
 	"POST /api/agents/rfp-demo/reset": { limit: "1mb", body: "none" },
 	"POST /api/agents/rfp-demo/state": { limit: "1mb", body: "whole demo state: board, work items, attachment and comment metadata (no file content), under 500 KB" },
-	"POST /api/agents/rfp-demo/vpk-html-report": { limit: "1mb", body: "context description text" },
 	"POST /api/browser-workspaces": { limit: "1mb", body: "`defaultUrl`" },
 	"DELETE /api/browser-workspaces/:workspaceId": { limit: "1mb", body: "none" },
 	"POST /api/browser-workspaces/:workspaceId/:action": { limit: "1mb", body: "control JSON: URL, ref, typed text, keys, coordinates" },

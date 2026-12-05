@@ -73,7 +73,6 @@ async function handleWorkItemReportRoute({
 			: buildWorkItemReportRequestContext({
 					contextDescription,
 					promptText: latestUserMessage,
-					skillId: workItemReportRequest.skillId,
 				}));
 	const reportContextDescription = [
 		contextDescription,
@@ -112,7 +111,6 @@ async function handleWorkItemReportRoute({
 		if (handled?.handled && handled.response) {
 			stageTrace.mark("chat_sdk_report_artifact_route_handled", {
 				threadId: reportThreadId,
-				skillId: workItemReportRequest.skillId,
 			});
 			await pipeWebResponseToExpressResponse(handled.response, res);
 			return true;

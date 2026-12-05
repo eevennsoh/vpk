@@ -2571,16 +2571,6 @@
       "count": 77
     }
   },
-  "components/projects/jira/components/rfp-attachment-preview-dialog.tsx": {
-    "vpk-tokens/no-tailwind-heading-type": {
-      "count": 1
-    }
-  },
-  "components/projects/jira/components/rfp-report-canvas.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "components/projects/jira/components/work-item-modal/child-item-row.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -2616,12 +2606,12 @@
   },
   "components/projects/jira/page.source.test.js": {
     "no-restricted-syntax": {
-      "count": 135
+      "count": 81
     }
   },
   "components/projects/jira/rfp-context.source.test.js": {
     "no-restricted-syntax": {
-      "count": 64
+      "count": 61
     }
   },
   "components/projects/page.source.test.js": {
@@ -4247,12 +4237,7 @@
   },
   "components/website/demos/projects/jira-demo.source.test.js": {
     "no-restricted-syntax": {
-      "count": 52
-    }
-  },
-  "components/website/demos/projects/jira-demo.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 3
+      "count": 40
     }
   },
   "components/website/demos/projects/use-project-demo-embedded.source.test.js": {

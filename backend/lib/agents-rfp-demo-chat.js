@@ -1,5 +1,5 @@
 const RFP_101_CONTEXT_PATTERN = /\[Active Jira Work Item Context\][\s\S]*\bKey:\s*RFP-101\b[\s\S]*\[End Active Jira Work Item Context\]/;
-const RFP_DEMO_AGENT_CREATION_CONTEXT_PATTERN = /\[Agents RFP Demo Local State\][\s\S]*Report stage:\s*attached\.[\s\S]*Custom agent:\s*not created\.[\s\S]*(?:Trigger:\s*none\.[\s\S]*)?\[End Agents RFP Demo Local State\]/;
+const RFP_DEMO_AGENT_CREATION_CONTEXT_PATTERN = /\[Agents RFP Demo Local State\][\s\S]*Custom agent:\s*not created\.[\s\S]*\[End Agents RFP Demo Local State\]/;
 const RFP_HELP_DETAILED_MARKERS = [
 	/\bshould we respond to this rfp\b/i,
 	/\bbid\/no-bid\b/i,
@@ -62,8 +62,6 @@ const RFP_DEMO_TOOL_CALL_DELAY_MIN_MS = 1000;
 const RFP_DEMO_TOOL_CALL_DELAY_MAX_MS = 3000;
 const RFP_DEMO_SKILL_TOOL_CALL_DELAY_MS = 4500;
 const RFP_DEMO_QUALIFICATION_PRELOAD_DELAY_MS = 2000;
-const RFP_DEMO_REPORT_TITLE = "Acmecorp RFP qualification DACI";
-const RFP_DEMO_REPORT_PREVIEW_SUMMARY = "PDF-ready one-pager for RFP-101 with bid/no-bid recommendation, DACI roles, stakeholder relationship, budget qualification, campaign fit, competitive advantages, risks, and open gaps.";
 
 function getNonEmptyString(value) {
 	if (typeof value !== "string") {
@@ -371,38 +369,6 @@ function buildAgentsRfpDemoAnswerTrace() {
 			input: { reviewRequired: ["legal", "data residency", "audit", "vulnerability response"] },
 			outputPreview: "Marked Acmecorp legal, security, pricing, and product commitments review-required before any customer-facing response.",
 		},
-		{
-			toolName: "agent_skill.load",
-			toolCallId: "agents-rfp-demo-load-generate-pdf",
-			label: "Using generate-pdf skill",
-			content: "Selecting the generate-pdf skill because the next step is a qualification DACI one-pager artifact.",
-			input: { skill: "generate-pdf", template: "assets/templates/one-pager.html" },
-			outputPreview: "Loaded the generate-pdf one-pager template and artifact contract.",
-		},
-		{
-			toolName: "generate_pdf.distill_fields",
-			toolCallId: "agents-rfp-demo-generate-pdf-distill",
-			label: "Distilling DACI fields",
-			content: "Converting the Acmecorp RFP context and your answers into structured DACI qualification fields without inventing facts.",
-			input: { key: "RFP-101", audience: "deal desk", template: "one-pager", factPolicy: "mark gaps" },
-			outputPreview: "Prepared recommendation, Driver, Approver, Contributors, Informed, stakeholder relationship, budget qualification, campaign fit, competitive advantages, decision risks, and open gaps.",
-		},
-		{
-			toolName: "generate_pdf.render_document",
-			toolCallId: "agents-rfp-demo-generate-pdf-render",
-			label: "Rendering DACI one-pager",
-			content: "Rendering the generate-pdf one-pager as a reviewable qualification artifact.",
-			input: { title: RFP_DEMO_REPORT_TITLE, kind: "pdf", dependencies: "inline-only" },
-			outputPreview: "Rendered the first qualification DACI version with embedded styles and no remote runtime dependencies.",
-		},
-		{
-			toolName: "generate_pdf.validate_artifact",
-			toolCallId: "agents-rfp-demo-generate-pdf-validate",
-			label: "Validating artifact",
-			content: "Checking placeholder coverage and the artifact contract before sharing the qualification DACI.",
-			input: { checks: ["placeholders", "html-validity", "offline-dependencies"] },
-			outputPreview: "Validated the qualification DACI artifact and saved it to the active Rovo thread.",
-		},
 	];
 }
 
@@ -437,23 +403,23 @@ function buildAgentsRfpDemoAgentCreationTrace({ selectedKnowledge } = {}) {
 		{
 			toolName: "agent.configure_tools",
 			toolCallId: "agents-rfp-demo-agent-configure-tools",
-			label: "Adding tools and skills",
-			content: "Giving the agent deterministic demo access to Jira work items, attachments, Teamwork Graph account memory, the generate-pdf skill, and PDF draft attachment output.",
-			input: { skills: ["generate-pdf"], tools: ["jira.work_items", "jira.attachments", "teamwork_graph.search", "generate_pdf.render_document", "jira.attach_pdf"] },
-			outputPreview: "Tool set matches the completed RFP-101 report flow and produces ticket-specific PDF draft artifacts.",
+			label: "Adding Jira and Teamwork Graph tools",
+			content: "Giving the agent access to Jira work items, attachments, and Teamwork Graph account memory.",
+			input: { tools: ["jira.work_items", "jira.attachments", "teamwork_graph.search"] },
+			outputPreview: "Configured the tools for reviewing work items and attaching ticket-specific drafts.",
 		},
 		{
 			toolName: "agent.write_instructions",
 			toolCallId: "agents-rfp-demo-agent-instructions",
 			label: "Writing agent instructions",
-			content: "Adding the description, conversation starters, and instructions to read each ticket context, generate a contextual PDF draft, comment with the ticket-specific handoff, and return work to a human reviewer.",
+			content: "Adding the description, conversation starters, and instructions to read each ticket, attach an HTML draft, comment with the handoff, and return work to a human reviewer.",
 			input: {
 				description: RFP_DEMO_AGENT_DESCRIPTION,
 				conversationStarters: RFP_DEMO_AGENT_CONVERSATION_STARTERS,
 				knowledgePath: ".agents/knowledge/rfp-drafting-agent/",
 				selectedKnowledge: selectedKnowledge || undefined,
 				seedFiles: knowledgeSeedFiles,
-				output: "pdf-report",
+				output: "html-draft",
 				reviewColumn: "Review",
 				assigneePolicy: "return-to-human-owner",
 			},
@@ -519,8 +485,7 @@ function buildAgentsRfpDemoAgentResultPayload({ selectedKnowledge } = {}) {
 		tools: [
 			"Jira work items",
 			"Teamwork Graph",
-			"generate-pdf reports",
-			"PDF draft attachment",
+			"HTML draft attachment",
 		],
 		guardrail: "Skips completed tickets on rerun and retries failed tickets later.",
 		action: "create",
@@ -528,21 +493,14 @@ function buildAgentsRfpDemoAgentResultPayload({ selectedKnowledge } = {}) {
 }
 
 function buildAgentsRfpDemoAgentCreationConfirmationText({ name = RFP_DEMO_AGENT_NAME } = {}) {
-	return `Created **${name}** and added it to the Enterprise RFP Response project. It runs when a ticket enters Drafting, creates a visible Rovo thread, generates a contextual PDF draft, attaches the artifact, comments in Jira, and returns successful tickets to Review for a human owner.`;
+	return `Created **${name}** and added it to the Enterprise RFP Response project. It runs when a ticket enters Drafting, creates a Rovo thread, attaches an HTML draft, comments in Jira, and returns successful tickets to Review for a human owner.`;
 }
 
 function buildAgentsRfpDemoQualificationIntro() {
 	return "I found enough Acmecorp context in RFP-101 to start the bid/no-bid analysis. Before I recommend whether we should respond, I need a few reusable RFP preferences so this work can also seed the custom agent later.";
 }
 
-function buildAgentsRfpDemoReportConfirmationText({ documentId, title = RFP_DEMO_REPORT_TITLE } = {}) {
-	const resolvedDocumentId = getNonEmptyString(documentId) || "report";
-	return `Generated **${title}** with the generate-pdf skill. [Open it in Rovo Canvas](#rovo-canvas-${encodeURIComponent(resolvedDocumentId)}) to review the embedded qualification DACI.`;
-}
-
 module.exports = {
-	RFP_DEMO_REPORT_PREVIEW_SUMMARY,
-	RFP_DEMO_REPORT_TITLE,
 	RFP_DEMO_QUESTION_SESSION_ID,
 	RFP_DEMO_QUESTION_TOOL_CALL_ID,
 	buildAgentsRfpDemoQualificationIntro,
@@ -551,7 +509,6 @@ module.exports = {
 	buildAgentsRfpDemoAgentResultPayload,
 	buildAgentsRfpDemoQualificationTrace,
 	buildAgentsRfpDemoQuestionCardPayload,
-	buildAgentsRfpDemoReportConfirmationText,
 	buildAgentsRfpDemoAnswerTrace,
 	extractAgentsRfpDemoSelectedKnowledge,
 	getAgentsRfpDemoPreloadDelayMs,

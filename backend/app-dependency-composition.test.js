@@ -43,9 +43,6 @@ test("buildBackendAppDependencies preserves live owners without eager calls", ()
 		runAgentsRfpDemoJob: createNamedFunction("runAgentsRfpDemoJob", calls),
 	};
 	const rovoAppRuntime = {
-		agentsRfpDemoChatStreamOwner: {
-			generateAgentsRfpDemoReportPreview: createNamedFunction("generateAgentsRfpDemoReportPreview", calls),
-		},
 		generateSuggestedQuestions: createNamedFunction("generateSuggestedQuestions", calls),
 		maybeMigratePersistedRovoAppThreadBrowserScreenshots: createNamedFunction("maybeMigrateScreenshots", calls),
 		persistRovoAppMessageFiles: createNamedFunction("persistRovoAppMessageFiles", calls),
@@ -124,10 +121,6 @@ test("buildBackendAppDependencies preserves live owners without eager calls", ()
 	assert.equal(dependencies.streamChatViaRovo, streamChatViaRovo);
 	assert.equal(dependencies.advanceAgentsRfpDemoProcessing, agentsRfpDemoJobOwner.advanceAgentsRfpDemoProcessing);
 	assert.equal(dependencies.runAgentsRfpDemoJob, agentsRfpDemoJobOwner.runAgentsRfpDemoJob);
-	assert.equal(
-		dependencies.generateAgentsRfpDemoReportPreview,
-		rovoAppRuntime.agentsRfpDemoChatStreamOwner.generateAgentsRfpDemoReportPreview,
-	);
 	assert.equal(dependencies.collectUploadIdsFromMessages, collectUploadIdsFromMessages);
 	assert.equal(dependencies.proxyRovoAppChatRequest, rovoAppRuntime.proxyRovoAppChatRequest);
 	assert.equal(dependencies.settleRun, rovoAppRuntime.settleRovoAppRun);

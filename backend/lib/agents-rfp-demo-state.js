@@ -28,21 +28,13 @@ const AGENTS_RFP_DEMO_JOB_PROMPT = [
 	"Process RFP tickets when they enter Drafting on the Enterprise RFP Response board.",
 	"Use deterministic demo outputs, create a visible Rovo thread per ticket, attach the response draft, comment with completion status, move successful tickets to Review, and leave them unassigned.",
 ].join(" ");
-const GENERATED_RFP_REPORT_ATTACHMENT_ID = "generated-rfp-response-strategy-pdf";
+const RETIRED_RFP_REPORT_ATTACHMENT_ID = "generated-rfp-response-strategy-pdf";
+const RETIRED_RFP_REPORT_TOAST_IDS = new Set(["report-approved", "report-pdf-exported", "report-attached"]);
 const RFP_TICKET_DRAFT_ATTACHMENT_KIND = "rfp-draft-html";
 const DEMO_RUN_BASE_TIME = Date.parse("2026-06-03T15:00:00.000Z");
 const DEMO_ACTIVITY_STEP_MS = 2 * 60_000;
 const RFP_DRAFTING_PROCESSING_DELAYS_MS = [15_000, 24_000, 34_000, 19_000, 29_000];
 const RFP_DRAFTING_NO_WORK_TOAST_MESSAGE = `${RFP_DRAFTING_AGENT_NAME} found no new Drafting tickets to process.`;
-const REPORT_STAGES = new Set([
-	"none",
-	"generating",
-	"generated",
-	"refined",
-	"approved",
-	"pdf-exported",
-	"attached",
-]);
 
 const RFP_DRAFTING_EVENT_TRIGGER = {
 	type: "jira-column-entered",
@@ -107,25 +99,6 @@ const WORK_ITEM_TITLES = {
 	"RFP-164": `${CLIENT_NAMES_BY_TICKET["RFP-164"]}: Executive review of win themes and final pitch`,
 	"RFP-181": `${CLIENT_NAMES_BY_TICKET["RFP-181"]}: Submit supplier clarification responses`,
 	"RFP-182": `${CLIENT_NAMES_BY_TICKET["RFP-182"]}: Archive final response, exhibits, and demo deck`,
-};
-
-const WORK_ITEM_DESCRIPTIONS = {
-	"RFP-101": "Acmecorp is evaluating Atlassian as a replacement for its current service-management and work-management stack.\n\n• Consolidate regional IT, asset, knowledge, reporting, and business workflows.\n• Clarify CMDB and procurement requirements into must-haves, differentiators, and owners.\n• Map requirements to Atlassian strengths and flag product, legal, security, deal desk, or partner reviews.",
-	"RFP-102": "Review the Northstar Bank supplier packet, procurement portal exports, and requested file list to identify every response artifact the team must produce if the opportunity qualifies. Split requirements into functional answers, legal or security exhibits, pricing files, implementation plans, customer-reference requests, and demo follow-ups.",
-	"RFP-103": "Create a DACI-style ownership map for the Meridian Health RFP qualification and possible response across account leadership, proposal management, sales engineering, product specialists, legal, security, deal desk, support, and partner teams.",
-	"RFP-104": "Inventory HelioWorks Energy requirement areas and translate them into response tracks covering ITSM, incident, problem, change, request, Assets and CMDB, asset management, knowledge, reporting, AI, data residency, legal compliance, implementation services, and pricing.",
-	"RFP-105": "Run the BluePeak Telecom bid/no-bid risk assessment by checking mandatory requirements, certification asks, residency constraints, asset-management depth, migration timelines, pricing guardrails, reference requirements, and executive-demo readiness.",
-	"RFP-106": "Build a Redwood Retail Group response calendar with supplier questions, internal draft checkpoints, qualification reviews, legal and security approvals, pricing sign-off, final executive review, submission packaging, and post-submission follow-ups.",
-	"RFP-107": "Collect Summit Grove Insurance context for current tools, known pain points, business outcomes, executive priorities, implementation constraints, success metrics, user populations, regional differences, support model, and competitor strengths.",
-	"RFP-141": "Draft the executive narrative for why Atlassian is the right platform for Orion Motors' enterprise work transformation if the RFP clears qualification. Connect Jira Service Management, Jira, Confluence, Assets, Rovo, Teamwork Graph, Guard, analytics, automation, and marketplace extensibility into one coherent system-of-work story.",
-	"RFP-142": "Prepare the NimbusCare functional response for service desk, request management, portals, knowledge, and reporting. Include demo moments, configuration assumptions, known limitations, and reusable answer snippets the proposal team can paste into the formal response matrix.",
-	"RFP-143": "Build the Copperline Logistics commercial and implementation response covering licensing assumptions, phased rollout options, implementation services, migration support, training, success planning, total cost of ownership, renewal considerations, and discount or approval dependencies.",
-	"RFP-161": "Review the VertexRail Assets, CMDB, hardware asset, and software asset management positioning before the response goes to final review.",
-	"RFP-162": "Review Greenfield BioSystems data residency, DPA, legal terms, procurement conditions, privacy requirements, and contract language for the response.",
-	"RFP-163": "Review HarborPoint Finance security, Guard, audit logging, compliance, GRC, risk, and vulnerability-management answers.",
-	"RFP-164": "Prepare the Silverline Manufacturing executive review package for the final pitch.",
-	"RFP-181": "Package and submit the TidalWorks Utilities clarification responses that unblock the proposal team.",
-	"RFP-182": "Archive the Novacore University final response package, exhibits, pricing files, demo deck, approved legal language, security artifacts, and reusable answer snippets.",
 };
 
 const HUMAN_ASSIGNEES_BY_TICKET = {
@@ -229,7 +202,6 @@ function createDefaultWorkItemState(code, status) {
 		agentJobRunId: null,
 		generatedAttachment: null,
 		agentComment: null,
-		attachmentComment: null,
 		completedAt: null,
 		lastError: null,
 	};
@@ -250,18 +222,9 @@ function createDefaultAgentsRfpDemoState() {
 		version: AGENTS_RFP_DEMO_VERSION,
 		board: createDefaultBoardState(),
 		workItems: createDefaultWorkItems(),
-		report: {
-			stage: "none",
-			versions: [],
-		},
 		agent: null,
 		schedule: null,
 		customAgentActivity: [],
-		canvas: {
-			open: false,
-			activeViewId: "report",
-			mode: "editable",
-		},
 		chat: {
 			selectedAgentId: "rovo",
 			selectedRfpKnowledge: null,
@@ -281,7 +244,7 @@ function normalizeAttachment(rawAttachment) {
 	const source = rawAttachment.source === "generated" || rawAttachment.source === "fixture"
 		? rawAttachment.source
 		: null;
-	if (!id || !displayName || !ext || !source) {
+	if (!id || id === RETIRED_RFP_REPORT_ATTACHMENT_ID || !displayName || !ext || !source) {
 		return null;
 	}
 
@@ -291,10 +254,7 @@ function normalizeAttachment(rawAttachment) {
 		ext,
 		source,
 		approved: rawAttachment.approved === true,
-		previewKind:
-			rawAttachment.previewKind === "html-report" || rawAttachment.previewKind === "pdf-preview"
-				? rawAttachment.previewKind
-				: undefined,
+		previewKind: rawAttachment.previewKind === "html-report" ? rawAttachment.previewKind : undefined,
 		kind: getNonEmptyString(rawAttachment.kind),
 		previewHtml: getNonEmptyString(rawAttachment.previewHtml),
 	};
@@ -317,30 +277,6 @@ function normalizeAgentComment(rawComment) {
 		authorAvatarSrc: getNonEmptyString(rawComment.authorAvatarSrc) ?? RFP_DRAFTING_AGENT_AVATAR_SRC,
 		timestampLabel: getNonEmptyString(rawComment.timestampLabel) ?? "Jun 3, 2026, 10:00 AM",
 		content,
-	};
-}
-
-function normalizeAttachmentComment(rawComment) {
-	if (!isObject(rawComment)) {
-		return null;
-	}
-
-	const id = getNonEmptyString(rawComment.id);
-	const content = getNonEmptyString(rawComment.content);
-	const attachmentId = getNonEmptyString(rawComment.attachmentId);
-	if (!id || !content || !attachmentId) {
-		return null;
-	}
-
-	return {
-		id,
-		authorName: getNonEmptyString(rawComment.authorName) ?? "Maya Chen",
-		authorAvatarSrc: getNonEmptyString(rawComment.authorAvatarSrc) ?? "/avatar-user/andrea-wilson/color/asow-service-yellow.png",
-		timestampLabel: getNonEmptyString(rawComment.timestampLabel) ?? "Now",
-		content,
-		attachmentId,
-		attachmentLabel: getNonEmptyString(rawComment.attachmentLabel) ?? "Open attachment in Rovo Canvas",
-		attachmentHref: getNonEmptyString(rawComment.attachmentHref) ?? `#rovo-canvas-${attachmentId}`,
 	};
 }
 
@@ -375,7 +311,6 @@ function normalizeWorkItemState(rawWorkItem, code, fallbackStatus) {
 		agentJobRunId: getNonEmptyString(rawWorkItem.agentJobRunId),
 		generatedAttachment: normalizeAttachment(rawWorkItem.generatedAttachment),
 		agentComment: normalizeAgentComment(rawWorkItem.agentComment),
-		attachmentComment: normalizeAttachmentComment(rawWorkItem.attachmentComment),
 		completedAt: getNonEmptyString(rawWorkItem.completedAt),
 		lastError: getNonEmptyString(rawWorkItem.lastError),
 	};
@@ -543,57 +478,13 @@ function normalizeToasts(rawToasts) {
 
 			const id = getNonEmptyString(rawToast.id);
 			const message = getNonEmptyString(rawToast.message);
-			if (!id || !message || message === RFP_DRAFTING_NO_WORK_TOAST_MESSAGE) {
+			if (!id || !message || message === RFP_DRAFTING_NO_WORK_TOAST_MESSAGE || RETIRED_RFP_REPORT_TOAST_IDS.has(id)) {
 				return null;
 			}
 
 			return { id, message };
 		})
 		.filter(Boolean);
-}
-
-function normalizeReportVersion(rawVersion) {
-	if (!isObject(rawVersion)) {
-		return null;
-	}
-
-	const id = getNonEmptyString(rawVersion.id);
-	const label = getNonEmptyString(rawVersion.label);
-	if (!id || !label) {
-		return null;
-	}
-
-	return {
-		id,
-		label,
-		summary: getNonEmptyString(rawVersion.summary) ?? label,
-		createdBy: rawVersion.createdBy === "Maya" ? "Maya" : "Rovo",
-		timestampLabel: getNonEmptyString(rawVersion.timestampLabel) ?? "Now",
-	};
-}
-
-function normalizeReport(rawReport, defaultReport) {
-	if (!isObject(rawReport)) {
-		return defaultReport;
-	}
-
-	const versions = Array.isArray(rawReport.versions)
-		? rawReport.versions.map(normalizeReportVersion).filter(Boolean)
-		: [];
-	const currentVersionId = getNonEmptyString(rawReport.currentVersionId);
-	const selectedVersionId = currentVersionId &&
-		versions.some((version) => version.id === currentVersionId)
-		? currentVersionId
-		: null;
-	const previewHtml = getNonEmptyString(rawReport.previewHtml);
-
-	return {
-		...defaultReport,
-		stage: REPORT_STAGES.has(rawReport.stage) ? rawReport.stage : defaultReport.stage,
-		versions,
-		...(selectedVersionId ? { currentVersionId: selectedVersionId } : {}),
-		...(previewHtml ? { previewHtml } : {}),
-	};
 }
 
 function getReviewPromotionTimestamp(workItem) {
@@ -668,11 +559,9 @@ function normalizeAgentsRfpDemoState(rawState) {
 		...defaultState,
 		board: normalizedBoard,
 		workItems,
-		report: normalizeReport(rawState.report, defaultState.report),
 		agent: normalizeAgent(rawState.agent),
 		schedule: null,
 		customAgentActivity: Array.isArray(rawState.customAgentActivity) ? rawState.customAgentActivity : [],
-		canvas: isObject(rawState.canvas) ? { ...defaultState.canvas, ...rawState.canvas } : defaultState.canvas,
 		chat: isObject(rawState.chat)
 			? {
 					...defaultState.chat,
@@ -872,79 +761,13 @@ function createAgentComment(ticketCode, ticketTitle, index) {
 		authorName: RFP_DRAFTING_AGENT_NAME,
 		authorAvatarSrc: RFP_DRAFTING_AGENT_AVATAR_SRC,
 		timestampLabel: formatDemoTimestampLabel(index),
-		content: `${RFP_DRAFTING_AGENT_NAME} finished the first-pass HTML response for ${ticketCode} (${ticketTitle}). Status: draft complete. I focused on ${focus}, attached the vpk-html artifact, moved the ticket to Review, and left it unassigned for the response team to pick up.`,
+		content: `${RFP_DRAFTING_AGENT_NAME} finished the first-pass HTML response for ${ticketCode} (${ticketTitle}). Status: draft complete. I focused on ${focus}, attached the HTML draft, moved the ticket to Review, and left it unassigned for the response team to pick up.`,
 	};
 }
 
-function buildActiveJiraWorkItemContextForTicket(ticketCode, status = RFP_DRAFTING_COLUMN_NAME) {
-	const ticketTitle = WORK_ITEM_TITLES[ticketCode] ?? ticketCode;
-	const assignee = getHumanAssigneeForTicket(ticketCode);
-	const clientName = getClientNameForTicket(ticketCode);
-	const description = WORK_ITEM_DESCRIPTIONS[ticketCode] ?? `Prepare a first-pass RFP response draft for ${ticketCode}.`;
-	const focus = TICKET_RESPONSE_FOCUS[ticketCode] ?? "RFP response drafting";
-
-	return [
-		"[Active Jira Work Item Context]",
-		"Source: /jira Jira work item.",
-		`Key: ${ticketCode}`,
-		`Title: ${ticketTitle}`,
-		`Status: ${status}`,
-		"Priority: High",
-		`Assignee: ${assignee} (Proposal response owner)`,
-		"Reporter: Jordan Lee (Account executive)",
-		"Parent: RFP-100 - Enterprise RFP Response",
-		`Customer: ${clientName}`,
-		`Opportunity: ${clientName} enterprise service-management transformation`,
-		"Procurement stage: RFP qualification and draft response package",
-		"Response due date: Jun 8, 2026",
-		"Deal size: multi-thousand users; budget qualification pending",
-		`Description: ${description}`,
-		"Buyer priorities:",
-		`- ${clientName} wants to reduce tool sprawl across IT, service, and business teams.`,
-		`- ${clientName} wants better service delivery visibility for executives.`,
-		`- ${clientName} needs a practical migration path with governed AI assistance.`,
-		"Win themes:",
-		"- Atlassian System of Work connects service, software, knowledge, and business teams.",
-		"- Teamwork Graph and Rovo make response knowledge reusable and contextual.",
-		"- Jira Service Management, Assets, Confluence, Guard, and automation create a governed operating model.",
-		"Known risks:",
-		`- ${clientName} legal, security, and deal desk language still needs final human review.`,
-		`- ${clientName} commercial assumptions must not overstate approved pricing or implementation commitments.`,
-		"Next actions:",
-		`- Draft ${focus} for the ${clientName} qualification and response handoff.`,
-		`- Attach the generated ${clientName} response for proposal review.`,
-		"- Move the ticket to Review and leave it unassigned for a human reviewer to pick up.",
-		"Attachments:",
-		`- ${clientName} Enterprise RFP packet.pdf (15 May 2026, 11:05 AM)`,
-		"- Compliance matrix.xlsx (12 May 2026, 09:24 AM)",
-		"Recent activity:",
-		`- Jun 3, 2026, 09:58 AM: ${assignee} - Ready for agent-assisted ${clientName} first-pass drafting.`,
-		"[End Active Jira Work Item Context]",
-	].join("\n");
-}
-
-function buildTicketSpecificReportFields(ticketCode) {
-	const ticketTitle = WORK_ITEM_TITLES[ticketCode] ?? ticketCode;
-	const clientName = getClientNameForTicket(ticketCode);
-	const focus = TICKET_RESPONSE_FOCUS[ticketCode] ?? "RFP response drafting";
-
-	return {
-		summary: `${ticketCode} ${clientName} draft response for ${focus}.`,
-		whatChangedText: `${RFP_DRAFTING_AGENT_NAME} converted ${ticketTitle} into a reviewable ${clientName} response draft focused on ${focus}.`,
-		confidenceText: "Medium confidence: the work item has enough context for a first-pass response, while legal, security, commercial, and product commitments remain marked for human review.",
-		progressText: `A vpk-html draft artifact has been prepared for the ${clientName} response team with reusable Atlassian System of Work language and ticket-specific next actions.`,
-		blockersText: `Final approval still depends on human validation of legal language, commercial assumptions, and ${clientName}-specific implementation commitments.`,
-		nextWindowText: `The response team should pick up the unassigned Review ticket, inspect the attached HTML draft, tighten any ${clientName}-specific claims, and either approve the response text or route gaps to the appropriate specialist.`,
-		milestonesText: "Drafting is complete for agent handoff; Review is the next workflow milestone before final proposal packaging.",
-		informationGaps: [
-			"Final approved pricing and legal exceptions are not recorded in the Work Item context.",
-			`${clientName}-specific evidence exhibits still need human verification before submission.`,
-		],
-	};
-}
-
-function buildFallbackHtmlReport(ticketCode) {
-	const title = `${ticketCode} response draft`;
+function buildTicketDraftHtml(ticketCode) {
+	const escapedTicketCode = ticketCode.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+	const title = `${escapedTicketCode} response draft`;
 	const clientName = getClientNameForTicket(ticketCode);
 	const focus = TICKET_RESPONSE_FOCUS[ticketCode] ?? "RFP response drafting";
 	return [
@@ -952,12 +775,11 @@ function buildFallbackHtmlReport(ticketCode) {
 		'<html lang="en">',
 		"<head>",
 		'\t<meta charset="utf-8">',
-		'\t<meta name="generator" content="vpk-html">',
 		`\t<title>${title}</title>`,
 		"</head>",
 		"<body>",
 		`\t<h1>${title}</h1>`,
-		`\t<p>Deterministic vpk-html draft for ${clientName}, focused on ${focus}.</p>`,
+		`\t<p>First-pass draft for ${clientName}, focused on ${focus}.</p>`,
 		"</body>",
 		"</html>",
 	].join("\n");
@@ -968,7 +790,7 @@ function buildThreadMessagesForTicket({ attachmentName, focus, runId, status = "
 		? [
 				`Started deterministic RFP drafting for ${ticketCode}.`,
 				`Focus: ${focus}.`,
-				"Status: the agent is reading the work item, gathering reusable Teamwork Graph context, and preparing a vpk-html response artifact.",
+				"Status: the agent is reading the work item, gathering reusable Teamwork Graph context, and preparing an HTML draft.",
 			].join("\n")
 		: [
 				`Prepared deterministic RFP draft output for ${ticketCode}.`,
@@ -1351,10 +1173,7 @@ function refreshRunSummaries(state) {
 	};
 }
 
-async function advanceRfpDraftingAgentProcessing(state, {
-	createHtmlReport,
-	now = Date.now(),
-} = {}) {
+function advanceRfpDraftingAgentProcessing(state, { now = Date.now() } = {}) {
 	let nextState = normalizeAgentsRfpDemoState(state);
 	const dueItems = getDueAgentWorkItems(nextState, now);
 	const completedTicketCodes = [];
@@ -1367,16 +1186,7 @@ async function advanceRfpDraftingAgentProcessing(state, {
 		const completedAt = getTicketCompletionTimestamp(nextState, ticketCode, workItem, index);
 
 		try {
-			const contextDescription = buildActiveJiraWorkItemContextForTicket(ticketCode, workItem.status);
-			const report = typeof createHtmlReport === "function"
-				? await createHtmlReport({
-						contextDescription,
-						fields: buildTicketSpecificReportFields(ticketCode),
-						ticketCode,
-						ticketTitle,
-					})
-				: { html: buildFallbackHtmlReport(ticketCode) };
-			const generatedAttachment = createGeneratedAttachment(ticketCode, report?.html);
+			const generatedAttachment = createGeneratedAttachment(ticketCode, buildTicketDraftHtml(ticketCode));
 			const agentComment = createAgentComment(ticketCode, ticketTitle, index + 1);
 			const preservedAttachments = workItem.attachments.filter((attachment) => (
 				attachment.source !== "generated" ||
@@ -1564,7 +1374,6 @@ module.exports = {
 	AGENTS_RFP_DEMO_JOB_PROMPT,
 	AGENTS_RFP_DEMO_SURFACE,
 	AGENTS_RFP_DEMO_VERSION,
-	GENERATED_RFP_REPORT_ATTACHMENT_ID,
 	RFP_DRAFTING_AGENT_AVATAR_SRC,
 	RFP_DRAFTING_AGENT_CONVERSATION_STARTERS,
 	RFP_DRAFTING_AGENT_DESCRIPTION,
@@ -1577,8 +1386,6 @@ module.exports = {
 	RFP_DRAFTING_TRIGGER_PROMPT,
 	RFP_REVIEW_COLUMN_NAME,
 	advanceRfpDraftingAgentProcessing,
-	buildActiveJiraWorkItemContextForTicket,
-	buildTicketSpecificReportFields,
 	buildThreadForTicket,
 	buildFailureThreadForTicket,
 	createAgentsRfpDemoStateManager,

@@ -43,7 +43,6 @@ function createHarness() {
 	const captured = {};
 	const values = {
 		agentsRfpDemoChatStreamOwner: {
-			generateAgentsRfpDemoReportPreview: () => "preview",
 			streamAgentsRfpDemoChatTurn: () => {},
 		},
 		buildArtifactPreviewSummary: () => "summary",

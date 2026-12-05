@@ -138,8 +138,6 @@ test("handleWorkItemReportRoute dispatches Work Item artifacts through the Rovo 
 				hasContext: true,
 				isIntent: true,
 				shouldCreateArtifact: true,
-				shouldLoadSkill: true,
-				skillId: "vpk-html",
 				title: "Qualification report",
 			}),
 		},
@@ -165,7 +163,6 @@ test("handleWorkItemReportRoute dispatches Work Item artifacts through the Rovo 
 		{
 			contextDescription: "Existing context",
 			promptText: "Create the report",
-			skillId: "vpk-html",
 		},
 	]);
 	assert.equal(artifactCalls.length, 1);
@@ -186,7 +183,6 @@ test("handleWorkItemReportRoute dispatches Work Item artifacts through the Rovo 
 		"chat_sdk_report_artifact_route_handled",
 		{
 			threadId: "thread-1",
-			skillId: "vpk-html",
 		},
 	]]);
 	assert.deepEqual(pipeCalls, [[webResponse, res]]);
@@ -216,7 +212,6 @@ test("handleWorkItemReportRoute falls through when the artifact handler declines
 				isIntent: true,
 				shouldCreateArtifact: true,
 				shouldLoadSkill: false,
-				skillId: "vpk-html",
 				title: "Report",
 			}),
 		},

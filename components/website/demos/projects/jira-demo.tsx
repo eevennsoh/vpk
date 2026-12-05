@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import AiChatIcon from "@atlaskit/icon/core/ai-chat";
 import { RovoChatProvider, useRovoChat } from "@/app/contexts";
 import type { SendPromptOptions } from "@/app/contexts";
@@ -9,14 +9,13 @@ import AppLayout from "@/components/projects/page";
 import AgentsView from "@/components/projects/jira/page";
 import { RfpAgentActivityDetails, RfpAgentTriggerDetails } from "@/components/projects/jira/components/rfp-agent-chat-details";
 import { BOARD_AGENTS, type BoardAgentData } from "@/components/projects/jira/data/board-agents";
-import { RFP_101_WORK_ITEM, resolveAgentsChatScreenContext } from "@/components/projects/jira/data/rfp-work-items";
+import { resolveAgentsChatScreenContext } from "@/components/projects/jira/data/rfp-work-items";
 import { useAgentsRfpDemoState, type AgentsRfpDemoController } from "@/components/projects/jira/hooks/use-agents-rfp-demo-state";
 import {
 	formatRfpDemoContext,
 	getRfpDemoAgents,
 	RFP_DRAFTING_AGENT_CONVERSATION_STARTERS,
 	RFP_DRAFTING_AGENT_DESCRIPTION,
-	RFP_DRAFTING_AGENT_AVATAR_SRC,
 	RFP_DRAFTING_AGENT_ID,
 	RFP_DRAFTING_AGENT_NAME,
 	type AgentsRfpDemoState,
@@ -29,7 +28,6 @@ import {
 import { mergeRovoContextDescriptions } from "@/lib/rovo-context";
 import type { ChatSurfaceSwitchHandler } from "@/components/projects/shared/components/chat-surface-switcher";
 import type { ChatPanelCustomAgentTabs } from "@/components/projects/sidebar-chat/page";
-import type { FloatingRovoButtonOnboardingConfig } from "@/components/blocks/rovo-button";
 import { ROVO_AGENT_RESULT_SELECT_EVENT } from "@/components/projects/sidebar-chat/components/agent-result-card";
 import { useAgentsWorkItemPresentation, type AgentsWorkItemPresentationController } from "@/components/projects/jira/hooks/use-agents-work-item-presentation";
 import { getMessageAgentResult } from "@/lib/rovo-ui-messages";
@@ -38,9 +36,6 @@ import { useProjectDemoEmbedded } from "./use-project-demo-embedded";
 const AGENTS_CHAT_PROMPT_OPTIONS: SendPromptOptions = {
 	backendPreference: "ai-gateway",
 };
-const ROVO_BUTTON_AGENT_ONBOARDING_ID = "agents-rfp-drafting-agent-after-report-attach";
-const ROVO_BUTTON_AGENT_ONBOARDING_DELAY_MS = 5000;
-const RFP_DRAFTING_AGENT_ACCENT_COLOR = "#82B536";
 const RFP_AGENT_CREATION_PROMPT = `Create an ${RFP_DRAFTING_AGENT_NAME} for the Drafting column on the Enterprise RFP Response board, including its description and conversation starters.`;
 
 function createAgentsDemoStarter(id: string, label: string): RovoAgentProfile["starters"][number] {
@@ -131,18 +126,12 @@ function JiraDemoContent({
 	workItemPresentation,
 	agentsChatScreenContext,
 }: Readonly<JiraDemoContentProps>) {
-	const [isRovoButtonOnboardingOpen, setIsRovoButtonOnboardingOpen] = useState(false);
-	const [dismissedRovoButtonOnboardingId, setDismissedRovoButtonOnboardingId] = useState<string | null>(null);
 	const appliedAgentResultMessageIdsRef = useRef<Set<string>>(new Set());
-	const { isOpen: isChatOpen, openChat, sendPrompt, uiMessages } = useRovoChat();
+	const { openChat, sendPrompt, uiMessages } = useRovoChat();
 	const { backToBoard, closeModal, promoteModalToInline } = workItemPresentation;
 	const { applyAgent } = rfpDemo.actions;
 	const hasAppliedRfpDraftingAgent = rfpDemo.state.agent?.id === RFP_DRAFTING_AGENT_ID;
 	const isWorkItemModalOpen = workItemPresentation.state.mode === "modal";
-	const isRfp101Presented = (
-		(workItemPresentation.state.mode === "modal" || workItemPresentation.state.mode === "inline") &&
-		workItemPresentation.state.workItem?.code === RFP_101_WORK_ITEM.code
-	);
 	const handleChatSurfaceSwitch = useCallback<ChatSurfaceSwitchHandler>(
 		(surface) => {
 			if (surface !== "sidebar") return;
@@ -155,15 +144,13 @@ function JiraDemoContent({
 		closeModal();
 	}, [closeModal, isWorkItemModalOpen]);
 	const handleCreateRfpDraftingAgent = useCallback(() => {
-		setDismissedRovoButtonOnboardingId(ROVO_BUTTON_AGENT_ONBOARDING_ID);
-		setIsRovoButtonOnboardingOpen(false);
 		backToBoard();
 		openChat("floating");
 		void sendPrompt(RFP_AGENT_CREATION_PROMPT, {
 			creationMode: "agent",
 			contextDescription: [
 				"[Agents RFP Drafter Creation Request]",
-				"Source: /jira RFP agent onboarding.",
+				"Source: /jira Drafting column.",
 				"Board: Enterprise RFP Response.",
 				"Column: Drafting.",
 				"Trigger: On event: ticket enters Drafting.",
@@ -189,8 +176,6 @@ function JiraDemoContent({
 			if (hasAppliedRfpDraftingAgent) {
 				continue;
 			}
-			setDismissedRovoButtonOnboardingId(ROVO_BUTTON_AGENT_ONBOARDING_ID);
-			setIsRovoButtonOnboardingOpen(false);
 			applyAgent();
 		}
 	}, [applyAgent, hasAppliedRfpDraftingAgent, uiMessages]);
@@ -205,84 +190,12 @@ function JiraDemoContent({
 			if (!hasAppliedRfpDraftingAgent) {
 				applyAgent();
 			}
-			setDismissedRovoButtonOnboardingId(ROVO_BUTTON_AGENT_ONBOARDING_ID);
-			setIsRovoButtonOnboardingOpen(false);
 		};
 
 		window.addEventListener(ROVO_AGENT_RESULT_SELECT_EVENT, handleSelectAgentResult);
 		return () => window.removeEventListener(ROVO_AGENT_RESULT_SELECT_EVENT, handleSelectAgentResult);
 	}, [applyAgent, hasAppliedRfpDraftingAgent]);
 
-	useEffect(() => {
-		if (rfpDemo.state.report.stage !== "attached" || rfpDemo.state.agent) {
-			setDismissedRovoButtonOnboardingId(null);
-			setIsRovoButtonOnboardingOpen(false);
-		}
-	}, [rfpDemo.state.agent, rfpDemo.state.report.stage]);
-
-	const shouldOfferRovoButtonOnboarding = (
-		rfpDemo.state.report.stage === "attached" &&
-		!rfpDemo.state.agent &&
-		isRfp101Presented &&
-		!rfpDemo.state.canvas.open &&
-		!isChatOpen &&
-		dismissedRovoButtonOnboardingId !== ROVO_BUTTON_AGENT_ONBOARDING_ID
-	);
-	const handleRovoButtonOnboardingOpenChange = useCallback((open: boolean) => {
-		setIsRovoButtonOnboardingOpen(open);
-		if (!open) {
-			setDismissedRovoButtonOnboardingId(ROVO_BUTTON_AGENT_ONBOARDING_ID);
-		}
-	}, []);
-	const handleDismissRovoButtonOnboarding = useCallback(() => {
-		setDismissedRovoButtonOnboardingId(ROVO_BUTTON_AGENT_ONBOARDING_ID);
-		setIsRovoButtonOnboardingOpen(false);
-	}, []);
-
-	useEffect(() => {
-		if (!shouldOfferRovoButtonOnboarding) {
-			setIsRovoButtonOnboardingOpen(false);
-			return;
-		}
-
-		const onboardingTimer = window.setTimeout(() => {
-			setIsRovoButtonOnboardingOpen(true);
-		}, ROVO_BUTTON_AGENT_ONBOARDING_DELAY_MS);
-
-		return () => window.clearTimeout(onboardingTimer);
-	}, [shouldOfferRovoButtonOnboarding]);
-
-	const rovoButtonOnboarding = useMemo<FloatingRovoButtonOnboardingConfig | null>(
-		() => shouldOfferRovoButtonOnboarding
-			? {
-					id: ROVO_BUTTON_AGENT_ONBOARDING_ID,
-					title: "Create a new agent",
-					agentName: RFP_DRAFTING_AGENT_NAME,
-					byline: "By you",
-					description: RFP_DRAFTING_AGENT_DESCRIPTION,
-					prompt: "Make an agent that handles similar RFP response workflows.",
-					primaryActionLabel: "Create",
-					secondaryActionLabel: "Not now",
-					avatarSrc: RFP_DRAFTING_AGENT_AVATAR_SRC,
-					coverSrc: RFP_DRAFTING_AGENT_AVATAR_SRC,
-					coverBackgroundColor: RFP_DRAFTING_AGENT_ACCENT_COLOR,
-					avatarAlt: "",
-					closeLabel: "Dismiss RFP agent onboarding",
-					open: isRovoButtonOnboardingOpen,
-					openOnButtonClick: true,
-					onOpenChange: handleRovoButtonOnboardingOpenChange,
-					onPrimaryAction: handleCreateRfpDraftingAgent,
-					onSecondaryAction: handleDismissRovoButtonOnboarding,
-				}
-			: null,
-		[
-			handleCreateRfpDraftingAgent,
-			handleDismissRovoButtonOnboarding,
-			handleRovoButtonOnboardingOpenChange,
-			isRovoButtonOnboardingOpen,
-			shouldOfferRovoButtonOnboarding,
-		],
-	);
 	const customAgentTabs = useMemo<ChatPanelCustomAgentTabs | undefined>(
 		() => rfpDemo.state.agent
 			? {
@@ -303,12 +216,10 @@ function JiraDemoContent({
 			product="jira"
 			embedded={embedded}
 			chatPanelFlush
-			hideRovoAction={rfpDemo.state.canvas.open}
 			onChatSurfaceSwitch={handleChatSurfaceSwitch}
 			chatContextBar={agentsChatScreenContext.chatContextBar}
 			chatGreeting={agentsChatScreenContext.greeting}
 			customAgentTabs={customAgentTabs}
-			rovoButtonOnboarding={rovoButtonOnboarding}
 			onArtifactDialogOpen={handleArtifactDialogOpen}
 			preserveFloatingSurfaceOnArtifactDialogOpen={isWorkItemModalOpen}
 		>
@@ -316,9 +227,6 @@ function JiraDemoContent({
 				workItemPresentation={workItemPresentation}
 				rfpDemo={rfpDemo}
 				onCreateRfpDraftingAgent={handleCreateRfpDraftingAgent}
-				chatContextBar={agentsChatScreenContext.chatContextBar}
-				chatGreeting={agentsChatScreenContext.greeting}
-				customAgentTabs={customAgentTabs}
 			/>
 		</AppLayout>
 	);

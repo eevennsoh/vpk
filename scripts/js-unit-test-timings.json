@@ -25,7 +25,6 @@
 		"app/api/_utils": [2, 0.5],
 		"app/api/agents/rfp-demo/events/ticket-entered-column": [1, 0.21],
 		"app/api/agents/rfp-demo/state": [1, 0.32],
-		"app/api/agents/rfp-demo/vpk-html-report": [1, 0.21],
 		"app/api/chat-sdk": [1, 0.31],
 		"app/api/html-selector/dispatch": [1, 0.21],
 		"app/api/html-selector/tokens": [1, 0.16],

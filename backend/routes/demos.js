@@ -46,7 +46,6 @@ function createDemosRouter({
 	advanceAgentsRfpDemoProcessing,
 	agentsRfpDemoStateManager,
 	classifyTicketsFn = classifyTickets,
-	generateAgentsRfpDemoReportPreview,
 	generateStandupSummaryFn = generateStandupSummary,
 	getString = getNonEmptyString,
 	handleDeleteClaimTestFn = handleDeleteClaimTest,
@@ -59,7 +58,6 @@ function createDemosRouter({
 } = {}) {
 	requireFunction("advanceAgentsRfpDemoProcessing", advanceAgentsRfpDemoProcessing);
 	requireFunction("classifyTicketsFn", classifyTicketsFn);
-	requireFunction("generateAgentsRfpDemoReportPreview", generateAgentsRfpDemoReportPreview);
 	requireFunction("generateStandupSummaryFn", generateStandupSummaryFn);
 	requireFunction("getString", getString);
 	requireFunction("handleDeleteClaimTestFn", handleDeleteClaimTestFn);
@@ -78,18 +76,6 @@ function createDemosRouter({
 	requireFunction("agentsRfpDemoStateManager.updateState", agentsRfpDemoStateManager.updateState);
 
 	const router = express.Router();
-
-	router.post("/agents/rfp-demo/vpk-html-report", async (req, res) => {
-		try {
-			const report = await generateAgentsRfpDemoReportPreview(req.body || {});
-			return res.status(200).json(report);
-		} catch (error) {
-			console.error("[AGENTS-RFP-DEMO] Failed to generate vpk-html report preview:", error);
-			return res.status(400).json({
-				error: error instanceof Error ? error.message : "Failed to generate vpk-html report preview",
-			});
-		}
-	});
 
 	router.post("/ticket-classify", async (req, res) => {
 		try {

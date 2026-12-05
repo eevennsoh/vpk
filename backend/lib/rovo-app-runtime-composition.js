@@ -190,7 +190,6 @@ function createRovoAppRuntimeComposition({
 		generateRovoAppArtifactText,
 		generateRovoAppArtifactTitleFromContent,
 		generateSuggestedQuestions,
-		generateTextViaGateway,
 		rovoAppDocumentManager,
 		rovoAppThreadManager,
 	});
@@ -292,10 +291,7 @@ function createRovoAppRuntimeComposition({
 	const agentsRfpDemoChatStreamOwner = createAgentsRfpDemoChatStreamOwner({
 		agentsRfpDemoStateManager,
 		updateAgentsRfpDemoState,
-		generateTextViaGateway,
 		requestUserInputQuestionMetaStore,
-		rovoAppDocumentManager,
-		rovoAppThreadManager,
 	});
 
 	const {
@@ -310,7 +306,6 @@ function createRovoAppRuntimeComposition({
 	});
 
 	return {
-		agentsRfpDemoChatStreamOwner,
 		buildArtifactPreviewSummary,
 		clearRovoAppRunState,
 		generatePlanMetadataViaGateway,

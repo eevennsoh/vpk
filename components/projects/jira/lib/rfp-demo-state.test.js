@@ -9,7 +9,6 @@ async function loadRfpDemoStateHarness() {
 		stdin: {
 			contents: `
 				export {
-					GENERATED_RFP_REPORT_ATTACHMENT_ID,
 						RFP_DRAFTING_AGENT_AVATAR_SRCS,
 						RFP_DRAFTING_AGENT_CONVERSATION_STARTERS,
 						RFP_DRAFTING_AGENT_DESCRIPTION,
@@ -17,24 +16,17 @@ async function loadRfpDemoStateHarness() {
 						RFP_DRAFTING_AGENT_NAME,
 						RFP_DRAFTING_EVENT_TRIGGER_LABEL,
 						RFP_DRAFTING_TRIGGER_PROMPT,
-						attachRfpReportToWorkItem,
-					approveRfpReport,
 					clearRfpDraftingAgentTrigger,
 					createDefaultAgentsRfpDemoState,
 					createRfpDraftingAgent,
-					exportRfpReportPdf,
-					generateRfpReport,
 						getGeneratedRfpAttachments,
 						getCommonRfpDemoCardAgentIds,
 					getRfpDemoAgents,
 					getRfpDemoColumnAgentAssignments,
 					moveRfpDemoCard,
 					parseAgentsRfpDemoState,
-					recordRfpReportArtifactUpdate,
-					refineRfpReport,
 					resolveRfpDemoBoardColumns,
 					scheduleRfpDraftingAgent,
-					selectRfpReportVersion,
 						setRfpDraftingAgentTrigger,
 						setRfpDemoCardsAgentAssignment,
 				} from "./components/projects/jira/lib/rfp-demo-state";
@@ -59,7 +51,6 @@ test("missing and invalid localStorage payloads seed default RFP demo state", as
 
 	const missing = harness.parseAgentsRfpDemoState(null);
 	assert.equal(missing.version, 1);
-	assert.equal(missing.report.stage, "none");
 	assert.equal(missing.board.columns[0].title, "RFP Intake");
 	assert.ok(missing.board.columns[0].cardCodes.includes("RFP-101"));
 
@@ -86,60 +77,18 @@ test("bulk agent assignment persists across every selected RFP work item", async
 	assert.deepEqual(state.workItems["RFP-102"].agentAssignmentIds, ["readiness-checker"]);
 });
 
-test("valid persisted payload resumes board, report, agent trigger, and activity", async () => {
+test("valid persisted payload resumes the board, agent trigger, and activity", async () => {
 	const harness = await loadRfpDemoStateHarness();
-	const state = harness.scheduleRfpDraftingAgent(
-		harness.attachRfpReportToWorkItem(harness.refineRfpReport(harness.createDefaultAgentsRfpDemoState())),
-	);
+	const state = harness.scheduleRfpDraftingAgent(harness.createDefaultAgentsRfpDemoState());
 	const resumed = harness.parseAgentsRfpDemoState(JSON.stringify(state));
 
-	assert.equal(resumed.report.stage, "attached");
+	assert.deepEqual(resumed.board, state.board);
 	assert.equal(resumed.agent.id, harness.RFP_DRAFTING_AGENT_ID);
 	assert.equal(resumed.agent.description, harness.RFP_DRAFTING_AGENT_DESCRIPTION);
 	assert.deepEqual(resumed.agent.conversationStarters, [...harness.RFP_DRAFTING_AGENT_CONVERSATION_STARTERS]);
 	assert.equal(resumed.schedule, null);
 	assert.equal(resumed.agent.trigger.label, harness.RFP_DRAFTING_EVENT_TRIGGER_LABEL);
 	assert.equal(resumed.customAgentActivity.length, 3);
-	assert.deepEqual(
-		harness.getGeneratedRfpAttachments(resumed, "RFP-101").map((attachment) => attachment.displayName),
-		["Acmecorp RFP qualification DACI.pdf"],
-	);
-});
-
-test("persisted report versions are normalized before canvas props consume them", async () => {
-	const harness = await loadRfpDemoStateHarness();
-	const state = {
-		...harness.createDefaultAgentsRfpDemoState(),
-		report: {
-			stage: "refined",
-			currentVersionId: "missing-version",
-			previewHtml: "  <!doctype html><html><body>Report</body></html>  ",
-			versions: [
-				{
-					id: " refined-current-report ",
-					label: "Refined current report",
-					summary: "",
-					createdBy: "Maya",
-					timestampLabel: "",
-				},
-				{ id: "", label: "Broken version" },
-				"not-a-version",
-			],
-		},
-	};
-	const resumed = harness.parseAgentsRfpDemoState(JSON.stringify(state));
-
-	assert.deepEqual(resumed.report.versions, [
-		{
-			id: "refined-current-report",
-			label: "Refined current report",
-			summary: "Refined current report",
-			createdBy: "Maya",
-			timestampLabel: "Now",
-		},
-	]);
-	assert.equal(resumed.report.currentVersionId, undefined);
-	assert.equal(resumed.report.previewHtml, "<!doctype html><html><body>Report</body></html>");
 });
 
 test("legacy persisted RFP agent profile gets description and conversation starters", async () => {
@@ -186,78 +135,6 @@ test("RFP agent trigger prompt saves and explicit no-trigger state survives pars
 	const reapplied = harness.createRfpDraftingAgent(resumed);
 	assert.equal(reapplied.agent.trigger.label, harness.RFP_DRAFTING_EVENT_TRIGGER_LABEL);
 	assert.equal(reapplied.agent.trigger.prompt, harness.RFP_DRAFTING_TRIGGER_PROMPT);
-});
-
-test("report stages advance through generated, refined, approved, pdf-exported, and attached", async () => {
-	const harness = await loadRfpDemoStateHarness();
-	const generated = harness.generateRfpReport(harness.createDefaultAgentsRfpDemoState());
-	assert.equal(generated.report.stage, "generated");
-	assert.equal(generated.canvas.activeViewId, "report");
-	assert.deepEqual(generated.report.versions.map((version) => version.label), ["Initial generated report"]);
-
-	const refined = harness.refineRfpReport(generated);
-	assert.equal(refined.report.stage, "refined");
-	assert.equal(refined.canvas.activeViewId, "report");
-	assert.equal(refined.report.currentVersionId, "refined-current-report");
-	assert.deepEqual(
-		refined.report.versions.map((version) => version.label),
-		["Initial generated report", "Refined current report"],
-	);
-
-	const updated = harness.recordRfpReportArtifactUpdate(refined);
-	assert.equal(updated.report.stage, "refined");
-	assert.equal(updated.canvas.activeViewId, "report");
-	assert.equal(updated.report.currentVersionId, "atlassian-logo-report");
-	assert.deepEqual(
-		updated.report.versions.map((version) => version.label),
-		["Initial generated report", "Refined current report", "Added Atlassian logo"],
-	);
-
-	const approved = harness.approveRfpReport(updated);
-	assert.equal(approved.report.stage, "approved");
-
-	const exported = harness.exportRfpReportPdf(approved);
-	assert.equal(exported.report.stage, "pdf-exported");
-
-	const attached = harness.attachRfpReportToWorkItem(exported, "<!doctype html><html><body>Report</body></html>");
-	assert.equal(attached.report.stage, "attached");
-	assert.equal(attached.report.previewHtml, "<!doctype html><html><body>Report</body></html>");
-	assert.equal(attached.canvas.open, false);
-	assert.equal(attached.canvas.activeViewId, "report");
-	assert.deepEqual(
-		harness.getGeneratedRfpAttachments(attached, "RFP-101").map((attachment) => attachment.previewKind),
-		["pdf-preview"],
-	);
-	assert.deepEqual(
-		harness.getGeneratedRfpAttachments(attached, "RFP-101").map((attachment) => attachment.id),
-		[harness.GENERATED_RFP_REPORT_ATTACHMENT_ID],
-	);
-	assert.equal(attached.workItems["RFP-101"].attachmentComment.authorName, "Maya Chen");
-	assert.match(attached.workItems["RFP-101"].attachmentComment.content, /^Rovo drafted this comment\n/u);
-	assert.match(attached.workItems["RFP-101"].attachmentComment.content, /Acmecorp RFP qualification DACI\.pdf/u);
-	assert.equal(attached.workItems["RFP-101"].attachmentComment.attachmentHref, `#rovo-canvas-${harness.GENERATED_RFP_REPORT_ATTACHMENT_ID}`);
-	assert.deepEqual(attached.toasts.map((toast) => toast.message), ["Added PDF to RFP-101."]);
-});
-
-test("selecting a report version updates the current version only for known versions", async () => {
-	const harness = await loadRfpDemoStateHarness();
-	const refined = harness.refineRfpReport(harness.createDefaultAgentsRfpDemoState());
-	const initialSelected = harness.selectRfpReportVersion(refined, "initial-generated-report");
-
-	assert.equal(initialSelected.report.currentVersionId, "initial-generated-report");
-	assert.strictEqual(
-		harness.selectRfpReportVersion(initialSelected, "missing-version"),
-		initialSelected,
-	);
-});
-
-test("attaching the report collapses report confirmations to the final PDF toast", async () => {
-	const harness = await loadRfpDemoStateHarness();
-	const approved = harness.approveRfpReport(harness.refineRfpReport(harness.createDefaultAgentsRfpDemoState()));
-	const exported = harness.exportRfpReportPdf(approved);
-	const attached = harness.attachRfpReportToWorkItem(exported);
-
-	assert.deepEqual(attached.toasts.map((toast) => toast.message), ["Added PDF to RFP-101."]);
 });
 
 test("agent creation is idempotent and assigns Drafting without retroactively assigning RFP-101", async () => {
