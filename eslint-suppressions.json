@@ -849,21 +849,6 @@
       "count": 1
     }
   },
-  "components/blocks/html-selector/hooks/use-agent-preference.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "components/blocks/html-selector/hooks/use-artifact-theme.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "components/blocks/html-selector/html-selector.source.test.js": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
   "components/blocks/jira-activity/jira-activity-alignment.source.test.js": {
     "no-restricted-syntax": {
       "count": 36

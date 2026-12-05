@@ -320,18 +320,6 @@
 			"source": "backend/routes/status.js"
 		},
 		{
-			"method": "POST",
-			"path": "/api/html-selector/dispatch",
-			"runtimeAdmin": false,
-			"source": "backend/routes/html-selector.js"
-		},
-		{
-			"method": "GET",
-			"path": "/api/html-selector/tokens",
-			"runtimeAdmin": false,
-			"source": "backend/routes/html-selector.js"
-		},
-		{
 			"method": "GET",
 			"path": "/api/image-proxy",
 			"runtimeAdmin": false,
@@ -1182,30 +1170,6 @@
 					"method": "GET",
 					"path": "/api/health",
 					"source": "app/api/health/route.ts"
-				}
-			]
-		},
-		{
-			"method": "POST",
-			"nextPath": "/api/html-selector/dispatch",
-			"source": "app/api/html-selector/dispatch/route.ts",
-			"targets": [
-				{
-					"method": "POST",
-					"path": "/api/html-selector/dispatch",
-					"source": "app/api/html-selector/dispatch/route.ts"
-				}
-			]
-		},
-		{
-			"method": "GET",
-			"nextPath": "/api/html-selector/tokens",
-			"source": "app/api/html-selector/tokens/route.ts",
-			"targets": [
-				{
-					"method": "GET",
-					"path": "/api/html-selector/tokens",
-					"source": "app/api/html-selector/tokens/route.ts"
 				}
 			]
 		},

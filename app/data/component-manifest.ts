@@ -471,7 +471,6 @@ export const BLOCK_COMPONENTS: ComponentManifestEntry[] = catalogEntries([
 	blockComponent("generative-card", "Generative Card"),
 	blockComponent("generative", "Generative UI"),
 	blockComponent("gallery", "Gallery"),
-	blockComponent("html-selector", "HTML Selector"),
 	blockComponent("jira-epic", "Jira Epic"),
 	blockComponent("agent-list", "Agent List"),
 	blockComponent("jira-activity", "Jira Activity"),

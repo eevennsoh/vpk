@@ -5,7 +5,6 @@ const SERVER_ROUTE_FILES = [
 	{ calleeName: "router", filePath: "backend/routes/status.js", prefix: "/api/status" },
 	{ calleeName: "app", filePath: "backend/routes/status.js", prefix: "" },
 	{ calleeName: "router", filePath: "backend/routes/vpk-html.js", prefix: "/api/vpk-html" },
-	{ calleeName: "router", filePath: "backend/routes/html-selector.js", prefix: "/api/html-selector" },
 	{ calleeName: "router", filePath: "backend/routes/media.js", prefix: "/api" },
 	{ calleeName: "router", filePath: "backend/routes/orchestrator.js", prefix: "/api/orchestrator" },
 	{ calleeName: "router", filePath: "backend/routes/demos.js", prefix: "/api" },

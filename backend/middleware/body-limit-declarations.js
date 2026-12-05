@@ -47,7 +47,6 @@ const BODY_LIMIT_DECLARATIONS = Object.freeze({
 	"POST /api/genui-chat": { limit: "1mb", body: "text chat history from the GenUI demo, under 500 KB" },
 	"POST /api/genui-description-summary": { limit: "1mb", body: "description text" },
 	"POST /api/genui-export": { limit: "50mb", body: "json-render spec and state, may hold image data (its Next proxy allows 50 MB)" },
-	"POST /api/html-selector/dispatch": { limit: "1mb", body: "agent and prompt, prompt capped at 64 KB by the route" },
 	"POST /api/local-folder": { limit: "none", body: "not parsed here: mounted before the body parsers" },
 	"DELETE /api/orchestrator/log": { limit: "1mb", body: "none" },
 	"POST /api/personal-graph/capture": { limit: "12mb", body: "URL" },
