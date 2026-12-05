@@ -86,7 +86,7 @@ test("validatePlaybook reports every rule", async t => {
 	assert.match(check(GOOD.replace("- burying the decision\n", "")), /section "## Pitfalls" needs at least one "- " bullet/);
 	assert.match(check(GOOD.replace("template: alpha.html", "template: zeta.html")), /template zeta\.html does not exist[\s\S]*does not match the playbook file name alpha\.md/);
 	assert.match(check(GOOD, "beta"), /template alpha\.html does not match the playbook file name beta\.md/);
-	assert.match(check(GOOD.replace("demo: demo-alpha.html", "demo: demo-orphan.html")), /demo demo-orphan\.html is not linked from index\.html/);
+	assert.equal(check(GOOD.replace("demo: demo-alpha.html", "demo: demo-orphan.html")), "", "a demo need not be linked from the gallery index");
 	assert.match(check(GOOD.replace("demo: demo-alpha.html", "demo: demo-none.html")), /demo demo-none\.html does not exist/);
 	assert.match(check(GOOD.replace("evals: [alpha-eval]", "evals: [missing-eval, 1]")), /"missing-eval" names no scenario[\s\S]*"1" names no scenario.*not ids/);
 	assert.match(check(GOOD.replace("evals: [alpha-eval]", "evals: [beta-eval]")), /eval "beta-eval" uses beta\.html, not alpha\.html/);

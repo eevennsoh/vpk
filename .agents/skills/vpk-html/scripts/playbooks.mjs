@@ -102,7 +102,7 @@ export function loadPlaybooks(skillRoot = SKILL_ROOT) {
 // Every pointer states when to load it: the line under each playbook's H1.
 export const playbookLoadLine = template => `Load before you draft \`${template}\`. Back to [SKILL.md](../../SKILL.md).`;
 
-export function validatePlaybook(playbook, { skillRoot = SKILL_ROOT, corpus = loadCorpus(skillRoot), indexHtml = readIfExists(path.join(skillRoot, "index.html")) ?? "" } = {}) {
+export function validatePlaybook(playbook, { skillRoot = SKILL_ROOT, corpus = loadCorpus(skillRoot) } = {}) {
 	const label = `references/playbooks/${playbook.stem}.md`;
 	const issues = playbook.issues.map(issue => `${label}: ${issue}`);
 	const add = message => issues.push(`${label}: ${message}`);
@@ -117,8 +117,8 @@ export function validatePlaybook(playbook, { skillRoot = SKILL_ROOT, corpus = lo
 	if (template && !fs.existsSync(path.join(skillRoot, "assets", "templates", template))) add(`template ${template} does not exist in assets/templates/`);
 	if (template && path.basename(template, ".html") !== playbook.stem) add(`template ${template} does not match the playbook file name ${playbook.stem}.md`);
 	if (typeof meta.demo === "string") {
+		// index.html is the asset gallery (build-index.mjs) and no longer lists template demos, so only existence is checked.
 		if (!fs.existsSync(path.join(skillRoot, "assets", "demos", meta.demo))) add(`demo ${meta.demo} does not exist in assets/demos/`);
-		else if (!indexHtml.includes(`href="assets/demos/${meta.demo}"`)) add(`demo ${meta.demo} is not linked from index.html`);
 	} else if ("demo" in meta) add("demo must be a file name such as demo-one-pager.html");
 	if ("schema" in meta) {
 		const schema = String(meta.schema);
@@ -155,9 +155,8 @@ export function collectPlaybookIssues(skillRoot = SKILL_ROOT, {
 	legacyWithoutEval = LEGACY_TEMPLATES_WITHOUT_EVAL,
 } = {}) {
 	const scenarios = corpus && Array.isArray(corpus.evals) ? corpus : loadCorpus(skillRoot);
-	const indexHtml = readIfExists(path.join(skillRoot, "index.html")) ?? "";
 	const playbooks = loadPlaybooks(skillRoot);
-	const issues = playbooks.flatMap(playbook => validatePlaybook(playbook, { skillRoot, corpus: scenarios, indexHtml }));
+	const issues = playbooks.flatMap(playbook => validatePlaybook(playbook, { skillRoot, corpus: scenarios }));
 	const templates = listTemplates(skillRoot);
 	const withPlaybook = new Set(playbooks.map(playbook => `${playbook.stem}.html`));
 	const withEval = new Set(scenarios.evals.map(entry => entry?.template));

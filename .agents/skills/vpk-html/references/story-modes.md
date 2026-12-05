@@ -49,8 +49,8 @@ import { buildStory } from '../../../../.agents/skills/vpk-html/scripts/story/bu
 await buildStory({
 	output,                       // absolute path of <slug>.html; written atomically
 	title, description, eyebrow,  // page title and h1, intro deck, kicker
-	steps,                        // [{ id, title, description, body, time, seconds?, href?, source?, code?, notes? }]; time is the figure’s authored position; notes are speaker notes
-	hero,                         // figure markup in #story-hero, e.g. an empty vpk-anatomy-hero:start/end region the hero builder fills
+	steps,                        // [{ id, title, description, body, time, seconds?, href?, source?, code?, notes?, figure? }]; time is the figure’s authored position; notes are speaker notes
+	hero,                         // figure markup in #story-hero, e.g. an empty vpk-anatomy-hero:start/end region the hero builder fills; omit it when steps carry figures
 	heroLabel,                    // accessible name of the figure region
 	player,                       // optional { figure, states, duration, playbackRate, variants, loop: { from, label } }: timeline, player and Video
 	controls, appearance,         // slot overrides; default to the player’s timeline and variant mounts
@@ -65,6 +65,10 @@ root.story.follow();                                                    // once 
 root.story.reflect(index, time, { scroll, previewIndex, playing });     // the figure reports its chapter back
 root.story.getState(); // { mode, index, time, displayIndex, progress, following, reducedMotion, readingLine, stepCount, stepId, suspendedReason }
 ```
+
+### Step figures: a library asset per step
+
+Instead of one hero, each step may name its own drawing: `figure: { asset: 'diagrams/<name>.html' }` (or `illustrations/<name>.html`, or inline SVG; `replace` fills `{{placeholders}}`). The kit reads the drawing out of the asset file as a still with its labels, nests every drawing in one 8:5 stage, and builds the player from the steps; a step without a figure keeps the previous drawing. Every mode, the chapter thumbnails, the Slides carousel and print show the step’s drawing at its `time`; a chapter jump cross-fades by the player’s blend, so scrubbing and reduced motion land on a settled drawing. Contract and field table: the kit [README](../scripts/story/README.md#step-figures); worked examples: `assets/examples/support-automation-review/` and `assets/examples/page-read-path/`.
 
 Never run a blanket `sed s/story/page/` over kit or story code: `data-vpk-layout="story"`, `layout === 'story'`, class names and APIs are not mode ids. Check that no old id survives as a mode value; the grep lists only non-mode strings (piece kinds, icon names, `as="video"`):
 

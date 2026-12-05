@@ -79,6 +79,14 @@ function createFixtureRoot(t) {
 	fs.writeFileSync(path.join(rootDir, "assets", "selector", "notes.txt"), "not servable");
 	fs.writeFileSync(path.join(rootDir, "assets", "templates", "template.html"), "<style>:root { --accent: template; }</style>");
 	fs.writeFileSync(path.join(rootDir, "scripts", "build.mjs"), "console.log('internal')");
+	fs.mkdirSync(path.join(rootDir, "assets", "examples", "data-story"), { recursive: true });
+	fs.mkdirSync(path.join(rootDir, "assets", "diagrams"), { recursive: true });
+	fs.mkdirSync(path.join(rootDir, "assets", "illustrations"), { recursive: true });
+	fs.writeFileSync(path.join(rootDir, "assets", "examples", "data-story", "data-story.html"), "<!doctype html><title>Data story</title>");
+	fs.writeFileSync(path.join(rootDir, "assets", "examples", "data-story", "build.mjs"), "console.log('build')");
+	fs.writeFileSync(path.join(rootDir, "assets", "examples", "data-story", "content.mjs"), "export const story = {};");
+	fs.writeFileSync(path.join(rootDir, "assets", "diagrams", "line-chart.html"), "<!doctype html><title>Line chart</title>");
+	fs.writeFileSync(path.join(rootDir, "assets", "illustrations", "isometric-pipeline.html"), "<!doctype html><title>Pipeline</title>");
 	return rootDir;
 }
 
@@ -130,6 +138,34 @@ test("vpk-html route does not serve unlisted skill source files", async (t) => {
 		assert.equal(response.status, 400);
 		assert.deepEqual(await response.json(), { error: "Invalid vpk-html asset path" });
 	});
+});
+
+test("vpk-html route serves gallery examples and asset files, never their sources", async (t) => {
+	const rootDir = createFixtureRoot(t);
+
+	await withServer(rootDir, async (baseUrl) => {
+		for (const [page, title] of [
+			["assets/examples/data-story/data-story.html", "Data story"],
+			["assets/diagrams/line-chart.html", "Line chart"],
+			["assets/illustrations/isometric-pipeline.html", "Pipeline"],
+		]) {
+			const response = await fetch(`${baseUrl}/api/vpk-html/${page}`);
+			assert.equal(response.status, 200, page);
+			assert.match(await response.text(), new RegExp(title, "u"));
+		}
+		for (const page of [
+			"assets/examples/data-story/build.mjs",
+			"assets/examples/data-story/content.mjs",
+			"assets/examples/data-story/nested/deeper.html",
+			"assets/examples/data-story.html",
+			"assets/templates/template.html",
+		]) {
+			const response = await fetch(`${baseUrl}/api/vpk-html/${page}`);
+			assert.equal(response.status, 400, page);
+		}
+		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/examples/data-story/data-story.html`);
+		assert.equal(notes.status, 200, "an example document answers the notes route, so its document actions find the host");
+	}, { notesPath: path.join(rootDir, "notes-output", "notes.json") });
 });
 
 test("vpk-html route serves video media under assets/demos", async (t) => {

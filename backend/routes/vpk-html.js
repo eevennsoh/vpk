@@ -58,13 +58,16 @@ function resolveVpkHtmlFilePath(assetPath, {
 
 const CATALOG_MEDIA_EXTENSIONS = new Set([".mp4", ".webm", ".mov"]);
 const SELECTOR_ASSET_EXTENSIONS = new Set([".css", ".js"]);
+// The gallery's pages besides assets/demos/: example documents (their build and content sources stay private) and the
+// asset files a story step names as its figure.
+const GALLERY_PAGE_PATTERN = /^assets\/(?:examples\/[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*|diagrams\/[a-z0-9][a-z0-9-]*|illustrations\/[a-z0-9][a-z0-9-]*)\.html$/u;
 
 function isProduction(env) {
 	return env.NODE_ENV === "production";
 }
 
 function isAllowedVpkHtmlAssetPath(relativePath) {
-	if (CATALOG_ROOT_FILES.has(relativePath)) {
+	if (CATALOG_ROOT_FILES.has(relativePath) || GALLERY_PAGE_PATTERN.test(relativePath)) {
 		return true;
 	}
 

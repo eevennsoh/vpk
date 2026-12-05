@@ -15,6 +15,7 @@ The one vpk-html layout: an anchored story the reader reads as Page, Slides, X T
 | `story-player.css`, `story-player.js` | the figure player: one clock for figure, timeline and layout (`window.__vpkStoryPlayer`) |
 | `video-view.js` | coded Video preview; only Generate video calls a local exporter (`window.__vpkVideoPreview`) |
 | `story-actions.css`, `story-actions.js` | document actions: Notes, Export to PDF (print stills), Download, Publish to Gist; host detection |
+| `story-figures.mjs`, `story-figures.js`, `story-figures.css` | step figures: one drawing per step, read from inline SVG or a library asset file, shown for the player’s time |
 
 ## Build a story
 
@@ -24,8 +25,8 @@ import { buildStory } from '../../../../.agents/skills/vpk-html/scripts/story/bu
 await buildStory({
 	output: path.resolve(dir, '../<slug>.html'),        // absolute; replaced atomically, so the live file is never partial
 	title, description, eyebrow,
-	steps,                                              // [{ id, title, description, body, time, seconds?, href?, source?, code?, notes? }]
-	hero: `<!-- vpk-anatomy-hero:start id="<id>" src="_figures/<id>.hero.mjs" -->\n<!-- vpk-anatomy-hero:end id="<id>" -->`,
+	steps,                                              // [{ id, title, description, body, time, seconds?, href?, source?, code?, notes?, figure? }]
+	hero: `<!-- vpk-anatomy-hero:start id="<id>" src="_figures/<id>.hero.mjs" -->\n<!-- vpk-anatomy-hero:end id="<id>" -->`, // or step figures, never both
 	heroLabel,                                          // accessible name of #story-hero
 	player: { figure: '<id>', states, duration, playbackRate, variants, loop: { from, label } }, // optional
 	controls, appearance,                               // slot overrides; default to the player’s mounts
@@ -37,6 +38,33 @@ await buildStory({
 ```
 
 `time` is the figure’s authored position, not necessarily a clock second; `seconds` sets the displayed time. `notes` is the step’s speaker notes, shown only in the Notes panel. `code` is a block from `../code/highlight.mjs`. Every visible string uses typographic apostrophes.
+
+## Step figures
+
+A story can show a different drawing per step instead of one hero: give steps a `figure` and omit `hero`. The kit reads the drawing out of the skill’s asset file, so the story never carries a second copy, and it supplies the player (one state per step; a `player` you pass overrides its fields).
+
+```js
+await buildStory({
+	output, title, description, eyebrow,
+	steps: [
+		{ id: 'growth', title, description, body, time: 0, figure: { asset: 'diagrams/index-chart.html' } },
+		{ id: 'flow', title, description, body, time: 4, figure: { asset: 'diagrams/bar-chart.html', replace: { '{{Series A label}}': 'Self-serve', '{{Series B label}}': 'Assisted' } } },
+		{ id: 'same', title, description, body, time: 8 },          // no figure: keeps the previous drawing
+		{ id: 'mark', title, description, body, time: 12, figure: '<svg viewBox="0 0 120 80" role="img" aria-label="…">…</svg>' },
+	],
+});
+```
+
+| Field | Meaning |
+| --- | --- |
+| `figure: { asset }` | `diagrams/<name>.html` or `illustrations/<name>.html` under `assets/`; the first `<svg>` after `<body>` is the drawing |
+| `figure: '<svg …>'` | inline SVG; its `aria-label` names it |
+| `label` | accessible name; defaults to the drawing’s `aria-label` |
+| `replace` | `{ from: to }` text swaps, for assets with `{{placeholders}}`; a placeholder left over throws |
+
+The first step needs a figure; a step without one keeps the previous drawing. At build time each drawing becomes a still: SMIL elements, the chart reveal classes (`vpk-chart-draw`, `-grow`, `-reveal`, `-focal-pulse`), focus stops, tooltip points and the full-canvas fill come off, and its ids are scoped (`sf<n>-`). Charts and diagrams keep every label. Each drawing is nested, centred and `aria-hidden`, in one 8:5 stage SVG (`[data-vpk-figure="story-figures"]`, the thumbnail’s shape) that carries the current drawing’s name; an iso-kit illustration brings the iso CSS but not its interactive runtime.
+
+`story-figures.js` answers the player: `vpk:figure-seek` shows the drawing of the last step whose `time` is at or before the seek time, and a chapter jump cross-fades the two drawings by the player’s blend `progress`. Scrolling, scrubbing, thumbnails, Slides, X Threads, Video and print all seek exact times, so each lands on one settled drawing; reduced motion never blends. The default reading hint counts steps and figures. Examples: `assets/examples/support-automation-review/` (five charts) and `assets/examples/page-read-path/` (four diagrams, two illustrations); `scripts/story/story-figures.browser.test.mjs` drives both through every mode.
 
 The base document carries the embedded Geist faces and shared tokens (`../shared.mjs`), favicons, the accent pair (`../iso/accent.mjs`) and code CSS. `buildHeroFile` fills anatomy hero regions, then the runtime pipeline (`../runtime/pipeline.mjs`) places the theme and figure runtimes; the kit runtime follows them. The body is `<body data-vpk-layout="story" data-vpk-docnav="off" data-vpk-enhancements="off">`.
 

@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>vpk-html · Index</title>
+<title>vpk-html · Gallery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="vpk-html reference index for offline Algebrica editorial HTML artifacts.">
+<meta name="description" content="vpk-html gallery: example documents built with the story layout, then the charts, diagrams and illustrations they draw from.">
 <meta name="generator" content="vpk-html">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
@@ -1451,18 +1451,23 @@ main {
 	padding: 54px 0 70px;
 }
 
-.hero {
-}
-
 .hero-intro {
 	color: var(--muted-text);
 	font-size: 15px;
 	line-height: 1.5;
 	margin: 0 0 50px;
-	max-width: 500px;
+	max-width: 540px;
 }
 
-.demo-contents {
+.gallery-part {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .12em;
+	line-height: 32px;
+	margin: 48px 0 0;
+	text-transform: uppercase;
 }
 
 .module-index__title {
@@ -1474,12 +1479,6 @@ main {
 	line-height: 1.2;
 	margin: 0 0 30px;
 	padding-top: 0;
-}
-
-.demo-category {
-}
-
-.demo-category:last-child {
 }
 
 .module-index-heading__title {
@@ -1498,7 +1497,35 @@ main {
 	border-top: 0;
 }
 
-.demo-row {
+.module-index-post[hidden] {
+	display: none;
+}
+
+.module-index-post:has(.gallery-row__uses) {
+	align-items: baseline;
+	padding-top: 6px;
+}
+
+.module-index-post__title {
+	min-width: 0;
+}
+
+.gallery-row__uses {
+	color: var(--muted-text);
+	font-size: 13px;
+	line-height: 1.45;
+	margin: 2px 0 10px;
+	max-width: 56ch;
+}
+
+.gallery-row__meta {
+	color: var(--subtlest-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.gallery-row {
 	color: var(--ink);
 	display: inline;
 	text-decoration-line: underline;
@@ -1507,12 +1534,12 @@ main {
 	text-underline-offset: 4px;
 }
 
-.demo-row:hover,
-.demo-row:focus-visible {
+.gallery-row:hover,
+.gallery-row:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.demo-row:focus-visible {
+.gallery-row:focus-visible {
 	border-radius: 2px;
 	box-shadow: 0 0 0 2px var(--focus-ring);
 	outline: 0;
@@ -1842,34 +1869,25 @@ main {
 <body data-vpk-motion="document" data-vpk-chrome="catalog" data-vpk-docnav="true">
 <div class="container">
 	<div class="site-container">
-		<aside id="site-sidebar-right" aria-label="Catalog navigation">
+		<aside id="site-sidebar-right" aria-label="Gallery navigation">
 	<div class="sidebar">
 		<div class="sidebar__brand">
 			<div>
 				<div class="sidebar__title">vpk-html</div>
-				<p>Offline editorial HTML artifacts.</p>
+				<p>One story layout and the assets it draws.</p>
 			</div>
 		</div>
-		<nav class="sidebar__section" aria-label="Catalog sections">
+		<nav class="sidebar__section" aria-label="Gallery sections">
 			<div class="sidebar-list">
-				<a href="#document-types"><span>1.</span>Document types</a>
-				<a href="#video"><span>2.</span>Video</a>
-				<a href="#exploration"><span>3.</span>Exploration and planning</a>
-				<a href="#review"><span>4.</span>Code review and understanding</a>
-				<a href="#design"><span>5.</span>Design</a>
-				<a href="#prototyping"><span>6.</span>Prototyping</a>
-				<a href="#illustrations"><span>7.</span>Illustrations and diagrams</a>
-				<a href="#generated-illustrations"><span>8.</span>Generated illustrations (iso kit)</a>
-				<a href="#decks"><span>9.</span>Decks</a>
-				<a href="#research"><span>10.</span>Research and learning</a>
-				<a href="#reports"><span>11.</span>Reports</a>
-				<a href="#editors"><span>12.</span>Custom editing interfaces</a>
-				<a href="#diagrams"><span>13.</span>Diagrams</a>
-				<a href="#charts-distribution"><span>14.</span>Charts - distributions</a>
-				<a href="#charts-comparison"><span>15.</span>Charts - comparison</a>
-				<a href="#charts-time-series"><span>16.</span>Charts - time series</a>
-				<a href="#charts-parts-intensity"><span>17.</span>Charts - parts and intensity</a>
-				<a href="#charts-relationships"><span>18.</span>Charts - relationships</a>
+				<a href="#examples"><span>1.</span>Examples</a>
+				<a href="#illustrations"><span>2.</span>Illustrations</a>
+				<a href="#generated-illustrations"><span>3.</span>Generated illustrations (iso kit)</a>
+				<a href="#diagrams"><span>4.</span>Diagrams</a>
+				<a href="#charts-distribution"><span>5.</span>Charts: distributions</a>
+				<a href="#charts-comparison"><span>6.</span>Charts: comparison</a>
+				<a href="#charts-time-series"><span>7.</span>Charts: time series</a>
+				<a href="#charts-parts-intensity"><span>8.</span>Charts: parts and intensity</a>
+				<a href="#charts-relationships"><span>9.</span>Charts: relationships</a>
 			</div>
 		</nav>
 		<div class="sidebar__bottom-links" aria-label="Reference links">
@@ -1879,853 +1897,559 @@ main {
 		</div>
 	</div>
 </aside>
-		<main class="site-column-main" aria-labelledby="catalog-title">
+		<main class="site-column-main" aria-labelledby="gallery-title">
 			<div class="module-index">
-				<div class="module-index__title" id="catalog-title">Index</div>
-				<p class="hero-intro">A compact catalog of document templates, technical diagrams, demos, and editing surfaces.</p>
-				<div class="demo-contents" aria-label="Catalog groups">
-					<section class="module-index-section demo-category" id="document-types" aria-labelledby="document-types-title">
-			<div class="module-index-section-header demo-category-head">
+				<h1 class="module-index__title" id="gallery-title">Gallery</h1>
+				<p class="hero-intro">Finished documents built with the vpk-html story layout, then the charts, diagrams and illustrations they draw from. Open an example to read it as Page, Slides, X Threads or Video. Open an asset to see a drawing that a story step can name as its figure.</p>
+				<div class="gallery-contents" aria-label="Gallery groups">
+				<section class="module-index-section gallery-section" id="examples" aria-labelledby="examples-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
 					<span class="module-index-number">1.</span>
-					<h2 class="module-index-heading__title" id="document-types-title">Document types</h2>
+					<h2 class="module-index-heading__title" id="examples-title">Examples</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
 					<span class="module-index-number module-index-post__number">1.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-one-pager.html">One-Pager</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">377 KB</span></div>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/examples/support-automation-review/support-automation-review.html">Automation now does the routine work. People still own the handoffs.</a><p class="gallery-row__uses">Charts: connected scatter, index chart, stacked area, waffle and chord diagram.</p></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">5 steps</span></div>
 				</div>
 <div class="module-index-post">
 					<span class="module-index-number module-index-post__number">1.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-long-doc.html">Long Document</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">391 KB</span></div>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/examples/page-read-path/page-read-path.html">How a published page reaches a reader</a><p class="gallery-row__uses">Diagrams: architecture, swimlane, layer stack and state machine. Illustrations: card anatomy and isometric pipeline.</p></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">6 steps</span></div>
 				</div>
-<div class="module-index-post">
+<div class="module-index-post" data-gallery-local hidden>
 					<span class="module-index-number module-index-post__number">1.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-letter.html">Letter</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">372 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-kaku.html">Portfolio</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">392 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-musk-resume.html">Resume</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">385 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-slides.html">Slides</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">359 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-tesla.html">Equity Report</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">386 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-changelog.html">Changelog</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">373 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.9</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-broadsheet.html">Broadsheet Front Page</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">356 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.10</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-annual-report.html">Annual Report</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">354 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.11</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-interview.html">Interview</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">354 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.12</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-lookbook.html">Lookbook</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">357 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.13</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-feature-essay.html">Feature Essay</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">355 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.14</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-motion-case-study.html">Motion Case Study</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">524 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">1.15</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-x-thread.html">X Thread</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">522 KB</span></div>
+					<div class="module-index-post__title"><a class="gallery-row" href="local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html">From Done to an endless wall.</a><p class="gallery-row__uses">Figure: one anatomy-hero drawing that the story player scrubs through twelve states. Shown when a VPK development host serves local artifacts.</p></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">12 steps</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="video" aria-labelledby="video-title">
-			<div class="module-index-section-header demo-category-head">
+				<p class="gallery-part">Assets</p>
+				<section class="module-index-section gallery-section" id="illustrations" aria-labelledby="illustrations-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
 					<span class="module-index-number">2.</span>
-					<h2 class="module-index-heading__title" id="video-title">Video</h2>
+					<h2 class="module-index-heading__title" id="illustrations-title">Illustrations</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
 					<span class="module-index-number module-index-post__number">2.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-video-landing-demo-separation.html">Landing Demo Separation</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">352 KB</span></div>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/isometric-device.html">Isometric device</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/isometric-device.html</span></div>
+				</div>
+<div class="module-index-post">
+					<span class="module-index-number module-index-post__number">2.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/exploded-assembly.html">Exploded assembly</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/exploded-assembly.html</span></div>
+				</div>
+<div class="module-index-post">
+					<span class="module-index-number module-index-post__number">2.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/annotated-mechanism.html">Annotated mechanism</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/annotated-mechanism.html</span></div>
+				</div>
+<div class="module-index-post">
+					<span class="module-index-number module-index-post__number">2.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/hatched-cross-section.html">Hatched cross section</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/hatched-cross-section.html</span></div>
+				</div>
+<div class="module-index-post">
+					<span class="module-index-number module-index-post__number">2.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/isometric-pipeline.html">Isometric pipeline</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/isometric-pipeline.html</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="exploration" aria-labelledby="exploration-title">
-			<div class="module-index-section-header demo-category-head">
+<section class="module-index-section gallery-section" id="generated-illustrations" aria-labelledby="generated-illustrations-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
 					<span class="module-index-number">3.</span>
-					<h2 class="module-index-heading__title" id="exploration-title">Exploration and planning</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-exploration-code-approaches.html">Code Approaches</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">383 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-exploration-visual-designs.html">Visual Designs</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">383 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-implementation-plan.html">Implementation Plan</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">397 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="review" aria-labelledby="review-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">4.</span>
-					<h2 class="module-index-heading__title" id="review-title">Code review and understanding</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-code-review-pr.html">Code Review</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">396 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-pr-writeup.html">PR Writeup</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">393 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-code-understanding.html">Code Understanding</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">387 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-postgres-migration.html">Postgres Migration</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">392 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="design" aria-labelledby="design-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">5.</span>
-					<h2 class="module-index-heading__title" id="design-title">Design</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-design-system.html">Design System</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">511 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-component-variants.html">Component Variants</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">379 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="prototyping" aria-labelledby="prototyping-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">6.</span>
-					<h2 class="module-index-heading__title" id="prototyping-title">Prototyping</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-prototype-animation.html">Animation Prototype</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">381 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-prototype-interaction.html">Interaction Prototype</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">380 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="illustrations" aria-labelledby="illustrations-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">7.</span>
-					<h2 class="module-index-heading__title" id="illustrations-title">Illustrations and diagrams</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-svg-illustrations.html">SVG Illustrations</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">388 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-flowchart-diagram.html">Flowchart Diagram</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">384 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-isometric-device.html">Isometric Device</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">364 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-exploded-assembly.html">Exploded Assembly</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">368 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-annotated-mechanism.html">Annotated Mechanism</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">364 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-hatched-cross-section.html">Hatched Cross Section</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">364 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-isometric-pipeline.html">Isometric Pipeline</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">365 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-iso-exploded-stack.html">Exploded Stack (iso kit)</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">435 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.9</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-anatomy-hero.html">Anatomy Hero</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">485 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.10</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-figure-engines.html">Figure Engines</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">570 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="generated-illustrations" aria-labelledby="generated-illustrations-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">8.</span>
 					<h2 class="module-index-heading__title" id="generated-illustrations-title">Generated illustrations (iso kit)</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery.html">Illustration Gallery</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">691 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.1</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-exploded-stack.html">Exploded stack</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-exploded-stack.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-interfaces.html">Hairline: Interfaces</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">380 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-flatpack-shelf.html">Flat-pack shelf</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-flatpack-shelf.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-data.html">Hairline: Data</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">389 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-phone-anatomy.html">Phone anatomy</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-phone-anatomy.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-machines.html">Hairline: Machines</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">390 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-cache-shelves.html">Cache tiers</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-cache-shelves.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-devices.html">Hairline: Devices</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">390 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-parcel-tray.html">Parcel tray</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-parcel-tray.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-coding.html">Hairline: Coding</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">403 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.6</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-turntable-anatomy.html">Turntable anatomy</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-turntable-anatomy.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-security.html">Hairline: Security</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">391 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.7</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-card-stack-ui.html">Card anatomy</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-card-stack-ui.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-connectivity.html">Hairline: Connectivity</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">407 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.8</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery.html">Illustration gallery</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.9</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-empty.html">Hairline: Empty States</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">408 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.9</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-interfaces.html">Hairline: interfaces</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.10</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-hairline-marks.html">Hairline: Marks</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">390 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.10</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-data.html">Hairline: data</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.11</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-anatomy-1.html">Anatomy Collection, Part 1</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">14103 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.11</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-machines.html">Hairline: machines</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.12</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-anatomy-2.html">Anatomy Collection, Part 2</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">9452 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.12</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-devices.html">Hairline: devices</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.13</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-anatomy-3.html">Anatomy Collection, Part 3</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">9586 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.13</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-coding.html">Hairline: coding</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.14</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-anatomy-4.html">Anatomy Collection, Part 4</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">13183 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.14</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-security.html">Hairline: security</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.15</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-anatomy-webgl.html">Anatomy Collection, WebGL</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">14630 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.15</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-connectivity.html">Hairline: connectivity</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.16</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-gallery-teardown.html">Teardowns</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">1523 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.16</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-empty.html">Hairline: empty states</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.17</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-iso-flatpack-shelf.html">Flat-pack Shelf</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">456 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.17</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-marks.html">Hairline: marks</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.18</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-iso-phone-anatomy.html">Phone Anatomy</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">446 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.18</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-1.html">Anatomy collection, part 1</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.19</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-iso-cache-shelves.html">Cache Tiers</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">443 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.19</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-2.html">Anatomy collection, part 2</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.20</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-iso-parcel-tray.html">Parcel Tray</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">435 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.20</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-3.html">Anatomy collection, part 3</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.21</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-iso-turntable-anatomy.html">Turntable Anatomy</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">444 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.21</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-4.html">Anatomy collection, part 4</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.22</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-illustration-iso-card-stack-ui.html">Card Anatomy</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">440 KB</span></div>
+					<span class="module-index-number module-index-post__number">3.22</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-webgl.html">Anatomy collection, WebGL</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
+				</div>
+<div class="module-index-post">
+					<span class="module-index-number module-index-post__number">3.23</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-teardown.html">Teardowns</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="decks" aria-labelledby="decks-title">
-			<div class="module-index-section-header demo-category-head">
+<section class="module-index-section gallery-section" id="diagrams" aria-labelledby="diagrams-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
-					<span class="module-index-number">9.</span>
-					<h2 class="module-index-heading__title" id="decks-title">Decks</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-slide-deck.html">Engineering Slide Deck</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">369 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-agent-slides.html">Agent Keynote</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">369 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="research" aria-labelledby="research-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">10.</span>
-					<h2 class="module-index-heading__title" id="research-title">Research and learning</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">10.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-research-feature-explainer.html">Feature Explainer</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">381 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">10.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-research-concept-explainer.html">Concept Explainer</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">383 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">10.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-rag-explainer.html">RAG Explainer</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">391 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="reports" aria-labelledby="reports-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">11.</span>
-					<h2 class="module-index-heading__title" id="reports-title">Reports</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">11.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-status-report.html">Weekly Status</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">386 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">11.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-incident-report.html">Incident Timeline</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">384 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">11.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-q2-status.html">Q2 Status Report</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">377 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">11.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-auth-incident.html">Auth Incident</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">392 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="editors" aria-labelledby="editors-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">12.</span>
-					<h2 class="module-index-heading__title" id="editors-title">Custom editing interfaces</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">12.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-editor-triage-board.html">Ticket Triage Board</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">388 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">12.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-editor-feature-flags.html">Feature Flag Editor</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">388 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">12.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-editor-prompt-tuner.html">Prompt Tuner</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">390 KB</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">12.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-review-loop.html">Review Loop</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">544 KB</span></div>
-				</div>
-			</div>
-		</section>
-<section class="module-index-section demo-category" id="diagrams" aria-labelledby="diagrams-title">
-			<div class="module-index-section-header demo-category-head">
-				<div class="module-index-heading">
-					<span class="module-index-number">13.</span>
+					<span class="module-index-number">4.</span>
 					<h2 class="module-index-heading__title" id="diagrams-title">Diagrams</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-architecture.html">Architecture</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">371 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.1</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/architecture.html">Architecture</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/architecture.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-flowchart.html">Flowchart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">369 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/flowchart.html">Flowchart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/flowchart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-swimlane.html">Swimlane</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">371 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/swimlane.html">Swimlane</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/swimlane.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-state-machine.html">State Machine</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">371 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/state-machine.html">State machine</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/state-machine.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-timeline.html">Timeline</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">369 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/timeline.html">Timeline</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/timeline.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-tree.html">Tree</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">372 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.6</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/tree.html">Tree</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/tree.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-layer-stack.html">Layer Stack</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">370 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.7</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/layer-stack.html">Layer stack</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/layer-stack.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-quadrant.html">Quadrant</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">370 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.8</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/quadrant.html">Quadrant</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/quadrant.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">13.9</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-venn.html">Venn</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">367 KB</span></div>
+					<span class="module-index-number module-index-post__number">4.9</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/venn.html">Venn</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/venn.html</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="charts-distribution" aria-labelledby="charts-distribution-title">
-			<div class="module-index-section-header demo-category-head">
+<section class="module-index-section gallery-section" id="charts-distribution" aria-labelledby="charts-distribution-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
-					<span class="module-index-number">14.</span>
-					<h2 class="module-index-heading__title" id="charts-distribution-title">Charts - distributions</h2>
+					<span class="module-index-number">5.</span>
+					<h2 class="module-index-heading__title" id="charts-distribution-title">Charts: distributions</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">14.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-box-plot.html">Box Plot</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">375 KB</span></div>
+					<span class="module-index-number module-index-post__number">5.1</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/box-plot.html">Box plot</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/box-plot.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">14.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-histogram.html">Histogram</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">378 KB</span></div>
+					<span class="module-index-number module-index-post__number">5.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/histogram.html">Histogram</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/histogram.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">14.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-ridgeline.html">Ridgeline</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">377 KB</span></div>
+					<span class="module-index-number module-index-post__number">5.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/ridgeline.html">Ridgeline</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/ridgeline.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">14.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-beeswarm.html">Beeswarm</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">378 KB</span></div>
+					<span class="module-index-number module-index-post__number">5.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/beeswarm.html">Beeswarm</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/beeswarm.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">14.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-dot-strip.html">Dot Strip</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">375 KB</span></div>
+					<span class="module-index-number module-index-post__number">5.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/dot-strip.html">Dot strip</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/dot-strip.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">14.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-violin-plot.html">Violin Plot</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">373 KB</span></div>
+					<span class="module-index-number module-index-post__number">5.6</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/violin-plot.html">Violin plot</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/violin-plot.html</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="charts-comparison" aria-labelledby="charts-comparison-title">
-			<div class="module-index-section-header demo-category-head">
+<section class="module-index-section gallery-section" id="charts-comparison" aria-labelledby="charts-comparison-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
-					<span class="module-index-number">15.</span>
-					<h2 class="module-index-heading__title" id="charts-comparison-title">Charts - comparison</h2>
+					<span class="module-index-number">6.</span>
+					<h2 class="module-index-heading__title" id="charts-comparison-title">Charts: comparison</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-bar-chart.html">Bar Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">370 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.1</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/bar-chart.html">Bar chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/bar-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-slope-chart.html">Slope Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">374 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/slope-chart.html">Slope chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/slope-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-dumbbell.html">Dumbbell</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">374 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/dumbbell.html">Dumbbell</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/dumbbell.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-lollipop.html">Lollipop</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">373 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/lollipop.html">Lollipop</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/lollipop.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-bullet.html">Bullet</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">373 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/bullet.html">Bullet</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/bullet.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-population-pyramid.html">Population Pyramid</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">376 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.6</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/population-pyramid.html">Population pyramid</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/population-pyramid.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-bump-chart.html">Bump Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">389 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.7</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/bump-chart.html">Bump chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/bump-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">15.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-isotype.html">Isotype</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">368 KB</span></div>
+					<span class="module-index-number module-index-post__number">6.8</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/isotype.html">Isotype</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/isotype.html</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="charts-time-series" aria-labelledby="charts-time-series-title">
-			<div class="module-index-section-header demo-category-head">
+<section class="module-index-section gallery-section" id="charts-time-series" aria-labelledby="charts-time-series-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
-					<span class="module-index-number">16.</span>
-					<h2 class="module-index-heading__title" id="charts-time-series-title">Charts - time series</h2>
+					<span class="module-index-number">7.</span>
+					<h2 class="module-index-heading__title" id="charts-time-series-title">Charts: time series</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-line-chart.html">Line Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">377 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.1</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/line-chart.html">Line chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/line-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-annotated-line.html">Annotated Line</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">380 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/annotated-line.html">Annotated line</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/annotated-line.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-index-chart.html">Index Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">381 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/index-chart.html">Index chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/index-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-small-multiples.html">Small Multiples</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">382 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/small-multiples.html">Small multiples</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/small-multiples.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-band-chart.html">Band Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">374 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/band-chart.html">Band chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/band-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-stacked-area.html">Stacked Area</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">374 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.6</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/stacked-area.html">Stacked area</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/stacked-area.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-candlestick.html">Candlestick</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">372 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.7</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/candlestick.html">Candlestick</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/candlestick.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-waterfall.html">Waterfall</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">370 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.8</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/waterfall.html">Waterfall</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/waterfall.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.9</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-streamgraph.html">Streamgraph</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">372 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.9</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/streamgraph.html">Streamgraph</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/streamgraph.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.10</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-horizon-chart.html">Horizon Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">374 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.10</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/horizon-chart.html">Horizon chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/horizon-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.11</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-fan-chart.html">Fan Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">369 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.11</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/fan-chart.html">Fan chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/fan-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.12</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-priestley-timeline.html">Priestley Timeline</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">371 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.12</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/priestley-timeline.html">Priestley timeline</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/priestley-timeline.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.13</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-seismogram.html">Seismogram</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">355 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.13</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/seismogram.html">Seismogram</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/seismogram.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">16.14</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-gantt.html">Gantt</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">358 KB</span></div>
+					<span class="module-index-number module-index-post__number">7.14</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/gantt.html">Gantt</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/gantt.html</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="charts-parts-intensity" aria-labelledby="charts-parts-intensity-title">
-			<div class="module-index-section-header demo-category-head">
+<section class="module-index-section gallery-section" id="charts-parts-intensity" aria-labelledby="charts-parts-intensity-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
-					<span class="module-index-number">17.</span>
-					<h2 class="module-index-heading__title" id="charts-parts-intensity-title">Charts - parts and intensity</h2>
+					<span class="module-index-number">8.</span>
+					<h2 class="module-index-heading__title" id="charts-parts-intensity-title">Charts: parts and intensity</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-donut-chart.html">Donut Chart</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">369 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.1</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/donut-chart.html">Donut chart</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/donut-chart.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-calendar-heatmap.html">Calendar Heatmap</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">464 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/calendar-heatmap.html">Calendar heatmap</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/calendar-heatmap.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-matrix-heatmap.html">Matrix Heatmap</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">389 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/matrix-heatmap.html">Matrix heatmap</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/matrix-heatmap.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-waffle.html">Waffle</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">402 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/waffle.html">Waffle</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/waffle.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-grid-choropleth.html">Grid Choropleth</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">398 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/grid-choropleth.html">Grid choropleth</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/grid-choropleth.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-treemap.html">Treemap</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">376 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.6</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/treemap.html">Treemap</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/treemap.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-marimekko.html">Marimekko</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">374 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.7</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/marimekko.html">Marimekko</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/marimekko.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-polar-area.html">Polar Area</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">374 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.8</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/polar-area.html">Polar area</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/polar-area.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.9</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-sunburst.html">Sunburst</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">373 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.9</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/sunburst.html">Sunburst</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/sunburst.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.10</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-circle-packing.html">Circle Packing</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">371 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.10</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/circle-packing.html">Circle packing</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/circle-packing.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.11</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-hexbin.html">Hexbin</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">383 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.11</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/hexbin.html">Hexbin</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/hexbin.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.12</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-voronoi-treemap.html">Voronoi Treemap</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">357 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.12</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/voronoi-treemap.html">Voronoi treemap</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/voronoi-treemap.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.13</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-contour-density.html">Contour Density</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">357 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.13</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/contour-density.html">Contour density</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/contour-density.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">17.14</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-grid-cartogram.html">Grid Cartogram</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">362 KB</span></div>
+					<span class="module-index-number module-index-post__number">8.14</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/grid-cartogram.html">Grid cartogram</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/grid-cartogram.html</span></div>
 				</div>
 			</div>
 		</section>
-<section class="module-index-section demo-category" id="charts-relationships" aria-labelledby="charts-relationships-title">
-			<div class="module-index-section-header demo-category-head">
+<section class="module-index-section gallery-section" id="charts-relationships" aria-labelledby="charts-relationships-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
-					<span class="module-index-number">18.</span>
-					<h2 class="module-index-heading__title" id="charts-relationships-title">Charts - relationships</h2>
+					<span class="module-index-number">9.</span>
+					<h2 class="module-index-heading__title" id="charts-relationships-title">Charts: relationships</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
 				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.1</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-sankey.html">Sankey</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">375 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.1</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/sankey.html">Sankey</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/sankey.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.2</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-arc-diagram.html">Arc Diagram</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">377 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.2</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/arc-diagram.html">Arc diagram</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/arc-diagram.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.3</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-scatter.html">Scatter</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">377 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.3</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/scatter.html">Scatter</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/scatter.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.4</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-connected-scatter.html">Connected Scatter</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">375 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.4</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/connected-scatter.html">Connected scatter</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/connected-scatter.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.5</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-icicle.html">Icicle</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">375 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.5</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/icicle.html">Icicle</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/icicle.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.6</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-parallel-coordinates.html">Parallel Coordinates</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">362 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.6</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/parallel-coordinates.html">Parallel coordinates</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/parallel-coordinates.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.7</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-chord-diagram.html">Chord Diagram</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">357 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.7</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/chord-diagram.html">Chord diagram</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/chord-diagram.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.8</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-upset-plot.html">UpSet Plot</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">365 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.8</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/upset-plot.html">UpSet plot</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/upset-plot.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.9</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-edge-bundling.html">Edge Bundling</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">360 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.9</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/edge-bundling.html">Edge bundling</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/edge-bundling.html</span></div>
 				</div>
 <div class="module-index-post">
-					<span class="module-index-number module-index-post__number">18.10</span>
-					<div class="module-index-post__title"><a class="demo-row" href="assets/demos/demo-diagram-force-network.html">Force Network</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">362 KB</span></div>
+					<span class="module-index-number module-index-post__number">9.10</span>
+					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/force-network.html">Force network</a></div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/force-network.html</span></div>
 				</div>
 			</div>
 		</section>
@@ -2734,6 +2458,15 @@ main {
 		</main>
 	</div>
 </div>
+<script data-gallery-local-rows>
+(() => {
+	if (!/^https?:$/.test(location.protocol)) return;
+	for (const row of document.querySelectorAll("[data-gallery-local]")) {
+		const link = row.querySelector("a[href]");
+		fetch(link.href, { method: "HEAD", cache: "no-store" }).then(response => { if (response.ok) row.hidden = false; }).catch(() => {});
+	}
+})();
+</script>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>
 (() => {

@@ -1,0 +1,6 @@
+/* Step figures (story-figures.mjs): the 8:5 stage SVG fills the figure page like the anatomy hero’s stage; the drawings
+   inside it are stills, and only the player’s blend changes their opacity. */
+body[data-vpk-layout="story"] #story-hero .story-figures-svg { overflow: hidden; }
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure],
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] * { transition: none !important; animation: none !important; }
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] { pointer-events: none; }
