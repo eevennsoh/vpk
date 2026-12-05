@@ -1,26 +1,31 @@
 # Quality gates
 
-Owner of the advisory content-quality gates for [SKILL.md](../SKILL.md). Load when you run a `--check-*` gate, read a gate finding, or tune `checks-thresholds.json`. Proving a figure against production is [verification](verification.md).
+Owner of the advisory gates, the story checks inside `check-html.mjs`, and the engine audits for [SKILL.md](../SKILL.md). Load when you run a `--check-*` gate, read a gate or audit finding, or tune `checks-thresholds.json`. The order you run checks in, and capturing the modes, is [verification](verification.md).
 
-Contents: [Run gates on filled artifacts](#run-gates-on-filled-artifacts-never-raw-templates) · [Fix each finding in the page](#fix-each-finding-in-the-page-not-in-the-report) · [Story-explainer checks](#story-explainer-checks-in-check-html-and-the-three-left-by-hand) · [Audit engine figures](#audit-engine-figures-with---check-iso-and---check-figures) · [Tune thresholds](#tune-thresholds-for-a-document-class-never-for-one-page)
+Contents: [Which gates mean something on a story](#which-gates-mean-something-on-a-story) · [Fix each finding in the page](#fix-each-finding-in-the-page-not-in-the-report) · [Story checks](#story-checks-in-check-html-and-the-three-left-by-hand) · [Audit engine figures](#audit-engine-figures-with---check-iso-and---check-figures) · [Tune thresholds](#tune-thresholds-for-a-document-class-never-for-one-page)
 
 The gates are heuristics on the same headless-Chromium DOM that `--verify` opens (`scripts/gates.mjs`). They never modify the artifact and only warn; `--strict` makes a finding exit 1. Thresholds live in `references/checks-thresholds.json`.
 
-## Run gates on filled artifacts, never raw templates
+## Which gates mean something on a story
 
 ```bash
-node .agents/skills/vpk-html/scripts/build.mjs --check-density        <file> [--strict]
-node .agents/skills/vpk-html/scripts/build.mjs --check-rhythm         <file> [--strict]
-node .agents/skills/vpk-html/scripts/build.mjs --check-orphans        <file> [--strict]
-node .agents/skills/vpk-html/scripts/build.mjs --check-focal          <file> [--strict]
-node .agents/skills/vpk-html/scripts/build.mjs --check-motion-budget  <file> [--strict]
-node .agents/skills/vpk-html/scripts/build.mjs --check-caption-echo   <file> [--strict]
-node .agents/skills/vpk-html/scripts/build.mjs --check-layout         <file> [--strict]
-# several at once
-node .agents/skills/vpk-html/scripts/gates.mjs <file> --check-density --check-orphans --check-focal
+node .agents/skills/vpk-html/scripts/gates.mjs <file> --check-layout --check-orphans --check-caption-echo
+node .agents/skills/vpk-html/scripts/build.mjs --check-<gate> <file> [--strict]   # one gate; --strict exits 1 on a finding
 ```
 
-Run gates on filled demos and artifacts. `--verify` and `check-html.mjs` report page weight and the data-URL budget as advisories ([production § Size budget](production.md#size-budget)); never shrink a figure to clear them. `--verify` and `scripts/runtime/smil-starter.mjs --sweep` check SMIL behaviour.
+The gates were written for many document shapes; on a story some read the kit’s own markup. Measured on the two example documents:
+
+| Gate | On a story | Why |
+| --- | --- | --- |
+| `layout` | run it | overflow, clipped text and controls, overlapping text, in Page mode at 1280 × 900; the [verification § 3](verification.md#3-capture-every-mode-at-three-steps) captures cover the other modes and widths |
+| `orphans` | run it | a step title or body whose last line is a lone word |
+| `caption-echo` | run it | a step body or caption that repeats its title or the drawing’s `aria-label` ([writing](writing.md) checklist row 10) |
+| `density` | clean; skip | the kit sizes steps itself |
+| `rhythm` | clean; skip | there are no `.slide` sections; Slides is a mode, not markup |
+| `focal` | noise with step figures | the stage nests every step’s drawing in one SVG, and the thumbnails copy them, so focal marks add up across steps (16 and 21 findings on the examples) |
+| `motion-budget` | noise from assets | iso illustration CSS carries durations above 300ms (6 findings on `page-read-path`) |
+
+Report a skipped gate’s findings under Not verified only if you ran it. `--verify` and `check-html.mjs` report page weight and the data-URL budget as advisories ([production § Size budget](production.md#size-budget)); never shrink a figure to clear them.
 
 ## Fix each finding in the page, not in the report
 
@@ -43,18 +48,18 @@ A figure camera move timed from the production reference can exceed 300ms and wa
 
 The tell: a finding closed with no change to the page and no line under Not verified.
 
-## Story-explainer checks in check-html, and the three left by hand
+## Story checks in check-html, and the three left by hand
 
 `check-html.mjs` runs four checks on any page whose `<body>` carries `data-vpk-layout="story"` (`scripts/check-html-story.mjs`, tests in `check-html-story.test.mjs`). Each is a failure, not a warning.
 
 | Id | Fails on | Fix |
 | --- | --- | --- |
 | `rail-title` | A `button`, `a`, `summary`, `label`, `input` or `select` with a `title=` tooltip | `aria-label` plus `data-tip` ([accessibility](accessibility.md#name-icon-buttons-with-aria-label-and-show-the-tooltip-from-data-tip)) |
-| `duplicate-id` | One id on two elements in the static markup (templates, scripts and comments excluded) | Prefix each copy’s ids with its scope |
+| `duplicate-id` | One id on two elements in the static markup (`<template>` elements, scripts and comments excluded) | Prefix each copy’s ids with its scope |
 | `straight-apostrophe` | `'` or `"` (or its entity) in a visible text node or a `data-tip`; `pre`, `code`, `kbd`, `samp` and `textarea` keep their quotes ([writing § Keep exactly](writing.md#keep-exactly)) | `’`, `“`, `”` |
 | `inline-script-syntax` | A classic inline script that does not parse | Fix the script; a straight quote inside a quoted string is the usual cause |
 
-A script cannot hold these three from the HTML file, so check them by hand and report each under Not verified:
+A hero’s product-UI scene adds three checks a script cannot hold from the HTML file; check them by hand and report each under Not verified:
 
 | Check | Catches | Why no script holds it | Check by hand |
 | --- | --- | --- | --- |
@@ -99,4 +104,4 @@ Keys are camelCase (`motionBudget`, `captionEcho`). Change a value only when the
 
 The tell: a thresholds edit in the same change as the page it unblocks.
 
-A gate that does not apply to a document reports clean (`rhythm` on a one-pager with no slides). Content coverage (`--check-content`) and the environment doctor (`--doctor`) are correctness checks, not gates: they take no `--strict` and live in [contract](contract.md) and [production](production.md).
+A gate that does not apply reports clean (`rhythm` on a story, which has no slides markup). Content coverage (`--check-content`) and the environment doctor (`--doctor`) are correctness checks, not gates: they take no `--strict` and live in [contract](contract.md) and [production](production.md).

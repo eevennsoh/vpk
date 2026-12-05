@@ -11,7 +11,6 @@ const SKILL_ROOT = path.resolve(__dirname, "..");
 const DEFAULT_CORPUS_PATH = path.join(SKILL_ROOT, "evals", "evals.json");
 const CATALOG_SNAPSHOT_DOCUMENTS = ["README.md", "llms.txt"];
 const CATALOG_CLAIM_DOCUMENTS = [...CATALOG_SNAPSHOT_DOCUMENTS, "references/diagrams.md"];
-export const STORY_KIT = "story-kit";
 const SNAPSHOT_PATTERN = /vpk-html-catalog-counts:\s*diagrams=(\d+)\s+demos=(\d+)/;
 const CATALOG_CLAIM_PATTERNS = {
 	diagrams: [
@@ -52,7 +51,7 @@ export function collectCatalogCounts(skillRoot = SKILL_ROOT) {
 	};
 }
 
-export function validateEvalCorpus(corpus, { minimumEvalCount = 3 } = {}) {
+export function validateEvalCorpus(corpus, { minimumEvalCount = 7 } = {}) {
 	const issues = [];
 	if (!corpus || typeof corpus !== "object" || Array.isArray(corpus)) {
 		return ["evaluation corpus must be a JSON object"];
@@ -87,9 +86,8 @@ export function validateEvalCorpus(corpus, { minimumEvalCount = 3 } = {}) {
 			names.add(entry.name);
 		}
 		requireString(issues, entry.category, `${label}.category`);
-		// Every scenario builds the story layout (references/story-modes.md).
-		if (entry.template !== STORY_KIT) issues.push(`${label}.template must be "${STORY_KIT}"`);
-		else if (entry.category !== "story-explainer") issues.push(`${label}.template "${STORY_KIT}" is only for category "story-explainer"`);
+		// vpk-html builds one layout, so a scenario names no template; a leftover field is a retired scenario.
+		if ("template" in entry) issues.push(`${label}.template is retired: every scenario builds the story layout`);
 
 		requireString(issues, entry.prompt, `${label}.prompt`);
 		if (isNonEmptyString(entry.prompt) && !entry.prompt.includes("/vpk-html")) {

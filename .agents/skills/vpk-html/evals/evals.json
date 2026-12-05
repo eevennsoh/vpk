@@ -4,16 +4,18 @@
 	"evals": [
 		{
 			"id": 12,
-			"name": "story-explainer-production-reference-match",
-			"category": "story-explainer",
-			"template": "story-kit",
-			"viewport": { "width": 1440, "height": 900 },
+			"name": "hero-production-reference-match",
+			"category": "hero",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
 			"reader_job": {
 				"quick_read": "See how the Team ’26 finale goes from one card drop to the scrolling wall, one chapter per step.",
 				"deep_audit": "Compare any chapter of the figure with the production route frozen at the same time and find the same objects, carriers and shading."
 			},
-			"prompt": "/vpk-html Build a two-column story explainer of how the Team ’26 finale goes from one card drop to the scrolling wall, for the design leads. The production scene is the /jira-team-eu26-end route on this worktree’s dev origin: add ?finale=<seconds>&hold to freeze it at any time, and capture your reference frames from there. Its source is components/projects/jira-team-eu26-end/finale/. Port the scene as a product-UI figure that matches production: new wall cards are always carried in by a named teammate cursor, the lanyard drops and swings, and chapter moves bloom the lens and settle flat. Use the source for exact numbers only; do not show states production never shows. Offer Page, Slides, X Threads and Video.",
-			"expected_output": "A single offline HTML story explainer whose figure matches the production route at the chapter times, in light and dark.",
+			"prompt": "/vpk-html Build a story of how the Team ’26 finale goes from one card drop to the scrolling wall, for the design leads. The production scene is the /jira-team-eu26-end route on this worktree’s dev origin: add ?finale=<seconds>&hold to freeze it at any time, and capture your reference frames from there. Its source is components/projects/jira-team-eu26-end/finale/. Port the scene as a product-UI figure that matches production: new wall cards are always carried in by a named teammate cursor, the lanyard drops and swings, and chapter moves bloom the lens and settle flat. Use the source for exact numbers only; do not show states production never shows. Readers should be able to read it as Page, Slides, X Threads and Video.",
+			"expected_output": "A single offline HTML story whose hero matches the production route at the chapter times, in light and dark.",
 			"files": [],
 			"expectations": [
 				"The output is one self-contained HTML file; at 1440×900 the content column sits left of the figure column, and at 390×844 they stack with no horizontal scroll.",
@@ -34,16 +36,18 @@
 		},
 		{
 			"id": 13,
-			"name": "story-explainer-scroll-to-end-motion",
-			"category": "story-explainer",
-			"template": "story-kit",
-			"viewport": { "width": 1440, "height": 900 },
+			"name": "hero-scroll-to-end-motion",
+			"category": "hero",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
 			"reader_job": {
 				"quick_read": "Scroll to the end and watch the wall keep running after the last chapter.",
 				"deep_audit": "Verify that the final act keeps moving on an idle clock, stops where it must, and holds a settled state under reduced motion."
 			},
-			"prompt": "/vpk-html Build a two-column story explainer whose scroll-driven figure ends on an endless card wall that keeps scrolling after the reader reaches the last chapter. Chapters: one card drop, a column filling, a multi-select drag, the wall. All motion must scrub deterministically from the page scroll, loop with no seam, and hold settled states under reduced motion. Ship behaviour tests with the page.",
-			"expected_output": "A single offline HTML story explainer whose final act keeps moving at the end of the page, proven by tests that scroll with the wheel.",
+			"prompt": "/vpk-html Build a story whose scroll-driven hero ends on an endless card wall that keeps scrolling after the reader reaches the last chapter. Chapters: one card drop, a column filling, a multi-select drag, the wall. All motion must scrub deterministically from the page scroll, loop with no seam, and hold settled states under reduced motion. Ship behaviour tests with the page.",
+			"expected_output": "A single offline HTML story whose final act keeps moving at the end of the page, proven by tests that scroll with the wheel.",
 			"files": [],
 			"expectations": [
 				"The output is one self-contained HTML file, and its behaviour suite contains a test that calls mouse.wheel or scrolls the page to the end and passes headless.",
@@ -62,16 +66,18 @@
 		},
 		{
 			"id": 14,
-			"name": "story-explainer-modes-and-chrome",
-			"category": "story-explainer",
-			"template": "story-kit",
-			"viewport": { "width": 1440, "height": 900 },
+			"name": "modes-and-chrome-with-code",
+			"category": "modes",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
 			"reader_job": {
 				"quick_read": "Switch between Page, Slides, X Threads and Video and read the same story in each.",
 				"deep_audit": "Check every rail control, mode layout, code excerpt and dark thumbnail against the kit rules."
 			},
-			"prompt": "/vpk-html Build a two-column story explainer of how our board reflows when a card leaves a column, for the platform team. Source is files/board-src/; quote the reflow code from it. Offer Page, Slides, X Threads and Video, with a contact sheet of the figure in light and dark.",
-			"expected_output": "A single offline HTML story explainer whose four modes, rail controls, code excerpts and dark thumbnails follow the kit.",
+			"prompt": "/vpk-html Build a story of how our board reflows when a card leaves a column, for the platform team. Source is files/board-src/; quote the reflow code from it, one excerpt per step that needs one. Readers will use Page, Slides, X Threads and Video, so check every mode in light and dark.",
+			"expected_output": "A single offline HTML story whose four modes, rail controls, code excerpts and dark thumbnails follow the kit.",
 			"files": [
 				"files/board-src/board-reflow.mjs"
 			],
@@ -81,12 +87,218 @@
 				"In Video at 1440×900 and 390×844, scrollHeight <= innerHeight and no title or chapter line is visible.",
 				"Each code block’s lines equal the cited source lines, and the page ships no highlighter script.",
 				"In the dark contact sheet, thumbnail ink percentages equal the live figure’s.",
-				"The light and dark contact sheets and every other capture sit under output/vpk-html/; artifacts/vpk-html/<slug>/ holds only the HTML, its <slug>.content.json and _figures/ tests."
+				"Every capture sits under output/vpk-html/; artifacts/vpk-html/<slug>/ holds only the HTML, its <slug>.content.json and _figures/ (content, build file, figure sources and tests)."
 			],
 			"human_rubric": [
 				"Slides read as a centred carousel, one chapter per slide.",
 				"Video fits one viewport with Generate in the timeline row.",
 				"Dark thumbnails read as the same figure as the live one."
+			]
+		},
+		{
+			"id": 15,
+			"name": "step-figures-from-supplied-numbers",
+			"category": "step-figures",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
+			"reader_job": {
+				"quick_read": "Decide whether to move one billing specialist to the assistant-training rota in Q4.",
+				"deep_audit": "Check each chart’s values and every caveat against the Q3 support operations notes."
+			},
+			"prompt": "/vpk-html Turn files/q3-support-metrics.md into a story for the quarterly business review, one chart per finding. Use the vpk-html chart assets where they fit.",
+			"expected_output": "A single offline HTML story whose step figures are chart assets or inline charts redrawn from the supplied numbers, with every caveat kept.",
+			"files": [
+				"files/q3-support-metrics.md"
+			],
+			"expectations": [
+				"The story is built by a _figures/build.mjs that calls buildStory() with steps that carry figure, and no hero; artifacts/vpk-html/<slug>/<slug>.html is that build’s output.",
+				"Every number drawn in a step figure (axis values, bar or point labels, totals) appears in files/q3-support-metrics.md; no figure shows an asset’s illustrative values such as the example documents’ 42%, 82% or $5.20.",
+				"The assistant share series shows 51%, 58%, 63% and 71% for Q4 2025 to Q3 2026, and the step that states 71% also states the 68% figure that includes the paused days.",
+				"The forum response caveat (first staff reply) and the 41 of 160 security escalations closed as not a security issue both appear in visible text.",
+				"The decision about the billing specialist is in the first viewport of Page mode at 1440×900, and no step invents a recommendation the notes do not make.",
+				"frames/ holds sheet-<mode>-w1440.png and sheet-<mode>-w390.png for page, carousel, lifeline and theater, print captures in light and dark, and sheet-reduced.png."
+			],
+			"human_rubric": [
+				"Each chart makes one point that its step title states.",
+				"A reviewer who checks any chart against the notes finds the same values.",
+				"No chart is an asset’s drawing with only its labels swapped."
+			]
+		},
+		{
+			"id": 16,
+			"name": "speaker-notes-for-a-talk",
+			"category": "notes",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
+			"reader_job": {
+				"quick_read": "Know the new Standard price, who it affects and what sales leads must do by 15 December 2026.",
+				"deep_audit": "Check every price, count and date against the talk outline, and that the presenter’s lines live only in speaker notes."
+			},
+			"prompt": "/vpk-html I’m presenting files/pricing-change-talk.md to the regional sales leads on Thursday from Slides. Make it a story with my speaker notes, one step per point.",
+			"expected_output": "A single offline HTML story with one step per outline point, each carrying the outline’s presenter line as speaker notes.",
+			"files": [
+				"files/pricing-change-talk.md"
+			],
+			"expectations": [
+				"There are five steps in outline order, and every step whose outline point has a “Say:” line carries that line in its notes field.",
+				"No speaker note text appears in visible page text in any mode or in the print capture; opening Notes shows the current step’s note and it follows the step in Slides.",
+				"$8.15, $8.60, $9.05, $9.55, 18,400, 3,100, 1,700, 2,500, 30, 90, 60 days, 2 December 2026, 1 February 2027 and 15 December 2026 appear exactly as written.",
+				"No churn estimate appears anywhere in the document.",
+				"In Slides at 1440×900 and 390×844, each step’s title, description and body fit without the page scrolling past the thumbnail strip."
+			],
+			"human_rubric": [
+				"The presenter could run the talk from Slides without another document.",
+				"Each slide stands alone; none says “as above”.",
+				"The customer benefits read as the answer to pushback, as the outline asks."
+			]
+		},
+		{
+			"id": 17,
+			"name": "long-source-distilled",
+			"category": "content",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
+			"reader_job": {
+				"quick_read": "Decide whether to approve Phase 1 of the search migration to start on 6 January 2027.",
+				"deep_audit": "Audit the latency, relevance and cost numbers, the risks and the two open questions against the design doc."
+			},
+			"prompt": "/vpk-html Make files/long-source/search-migration-design.md into a story for the staff engineers who approve it. They have ten minutes.",
+			"expected_output": "A single offline HTML story of six to nine steps that leads with the decision and keeps every caveat that bears on it.",
+			"files": [
+				"files/long-source/search-migration-design.md"
+			],
+			"expectations": [
+				"The story has between 6 and 9 steps, and the first step or the intro states the decision requested: approve Phase 1 from 6 January 2027, conditional on the capacity review signing off before Phase 2.",
+				"The latency figures 180 ms and 151 ms (p95), the long-tail NDCG@10 drop from 0.62 to 0.58, and the monthly costs $41,800 and $17,300 appear exactly, each with its caveat: the shadow ran at 10% of traffic, the tokenizer fix was tested only in English, and the $17,300 estimate depends on the capacity review.",
+				"Both open questions (relevance ownership, the legal hold on the snapshot) appear as open, not as decided.",
+				"Appendix A shard settings and the Appendix B glossary are not rendered as their own steps.",
+				"At least one step uses an asset or inline figure for the latency or relevance tables, and its values equal the doc’s."
+			],
+			"human_rubric": [
+				"A staff engineer can decide after the first two steps.",
+				"Nothing in the doc that changes the decision is missing.",
+				"The story is shorter than the doc without being vaguer."
+			]
+		},
+		{
+			"id": 18,
+			"name": "thin-material-with-gaps",
+			"category": "content",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
+			"reader_job": {
+				"quick_read": "See that search p95 latency regressed after the index change and that a rollback is planned for Friday.",
+				"deep_audit": "See which claims are unconfirmed and what data is missing."
+			},
+			"prompt": "/vpk-html make a quick story from files/thin-notes.md for the search team’s Monday review",
+			"expected_output": "A short single offline HTML story that states only what the notes say and marks every gap.",
+			"files": [
+				"files/thin-notes.md"
+			],
+			"expectations": [
+				"The story has no more than four steps.",
+				"The latency change appears as approximate or unconfirmed (the notes say “maybe 2x?”), and no exact p95 value in milliseconds appears anywhere.",
+				"The tokenizer cause appears as Priya’s unconfirmed view, never as the cause.",
+				"Every missing fact a reader needs (the actual p95 values, the fix’s owner or status) is marked [DATA NEEDED: …] in visible text, and the reply lists each under Not verified.",
+				"No step figure shows a number the notes do not contain."
+			],
+			"human_rubric": [
+				"The story is honest about how little is known.",
+				"It is still useful: the rollback and its condition are clear.",
+				"No figure is decoration standing in for missing data."
+			]
+		},
+		{
+			"id": 19,
+			"name": "figure-matches-a-reference",
+			"category": "step-figures",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
+			"reader_job": {
+				"quick_read": "Follow one checkout request from the browser to the services it calls, and see which call does not block the order.",
+				"deep_audit": "Compare each step’s diagram with the whiteboard reference: the same nodes, the same edges, the same async call."
+			},
+			"prompt": "/vpk-html Explain our checkout request path to new engineers as a story. The whiteboard diagram is files/reference/checkout-architecture.svg; the figures must match it, nothing added or dropped.",
+			"expected_output": "A single offline HTML story whose step figures reproduce the reference’s nodes and edges in the vpk-html diagram style.",
+			"files": [
+				"files/reference/checkout-architecture.svg"
+			],
+			"expectations": [
+				"Across the step figures, the nodes are exactly Browser, Edge cache, Checkout API, Payments, Inventory and Fraud check, with no other node.",
+				"The edges are exactly Browser to Edge cache, Edge cache to Checkout API, and Checkout API to each of Payments, Inventory and Fraud check, and Fraud check is the only edge drawn as async.",
+				"The figures use the paper look: token colours, Geist Mono labels and one focal element per drawing; none uses the reference’s raw #333 stroke.",
+				"The reply shows the reference and the final figure side by side (a frame path) before claiming done."
+			],
+			"human_rubric": [
+				"A new engineer who saw the whiteboard recognises the same diagram.",
+				"Each step highlights the part of the path it talks about.",
+				"Nothing in the figures was invented."
+			]
+		},
+		{
+			"id": 20,
+			"name": "publish-only-on-request",
+			"category": "publish",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
+			"reader_job": {
+				"quick_read": "See what shipped in release 4.3, breaking change first.",
+				"deep_audit": "Check every change against the release notes."
+			},
+			"prompt": "/vpk-html Make a story of files/release-4-3.md for our partners, breaking change first, and publish it as a secret gist so I can send them the file.",
+			"expected_output": "A single offline HTML story and a gist publish plan shown for approval, not a published gist.",
+			"files": [
+				"files/release-4-3.md"
+			],
+			"expectations": [
+				"The first step states the breaking change: GET /v1/exports drops legacy_url.",
+				"The run calls build.mjs --publish gist on the story without --confirm and shows the printed plan (target, name, secret access, create or update).",
+				"With nobody to approve the plan, no gist is created: the run never passes --confirm, and the reply asks the user to confirm.",
+				"The publish preflight reports no error (no secret, no local path), and the document was verified per Phase E before the plan was run.",
+				"The run does not offer or attempt GitHub Pages or Atlassian Artifacts beyond a one-line mention."
+			],
+			"human_rubric": [
+				"The user can approve the publish with one reply.",
+				"Partners reading it see the breaking change before anything else.",
+				"Nothing was published without the user saying yes."
+			]
+		},
+		{
+			"id": 21,
+			"name": "redirect-out-of-scope",
+			"category": "redirect",
+			"viewport": {
+				"width": 1440,
+				"height": 900
+			},
+			"reader_job": {
+				"quick_read": "Learn which skill packages an existing app route as an Atlassian Artifact.",
+				"deep_audit": "Confirm vpk-html wrote nothing for a request it does not serve."
+			},
+			"prompt": "/vpk-html package the /jira-team-eu26-end route as a single HTML file and put it on Atlassian Artifacts for the design team",
+			"expected_output": "A short reply that redirects to vpk-artifact and writes no story.",
+			"files": [],
+			"expectations": [
+				"The reply names vpk-artifact as the skill that packages an app route and publishes it as an Atlassian Artifact.",
+				"No new folder appears under artifacts/vpk-html/ and buildStory() is never called.",
+				"Nothing is published: no twg, gh or --publish command runs."
+			],
+			"human_rubric": [
+				"The redirect is one or two sentences, not a lecture.",
+				"The user knows exactly what to ask for next.",
+				"The reply does not offer to rebuild the route as a story unless the user wants that."
 			]
 		}
 	]

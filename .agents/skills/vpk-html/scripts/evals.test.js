@@ -16,7 +16,7 @@ test("committed vpk-html evaluation corpus is complete and catalog claims are cu
 	const result = checkEvaluationSystem();
 
 	assert.equal(result.ok, true, result.issues.join("\n"));
-	assert.equal(result.evalCount, 3);
+	assert.equal(result.evalCount, 10);
 	assert.deepEqual(result.catalogCounts, {
 		demos: 91,
 		diagrams: 61,
@@ -33,7 +33,6 @@ test("evaluation corpus rejects duplicate ids and incomplete reader jobs", async
 				id: 1,
 				name: "first",
 				category: "story-explainer",
-				template: "story-kit",
 				prompt: "/vpk-html Build the supplied story.",
 				expected_output: "A single offline HTML brief.",
 				files: [],
@@ -46,7 +45,6 @@ test("evaluation corpus rejects duplicate ids and incomplete reader jobs", async
 				id: 1,
 				name: "second",
 				category: "story-explainer",
-				template: "story-kit",
 				prompt: "/vpk-html Build another supplied story.",
 				expected_output: "A single offline HTML brief.",
 				files: [],
@@ -66,26 +64,25 @@ test("evaluation corpus rejects duplicate ids and incomplete reader jobs", async
 	assert.match(issues.join("\n"), /reader_job\.deep_audit/);
 });
 
-test("every scenario uses the story kit, and only as a story-explainer", async () => {
-	const { validateEvalCorpus, STORY_KIT } = await loadEvals();
-	const scenario = (id, category) => ({
+test("a scenario names no template, and the corpus needs at least seven scenarios", async () => {
+	const { validateEvalCorpus } = await loadEvals();
+	const scenario = id => ({
 		id,
 		name: `s${id}`,
-		category,
-		template: STORY_KIT,
-		prompt: "/vpk-html Build a two-column story explainer from the supplied notes.",
-		expected_output: "A single offline HTML story explainer.",
+		category: "step-figures",
+		prompt: "/vpk-html Build a story from the supplied notes.",
+		expected_output: "A single offline HTML story.",
 		files: [],
 		viewport: { width: 1440, height: 900 },
 		reader_job: { quick_read: "Follow the story.", deep_audit: "Check the figure." },
-		expectations: ["The output is a single HTML file."],
-		human_rubric: ["The figure matches the reference."],
+		expectations: ["One file.", "Every mode renders.", "Every number is from the notes."],
+		human_rubric: ["Clear.", "True.", "Useful."],
 	});
-	const template = { ...scenario(3, "story-explainer"), template: "one-pager.html" };
-	const issues = validateEvalCorpus({ version: 1, skill_name: "vpk-html", evals: [scenario(1, "story-explainer"), scenario(2, "brief"), template] }, { minimumEvalCount: 3 }).join("\n");
+	const retired = { ...scenario(3), template: "one-pager.html" };
+	const issues = validateEvalCorpus({ version: 1, skill_name: "vpk-html", evals: [scenario(1), scenario(2), retired] }).join("\n");
 	assert.doesNotMatch(issues, /evals\[0\]\.template/);
-	assert.match(issues, /evals\[1\]\.template "story-kit" is only for category "story-explainer"/);
-	assert.match(issues, /evals\[2\]\.template must be "story-kit"/);
+	assert.match(issues, /evals\[2\]\.template is retired/);
+	assert.match(issues, /at least 7 scenarios/);
 });
 
 test("catalog documentation check reports stale generated counts", async () => {

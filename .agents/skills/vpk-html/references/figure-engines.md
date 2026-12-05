@@ -20,7 +20,7 @@ Record the engine in one meta tag. The question that picks it lives in [contract
 | Authoring cost | a JSON brief, minutes | a hero module: Figure tier 30–90 min, Hero tier 2–4 h | the sum | none: pick an id from `scripts/hairline/figures.mjs` |
 | Weight | no size advisory (`checks-thresholds.json` → `iso` byte keys are `null`); one shared runtime block | no size advisory (`figures.heroWarnBytes` is `null`) | no total cap | no size advisory (`figures.hairline` keys are `null`) |
 | Interaction | select, explode, step or scrub, no tour | a slider (pointer, keys, idle tour) or live-owned input | per figure | each figure’s own pointer answer (riffle also takes arrow keys); no `play` tour |
-| Labels | diagrams: short leaders ending in an ink dot (numbered gutter tags on narrow stages); product-UI scenes: no text ([figure-fidelity.md § 2](figure-fidelity.md)) | nothing inside the drawing; plate corners and legend only outside story explainers ([paper-system.md](paper-system.md)) | per engine | none in the drawing; a mono readout under it |
+| Labels | diagrams: short leaders ending in an ink dot (numbered gutter tags on narrow stages); product-UI scenes: no text ([figure-fidelity.md § 2](figure-fidelity.md)) | nothing inside the drawing; plate corners and legend, which a story’s figure page hides ([paper-system.md](paper-system.md)) | per engine | none in the drawing; a mono readout under it |
 
 Part-count tiers (`figures.parts`): § 2 step 1. With nobody to ask, default per [contract § Figure engine](contract.md#figure-engine).
 
@@ -86,7 +86,7 @@ The slider tour starts `delay` after load, visits `stops` every `dwell`, pauses 
 | face tones | the iso kit’s map, tops lightest. Light: top `--surface-raised`, near `--ill-tone1`, far `--ill-tone2`, deeper far `--ill-tone3`. Dark: top `--ill-tone2`, near `--ill-tone1`, far and deeper `--surface-sunken`. B8 compares top and near fills in both themes and checks the order top, near, far, deeper |
 | halos, blur, gradients, WebGL, 3D turn | none (`fadeLineSvg` throws) |
 | transforms at rest | none: no `transform` or `opacity` attribute at rest; engraved face text and the hint corner hide in print |
-| plate | `1px solid var(--rule)`, 6 px radius, Geist Mono corners on a grid, 0.6 px hairlines (`--vpk-figure-stroke`). The hint wraps beside a long readout and stacks above it at ≤ 560 px (B14 at 320, 390, 600 px). Corner, legend and caption text clears 4.5:1 (B16). The plate’s figure is `display:block !important` so a template’s `figure{display:flex !important}` cannot collapse it (B18) |
+| plate | `1px solid var(--rule)`, 6 px radius, Geist Mono corners on a grid, 0.6 px hairlines (`--vpk-figure-stroke`). The hint wraps beside a long readout and stacks above it at ≤ 560 px (B14 at 320, 390, 600 px). Corner, legend and caption text clears 4.5:1 (B16). The plate’s figure is `display:block !important` so a page’s `figure{display:flex !important}` cannot collapse it (B18) |
 | drawing size | ≤ 920 px wide and `100vh - 300px` tall, never below 240 px on viewports ≥ 480 px tall; under 480 px the cap is `100vh - 240px`, at least 120 px. Keyboard focus scrolls the plate into view with an 80 px margin (60 px when short) (B17, ten viewports incl. 200% zoom and 844×390) |
 | `ISO_CSS`, `kitScript()` | never pasted: the CSS and runtime blocks are generated and drop vendored declarations the overrides make dead (T11) |
 

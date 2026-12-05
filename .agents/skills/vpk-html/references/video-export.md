@@ -1,58 +1,23 @@
 # Video export
 
-Owner of MP4 export for [SKILL.md](../SKILL.md). Load when you make an MP4.
+Owner of MP4 output for [SKILL.md](../SKILL.md). Load when the user asks for an MP4 file, not the Video mode. Video mode plays inside the document and needs nothing from this page ([story modes](story-modes.md#theater-video-the-player-fits-one-viewport)).
 
-Contents: [Contract](#contract) · [Each slide dwells for its narration](#each-slide-dwells-for-its-narration) · [Entrances follow the deck’s reading order](#entrances-follow-the-decks-reading-order) · [Narration leads, music ducks under it](#narration-leads-music-ducks-under-it) · [Render](#render)
+Video mode never renders or loads an MP4. Its **Generate video** button posts `{ variant, theme }` to the endpoint in the document’s `data-vpk-video-export` island, with the island’s `token` as `X-VPK-Render-Key`, and polls the returned `statusUrl`. `buildStory()` always writes that island empty, so a story opened from disk or published anywhere has no exporter and Generate video does nothing. A local exporter fills the island in the copy it serves; Download blanks a filled island again.
 
-The Video *mode* (Theater) of a story explainer plays in the page and lives in [story modes](story-modes.md).
+## An exporter is per story
 
-This page covers turning a **deck into an MP4** deliverable.
+The only exporter in the tree is EU26’s, `artifacts/vpk-html/eu26-animation-explained/_video/`. It is the reference for building another:
 
-vpk-html’s browser presentation mode does not render MP4. Video export is a conversion contract: re-author the deck into a HyperFrames general-video composition.
+| File | Does |
+| --- | --- |
+| `prepare-project.mjs` | turns the built story into a HyperFrames project that isolates the figure, waits for `window.__vpkStoryPlayer`, pauses it and seeks it frame by frame |
+| `render-server.mjs` | serves the document with a filled export island, accepts Generate video, runs `npx hyperframes@0.7.62 render` per job and writes each export to its own folder under `_video/exports/` |
 
-## Contract
-
-| vpk-html deck | Hyperframes composition |
-|---|---|
-| `section.slide` | scene `<div data-composition-id data-start data-duration>` |
-| slide content groups | `.clip` children with entrance timing |
-| `.speaker-notes` | narration script |
-| `--font-*` / color tokens | copied into composition CSS |
-| slide order | one continuous timeline |
-
-Do not use slideshow mode for MP4; it is for browser playback, not rendered video.
-
-## Each slide dwells for its narration
-
-| Step | Do |
-|---|---|
-| 1 | Extract each slide’s speaker notes |
-| 2 | Generate narration with the best available TTS provider; use local Kokoro as the fallback |
-| 3 | Set slide dwell to narration duration plus padding |
-| 4 | Use a minimum dwell for slides without notes |
-| 5 | Accumulate `data-start` values across one continuous timeline |
-
-## Entrances follow the deck’s reading order
-
-| Wrong | → Right |
-|---|---|
-| Clips entering in DOM or random order | → the deck’s visual reading path |
-| A new duration or easing per scene | → the vpk entrance duration/easing, slower only for narration alignment |
-| A playing GSAP timeline | → a paused timeline on `window.__timelines`, so Hyperframes can seek deterministically |
-
-## Narration leads, music ducks under it
-
-| Track | Rule |
-|---|---|
-| Narration | The primary track |
-| Background music | Subtle, only when it does not compete with speech; ducked under narration |
-
-## Render
-
-Load the Hyperframes skills for the selected environment, then render only after the user approves a video export:
-
-```bash
-npx hyperframes render --quality high
+```sh
+node artifacts/vpk-html/eu26-animation-explained/_video/prepare-project.mjs
+node artifacts/vpk-html/eu26-animation-explained/_video/render-server.mjs   # open the printed URL, click Generate video
 ```
 
-The rendered MP4 is derived output; the source of truth remains the vpk-html deck and the generated Hyperframes composition.
+A step-figure story has no exporter. When the user asks for an MP4 of one, say so and offer either a screen recording of Video mode or a HyperFrames composition authored from the steps; for the latter, load the `hyperframes` skill and treat each step as a scene, its `notes` as narration and its `time` order as the timeline. Render only after the user approves, because a render takes minutes and writes a large file.
+
+The MP4 is derived output; the story document stays the source of truth.

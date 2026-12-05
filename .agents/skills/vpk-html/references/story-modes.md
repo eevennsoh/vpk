@@ -1,8 +1,8 @@
 # Story modes
 
-The four reading modes of the story explainer. Load when you build, change or test a mode. Back to [SKILL.md](../SKILL.md).
+Owner of the four modes and the document actions: what each mode shows, what it hides, and the values the kit implements. Load when you change or test a mode, or check a mode’s capture. Writing steps that read well in every mode is [authoring detail](authoring-detail.md#write-steps-that-work-in-every-mode). Back to [SKILL.md](../SKILL.md).
 
-Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#import-the-kit) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
+Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#the-kit) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
 
 ## One figure, one clock, four ways to read it
 
@@ -29,52 +29,13 @@ The notes panel floats beside the control stack (a bottom sheet at 760px and bel
 | Use exactly | Avoid |
 | --- | --- |
 | Page, Slides, X Threads, Video (labels); `page`, `carousel`, `lifeline`, `theater` (ids) | Story mode, Deck, Twitter, Thread view, Player; the label as an id; a fifth mode |
-| A mode, when the user asks for a mode | a separate deck, X post or [video-export](video-export.md) MP4 |
+| A mode, when the user asks for slides, a thread or a video to watch | a second document, or a [video-export](video-export.md) MP4 nobody asked for |
 
-<a id="copy-the-kit-then-rename-its-mode-ids"></a>
+## The kit
 
-## Import the kit
+The kit lives at `.agents/skills/vpk-html/scripts/story/` and is imported, never copied; its [README](../scripts/story/README.md) is the full contract: `buildStory()` fields, step figures, the figure protocol (`vpk:figure-seek`, `vpk:figure-capture`, `vpk:figure-variant`), the layout API (`window.__vpkStory`) and the player (`window.__vpkStoryPlayer`). It is repo-only, because the timeline inlines `components/ui-custom/hooks/magnetic-proximity-model.ts` from the VPK app.
 
-The kit lives in the skill at `.agents/skills/vpk-html/scripts/story/` and is imported, never copied; its [README](../scripts/story/README.md) holds the full contract. It is repo-only: the timeline inlines VPK app code (`components/ui-custom/hooks/magnetic-proximity-model.ts`). When that file is missing, as in a copy installed outside the VPK repository, say a story explainer needs the VPK repository and stop before Phase C.
-
-A story folder holds only its content, its figure and one build file; `artifacts/vpk-html/eu26-animation-explained/` is the worked example. The kit already uses the mode ids above, so there is nothing to rename.
-
-1. Write the hero module (`_figures/<id>.hero.mjs`) and the steps (`_figures/story-content.mjs` or inline).
-2. Write `_figures/build.mjs` calling `buildStory()` (below) with `output` set to `artifacts/vpk-html/<slug>/<slug>.html`.
-3. Run `node artifacts/vpk-html/<slug>/_figures/build.mjs` after every edit, in the story or the kit; it writes the whole document from nothing, so there is no HTML to patch.
-4. Run the [accessibility](accessibility.md#hidden-chrome-is-hidden-and-inert) checks in every mode.
-
-```js
-import { buildStory } from '../../../../.agents/skills/vpk-html/scripts/story/build-story.mjs';
-await buildStory({
-	output,                       // absolute path of <slug>.html; written atomically
-	title, description, eyebrow,  // page title and h1, intro deck, kicker
-	steps,                        // [{ id, title, description, body, time, seconds?, href?, source?, code?, notes?, figure? }]; time is the figure’s authored position; notes are speaker notes
-	hero,                         // figure markup in #story-hero, e.g. an empty vpk-anatomy-hero:start/end region the hero builder fills; omit it when steps carry figures
-	heroLabel,                    // accessible name of the figure region
-	player,                       // optional { figure, states, duration, playbackRate, variants, loop: { from, label } }: timeline, player and Video
-	controls, appearance,         // slot overrides; default to the player’s timeline and variant mounts
-	sourcesHref, sourcesLabel, readingHint, skipLabel, keywords, lang,
-	css,                          // document CSS (figure shading, tokens), before the layout CSS
-	scripts,                      // extra runtime: strings or { attributes, code }, after the kit’s
-	audit,                        // default true: a failed anatomy audit throws and writes nothing
-});
-// the figure answers vpk:figure-seek { time, transition } (and vpk:figure-capture, vpk:figure-variant) dispatched by the player
-root.addEventListener('vpk:story-frame', ({ detail: { index, time, reason, mode } }) => figure.seek(time)); // without a player: scroll seeks an exact pose
-root.story.follow();                                                    // once the renderer is ready
-root.story.reflect(index, time, { scroll, previewIndex, playing });     // the figure reports its chapter back
-root.story.getState(); // { mode, index, time, displayIndex, progress, following, reducedMotion, readingLine, stepCount, stepId, suspendedReason }
-```
-
-### Step figures: a library asset per step
-
-Instead of one hero, each step may name its own drawing: `figure: { asset: 'diagrams/<name>.html' }` (or `illustrations/<name>.html`, or inline SVG; `replace` fills `{{placeholders}}`). The kit reads the drawing out of the asset file as a still with its labels, nests every drawing in one 8:5 stage, and builds the player from the steps; a step without a figure keeps the previous drawing. Every mode, the chapter thumbnails, the Slides carousel and print show the step’s drawing at its `time`; a chapter jump cross-fades by the player’s blend, so scrubbing and reduced motion land on a settled drawing. Contract and field table: the kit [README](../scripts/story/README.md#step-figures); worked examples: `assets/examples/support-automation-review/` and `assets/examples/page-read-path/`.
-
-Never run a blanket `sed s/story/page/` over kit or story code: `data-vpk-layout="story"`, `layout === 'story'`, class names and APIs are not mode ids. Check that no old id survives as a mode value; the grep lists only non-mode strings (piece kinds, icon names, `as="video"`):
-
-```sh
-find .agents/skills/vpk-html/scripts/story artifacts/vpk-html/<slug>/_figures -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.css' \) -print0 | xargs -0 grep -nE "['\"](story|slides|twitter|video)['\"]" | grep -v 'data-vpk-layout="story"'
-```
+Mode ids are values, not names to search and replace: `data-vpk-layout="story"`, `layout === 'story'`, class names and APIs are not mode ids, so never run a blanket rename over kit or story code.
 
 ## Carousel (Slides): Page above a centred thumbnail strip
 

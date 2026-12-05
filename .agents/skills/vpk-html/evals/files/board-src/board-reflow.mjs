@@ -1,5 +1,5 @@
 // Board reflow when a card leaves its column: input for the vpk-html eval scenario
-// "story-explainer-modes-and-chrome". Extracted from the opening act of the EU26 motion model
+// "modes-and-chrome-with-code". Extracted from the opening act of the EU26 motion model
 // (artifacts/vpk-html/eu26-animation-explained/_figures/eu26-motion-model.mjs) and trimmed to the reflow.
 
 const clamp = x => Math.max(0, Math.min(1, x));

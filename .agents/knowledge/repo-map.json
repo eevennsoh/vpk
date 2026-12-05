@@ -7709,7 +7709,7 @@
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-host"
 			},
 			{
-				"description": "Use only when the message names the skill, as vpk-html, vpk html, vpkhtml or /vpk-html, in any case or with a one-letter slip, optionally with a document hint or --github; never from a mention in a path, quoted text or an earlier turn, or from vpk and html in separate phrases. Fills a vpk-html template with supplied material as one offline file. For an explanation that does not name it use vpk-explain; for a standalone chart use dataviz; for packaging an app route use vpk-artifact.",
+				"description": "Use only when the message names the skill, as vpk-html, vpk html, vpkhtml or /vpk-html, in any case or with a one-letter slip, optionally with a document hint or --github; never from a mention in a path, quoted text or an earlier turn, or from vpk and html in separate phrases. Builds one offline HTML story document from supplied material, steps beside a figure that the reader reads as Page, Slides, X Threads or Video, with charts, diagrams and illustrations from its asset library as step figures. For an explanation that does not name it use vpk-explain; for a standalone chart use dataviz; for packaging an app route use vpk-artifact.",
 				"name": "vpk-html",
 				"path": ".agents/skills/vpk-html/SKILL.md",
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-html"

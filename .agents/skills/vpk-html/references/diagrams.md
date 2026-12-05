@@ -1,96 +1,16 @@
 # Diagrams
 
-Owner of the diagram primitives for [SKILL.md](../SKILL.md). Load when you draw a diagram or SMIL motion.
+Owner of the diagram and chart asset grammar for [SKILL.md](../SKILL.md): focal emphasis, token map, series encoding, anti-patterns and regeneration. Load when you edit a diagram asset, adapt one into an inline step figure, or draw a new diagram as inline SVG. Choosing an asset for a step is [CHEATSHEET](../CHEATSHEET.md); chart motion and interaction are [charts](charts.md).
 
-Contents: [Copy the SVG block into a figure](#copy-the-svg-block-into-a-figure) · [Pick by data shape](#pick-by-data-shape) · [Pick by intent](#pick-by-intent) · [One focal element per diagram](#one-focal-element-per-diagram) · [Token map and series encoding](#token-map-and-series-encoding) · [Anti-patterns](#anti-patterns) · [Regenerate through the library refresh](#regenerate-through-the-library-refresh)
+Contents: [Use a diagram as a step figure](#use-a-diagram-as-a-step-figure) · [One focal element per diagram](#one-focal-element-per-diagram) · [Token map and series encoding](#token-map-and-series-encoding) · [Anti-patterns](#anti-patterns) · [Regenerate through the library refresh](#regenerate-through-the-library-refresh)
 
-vpk-html ships 61 standalone SVG diagram and chart primitives at `assets/diagrams/*.html`. They are data-shape diagrams in the Algebrica figure language: grayscale, token-only, flat, precise, and typography-led. For object/assembly/mechanism drawings, use `references/illustrations.md` and `assets/illustrations/`.
+vpk-html ships 61 standalone SVG diagram and chart primitives at `assets/diagrams/*.html`. They are data-shape diagrams in one figure language: grayscale, token-only, flat, precise and typography-led. For object, assembly and mechanism drawings, use [illustrations](illustrations.md) and `assets/illustrations/`. Read [SVG style](svg-style.md) before drawing or modifying any SVG.
 
-Read `references/svg-style.md` before drawing or modifying any SVG. For chart work, also read `references/charts.md` before editing animation, interaction, or chart-type behavior.
+## Use a diagram as a step figure
 
-## Copy the SVG block into a figure
+Each diagram file is a complete standalone HTML page whose first `<svg>` after `<body>` is the drawing. A step takes it whole with `figure: { asset: 'diagrams/<type>.html' }`, or fills its `{{placeholders}}` with `replace`. When the material’s numbers or labels differ from the asset’s, copy that `<svg>…</svg>` into the step as an inline figure and redraw it: move the marks to the material’s values, rewrite every label, keep the viewBox, tokens, Geist Mono labels and the one focal mark, and give the root an `aria-label` that says what the drawing shows ([authoring detail § Step figures](authoring-detail.md#step-figures-assets-or-inline-svg)).
 
-Each diagram file is a complete standalone HTML page with an inline SVG. To embed a diagram in a long-doc, portfolio, design-system, or other rich template:
-
-1. Open `assets/diagrams/<type>.html`.
-2. Copy the SVG block.
-3. Place it inside a `<figure>` in the filled document.
-4. Replace placeholder labels inside the SVG with real values.
-5. Run `check-html.mjs` on the finished artifact.
-
-```html
-<figure>
-	<svg viewBox="0 0 960 460" aria-label="Production architecture" fill="none">
-		<!-- pasted SVG content -->
-	</svg>
-	<figcaption>FIG_001 - The origin path is the only focal path.</figcaption>
-</figure>
-```
-
-Before drawing, ask: would a well-written paragraph teach the reader less than this diagram? If no, skip the diagram.
-
-## Pick by data shape
-
-| Data shape | Diagram |
-|---|---|
-| Open / high / low / close fields, or per-day price | `candlestick` |
-| `+` and `-` contributions summing to a total | `waterfall` |
-| One series, values sum to ~100%, <= 6 items | `donut-chart` |
-| One series, values sum to ~100%, many fixed-count units | `waffle` |
-| One series, values sum to a hierarchy | `treemap`, `icicle` |
-| One series, values sum to ~100%, >= 7 items | `bar-chart` |
-| Two or more series across time | `line-chart`, `small-multiples` |
-| One annotated series across time | `annotated-line` |
-| Relative change from a baseline | `index-chart` |
-| Observed value within expected range | `band-chart` |
-| Composition changing over time | `stacked-area` |
-| One series across time, large count changes | `bar-chart` |
-| Multiple categories, same snapshot, 2+ series | `bar-chart` |
-| Before/after values by category | `slope-chart`, `dumbbell` |
-| Actual value against target and qualitative bands | `bullet` |
-| Ranked values where labels dominate | `lollipop` |
-| Mirrored cohorts, age/sex, or opposing populations | `population-pyramid` |
-| Distribution summary by group | `box-plot` |
-| Distribution frequency | `histogram` |
-| Multiple comparable distributions | `ridgeline` |
-| Individual observations along one measure | `beeswarm`, `dot-strip` |
-| Heat or intensity by day | `calendar-heatmap` |
-| Heat or intensity by two categories | `matrix-heatmap` |
-| Region-like intensity on a simplified grid | `grid-choropleth` |
-| Flow volumes between stages | `sankey` |
-| Ordered node relationships | `arc-diagram` |
-| Relationship between two quantitative variables | `scatter` |
-| Ordered trajectory across two quantitative variables | `connected-scatter` |
-| 2x2 strategic or priority positioning | `quadrant` |
-| Hierarchical data with depth >= 2 | `tree` |
-| Process with decision branches | `flowchart` |
-| Cross-team or cross-role process with >= 3 actors | `swimlane` |
-| Lifecycle with named states and transitions | `state-machine` |
-| Time-ordered events with milestones | `timeline` |
-| Set overlaps or shared attributes between 2-3 groups | `venn` |
-| Layered architecture, stack, or tier | `layer-stack` |
-| Components and connections in a system | `architecture` |
-| Category comparison, single series, no time axis | `bar-chart` |
-
-## Pick by intent
-
-| Reader should learn... | Diagram |
-|---|---|
-| What talks to what | `architecture` |
-| What happens in what order | `flowchart`, `timeline` |
-| Who owns each step | `swimlane` |
-| How the parts nest | `tree`, `layer-stack` |
-| What overlaps with what | `venn` |
-| What’s bigger / smaller / changing | `bar-chart`, `line-chart`, `waterfall`, `slope-chart`, `dumbbell`, `lollipop`, `bullet` |
-| How observations are distributed | `box-plot`, `histogram`, `ridgeline`, `beeswarm`, `dot-strip` |
-| How a trend compares to events, baseline, range, or peers | `annotated-line`, `index-chart`, `band-chart`, `small-multiples`, `stacked-area` |
-| Where intensity concentrates | `calendar-heatmap`, `matrix-heatmap`, `grid-choropleth` |
-| How parts fill a total or hierarchy | `donut-chart`, `waffle`, `treemap`, `icicle` |
-| How entities relate or flow | `sankey`, `arc-diagram`, `scatter`, `connected-scatter` |
-| What’s in each quadrant of a 2x2 | `quadrant` |
-| What state are we in, and how do we move | `state-machine` |
-| How this breaks down into parts of a whole | `donut-chart` |
-| How this price moved over time | `candlestick` |
+In a story the drawing is a still: its SMIL, reveal classes, tooltip points and focus stops come off, so everything the reader needs must be visible at rest. Before drawing, ask: would a well-written step body teach the reader less than this diagram? If no, give the step no new figure.
 
 ## One focal element per diagram
 
@@ -143,9 +63,8 @@ The committed diagrams are maintained in place. For shared CSS/font/token/runtim
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library
 ```
 
-For advisory checks against finished documents:
+After editing an asset, check it on its own (on a story the focal gate adds up every step’s drawing, [quality gates](quality-gates.md#which-gates-mean-something-on-a-story)):
 
 ```bash
-node .agents/skills/vpk-html/scripts/build.mjs --check-focal <file> --strict
-node .agents/skills/vpk-html/scripts/build.mjs --check-caption-echo <file>
+node .agents/skills/vpk-html/scripts/build.mjs --check-focal .agents/skills/vpk-html/assets/diagrams/<type>.html --strict
 ```

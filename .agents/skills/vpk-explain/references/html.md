@@ -8,23 +8,25 @@ kit merely to create one explanation.
 ## Shared resources
 
 Read [authoring detail](../../vpk-html/references/authoring-detail.md),
-[design](../../vpk-html/references/design.md),
+[paper system](../../vpk-html/references/paper-system.md),
 [source policy](../../vpk-html/references/source-policy.md),
 [accessibility](../../vpk-html/references/accessibility.md), and
 [anti-patterns](../../vpk-html/references/anti-patterns.md) for saved HTML.
 For diagrams, also read [diagrams](../../vpk-html/references/diagrams.md) and
 [SVG style](../../vpk-html/references/svg-style.md).
 Use [quality gates](../../vpk-html/references/quality-gates.md) to select
-additional checks relevant to the artifact.
+additional checks relevant to the artifact, and
+[verification](../../vpk-html/references/verification.md) to capture its modes.
 
-vpk-html builds one layout, the story document from
-`.agents/skills/vpk-html/scripts/story/`; the worked examples are under
-`.agents/skills/vpk-html/assets/examples/`. Reuse matching SVG primitives from
-`.agents/skills/vpk-html/assets/diagrams/` before drawing another implementation.
+vpk-html builds one layout, the story document, with `buildStory()` from
+`.agents/skills/vpk-html/scripts/story/build-story.mjs`; the worked examples are
+under `.agents/skills/vpk-html/assets/examples/`. Reuse matching chart, diagram and
+illustration assets from `.agents/skills/vpk-html/assets/` as step figures
+([CHEATSHEET](../../vpk-html/CHEATSHEET.md)) before drawing another implementation.
 
 Build the document at
-`artifacts/vpk-html/<slug>/<slug>.html` with the story kit, preserving its
-Algebrica identity, semantic structure, and runtime hooks. Keep required assets inline so the
+`artifacts/vpk-html/<slug>/<slug>.html` from a build file that calls
+`buildStory()`, so the kit supplies the paper look, semantic structure, and runtime hooks. Keep required assets inline so the
 deliverable opens offline. Keep source attribution and essential caveats
 available in the artifact itself. When revising, edit only the requested
 artifact; choose a new slug for a different explanation.

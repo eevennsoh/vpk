@@ -1,6 +1,6 @@
 # vpk-html
 
-> Offline, single-file HTML documents, including repo-only two-column story explainers whose figure scrubs with the text (Page, Slides, X Threads, Video). Copy a template, fill it with supplied material, ship one file. Agents start at SKILL.md.
+> Builds one offline, single-file HTML story document from supplied material: steps beside a figure, read as Page, Slides, X Threads or Video, with charts, diagrams and illustrations from the asset library as step figures, or one scrubbed hero. Repo-only: the story kit imports VPK app code. Agents start at SKILL.md.
 
 <!-- vpk-html-catalog-counts: diagrams=61 demos=91 -->
 
@@ -10,43 +10,43 @@ The trigger and its guard live in the SKILL.md frontmatter description.
 
 ## Entry points
 
-- SKILL.md: router, rules, phases A-F, gotchas, reply
-- CHEATSHEET.md: intent → template, diagram or illustration; every template and diagram has a row
-- README.md: human catalog and quick start
-- index.html: demo catalog
+- SKILL.md: the story layout, standing rules, read-when table, phases A-F, gotchas
+- CHEATSHEET.md: intent → chart, diagram or illustration asset; the example documents
+- README.md: human overview and quick start
+- scripts/story/README.md: the buildStory() contract, step figures, figure protocol
+- assets/examples/: example documents with their content.mjs and build.mjs
+- index.html: the gallery of examples and assets
 - assets/diagrams/: SVG diagram and chart primitives
-- assets/illustrations/: technical illustration exemplars
-- assets/demos/: HTML demos
+- assets/illustrations/: technical illustrations
+- assets/demos/: one HTML page per asset, plus galleries
 
 ## References
 
-Load conditions live in SKILL.md § Read when; each reference repeats its own in its opening paragraph. Topics:
+Load conditions live in SKILL.md § Read when; each reference states what it owns in its opening lines. Topics:
 
-- references/accessibility.md: controls, focus, hidden chrome
-- references/anti-patterns.md: drafting and figure failures
-- references/authoring-detail.md: filling templates, assets, metadata
-- references/charts.md: data charts
-- references/contract.md: contract, content IR, reply
-- references/design.md: non-story template styling
-- references/diagrams.md: SVG diagrams and SMIL motion
-- references/editorial-patterns.md: long documents and spreads
+- references/accessibility.md: baseline, controls, hidden chrome per mode, focus, reduced motion
+- references/anti-patterns.md: content and figure failures
+- references/authoring-detail.md: slug folder, steps, time, hero or step figures, assets, build file, metadata
+- references/charts.md: chart assets, motion, interaction
+- references/contract.md: contract, sidecar, question budget, engine question, reply
+- references/diagrams.md: diagram assets, focal, tokens, series encoding
 - references/evaluation.md: maintaining this skill
 - references/figure-craft.md: concept, pointers, step guides
-- references/figure-engines.md: engines, builds, frame cost
+- references/figure-engines.md: engines, heroes, frame cost
 - references/figure-fidelity.md: product-UI outlines and shading
 - references/figure-motion.md: time-pure motion, production matching
 - references/github-pages.md: GitHub Pages track
 - references/illustrations.md: iso-kit briefs
-- references/paper-system.md: story layout, rail, code
-- references/pdf-export.md: PDF derivation
-- references/production.md: shared runtime and tokens
-- references/publish.md: Artifacts, gist, Pages sharing
-- references/quality-gates.md: --check-* gates
+- references/paper-system.md: the look, columns, rail, code, type
+- references/pdf-export.md: print layer and PDF
+- references/production.md: tokens, runtime pipeline, library refresh
+- references/publish.md: Artifacts, gist, Pages; what each viewer allows
+- references/quality-gates.md: gates, story checks, engine audits
 - references/source-policy.md: sources and citations
-- references/story-modes.md: Page, Slides, X Threads, Video
+- references/story-modes.md: Page, Slides, X Threads, Video; document actions
 - references/svg-style.md: SVG drawing style
-- references/verification.md: frames, sweeps, complaint map
-- references/video-export.md: MP4 export
+- references/verification.md: check order, captures, print, reduced motion, complaint map
+- references/video-export.md: MP4 exporters
 - references/writing.md: visible words
 - references/schemas/: content-IR schemas
 - references/tokens.json, references/checks-thresholds.json, references/paper-shading.json: data read by scripts and tests
@@ -54,4 +54,4 @@ Load conditions live in SKILL.md § Read when; each reference repeats its own in
 
 ## License
 
-Inherits the VPK monorepo. The 8 base templates and the original 14 diagram primitives are ported from tw93/kami (MIT); the rest is original vpk-html work. LICENSE lists vendored code.
+Inherits the VPK monorepo. The original 14 diagram primitives are ported from tw93/kami (MIT); the rest is original vpk-html work. LICENSE lists vendored code.

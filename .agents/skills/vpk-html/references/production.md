@@ -1,55 +1,47 @@
-# Production Checks
+# Production checks
 
-Owner of shared runtime, tokens and environment checks for [SKILL.md](../SKILL.md). Load when you change shared runtime or tokens, or the environment fails.
+Owner of the skill’s shared machinery for [SKILL.md](../SKILL.md): the environment doctor, the skill-wide checks, tokens, the runtime pipeline and library refresh, in-page runtime adapters, the size budget and generator scripts. Load when you change shared runtime, tokens, assets or scripts, or when the environment fails. Building one story needs none of this; that is [SKILL.md](../SKILL.md).
 
-Contents: [Runtime pipeline and library refresh](#runtime-pipeline-and-library-refresh) · [In-page runtimes are registry adapters, never shared.mjs](#in-page-runtimes-are-registry-adapters-never-sharedmjs) · [Size budget](#size-budget) · [One-shot and generator scripts](#one-shot-and-generator-scripts)
+Contents: [Tokens](#tokens) · [Runtime pipeline and library refresh](#runtime-pipeline-and-library-refresh) · [In-page runtimes are registry adapters, never shared.mjs](#in-page-runtimes-are-registry-adapters-never-sharedmjs) · [Size budget](#size-budget) · [One-shot and generator scripts](#one-shot-and-generator-scripts)
 
 If a check fails for an environment reason, run `node .agents/skills/vpk-html/scripts/build.mjs --doctor` (add `--online` for `gh`/`twg` auth). In sandboxed agent shells, commands that launch Chromium, write under `.agents/skills/`, or write `~/.config/vpk/` must run unsandboxed, and node needs `OPENSSL_CONF=/dev/null`.
 
-Run these checks after changing the skill, templates, theme, scripts, assets, or examples:
+Run these after changing the skill’s scripts, kit, assets, tokens or examples:
 
 ```bash
 node .agents/skills/vpk-html/scripts/ensure-fonts.mjs
 node .agents/skills/vpk-html/scripts/build.mjs --sync
 node .agents/skills/vpk-html/scripts/build.mjs --check-evals
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library --check
-pnpm run lint
-pnpm run typecheck
+node --test ".agents/skills/vpk-html/scripts/**/*.test.{js,mjs}"
 ```
 
-When changing the shared color/font contract, edit `references/tokens.json`, then regenerate and check the mirrored CSS:
+After a kit change, rebuild both example documents and EU26 (`node artifacts/vpk-html/eu26-animation-explained/_figures/build-explorer.mjs`); `VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/story/story-figures.browser.test.mjs` (unsandboxed) drives both examples through every mode. A user’s story is checked per [verification](verification.md), with each document kept in its own folder at `artifacts/vpk-html/<slug>/`.
 
-```bash
-node .agents/skills/vpk-html/scripts/build.mjs --write-styles
-node .agents/skills/vpk-html/scripts/build.mjs --sync
+## Tokens
+
+Every colour comes from the VPK app’s design tokens (ADS, `@atlaskit/tokens`). `scripts/ads-tokens.mjs` maps each role (`--paper`, `--ink`, `--muted-text`, `--ill-*`, `--rule`, the code and status roles) to an ADS token, resolves it from the `atlassian-light` and `atlassian-dark` themes, and writes plain hex into [tokens.json](tokens.json). `build.mjs --write-styles` mirrors that into the root `styles.css`, and every document embeds the resolved block with a full `[data-theme="dark"]` copy, so documents stay offline and never link `@atlaskit/tokens`. Contrast is checked by `tokens.test.js` and `iso/palette.test.mjs`. The one saturated figure hue is the accent pair in `scripts/iso/accent.mjs` (ADS orange `--ill-accent`).
+
+```sh
+node .agents/skills/vpk-html/scripts/ads-tokens.mjs            # regenerate references/tokens.json from @atlaskit/tokens
+node .agents/skills/vpk-html/scripts/build.mjs --write-styles  # mirror it into styles.css, then --refresh-library
+node .agents/skills/vpk-html/scripts/ads-tokens.mjs --check    # fail when tokens.json or iso/accent.mjs drifts from ADS
+node .agents/skills/vpk-html/scripts/build.mjs --sync          # fail when styles.css drifts from tokens.json
 ```
 
-Do not hand-edit token copies into individual demos or templates.
-
-Routine user renders require:
-
-```bash
-node .agents/skills/vpk-html/scripts/build.mjs --check-placeholders artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/build.mjs --verify artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/check-html.mjs artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/build.mjs --check-content artifacts/vpk-html/<slug>/<slug>.html
-```
-
-Each generated user artifact should live in its own ignored folder at `artifacts/vpk-html/<slug>/`. Keep PDFs, screenshots, and local validation captures for that artifact inside the same folder, using a nested `screenshots/` folder when there are many images.
+Never hand-edit token copies into a document, an asset or a figure; route colours through `var(--…)` so dark theme follows.
 
 ## Runtime pipeline and library refresh
 
-Every runtime that ships inside an HTML file (shared CSS, fonts, theme toggle, document nav runtime, SMIL starter, in-page runtime modules, and the enhancement chrome) reaches the file through one pipeline, `scripts/runtime/pipeline.mjs`, with two commands:
+Every runtime that ships inside a library HTML file (shared CSS, fonts, theme toggle, SMIL starter, in-page runtime modules, and the enhancement chrome) reaches the file through one pipeline, `scripts/runtime/pipeline.mjs`, with two commands:
 
 ```bash
-# Committed skill library: demos, diagrams, illustrations, index.html
+# Committed skill library: asset demos, diagrams, illustrations, index.html
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library          # write
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library --check  # drift guard, exit 1 on drift
-# A user artifact (the same pipeline, steps chosen by path)
-node .agents/skills/vpk-html/scripts/build.mjs --inject-runtime artifacts/vpk-html/<slug>/<slug>.html
 ```
 
-Both write under `.agents/skills/` or `artifacts/`, so run them unsandboxed. `inject-enhancements.mjs` and `build-index.mjs` are aliases of `--refresh-library` (they print a note and accept `--check`). `index.html` is generated by the refresh from `build-index.mjs` `SECTIONS`, with the refreshed demo sizes; edit the generator, never `index.html`.
+It writes under `.agents/skills/`, so run it unsandboxed. `inject-enhancements.mjs` and `build-index.mjs` are aliases of `--refresh-library` (they print a note and accept `--check`). `index.html` is generated by the refresh from `build-index.mjs` `SECTIONS`, with the refreshed demo sizes; edit the generator, never `index.html`.
 
 The kind of a file comes from its path relative to the skill root (symlinked `.claude/skills/…` paths resolve to the same kind):
 
@@ -58,17 +50,14 @@ The kind of a file comes from its path relative to the skill root (symlinked `.c
 | `index.html` | index | retrofit, font-faces, theme, runtimes, enhancements |
 | `assets/demos/*.html` | demo | retrofit, font-faces, theme, runtimes, enhancements |
 | `assets/diagrams/*.html`, `assets/illustrations/*.html` | diagram, illustration | retrofit, font-faces, runtimes |
-| anything else (user artifacts) | artifact | font-faces, theme, runtimes, enhancements |
 
-Order rule: `retrofit → font-faces → theme → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration primitives get no theme, docnav or enhancement chrome because their `<svg>` blocks are pasted into documents that already carry it.
+Order rule: `retrofit → font-faces → theme → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration assets get no theme or enhancement chrome because the story kit reads only their `<svg>`. Story documents (the examples, EU26, every user story) are not library files: `buildStory()` calls the same pipeline for the theme and figure runtimes as it writes the file, and turns the enhancement chrome off (`data-vpk-enhancements="off"`). Rebuild a story with its build file, never with `--refresh-library` or `--inject-runtime`.
 
 Run `--refresh-library` after any committed-HTML edit, any runtime or shared CSS edit, and any dependency update that touches `@atlaskit/icon` (its glyphs are baked into the theme runtime and the enhancement block). `library.test.js` enforces the fixed point in CI and fails with the file list and this fix.
 
-For artifacts, `--inject-runtime` also repairs corrupted `@font-face` descriptors, normalises autoplay SMIL to the gated form and adds the shared starter, and adds the enhancement chrome (control palette, theme-toggle styling, scroll fades, figure lightbox). Hand-built artifacts gain chrome they never had.
-
 ## In-page runtimes are registry adapters, never shared.mjs
 
-In-page runtimes never go into `scripts/shared.mjs`. Each one is an adapter `scripts/runtime/<id>.mjs` registered in `scripts/runtime/registry.mjs` (`RUNTIME_STEPS`, first-insertion order: `smil-starter`, `review`, `lab`, `iso`, `anatomy-hero`), with its domain logic in `scripts/<domain>/`. An entry is `{ id, kinds, apply(html, ctx) }` or `defineMarkedRuntime({ id, kinds, appliesTo, build, normalize?, legacy?, budgetBytes })` from `scripts/runtime/define.mjs`:
+In-page runtimes never go into `scripts/shared.mjs`. Each one is an adapter `scripts/runtime/<id>.mjs` registered in `scripts/runtime/registry.mjs` (`RUNTIME_STEPS`, first-insertion order: `smil-starter`, `iso`, `anatomy-hero`), with its domain logic in `scripts/<domain>/`. An entry is `{ id, kinds, apply(html, ctx) }` or `defineMarkedRuntime({ id, kinds, appliesTo, build, normalize?, legacy?, budgetBytes })` from `scripts/runtime/define.mjs`:
 
 | Part | Rule |
 | --- | --- |

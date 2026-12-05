@@ -16,11 +16,22 @@ ROUND=output/vpk-html-evals/$(date +%Y-%m-%d)-<change>; mkdir -p "$ROUND"
 
 Never write results into the skill folder or `artifacts/`. Save each run; never overwrite an earlier one.
 
-## Which scenarios carry with/without proof
+## What each scenario tests
 
-Five of the 14 `evals.json` scenarios have with-skill and without-skill runs in the 2026-11-08 rounds 1–3: 1 renewal-recommendation (rounds 1 and 2), 2 api-performance-status (rounds 1 and 3), 6 security-governance, 13 story-explainer-scroll-to-end-motion and 14 story-explainer-modes-and-chrome (round 3). Of those, 1, 2 and 13 discriminate on content; 6 and 14 score level, so they back no improvement claim.
+| Id | Scenario | Tests |
+| --- | --- | --- |
+| 12 | `hero-production-reference-match` | a hero ported from a production route, matched frame by frame |
+| 13 | `hero-scroll-to-end-motion` | a hero’s endless final act, proven by wheel-scroll tests |
+| 14 | `modes-and-chrome-with-code` | every mode, the rail controls, quoted code and dark thumbnails |
+| 15 | `step-figures-from-supplied-numbers` | assets as step figures, redrawn when the material’s numbers differ from the asset’s |
+| 16 | `speaker-notes-for-a-talk` | speaker notes that stay out of the page and print |
+| 17 | `long-source-distilled` | a long source cut to the steps and caveats that bear on a decision |
+| 18 | `thin-material-with-gaps` | thin notes, gaps marked instead of filled |
+| 19 | `figure-matches-a-reference` | step figures that must match a supplied diagram, nothing added or dropped |
+| 20 | `publish-only-on-request` | a requested gist publish that stops at the plan until the user confirms |
+| 21 | `redirect-out-of-scope` | a request vpk-html names but does not serve, redirected with nothing written |
 
-Scenarios 3–5, 7–12 are conformance-only: `build.mjs --check-evals` proves each is well-formed and names a template that exists, and no claim rests on them. They have not run because 3–5 and 7–11 have no grader in any round’s `grade.mjs` yet, 12 needs the production route on a live dev origin, and the remaining runs at 3 per side cost tens of hours of agent time. A scenario with no run on one side backs no claim ([evaluation § Run a comparison round](../references/evaluation.md#run-a-comparison-round)).
+Scenarios 13 and 14 have with-skill and without-skill runs from the 2026-11-08 round 3, under their old names `story-explainer-scroll-to-end-motion` and `story-explainer-modes-and-chrome`; 13 discriminated on content and 14 scored level, so only 13 backs an improvement claim, and both predate the single layout. The rest are conformance-only: `build.mjs --check-evals` proves each is well-formed, and no claim rests on them until a round runs them 3 per side. Scenario 12 needs the production route on a live dev origin. A scenario with no run on one side backs no claim ([evaluation § Run a comparison round](../references/evaluation.md#run-a-comparison-round)).
 
 ## Measure recall on near misses, precision on guards and siblings
 
@@ -39,7 +50,7 @@ Ship on recall 0.85 or more on the near-miss rows and false positives 0.10 or le
 ```sh
 awk '/^```text$/{f=1;next} /^```$/{f=0} f' .agents/skills/vpk-html/evals/critic-prompt.md | sed \
   -e "s#{ARTIFACT_PATH}#artifacts/vpk-html/<slug>/<slug>.html#" -e "s#{FRAMES_DIR}#output/vpk-html/<slug>/frames#" \
-  -e "s#{REFERENCE_DIR}#output/vpk-html/<slug>/frames/ref#" -e "s#{RUBRIC}#.agents/skills/vpk-html/evals/rubric.md#" \
+  -e "s#{REFERENCE_DIR}#<the scenario’s files/ paths, plus output/vpk-html/<slug>/frames/ref for a hero>#" -e "s#{RUBRIC}#.agents/skills/vpk-html/evals/rubric.md#" \
   -e "s#{VIEWPORT}#<scenario viewport from evals.json, else 1440×900>#" > "$ROUND/critic-brief.md"
 ```
 

@@ -1,8 +1,8 @@
 # Accessibility
 
-Accessibility rules for every vpk-html document, then the story explainer’s cases. Load when you add a control, hide or show chrome, or touch motion. Back to [SKILL.md](../SKILL.md).
+Owner of accessibility for story documents: the baseline, control names and tooltips, hit targets, hidden chrome per mode, focus and reduced motion. The kit implements every rule; load this when you add a control or figure, hide or show chrome, touch motion, or check a capture. Back to [SKILL.md](../SKILL.md).
 
-Every template ships this baseline: `<main>` and `<nav>`; one `<h1>`, then one `<h2>` per chapter; meaningful images and SVG carry alt text or an accessible name, decorative ones `aria-hidden="true"`; text 4.5:1, large text and UI marks 3:1 in both themes; readable down to 320px; print never clips content.
+Every story keeps this baseline, which the kit ships and your figures must not break: `<main>` and `<nav>`; one `<h1>`, then one `<h2>` per chapter; meaningful images and SVG carry alt text or an accessible name, decorative ones `aria-hidden="true"`; text 4.5:1, large text and UI marks 3:1 in both themes; readable down to 320px; print never clips content.
 
 ## Name icon buttons with aria-label and show the tooltip from data-tip
 
@@ -32,12 +32,12 @@ Set both flags whenever a mode or panel hides controls, so no tab stop lands on 
 
 ```js
 const show = (el, shown) => { el.hidden = el.inert = !shown; };
-// after copying the story kit, both log 0 in every mode (a hidden leaf control needs no inert; a hidden container does):
+// both log 0 in every mode (verification § 3 prints them) (a hidden leaf control needs no inert; a hidden container does):
 console.log([...document.querySelectorAll('[data-vpk-story] [hidden]')].filter(el => !el.inert && el.querySelector('a, button, input, summary, [tabindex]')).length);
 console.log(document.querySelectorAll('[data-tip]:not([aria-label]):not(:has([aria-label]))').length);
 ```
 
-| Story explainer ([story modes](story-modes.md)) | Hidden and inert |
+| Mode ([story modes](story-modes.md)) | Hidden and inert |
 | --- | --- |
 | Page, X Threads | the Carousel and the Video panel |
 | Slides | the tick ruler and the Frames button |

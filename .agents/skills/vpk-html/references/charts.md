@@ -1,12 +1,12 @@
 # vpk-html Charts
 
-Owner of data charts for [SKILL.md](../SKILL.md). Load when you draw a data chart.
+Owner of the chart assets’ look, motion and interaction for [SKILL.md](../SKILL.md). Load when you edit a chart asset or redraw one as an inline step figure. Choosing a chart for a step is [CHEATSHEET](../CHEATSHEET.md); structural diagrams are [diagrams](diagrams.md).
 
-This is the foundation and catalog for charts and data diagrams. Structural diagrams remain covered in `references/diagrams.md`.
+In a story a chart is a still step figure: the kit strips the motion classes, tooltips and focus stops below, so the static chart must carry every label and value. The motion and interaction sections apply to the assets and their demos.
 
 ## Charts take the paper look and stay grayscale
 
-Charts follow the one paper look in [paper system](paper-system.md) § 4: an anchored chart uses the figure page (card, ring, corner furniture and a live readout), and inline charts share the code-block card.
+Charts follow the one paper look in [paper system](paper-system.md) § 4: a step’s chart sits alone on the figure page, with no readout or card furniture of its own.
 
 | Wrong | → Right |
 |---|---|
@@ -28,7 +28,7 @@ Charts follow the one paper look in [paper system](paper-system.md) § 4: an anc
 
 ## Animate with the shared chart utilities
 
-Shared chart animation CSS comes from `scripts/shared.mjs` and is emitted into `styles.css` and every template’s shared identity block.
+Shared chart animation CSS comes from `scripts/shared.mjs` and is emitted into `styles.css` and every asset page.
 
 | Utility | Effect | Use on |
 |---|---|---|
@@ -44,7 +44,7 @@ Prefer these utilities. SMIL is allowed for motion they can’t express, under `
 
 ## Wire interaction through the inline chart runtime
 
-Use the inline `data-vpk-chart-runtime` pattern from `scripts/shared.mjs`. It is dependency-free and copyable into single-file templates. `assets/diagrams/line-chart.html` is the worked scaffold: figure block, caption, direct value labels, focal mark, animation classes, tooltip hooks, legend toggles, `data-series` grouping and keyboard traversal.
+Use the inline `data-vpk-chart-runtime` pattern from `scripts/shared.mjs`. It is dependency-free and inline. `assets/diagrams/line-chart.html` is the worked scaffold: figure block, caption, direct value labels, focal mark, animation classes, tooltip hooks, legend toggles, `data-series` grouping and keyboard traversal.
 
 | Element | Attributes | Runtime behavior |
 |---|---|---|

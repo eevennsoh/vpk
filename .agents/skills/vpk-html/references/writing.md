@@ -4,7 +4,7 @@ Owner of visible prose for [SKILL.md](../SKILL.md). Load when you write any visi
 
 The renderer provides structure, not claims. The agent distills the source accurately, then writes every visible word. The reader gets the point in a 30-second scan and can audit the detail in a deeper read.
 
-Precedence: genre order and the user’s requested voice outrank "lead with the answer". That covers math (prerequisites before definitions, intuition before proof, worked examples before exercises), narrative and feature essays, resumes, interviews, editorial, decks, and X threads. Do not apply the sentence rules to creative copy. Source discipline still applies to every word.
+Precedence: genre order and the user’s requested voice outrank "lead with the answer". That covers math (prerequisites before definitions, intuition before proof, worked examples before exercises), narrative, interviews and editorial material. Do not apply the sentence rules to creative copy. Source discipline still applies to every word.
 
 Adapted from vpk-explain `references/writing.md`, whose checklist adapts [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill) (MIT). STE-inspired plain English, not ASD-STE100 compliance.
 
@@ -67,7 +67,7 @@ Examples are illustrative. Real text uses only the source’s facts.
 
 ## Review checklist
 
-Run it on the distilled notes before you fill the template. Run it again on the finished text.
+Run it on the distilled notes before you write the steps. Run it again on the finished steps.
 
 | # | Ask |
 | --- | --- |

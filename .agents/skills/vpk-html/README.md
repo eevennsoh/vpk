@@ -2,37 +2,37 @@
 
 <!-- vpk-html-catalog-counts: diagrams=61 demos=91 -->
 
-Offline, single-file HTML documents for the VPK monorepo, including two-column story explainers whose figure scrubs with the text (repo-only: the story kit lives in `scripts/story/`). **[See the index →](index.html)** Agents start at [SKILL.md](SKILL.md), whose hard rules set the look.
+vpk-html turns supplied material into one offline, single-file HTML document in one layout, the story layout: steps read beside a figure, which the reader switches between Page, Slides, X Threads and Video inside the document. The document carries its own actions: speaker notes, Export to PDF, Download and Publish to Gist. Agents start at [SKILL.md](SKILL.md). **[See the gallery →](index.html)**
 
-vpk-html uses [kami’s](https://github.com/tw93/Kami) template-edit architecture: copy an HTML template, fill its `{{placeholders}}` with real content, and ship one self-contained file.
+The story kit lives in `scripts/story/` and imports VPK app code, so it builds only inside the VPK repository.
 
 ## What you get
 
-- **61 SVG diagram/chart primitives** at `assets/diagrams/`, to embed inside any template.
-- **12 technical illustration exemplars** at `assets/illustrations/`: five hand-drawn SVGs and seven iso-kit figures built from JSON briefs. `assets/demos/demo-illustration-gallery.html` gathers them; the hairline, anatomy, anatomy WebGL and teardown galleries are separate demos.
-- **91 HTML demos** at `assets/demos/`, counted as top-level `.html` files.
-- **A story-explainer kit** (Page, Slides, X Threads, Video) copied from the reference artifact per [story modes](references/story-modes.md).
-- **Figure engines**: the iso kit, the anatomy hero, hairline and anatomy-gl ([figure engines](references/figure-engines.md)).
+- **The story kit** at `scripts/story/`: `buildStory()` writes the whole document from a list of steps ([kit README](scripts/story/README.md)).
+- **Two example documents** at `assets/examples/`, plus the EU26 hero story at `artifacts/vpk-html/eu26-animation-explained/`.
+- **61 SVG diagram/chart primitives** at `assets/diagrams/` and **12 technical illustrations** at `assets/illustrations/`, used as step figures ([CHEATSHEET](CHEATSHEET.md)).
+- **91 HTML demos** at `assets/demos/`, one page per asset plus the illustration and engine galleries, counted as top-level `.html` files.
+- **Figure engines** for heroes: the iso kit, the anatomy hero, hairline and anatomy-gl ([figure engines](references/figure-engines.md)).
 - **Contract and content IR**: `<slug>.content.json`, checked by `build.mjs --check-content` (schemas in `references/schemas/`).
 - PDF, MP4 and publishing tracks.
-- **Evals** in `evals/`: frozen task scenarios, trigger queries, a rubric and a critic brief ([evals](evals/README.md)).
+- **Evals** in `evals/`: task scenarios, trigger queries, a rubric and a critic brief ([evals](evals/README.md)).
 
 ## Invoking the skill
 
-Name the skill in Claude Code, Codex or Cursor: `/vpk-html` with the material to render. Add `--github` to go live on GitHub Pages; [publish](references/publish.md) owns every publishing track. [CHEATSHEET](CHEATSHEET.md) maps intent to template and diagram.
+Name the skill in Claude Code, Codex or Cursor: `/vpk-html` with the material to render. Add `--github` to go live on GitHub Pages; [publish](references/publish.md) owns every publishing track.
 
 ## Quick start
 
 ```bash
-mkdir -p artifacts/vpk-html/my-doc
-# write the contract and content IR first: references/contract.md
+mkdir -p artifacts/vpk-html/my-doc/_figures
+# write the contract sidecar (references/contract.md), _figures/content.mjs and _figures/build.mjs (SKILL.md § Phase C)
 node .agents/skills/vpk-html/scripts/build.mjs --check-content artifacts/vpk-html/my-doc/my-doc.content.json
-# replace every double-brace placeholder; leave the CSS alone
-node .agents/skills/vpk-html/scripts/build.mjs --check-placeholders artifacts/vpk-html/my-doc/my-doc.html
+node artifacts/vpk-html/my-doc/_figures/build.mjs
 node .agents/skills/vpk-html/scripts/build.mjs --verify artifacts/vpk-html/my-doc/my-doc.html
+node .agents/skills/vpk-html/scripts/check-html.mjs artifacts/vpk-html/my-doc/my-doc.html
 ```
 
-Each artifact keeps its HTML, sidecar, PDFs and captures in `artifacts/vpk-html/<slug>/`.
+Each story keeps its HTML, sidecar, build file and any PDF in `artifacts/vpk-html/<slug>/`; captures go to `output/vpk-html/<slug>/`. To see a finished one, build an example: `node .agents/skills/vpk-html/assets/examples/support-automation-review/build.mjs`.
 
 ## Commands
 
@@ -42,23 +42,24 @@ Each artifact keeps its HTML, sidecar, PDFs and captures in `artifacts/vpk-html/
 
 | Path | Purpose |
 |---|---|
-| `SKILL.md`, `CHEATSHEET.md`, `llms.txt` | Agent router, intent lookup, machine index |
-| `index.html` | Demo catalog |
-| `assets/diagrams/`, `assets/illustrations/`, `assets/demos/` | The catalog counted above |
+| `SKILL.md`, `CHEATSHEET.md`, `llms.txt` | Agent workflow, intent → asset lookup, machine index |
+| `index.html` | The gallery: example documents, then every asset (generated by `build-index.mjs`) |
+| `scripts/story/` | The story kit |
+| `assets/examples/` | Example documents, each with its `content.mjs` and `build.mjs` |
+| `assets/diagrams/`, `assets/illustrations/`, `assets/demos/` | The asset library counted above |
 | `assets/fonts/` | Geist fonts |
 | `styles.css`, `references/tokens.json` | Shared stylesheet and its token source |
 | `references/` | One owner per topic; [SKILL.md § Read when](SKILL.md#read-when) says when to load each |
 | `evals/` | Scenarios, triggers, rubric, critic brief |
-| `scripts/` | Build, checks, runtime, and the `iso/`, `anatomy/`, `anatomy-gl/`, `hairline/`, `figures/`, `media/`, `code/` kits |
+| `scripts/` | Build and checks, runtime pipeline, and the `iso/`, `anatomy/`, `anatomy-gl/`, `hairline/`, `figures/`, `media/`, `code/` kits |
 
 ## License
 
-Inherits the VPK monorepo license. The 8 base templates and the original 14 diagram primitives are ported from [tw93/kami](https://github.com/tw93/Kami) (MIT) and re-skinned; their layout structure and SVG geometry are kami’s work. The 20 engineering templates and later chart additions are original vpk-html work. See [LICENSE](LICENSE) for vendored code.
+Inherits the VPK monorepo license. The original 14 diagram primitives are ported from [tw93/kami](https://github.com/tw93/Kami) (MIT) and re-skinned; their SVG geometry is kami’s work. The story kit and later assets are original vpk-html work. See [LICENSE](LICENSE) for vendored code.
 
 ## Acknowledgements
 
-- Kami by [@tw93](https://github.com/tw93): template architecture, diagram primitives, demo curation.
-- html-effectiveness by [@ThariqS](https://github.com/ThariqS): the engineering use-case catalog.
+- Kami by [@tw93](https://github.com/tw93): diagram primitives, contract and content-IR coverage.
 - anatomy by wheresryan22 (MIT): hero kit, audit and line check, vendored at `scripts/anatomy/vendor/`.
 - sugar-high (MIT): build-time code highlighting, vendored in `scripts/code/`.
 - Geist and Geist Mono fonts are committed locally for offline use.

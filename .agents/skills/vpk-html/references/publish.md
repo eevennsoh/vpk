@@ -4,7 +4,7 @@ Owner of publishing and sharing for [SKILL.md](../SKILL.md). Load when the user 
 
 Contents: [Commands](#commands) · [Show the plan, publish only after the user agrees](#show-the-plan-publish-only-after-the-user-agrees) · [Preflight](#preflight) · [Artifacts: viewer check, plan, then publish through twg](#artifacts-viewer-check-plan-then-publish-through-twg) · [A gist hands over the file, secret by default](#a-gist-hands-over-the-file-secret-by-default) · [What each viewer allows](#what-each-viewer-allows) · [Run publishing unsandboxed](#run-publishing-unsandboxed)
 
-Publishing is outward-facing: the HTML must pass Phase E first, and every target except GitHub Pages under `/vpk-html --github` is plan-then-confirm.
+Publishing is outward-facing: the story must pass Phase E first, and every target except GitHub Pages under `/vpk-html --github` is plan-then-confirm.
 
 | Target | Command | Readers get | Notes |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ node .agents/skills/vpk-html/scripts/build.mjs --publish artifacts artifacts/vpk
 node .agents/skills/vpk-html/scripts/build.mjs --publish gist artifacts/vpk-html/<slug>/<slug>.html --confirm
 ```
 
-Shared options: `--include-review` allows embedded review comments (P4), and `--allow-local-paths` downgrades P2 to a warning. There is no `--publish github`; `--github` runs the same preflight.
+Shared option: `--allow-local-paths` downgrades P2 to a warning. There is no `--publish github`; `--github` runs the same preflight.
 
 Exit codes: 0 when the plan or the publish succeeded, 1 for a preflight error or a failed publish, 2 for an unknown target or a missing file.
 
@@ -50,7 +50,6 @@ Exit codes: 0 when the plan or the publish succeeded, 1 for a preflight error or
 | P1 `secret` | error, no override | a credential pattern from `scripts/secret-scan.mjs` matches; previews never echo the secret |
 | P2 `local-path` | error (warning with `--allow-local-paths`) | `/Users/<name>/`, `/home/<name>/`, `C:\Users\` or `file:///`, after URLs are blanked so `https://example.com/home/x/` never matches |
 | P3 `local-url` | warning | `localhost`, `127.0.0.1`, `0.0.0.0` or `*.localhost` URLs |
-| P4 `review-data` | error unless `--include-review` | the `data-vpk-review` island holds comments |
 | P5 `data-needed` | warning | `[DATA NEEDED:` markers remain |
 | P6 `size` | warning | over the 1.57 MB data-URL budget; Artifacts and Pages load it, data: URL previews render it blank |
 
@@ -84,23 +83,23 @@ Outside the VPK repository (no `scripts/publish-artifact.mjs`), the command prin
 
 GitHub shows gist HTML as source: recipients open Raw, save the file and open it in a browser. Prefer Pages or Artifacts for viewing, and a gist for handing over the file.
 
-A story document served by VPK dev (`/api/vpk-html/<page>`) also publishes from its own **Publish to Gist** button, after a confirm dialog. `POST /api/vpk-html/publish-gist` accepts catalog pages and local artifacts (`local/artifacts/vpk-html/**`, `local/output/vpk-html*/**`) and creates a secret gist only after `prepublishScan` (P1–P5 above) finds no error; otherwise it answers 422 with the findings, which name the check, rule and offset but never any part of a matched secret, and `gh` never runs. It refuses non-local requests (403) and answers 404 in production. It does not record the gist in the registry; use `--publish gist` to update one in place.
+A story served by VPK dev (`/html?page=local/artifacts/vpk-html/<slug>/<slug>.html`, which frames `/api/vpk-html/local/…`) also publishes from its own **Publish to Gist** button, after a confirm dialog. `POST /api/vpk-html/publish-gist` accepts catalog pages and local artifacts (`local/artifacts/vpk-html/**`, `local/output/vpk-html*/**`) and creates a secret gist only after `prepublishScan` (the P rows above) finds no error; otherwise it answers 422 with the findings, which name the check, rule and offset but never any part of a matched secret, and `gh` never runs. It refuses non-local requests (403) and answers 404 in production. It does not record the gist in the registry; use `--publish gist` to update one in place.
 
 ## What each viewer allows
 
 Probed 2026-10-11 in headless Chromium with the Artifacts harness (`sandbox="allow-scripts"`, the strictest plausible flags). Re-run `node .agents/skills/vpk-html/scripts/probes/artifacts-viewer-capabilities.mjs` (unsandboxed) and update this table when the numbers change.
 
-| Viewer | Renders | localStorage | Download (JSON, reviewed copy) | Copy for agent | Popups (X intents) | Live send |
-| --- | --- | --- | --- | --- | --- | --- |
-| Local file (`file://`, Chromium) | yes | yes; all local files share one origin | yes | yes | yes | no |
-| GitHub Pages | yes | yes | yes | yes | yes | no |
-| Atlassian Artifacts (`sandbox="allow-scripts"`) | yes (srcdoc, opaque origin) | throws; the runtimes fall back to memory | blocked | `execCommand` fallback only; the Clipboard API is blocked | blocked | no (CSP `connect-src`) |
-| Gist | source only | n/a | via Raw | n/a | n/a | no |
-| Inside VPK, dev only (`/html` iframe) | yes | yes | yes | yes | yes | yes: catalog pages, srcdoc and local artifacts in VPK dev; production frames are sandboxed behind a dev-only banner |
-| A story served by VPK dev (`/api/vpk-html/<page>`) | yes | yes | yes, the served file | n/a | n/a | notes sync and Publish to Gist |
-| Slack upload, email attachment, Confluence attachment preview | pending the review loop’s manual transport matrix | | | | | |
+What the story’s document actions do in each viewer. The capability columns come from the probe; Download and Publish follow the kit’s host detection ([story modes](story-modes.md#one-figure-one-clock-four-ways-to-read-it)).
 
-Rule from the probe: Artifacts is a **view-and-copy** channel. A reviewer who must download a review or save a reviewed copy gets the HTML file itself. With `allow-scripts allow-downloads allow-popups`, downloads and popups work but the Clipboard API stays blocked. The live viewer’s real flags are confirmed only by a user-approved live publish.
+| Viewer | Renders | Reader notes | Download | Notes sync, Publish to Gist |
+| --- | --- | --- | --- | --- |
+| Local file (`file://`, Chromium) | yes | `localStorage`; all local files share one origin | hidden | hidden |
+| GitHub Pages | yes | `localStorage` | yes, the served file | hidden |
+| Atlassian Artifacts (`sandbox="allow-scripts"`) | yes (srcdoc, opaque origin) | `localStorage` throws, so notes are not saved | hidden: a srcdoc frame is not http(s) | hidden (CSP `connect-src`) |
+| Gist | source only; Raw gives the file | n/a | n/a | n/a |
+| VPK dev, `/html?page=local/artifacts/vpk-html/<slug>/<slug>.html` | yes | `localStorage` plus the host | yes, the served file | yes |
+
+Artifacts is a **view-and-copy** channel: a reader who needs the file gets the HTML itself. With `allow-scripts allow-downloads allow-popups`, downloads work but the Clipboard API stays blocked. The live viewer’s real flags are confirmed only by a user-approved live publish.
 
 ## Run publishing unsandboxed
 
