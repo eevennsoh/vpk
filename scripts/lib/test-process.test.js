@@ -1,9 +1,14 @@
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const { randomUUID } = require("node:crypto");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const test = require("node:test");
 
-const { UNIT_BATCH_MARKER_ENV, findMarkedProcesses, groupAlive, groupMemberStates, isGroupTracked, killGroup, spawnInGroup } = require("./test-process.js");
+const { SPAWN_LEDGER_ENV, UNIT_BATCH_MARKER_ENV, findMarkedProcesses, groupAlive, groupMemberStates, isGroupTracked, killGroup, selectBatchRows, spawnInGroup, spawnLedgerPath } = require("./test-process.js");
+
+const SPAWN_RECORDER = path.join(__dirname, "record-detached-spawns.js");
 
 const processTableReadable = findMarkedProcesses("probe") !== null;
 
@@ -41,6 +46,113 @@ test("findMarkedProcesses finds a process by the batch marker in its environment
 	assert.deepEqual(findMarkedProcesses(randomUUID()), []);
 	await killGroup(child);
 	assert.deepEqual(findMarkedProcesses(marker), []);
+});
+
+// macOS shows no environment for /bin/bash, so the marker alone never finds these shells.
+const SHELL_LOOP = "while :; do sleep 1; done";
+
+test("findMarkedProcesses finds a shell that a finished batch orphaned in its process group", { skip: processTableReadable ? false : "needs a readable process table" }, async (t) => {
+	const marker = randomUUID();
+	const tag = `orphan-shell-${marker}`;
+	// Stands in for a batch: leads its own group, starts a shell there and exits at once.
+	const batch = spawnInGroup(process.execPath, ["-e", `require("node:child_process").spawn("/bin/bash", ["-c", ${JSON.stringify(SHELL_LOOP)}, ${JSON.stringify(tag)}], { stdio: "ignore" }).unref()`], {
+		env: { ...process.env, [UNIT_BATCH_MARKER_ENV]: marker },
+		stdio: "ignore",
+	}, { t });
+	await new Promise((resolve) => batch.once("exit", resolve));
+
+	const found = findMarkedProcesses(marker, { groups: [batch.pid] });
+	const shell = found.find((row) => row.command.includes(tag));
+	assert.ok(shell, `the orphaned shell is found: ${JSON.stringify(found)}`);
+	assert.match(shell.command, /^\/bin\/bash -c /u);
+	assert.deepEqual(findMarkedProcesses(randomUUID(), { groups: [] }), []);
+	await killGroup(batch);
+	assert.deepEqual(findMarkedProcesses(marker, { groups: [batch.pid] }), []);
+});
+
+test("findMarkedProcesses finds the shell a marked process started", { skip: processTableReadable ? false : "needs a readable process table" }, async (t) => {
+	const marker = randomUUID();
+	const tag = `child-shell-${marker}`;
+	// A leaked, detached node process (found by its marker) that holds a shell child.
+	const script = `const shell = require("node:child_process").spawn("/bin/bash", ["-c", ${JSON.stringify(SHELL_LOOP)}, ${JSON.stringify(tag)}], { stdio: "ignore" });
+process.stdout.write(String(shell.pid) + "\\n");
+setInterval(() => {}, 1 << 30);`;
+	const child = spawnInGroup(process.execPath, ["-e", script], {
+		env: { ...process.env, [UNIT_BATCH_MARKER_ENV]: marker },
+		stdio: ["ignore", "pipe", "ignore"],
+	}, { t });
+	const shellPid = await new Promise((resolve) => child.stdout.once("data", (chunk) => resolve(Number(String(chunk).trim()))));
+
+	const found = findMarkedProcesses(marker);
+	assert.ok(found.some((row) => row.pid === child.pid), "the marked process itself");
+	assert.match(found.find((row) => row.pid === shellPid)?.command ?? "", new RegExp(tag, "u"));
+	await killGroup(child);
+	assert.deepEqual(findMarkedProcesses(marker), []);
+});
+
+test("a batch process records its detached children, and the ledger finds a detached shell", { skip: processTableReadable ? false : "needs a readable process table" }, (t) => {
+	const marker = randomUUID();
+	const tag = `detached-shell-${marker}`;
+	const directory = fs.mkdtempSync(path.join(os.tmpdir(), "spawn-ledger-test-"));
+	const ledger = spawnLedgerPath(marker, { directory, platform: "darwin" });
+	assert.equal(spawnLedgerPath(marker, { directory, platform: "linux" }), null, "Linux needs no ledger");
+	// Stands in for a test process: loads the recorder, starts a detached shell and a plain child,
+	// and exits. The shell is then in a group of its own with no parent left.
+	const script = `const { spawn } = require("node:child_process");
+spawn(process.execPath, ["-e", "0"], { stdio: "ignore" });
+const shell = spawn("/bin/bash", ["-c", ${JSON.stringify(SHELL_LOOP)}, ${JSON.stringify(tag)}], { detached: true, stdio: "ignore" });
+shell.unref();
+process.stdout.write(String(shell.pid));`;
+	const run = spawnSync(process.execPath, ["--require", SPAWN_RECORDER, "-e", script], {
+		encoding: "utf8",
+		env: { ...process.env, [SPAWN_LEDGER_ENV]: ledger, [UNIT_BATCH_MARKER_ENV]: marker },
+	});
+	const shellPid = Number(run.stdout);
+	t.after(() => {
+		// The shell this test started, by its own group id.
+		try { process.kill(-shellPid, "SIGKILL"); } catch { /* already gone */ }
+		fs.rmSync(directory, { recursive: true, force: true });
+	});
+	assert.ok(shellPid > 1, run.stderr);
+
+	const recorded = fs.readFileSync(ledger, "utf8").trim().split("\n").map((line) => line.split(" ").map(Number));
+	assert.deepEqual(recorded.map(([pid]) => pid), [shellPid], "only the detached child is recorded");
+	assert.ok(Math.abs(Date.now() - recorded[0][1]) < 60_000);
+
+	const found = findMarkedProcesses(marker, { ledger });
+	assert.match(found.find((row) => row.pid === shellPid)?.command ?? "", new RegExp(tag, "u"));
+	// A recorded pid whose process started after the record was written is someone else's.
+	const stale = path.join(directory, "stale.spawns");
+	fs.writeFileSync(stale, `${shellPid} ${Date.now() - 60_000}\n`);
+	assert.deepEqual(findMarkedProcesses(randomUUID(), { ledger: stale }), []);
+	assert.deepEqual(findMarkedProcesses(randomUUID(), { ledger: path.join(directory, "missing.spawns") }), []);
+});
+
+test("selectBatchRows follows the batch's groups and children, and nothing else", () => {
+	const entry = `${UNIT_BATCH_MARKER_ENV}=m`;
+	// Ids above any real pid, so none collides with this process.
+	const id = (n) => (n > 1 ? 10_000_000 + n : n);
+	const row = (pid, ppid, pgid, environment = []) => ({ pid: id(pid), ppid: id(ppid), pgid: id(pgid), environment });
+	const rows = [
+		row(1, 0, 1),
+		{ pid: process.pid, ppid: 1, pgid: id(500), environment: [entry] },
+		row(600, 1, 500),
+		// Orphans in the batch's group 700, and the child of one.
+		row(701, 1, 700),
+		row(702, 701, 700),
+		// A marked process leading group 800, a member of that group, and a grandchild that left it.
+		row(800, 1, 800, ["node", entry]),
+		row(801, 1, 800),
+		row(900, 801, 900),
+		// Unrelated: another marker, and a group of its own.
+		row(950, 1, 950, [`${UNIT_BATCH_MARKER_ENV}=other`]),
+		row(951, 950, 950),
+	];
+	const select = (marked, groups) => selectBatchRows(rows, marked, groups).map(({ pid }) => pid - 10_000_000);
+	assert.deepEqual(select(entry, [id(700)]), [701, 702, 800, 801, 900]);
+	assert.deepEqual(select(entry, []), [800, 801, 900]);
+	// Never launchd's group or children, whatever the caller passes.
+	assert.deepEqual(select(`${UNIT_BATCH_MARKER_ENV}=none`, [0, 1, Number.NaN]), []);
 });
 
 test("a group whose only members are zombies counts as gone", () => {

@@ -322,8 +322,8 @@ test("every checked-in not-run path exists and is listed once", async () => {
 });
 
 test("test batching groups ordinary node tests by directory and isolates vm-module tests", async () => {
-	const { ALIAS_HOOK_PATH, buildTestFileBatches } = await import("./run-js-unit-tests.mjs");
-	const alias = ["--import", ALIAS_HOOK_PATH];
+	const { ALIAS_HOOK_PATH, SPAWN_RECORDER_PATH, buildTestFileBatches } = await import("./run-js-unit-tests.mjs");
+	const alias = ["--import", ALIAS_HOOK_PATH, "--require", SPAWN_RECORDER_PATH];
 	const sourceByFile = new Map([
 		["backend/a.test.js", 'const test = require("node:test");'],
 		["backend/b.test.js", 'const test = require("node:test");'],
@@ -362,7 +362,7 @@ test("test batching groups ordinary node tests by directory and isolates vm-modu
 });
 
 test("runTestFiles invokes node:test once per batch", async () => {
-	const { ALIAS_HOOK_PATH, runTestFiles } = await import("./run-js-unit-tests.mjs");
+	const { ALIAS_HOOK_PATH, SPAWN_RECORDER_PATH, runTestFiles } = await import("./run-js-unit-tests.mjs");
 	const calls = [];
 	const sourceByFile = new Map([
 		["backend/a.test.js", 'const test = require("node:test");'],
@@ -370,26 +370,31 @@ test("runTestFiles invokes node:test once per batch", async () => {
 		["scripts/vm.test.js", "const module = new vm.SyntheticModule([], () => {});"],
 	]);
 
-	runTestFiles([...sourceByFile.keys()], {
+	const leakChecks = [];
+	await runTestFiles([...sourceByFile.keys()], {
+		leakCheck: (marker, options) => {
+			leakChecks.push({ marker, options });
+			return [];
+		},
 		readFile: (filePath) => sourceByFile.get(filePath),
 		spawn: (command, args, options) => {
 			calls.push({ args, command, options });
-			return { status: 0 };
+			return { pid: 4000 + calls.length, status: 0 };
 		},
 	});
 
-	assert.deepEqual(calls.map(({ args, command, options }) => ({ args, command, stdio: options.stdio })), [
+	assert.deepEqual(calls.map(({ args, command }) => ({ args, command })), [
 		{
 			command: process.execPath,
-			args: ["--import", ALIAS_HOOK_PATH, "--test", "backend/a.test.js", "backend/b.test.js"],
-			stdio: "inherit",
+			args: ["--import", ALIAS_HOOK_PATH, "--require", SPAWN_RECORDER_PATH, "--test", "backend/a.test.js", "backend/b.test.js"],
 		},
 		{
 			command: process.execPath,
-			args: ["--experimental-vm-modules", "--import", ALIAS_HOOK_PATH, "--test", "scripts/vm.test.js"],
-			stdio: "inherit",
+			args: ["--experimental-vm-modules", "--import", ALIAS_HOOK_PATH, "--require", SPAWN_RECORDER_PATH, "--test", "scripts/vm.test.js"],
 		},
 	]);
+	// The leak check gets each batch's marker and the process group the batch led.
+	assert.deepEqual(leakChecks, calls.map(({ options }, index) => ({ marker: options.env.VPK_UNIT_BATCH, options: { groups: [4001 + index] } })));
 	// Each batch carries its own leak-check marker on top of the runner's environment.
 	const markers = calls.map(({ options }) => options.env.VPK_UNIT_BATCH);
 	assert.ok(markers.every((marker) => /^[0-9a-f-]{36}$/u.test(marker)), "every batch has a marker");
@@ -403,9 +408,9 @@ test("a failing batch stops the run unless --keep-going, which still reports fai
 		["backend/a.test.js", 'const test = require("node:test");'],
 		["scripts/b.test.js", 'const test = require("node:test");'],
 	]);
-	const run = (keepGoing) => {
+	const run = async (keepGoing) => {
 		const calls = [];
-		const result = runTestFiles([...sourceByFile.keys()], {
+		const result = await runTestFiles([...sourceByFile.keys()], {
 			keepGoing,
 			log: () => {},
 			readFile: (filePath) => sourceByFile.get(filePath),
@@ -416,8 +421,8 @@ test("a failing batch stops the run unless --keep-going, which still reports fai
 		});
 		return { calls, status: result.status };
 	};
-	assert.deepEqual(run(false), { calls: ["backend/a.test.js"], status: 1 });
-	assert.deepEqual(run(true), { calls: ["backend/a.test.js", "scripts/b.test.js"], status: 1 });
+	assert.deepEqual(await run(false), { calls: ["backend/a.test.js"], status: 1 });
+	assert.deepEqual(await run(true), { calls: ["backend/a.test.js", "scripts/b.test.js"], status: 1 });
 	assert.equal(parseTestSelectionArgs(["--keep-going", "--file", "a.test.js"]).keepGoing, true);
 	assert.equal(parseTestSelectionArgs(["--file", "a.test.js"]).keepGoing, undefined);
 });
@@ -445,13 +450,13 @@ test("four shards cover the inventory and ordinary Butter growth exactly once wi
 });
 
 test("new batches use deterministic file weights and VM batches retain their flags", async () => {
-	const { ALIAS_HOOK_PATH, buildTestFileBatches, partitionTestBatches } = await import("./run-js-unit-tests.mjs");
+	const { ALIAS_HOOK_PATH, SPAWN_RECORDER_PATH, buildTestFileBatches, partitionTestBatches } = await import("./run-js-unit-tests.mjs");
 	const files = ["z/vm.test.js", "a/a.test.js", "a/b.test.js", "b/a.test.js", "c/a.test.js", "d/a.test.js"];
 	const batches = buildTestFileBatches(files, { readFile: (file) => file.includes("vm") ? "vm.SourceTextModule" : NODE_TEST_SOURCE });
 	const shards = partitionTestBatches(batches, {});
 	assert.deepEqual(shards.map((shard) => shard.seconds), [2, 2, 1, 1]);
 	const vm = shards.flatMap((shard) => shard.batches).find((batch) => batch.reason === "vm-modules");
-	assert.deepEqual(vm.nodeArgs, ["--experimental-vm-modules", "--import", ALIAS_HOOK_PATH]);
+	assert.deepEqual(vm.nodeArgs, ["--experimental-vm-modules", "--import", ALIAS_HOOK_PATH, "--require", SPAWN_RECORDER_PATH]);
 	assert.deepEqual(partitionTestBatches([...batches].reverse(), {}), shards);
 });
 
@@ -470,7 +475,7 @@ test("batch failures print identity, duration and summary, and preserve a nonzer
 	const { runTestFiles } = await import("./run-js-unit-tests.mjs");
 	const lines = [];
 	let clock = 0;
-	const result = runTestFiles(["a/a.test.js", "b/b.test.js"], {
+	const result = await runTestFiles(["a/a.test.js", "b/b.test.js"], {
 		readFile: () => NODE_TEST_SOURCE,
 		log: (line) => lines.push(line),
 		now: () => { clock += 250; return clock; },

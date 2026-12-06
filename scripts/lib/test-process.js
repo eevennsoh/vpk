@@ -8,12 +8,23 @@
 //
 // findMarkedProcesses: the unit runner puts a unique UNIT_BATCH_MARKER_ENV value in each batch's
 // environment, which every descendant inherits even after it is orphaned or detaches into its own
-// group. A process still carrying the marker after its batch exited is a leak.
+// group. A process still carrying the marker after its batch exited is a leak. macOS hides the
+// environment of its own binaries, so there the batch's process group is searched as well.
+//
+// recordDetachedSpawns: a detached child leaves the batch's group, so on macOS every batch
+// process writes each one it starts to the batch's spawn ledger, and findMarkedProcesses searches
+// those groups too.
 
-const { spawn, spawnSync } = require("node:child_process");
+const { ChildProcess, spawn, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 
 const UNIT_BATCH_MARKER_ENV = "VPK_UNIT_BATCH";
+const SPAWN_LEDGER_ENV = "VPK_UNIT_BATCH_SPAWNS";
+// ps reports elapsed time in whole seconds; a pid cannot come round again this fast.
+const START_SLACK_MS = 2_000;
+const RECORDING = Symbol.for("vpk.recordDetachedSpawns");
 const GROUP_EXIT_TIMEOUT_MS = 5_000;
 
 const liveGroups = new Set();
@@ -134,29 +145,112 @@ function listProcessEnvironmentsLinux() {
 	return rows;
 }
 
-function listProcessEnvironmentsDarwin() {
-	const result = spawnSync("ps", ["-axE", "-ww", "-o", "pid=,command="], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+// Where the processes of batch `marker` record their detached children, or null on Linux, where
+// the marker finds every process.
+function spawnLedgerPath(marker, { directory = os.tmpdir(), platform = process.platform } = {}) {
+	return platform === "linux" ? null : path.join(directory, `vpk-unit-batch-${marker}.spawns`);
+}
+
+// Loaded into every batch process (scripts/lib/record-detached-spawns.js): appends `pid time` to
+// the batch's ledger for each detached child, the leader of a new process group. Every
+// asynchronous spawn, fork and exec goes through ChildProcess.prototype.spawn.
+function recordDetachedSpawns({ ledger = process.env[SPAWN_LEDGER_ENV] } = {}) {
+	const original = ChildProcess.prototype.spawn;
+	if (!ledger || original[RECORDING]) return;
+	function spawnAndRecord(options) {
+		const result = original.call(this, options);
+		if (options?.detached && this.pid) {
+			try {
+				fs.appendFileSync(ledger, `${this.pid} ${Date.now()}\n`);
+			} catch {
+				// The ledger only feeds the leak check; a spawn never fails over it.
+			}
+		}
+		return result;
+	}
+	spawnAndRecord[RECORDING] = true;
+	ChildProcess.prototype.spawn = spawnAndRecord;
+}
+
+function readSpawnLedger(ledger) {
+	let text = "";
+	try {
+		text = fs.readFileSync(ledger, "utf8");
+	} catch {
+		// No detached child was started.
+	}
+	return text.split("\n").map((line) => /^(\d+) (\d+)$/u.exec(line)).filter(Boolean).map((match) => ({ pid: Number(match[1]), at: Number(match[2]) }));
+}
+
+// `[[dd-]hh:]mm:ss`, as ps prints etime.
+function elapsedSeconds(text) {
+	const [clock, days = "0"] = text.split("-").reverse();
+	const [seconds = 0, minutes = 0, hours = 0] = clock.split(":").reverse().map(Number);
+	return ((Number(days) * 24 + hours) * 60 + minutes) * 60 + seconds;
+}
+
+function listProcessesDarwin() {
+	const readAt = Date.now();
+	const result = spawnSync("ps", ["-axE", "-ww", "-o", "pid=,ppid=,pgid=,etime=,command="], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 	if (result.status !== 0) return null;
 	return result.stdout.split("\n").filter(Boolean).map((line) => {
-		const match = /^\s*(\d+)\s(.*)$/u.exec(line);
+		const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+([\d:-]+)\s(.*)$/u.exec(line);
+		if (!match) return null;
 		// ps prints the command and then the environment, space separated.
-		return match ? { pid: Number(match[1]), environment: match[2].split(" ") } : null;
+		return { pid: Number(match[1]), ppid: Number(match[2]), pgid: Number(match[3]), startedAt: readAt - elapsedSeconds(match[4]) * 1000, environment: match[5].split(" ") };
 	}).filter(Boolean);
 }
 
-// Every live process whose environment has `${UNIT_BATCH_MARKER_ENV}=${marker}`, with its command
-// line. Returns null when the process table cannot be read (for example in an agent sandbox).
-function findMarkedProcesses(marker, { platform = process.platform } = {}) {
+// The recorded group ids that still name the group the batch started. A live process that has a
+// recorded pid but started after the record was written is a later process that got the pid.
+function recordedGroups(rows, spawned) {
+	const startedAt = new Map(rows.map((row) => [row.pid, row.startedAt]));
+	return spawned.filter(({ pid, at }) => !(startedAt.get(pid) > at + START_SLACK_MS)).map(({ pid }) => pid);
+}
+
+// macOS shows no environment for Apple's own binaries (/bin/bash, /bin/zsh, /bin/sleep, …), so
+// the marker alone misses a leaked shell. Membership there also follows what the table does
+// show: the process groups in `groups`, the groups led by a process already found, and the
+// children of a process already found. A group id is not reused while a member lives, and a
+// group only takes members from its own session, which the batch or one of its descendants
+// started, so each of these is the batch's own process.
+function selectBatchRows(rows, entry, groups) {
+	const groupIds = new Set(groups.filter((id) => Number.isInteger(id) && id > 1));
+	const found = new Map();
+	let grew = true;
+	while (grew) {
+		grew = false;
+		for (const row of rows) {
+			if (found.has(row.pid) || row.pid <= 1 || row.pid === process.pid) continue;
+			if (!row.environment.includes(entry) && !groupIds.has(row.pgid) && !found.has(row.ppid)) continue;
+			found.set(row.pid, row);
+			if (row.pgid === row.pid) groupIds.add(row.pid);
+			grew = true;
+		}
+	}
+	return rows.filter((row) => found.has(row.pid));
+}
+
+// Every live process of the batch `marker`, with its command line: on Linux, each one whose
+// environment has `${UNIT_BATCH_MARKER_ENV}=${marker}`. On macOS, those plus the members of
+// `groups` (ids of process groups the caller started for the batch), of the groups recorded in
+// `ledger` (a spawnLedgerPath file), and their descendants, see selectBatchRows. Returns null
+// when the process table cannot be read (for example in an agent sandbox).
+function findMarkedProcesses(marker, { groups = [], ledger = null, platform = process.platform } = {}) {
+	const entry = `${UNIT_BATCH_MARKER_ENV}=${marker}`;
 	let rows;
 	try {
-		rows = platform === "linux" ? listProcessEnvironmentsLinux() : listProcessEnvironmentsDarwin();
+		if (platform === "linux") {
+			rows = listProcessEnvironmentsLinux().filter((row) => row.pid !== process.pid && row.environment.includes(entry));
+		} else {
+			const table = listProcessesDarwin();
+			rows = table === null ? null : selectBatchRows(table, entry, [...groups, ...recordedGroups(table, ledger ? readSpawnLedger(ledger) : [])]);
+		}
 	} catch {
 		rows = null;
 	}
 	if (rows === null) return null;
-	const entry = `${UNIT_BATCH_MARKER_ENV}=${marker}`;
 	return rows
-		.filter((row) => row.pid !== process.pid && row.environment.includes(entry))
 		.map((row) => ({ pid: row.pid, command: commandOf(row.pid) }))
 		.filter((row) => row.command !== null);
 }
@@ -174,11 +268,15 @@ function commandOf(pid) {
 }
 
 module.exports = {
+	SPAWN_LEDGER_ENV,
 	UNIT_BATCH_MARKER_ENV,
 	findMarkedProcesses,
 	groupAlive,
 	groupMemberStates,
 	isGroupTracked: (pgid) => liveGroups.has(pgid),
 	killGroup,
+	recordDetachedSpawns,
+	selectBatchRows,
 	spawnInGroup,
+	spawnLedgerPath,
 };
