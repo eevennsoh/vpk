@@ -6,7 +6,7 @@ In a story a chart is a still step figure: the kit strips the motion classes, to
 
 ## The chart look: readable first, grey tones and one accent
 
-A chart is a flat, conventional data chart that a reader understands in a few seconds: 2D geometry and axes so values read by position, in the iso kit’s language (white and lightest-tone faces, thin grey hairlines, one amber focal mark). It is never isometric or decorative. It sits alone on the figure page in the paper look of [paper system](paper-system.md) § 4. Staging: the six distribution charts (`box-plot`, `histogram`, `ridgeline`, `beeswarm`, `dot-strip`, `violin-plot`) carry this look; sections 6 to 9 of the gallery and the diagrams keep the earlier grayscale `--focal` look until the owner has reviewed this section.
+A chart is a flat, conventional data chart that a reader understands in a few seconds: 2D geometry and axes so values read by position, in the iso kit’s language (white and lightest-tone faces, thin grey hairlines, one amber focal mark). It is never isometric or decorative. It sits alone on the figure page in the paper look of [paper system](paper-system.md) § 4. Staging: the six distribution charts (`box-plot`, `histogram`, `ridgeline`, `beeswarm`, `dot-strip`, `violin-plot`) and three pilots (`line-chart`, `stacked-area`, `calendar-heatmap`) carry this look; the rest of gallery sections 6 to 9 move to it by [the recipe below](#migrate-a-chart-to-the-flat-look), and the structural diagrams keep the earlier grayscale `--focal` look.
 
 | Rule | Value |
 |---|---|
@@ -14,10 +14,13 @@ A chart is a flat, conventional data chart that a reader understands in a few se
 | Values by position | A labelled value axis with units, a few `--ill-guide` grid lines at 0.5, no axis box, no tick clutter; conventional forms (a box plot looks like a box plot) |
 | Labels | Direct labels before legends; the focal mark labelled with its value; no label overlaps a label or a mark at 1280 px or 390 px; Geist Mono 11–12 in `--ill-ink50` (axes) and `--ill-line` (direct labels) |
 | Faces | Data marks `--ill-tone1` (areas) or `--surface-raised` (dots); never a mid or dark grey; two series by the lightest two tones, dash, marker shape or direct labels |
+| Lines and links | A series, link or arc is a stroke (`data-vpk-line`, `fill="none"`): non-focal ones the part edge at `stroke-width="1.5"`, round joins; the focal one `--ill-accent` at 2; each named by a direct label at its end, so five grey lines stay tellable apart by position and label, never by a darker grey or a dash code |
+| Stacked and nested parts | Parts are told apart by 1 px part-edge boundaries and direct labels; faces cycle tone1 → white (`--paper`) → tone2 in stack or reading order, skipping the focal part (accent), and a part takes the first of the three that no neighbour already has, so neighbours never share a tone. A part too small for its label (narrower than the text plus 8 px, or under 16 px tall) is labelled outside with a leader, or folded into “Other” |
+| Intensity | The value is the tone: `--heat0` to `--heat4` on faces only with `data-vpk-chart-ramp="heat"` on the root; each cell (`data-vpk-cell`) carries the part edge at 0.5; the legend is the five ramp swatches each labelled with its range; the focal cell or region is an `--ill-accent` outline (`fill="none"`, 1.5) plus its label, never a cell repainted amber, because amber would read as a sixth ramp step and hide the focal’s own value |
 | Lines | Mark outlines are the iso kit’s part edge: `color-mix(in srgb, var(--ill-line) 60%, var(--paper))`, `stroke-width="1"`; grid and axis quieter in `--ill-guide`; a median or mean rule may take `--ill-line` at 1–1.5 |
 | Focal | The one focal mark or series in `--ill-accent`, anything drawn on it in `--ill-accent-ink`, each carrying `data-vpk-focal="<role>"` with one role per chart; a chart with no focal has no accent |
 | Shapes | Rectangles `rx="3"`; a leader ends in a 2 px `--ill-line` dot on the mark |
-| Root | `class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat"`; the shared stylesheet declares the accent pair on it and owns the highlight |
+| Root | `class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat"` (plus `data-vpk-chart-ramp="heat"` for intensity); the shared stylesheet declares the accent pair on it and owns the highlight |
 | Caption | A short bold lead-in, one sentence on how to read the chart, then the source |
 
 | Wrong | → Right |
@@ -27,9 +30,13 @@ A chart is a flat, conventional data chart that a reader understands in a few se
 | Accent on two roles at rest (the focal bar and a second callout) | → one `data-vpk-focal` role; anything else in grey |
 | A hex fill, gradient, filter or drop shadow | → tokens only (check-html rejects them) |
 | Legend toggles to tell series apart | → direct labels; toggles only when the chart cannot be read without them |
+| Five series in five greys, or a dash code to tell them apart | → five part-edge hairlines, one accent, each labelled at its end |
+| Stacked parts in tone1, tone2 and tone3, or a fourth tone for a fourth part | → tone1, white and tone2 alternating; the boundary and the label do the rest |
+| The focal heat cell or region filled amber | → an accent outline and a label; the cell keeps its ramp tone |
+| A heat ramp in a chart whose root does not say `data-vpk-chart-ramp="heat"` | → the opt-in, or lightest-tone faces |
 | An isometric or decorative chart | → flat; illustrations are for structure, not data |
 
-`check-html` enforces the mechanical half: in a chart (a `data-vpk-chart` root) `--ill-accent` paints only `data-vpk-focal` elements of a flat chart, all with one role, and a flat chart’s faces (rect, circle above r 2.5, ellipse, polygon, path) are `--paper`, `--surface-raised`, `--ill-tone1`, `--ill-tone2` or the accent (`scripts/check-html-figures.test.mjs`).
+`check-html` enforces the mechanical half (`scripts/check-html-figures.test.mjs`): in a chart (a `data-vpk-chart` root) `--ill-accent`, as fill or stroke, paints only `data-vpk-focal` elements of a flat chart, all with one role; a flat chart’s faces (rect, circle above r 2.5, ellipse, polygon, path) are `--paper`, `--surface-raised`, `--ill-tone1`, `--ill-tone2` or the accent, plus `--heat0` to `--heat4` under `data-vpk-chart-ramp="heat"`, where no face is filled with the accent and every `data-vpk-cell` has a stroke; a `data-vpk-line` is never filled and never stroked in `--focal`, `--ink` or `--ill-line`.
 
 ## Render the static chart first
 
@@ -58,25 +65,56 @@ Prefer these utilities. SMIL is allowed for motion they can’t express, under `
 
 ## Wire interaction through the inline chart runtime
 
-Use the inline `data-vpk-chart-runtime` pattern from `scripts/shared.mjs`. It is dependency-free and inline, and every chart gets the same behaviour from it: no per-chart script. `assets/diagrams/box-plot.html` is the worked flat-look scaffold (figure block, caption, direct value labels, one focal role, animation classes, grouped points); `assets/diagrams/line-chart.html` still shows legend toggles.
+Use the inline `data-vpk-chart-runtime` pattern from `scripts/chart-runtime.mjs` (its CSS is in `scripts/shared.mjs`). It is dependency-free and inline, and every chart gets the same behaviour from it: no per-chart script. Worked flat-look scaffolds: `assets/diagrams/box-plot.html` (faces in grouped points), `line-chart.html` (lines), `stacked-area.html` (stacked parts) and `calendar-heatmap.html` (ramp cells). No flat chart needs legend toggles; the hook stays for a chart that cannot be read without hiding a series.
 
 | Element | Attributes | Runtime behavior |
 |---|---|---|
-| SVG root | `data-vpk-chart` (`data-vpk-chart-look="flat"` for the chart look) | Scopes the runtime |
+| SVG root | `data-vpk-chart` (`data-vpk-chart-look="flat"` for the chart look, `data-vpk-chart-ramp="heat"` for intensity) | Scopes the runtime |
 | Series group and each interactive point | `data-series="<id>"` | Groups marks for legend toggles |
 | Focusable data point | `data-vpk-point`, `aria-label`, `data-tooltip` (label and exact value) | Adds `tabindex="0"` and `role="button"` when absent; Arrow keys move between points, Home and End jump to the first and last, Escape clears |
-| Highlight | runtime-set `.is-active` on the point, `data-vpk-chart-active` on the root | Pointer enter, focus or a touch tap shows the tooltip and marks the point; leaving, blur, Escape or a tap elsewhere restores the rest state. In a flat chart the point (or its `data-vpk-face` children, when the point is a `<g>`) takes `--ill-accent` and the other points drop to 35% fill and 45% stroke opacity; the focus ring is a 2 px `--focus-ring` outline |
+| Mark hooks (flat look) | on the point or its children: `data-vpk-face` (a filled mark), `data-vpk-line` (a stroke: series, link, arc), `data-vpk-cell` (a ramp cell) | Tell the highlight how to paint the mark; a point with none of them is a face |
+| Hit stroke | runtime-added `data-vpk-hit` copy of each `data-vpk-line` inside a `<g data-vpk-point>` | 14 px wide and invisible, so pointing within 7 px of a thin line points at its series |
+| Highlight | runtime-set `.is-active` on the point | Pointer enter, focus or a touch tap shows the tooltip and marks the point; leaving, blur, Escape or a tap elsewhere restores the rest state. In a flat chart only that point changes: a face takes the `--ill-accent` fill, a line the accent stroke (never a fill), a ramp cell a 1.5 accent outline over its unchanged tone. Every other mark, the resting focal included, stays as it is; nothing changes opacity. The focus ring is a 2 px `--focus-ring` outline |
 | Legend button | `data-vpk-legend-toggle data-series="<id>" aria-pressed="true"` | Toggling dims the matching series with `.is-muted` |
-| Tooltip | `role="tooltip"`, `.vpk-chart-tooltip` | Token-styled; appears on hover, focus or tap only |
+| Tooltip | `role="tooltip"`, `.vpk-chart-tooltip`, appended to `<body>` | Token-styled; appears on hover, focus or tap only. With a pointer its near corner sits 10 px below and right of the pointer and follows it, flipping left or up at the viewport edge and never covering the pointer; with keyboard focus it sits 10 px above the mark (below when there is no room). A measured correction undoes any transformed ancestor, so it holds in an iframe and after scrolling |
 
 Keep direct labels in the SVG whenever they read better than a legend. Use legend toggles for series visibility, not as the only way to identify series. With JavaScript off the chart is complete: every value the headline needs is a direct label, the rest are in the axes.
+
+## Migrate a chart to the flat look
+
+Everything a migration needs is in the chart’s own two files; shared files (`scripts/shared.mjs`, `scripts/chart-runtime.mjs`, `styles.css`, `check-html.mjs`, the tests, `index.html`) stay untouched. `EDGE` below is the part edge, `color-mix(in srgb, var(--ill-line) 60%, var(--paper))`.
+
+1. **Files.** A chart owns `assets/diagrams/<slug>.html` and its twin `assets/demos/demo-diagram-<slug>.html`. Edit the asset’s `<main>` region (eyebrow, `<h1>`, the `DATA START` comment through `</figure>`), then paste the same region into the twin. The twin is byte-identical there, except that a placeholder chart’s twin fills each `{{…}}` with demo text (its `<h1>` and caption too). In both files replace the page rule `svg { display: block; min-width: 860px; width: 100%; }` with the three rules `box-plot.html` has (`svg { display: block; min-width: 560px; width: 100%; height: auto; }`, `.chart-figure { overflow-x: auto; }`, `.chart-figure > svg { align-self: flex-start; }`).
+2. **Root.** `<svg id="<slug>-…" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="<what it plots>" viewBox="…" fill="none">`; add `data-vpk-chart-ramp="heat"` only when the tone is the value. Drop the full-size `--paper` canvas rect, SMIL (use the `.vpk-chart-*` classes), legend toggles, `transform="rotate(…)"` axis titles, `opacity` and every `--focal` paint.
+3. **Marks.** One `data-vpk-point` per thing a reader asks about, each with `aria-label` and `data-tooltip` (label · exact value):
+
+   | Mark | Markup | Rest | Highlight (from the shared CSS) |
+   |---|---|---|---|
+   | Face (bar, box, band, part, slice, node) | the point itself, or a `<g data-vpk-point>` whose filled children carry `data-vpk-face` | `--ill-tone1`, `--paper` or `--ill-tone2` (parts alternate, § The chart look), `stroke="EDGE" stroke-width="1"`, rects `rx="3"`; focal `--ill-accent` with `data-vpk-focal` | accent fill |
+   | Line (series, link, arc, chord edge) | `<g data-vpk-point>` around a `<polyline\|path data-vpk-line fill="none">` and its 2.5 px end dot; the runtime adds the 14 px hit stroke | `stroke="EDGE" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`; focal `stroke="var(--ill-accent)" stroke-width="2"` with `data-vpk-focal` on the line and its dot | accent stroke, no fill |
+   | Ramp cell | `<rect data-vpk-point data-vpk-cell rx="2" fill="var(--heatN)" stroke="EDGE" stroke-width="0.5">` under a ramp root | its ramp tone; focal: a separate `<rect fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="…">` around the cell or region, plus a label | 1.5 accent outline, tone unchanged |
+
+   Edge cases: a link whose width is its value keeps that width (within 0.5–2.5) in the part edge and says the value in its tooltip; a ramp cell with no data is `--paper` with `stroke-dasharray="2 2"` and a “no data” legend entry, never a hatch; a value printed on a `--heat3` or `--heat4` cell is `--inverse-text`; an on/off mark (an UpSet membership dot) is a 2.5 px `--ill-line` dot when on and a 2.5 px `--ill-tone2` dot when off. Hovering a node highlights only that node: drop any caption that promises to isolate connected links.
+
+4. **Axes and text.** Grid `<line stroke="var(--ill-guide)" stroke-width="0.5">`, the zero baseline at 1; tick and axis labels `fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace"`; the value-axis title horizontal above the axis’ top tick; direct labels `--ill-line`, the focal label `font-weight="500"` with its value; text on an accent face `--ill-accent-ink`. Put the labels in an `aria-hidden="true"` group after the marks.
+5. **Words.** `<h1>` states the takeaway; the caption is `<strong>lead-in with the focal value.</strong> One sentence on how to read it.<span class="source-label" style="display:block; margin-top:6px;">Source: …</span>`. Keep every `{{placeholder}}` a chart has, exactly as written; never add one to a chart with real content.
+6. **Indentation.** The pages indent with spaces: `<figure>` at 4, `<svg>` and `<figcaption>` at 6, the svg’s children at 8, two more per nested group. Never a tab; `git diff --check` stays clean.
+7. **Check one chart** (asset and twin), then the focused browser test, which discovers the chart from its root:
+
+   ```sh
+   node .agents/skills/vpk-html/scripts/check-html.mjs .agents/skills/vpk-html/assets/diagrams/<slug>.html
+   node .agents/skills/vpk-html/scripts/check-html.mjs .agents/skills/vpk-html/assets/demos/demo-diagram-<slug>.html
+   VPK_HTML_CHART=<slug> VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/figures/charts.browser.test.mjs
+   ```
+
+   Do not run `build.mjs --refresh-library`: it rewrites `index.html` (which records demo sizes) and is run once after all migrations.
 
 ## Catalog
 
 | Chart | Communicates | Animation / interaction notes |
 |---|---|---|
 | `bar-chart` | Category magnitudes or grouped category comparisons. | Grow bars from the baseline; use direct labels before legend toggles. |
-| `line-chart` | Time-series trend and focal turning point. | Uses the full chart scaffold: draw-in lines, reveal points, tooltip points, and legend toggles. |
+| `line-chart` | Time-series trend of one focal series against the rest. | Draw-in lines; each series is one point with its end label; no legend toggles. |
 | `donut-chart` | Part-to-whole share when there are six or fewer slices. | Reveal slices and labels; focal slice may pulse once. Keep center label static-readable. |
 | `candlestick` | OHLC movement across ordered periods. | Reveal wick/body groups by period; tooltip each candle with open/high/low/close. |
 | `waterfall` | Positive and negative contributions from a start value to an end value. | Grow bridge bars in order; tooltip each bridge contribution and keep total labels visible. |
@@ -95,8 +133,8 @@ Keep direct labels in the SVG whenever they read better than a legend. Use legen
 | `index-chart` | Relative change from a baseline index of 100. | Draw indexed series with direct labels; tooltip percent change from baseline. |
 | `small-multiples` | Repeated comparable trends sharing one scale. | Draw each mini-line with stagger; tooltips stay panel-local. |
 | `band-chart` | Observed value against an expected or confidence range. | Grow/reveal the band and draw the observed line; tooltip range and observed value. |
-| `stacked-area` | Changing composition of a total over time. | Grow/reveal stacked areas; legend toggles dim layers without breaking the static stack. |
-| `calendar-heatmap` | Daily activity or contribution intensity over a calendar year. | Reveal cells by week; use `--heat0` to `--heat4` and tooltip date/value. |
+| `stacked-area` | Changing composition of a total over time. | Reveal stacked bands; direct labels inside the bands; no legend toggles. |
+| `calendar-heatmap` | Daily activity or contribution intensity over a calendar year. | Reveal cells by week; `--heat0` to `--heat4` under `data-vpk-chart-ramp="heat"`; tooltip date and value; the focal region is an accent outline. |
 | `matrix-heatmap` | Two-dimensional intensity or risk matrix. | Reveal cells by row/column; tooltip row, column, and score. |
 | `waffle` | Part-to-whole share in fixed-count units. | Reveal units in order; legend toggles dim categories while totals remain visible. |
 | `grid-choropleth` | Geographic-like regional intensity without map projection complexity. | Reveal grid cells; use heat tokens and tooltip region/status. |

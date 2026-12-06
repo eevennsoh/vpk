@@ -413,15 +413,24 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
 }
 
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
 /* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
-   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
-   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+   the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
+   children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -434,26 +443,32 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
 	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell]) {
 	transition:
 		fill 140ms var(--ease-out),
-		fill-opacity 140ms var(--ease-out),
-		stroke-opacity 140ms var(--ease-out);
+		stroke 140ms var(--ease-out);
 }
 
-.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
-	fill-opacity: .35;
-	stroke-opacity: .45;
-}
-
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
+	stroke-width: 1.5;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 3px;
-	stroke-width: 1;
 }
 
 .vpk-chart-draw {
@@ -491,10 +506,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -1368,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2380,145 +2401,149 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">line chart · vpk-html diagram</p>
-    <h1>Placeholder leakage over cleanup</h1>
+    <h1>Raw-source exposure grew faster than demo coverage.</h1>
 
     <!-- ============================================================
          DATA START
-         Worked scaffold for Phase E chart templates.
-         Static SVG is complete without JavaScript; classes add optional
-         draw/reveal motion, and data-* hooks add progressive interaction.
+         Two series by month, 0–100. One accent: the Raw-source exposure line, labelled with its August value.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="line-chart-scaffold" class="vpk-chart" data-vpk-chart aria-label="line chart diagram primitive" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="line-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Line chart of Raw-source exposure and Demo coverage by month, January to August" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="60" y1="320" x2="620" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="60" y1="280" x2="620" y2="280" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="60" y1="240" x2="620" y2="240" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="60" y1="200" x2="620" y2="200" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="60" y1="160" x2="620" y2="160" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="60" y1="120" x2="620" y2="120" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="60" y1="80" x2="620" y2="80" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="60" y1="40" x2="620" y2="40" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="140" y1="40" x2="140" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="220" y1="40" x2="220" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="300" y1="40" x2="300" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="380" y1="40" x2="380" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="460" y1="40" x2="460" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="540" y1="40" x2="540" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
+          <line x1="64" y1="316" x2="548" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <line x1="64" y1="253.5" x2="548" y2="253.5" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="257.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">25</text>
+          <line x1="64" y1="191" x2="548" y2="191" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="195" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+          <line x1="64" y1="128.5" x2="548" y2="128.5" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="132.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">75</text>
+          <line x1="64" y1="66" x2="548" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+          <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Value</text>
+          <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
+          <text x="132" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Feb</text>
+          <text x="200" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
+          <text x="268" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Apr</text>
+          <text x="336" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
+          <text x="404" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jun</text>
+          <text x="472" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
+          <text x="540" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Aug</text>
         </g>
-
-        <g aria-hidden="true">
-          <text x="52" y="324" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">0</text>
-          <text x="52" y="284" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">20</text>
-          <text x="52" y="244" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">40</text>
-          <text x="52" y="204" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">60</text>
-          <text x="52" y="164" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">80</text>
-          <text x="52" y="124" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">100</text>
-          <text x="52" y="84" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">120</text>
-          <text x="52" y="44" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">140</text>
-          <text x="16" y="184" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 16 184)" text-anchor="middle">UNIT</text>
-          <line x1="60" y1="320" x2="620" y2="320" stroke="var(--ill-line)" stroke-width="0.8"/>
+        <g data-series="coverage" data-vpk-point aria-label="Raw-source exposure: 52 in January to 96 in August" data-tooltip="Raw-source exposure · Jan 52 → Aug 96 (+44)">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 1;" data-vpk-line points="64,186 132,166 200,176 268,136 336,116 404,126 472,96 540,76" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="line-1"/>
+          <circle cx="540" cy="76" r="2.5" fill="var(--ill-accent)" data-vpk-focal="line-1"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="coverage" aria-label="Raw-source exposure">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 700; --vpk-stagger-index: 1;" points="60,216 140,200 220,208 300,176 380,160 460,168 540,144 620,128" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 2;" cx="60" cy="216" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure Jan 52" data-tooltip="Raw-source exposure · Jan · 52"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 3;" cx="140" cy="200" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure Feb 60" data-tooltip="Raw-source exposure · Feb · 60"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 4;" cx="220" cy="208" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure Mar 56" data-tooltip="Raw-source exposure · Mar · 56"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 5;" cx="300" cy="176" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure Apr 72" data-tooltip="Raw-source exposure · Apr · 72"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 6;" cx="380" cy="160" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure May 80" data-tooltip="Raw-source exposure · May · 80"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 7;" cx="460" cy="168" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure Jun 76" data-tooltip="Raw-source exposure · Jun · 76"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 8;" cx="540" cy="144" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure Jul 88" data-tooltip="Raw-source exposure · Jul · 88"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="coverage" style="--vpk-stagger-index: 9;" cx="620" cy="128" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Raw-source exposure Aug 96 focal value" data-tooltip="Raw-source exposure · Aug · 96 · focal value"/>
-          <text class="vpk-chart-reveal" x="628" y="132" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 10;">96</text>
+        <g data-series="baseline" data-vpk-point aria-label="Demo coverage: 36 in January to 76 in August" data-tooltip="Demo coverage · Jan 36 → Aug 76 (+40)">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 2;" data-vpk-line points="64,226 132,206 200,196 268,186 336,166 404,156 472,146 540,126" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="540" cy="126" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="baseline" aria-label="Demo coverage">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 650; --vpk-stagger-index: 2;" points="60,248 140,232 220,224 300,216 380,200 460,192 540,184 620,168" fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 3;" cx="60" cy="248" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage Jan 36" data-tooltip="Demo coverage · Jan · 36"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 4;" cx="140" cy="232" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage Feb 44" data-tooltip="Demo coverage · Feb · 44"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 5;" cx="220" cy="224" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage Mar 48" data-tooltip="Demo coverage · Mar · 48"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 6;" cx="300" cy="216" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage Apr 52" data-tooltip="Demo coverage · Apr · 52"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 7;" cx="380" cy="200" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage May 60" data-tooltip="Demo coverage · May · 60"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 8;" cx="460" cy="192" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage Jun 64" data-tooltip="Demo coverage · Jun · 64"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 9;" cx="540" cy="184" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage Jul 68" data-tooltip="Demo coverage · Jul · 68"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="baseline" style="--vpk-stagger-index: 10;" cx="620" cy="168" r="3.5" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.5" aria-label="Demo coverage Aug 76" data-tooltip="Demo coverage · Aug · 76"/>
-          <text class="vpk-chart-reveal" x="628" y="172" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 11;">76</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="60" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
-          <text x="140" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Feb</text>
-          <text x="220" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
-          <text x="300" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Apr</text>
-          <text x="380" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
-          <text x="460" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jun</text>
-          <text x="540" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
-          <text x="620" y="340" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Aug</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" aria-hidden="true">
+          <text x="552" y="80" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Raw-source exposure 96</text>
+          <text x="552" y="130" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Demo coverage 76</text>
         </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Line chart series controls">
-        <button type="button" data-vpk-legend-toggle data-series="coverage" aria-controls="line-chart-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>Raw-source exposure</button>
-        <button type="button" data-vpk-legend-toggle data-series="baseline" aria-controls="line-chart-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Demo coverage</button>
-      </div>
-      <figcaption>The darkest-ink coverage line reaches full catalog coverage as raw source exposure drops to zero.</figcaption>
+      <figcaption><strong>Raw-source exposure rose by 44, from 52 in January to 96 in August.</strong> Each line follows one series from January to August against the left axis, and the end labels give each series’ August value.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample values.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
 	const charts = document.querySelectorAll("[data-vpk-chart]");
 	if (!charts.length) return;
 
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
 	function ensureTooltip(chart, index) {
-		let tooltip = chart.parentElement && chart.parentElement.querySelector(".vpk-chart-tooltip");
-		if (tooltip) return tooltip;
-		tooltip = document.createElement("div");
+		const tooltip = document.createElement("div");
 		tooltip.className = "vpk-chart-tooltip";
 		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
 		tooltip.setAttribute("role", "tooltip");
 		tooltip.hidden = true;
-		(chart.parentElement || document.body).appendChild(tooltip);
+		document.body.appendChild(tooltip);
 		return tooltip;
 	}
 
-	function moveTooltip(tooltip, event, target) {
-		const rect = target.getBoundingClientRect();
-		const left = event && "clientX" in event ? event.clientX + 12 : rect.left + rect.width / 2 + 12;
-		const top = event && "clientY" in event ? event.clientY + 12 : rect.top + rect.height / 2 + 12;
-		tooltip.style.left = Math.min(left, window.innerWidth - 240) + "px";
-		tooltip.style.top = Math.max(8, top) + "px";
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
 	}
 
 	charts.forEach((chart, index) => {
 		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-		// One highlight for every chart: the pointed or focused point gets .is-active and the chart
-		// data-vpk-chart-active, so CSS can quieten the rest (references/charts.md). A touch tap keeps
-		// its point shown until the next tap elsewhere; Escape clears it.
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
 		let active = null;
-		function show(point, event) {
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
 			if (active && active !== point) active.classList.remove("is-active");
 			active = point;
 			point.classList.add("is-active");
-			chart.setAttribute("data-vpk-chart-active", "");
 			const text = point.getAttribute("data-tooltip");
 			if (!text) return;
 			tooltip.textContent = text;
 			tooltip.hidden = false;
 			point.setAttribute("aria-describedby", tooltip.id);
-			moveTooltip(tooltip, event, point);
+			placeTooltip(tooltip, at, point);
 		}
 		function hide(point) {
 			if (point !== active) return;
 			active = null;
 			point.classList.remove("is-active");
-			chart.removeAttribute("data-vpk-chart-active");
 			tooltip.hidden = true;
 			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
 		}
 		document.addEventListener("pointerdown", event => {
 			if (active && !active.contains(event.target)) hide(active);
@@ -2527,15 +2552,21 @@ section,
 		points.forEach((point, pointIndex) => {
 			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => show(point, event));
-			point.addEventListener("pointerdown", event => show(point, event));
-			point.addEventListener("pointermove", event => {
-				if (point === active) moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
 			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
 			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
 				if (event.pointerType !== "touch") hide(point);
 			});
-			point.addEventListener("focus", event => show(point, event));
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
 			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
 				if (event.key === "Escape") {

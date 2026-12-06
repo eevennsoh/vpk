@@ -343,15 +343,24 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
 }
 
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
 /* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
-   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
-   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+   the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
+   children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -364,26 +373,32 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
 	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell]) {
 	transition:
 		fill 140ms var(--ease-out),
-		fill-opacity 140ms var(--ease-out),
-		stroke-opacity 140ms var(--ease-out);
+		stroke 140ms var(--ease-out);
 }
 
-.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
-	fill-opacity: .35;
-	stroke-opacity: .45;
-}
-
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
+	stroke-width: 1.5;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 3px;
-	stroke-width: 1;
 }
 
 .vpk-chart-draw {
@@ -421,10 +436,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 

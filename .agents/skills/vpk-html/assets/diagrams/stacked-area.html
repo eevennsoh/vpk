@@ -384,15 +384,24 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
 }
 
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
 /* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
-   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
-   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+   the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
+   children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -405,26 +414,32 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
 	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell]) {
 	transition:
 		fill 140ms var(--ease-out),
-		fill-opacity 140ms var(--ease-out),
-		stroke-opacity 140ms var(--ease-out);
+		stroke 140ms var(--ease-out);
 }
 
-.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
-	fill-opacity: .35;
-	stroke-opacity: .45;
-}
-
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
+	stroke-width: 1.5;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 3px;
-	stroke-width: 1;
 }
 
 .vpk-chart-draw {
@@ -462,10 +477,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -1339,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2215,133 +2236,145 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">stacked area · vpk-html diagram</p>
-    <h1>Automations became the largest share of assisted work.</h1>
+    <h1>Automations grew more than any other layer of assisted work.</h1>
 
     <!-- ============================================================
          DATA START
-         Worked scaffold for Phase E chart templates.
-         Static SVG is complete without JavaScript; classes add optional
-         draw/reveal motion, and data-* hooks add progressive interaction.
+         Weekly assisted runs by layer, stacked, Jan–Nov 2026. One accent: the Automations band, labelled with its gain.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="stacked-area-chart" class="vpk-chart" data-vpk-chart aria-label="Stacked area chart showing automations becoming the largest share of assisted work" viewBox="0 0 760 460" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="stacked-area-chart" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Stacked area chart of weekly assisted runs by layer, January to November 2026" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="80" y1="330" x2="630" y2="330" stroke="var(--ill-line)" stroke-width="0.9"/>
-          <line x1="80" y1="243.4" x2="630" y2="243.4" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="80" y1="156.8" x2="630" y2="156.8" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="80" y1="70.1" x2="630" y2="70.1" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="80" y1="70.1" x2="80" y2="330" stroke="var(--ill-guide)" stroke-width="0.8"/>
+          <line x1="64" y1="316" x2="552" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <line x1="64" y1="236" x2="552" y2="236" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="240" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+          <line x1="64" y1="156" x2="552" y2="156" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="160" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+          <line x1="64" y1="76" x2="552" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="80" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">150</text>
+          <text x="54" y="56" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Weekly runs, thousands</text>
+          <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
+          <text x="160" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
+          <text x="256" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
+          <text x="352" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
+          <text x="448" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Sep</text>
+          <text x="544" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Nov</text>
         </g>
-
-        <g aria-hidden="true">
-          <text x="70" y="334" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">0k</text>
-          <text x="70" y="247" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">50</text>
-          <text x="70" y="160" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">100</text>
-          <text x="70" y="74" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">150</text>
-          <text x="20" y="196" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 20 196)" text-anchor="middle">WEEKLY ACTIVE RUNS</text>
+        <g aria-label="Weekly runs by layer">
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-series="core" data-vpk-point d="M64 248.8 L160 245.6 L256 242.4 L352 239.2 L448 236 L544 232.8 L544 316 L448 316 L352 316 L256 316 L160 316 L64 316 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Core workflow: 42 thousand weekly runs in January to 52 thousand in November" data-tooltip="Core workflow · Jan 42k → Nov 52k (+10k)"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="automations" data-vpk-point d="M64 229.6 L160 220 L256 205.6 L352 189.6 L448 173.6 L544 159.2 L544 232.8 L448 236 L352 239.2 L256 242.4 L160 245.6 L64 248.8 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="automations" aria-label="Automations: 12 thousand weekly runs in January to 46 thousand in November" data-tooltip="Automations · Jan 12k → Nov 46k (+34k)"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="integrations" data-vpk-point d="M64 197.6 L160 184.8 L256 167.2 L352 149.6 L448 132 L544 116 L544 159.2 L448 173.6 L352 189.6 L256 205.6 L160 220 L64 229.6 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Integrations: 20 thousand weekly runs in January to 27 thousand in November" data-tooltip="Integrations · Jan 20k → Nov 27k (+7k)"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-series="reporting" data-vpk-point d="M64 175.2 L160 159.2 L256 138.4 L352 117.6 L448 96.8 L544 77.6 L544 116 L448 132 L352 149.6 L256 167.2 L160 184.8 L64 197.6 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Reporting: 14 thousand weekly runs in January to 24 thousand in November" data-tooltip="Reporting · Jan 14k → Nov 24k (+10k)"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="core" aria-label="Core workflow layer">
-          <path class="vpk-chart-reveal" data-vpk-point data-series="core" style="--vpk-stagger-index: 1;" d="M80 330 L190 330 L300 330 L410 330 L520 330 L630 330 L630 239.9 L520 243.4 L410 246.8 L300 250.3 L190 253.7 L80 257.2 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8" aria-label="Core workflow grew from 42k to 52k active runs" data-tooltip="Core workflow · 42k to 52k active runs"/>
-          <text class="vpk-chart-reveal" data-series="core" x="470" y="274" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 2;">Core workflow</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="automations" aria-label="Automations layer">
-          <path class="vpk-chart-reveal" data-vpk-point data-series="automations" style="--vpk-stagger-index: 2;" d="M80 257.2 L190 253.7 L300 250.3 L410 246.8 L520 243.4 L630 239.9 L630 160.1 L520 175.8 L410 193.1 L300 210.5 L190 226 L80 236.4 Z" fill="var(--ill-line)" fill-opacity="0.22" stroke="var(--ill-line)" stroke-width="0.8" aria-label="Automations grew from 12k to 46k active runs" data-tooltip="Automations · 12k to 46k active runs"/>
-          <path data-series="automations" d="M96 248 L624 199" fill="none" stroke="var(--focal)" stroke-width="1.1" stroke-dasharray="4 5"/>
-          <text class="vpk-chart-reveal" data-series="automations" x="422" y="210" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 3;">Automations</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="integrations" aria-label="Integrations layer">
-          <path class="vpk-chart-reveal" data-vpk-point data-series="integrations" style="--vpk-stagger-index: 3;" d="M80 236.4 L190 226 L300 210.5 L410 193.1 L520 175.8 L630 160.1 L630 113.4 L520 130.7 L410 149.8 L300 168.8 L190 187.9 L80 201.8 Z" fill="var(--ill-tone3)" stroke="var(--ill-frame)" stroke-width="0.8" aria-label="Integrations grew from 20k to 27k active runs" data-tooltip="Integrations · 20k to 27k active runs"/>
-          <text class="vpk-chart-reveal" data-series="integrations" x="462" y="150" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 4;">Integrations</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="reporting" aria-label="Reporting layer">
-          <path class="vpk-chart-reveal" data-vpk-point data-series="reporting" style="--vpk-stagger-index: 4;" d="M80 201.8 L190 187.9 L300 168.8 L410 149.8 L520 130.7 L630 113.4 L630 71.8 L520 92.6 L410 115.1 L300 137.6 L190 160.1 L80 177.5 Z" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="0.8" aria-label="Reporting grew from 14k to 24k active runs" data-tooltip="Reporting · 14k to 24k active runs"/>
-          <path data-series="reporting" d="M108 191 L616 93" fill="none" stroke="var(--ill-frame)" stroke-width="0.8" stroke-dasharray="2 5"/>
-          <text class="vpk-chart-reveal" data-series="reporting" x="472" y="103" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 5;">Reporting</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="80" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
-          <text x="190" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
-          <text x="300" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
-          <text x="410" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
-          <text x="520" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Sep</text>
-          <text x="630" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Nov</text>
-        </g>
-
-        <g class="vpk-chart-reveal" aria-label="automation layer annotation" style="--vpk-stagger-index: 6;">
-          <path d="M542 166 L520 175.8" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-          <text x="548" y="154" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">automation layer</text>
-          <text x="548" y="168" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">passes core growth</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" aria-hidden="true">
+          <text x="352" y="281.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Core workflow</text>
+          <text x="352" y="218.4" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="automations">Automations +34k</text>
+          <text x="352" y="173.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Integrations</text>
+          <text x="352" y="137.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Reporting</text>
         </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Stacked area layer controls">
-        <button type="button" data-vpk-legend-toggle data-series="automations" aria-controls="stacked-area-chart" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>Automations</button>
-        <button type="button" data-vpk-legend-toggle data-series="core" aria-controls="stacked-area-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Core workflow</button>
-        <button type="button" data-vpk-legend-toggle data-series="integrations" aria-controls="stacked-area-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Integrations</button>
-        <button type="button" data-vpk-legend-toggle data-series="reporting" aria-controls="stacked-area-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Reporting</button>
-      </div>
-      <figcaption>Source: VPK sample workflow telemetry, Jan-Nov 2026. Note: areas are stacked weekly active runs in thousands; layer labels remain visible without using the legend.</figcaption>
+      <figcaption><strong>Automations grew by 34k weekly runs, from 12k to 46k; no other layer grew by more than 10k.</strong> The layers stack, so each band’s thickness is its own weekly runs and the top edge is the total.<span class="source-label" style="display:block; margin-top:6px;">Source: VPK sample workflow telemetry, Jan–Nov 2026.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
 	const charts = document.querySelectorAll("[data-vpk-chart]");
 	if (!charts.length) return;
 
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
 	function ensureTooltip(chart, index) {
-		let tooltip = chart.parentElement && chart.parentElement.querySelector(".vpk-chart-tooltip");
-		if (tooltip) return tooltip;
-		tooltip = document.createElement("div");
+		const tooltip = document.createElement("div");
 		tooltip.className = "vpk-chart-tooltip";
 		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
 		tooltip.setAttribute("role", "tooltip");
 		tooltip.hidden = true;
-		(chart.parentElement || document.body).appendChild(tooltip);
+		document.body.appendChild(tooltip);
 		return tooltip;
 	}
 
-	function moveTooltip(tooltip, event, target) {
-		const rect = target.getBoundingClientRect();
-		const left = event && "clientX" in event ? event.clientX + 12 : rect.left + rect.width / 2 + 12;
-		const top = event && "clientY" in event ? event.clientY + 12 : rect.top + rect.height / 2 + 12;
-		tooltip.style.left = Math.min(left, window.innerWidth - 240) + "px";
-		tooltip.style.top = Math.max(8, top) + "px";
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
 	}
 
 	charts.forEach((chart, index) => {
 		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-		// One highlight for every chart: the pointed or focused point gets .is-active and the chart
-		// data-vpk-chart-active, so CSS can quieten the rest (references/charts.md). A touch tap keeps
-		// its point shown until the next tap elsewhere; Escape clears it.
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
 		let active = null;
-		function show(point, event) {
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
 			if (active && active !== point) active.classList.remove("is-active");
 			active = point;
 			point.classList.add("is-active");
-			chart.setAttribute("data-vpk-chart-active", "");
 			const text = point.getAttribute("data-tooltip");
 			if (!text) return;
 			tooltip.textContent = text;
 			tooltip.hidden = false;
 			point.setAttribute("aria-describedby", tooltip.id);
-			moveTooltip(tooltip, event, point);
+			placeTooltip(tooltip, at, point);
 		}
 		function hide(point) {
 			if (point !== active) return;
 			active = null;
 			point.classList.remove("is-active");
-			chart.removeAttribute("data-vpk-chart-active");
 			tooltip.hidden = true;
 			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
 		}
 		document.addEventListener("pointerdown", event => {
 			if (active && !active.contains(event.target)) hide(active);
@@ -2350,15 +2383,21 @@ section,
 		points.forEach((point, pointIndex) => {
 			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => show(point, event));
-			point.addEventListener("pointerdown", event => show(point, event));
-			point.addEventListener("pointermove", event => {
-				if (point === active) moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
 			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
 			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
 				if (event.pointerType !== "touch") hide(point);
 			});
-			point.addEventListener("focus", event => show(point, event));
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
 			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
 				if (event.key === "Escape") {

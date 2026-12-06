@@ -235,18 +235,24 @@ function collectSvgColorIssues(svg, baseLine) {
 }
 
 // Flat-look charts (references/charts.md § the chart look). In a chart (a data-vpk-chart root) the accent pair paints only the
-// focal mark, and only when the chart is marked data-vpk-chart-look="flat": every accent-painted element carries data-vpk-focal,
-// all with one value (one resting accent role; the hover highlight comes from the shared stylesheet, not the markup). A flat
-// chart's faces are white or the lightest tones; a leader dot (a circle of r ≤ 2.5) is line work, not a face. Other SVG is out of
-// scope: an iso root has its own audit, and a story stage is a plain <svg> wrapping nested figures that keep their accent.
+// focal mark, and only when the chart is marked data-vpk-chart-look="flat": every accent-painted element (fill or stroke)
+// carries data-vpk-focal, all with one value (one resting accent role; the hover highlight comes from the shared stylesheet,
+// not the markup). A flat chart's faces are white or the lightest tones; a leader dot (a circle of r ≤ 2.5) is line work, not
+// a face. A line (data-vpk-line) is never filled and never painted in a dark ink. A ramp chart (data-vpk-chart-ramp="heat")
+// may also paint faces --heat0 to --heat4, outlines each ramp cell (data-vpk-cell), and never fills a face with the accent:
+// its focal is an accent outline or label. Other SVG is out of scope: an iso root has its own audit, and a story stage is a
+// plain <svg> wrapping nested figures that keep their accent.
 const ACCENT_PAINT = /var\(--ill-accent(?:-ink)?\)/;
 export const FLAT_CHART_FACES = Object.freeze(["none", "transparent", "var(--paper)", "var(--surface-raised)", "var(--ill-tone1)", "var(--ill-tone2)", "var(--ill-fill-alt)", "var(--ill-accent)"]);
+export const FLAT_CHART_RAMP = Object.freeze(["var(--heat0)", "var(--heat1)", "var(--heat2)", "var(--heat3)", "var(--heat4)"]);
+const DARK_LINE_INKS = new Set(["var(--focal)", "var(--ink)", "var(--ill-line)"]);
 const FACE_TAGS = new Set(["rect", "circle", "ellipse", "polygon", "path"]);
 
 function collectChartLookIssues(svg, baseLine) {
 	const root = svgRoot(svg);
 	if (isIsoRoot(svg) || !/\sdata-vpk-chart[\s>=]/.test(root)) return [];
 	const flat = /\sdata-vpk-chart-look=["']flat["']/.test(root);
+	const ramp = flat && /\sdata-vpk-chart-ramp=["']heat["']/.test(root);
 	const issues = [];
 	const roles = new Set();
 	for (const match of svg.matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
@@ -254,18 +260,31 @@ function collectChartLookIssues(svg, baseLine) {
 		if (/^(?:animate|animateTransform|animateMotion|set)$/i.test(name)) continue;
 		const at = `line ${baseLine + findLineNumber(svg, match.index) - 1}`;
 		const paints = [...attrs.matchAll(/\b(fill|stroke)=["']([^"']+)["']/gi), ...[...attrs.matchAll(/\bstyle=["']([^"']+)["']/gi)].flatMap(style => [...style[1].matchAll(/\b(fill|stroke)\s*:\s*([^;]+)/gi)])].map(([, property, value]) => [property.toLowerCase(), value.trim().replace(/\s+/g, " ")]);
+		const fill = paints.filter(([property]) => property === "fill").at(-1)?.[1];
+		const stroke = paints.filter(([property]) => property === "stroke").at(-1)?.[1];
 		if (paints.some(([, value]) => ACCENT_PAINT.test(value))) {
 			const role = /\sdata-vpk-focal=["']([^"']*)["']/.exec(attrs);
 			if (!flat) issues.push(`${at}: --ill-accent in a chart paints only a flat chart's focal mark (data-vpk-chart-look="flat", data-vpk-focal)`);
 			else if (!role) issues.push(`${at}: <${name}> paints the accent without data-vpk-focal; a flat chart's accent is its one focal role`);
 			else roles.add(role[1]);
 		}
-		if (!flat || !FACE_TAGS.has(name.toLowerCase())) continue;
-		const fill = paints.filter(([property]) => property === "fill").at(-1)?.[1];
-		if (fill === undefined || FLAT_CHART_FACES.includes(fill)) continue;
+		if (!flat) continue;
+		if (/\sdata-vpk-line(?=[\s=/]|$)/.test(attrs)) {
+			if (fill !== undefined && fill !== "none" && fill !== "transparent") issues.push(`${at}: <${name} data-vpk-line> fill="${fill}"; a line is a stroke and is never filled (fill="none")`);
+			if (DARK_LINE_INKS.has(stroke)) issues.push(`${at}: <${name} data-vpk-line> stroke="${stroke}" is a dark ink; a non-focal line is a grey hairline (color-mix(in srgb, var(--ill-line) 60%, var(--paper)))`);
+		}
+		if (ramp && /\sdata-vpk-cell(?=[\s=/]|$)/.test(attrs) && (stroke === undefined || stroke === "none")) issues.push(`${at}: <${name} data-vpk-cell> has no outline; a ramp cell carries the hairline stroke`);
+		if (!FACE_TAGS.has(name.toLowerCase())) continue;
+		if (fill === undefined) continue;
+		if (ramp && ACCENT_PAINT.test(fill)) {
+			issues.push(`${at}: <${name}> fill="${fill}" repaints a face in a ramp chart; there the tone is the data, so mark the focal with an accent outline or label`);
+			continue;
+		}
+		if (FLAT_CHART_FACES.includes(fill) || (ramp && FLAT_CHART_RAMP.includes(fill))) continue;
 		const r = Number(/\sr=["']([\d.]+)["']/.exec(attrs)?.[1]);
 		if (name.toLowerCase() === "circle" && r <= 2.5) continue;
-		issues.push(`${at}: <${name}> fill="${fill}" is a mid or dark face; a flat chart paints marks white or the lightest tones (${FLAT_CHART_FACES.slice(2, 6).join(", ")})`);
+		if (FLAT_CHART_RAMP.includes(fill)) issues.push(`${at}: <${name}> fill="${fill}" is a ramp tone; a flat chart paints ramp faces only when its root says data-vpk-chart-ramp="heat"`);
+		else issues.push(`${at}: <${name}> fill="${fill}" is a mid or dark face; a flat chart paints marks white or the lightest tones (${FLAT_CHART_FACES.slice(2, 6).join(", ")})`);
 	}
 	if (roles.size > 1) issues.push(`line ${baseLine}: flat chart has ${roles.size} resting accent roles (${[...roles].join(", ")}); keep one focal role`);
 	return issues;

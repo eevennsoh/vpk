@@ -3,11 +3,11 @@ import {
 	SHARED_CSS_END,
 	SHARED_CSS_START,
 	addLabeledMainLandmark,
-	buildChartInteractionScriptBlock,
 	ensureFaviconLinks,
 	readStylesCss,
 	wrapSharedCss,
 } from "./shared.mjs";
+import { buildChartInteractionScriptBlock } from "./chart-runtime.mjs";
 import { retrofitDocumentNav } from "./docnav.mjs";
 import { escapeRegExp } from "./runtime/blocks.mjs";
 

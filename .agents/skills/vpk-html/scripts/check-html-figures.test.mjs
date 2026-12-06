@@ -76,3 +76,36 @@ test("a flat chart fails on a mid or dark grey face, a hex colour, a gradient or
 	assert.match(grammar(flat('<defs><linearGradient id="g"/></defs><rect width="2" height="2" fill="var(--ill-tone1)"/>')), /must not use gradients, filters, or drop shadows/);
 	assert.match(grammar(flat('<rect width="2" height="2" fill="var(--ill-tone1)" filter="url(#f)"/>')), /must not use gradients, filters, or drop shadows/);
 });
+
+// Lines and links: a stroke mark (data-vpk-line) is a grey hairline at rest, the one focal series takes the accent stroke.
+const EDGE = "color-mix(in srgb, var(--ill-line) 60%, var(--paper))";
+
+test("a flat chart's lines: grey hairlines, one focal stroke in the accent, never filled", () => {
+	assert.equal(grammar(flat(`<g data-vpk-point><polyline data-vpk-line points="0,0 5,5" fill="none" stroke="${EDGE}" stroke-width="1.5"/></g><g data-vpk-point><polyline data-vpk-line points="0,5 5,0" fill="none" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="search"/></g>`)), "");
+	assert.match(grammar(flat('<polyline data-vpk-line points="0,0 5,5" fill="none" stroke="var(--ill-accent)" stroke-width="2"/>')), /paints the accent without data-vpk-focal/, "an accent stroke needs data-vpk-focal");
+	assert.match(grammar(flat('<path data-vpk-line d="M0 0L5 5" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="a"/><path data-vpk-line d="M0 5L5 0" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="b"/>')), /2 resting accent roles/, "one focal role across strokes");
+	assert.match(grammar(flat(`<path data-vpk-line d="M0 0L5 5" fill="var(--ill-tone1)" stroke="${EDGE}" stroke-width="1.5"/>`)), /is never filled/);
+	for (const ink of ["var(--focal)", "var(--ink)", "var(--ill-line)"]) {
+		assert.match(grammar(flat(`<polyline data-vpk-line points="0,0 5,5" fill="none" stroke="${ink}" stroke-width="1.5"/>`)), /is a dark ink; a non-focal line is a grey hairline/, ink);
+	}
+	assert.equal(grammar(`<svg class="vpk-chart" data-vpk-chart viewBox="0 0 10 10" aria-label="x" fill="none"><polyline data-vpk-line points="0,0 5,5" stroke="var(--focal)" stroke-width="2"/></svg>`), "", "an unmigrated chart keeps its look");
+});
+
+// Intensity: the heat ramp is a flat chart's faces only when the root opts in; there the focal is an outline, never a repaint.
+const ramp = body => `<svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-chart-ramp="heat" viewBox="0 0 10 10" aria-label="x" fill="none">${body}</svg>`;
+const CELL = `width="2" height="2" rx="1" stroke="${EDGE}" stroke-width="0.5"`;
+
+test("a ramp chart paints cells --heat0 to --heat4 and marks its focal by an accent outline", () => {
+	assert.equal(grammar(ramp(`<rect data-vpk-point data-vpk-cell ${CELL} fill="var(--heat0)"/><rect data-vpk-point data-vpk-cell ${CELL} fill="var(--heat4)"/><rect width="3" height="3" rx="1" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="peak"/><rect width="4" height="4" fill="var(--heat2)"/>`)), "", "cells, a legend swatch and a focal outline pass");
+	assert.match(grammar(flat(`<rect data-vpk-cell ${CELL} fill="var(--heat2)"/>`)), /is a ramp tone; a flat chart paints ramp faces only when its root says data-vpk-chart-ramp="heat"/, "no ramp without the attribute");
+	assert.match(grammar(flat(`<rect ${CELL} fill="var(--heat0)"/>`)), /is a ramp tone/, "even the lightest ramp tone");
+	assert.match(grammar(ramp(`<rect data-vpk-cell ${CELL} fill="var(--ill-accent)" data-vpk-focal="peak"/>`)), /repaints a face in a ramp chart/);
+	assert.match(grammar(ramp('<rect data-vpk-point data-vpk-cell width="2" height="2" fill="var(--heat1)"/>')), /has no outline; a ramp cell carries the hairline stroke/);
+	assert.match(grammar(ramp(`<rect ${CELL} fill="var(--ill-tone3)"/>`)), /is a mid or dark face/, "the ramp opt-in admits only the ramp");
+	assert.match(grammar(`<svg class="vpk-chart" data-vpk-chart data-vpk-chart-ramp="heat" viewBox="0 0 10 10" aria-label="x"><rect width="2" height="2" fill="var(--heat2)"/><rect width="2" height="2" fill="none" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="a"/></svg>`), /in a chart paints only a flat chart's focal mark/, "the ramp attribute alone is not the flat look");
+});
+
+test("stacked parts alternate white and the two lightest tones; the focal part takes the accent", () => {
+	assert.equal(grammar(flat(`<path d="M0 0H5V2H0Z" fill="var(--ill-tone1)" stroke="${EDGE}" stroke-width="1"/><path d="M0 2H5V4H0Z" fill="var(--ill-accent)" stroke="${EDGE}" stroke-width="1" data-vpk-focal="automations"/><path d="M0 4H5V6H0Z" fill="var(--paper)" stroke="${EDGE}" stroke-width="1"/><path d="M0 6H5V8H0Z" fill="var(--ill-tone2)" stroke="${EDGE}" stroke-width="1"/>`)), "");
+	assert.match(grammar(flat(`<path d="M0 0H5V2H0Z" fill="var(--ill-tone3)" stroke="${EDGE}" stroke-width="1"/>`)), /is a mid or dark face/, "no third grey for a fourth part");
+});

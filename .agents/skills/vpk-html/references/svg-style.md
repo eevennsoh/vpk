@@ -58,7 +58,7 @@ Everything else should use `--ill-line`, `--ill-ink50`, `--ill-tone*`, or rule t
 | Alternates | `stroke-dasharray="4"` or `stroke-dasharray="8 6"` |
 | Markers | Circles, squares, triangles or hollow points |
 | Identification | Direct labels beside each line or bar when possible |
-| Heatmap or intensity | `--heat0` through `--heat4` |
+| Heatmap or intensity | `--heat0` through `--heat4` (in a flat chart only with `data-vpk-chart-ramp="heat"` on the root) |
 
 For animated or interactive charts, follow `references/charts.md`. Keyframe classes, transforms, CSS custom properties such as `--vpk-draw-length`, `data-*` hooks, ARIA attributes, and inline `data-vpk-chart-runtime` scripts are allowed when the SVG still renders complete without JavaScript and every paint value remains token-safe.
 
@@ -158,6 +158,6 @@ Use this only for externally supplied assets. Generated vpk-html diagrams and il
 | SVG `font-family` does not resolve to Geist Mono | Geist Mono |
 | Numeric `stroke-width` is outside 0.5-2.5 | A stroke within the range |
 | `--accent*` or `--link*` appears inside SVG paint/style | `--focal` or an `--ill-*` token |
-| `--ill-accent*` in a chart (`data-vpk-chart` root) on anything but a flat chart’s one `data-vpk-focal` role, or a mid or dark face in a flat chart | the chart rules in [charts](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent) |
+| `--ill-accent*` in a chart (`data-vpk-chart` root) on anything but a flat chart’s one `data-vpk-focal` role, a mid or dark face, a heat face without the ramp opt-in, or a filled or dark `data-vpk-line` in a flat chart | the chart rules in [charts](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent) |
 
 The lint does not reject chart keyframes, transforms, `data-*` attributes, ARIA attributes, or inline progressive-enhancement scripts by themselves.

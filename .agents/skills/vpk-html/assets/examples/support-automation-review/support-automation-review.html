@@ -408,15 +408,24 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
 }
 
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
 /* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
-   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
-   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+   the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
+   children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -429,26 +438,32 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
 	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell]) {
 	transition:
 		fill 140ms var(--ease-out),
-		fill-opacity 140ms var(--ease-out),
-		stroke-opacity 140ms var(--ease-out);
+		stroke 140ms var(--ease-out);
 }
 
-.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
-	fill-opacity: .35;
-	stroke-opacity: .45;
-}
-
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
+	stroke-width: 1.5;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 3px;
-	stroke-width: 1;
 }
 
 .vpk-chart-draw {
@@ -486,10 +501,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -3366,60 +3383,35 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
           <text x="640" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q6</text>
         </g>
       </svg></g>
-<g data-story-figure="2" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" viewBox="0 0 760 460">
-        
-
+<g data-story-figure="2" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 720 372" fill="none">
         <g aria-hidden="true">
-          <line x1="80" y1="330" x2="630" y2="330" stroke="var(--ill-line)" stroke-width="0.9"/>
-          <line x1="80" y1="243.4" x2="630" y2="243.4" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="80" y1="156.8" x2="630" y2="156.8" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="80" y1="70.1" x2="630" y2="70.1" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="80" y1="70.1" x2="80" y2="330" stroke="var(--ill-guide)" stroke-width="0.8"/>
+          <line x1="64" y1="316" x2="552" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <line x1="64" y1="236" x2="552" y2="236" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="240" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+          <line x1="64" y1="156" x2="552" y2="156" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="160" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+          <line x1="64" y1="76" x2="552" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="80" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">150</text>
+          <text x="54" y="56" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Weekly runs, thousands</text>
+          <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
+          <text x="160" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
+          <text x="256" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
+          <text x="352" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
+          <text x="448" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Sep</text>
+          <text x="544" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Nov</text>
         </g>
-
-        <g aria-hidden="true">
-          <text x="70" y="334" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">0k</text>
-          <text x="70" y="247" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">50</text>
-          <text x="70" y="160" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">100</text>
-          <text x="70" y="74" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">150</text>
-          <text x="20" y="196" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 20 196)" text-anchor="middle">WEEKLY ACTIVE RUNS</text>
+        <g aria-label="Weekly runs by layer">
+          <path style="--vpk-stagger-index: 1;" data-series="core" d="M64 248.8 L160 245.6 L256 242.4 L352 239.2 L448 236 L544 232.8 L544 316 L448 316 L352 316 L256 316 L160 316 L64 316 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Core workflow: 42 thousand weekly runs in January to 52 thousand in November" data-tooltip="Core workflow · Jan 42k → Nov 52k (+10k)"/>
+          <path style="--vpk-stagger-index: 2;" data-series="automations" d="M64 229.6 L160 220 L256 205.6 L352 189.6 L448 173.6 L544 159.2 L544 232.8 L448 236 L352 239.2 L256 242.4 L160 245.6 L64 248.8 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="automations" aria-label="Automations: 12 thousand weekly runs in January to 46 thousand in November" data-tooltip="Automations · Jan 12k → Nov 46k (+34k)"/>
+          <path style="--vpk-stagger-index: 3;" data-series="integrations" d="M64 197.6 L160 184.8 L256 167.2 L352 149.6 L448 132 L544 116 L544 159.2 L448 173.6 L352 189.6 L256 205.6 L160 220 L64 229.6 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Integrations: 20 thousand weekly runs in January to 27 thousand in November" data-tooltip="Integrations · Jan 20k → Nov 27k (+7k)"/>
+          <path style="--vpk-stagger-index: 4;" data-series="reporting" d="M64 175.2 L160 159.2 L256 138.4 L352 117.6 L448 96.8 L544 77.6 L544 116 L448 132 L352 149.6 L256 167.2 L160 184.8 L64 197.6 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Reporting: 14 thousand weekly runs in January to 24 thousand in November" data-tooltip="Reporting · Jan 14k → Nov 24k (+10k)"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="core" aria-label="Core workflow layer">
-          <path data-series="core" style="--vpk-stagger-index: 1;" d="M80 330 L190 330 L300 330 L410 330 L520 330 L630 330 L630 239.9 L520 243.4 L410 246.8 L300 250.3 L190 253.7 L80 257.2 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8" aria-label="Core workflow grew from 42k to 52k active runs" data-tooltip="Core workflow · 42k to 52k active runs"/>
-          <text data-series="core" x="470" y="274" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 2;">Core workflow</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="automations" aria-label="Automations layer">
-          <path data-series="automations" style="--vpk-stagger-index: 2;" d="M80 257.2 L190 253.7 L300 250.3 L410 246.8 L520 243.4 L630 239.9 L630 160.1 L520 175.8 L410 193.1 L300 210.5 L190 226 L80 236.4 Z" fill="var(--ill-line)" fill-opacity="0.22" stroke="var(--ill-line)" stroke-width="0.8" aria-label="Automations grew from 12k to 46k active runs" data-tooltip="Automations · 12k to 46k active runs"/>
-          <path data-series="automations" d="M96 248 L624 199" fill="none" stroke="var(--focal)" stroke-width="1.1" stroke-dasharray="4 5"/>
-          <text data-series="automations" x="422" y="210" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 3;">Automations</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="integrations" aria-label="Integrations layer">
-          <path data-series="integrations" style="--vpk-stagger-index: 3;" d="M80 236.4 L190 226 L300 210.5 L410 193.1 L520 175.8 L630 160.1 L630 113.4 L520 130.7 L410 149.8 L300 168.8 L190 187.9 L80 201.8 Z" fill="var(--ill-tone3)" stroke="var(--ill-frame)" stroke-width="0.8" aria-label="Integrations grew from 20k to 27k active runs" data-tooltip="Integrations · 20k to 27k active runs"/>
-          <text data-series="integrations" x="462" y="150" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 4;">Integrations</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="reporting" aria-label="Reporting layer">
-          <path data-series="reporting" style="--vpk-stagger-index: 4;" d="M80 201.8 L190 187.9 L300 168.8 L410 149.8 L520 130.7 L630 113.4 L630 71.8 L520 92.6 L410 115.1 L300 137.6 L190 160.1 L80 177.5 Z" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="0.8" aria-label="Reporting grew from 14k to 24k active runs" data-tooltip="Reporting · 14k to 24k active runs"/>
-          <path data-series="reporting" d="M108 191 L616 93" fill="none" stroke="var(--ill-frame)" stroke-width="0.8" stroke-dasharray="2 5"/>
-          <text data-series="reporting" x="472" y="103" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 5;">Reporting</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="80" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
-          <text x="190" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
-          <text x="300" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
-          <text x="410" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
-          <text x="520" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Sep</text>
-          <text x="630" y="352" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Nov</text>
-        </g>
-
-        <g aria-label="automation layer annotation" style="--vpk-stagger-index: 6;">
-          <path d="M542 166 L520 175.8" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-          <text x="548" y="154" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">automation layer</text>
-          <text x="548" y="168" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">passes core growth</text>
+        <g style="--vpk-stagger-index: 5;" aria-hidden="true">
+          <text x="352" y="281.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Core workflow</text>
+          <text x="352" y="218.4" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="automations">Automations +34k</text>
+          <text x="352" y="173.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Integrations</text>
+          <text x="352" y="137.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Reporting</text>
         </g>
       </svg></g>
 <g data-story-figure="3" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" viewBox="0 0 680 420">
@@ -3886,7 +3878,7 @@ return (win.vpkFrameLoop ??= createFrameLoop({ global: win }));
 }
 getFrameLoop(self);
 })();</script>
-<script type="application/json" data-story-figures-model>{"times":[0,4,8,12,16],"figures":[0,1,2,3,4],"labels":["Connected scatter plot of support assistant resolution rate and cost per resolved contact from 2021 to 2026","Index chart comparing percent change from launch baseline","Stacked area chart showing automations becoming the largest share of assisted work","waffle chart diagram primitive","Chord diagram of ticket handoffs between departments"]}</script>
+<script type="application/json" data-story-figures-model>{"times":[0,4,8,12,16],"figures":[0,1,2,3,4],"labels":["Connected scatter plot of support assistant resolution rate and cost per resolved contact from 2021 to 2026","Index chart comparing percent change from launch baseline","Stacked area chart of weekly assisted runs by layer, January to November 2026","waffle chart diagram primitive","Chord diagram of ticket handoffs between departments"]}</script>
 <script data-story-figures-runtime>(() => {
 	// Step figures (story-figures.mjs): one drawing per step inside #story-hero. The player seeks by time and the
 	// drawing whose step starts at or before that time shows; a chapter jump cross-fades the two drawings by the
