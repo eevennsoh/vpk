@@ -22,11 +22,11 @@ export const ASSET_GROUPS = [
 		id: "illustrations",
 		title: "Illustrations",
 		items: [
-			["illustrations/isometric-device.html", "Isometric device"],
-			["illustrations/exploded-assembly.html", "Exploded assembly"],
-			["illustrations/annotated-mechanism.html", "Annotated mechanism"],
-			["illustrations/hatched-cross-section.html", "Hatched cross section"],
-			["illustrations/isometric-pipeline.html", "Isometric pipeline"],
+			["illustrations/isometric-device.html", "Handheld device"],
+			["illustrations/exploded-assembly.html", "Keyboard key anatomy"],
+			["illustrations/annotated-mechanism.html", "Belt drive"],
+			["illustrations/cutaway-section.html", "Insulated pipe cutaway"],
+			["illustrations/isometric-pipeline.html", "Content pipeline"],
 		],
 	},
 	{

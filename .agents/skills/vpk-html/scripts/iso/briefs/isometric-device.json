@@ -1,0 +1,23 @@
+{"schema":"vpk-iso-brief/1","id":"isometric-device","figId":"FIG_001","title":"Anatomy of a handheld device",
+"label":"Isometric handheld device lying flat: a rounded shell with a screen set into its top, a direction pad and two buttons beside it, and a port rail along its near end with a charging port and a headphone jack. The screen is accented.",
+"caption":"The screen takes most of the top face; the controls and the port rail fit around it, so the shell is sized by the screen.",
+"camera":{"preset":"dimetric","scale":"fit"},
+"parts":[
+{"id":"shell","kind":"slab","at":[0,0,0],"size":[180,96,14],"r":14,"bevel":2.2,"label":"Shell"},
+{"id":"screen","kind":"slab","at":[44,12,14],"size":[92,72,2],"r":3,"detail":[{"type":"inset","face":"top","by":4,"r":2}],"label":"Screen"},
+{"id":"dpad","kind":"prism","at":[22,48,14],"polygon":[[-4,-12],[4,-12],[4,-4],[12,-4],[12,4],[4,4],[4,12],[-4,12],[-4,4],[-12,4],[-12,-4],[-4,-4]],"depth":2.5,"round":1,"label":"Direction pad"},
+{"id":"button-a","kind":"cylinder","at":[160,40,14],"size":[6,6,2.5],"label":"Buttons"},
+{"id":"button-b","kind":"cylinder","at":[150,58,14],"size":[6,6,2.5]},
+{"id":"ports","kind":"slab","at":[180,22,3],"size":[2,52,8],"r":1,"detail":[{"type":"recess","face":"+x","shape":"stadium","at":[18,4],"size":[12,4],"depth":1},{"type":"recess","face":"+x","shape":"circle","at":[38,4],"size":[4,4],"depth":1}],"label":"Port rail"}
+],
+"focal":"screen",
+"labels":[
+{"text":"Screen","target":"screen","side":"right"},
+{"text":"Direction pad","target":"dpad","side":"left"},
+{"text":"Buttons","target":"button-a","side":"right"},
+{"text":"Port rail","target":"ports","side":"right"},
+{"text":"Shell","target":"shell","side":"left"}
+],
+"assemble":{"layers":[["shell"],["ports"],["screen"],["dpad","button-a","button-b"]]},
+"interact":{"behavior":"select","rest":"Device at rest","lift":10},
+"meta":{"margin":"[ HANDHELD ]","corner":"VPK-HTML"}}

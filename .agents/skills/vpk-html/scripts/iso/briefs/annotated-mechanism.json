@@ -1,0 +1,409 @@
+{
+	"schema": "vpk-iso-brief/1",
+	"id": "annotated-mechanism",
+	"figId": "FIG_001",
+	"title": "A belt drive between two pulleys",
+	"label": "Isometric belt drive on a base plate: a motor turns a small drive pulley, a belt carries the motion to a driven pulley twice its size on a bearing block, and a dimension marks the 140 mm centre distance. The driven pulley is accented.",
+	"caption": "The belt carries the motor\u2019s turn 140 mm across to the driven pulley; at twice the drive pulley\u2019s size, it turns at half the speed with twice the torque.",
+	"camera": {
+		"preset": "dimetric",
+		"scale": "fit"
+	},
+	"parts": [
+		{
+			"id": "base",
+			"kind": "slab",
+			"at": [
+				0,
+				0,
+				0
+			],
+			"size": [
+				200,
+				90,
+				4
+			],
+			"r": 4,
+			"label": "Base plate"
+		},
+		{
+			"id": "motor",
+			"kind": "box",
+			"at": [
+				14,
+				25,
+				4
+			],
+			"size": [
+				40,
+				40,
+				30
+			],
+			"r": 4,
+			"label": "Motor"
+		},
+		{
+			"id": "block",
+			"kind": "box",
+			"at": [
+				146,
+				33,
+				4
+			],
+			"size": [
+				30,
+				24,
+				30
+			],
+			"r": 3,
+			"label": "Bearing block"
+		},
+		{
+			"id": "drive",
+			"kind": "lathe",
+			"at": [
+				34,
+				45,
+				34
+			],
+			"profile": [
+				[
+					0,
+					10
+				],
+				[
+					1,
+					11
+				],
+				[
+					13,
+					11
+				],
+				[
+					14,
+					10
+				]
+			],
+			"label": "Drive pulley"
+		},
+		{
+			"id": "driven",
+			"kind": "lathe",
+			"at": [
+				161,
+				45,
+				34
+			],
+			"profile": [
+				[
+					0,
+					20
+				],
+				[
+					1,
+					21
+				],
+				[
+					13,
+					21
+				],
+				[
+					14,
+					20
+				]
+			],
+			"label": "Driven pulley"
+		},
+		{
+			"id": "belt-far",
+			"kind": "tube",
+			"points": [
+				[
+					176.1,
+					29.9,
+					41
+				],
+				[
+					172.5,
+					27.0,
+					41
+				],
+				[
+					168.4,
+					24.9,
+					41
+				],
+				[
+					163.9,
+					23.8,
+					41
+				],
+				[
+					159.3,
+					23.7,
+					41
+				],
+				[
+					33.1,
+					33.6,
+					41
+				],
+				[
+					31.1,
+					34.0,
+					41
+				],
+				[
+					29.3,
+					34.6,
+					41
+				],
+				[
+					27.5,
+					35.6,
+					41
+				],
+				[
+					26.0,
+					36.9,
+					41
+				],
+				[
+					24.7,
+					38.4,
+					41
+				],
+				[
+					23.7,
+					40.1,
+					41
+				],
+				[
+					23.0,
+					42.0,
+					41
+				],
+				[
+					22.6,
+					44.0,
+					41
+				],
+				[
+					22.6,
+					46.0,
+					41
+				],
+				[
+					23.0,
+					47.9,
+					41
+				],
+				[
+					23.7,
+					49.8,
+					41
+				],
+				[
+					24.7,
+					51.5,
+					41
+				],
+				[
+					25.9,
+					53.1,
+					41
+				]
+			],
+			"radius": 1.4,
+			"caps": false,
+			"fixed": true
+		},
+		{
+			"id": "belt",
+			"kind": "tube",
+			"points": [
+				[
+					25.9,
+					53.1,
+					41
+				],
+				[
+					27.5,
+					54.4,
+					41
+				],
+				[
+					29.2,
+					55.4,
+					41
+				],
+				[
+					31.1,
+					56.0,
+					41
+				],
+				[
+					33.1,
+					56.4,
+					41
+				],
+				[
+					159.3,
+					66.3,
+					41
+				],
+				[
+					163.3,
+					66.3,
+					41
+				],
+				[
+					167.2,
+					65.5,
+					41
+				],
+				[
+					170.9,
+					64.0,
+					41
+				],
+				[
+					174.3,
+					61.8,
+					41
+				],
+				[
+					177.2,
+					59.0,
+					41
+				],
+				[
+					179.5,
+					55.7,
+					41
+				],
+				[
+					181.2,
+					52.1,
+					41
+				],
+				[
+					182.2,
+					48.2,
+					41
+				],
+				[
+					182.4,
+					44.2,
+					41
+				],
+				[
+					181.9,
+					40.3,
+					41
+				],
+				[
+					180.6,
+					36.5,
+					41
+				],
+				[
+					178.7,
+					33.0,
+					41
+				],
+				[
+					176.1,
+					29.9,
+					41
+				]
+			],
+			"radius": 1.4,
+			"caps": false,
+			"fixed": true,
+			"label": "Belt"
+		}
+	],
+	"focal": "driven",
+	"labels": [
+		{
+			"text": "Motor",
+			"target": "motor",
+			"side": "left"
+		},
+		{
+			"text": "Drive pulley",
+			"target": "drive",
+			"side": "left",
+			"anchor": [
+				28,
+				50,
+				48
+			]
+		},
+		{
+			"text": "Belt",
+			"target": "belt",
+			"side": "right"
+		},
+		{
+			"text": "Driven pulley",
+			"target": "driven",
+			"side": "right"
+		},
+		{
+			"text": "Bearing block",
+			"target": "block",
+			"side": "right"
+		},
+		{
+			"text": "Base plate",
+			"target": "base",
+			"side": "left"
+		}
+	],
+	"dims": [
+		{
+			"from": [
+				34,
+				90,
+				0
+			],
+			"to": [
+				161,
+				90,
+				0
+			],
+			"text": "140 mm",
+			"offset": 32
+		}
+	],
+	"assemble": {
+		"layers": [
+			[
+				"base"
+			],
+			[
+				"motor",
+				"block"
+			],
+			[
+				"drive",
+				"driven"
+			],
+			[
+				"belt-far",
+				"belt"
+			]
+		]
+	},
+	"interact": {
+		"behavior": "select",
+		"rest": "Belt drive at rest",
+		"lift": 8
+	},
+	"meta": {
+		"margin": "[ BELT DRIVE ]",
+		"corner": "VPK-HTML"
+	}
+}

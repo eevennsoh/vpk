@@ -17,7 +17,8 @@ const SCRIPTS = path.resolve(HERE, "..");
 const DEMOS = path.resolve(SCRIPTS, "..", "assets", "demos");
 const DEMO = path.join(DEMOS, "demo-anatomy-hero.html");
 const ENGINES = path.join(DEMOS, "demo-figure-engines.html");
-const STATIC = path.join(DEMOS, "demo-illustration-annotated-mechanism.html");
+// A static demo: zoomable figures, no engine root and no figure runtime (every illustration demo is an iso-kit figure now).
+const STATIC = path.join(DEMOS, "demo-diagram-gantt.html");
 const skip = process.env.VPK_HTML_BROWSER === "1" ? false : "set VPK_HTML_BROWSER=1 to run the browser suite";
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 

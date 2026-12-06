@@ -118,7 +118,7 @@ Tighter diagrams may drop below 11px only when the label remains legible.
 | `fill="url(#hatch)"` pointing at a gradient or another SVG | → a `<pattern id="vpk-hatch">` in the same SVG |
 | `patternTransform="rotate(45)"` | → 45° diagonals baked into the tile |
 
-`fill`/`stroke` may reference `url(#id)` only when `id` is a `<pattern>` in the same SVG (check-html: "fill references url(#x) that is not a local <pattern>"). Prefix ids `vpk-…` so `#id` never reads as a hex colour, bake the 45° diagonals into the tile, and never use `patternTransform`; the print CSS neutralises transforms, so a rotated hatch prints vertical. This applies to hand-drawn figures (the v1 `hatched-cross-section` exemplar strokes its hatch directly). The iso kit no longer hatches: its side faces are plain flat faces, a brief part with `cut` fails validation, and the audit (A15) rejects a stale `cut` face or `-hatch` pattern.
+`fill`/`stroke` may reference `url(#id)` only when `id` is a `<pattern>` in the same SVG (check-html: "fill references url(#x) that is not a local <pattern>"). Prefix ids `vpk-…` so `#id` never reads as a hex colour, bake the 45° diagonals into the tile, and never use `patternTransform`; the print CSS neutralises transforms, so a rotated hatch prints vertical. This applies to hand-drawn figures. The iso kit no longer hatches: its side faces are plain flat faces, a brief part with `cut` fails validation, and the audit (A15) rejects a stale `cut` face or `-hatch` pattern.
 
 ## The base pose is what prints
 

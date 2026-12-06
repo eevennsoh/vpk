@@ -16,11 +16,11 @@ Use an illustration when the reader must inspect structure or mechanics; use a d
 |---|---|---|---|
 | Diagram primitives | `assets/diagrams/` | Data shapes, flows, hierarchies, timelines and system maps with one `--focal` element | The point is a data shape |
 | Iso kit (engine id `iso-kit`) | `scripts/iso/` | A JSON brief becomes an isometric SVG with painter-ordered opaque plates (every side face a plain flat face, never hatched), guides, labels, a one-shot assembly and one pointer behaviour | An interactive isometric figure (objects, stacks, assemblies). It is the default engine when nobody answers the engine question (`references/figure-engines.md` §1) |
-| Hand-drawn SVG (the v1 recipe) | `assets/illustrations/` | Flat parallelogram faces in `--ill-tone1…3`, 1–2px `--ill-line` outlines, `--ill-hatch` parallel strokes, `--ill-guide` dimension lines with filled triangle arrowheads, Geist Mono labels in `--ill-ink50`, `--ill-frame` frames with `rx ≤ 9` | Orthographic sections and mechanisms the kit does not model; the recipe of the five hand-drawn library exemplars (§9) |
+| Hand-drawn SVG (the v1 recipe) | `assets/illustrations/` | Flat parallelogram faces in `--ill-tone1…3`, 1–2px `--ill-line` outlines, `--ill-hatch` parallel strokes, `--ill-guide` dimension lines with filled triangle arrowheads, Geist Mono labels in `--ill-ink50`, `--ill-frame` frames with `rx ≤ 9` | Orthographic sections and mechanisms the kit does not model |
 
 Hand-drawn figures carry no shadows, blur, glow, gradients, `filter` or decorative hue. (The iso kit’s flat cast shadows, § 4 "Cast shadows", are its own exception, not a v1 recipe.)
 
-The iso kit has one style, `manual` (§7, "Style"): every figure is drawn in it, and a brief needs no `style` field. The five hand-drawn library exemplars keep the v1 recipe and are not migrated.
+The iso kit has one style, `manual` (§7, "Style"): every figure is drawn in it, and a brief needs no `style` field.
 
 ## 2. Figure engines
 
@@ -263,7 +263,7 @@ Kit specifics:
 
 | Rule | Behaviour |
 |---|---|
-| Assembly (R11) | shared begin with the stagger baked into `keyTimes` and `data-vpk-smil-arm`, so an off-screen figure holds its start pose and plays once on entry. Hand-drawn figures may use offset mode (`data-vpk-smil-stagger`; `exploded-assembly` uses `90`) but must not arm. |
+| Assembly (R11) | shared begin with the stagger baked into `keyTimes` and `data-vpk-smil-arm`, so an off-screen figure holds its start pose and plays once on entry. Hand-drawn figures may use offset mode (`data-vpk-smil-stagger`) but must not arm. |
 | Reduced motion (R13) | nothing assembles; the pointer lands in one step; the iso CSS switches transitions off inside the figure, because the shared stylesheet would otherwise glide every change for 200 ms under `body[data-vpk-motion]`. |
 | Loops (R14) | interactive motion only in `vpkFrameLoop` ticks; pointer, key and slider handlers set targets and wake the board. There is no idle tour: the camera tour moves only on input. |
 | Entry | (`ENTRY` in `scripts/iso/accent.mjs`, shared with the 3D prototype; matched to the barrel-sauna and fall-bed step guides, then trimmed by the user’s redline). Each assembly layer drops from `DROP_Z` = 30 world units above its rest over `PART_MS` = 700 ms on the `0.16 1 0.3 1` spline and lands, its cast shadows sliding in on the ground under it. While it drops it is the current step and wears the three accent faces with neutral line work (no accent outline at rest); `ACCENT_HOLD_MS` = 180 ms after it starts (the same for every layer, the last included) it hands back to the neutral tone map over `HANDOFF_MS` = 300 ms. The focal part keeps its accent. There is no entry arrow and no ghost or target outline (they were tried and removed: the falling part already shows the direction, and a ghost painted over the moving part). Mechanism: each layer group (`g[data-vpk-iso-enter]`, and each `g[data-vpk-iso-shadow-enter]`) carries one discrete SMIL `class` animation (`vpk-iso-wait` hides it until its layer starts, `vpk-iso-drop` accents a dropping part group, the rest value `vpk-iso-set` paints nothing), so one rule set serves any number of layers; the iso CSS paints the classes and transitions `fill` for the hand-off. The base art carries no class, so a static, print or reduced-motion render is the neutral rest pose, and the grammar needs no `opacity`, filter or new rAF. The 3D prototype reads the same constants: its entry sampler returns an accent weight instead of a ghost, and its tour title fades from grey to ink over `TITLE_FADE_MS` = 400 ms while the camera eases to frame the step over `STEP_CAMERA_MS` = 600 ms. |
@@ -285,12 +285,16 @@ Iso-kit brief exemplars (`scripts/iso/briefs/`), rendered to `assets/illustratio
 
 `assets/demos/demo-illustration-gallery.html` is the gallery hub: it shows all seven on one page (one inlined iso block; the builder renumbers each figure to its own `FIG_nnn`) and links the gallery pages. The 52 recreations of the anatomy collection (`an-*`) are `BRIEF_EXAMPLES` entries with a `gallery` key. They appear only on their gallery page, `demo-illustration-gallery-anatomy-<n>.html` (`GALLERY_PAGES`). The nine `demo-illustration-gallery-hairline-<shelf>.html` pages are not recreations: they show hairline’s 36 figures drawn by the vendored hairline engine (`references/figure-engines.md` § 10, `scripts/hairline/figures.mjs`), which replaced the old `hl-*` iso briefs. Shelves are grouped so each page stays inside the data-URL viewer budget; a page over it prints a `check-html` warning and still builds (R15), because the budget guards data-URL viewers, never page weight.
 
-Hand-drawn exemplars, maintained in place by `--refresh-library` (not migrated to the kit): `isometric-device`, `exploded-assembly`, `annotated-mechanism`, `hatched-cross-section`, `isometric-pipeline`.
+The index’s Illustrations section holds one brief per library role (`CHEATSHEET.md`, Objects, assemblies and mechanisms). They carry `hub: false` in `BRIEF_EXAMPLES`, so they get their standalone pages but stay off the gallery hub:
+
+- `isometric-device` (`briefs/isometric-device.json`): a handheld device; hover lifts a part, the screen accented.
+- `exploded-assembly` (`briefs/exploded-assembly.json`): one keyboard key pulled apart along its press axis; `explode` behaviour, the stem accented.
+- `annotated-mechanism` (`briefs/annotated-mechanism.json`): a belt drive with a boxed centre-distance dimension; the belt is two fixed tube parts split where it passes behind each pulley, so the painter never orders one chunk both in front of and behind a pulley; the driven pulley accented.
+- `cutaway-section` (`briefs/cutaway-section.json`): an insulated pipe whose jacket and insulation are `cutaway` shells; the uncut carrier pipe accented (a focal with a `cutaway` paints its section faces in the accent, which A3 rejects).
+- `isometric-pipeline` (`briefs/isometric-pipeline.json`): source, transform and deliver modules on a rail joined by arrows; the transform module and its incoming arrow accented.
 
 ```bash
 node .agents/skills/vpk-html/scripts/build-illustrations.mjs            # brief exemplars only
 node .agents/skills/vpk-html/scripts/build-illustrations.mjs --check    # exit 1 on drift
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library        # library fixed point
 ```
-
-`build-illustrations.mjs --legacy` also rewrites the hand-drawn exemplars from their v1 source; the committed copies have drifted from it, so review that diff before keeping it.

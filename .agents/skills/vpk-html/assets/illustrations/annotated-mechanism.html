@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Annotated Mechanism · vpk-html illustration</title>
+<title>A belt drive between two pulleys · vpk-html illustration</title>
 <meta name="author" content="vpk-html">
-<meta name="description" content="Dimension lines, leader curls, and compact mono labels for a compact mechanism diagram.">
+<meta name="description" content="A motor turns a small drive pulley, and a belt carries the turn to a driven pulley twice its size on a bearing block, 140 mm away. Hover a part to lift it; the driven pulley is the part to watch.">
 <meta name="keywords" content="vpk-html, technical illustration, annotated-mechanism">
 <meta name="generator" content="vpk-html">
+<meta name="vpk-figure-engine" content="iso-kit">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -1283,7 +1284,7 @@ main {
 	font-family: var(--font-body);
 	font-size: 13px;
 	letter-spacing: 0;
-	
+	text-transform: none;
 }
 
 h1 {
@@ -1329,887 +1330,620 @@ svg[data-vpk-illustration] {
 	body { background: var(--paper); padding: 18mm; }
 	.figure-frame { break-inside: avoid; }
 }
-/* vpk-algebrica-v2:start */
-/* algebrica component vocabulary */
-.post-header {
-	margin-bottom: 50px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text);
-	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 2px;
-	line-height: 1.4;
-	margin-bottom: 60px;
-	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 20px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 60px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 50px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 24px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 20px;
-	text-align: left;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 25px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
-}
-
-a,
-a:visited {
-	color: var(--link);
-	text-decoration-line: none;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-a:hover {
-	color: var(--ink);
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	color: var(--link);
-	text-decoration-line: underline;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
-	color: var(--ink);
-	text-decoration-color: currentColor;
-}
-
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none;
-}
-
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
-.eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
-.sidebar-list a:hover,
-.sidebar__bottom-links a:hover,
-.docnav-controls a:hover,
-.docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
-	color: var(--muted-text);
-}
-
-a:focus-visible,
-button:focus-visible,
-[role="button"]:focus-visible {
-	border-radius: 2px;
-	box-shadow: 0 0 0 2px var(--focus-ring);
-	outline: 0;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule);
-	border-collapse: collapse;
-	border-radius: 0;
-	box-shadow: none;
-	font-family: var(--font-body);
-	font-size: 12px;
-	margin: 0 auto 30px;
-	width: auto;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule);
-	padding: 8px 12px;
-	text-align: center;
-	vertical-align: middle;
-	white-space: nowrap;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header);
-	font-weight: 500;
-}
-
-figure,
-.pb-svg {
-	display: flex;
-	justify-content: center;
-	margin: 0 0 30px;
-	text-align: center;
-}
-
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
-	display: block;
-	height: auto;
-	max-width: 100%;
-}
-
-figcaption {
-	color: var(--muted-text);
-	font-size: 13px;
-	line-height: 1.4;
-	margin-top: 12px;
-	max-width: 62ch;
-	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
-}
-
-.module-index__title {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-	padding-top: 40px;
-}
-
-.module-index-section {
-	margin-bottom: 50px;
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: 32px;
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font-size: 15px;
-	font-weight: 600;
-	padding-bottom: 6px;
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: 15px;
-	gap: 5px;
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: 13px;
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.35;
-	white-space: nowrap;
-}
-
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
-button {
-	align-items: center;
-	background: transparent;
-	border: 2px solid var(--pill-border);
-	border-radius: 24px;
-	color: var(--muted-text);
-	display: inline-flex;
-	font-family: var(--font-body);
-	font-size: 13px;
-	font-weight: 500;
-	height: 34px;
-	justify-content: center;
-	padding: 0 14px;
-	transition: background-color 180ms ease, opacity 180ms ease;
-}
-
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 60px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
-html,
-body {
-	background: var(--paper-background) !important;
-	color: var(--ink) !important;
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	line-height: 23px !important;
-	letter-spacing: 0 !important;
-}
-
-body {
-	min-height: 100vh;
-}
-
-p,
-li,
-dd,
-dt,
-blockquote {
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	hyphens: auto !important;
-	line-height: 23px !important;
-	overflow-wrap: break-word !important;
-}
-
-.post-content p,
-.post-section p,
-.prose p,
-article p {
-	text-align: justify !important;
-}
-
-h1,
-.cover-title,
-.doc-title,
-.resume-name,
-.deck-cover .title,
-.hero h1,
-.title-block h1,
-.letter-subject,
-.masthead-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 36px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-h2,
-.section-title,
-.module-title,
-.panel-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 24px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.3 !important;
-}
-
-h3,
-.card-title,
-.metric-title {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 19px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.28 !important;
-}
-
-h4,
-h5,
-h6 {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.35 !important;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text) !important;
-	font-family: var(--font-mono) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	letter-spacing: 2px !important;
-	line-height: 1.4 !important;
-	text-transform: uppercase !important;
-}
-
-.label,
-.meta,
-.meta-mono,
-.figure-tag,
-.fig-num,
-.gutter-tag,
-.margin-label,
-.section-kicker,
-.source-label,
-.caption,
-.tag,
-.badge,
-.pill,
-.chip,
-.stat-label,
-.vpk-presenter-kicker {
-	color: var(--muted-text) !important;
-	font-family: var(--font-body) !important;
-	font-size: 13px !important;
-	font-weight: 400 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-code,
-kbd,
-samp,
-pre,
-.mono,
-.meta-mono,
-.fig-num,
-.gutter-tag,
-svg text {
-	font-family: var(--font-mono) !important;
-}
-
-a,
-a:visited {
-	color: var(--link) !important;
-	text-decoration-line: none !important;
-	text-decoration-color: transparent !important;
-	text-decoration-thickness: 1px !important;
-	text-underline-offset: 4px !important;
-}
-
-a:hover {
-	color: var(--ink) !important;
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	text-decoration-line: underline !important;
-	text-decoration-color: transparent !important;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover,
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor !important;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none !important;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule) !important;
-	border-collapse: collapse !important;
-	border-radius: 0 !important;
-	box-shadow: none !important;
-	font-family: var(--font-body) !important;
-	font-size: 12px !important;
-	margin: 0 auto 30px !important;
-	width: auto !important;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule) !important;
-	padding: 8px 12px !important;
-	text-align: center !important;
-	vertical-align: middle !important;
-	white-space: nowrap !important;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header) !important;
-	font-weight: 500 !important;
-}
-
-figure,
-.pb-svg {
-	display: flex !important;
-	justify-content: center !important;
-	margin: 0 0 30px !important;
-	text-align: center !important;
-}
-
-figure {
-	align-items: center !important;
-	flex-direction: column !important;
-}
-
-.review-code,
-.code-card {
-	background: var(--code-surface) !important;
-	border-radius: 8px !important;
-	font-family: var(--font-mono) !important;
-	font-size: 14px !important;
-	font-weight: 500 !important;
-	padding: 30px !important;
-}
-
-.frame,
-.page,
-section,
-.card,
-.metric,
-.metric-card,
-.header,
-.hero,
-.cover,
-.doc-cover,
-.quote,
-.pull-quote,
-.callout,
-.verdict,
-.panel {
-	box-shadow: none !important;
-}
-/* vpk-algebrica-v2:end */
 </style>
 </head>
 <body data-vpk-motion="document">
 <main>
 	<p class="eyebrow">technical illustration · annotated-mechanism</p>
-	<h1>Annotated Mechanism</h1>
-	<p class="summary">Dimension lines, leader curls, and compact mono labels for a compact mechanism diagram.</p>
-	<figure class="figure-frame">
-		<svg data-vpk-illustration viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Annotated mechanism with dimension line, curled leader, actuator, and guide rail.">
-			<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--ill-line)"/></marker></defs>
-			<rect x="180" y="164" width="300" height="82" rx="8" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-			<path d="M208 204h242" stroke="var(--ill-hatch)" stroke-width="2" stroke-dasharray="12 10"/>
-			<circle cx="268" cy="204" r="34" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-			<circle cx="396" cy="204" r="34" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-			<path d="M268 204h128" stroke="var(--ill-line)" stroke-width="2.5"/>
-			<path d="M180 286h300" stroke="var(--ill-line)" stroke-dasharray="24 6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-			<path d="M180 252v50M480 252v50" stroke="var(--ill-line)"/>
-			<text x="330" y="312" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">300 unit span</text>
-			<path d="M520 154c34-18 52 2 40 22-10 16 8 28 36 20" stroke="var(--ill-line)"/>
-			<text x="602" y="202" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">curl leader</text>
-		</svg>
-		<figcaption class="caption">Dimension lines, leader curls, and compact mono labels for a compact mechanism diagram.</figcaption>
+	<h1>A belt drive between two pulleys</h1>
+	<p class="summary">A motor turns a small drive pulley, and a belt carries the turn to a driven pulley twice its size on a bearing block, 140 mm away. Hover a part to lift it; the driven pulley is the part to watch.</p>
+	<!-- vpk-figure:begin engine="iso-kit" id="annotated-mechanism" -->
+	<figure class="vpk-iso-plate vpk-iso-plate--manual" id="vpk-iso-annotated-mechanism" data-vpk-engine="iso-kit" data-vpk-figure="annotated-mechanism" data-vpk-fig-id="FIG_001" data-vpk-camera="45 30" data-vpk-block data-vpkh-no-lightbox>
+		<div class="vpk-iso-frame" data-vpk-review-ignore>
+			<div class="vpk-iso-stage" data-vpk-iso-stage data-vpk-iso-behavior="select" role="group" aria-roledescription="interactive figure" aria-label="A belt drive between two pulleys. Move the pointer over a part, or focus the figure and use the arrow keys, to lift it and read its name; Escape returns it to rest." tabindex="0" data-vpk-review-ignore>
+				<svg data-vpk-illustration data-vpk-iso data-vpk-iso-id="annotated-mechanism" data-vpk-iso-style="manual" data-vpk-iso-blink data-vpk-iso-zdepth="0.5" data-vpk-iso-lift-z="8" data-vpk-smil-arm data-vpk-smil-stagger="0" data-vpk-iso-narrow viewBox="0 0 720 398" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric belt drive on a base plate: a motor turns a small drive pulley, a belt carries the motion to a driven pulley twice its size on a bearing block, and a dimension marks the 140 mm centre distance. The driven pulley is accented." style="--vpk-iso-w: 1080px; --vpk-iso-tag-scale: 1.35">
+					<defs>
+						<marker id="vpk-iso-annotated-mechanism-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-line)"/>
+						</marker>
+						<marker id="vpk-iso-annotated-mechanism-arrow-accent" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-accent)" stroke="var(--ill-line)" stroke-width="1"/>
+						</marker>
+						<clipPath id="vpk-iso-annotated-mechanism-recv-base">
+							<path d="M604.1 276.7L605.4 277.5L606.4 278.4L607 279.4L607.2 280.4L607 281.4L606.4 282.4L605.4 283.3L604.1 284.1L452.6 359.8L451 360.5L449.2 361L447.2 361.3L445.2 361.4L443.2 361.3L441.2 361L439.4 360.5L437.8 359.8L83.1 182.5L81.8 181.7L80.8 180.8L80.2 179.8L80 178.8L80.2 177.7L80.8 176.8L81.8 175.9L83.1 175.1L234.6 99.3L236.1 98.7L238 98.2L239.9 97.9L242 97.8L244 97.9L246 98.2L247.8 98.7L249.3 99.3Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-annotated-mechanism-recv-motor">
+							<path d="M288.1 97L289.4 97.8L290.4 98.7L291 99.7L291.2 100.7L291 101.7L290.4 102.7L289.4 103.6L288.1 104.4L229 134L227.4 134.6L225.6 135.1L223.7 135.4L221.6 135.5L219.6 135.4L217.6 135.1L215.8 134.6L214.2 134L155.1 104.4L153.8 103.6L152.8 102.7L152.3 101.7L152.1 100.7L152.3 99.7L152.8 98.7L153.8 97.8L155.1 97L214.2 67.4L215.8 66.8L217.6 66.3L219.6 66L221.6 65.9L223.7 66L225.6 66.3L227.4 66.8L229 67.4Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-annotated-mechanism-recv-block">
+							<path d="M500.6 218L501.6 218.6L502.3 219.3L502.8 220L502.9 220.8L502.8 221.6L502.3 222.3L501.6 223L500.6 223.6L467.4 240.2L466.2 240.7L464.8 241.1L463.4 241.3L461.8 241.4L460.3 241.3L458.8 241.1L457.5 240.7L456.3 240.2L411.9 218L411 217.4L410.2 216.8L409.8 216L409.6 215.3L409.8 214.5L410.2 213.8L411 213.1L411.9 212.5L445.2 195.9L446.4 195.4L447.7 195L449.2 194.8L450.7 194.7L452.3 194.8L453.7 195L455.1 195.4L456.3 195.9Z"/>
+						</clipPath>
+					</defs>
+					<g data-vpk-iso-scene>
+						<g data-vpk-iso-shadows fill="color-mix(in srgb, var(--ill-line) 12%, var(--paper))">
+							<g data-vpk-iso-shadow-enter="0">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="base" d="M80 187.8L80.2 186.8L80.8 185.8L81.8 184.9L83.1 184.1L234.6 108.4L236.1 107.7L238 107.2L239.9 106.9L242 106.8L244 106.9L246 107.2L247.8 107.7L249.3 108.4L604.1 285.7L605.4 286.5L607 287.7L608 288.6L608.6 289.6L608.8 290.6L608.6 291.6L608 292.6L607 293.5L605.7 294.3L454.2 370L452.6 370.7L450.8 371.2L448.8 371.5L446.8 371.6L444.8 371.5L442.8 371.2L441 370.7L439.4 370L84.7 192.6L83.4 191.9L81.8 190.7L80.8 189.8L80.2 188.8Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;0 0;0 0" keyTimes="0;0.565;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="1">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="motor" data-vpk-iso-cast="3.2 2.3" d="M153.7 178.8L153.9 177.8L154.5 176.8L155.4 175.9L156.7 175.1L215.8 145.5L217.4 144.9L219.2 144.4L221.2 144.1L223.2 144L225.3 144.1L227.2 144.4L229 144.9L230.6 145.5L289.8 175.1L291 175.9L303.1 184.5L304.1 185.4L304.7 186.4L304.9 187.4L304.7 188.4L304.1 189.4L303.1 190.3L301.8 191.1L242.7 220.7L241.1 221.3L239.3 221.8L237.3 222.1L235.3 222.2L233.2 222.1L231.3 221.8L229.5 221.3L227.9 220.7L168.8 191.1L167.5 190.3L155.4 181.7L154.5 180.8L153.9 179.8Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="block" data-vpk-iso-cast="3.2 2.3" d="M411.2 293.3L411.4 292.6L411.8 291.8L412.6 291.2L413.5 290.6L446.8 273.9L448 273.5L449.3 273.1L450.8 272.9L452.3 272.8L453.9 272.9L455.3 273.1L456.7 273.5L457.9 273.9L502.2 296.1L503.2 296.7L515.3 305.3L516 306L516.4 306.7L516.6 307.5L516.4 308.3L516 309L515.3 309.7L514.3 310.3L481 326.9L479.8 327.4L478.5 327.7L477 328L475.5 328L473.9 328L472.5 327.7L471.1 327.4L469.9 326.9L425.6 304.7L424.6 304.1L412.6 295.5L411.8 294.8L411.4 294.1Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="2">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="drive" data-vpk-iso-cast="3.2 2.3" d="M206.9 187.7L209.1 182.2L215.4 177.5L224.7 174.4L235.7 173.3L246.7 174.4L256 177.5L260.8 181L267.1 185.6L269.2 191.1L267.1 196.6L260.8 201.3L251.5 204.4L240.5 205.5L229.5 204.4L220.2 201.3L215.4 197.8L209.1 193.2Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="driven" data-vpk-iso-cast="3.2 2.3" d="M415.5 305L419.6 294.5L431.5 285.6L449.3 279.7L470.3 277.6L491.3 279.7L509.1 285.6L514 289L525.9 298L530 308.4L525.9 318.9L514 327.8L496.2 333.8L475.2 335.9L454.2 333.8L436.4 327.8L431.5 324.4L419.6 315.5Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="3">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M486.4 275.7L491.6 275.7L511.5 284.2L519.9 288.5L526.1 293.7L529.8 299.4L531.1 305.4L531.1 308L526 308L486.4 278.3Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M429.8 251.5L435 251.5L491.6 275.7L491.6 278.3L486.4 278.3L429.8 254.1Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M373.2 227.3L378.4 227.3L435 251.5L435 254.1L429.8 254.1L373.2 229.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M316.6 203.1L321.8 203.1L378.4 227.3L378.4 229.9L373.2 229.9L316.6 205.7Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M260 178.9L265.2 178.9L321.8 203.1L321.8 205.7L316.6 205.7L260 181.5Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M205.6 188.1L206.3 185.5L207.6 183L209.8 180.6L212.6 178.5L216.3 176.7L220.7 175.2L225.5 174.1L230.5 173.4L235.7 173.2L240.9 173.2L246 173.4L251.2 174.2L255.6 175.3L260.1 176.7L265.2 178.9L265.2 181.5L210.7 190.7L205.6 190.7Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M205.6 188.1L210.7 188.1L249.5 216.3L249.5 218.9L244.4 218.9L212.8 200.4L209.8 198.2L207.4 195.9L206.1 193.4L205.6 190.7Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M244.4 216.3L249.5 216.3L294.8 242.8L294.8 245.4L289.6 245.4L244.4 218.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M289.6 242.8L294.8 242.8L340.1 269.3L340.1 271.9L334.9 271.9L289.6 245.4Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M334.9 269.3L340.1 269.3L385.4 295.8L385.4 298.4L380.2 298.4L334.9 271.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M380.2 295.8L385.4 295.8L430.7 322.3L430.7 324.9L425.5 324.9L380.2 298.4Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M425.5 322.3L430.7 322.3L493 331.8L493 334.4L489.7 335L479.4 335.9L474.2 335.9L463.7 335.8L453.3 334.7L443.7 332.7L435.1 329.8L427.7 326.1L425.5 324.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M487.8 331.8L526 305.4L531.1 305.4L531.1 308L530.2 313.3L527.3 318.3L522.6 323L516.4 327.1L508.6 330.6L499.5 333.2L493 334.4L487.8 334.4Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+							</g>
+						</g>
+						<g data-vpk-iso-enter="3">
+							<g data-vpk-iso-part="belt-far:3" data-vpk-iso-depth="86.8" data-vpk-iso-of="belt-far" data-vpk-iso-fixed>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M361.8 121.1L360.8 120.7L356.4 118.8L352.1 117L347.7 115.1L343.4 113.2L339 111.4L334.6 109.5L330.3 107.7L325.9 105.8L321.6 103.9L317.2 102.1L312.9 100.2L308.5 98.4L304.2 96.5L303.2 96.1L300.4 102.8L301.3 103.2L305.6 105.1L310 106.9L314.3 108.8L318.7 110.7L323.1 112.5L327.4 114.4L331.8 116.2L336.1 118.1L340.5 120L344.8 121.8L349.2 123.7L353.5 125.6L357.9 127.4L358.9 127.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M361.2 125.4L359.1 124.5L354.8 122.7L350.4 120.8L346.1 118.9L341.7 117.1L337.4 115.2L333 113.4L328.6 111.5L324.3 109.6L319.9 107.8L315.6 105.9L311.2 104.1L306.9 102.2L302.5 100.3L300.6 99.5L300 100.9L301.9 101.7L306.3 103.5L310.7 105.4L315 107.3L319.4 109.1L323.7 111L328.1 112.8L332.4 114.7L336.8 116.6L341.1 118.4L345.5 120.3L349.8 122.2L354.2 124L358.6 125.9L360.6 126.7Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M362.1 123.3L360 122.4L355.7 120.6L351.3 118.7L347 116.8L342.6 115L338.3 113.1L333.9 111.3L329.5 109.4L325.2 107.5L320.8 105.7L316.5 103.8L312.1 102L307.8 100.1L303.4 98.2L301.5 97.4L300.8 99L302.7 99.9L307.1 101.7L311.4 103.6L315.8 105.4L320.1 107.3L324.5 109.2L328.9 111L333.2 112.9L337.6 114.7L341.9 116.6L346.3 118.5L350.6 120.3L355 122.2L359.3 124L361.4 124.9Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M361.8 121.1L360.8 120.7L356.4 118.8L352.1 117L347.7 115.1L343.4 113.2L339 111.4L334.6 109.5L330.3 107.7L325.9 105.8L321.6 103.9L317.2 102.1L312.9 100.2L308.5 98.4L304.2 96.5L303.2 96.1M358.9 127.9L357.9 127.4L353.5 125.6L349.2 123.7L344.8 121.8L340.5 120L336.1 118.1L331.8 116.2L327.4 114.4L323.1 112.5L318.7 110.7L314.3 108.8L310 106.9L305.6 105.1L301.3 103.2L300.4 102.8" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.435;0.581" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="0">
+							<g data-vpk-iso-part="base" data-vpk-iso-depth="89.8" data-vpk-iso-fixed data-vpk-iso-label="Base plate">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M80 178.8L80.2 177.7L80.8 176.8L81.8 175.9L83.1 175.1L234.6 99.3L236.1 98.7L238 98.2L239.9 97.9L242 97.8L244 97.9L246 98.2L247.8 98.7L249.3 99.3L604.1 276.7L605.4 277.5L606.4 278.4L607 279.4L607.2 280.4L607.2 289.4L607 290.4L606.4 291.4L605.4 292.3L604.1 293.1L452.6 368.9L451 369.5L449.2 370L447.2 370.3L445.2 370.4L443.2 370.3L441.2 370L439.4 369.5L437.8 368.9L83.1 191.5L81.8 190.7L80.8 189.8L80.2 188.8L80 187.8Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M607.2 289.4L607 290.4L607 281.4L607.2 280.4ZM607 290.4L606.4 291.4L606.4 282.4L607 281.4ZM606.4 291.4L605.4 292.3L605.4 283.3L606.4 282.4ZM605.4 292.3L604.1 293.1L604.1 284.1L605.4 283.3ZM604.1 293.1L452.6 368.9L452.6 359.8L604.1 284.1ZM452.6 368.9L451 369.5L451 360.5L452.6 359.8ZM451 369.5L449.2 370L449.2 361L451 360.5ZM449.2 370L447.2 370.3L447.2 361.3L449.2 361ZM447.2 370.3L445.2 370.4L445.2 361.4L447.2 361.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M604.1 276.7L605.4 277.5L606.4 278.4L607 279.4L607.2 280.4L607 281.4L606.4 282.4L605.4 283.3L604.1 284.1L452.6 359.8L451 360.5L449.2 361L447.2 361.3L445.2 361.4L443.2 361.3L441.2 361L439.4 360.5L437.8 359.8L83.1 182.5L81.8 181.7L80.8 180.8L80.2 179.8L80 178.8L80.2 177.7L80.8 176.8L81.8 175.9L83.1 175.1L234.6 99.3L236.1 98.7L238 98.2L239.9 97.9L242 97.8L244 97.9L246 98.2L247.8 98.7L249.3 99.3Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-annotated-mechanism-recv-base)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="motor" data-vpk-iso-cast="3.2 2.3" d="M152.1 168.6L152.3 167.6L152.8 166.6L153.8 165.7L155.1 164.9L214.2 135.3L215.8 134.7L217.6 134.2L219.6 133.9L221.6 133.8L223.7 133.9L225.6 134.2L227.4 134.7L229 135.3L288.1 164.9L289.4 165.7L301.5 174.3L302.5 175.2L303.1 176.2L303.3 177.2L303.1 178.2L302.5 179.2L301.5 180.1L300.2 180.9L241.1 210.5L239.5 211.1L237.7 211.6L235.7 211.9L233.7 212L231.6 211.9L229.7 211.6L227.9 211.1L226.3 210.5L167.2 180.9L165.9 180.1L153.8 171.5L152.8 170.6L152.3 169.6Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="block" data-vpk-iso-cast="3.2 2.3" d="M409.6 283.1L409.8 282.4L410.2 281.6L411 281L411.9 280.4L445.2 263.7L446.4 263.3L447.7 262.9L449.2 262.7L450.7 262.6L452.3 262.7L453.7 262.9L455.1 263.3L456.3 263.7L500.6 285.9L501.6 286.5L513.6 295.1L514.4 295.8L514.8 296.5L515 297.3L514.8 298.1L514.4 298.8L513.6 299.5L512.7 300.1L479.4 316.7L478.2 317.2L476.9 317.5L475.4 317.8L473.9 317.8L472.3 317.8L470.9 317.5L469.5 317.2L468.3 316.7L424 294.5L423 293.9L411 285.3L410.2 284.6L409.8 283.9Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="drive" data-vpk-iso-cast="3.2 2.3" d="M205.3 177.5L207.5 172L213.8 167.3L223.1 164.2L234.1 163.1L245.1 164.2L254.4 167.3L259.2 170.8L265.5 175.4L267.6 180.9L265.5 186.4L259.2 191.1L249.9 194.2L238.9 195.3L227.9 194.2L218.6 191.1L213.8 187.6L207.5 183Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="driven" data-vpk-iso-cast="3.2 2.3" d="M413.9 294.8L418 284.3L429.9 275.4L447.7 269.5L468.7 267.4L489.7 269.5L507.5 275.4L512.4 278.9L524.2 287.8L528.4 298.3L524.2 308.8L512.4 317.7L494.5 323.6L473.5 325.7L452.6 323.6L434.7 317.7L429.9 314.2L418 305.3Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M484.8 265.5L490 265.5L509.9 274L518.3 278.3L524.5 283.5L528.2 289.2L529.5 295.2L529.5 297.8L524.4 297.8L484.8 268.1Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M428.2 241.3L433.4 241.3L490 265.5L490 268.1L484.8 268.1L428.2 243.9Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M371.6 217.1L376.8 217.1L433.4 241.3L433.4 243.9L428.2 243.9L371.6 219.7Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M315 192.9L320.2 192.9L376.8 217.1L376.8 219.7L371.6 219.7L315 195.5Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M258.4 168.7L263.6 168.7L320.2 192.9L320.2 195.5L315 195.5L258.4 171.3Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" d="M204 177.9L204.7 175.3L206 172.8L208.2 170.4L211 168.3L214.7 166.5L219.1 165L223.9 163.9L228.9 163.2L234.1 163L239.3 163L244.4 163.2L249.6 164L254 165.1L258.5 166.5L263.6 168.7L263.6 171.3L209.1 180.5L204 180.5Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M204 177.9L209.1 177.9L247.9 206.1L247.9 208.7L242.8 208.7L211.2 190.2L208.2 188L205.8 185.7L204.5 183.2L204 180.5Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M242.8 206.1L247.9 206.1L293.2 232.6L293.2 235.2L288 235.2L242.8 208.7Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M288 232.6L293.2 232.6L338.5 259.1L338.5 261.7L333.3 261.7L288 235.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M333.3 259.1L338.5 259.1L383.8 285.6L383.8 288.2L378.6 288.2L333.3 261.7Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M378.6 285.6L383.8 285.6L429.1 312.1L429.1 314.7L423.9 314.7L378.6 288.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M423.9 312.1L429.1 312.1L491.4 321.6L491.4 324.2L488.1 324.8L477.8 325.7L472.6 325.7L462.1 325.6L451.7 324.5L442.1 322.5L433.4 319.6L426.1 315.9L423.9 314.7Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" d="M486.2 321.6L524.4 295.2L529.5 295.2L529.5 297.8L528.6 303.1L525.6 308.1L521 312.8L514.7 316.9L507 320.4L497.9 323L491.4 324.2L486.2 324.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M607.2 280.4L607 281.4L606.4 282.4L605.4 283.3L604.1 284.1L452.6 359.8L451 360.5L449.2 361L447.2 361.3L445.2 361.4L443.2 361.3L441.2 361L439.4 360.5L437.8 359.8L83.1 182.5L81.8 181.7L80.8 180.8L80.2 179.8L80 178.8" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M80 178.8L80.2 177.7L80.8 176.8L81.8 175.9L83.1 175.1L234.6 99.3L236.1 98.7L238 98.2L239.9 97.9L242 97.8L244 97.9L246 98.2L247.8 98.7L249.3 99.3L604.1 276.7L605.4 277.5L606.4 278.4L607 279.4L607.2 280.4M607.2 289.4L607 290.4L606.4 291.4L605.4 292.3L604.1 293.1L452.6 368.9L451 369.5L449.2 370L447.2 370.3L445.2 370.4L443.2 370.3L441.2 370L439.4 369.5L437.8 368.9L83.1 191.5L81.8 190.7L80.8 189.8L80.2 188.8L80 187.8M607.2 280.4L607.2 289.4M80 178.8L80 187.8" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 0;0 0" keyTimes="0;0.565;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="1">
+							<g data-vpk-iso-part="motor" data-vpk-iso-depth="89.8" data-vpk-iso-lift="0 -18.1" data-vpk-iso-label="Motor">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M152.1 100.7L152.3 99.7L152.8 98.7L153.8 97.8L155.1 97L214.2 67.4L215.8 66.8L217.6 66.3L219.6 66L221.6 65.9L223.7 66L225.6 66.3L227.4 66.8L229 67.4L288.1 97L289.4 97.8L290.4 98.7L291 99.7L291.2 100.7L291.2 168.6L291 169.6L290.4 170.6L289.4 171.5L288.1 172.3L229 201.9L227.4 202.5L225.6 203L223.7 203.3L221.6 203.4L219.6 203.3L217.6 203L215.8 202.5L214.2 201.9L155.1 172.3L153.8 171.5L152.8 170.6L152.3 169.6L152.1 168.6Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M291.2 168.6L291 169.6L291 101.7L291.2 100.7ZM291 169.6L290.4 170.6L290.4 102.7L291 101.7ZM290.4 170.6L289.4 171.5L289.4 103.6L290.4 102.7ZM289.4 171.5L288.1 172.3L288.1 104.4L289.4 103.6ZM288.1 172.3L229 201.9L229 134L288.1 104.4ZM229 201.9L227.4 202.5L227.4 134.6L229 134ZM227.4 202.5L225.6 203L225.6 135.1L227.4 134.6ZM225.6 203L223.7 203.3L223.7 135.4L225.6 135.1ZM223.7 203.3L221.6 203.4L221.6 135.5L223.7 135.4Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M288.1 97L289.4 97.8L290.4 98.7L291 99.7L291.2 100.7L291 101.7L290.4 102.7L289.4 103.6L288.1 104.4L229 134L227.4 134.6L225.6 135.1L223.7 135.4L221.6 135.5L219.6 135.4L217.6 135.1L215.8 134.6L214.2 134L155.1 104.4L153.8 103.6L152.8 102.7L152.3 101.7L152.1 100.7L152.3 99.7L152.8 98.7L153.8 97.8L155.1 97L214.2 67.4L215.8 66.8L217.6 66.3L219.6 66L221.6 65.9L223.7 66L225.6 66.3L227.4 66.8L229 67.4Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-annotated-mechanism-recv-motor)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="drive" data-vpk-iso-cast="3.2 2.3" data-vpk-iso-cast-on="3.2 2.3" d="M193.3 101L195.5 95.5L201.7 90.8L211 87.7L222 86.6L233 87.7L242.4 90.8L247.2 94.3L253.4 98.9L255.6 104.4L253.4 109.9L247.2 114.6L237.8 117.7L226.8 118.8L215.8 117.7L206.5 114.6L201.7 111.2L195.5 106.5Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" data-vpk-iso-cast-on="3.2 2.3" d="M246.3 92.2L251.5 92.2L308.1 116.4L308.1 119L302.9 119L246.3 94.8Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt-far" data-vpk-iso-cast-on="3.2 2.3" d="M191.9 104L191.9 101.4L192.7 98.8L194 96.3L196.2 93.9L198.9 91.8L202.6 90L207.1 88.5L211.9 87.4L216.9 86.7L222 86.5L227.2 86.5L232.4 86.7L237.6 87.5L242 88.6L246.4 90.1L251.5 92.2L251.5 94.8L197.1 104Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" data-vpk-iso-cast-on="3.2 2.3" d="M191.9 104L191.9 101.4L197.1 101.4L235.9 129.6L235.9 132.2L230.7 132.2L199.1 113.7L196.2 111.5L193.8 109.2L192.5 106.7Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="belt" data-vpk-iso-cast-on="3.2 2.3" d="M230.7 129.6L235.9 129.6L281.2 156.1L281.2 158.7L276 158.7L230.7 132.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M291.2 100.7L291 101.7L290.4 102.7L289.4 103.6L288.1 104.4L229 134L227.4 134.6L225.6 135.1L223.7 135.4L221.6 135.5L219.6 135.4L217.6 135.1L215.8 134.6L214.2 134L155.1 104.4L153.8 103.6L152.8 102.7L152.3 101.7L152.1 100.7" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M152.1 100.7L152.3 99.7L152.8 98.7L153.8 97.8L155.1 97L214.2 67.4L215.8 66.8L217.6 66.3L219.6 66L221.6 65.9L223.7 66L225.6 66.3L227.4 66.8L229 67.4L288.1 97L289.4 97.8L290.4 98.7L291 99.7L291.2 100.7M291.2 168.6L291 169.6L290.4 170.6L289.4 171.5L288.1 172.3L229 201.9L227.4 202.5L225.6 203L223.7 203.3L221.6 203.4L219.6 203.3L217.6 203L215.8 202.5L214.2 201.9L155.1 172.3L153.8 171.5L152.8 170.6L152.3 169.6L152.1 168.6M291.2 100.7L291.2 168.6M152.1 100.7L152.1 168.6" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.145;0.29" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="3">
+							<g data-vpk-iso-part="belt-far:4" data-vpk-iso-depth="89.8" data-vpk-iso-of="belt-far" data-vpk-iso-plan="33.8 29.7 66 34.8" data-vpk-iso-fixed>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M305.2 97L304.2 96.5L299.8 94.6L295.4 92.8L291.1 90.9L286.7 89.1L282.4 87.2L278 85.3L273.7 83.5L269.3 81.6L265 79.8L260.6 77.9L256.3 76L251.9 74.2L247.5 72.3L246.7 71.9L243.8 78.7L244.7 79L249 80.9L253.4 82.8L257.7 84.6L262.1 86.5L266.4 88.3L270.8 90.2L275.2 92.1L279.5 93.9L283.9 95.8L288.2 97.6L292.6 99.5L296.9 101.4L301.3 103.2L302.3 103.7Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M304.6 101.2L302.5 100.3L298.2 98.5L293.8 96.6L289.5 94.8L285.1 92.9L280.7 91L276.4 89.2L272 87.3L267.7 85.5L263.3 83.6L259 81.7L254.6 79.9L250.3 78L245.9 76.2L244 75.3L243.4 76.7L245.3 77.5L249.7 79.4L254 81.2L258.4 83.1L262.7 84.9L267.1 86.8L271.5 88.7L275.8 90.5L280.2 92.4L284.5 94.2L288.9 96.1L293.2 98L297.6 99.8L301.9 101.7L304 102.6Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M305.5 99.1L303.4 98.2L299.1 96.4L294.7 94.5L290.4 92.7L286 90.8L281.6 88.9L277.3 87.1L272.9 85.2L268.6 83.4L264.2 81.5L259.9 79.6L255.5 77.8L251.2 75.9L246.8 74L244.9 73.2L244.2 74.9L246.1 75.7L250.5 77.5L254.8 79.4L259.2 81.2L263.5 83.1L267.9 85L272.2 86.8L276.6 88.7L281 90.5L285.3 92.4L289.7 94.3L294 96.1L298.4 98L302.7 99.9L304.8 100.7Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M305.2 97L304.2 96.5L299.8 94.6L295.4 92.8L291.1 90.9L286.7 89.1L282.4 87.2L278 85.3L273.7 83.5L269.3 81.6L265 79.8L260.6 77.9L256.3 76L251.9 74.2L247.5 72.3L246.7 71.9M302.3 103.7L301.3 103.2L296.9 101.4L292.6 99.5L288.2 97.6L283.9 95.8L279.5 93.9L275.2 92.1L270.8 90.2L266.4 88.3L262.1 86.5L257.7 84.6L253.4 82.8L249 80.9L244.7 79L243.8 78.7" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt-far:5" data-vpk-iso-depth="89.8" data-vpk-iso-of="belt-far" data-vpk-iso-plan="21.2 32 37.6 54.5" data-vpk-iso-fixed>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M248.6 72.8L247.5 72.3L243.1 70.4L238.1 68.7L232.6 67.3L226.7 66.5L220.6 66.4L214.6 66.7L208.8 67.7L203.5 69.2L198.6 71.2L194.5 73.9L191.3 77L189.2 80.5L188.2 83.8L195.2 85.9L195.9 83.5L197 81.6L199 79.6L201.9 77.7L205.8 76.1L210.4 74.9L215.5 74L220.8 73.7L226.1 73.8L231.3 74.5L236 75.7L240.4 77.2L244.7 79L245.8 79.5Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M248 77L245.9 76.2L241.5 74.4L236.8 72.9L231.8 71.8L226.3 71.2L220.7 71.2L215.2 71.7L209.9 72.6L205.1 74.1L201 75.8L197.7 77.9L195.3 80.2L193.6 82.5L192.7 85.2L194.1 85.6L195 83.1L196.4 81.1L198.6 79.1L201.6 77.1L205.6 75.4L210.2 74.1L215.4 73.1L220.8 72.7L226.2 72.7L231.5 73.2L236.4 74.3L241 75.7L245.3 77.5L247.4 78.4Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M248.9 74.9L246.8 74L242.4 72.1L237.6 70.3L232.3 68.9L226.6 68L220.7 67.8L214.8 68.1L209.1 69L203.8 70.4L199.1 72.3L195.2 74.8L192.3 77.8L190.5 81.1L189.7 84.2L191.3 84.8L192.1 81.8L193.7 78.9L196.3 76.2L199.9 73.8L204.4 72L209.5 70.7L215 69.8L220.7 69.5L226.5 69.8L232 70.6L237.1 72L241.8 73.8L246.1 75.7L248.2 76.6Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M248.6 72.8L247.5 72.3L243.1 70.4L238.1 68.7L232.6 67.3L226.7 66.5L220.6 66.4L214.6 66.7L208.8 67.7L203.5 69.2L198.6 71.2L194.5 73.9L191.3 77L189.2 80.5L188.2 83.8M245.8 79.5L244.7 79L240.4 77.2L236 75.7L231.3 74.5L226.1 73.8L220.8 73.7L215.5 74L210.4 74.9L205.8 76.1L201.9 77.7L199 79.6L197 81.6L195.9 83.5L195.2 85.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.435;0.581" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="2">
+							<g data-vpk-iso-part="drive" data-vpk-iso-depth="89.9" data-vpk-iso-lift="0 -18.1" data-vpk-iso-label="Drive pulley">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M192.9 71.6L192.9 70.8L193 70.1L193.2 69.3L193.4 68.6L193.7 67.9L194.1 67.1L194.6 66.4L195.1 65.7L195.7 65.1L196.4 64.4L197.1 63.8L198 63.1L200.1 61.6L200.9 61.1L201.8 60.5L202.7 60L203.6 59.6L204.6 59.1L205.7 58.7L206.8 58.3L207.9 57.9L209.1 57.6L210.3 57.2L211.6 57L212.8 56.7L214.1 56.5L215.4 56.3L216.7 56.2L218.1 56.1L219.4 56L220.8 56L222.1 56L223.5 56L224.8 56.1L226.2 56.2L227.5 56.3L228.8 56.5L230.1 56.7L231.4 56.9L232.6 57.2L233.9 57.5L235 57.8L236.2 58.2L237.3 58.6L238.4 59L239.4 59.4L240.3 59.9L241.3 60.4L242.1 60.9L242.9 61.5L245.1 63L245.9 63.6L246.7 64.2L247.4 64.9L248 65.6L248.6 66.3L249 67L249.5 67.7L249.8 68.4L250.1 69.2L250.2 69.9L250.3 70.6L250.4 71.4L250.4 98.5L250.3 99.3L250.2 100L250 100.8L249.7 101.5L249.4 102.2L248.9 102.9L248.4 103.6L247.9 104.3L247.2 105L246.5 105.7L245.7 106.3L244.9 106.9L242.7 108.4L241.9 108.9L241 109.5L240.1 109.9L239.1 110.4L238.1 110.9L237 111.3L235.9 111.7L234.7 112L233.6 112.3L232.3 112.6L231.1 112.9L229.8 113.1L228.5 113.3L227.2 113.5L225.8 113.6L224.5 113.7L223.2 113.7L221.8 113.8L220.4 113.8L219.1 113.7L217.7 113.6L216.4 113.5L215.1 113.4L213.8 113.2L212.5 112.9L211.2 112.7L210 112.4L208.8 112.1L207.6 111.7L206.5 111.4L205.4 111L204.4 110.5L203.4 110.1L202.4 109.6L201.6 109.1L200.7 108.5L199.9 108L197.8 106.4L197 105.8L196.2 105.2L195.6 104.5L195 103.8L194.4 103.1L194 102.4L193.6 101.7L193.3 100.9L193.1 100.2L193 99.5L192.9 98.7Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M243.5 107.9L241.9 108.9L240.1 109.9L238.1 110.8L235.9 111.6L233.6 112.3L231.2 112.9L228.6 113.3L226 113.6L223.3 113.7L220.6 113.8L217.9 113.6L215.3 113.4L212.7 113L210.2 112.5L207.9 111.8L205.7 111.1L203.6 110.2L201.8 109.2L200.1 108.1L198 106.6L199.8 107.8L201.8 108.9L204.1 109.8L206.5 110.7L209.1 111.4L211.8 112L214.7 112.4L217.6 112.7L220.5 112.8L223.5 112.8L226.4 112.6L229.3 112.3L232.1 111.8L234.8 111.2L237.4 110.5L239.8 109.6L242 108.6L243.9 107.5L245.7 106.3ZM250.3 97.9L250.3 99.4L250 100.8L249.3 102.3L248.4 103.7L247.2 105L245.7 106.3L243.9 107.5L242 108.6L239.8 109.6L237.4 110.5L234.8 111.2L232.1 111.8L229.3 112.3L226.4 112.6L223.5 112.8L220.5 112.8L220.5 85.6L223.5 85.6L226.4 85.5L229.3 85.1L232.1 84.7L234.8 84.1L237.4 83.3L239.8 82.4L242 81.5L243.9 80.4L245.7 79.2L247.2 77.9L248.4 76.5L249.3 75.1L250 73.7L250.3 72.2L250.3 70.7ZM220.5 112.8L217.6 112.7L214.7 112.4L211.8 112L211.8 84.8L214.7 85.2L217.6 85.5L220.5 85.6ZM244.4 62.5L246.1 63.7L247.5 65L248.7 66.4L249.5 67.8L250.1 69.3L250.3 70.7L250.3 72.2L250 73.7L249.3 75.1L248.4 76.5L247.2 77.9L245.7 79.2L243.9 80.4L241.9 77.3L243.5 76.2L244.8 75L246 73.8L246.8 72.5L247.4 71.2L247.7 69.9L247.7 68.5L247.5 67.2L247 65.9L246.2 64.6L245.1 63.3L243.9 62.2L242.3 61Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M194.1 102.6L193.4 101.2L193 99.7L192.9 98.3L192.9 71.1L193 72.6L193.4 74L194.1 75.5ZM217.6 85.5L214.7 85.2L211.8 84.8L209.1 84.2L206.5 83.5L204.1 82.7L201.8 81.7L199.8 80.6L198 79.5L196.4 78.2L195.1 76.9L194.1 75.5L193.4 74L193 72.6L192.9 71.1L193.1 69.6L193.6 68.2L194.4 66.7L195.4 65.4L196.8 64L198.4 62.8L200.5 61.3L199.1 62.4L197.8 63.6L196.8 64.9L196.1 66.2L195.7 67.5L195.5 68.9L195.6 70.2L196 71.5L196.6 72.8L197.6 74.1L198.7 75.3L200.1 76.5L201.8 77.5L203.6 78.5L205.7 79.4L207.9 80.1L210.2 80.8L212.7 81.3L215.3 81.7L217.9 82ZM240.1 78.3L238.1 79.2L235.9 80L233.6 80.6L231.2 81.2L228.6 81.6L226 81.9L223.3 82.1L220.6 82.1L217.9 82L215.3 81.7L212.7 81.3L210.2 80.8L207.9 80.1L205.7 79.4L203.6 78.5L201.8 77.5L200.1 76.5L198.7 75.3L197.6 74.1L196.6 72.8L196 71.5L195.6 70.2L195.5 68.9L195.7 67.5L196.1 66.2L196.8 64.9L197.8 63.6L199.1 62.4L200.5 61.3L202.2 60.3L204.1 59.3L206.2 58.5L208.5 57.7L210.9 57.1L213.4 56.6L216 56.3L218.6 56L221.3 56L224 56L226.6 56.2L229.3 56.5L231.8 57L234.2 57.6L236.5 58.3L238.6 59.1L240.6 60L242.3 61L243.9 62.2L245.1 63.3L246.2 64.6L247 65.9L247.5 67.2L247.7 68.5L247.7 69.9L247.4 71.2L246.8 72.5L246 73.8L244.8 75L243.5 76.2L241.9 77.3L240.1 78.3L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69L221.6 69Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="crease" d="M245.1 106.7L244.2 107.3L243.3 107.9L242.3 108.5L241.2 109L240.1 109.5L238.9 109.9L237.7 110.4L236.5 110.8L235.2 111.1L233.8 111.5L232.5 111.8L231.1 112L229.7 112.2L228.2 112.4L226.8 112.6L225.3 112.7L223.9 112.8L222.4 112.8L220.9 112.8L219.4 112.8L217.9 112.7L216.5 112.6L215 112.4L213.6 112.2L212.2 112L210.8 111.8L209.4 111.5L208.1 111.1L206.8 110.8L205.5 110.4L204.3 109.9L203.2 109.5L202.1 109L201 108.5L200 107.9L199 107.3L198.2 106.7M250.4 71.3L250.3 72L250.2 72.8L250 73.5L249.8 74.2L249.4 74.9L249 75.7L248.5 76.4L248 77L247.3 77.7L246.6 78.4L245.9 79L245.1 79.6L244.2 80.2L243.2 80.8L242.2 81.3L241.2 81.8L240 82.3L238.9 82.8L237.7 83.2L236.4 83.6L235.1 84L233.8 84.3L232.5 84.6L231.1 84.9L229.7 85.1L228.2 85.3L226.8 85.4L225.3 85.5L223.8 85.6L222.4 85.7L220.9 85.7L219.4 85.6L217.9 85.5L216.5 85.4L215 85.3L213.6 85.1L212.2 84.9L210.8 84.6L209.4 84.3L208.1 84L206.8 83.6L205.6 83.2L204.4 82.8L203.2 82.3L202.1 81.8L201 81.3L200 80.8L199.1 80.2L198.2 79.6L197.4 79L196.6 78.4L195.9 77.7L195.3 77L194.7 76.4L194.2 75.7L193.8 74.9L193.5 74.2L193.2 73.5L193 72.8L192.9 72L192.9 71.3M243 61.5L243.8 62.1L244.5 62.7L245.2 63.4L245.8 64.1L246.3 64.8L246.8 65.5L247.1 66.2L247.4 66.9L247.6 67.7L247.7 68.4L247.8 69.1L247.7 69.9L247.6 70.6L247.3 71.4L247 72.1L246.6 72.8L246.2 73.5L245.6 74.2L245 74.9L244.3 75.5L243.5 76.2L242.7 76.8L241.8 77.3L240.8 77.9L239.8 78.4L238.7 78.9L237.5 79.4L236.3 79.8L235.1 80.2L233.8 80.6L232.4 80.9L231.1 81.2L229.7 81.5L228.2 81.7L226.8 81.8L225.3 82L223.9 82L222.4 82.1L220.9 82.1L219.4 82L217.9 82L216.5 81.8L215 81.7L213.6 81.5L212.2 81.2L210.8 80.9L209.5 80.6L208.2 80.2L207 79.8L205.8 79.4L204.6 78.9L203.5 78.4L202.5 77.9L201.5 77.3L200.6 76.8L199.7 76.2L199 75.5L198.3 74.9L197.6 74.2L197.1 73.5L196.6 72.8L196.2 72.1L195.9 71.4L195.7 70.6L195.6 69.9L195.5 69.1L195.5 68.4L195.6 67.7L195.8 66.9L196.1 66.2L196.5 65.5L196.9 64.8L197.4 64.1L198 63.4L198.7 62.7L199.5 62.1L200.3 61.5" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M192.9 71.6L192.9 70.8L193 70.1L193.2 69.3L193.4 68.6L193.7 67.9L194.1 67.1L194.6 66.4L195.1 65.7L195.7 65.1L196.4 64.4L197.1 63.8L198 63.1L200.1 61.6L200.9 61.1L201.8 60.5L202.7 60L203.6 59.6L204.6 59.1L205.7 58.7L206.8 58.3L207.9 57.9L209.1 57.6L210.3 57.2L211.6 57L212.8 56.7L214.1 56.5L215.4 56.3L216.7 56.2L218.1 56.1L219.4 56L220.8 56L222.1 56L223.5 56L224.8 56.1L226.2 56.2L227.5 56.3L228.8 56.5L230.1 56.7L231.4 56.9L232.6 57.2L233.9 57.5L235 57.8L236.2 58.2L237.3 58.6L238.4 59L239.4 59.4L240.3 59.9L241.3 60.4L242.1 60.9L242.9 61.5L245.1 63L245.9 63.6L246.7 64.2L247.4 64.9L248 65.6L248.6 66.3L249 67L249.5 67.7L249.8 68.4L250.1 69.2L250.2 69.9L250.3 70.6L250.4 71.4L250.4 98.5L250.3 99.3L250.2 100L250 100.8L249.7 101.5L249.4 102.2L248.9 102.9L248.4 103.6L247.9 104.3L247.2 105L246.5 105.7L245.7 106.3L244.9 106.9L242.7 108.4L241.9 108.9L241 109.5L240.1 109.9L239.1 110.4L238.1 110.9L237 111.3L235.9 111.7L234.7 112L233.6 112.3L232.3 112.6L231.1 112.9L229.8 113.1L228.5 113.3L227.2 113.5L225.8 113.6L224.5 113.7L223.2 113.7L221.8 113.8L220.4 113.8L219.1 113.7L217.7 113.6L216.4 113.5L215.1 113.4L213.8 113.2L212.5 112.9L211.2 112.7L210 112.4L208.8 112.1L207.6 111.7L206.5 111.4L205.4 111L204.4 110.5L203.4 110.1L202.4 109.6L201.6 109.1L200.7 108.5L199.9 108L197.8 106.4L197 105.8L196.2 105.2L195.6 104.5L195 103.8L194.4 103.1L194 102.4L193.6 101.7L193.3 100.9L193.1 100.2L193 99.5L192.9 98.7Z" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.29;0.435" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="3">
+							<g data-vpk-iso-part="belt:0" data-vpk-iso-depth="89.9" data-vpk-iso-of="belt" data-vpk-iso-plan="24.5 51.7 53.6 59.3" data-vpk-iso-fixed data-vpk-iso-label="Belt">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M188.1 85.7L189 89.1L191.2 92.8L194.5 95.8L198.2 98.4L202 100.6L205.7 102.8L209.5 105L213.2 107.2L216.9 109.3L220.7 111.5L224.4 113.7L228.1 115.9L229.5 116.7L233.2 110.4L231.8 109.6L228.1 107.4L224.3 105.2L220.6 103L216.9 100.9L213.2 98.7L209.4 96.5L205.7 94.3L202.1 92.2L199 90.1L196.8 88.1L195.7 86.3L195.3 84.1Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M191.8 84.9L192.1 87.8L193.2 91.1L195.9 94.1L199.2 96.7L203 99L206.7 101.1L210.4 103.3L214.2 105.5L217.9 107.7L221.6 109.9L225.4 112.1L229.1 114.2L231.3 115.5L232.1 114.3L229.8 113L226.1 110.8L222.4 108.6L218.6 106.4L214.9 104.2L211.2 102.1L207.4 99.9L203.7 97.7L200 95.4L196.8 93L194.3 90.2L193.4 87.3L193.2 84.5Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M190.3 85.2L191.2 88.2L193.5 90.9L196.5 93.3L200 95.5L203.8 97.6L207.5 99.8L211.2 102L215 104.2L218.7 106.3L222.4 108.5L226.1 110.7L229.9 112.9L232.1 114.2L233 112.7L230.8 111.4L227 109.2L223.3 107L219.6 104.8L215.8 102.6L212.1 100.5L208.4 98.3L204.7 96.1L200.9 94L197.6 91.9L194.8 89.8L192.9 87.5L192 84.8Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M188.1 85.7L189 89.1L191.2 92.8L194.5 95.8L198.2 98.4L202 100.6L205.7 102.8L209.5 105L213.2 107.2L216.9 109.3L220.7 111.5L224.4 113.7L228.1 115.9L229.5 116.7M195.3 84.1L195.7 86.3L196.8 88.1L199 90.1L202.1 92.2L205.7 94.3L209.4 96.5L213.2 98.7L216.9 100.9L220.6 103L224.3 105.2L228.1 107.4L231.8 109.6L233.2 110.4" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt:1" data-vpk-iso-depth="96.3" data-vpk-iso-of="belt" data-vpk-iso-plan="49.8 56.4 80.1 61.4" data-vpk-iso-fixed data-vpk-iso-label="Belt">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M227.8 115.7L228.1 115.9L231.8 118.1L235.6 120.3L239.3 122.4L243 124.6L246.8 126.8L250.5 129L254.2 131.2L257.9 133.3L261.7 135.5L265.4 137.7L269.1 139.9L272.9 142.1L274.7 143.2L278.4 136.9L276.6 135.8L272.8 133.6L269.1 131.4L265.4 129.2L261.6 127L257.9 124.9L254.2 122.7L250.4 120.5L246.7 118.3L243 116.1L239.3 113.9L235.5 111.8L231.8 109.6L231.5 109.4Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M227.9 113.6L229.1 114.2L232.8 116.4L236.5 118.6L240.3 120.8L244 123L247.7 125.1L251.5 127.3L255.2 129.5L258.9 131.7L262.6 133.9L266.4 136.1L270.1 138.2L273.8 140.4L276.6 142L277.3 140.8L274.6 139.2L270.8 137L267.1 134.8L263.4 132.6L259.6 130.4L255.9 128.2L252.2 126.1L248.5 123.9L244.7 121.7L241 119.5L237.3 117.3L233.5 115.2L229.8 113L228.7 112.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M228.7 112.2L229.9 112.9L233.6 115.1L237.3 117.2L241.1 119.4L244.8 121.6L248.5 123.8L252.2 126L256 128.2L259.7 130.3L263.4 132.5L267.2 134.7L270.9 136.9L274.6 139.1L277.4 140.7L278.2 139.2L275.5 137.5L271.8 135.4L268 133.2L264.3 131L260.6 128.8L256.9 126.6L253.1 124.5L249.4 122.3L245.7 120.1L241.9 117.9L238.2 115.7L234.5 113.5L230.8 111.4L229.6 110.7Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M227.8 115.7L228.1 115.9L231.8 118.1L235.6 120.3L239.3 122.4L243 124.6L246.8 126.8L250.5 129L254.2 131.2L257.9 133.3L261.7 135.5L265.4 137.7L269.1 139.9L272.9 142.1L274.7 143.2M231.5 109.4L231.8 109.6L235.5 111.8L239.3 113.9L243 116.1L246.7 118.3L250.4 120.5L254.2 122.7L257.9 124.9L261.6 127L265.4 129.2L269.1 131.4L272.8 133.6L276.6 135.8L278.4 136.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt-far:2" data-vpk-iso-depth="102.9" data-vpk-iso-of="belt-far" data-vpk-iso-plan="90.6 25.3 122.8 30.4" data-vpk-iso-fixed>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M418.4 145.3L417.4 144.9L413 143L408.7 141.2L404.3 139.3L400 137.4L395.6 135.6L391.3 133.7L386.9 131.8L382.5 130L378.2 128.1L373.8 126.3L369.5 124.4L365.1 122.5L360.8 120.7L359.8 120.3L356.9 127L357.9 127.4L362.3 129.3L366.6 131.1L371 133L375.3 134.9L379.7 136.7L384 138.6L388.4 140.4L392.7 142.3L397.1 144.2L401.4 146L405.8 147.9L410.2 149.7L414.5 151.6L415.5 152Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M417.7 149.6L415.7 148.7L411.4 146.9L407 145L402.7 143.1L398.3 141.3L394 139.4L389.6 137.6L385.3 135.7L380.9 133.8L376.5 132L372.2 130.1L367.8 128.2L363.5 126.4L359.1 124.5L357.2 123.7L356.6 125L358.6 125.9L362.9 127.7L367.3 129.6L371.6 131.5L376 133.3L380.3 135.2L384.7 137L389 138.9L393.4 140.8L397.7 142.6L402.1 144.5L406.5 146.3L410.8 148.2L415.2 150.1L417.2 150.9Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M418.6 147.5L416.6 146.6L412.3 144.8L407.9 142.9L403.6 141L399.2 139.2L394.9 137.3L390.5 135.4L386.2 133.6L381.8 131.7L377.4 129.9L373.1 128L368.7 126.1L364.4 124.3L360 122.4L358.1 121.6L357.4 123.2L359.3 124L363.7 125.9L368 127.8L372.4 129.6L376.8 131.5L381.1 133.3L385.5 135.2L389.8 137.1L394.2 138.9L398.5 140.8L402.9 142.6L407.2 144.5L411.6 146.4L416 148.2L417.9 149.1Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M418.4 145.3L417.4 144.9L413 143L408.7 141.2L404.3 139.3L400 137.4L395.6 135.6L391.3 133.7L386.9 131.8L382.5 130L378.2 128.1L373.8 126.3L369.5 124.4L365.1 122.5L360.8 120.7L359.8 120.3M415.5 152L414.5 151.6L410.2 149.7L405.8 147.9L401.4 146L397.1 144.2L392.7 142.3L388.4 140.4L384 138.6L379.7 136.7L375.3 134.9L371 133L366.6 131.1L362.3 129.3L357.9 127.4L356.9 127" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt:2" data-vpk-iso-depth="113.9" data-vpk-iso-of="belt" data-vpk-iso-plan="76.3 58.5 106.7 63.5" data-vpk-iso-fixed data-vpk-iso-label="Belt">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M273.1 142.2L276.6 144.3L280.3 146.4L284 148.6L287.8 150.8L291.5 153L295.2 155.2L299 157.3L302.7 159.5L306.4 161.7L310.1 163.9L313.9 166.1L317.6 168.3L320 169.7L323.7 163.4L321.3 161.9L317.6 159.8L313.8 157.6L310.1 155.4L306.4 153.2L302.7 151L298.9 148.9L295.2 146.7L291.5 144.5L287.7 142.3L284 140.1L280.3 137.9L276.7 135.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M273.2 140L273.8 140.4L277.6 142.6L281.3 144.8L285 147L288.7 149.1L292.5 151.3L296.2 153.5L299.9 155.7L303.7 157.9L307.4 160.1L311.1 162.2L314.8 164.4L318.6 166.6L321.8 168.5L322.6 167.2L319.3 165.3L315.6 163.2L311.9 161L308.1 158.8L304.4 156.6L300.7 154.4L296.9 152.2L293.2 150.1L289.5 147.9L285.8 145.7L282 143.5L278.3 141.3L274.6 139.2L273.9 138.8Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M274 138.7L274.6 139.1L278.3 141.2L282.1 143.4L285.8 145.6L289.5 147.8L293.3 150L297 152.2L300.7 154.3L304.5 156.5L308.2 158.7L311.9 160.9L315.6 163.1L319.4 165.2L322.6 167.1L323.5 165.6L320.3 163.7L316.5 161.5L312.8 159.4L309.1 157.2L305.3 155L301.6 152.8L297.9 150.6L294.2 148.5L290.4 146.3L286.7 144.1L283 141.9L279.2 139.7L275.5 137.5L274.9 137.2Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M273.1 142.2L276.6 144.3L280.3 146.4L284 148.6L287.8 150.8L291.5 153L295.2 155.2L299 157.3L302.7 159.5L306.4 161.7L310.1 163.9L313.9 166.1L317.6 168.3L320 169.7M276.7 135.9L280.3 137.9L284 140.1L287.7 142.3L291.5 144.5L295.2 146.7L298.9 148.9L302.7 151L306.4 153.2L310.1 155.4L313.8 157.6L317.6 159.8L321.3 161.9L323.7 163.4" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt-far:1" data-vpk-iso-depth="118.9" data-vpk-iso-of="belt-far" data-vpk-iso-plan="119 23 151.2 28.2" data-vpk-iso-fixed>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M475 169.5L474 169.1L469.6 167.2L465.3 165.3L460.9 163.5L456.6 161.6L452.2 159.8L447.9 157.9L443.5 156L439.2 154.2L434.8 152.3L430.4 150.5L426.1 148.6L421.7 146.7L417.4 144.9L416.4 144.5L413.5 151.2L414.5 151.6L418.9 153.5L423.2 155.3L427.6 157.2L431.9 159L436.3 160.9L440.6 162.8L445 164.6L449.3 166.5L453.7 168.3L458.1 170.2L462.4 172.1L466.8 173.9L471.1 175.8L472.1 176.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M474.3 173.7L472.4 172.9L468 171L463.6 169.2L459.3 167.3L454.9 165.5L450.6 163.6L446.2 161.7L441.9 159.9L437.5 158L433.2 156.2L428.8 154.3L424.5 152.4L420.1 150.6L415.7 148.7L413.8 147.9L413.2 149.2L415.2 150.1L419.5 151.9L423.9 153.8L428.2 155.6L432.6 157.5L436.9 159.4L441.3 161.2L445.7 163.1L450 164.9L454.4 166.8L458.7 168.7L463.1 170.5L467.4 172.4L471.8 174.2L473.7 175.1Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M475.2 171.6L473.3 170.8L468.9 168.9L464.5 167.1L460.2 165.2L455.8 163.4L451.5 161.5L447.1 159.6L442.8 157.8L438.4 155.9L434.1 154.1L429.7 152.2L425.3 150.3L421 148.5L416.6 146.6L414.7 145.8L414 147.4L416 148.2L420.3 150.1L424.7 151.9L429 153.8L433.4 155.7L437.7 157.5L442.1 159.4L446.4 161.3L450.8 163.1L455.1 165L459.5 166.8L463.9 168.7L468.2 170.6L472.6 172.4L474.5 173.3Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M475 169.5L474 169.1L469.6 167.2L465.3 165.3L460.9 163.5L456.6 161.6L452.2 159.8L447.9 157.9L443.5 156L439.2 154.2L434.8 152.3L430.4 150.5L426.1 148.6L421.7 146.7L417.4 144.9L416.4 144.5M472.1 176.2L471.1 175.8L466.8 173.9L462.4 172.1L458.1 170.2L453.7 168.3L449.3 166.5L445 164.6L440.6 162.8L436.3 160.9L431.9 159L427.6 157.2L423.2 155.3L418.9 153.5L414.5 151.6L413.5 151.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt:3" data-vpk-iso-depth="131.4" data-vpk-iso-of="belt" data-vpk-iso-plan="102.9 60.6 133.3 65.5" data-vpk-iso-fixed data-vpk-iso-label="Belt">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M318.3 168.7L321.3 170.4L325.1 172.6L328.8 174.8L332.5 177L336.2 179.2L340 181.4L343.7 183.5L347.4 185.7L351.2 187.9L354.9 190.1L358.6 192.3L362.3 194.4L365.3 196.1L369 189.8L366 188.1L362.3 185.9L358.6 183.8L354.9 181.6L351.1 179.4L347.4 177.2L343.7 175L339.9 172.9L336.2 170.7L332.5 168.5L328.8 166.3L325 164.1L322 162.4Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M318.4 166.5L318.6 166.6L322.3 168.8L326 171L329.8 173.1L333.5 175.3L337.2 177.5L340.9 179.7L344.7 181.9L348.4 184.1L352.1 186.2L355.9 188.4L359.6 190.6L363.3 192.8L367 195L367.1 195L367.8 193.7L367.8 193.7L364.1 191.5L360.3 189.3L356.6 187.2L352.9 185L349.1 182.8L345.4 180.6L341.7 178.4L338 176.2L334.2 174.1L330.5 171.9L326.8 169.7L323 167.5L319.3 165.3L319.2 165.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M319.2 165.2L319.4 165.2L323.1 167.4L326.8 169.6L330.6 171.8L334.3 174L338 176.2L341.7 178.3L345.5 180.5L349.2 182.7L352.9 184.9L356.7 187.1L360.4 189.2L364.1 191.4L367.8 193.6L367.9 193.6L368.8 192.1L368.7 192.1L365 189.9L361.3 187.7L357.5 185.5L353.8 183.4L350.1 181.2L346.4 179L342.6 176.8L338.9 174.6L335.2 172.5L331.4 170.3L327.7 168.1L324 165.9L320.3 163.7L320.1 163.6Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M318.3 168.7L321.3 170.4L325.1 172.6L328.8 174.8L332.5 177L336.2 179.2L340 181.4L343.7 183.5L347.4 185.7L351.2 187.9L354.9 190.1L358.6 192.3L362.3 194.4L365.3 196.1M322 162.4L325 164.1L328.8 166.3L332.5 168.5L336.2 170.7L339.9 172.9L343.7 175L347.4 177.2L351.1 179.4L354.9 181.6L358.6 183.8L362.3 185.9L366 188.1L369 189.8" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt-far:0" data-vpk-iso-depth="135.2" data-vpk-iso-of="belt-far" data-vpk-iso-plan="147.4 22.3 177.5 31.3" data-vpk-iso-fixed>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M515.7 201.4L515 198.6L514.2 195.1L512.3 191.8L510.2 188.7L507.1 185.8L503.9 183.1L499.9 180.7L495.8 178.5L491.5 176.5L487.1 174.6L482.7 172.8L478.4 170.9L474 169.1L473 168.6L470.1 175.4L471.1 175.8L475.5 177.7L479.8 179.5L484.2 181.4L488.5 183.2L492.5 185.1L496.3 187.1L499.7 189.1L502.3 191.3L504.7 193.4L506.1 195.7L507.5 197.9L507.9 200.1L508.5 203Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M513.6 201.9L513 199L511.9 196.1L509.9 193.3L507.8 190.7L504.8 188.4L501.7 186.2L498 184.2L494 182.2L489.8 180.3L485.4 178.5L481.1 176.6L476.7 174.8L472.4 172.9L470.3 172L469.8 173.4L471.8 174.2L476.1 176.1L480.5 178L484.8 179.8L489.2 181.7L493.3 183.5L497.3 185.4L500.9 187.4L503.9 189.5L506.7 191.7L508.6 194.1L510.6 196.6L511.6 199.3L512.2 202.2Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M512.4 202.1L511.8 199.3L511.4 196.3L509.9 193.3L508.3 190.3L505.6 187.5L502.6 184.9L498.9 182.5L494.9 180.3L490.7 178.3L486.3 176.4L482 174.5L477.6 172.7L473.3 170.8L471.2 169.9L470.6 171.6L472.6 172.4L476.9 174.3L481.3 176.1L485.6 178L490 179.9L494.1 181.9L498.1 184L501.6 186.3L504.5 188.9L506.9 191.5L508.4 194.2L509.7 196.9L510 199.7L510.7 202.5Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M515.7 201.4L515 198.6L514.2 195.1L512.3 191.8L510.2 188.7L507.1 185.8L503.9 183.1L499.9 180.7L495.8 178.5L491.5 176.5L487.1 174.6L482.7 172.8L478.4 170.9L474 169.1L473 168.6M508.5 203L507.9 200.1L507.5 197.9L506.1 195.7L504.7 193.4L502.3 191.3L499.7 189.1L496.3 187.1L492.5 185.1L488.5 183.2L484.2 181.4L479.8 179.5L475.5 177.7L471.1 175.8L470.1 175.4" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.435;0.581" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="1">
+							<g data-vpk-iso-part="block" data-vpk-iso-depth="135.6" data-vpk-iso-lift="0 -18.1" data-vpk-iso-label="Bearing block">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M409.6 215.3L409.8 214.5L410.2 213.8L411 213.1L411.9 212.5L445.2 195.9L446.4 195.4L447.7 195L449.2 194.8L450.7 194.7L452.3 194.8L453.7 195L455.1 195.4L456.3 195.9L500.6 218L501.6 218.6L502.3 219.3L502.8 220L502.9 220.8L502.9 288.7L502.8 289.5L502.3 290.2L501.6 290.9L500.6 291.5L467.4 308.1L466.2 308.6L464.8 308.9L463.4 309.2L461.8 309.2L460.3 309.2L458.8 308.9L457.5 308.6L456.3 308.1L411.9 285.9L411 285.3L410.2 284.6L409.8 283.9L409.6 283.1Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M502.9 288.7L502.8 289.5L502.8 221.6L502.9 220.8ZM502.8 289.5L502.3 290.2L502.3 222.3L502.8 221.6ZM502.3 290.2L501.6 290.9L501.6 223L502.3 222.3ZM501.6 290.9L500.6 291.5L500.6 223.6L501.6 223ZM500.6 291.5L467.4 308.1L467.4 240.2L500.6 223.6ZM467.4 308.1L466.2 308.6L466.2 240.7L467.4 240.2ZM466.2 308.6L464.8 308.9L464.8 241.1L466.2 240.7ZM464.8 308.9L463.4 309.2L463.4 241.3L464.8 241.1ZM463.4 309.2L461.8 309.2L461.8 241.4L463.4 241.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M500.6 218L501.6 218.6L502.3 219.3L502.8 220L502.9 220.8L502.8 221.6L502.3 222.3L501.6 223L500.6 223.6L467.4 240.2L466.2 240.7L464.8 241.1L463.4 241.3L461.8 241.4L460.3 241.3L458.8 241.1L457.5 240.7L456.3 240.2L411.9 218L411 217.4L410.2 216.8L409.8 216L409.6 215.3L409.8 214.5L410.2 213.8L411 213.1L411.9 212.5L445.2 195.9L446.4 195.4L447.7 195L449.2 194.8L450.7 194.7L452.3 194.8L453.7 195L455.1 195.4L456.3 195.9Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-annotated-mechanism-recv-block)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="driven" data-vpk-iso-cast="3.2 2.3" data-vpk-iso-cast-on="3.2 2.3" d="M401.8 218.3L406 207.8L417.9 198.9L435.7 193L456.7 190.9L477.7 193L495.5 198.9L500.3 202.4L512.2 211.3L516.4 221.8L512.2 232.3L500.3 241.2L482.5 247.1L461.5 249.2L440.5 247.1L422.7 241.2L417.9 237.7L406 228.8Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12 8.6;12 8.6;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M502.9 220.8L502.8 221.6L502.3 222.3L501.6 223L500.6 223.6L467.4 240.2L466.2 240.7L464.8 241.1L463.4 241.3L461.8 241.4L460.3 241.3L458.8 241.1L457.5 240.7L456.3 240.2L411.9 218L411 217.4L410.2 216.8L409.8 216L409.6 215.3" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M409.6 215.3L409.8 214.5L410.2 213.8L411 213.1L411.9 212.5L445.2 195.9L446.4 195.4L447.7 195L449.2 194.8L450.7 194.7L452.3 194.8L453.7 195L455.1 195.4L456.3 195.9L500.6 218L501.6 218.6L502.3 219.3L502.8 220L502.9 220.8M502.9 288.7L502.8 289.5L502.3 290.2L501.6 290.9L500.6 291.5L467.4 308.1L466.2 308.6L464.8 308.9L463.4 309.2L461.8 309.2L460.3 309.2L458.8 308.9L457.5 308.6L456.3 308.1L411.9 285.9L411 285.3L410.2 284.6L409.8 283.9L409.6 283.1M502.9 220.8L502.9 288.7M409.6 215.3L409.6 283.1" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.145;0.29" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="2">
+							<g data-vpk-iso-part="driven" data-vpk-iso-depth="146.6" data-vpk-iso-lift="0 -18.1" data-vpk-iso-label="Driven pulley" data-vpk-iso-focal>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent" d="M401.4 188.8L401.4 188.1L401.5 187.3L401.6 186.6L401.7 185.8L401.9 185.1L402.1 184.3L402.3 183.6L402.6 182.8L403 182.1L403.3 181.4L403.8 180.7L404.2 180L404.7 179.3L405.2 178.5L405.8 177.9L406.4 177.2L407.1 176.5L407.7 175.8L408.5 175.2L409.2 174.5L410 173.9L410.8 173.3L411.7 172.6L413.8 171.1L414.6 170.6L415.5 170L416.4 169.4L417.4 168.9L418.3 168.4L419.3 167.9L420.4 167.4L421.4 166.9L422.5 166.4L423.6 166L424.7 165.5L425.9 165.1L427 164.7L428.2 164.3L429.4 163.9L430.7 163.6L431.9 163.2L433.2 162.9L434.5 162.6L435.8 162.3L437.1 162L438.4 161.8L439.8 161.6L441.2 161.3L442.5 161.1L443.9 161L445.3 160.8L446.7 160.7L448.1 160.5L449.5 160.4L450.9 160.4L452.4 160.3L453.8 160.3L455.2 160.2L456.6 160.2L458.1 160.2L459.5 160.3L460.9 160.3L462.3 160.4L463.8 160.5L465.2 160.6L466.6 160.7L468 160.9L469.3 161.1L470.7 161.2L472.1 161.4L473.4 161.7L474.8 161.9L476.1 162.2L477.4 162.5L478.7 162.8L480 163.1L481.3 163.4L482.5 163.8L483.7 164.1L484.9 164.5L486.1 164.9L487.3 165.3L488.4 165.7L489.5 166.2L490.6 166.7L491.7 167.1L492.7 167.6L493.7 168.1L494.7 168.6L495.7 169.2L496.6 169.7L497.5 170.3L498.3 170.8L499.2 171.4L501.3 172.9L502.2 173.6L503 174.2L503.7 174.8L504.5 175.5L505.2 176.2L505.8 176.8L506.5 177.5L507 178.2L507.6 178.9L508.1 179.6L508.6 180.3L509 181L509.4 181.8L509.8 182.5L510.1 183.2L510.4 184L510.6 184.7L510.8 185.4L510.9 186.2L511.1 186.9L511.1 187.7L511.2 188.4L511.2 215.6L511.1 216.3L511.1 217.1L511 217.8L510.9 218.6L510.7 219.3L510.5 220.1L510.2 220.8L509.9 221.5L509.6 222.3L509.2 223L508.8 223.7L508.4 224.4L507.9 225.1L507.3 225.8L506.8 226.5L506.2 227.2L505.5 227.9L504.8 228.6L504.1 229.2L503.4 229.9L502.6 230.5L501.7 231.1L500.9 231.7L498.8 233.2L497.9 233.8L497 234.4L496.1 234.9L495.2 235.5L494.2 236L493.2 236.5L492.2 237L491.2 237.5L490.1 238L489 238.4L487.9 238.9L486.7 239.3L485.5 239.7L484.3 240.1L483.1 240.5L481.9 240.8L480.6 241.2L479.4 241.5L478.1 241.8L476.8 242.1L475.5 242.3L474.1 242.6L472.8 242.8L471.4 243L470 243.2L468.7 243.4L467.3 243.6L465.9 243.7L464.5 243.8L463 243.9L461.6 244L460.2 244.1L458.8 244.1L457.4 244.2L455.9 244.2L454.5 244.1L453.1 244.1L451.6 244.1L450.2 244L448.8 243.9L447.4 243.8L446 243.7L444.6 243.5L443.2 243.3L441.8 243.1L440.5 242.9L439.1 242.7L437.8 242.5L436.4 242.2L435.1 241.9L433.8 241.6L432.6 241.3L431.3 241L430 240.6L428.8 240.3L427.6 239.9L426.4 239.5L425.3 239.1L424.1 238.6L423 238.2L421.9 237.7L420.9 237.3L419.8 236.8L418.8 236.3L417.8 235.7L416.9 235.2L416 234.7L415.1 234.1L414.2 233.5L413.4 233L411.2 231.4L410.4 230.8L409.6 230.2L408.8 229.5L408.1 228.9L407.4 228.2L406.7 227.6L406.1 226.9L405.5 226.2L405 225.5L404.5 224.8L404 224.1L403.5 223.4L403.2 222.6L402.8 221.9L402.5 221.2L402.2 220.4L402 219.7L401.8 218.9L401.6 218.2L401.5 217.5L401.4 216.7L401.4 216Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent" d="M498.8 233.2L497 234.4L495.2 235.5L493.2 236.5L491.2 237.5L489 238.4L486.7 239.3L484.3 240.1L481.9 240.8L479.4 241.5L476.8 242.1L474.1 242.6L471.4 243L468.7 243.4L465.9 243.7L463 243.9L460.2 244.1L457.4 244.2L454.5 244.1L451.6 244.1L448.8 243.9L446 243.7L443.2 243.3L440.5 242.9L437.8 242.5L435.1 241.9L432.6 241.3L430 240.6L427.6 239.9L425.3 239.1L423 238.2L420.9 237.3L418.8 236.3L416.9 235.2L415.1 234.1L413.4 233L411.2 231.4L413 232.6L414.9 233.8L417 234.9L419.1 235.9L421.4 236.9L423.7 237.9L426.2 238.7L428.7 239.5L431.4 240.2L434.1 240.9L436.8 241.4L439.7 241.9L442.6 242.3L445.5 242.7L448.4 242.9L451.4 243.1L454.4 243.2L457.4 243.2L460.4 243.1L463.4 243L466.3 242.7L469.3 242.4L472.2 242L475 241.6L477.8 241L480.5 240.4L483.2 239.7L485.7 238.9L488.2 238.1L490.6 237.2L492.9 236.2L495.1 235.2L497.1 234.1L499.1 232.9L500.9 231.7ZM511.1 216.3L511 217.8L510.7 219.3L510.2 220.8L509.6 222.3L508.8 223.7L507.9 225.1L506.8 226.5L505.5 227.9L504.1 229.2L502.6 230.5L500.9 231.7L499.1 232.9L497.1 234.1L495.1 235.2L492.9 236.2L490.6 237.2L488.2 238.1L485.7 238.9L483.2 239.7L480.5 240.4L477.8 241L475 241.6L472.2 242L469.3 242.4L466.3 242.7L463.4 243L460.4 243.1L457.4 243.2L457.4 216L460.4 216L463.4 215.8L466.3 215.6L469.3 215.3L472.2 214.9L475 214.4L477.8 213.9L480.5 213.2L483.2 212.5L485.7 211.8L488.2 210.9L490.6 210L492.9 209L495.1 208L497.1 206.9L499.1 205.8L500.9 204.6L502.6 203.3L504.1 202.1L505.5 200.7L506.8 199.4L507.9 198L508.8 196.6L509.6 195.1L510.2 193.6L510.7 192.2L511 190.7L511.1 189.2ZM457.4 243.2L454.4 243.2L451.4 243.1L448.4 242.9L445.5 242.7L442.6 242.3L439.7 241.9L439.7 214.8L442.6 215.2L445.5 215.5L448.4 215.8L451.4 215.9L454.4 216L457.4 216ZM500.5 172.3L502.2 173.6L503.7 174.8L505.2 176.2L506.5 177.5L507.6 178.9L508.6 180.3L509.4 181.8L510.1 183.2L510.6 184.7L510.9 186.2L511.1 187.7L511.1 189.2L511 190.7L510.7 192.2L510.2 193.6L509.6 195.1L508.8 196.6L507.9 198L506.8 199.4L505.5 200.7L504.1 202.1L502.6 203.3L500.9 204.6L499.1 205.8L497.1 206.9L495.2 203.8L497 202.7L498.8 201.6L500.4 200.4L501.8 199.2L503.2 197.9L504.4 196.6L505.4 195.3L506.3 193.9L507.1 192.5L507.7 191.1L508.1 189.7L508.4 188.3L508.5 186.9L508.5 185.5L508.3 184L508 182.6L507.5 181.2L506.9 179.8L506.1 178.4L505.2 177.1L504.1 175.8L502.8 174.5L501.5 173.2L500 172L498.3 170.8Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="accent" d="M402.8 221.9L402.2 220.4L401.8 218.9L401.5 217.5L401.4 216L401.4 188.8L401.5 190.3L401.8 191.8L402.2 193.3L402.8 194.7ZM448.4 215.8L445.5 215.5L442.6 215.2L439.7 214.8L436.8 214.3L434.1 213.7L431.4 213.1L428.7 212.3L426.2 211.6L423.7 210.7L421.4 209.8L419.1 208.8L417 207.7L414.9 206.6L413 205.5L411.2 204.3L409.6 203L408.1 201.7L406.7 200.4L405.5 199L404.5 197.6L403.5 196.2L402.8 194.7L402.2 193.3L401.8 191.8L401.5 190.3L401.4 188.8L401.5 187.3L401.7 185.8L402.1 184.3L402.6 182.8L403.3 181.4L404.2 180L405.2 178.5L406.4 177.2L407.7 175.8L409.2 174.5L410.8 173.3L413 171.7L411.4 172.9L410 174.2L408.8 175.5L407.7 176.8L406.7 178.1L405.9 179.5L405.2 180.9L404.7 182.3L404.3 183.7L404.1 185.1L404 186.5L404.1 188L404.4 189.4L404.8 190.8L405.3 192.2L406.1 193.6L406.9 194.9L407.9 196.3L409.1 197.6L410.4 198.8L411.8 200.1L413.4 201.3L415.1 202.4L416.9 203.5L418.8 204.6L420.9 205.6L423 206.5L425.3 207.4L427.6 208.2L430 209L432.6 209.6L435.1 210.2L437.8 210.8L440.5 211.3L443.2 211.7L446 212L448.8 212.2ZM493.2 204.8L491.2 205.8L489 206.7L486.7 207.6L484.3 208.4L481.9 209.1L479.4 209.8L476.8 210.4L474.1 210.9L471.4 211.4L468.7 211.7L465.9 212L463 212.3L460.2 212.4L457.4 212.5L454.5 212.5L451.6 212.4L448.8 212.2L446 212L443.2 211.7L440.5 211.3L437.8 210.8L435.1 210.2L432.6 209.6L430 209L427.6 208.2L425.3 207.4L423 206.5L420.9 205.6L418.8 204.6L416.9 203.5L415.1 202.4L413.4 201.3L411.8 200.1L410.4 198.8L409.1 197.6L407.9 196.3L406.9 194.9L406.1 193.6L405.3 192.2L404.8 190.8L404.4 189.4L404.1 188L404 186.5L404.1 185.1L404.3 183.7L404.7 182.3L405.2 180.9L405.9 179.5L406.7 178.1L407.7 176.8L408.8 175.5L410 174.2L411.4 172.9L413 171.7L414.6 170.6L416.4 169.4L418.3 168.4L420.4 167.4L422.5 166.4L424.7 165.5L427 164.7L429.4 163.9L431.9 163.2L434.5 162.6L437.1 162L439.8 161.6L442.5 161.1L445.3 160.8L448.1 160.5L450.9 160.4L453.8 160.3L456.6 160.2L459.5 160.3L462.3 160.4L465.2 160.6L468 160.9L470.7 161.2L473.4 161.7L476.1 162.2L478.7 162.8L481.3 163.4L483.7 164.1L486.1 164.9L488.4 165.7L490.6 166.7L492.7 167.6L494.7 168.6L496.6 169.7L498.3 170.8L500 172L501.5 173.2L502.8 174.5L504.1 175.8L505.2 177.1L506.1 178.4L506.9 179.8L507.5 181.2L508 182.6L508.3 184L508.5 185.5L508.5 186.9L508.4 188.3L508.1 189.7L507.7 191.1L507.1 192.5L506.3 193.9L505.4 195.3L504.4 196.6L503.2 197.9L501.8 199.2L500.4 200.4L498.8 201.6L497 202.7L495.2 203.8L493.2 204.8L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4L456.3 186.4Z" fill="var(--ill-accent)"/>
+								<path data-vpk-iso-role="crease" d="M501.1 231.6L500.2 232.2L499.3 232.8L498.3 233.4L497.4 234L496.4 234.5L495.3 235.1L494.3 235.6L493.2 236.1L492 236.6L490.9 237.1L489.7 237.5L488.5 238L487.3 238.4L486 238.8L484.8 239.2L483.5 239.6L482.2 240L480.8 240.3L479.5 240.6L478.1 240.9L476.7 241.2L475.3 241.5L473.9 241.7L472.5 242L471.1 242.2L469.6 242.4L468.2 242.6L466.7 242.7L465.2 242.8L463.7 243L462.3 243L460.8 243.1L459.3 243.2L457.8 243.2L456.3 243.2L454.8 243.2L453.3 243.2L451.8 243.1L450.3 243L448.8 243L447.3 242.8L445.9 242.7L444.4 242.6L442.9 242.4L441.5 242.2L440.1 242L438.6 241.7L437.2 241.5L435.8 241.2L434.4 240.9L433.1 240.6L431.7 240.3L430.4 240L429.1 239.6L427.8 239.2L426.5 238.8L425.3 238.4L424.1 238L422.9 237.5L421.7 237.1L420.5 236.6L419.4 236.1L418.3 235.6L417.2 235.1L416.2 234.5L415.2 234L414.2 233.4L413.3 232.8L412.4 232.2L411.5 231.6M511.2 188.6L511.1 189.4L511.1 190.1L511 190.9L510.8 191.6L510.6 192.4L510.4 193.1L510.2 193.8L509.8 194.6L509.5 195.3L509.1 196L508.7 196.7L508.2 197.4L507.7 198.2L507.2 198.9L506.6 199.5L506 200.2L505.3 200.9L504.7 201.6L503.9 202.2L503.2 202.9L502.4 203.5L501.5 204.1L500.7 204.7L499.8 205.3L498.8 205.9L497.9 206.5L496.9 207.1L495.9 207.6L494.8 208.1L493.7 208.7L492.6 209.2L491.5 209.7L490.3 210.1L489.1 210.6L487.9 211L486.7 211.5L485.4 211.9L484.1 212.2L482.8 212.6L481.5 213L480.2 213.3L478.8 213.6L477.5 213.9L476.1 214.2L474.7 214.5L473.2 214.7L471.8 214.9L470.4 215.1L468.9 215.3L467.4 215.5L466 215.6L464.5 215.7L463 215.8L461.5 215.9L460 216L458.5 216L457 216L455.5 216L454 216L452.5 216L451 215.9L449.6 215.8L448.1 215.7L446.6 215.6L445.1 215.5L443.7 215.3L442.2 215.1L440.8 214.9L439.3 214.7L437.9 214.5L436.5 214.2L435.1 213.9L433.7 213.6L432.4 213.3L431 213L429.7 212.6L428.4 212.2L427.1 211.9L425.9 211.5L424.6 211L423.4 210.6L422.2 210.1L421.1 209.7L419.9 209.2L418.8 208.7L417.7 208.1L416.7 207.6L415.7 207.1L414.7 206.5L413.7 205.9L412.8 205.3L411.9 204.7L411 204.1L410.2 203.5L409.4 202.9L408.6 202.2L407.9 201.6L407.2 200.9L406.6 200.2L406 199.5L405.4 198.9L404.8 198.2L404.3 197.4L403.9 196.7L403.4 196L403.1 195.3L402.7 194.6L402.4 193.8L402.1 193.1L401.9 192.4L401.7 191.6L401.6 190.9L401.5 190.1L401.4 189.4L401.4 188.6M499 171.3L499.8 171.9L500.6 172.5L501.4 173.1L502.1 173.8L502.8 174.5L503.5 175.1L504.1 175.8L504.7 176.5L505.2 177.2L505.7 177.9L506.2 178.6L506.6 179.3L507 180L507.3 180.8L507.6 181.5L507.9 182.2L508.1 183L508.3 183.7L508.4 184.5L508.5 185.2L508.5 186L508.5 186.7L508.5 187.4L508.4 188.2L508.3 188.9L508.1 189.7L507.9 190.4L507.7 191.2L507.4 191.9L507 192.6L506.6 193.3L506.2 194L505.8 194.8L505.3 195.5L504.7 196.2L504.1 196.8L503.5 197.5L502.9 198.2L502.2 198.9L501.4 199.5L500.7 200.1L499.9 200.8L499 201.4L498.1 202L497.2 202.6L496.3 203.2L495.3 203.7L494.3 204.3L493.3 204.8L492.2 205.3L491.1 205.8L490 206.3L488.8 206.8L487.6 207.3L486.4 207.7L485.2 208.1L483.9 208.5L482.6 208.9L481.3 209.3L480 209.6L478.7 210L477.3 210.3L475.9 210.6L474.6 210.8L473.1 211.1L471.7 211.3L470.3 211.5L468.9 211.7L467.4 211.9L465.9 212L464.5 212.2L463 212.3L461.5 212.4L460 212.4L458.5 212.5L457 212.5L455.5 212.5L454 212.5L452.6 212.4L451.1 212.4L449.6 212.3L448.1 212.2L446.6 212L445.2 211.9L443.7 211.7L442.3 211.5L440.8 211.3L439.4 211.1L438 210.8L436.6 210.6L435.2 210.3L433.9 210L432.5 209.6L431.2 209.3L429.9 208.9L428.6 208.5L427.4 208.1L426.2 207.7L424.9 207.3L423.8 206.8L422.6 206.3L421.5 205.8L420.4 205.3L419.3 204.8L418.3 204.3L417.3 203.7L416.3 203.2L415.3 202.6L414.4 202L413.5 201.4L412.7 200.8L411.9 200.1L411.1 199.5L410.4 198.9L409.7 198.2L409 197.5L408.4 196.8L407.8 196.2L407.3 195.5L406.8 194.8L406.3 194L405.9 193.3L405.5 192.6L405.2 191.9L404.9 191.2L404.7 190.4L404.4 189.7L404.3 188.9L404.2 188.2L404.1 187.4L404 186.7L404 186L404.1 185.2L404.2 184.5L404.3 183.7L404.5 183L404.7 182.2L404.9 181.5L405.2 180.8L405.6 180L405.9 179.3L406.4 178.6L406.8 177.9L407.3 177.2L407.9 176.5L408.5 175.8L409.1 175.1L409.7 174.5L410.4 173.8L411.2 173.1L412 172.5L412.8 171.9L413.6 171.3" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M401.4 188.8L401.4 188.1L401.5 187.3L401.6 186.6L401.7 185.8L401.9 185.1L402.1 184.3L402.3 183.6L402.6 182.8L403 182.1L403.3 181.4L403.8 180.7L404.2 180L404.7 179.3L405.2 178.5L405.8 177.9L406.4 177.2L407.1 176.5L407.7 175.8L408.5 175.2L409.2 174.5L410 173.9L410.8 173.3L411.7 172.6L413.8 171.1L414.6 170.6L415.5 170L416.4 169.4L417.4 168.9L418.3 168.4L419.3 167.9L420.4 167.4L421.4 166.9L422.5 166.4L423.6 166L424.7 165.5L425.9 165.1L427 164.7L428.2 164.3L429.4 163.9L430.7 163.6L431.9 163.2L433.2 162.9L434.5 162.6L435.8 162.3L437.1 162L438.4 161.8L439.8 161.6L441.2 161.3L442.5 161.1L443.9 161L445.3 160.8L446.7 160.7L448.1 160.5L449.5 160.4L450.9 160.4L452.4 160.3L453.8 160.3L455.2 160.2L456.6 160.2L458.1 160.2L459.5 160.3L460.9 160.3L462.3 160.4L463.8 160.5L465.2 160.6L466.6 160.7L468 160.9L469.3 161.1L470.7 161.2L472.1 161.4L473.4 161.7L474.8 161.9L476.1 162.2L477.4 162.5L478.7 162.8L480 163.1L481.3 163.4L482.5 163.8L483.7 164.1L484.9 164.5L486.1 164.9L487.3 165.3L488.4 165.7L489.5 166.2L490.6 166.7L491.7 167.1L492.7 167.6L493.7 168.1L494.7 168.6L495.7 169.2L496.6 169.7L497.5 170.3L498.3 170.8L499.2 171.4L501.3 172.9L502.2 173.6L503 174.2L503.7 174.8L504.5 175.5L505.2 176.2L505.8 176.8L506.5 177.5L507 178.2L507.6 178.9L508.1 179.6L508.6 180.3L509 181L509.4 181.8L509.8 182.5L510.1 183.2L510.4 184L510.6 184.7L510.8 185.4L510.9 186.2L511.1 186.9L511.1 187.7L511.2 188.4L511.2 215.6L511.1 216.3L511.1 217.1L511 217.8L510.9 218.6L510.7 219.3L510.5 220.1L510.2 220.8L509.9 221.5L509.6 222.3L509.2 223L508.8 223.7L508.4 224.4L507.9 225.1L507.3 225.8L506.8 226.5L506.2 227.2L505.5 227.9L504.8 228.6L504.1 229.2L503.4 229.9L502.6 230.5L501.7 231.1L500.9 231.7L498.8 233.2L497.9 233.8L497 234.4L496.1 234.9L495.2 235.5L494.2 236L493.2 236.5L492.2 237L491.2 237.5L490.1 238L489 238.4L487.9 238.9L486.7 239.3L485.5 239.7L484.3 240.1L483.1 240.5L481.9 240.8L480.6 241.2L479.4 241.5L478.1 241.8L476.8 242.1L475.5 242.3L474.1 242.6L472.8 242.8L471.4 243L470 243.2L468.7 243.4L467.3 243.6L465.9 243.7L464.5 243.8L463 243.9L461.6 244L460.2 244.1L458.8 244.1L457.4 244.2L455.9 244.2L454.5 244.1L453.1 244.1L451.6 244.1L450.2 244L448.8 243.9L447.4 243.8L446 243.7L444.6 243.5L443.2 243.3L441.8 243.1L440.5 242.9L439.1 242.7L437.8 242.5L436.4 242.2L435.1 241.9L433.8 241.6L432.6 241.3L431.3 241L430 240.6L428.8 240.3L427.6 239.9L426.4 239.5L425.3 239.1L424.1 238.6L423 238.2L421.9 237.7L420.9 237.3L419.8 236.8L418.8 236.3L417.8 235.7L416.9 235.2L416 234.7L415.1 234.1L414.2 233.5L413.4 233L411.2 231.4L410.4 230.8L409.6 230.2L408.8 229.5L408.1 228.9L407.4 228.2L406.7 227.6L406.1 226.9L405.5 226.2L405 225.5L404.5 224.8L404 224.1L403.5 223.4L403.2 222.6L402.8 221.9L402.5 221.2L402.2 220.4L402 219.7L401.8 218.9L401.6 218.2L401.5 217.5L401.4 216.7L401.4 216Z" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.29;0.435" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="3">
+							<g data-vpk-iso-part="belt:4" data-vpk-iso-depth="149" data-vpk-iso-of="belt" data-vpk-iso-plan="129.5 62.7 159.9 67.6" data-vpk-iso-fixed data-vpk-iso-label="Belt">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M363.6 195.2L366.1 196.6L369.8 198.8L373.5 201L377.3 203.2L381 205.4L384.7 207.5L388.5 209.7L392.2 211.9L395.9 214.1L399.6 216.3L403.4 218.4L407.1 220.6L410.6 222.7L414.2 216.3L410.8 214.3L407.1 212.1L403.3 209.9L399.6 207.8L395.9 205.6L392.1 203.4L388.4 201.2L384.7 199L381 196.9L377.2 194.7L373.5 192.5L369.8 190.3L367.3 188.8Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M363.7 193L367 195L370.8 197.1L374.5 199.3L378.2 201.5L382 203.7L385.7 205.9L389.4 208.1L393.2 210.2L396.9 212.4L400.6 214.6L404.3 216.8L408.1 219L411.8 221.2L412.4 221.5L413.1 220.2L412.5 219.9L408.8 217.7L405.1 215.5L401.3 213.3L397.6 211.2L393.9 209L390.2 206.8L386.4 204.6L382.7 202.4L379 200.2L375.2 198.1L371.5 195.9L367.8 193.7L364.4 191.7Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M364.5 191.6L367.8 193.6L371.6 195.8L375.3 198L379 200.2L382.8 202.3L386.5 204.5L390.2 206.7L393.9 208.9L397.7 211.1L401.4 213.2L405.1 215.4L408.9 217.6L412.6 219.8L413.2 220.1L414 218.5L413.5 218.2L409.7 216.1L406 213.9L402.3 211.7L398.6 209.5L394.8 207.4L391.1 205.2L387.4 203L383.6 200.8L379.9 198.6L376.2 196.5L372.5 194.3L368.7 192.1L365.4 190.1Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M363.6 195.2L366.1 196.6L369.8 198.8L373.5 201L377.3 203.2L381 205.4L384.7 207.5L388.5 209.7L392.2 211.9L395.9 214.1L399.6 216.3L403.4 218.4L407.1 220.6L410.6 222.7M367.3 188.8L369.8 190.3L373.5 192.5L377.2 194.7L381 196.9L384.7 199L388.4 201.2L392.1 203.4L395.9 205.6L399.6 207.8L403.3 209.9L407.1 212.1L410.8 214.3L414.2 216.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt:6" data-vpk-iso-depth="157.5" data-vpk-iso-of="belt" data-vpk-iso-plan="174.7 28.5 183.7 56.4" data-vpk-iso-fixed data-vpk-iso-label="Belt">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M473.2 232.4L475.3 232.1L480.9 231L486.1 229.6L491.2 228L495.8 225.9L500.1 223.8L503.9 221.3L507.2 218.6L510.1 215.7L512.3 212.7L514.3 209.3L515.2 205.8L515.7 202.8L508.5 201.6L508 204.3L507.5 206.5L506.2 208.6L504.5 211L502.4 213.2L499.6 215.4L496.5 217.4L492.6 219.3L488.7 221.1L484 222.5L479.3 223.9L474.1 224.8L472 225.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M471.8 231.7L475.2 231.2L480.7 230.3L485.9 228.8L491 227.3L495.5 225.3L499.7 223.2L503.5 220.8L506.8 218.1L509.5 215.2L511.6 212.2L513.3 208.9L513.9 205.5L514.3 202.6L512.9 202.3L512.4 205.2L512 208.3L510.4 211.4L508.4 214.3L505.8 217L502.7 219.6L499 221.9L494.9 224L490.5 225.9L485.5 227.4L480.4 228.8L474.9 229.8L471.6 230.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M471.3 228.4L474.6 227.9L480 226.9L484.9 225.4L489.7 223.9L493.9 222L497.9 220L501.3 217.7L504.3 215.4L506.8 212.9L508.8 210.3L510.5 207.7L511.3 205L511.9 202.2L510.1 201.8L509.6 204.6L508.9 207.1L507.3 209.4L505.5 211.8L503.2 214.1L500.3 216.3L497 218.4L493.1 220.4L489.1 222.3L484.4 223.7L479.6 225.2L474.3 226.1L471 226.7Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M473.2 232.4L475.3 232.1L480.9 231L486.1 229.6L491.2 228L495.8 225.9L500.1 223.8L503.9 221.3L507.2 218.6L510.1 215.7L512.3 212.7L514.3 209.3L515.2 205.8L515.7 202.8M472 225.2L474.1 224.8L479.3 223.9L484 222.5L488.7 221.1L492.6 219.3L496.5 217.4L499.6 215.4L502.4 213.2L504.5 211L506.2 208.6L507.5 206.5L508 204.3L508.5 201.6" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="belt:5" data-vpk-iso-depth="164.3" data-vpk-iso-of="belt" data-vpk-iso-plan="156.1 52.7 181.7 67.7" data-vpk-iso-fixed data-vpk-iso-label="Belt">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M408.8 221.6L410.9 222.8L415 225L419.3 227.1L424.2 228.9L429.3 230.5L434.8 231.6L440.4 232.7L446.2 233.3L452 233.7L458 233.7L463.8 233.5L469.7 232.9L475.3 232.1L475.7 232L474.5 224.8L474.1 224.8L468.8 225.7L463.3 226.2L457.8 226.4L452.3 226.4L446.8 226L441.4 225.4L436.2 224.5L431.2 223.4L426.6 221.9L422.1 220.4L418.3 218.5L414.4 216.4L412.5 215.3Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M408.9 219.5L411.8 221.2L415.8 223.4L419.9 225.6L424.7 227.4L429.6 229.1L435.1 230.4L440.5 231.4L446.3 232.1L452.1 232.6L457.9 232.7L463.8 232.5L469.6 232L475.2 231.2L476.8 230.9L476.6 229.5L474.9 229.8L469.4 230.6L463.7 231L457.9 231.3L452.1 231.1L446.4 230.7L440.7 230L435.3 228.9L430 227.7L425.2 226L420.5 224.2L416.5 222.1L412.5 219.9L409.7 218.2Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M409.7 218.1L412.6 219.8L416.6 221.8L420.7 223.7L425.4 225.3L430.3 226.7L435.6 227.8L440.9 228.7L446.5 229.3L452.2 229.6L457.9 229.6L463.5 229.3L469.2 228.7L474.6 227.9L476.2 227.6L475.9 225.8L474.3 226.1L469 227L463.4 227.5L457.8 227.8L452.2 227.8L446.7 227.5L441.2 227L435.9 226.1L430.7 225L426 223.6L421.4 222.1L417.4 220.2L413.5 218.2L410.6 216.6Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M408.8 221.6L410.9 222.8L415 225L419.3 227.1L424.2 228.9L429.3 230.5L434.8 231.6L440.4 232.7L446.2 233.3L452 233.7L458 233.7L463.8 233.5L469.7 232.9L475.3 232.1L475.7 232M412.5 215.3L414.4 216.4L418.3 218.5L422.1 220.4L426.6 221.9L431.2 223.4L436.2 224.5L441.4 225.4L446.8 226L452.3 226.4L457.8 226.4L463.3 226.2L468.8 225.7L474.1 224.8L474.5 224.8" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -67.9;0 -67.9;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.435;0.581" calcMode="discrete" fill="freeze"/>
+						</g>
+					</g>
+					<g data-vpk-iso-labels>
+						<g data-vpk-iso-label-for="motor">
+							<path data-vpk-iso-role="leader" d="M93.6 140.2L158.8 140.2" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/>
+							<rect data-vpk-iso-chip x="55.6" y="132.7" width="39" height="15" rx="2" fill="none"/>
+							<text x="91.6" y="144" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Motor</text>
+						</g>
+						<g data-vpk-iso-label-for="drive">
+							<path data-vpk-iso-role="leader" d="M168.1 68.1L201.3 68.1" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/>
+							<rect data-vpk-iso-chip x="83.9" y="60.6" width="85.2" height="15" rx="2" fill="none"/>
+							<text x="166.1" y="72" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Drive pulley</text>
+						</g>
+						<g data-vpk-iso-label-for="belt">
+							<path data-vpk-iso-role="leader" d="M574.3 224.4L512.1 205.4" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/>
+							<rect data-vpk-iso-chip x="573.3" y="216.9" width="32.4" height="15" rx="2" fill="none"/>
+							<text x="576.3" y="228.2" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Belt</text>
+						</g>
+						<g data-vpk-iso-label-for="driven" data-vpk-iso-accent>
+							<path data-vpk-iso-role="leader" d="M546.6 196.4L504.6 196.4" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow-accent)"/>
+							<rect data-vpk-iso-chip x="545.6" y="188.9" width="91.8" height="15" rx="2" fill="none"/>
+							<text x="548.6" y="200.2" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Driven pulley</text>
+						</g>
+						<g data-vpk-iso-label-for="block">
+							<path data-vpk-iso-role="leader" d="M607.7 258.1L499.5 258.1" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/>
+							<rect data-vpk-iso-chip x="606.7" y="250.6" width="91.8" height="15" rx="2" fill="none"/>
+							<text x="609.7" y="261.9" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Bearing block</text>
+						</g>
+						<g data-vpk-iso-label-for="base">
+							<path data-vpk-iso-role="leader" d="M93.1 211L131.1 211" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/>
+							<rect data-vpk-iso-chip x="22.1" y="203.5" width="72" height="15" rx="2" fill="none"/>
+							<text x="91.1" y="214.8" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Base plate</text>
+						</g>
+						<g data-vpk-iso-annotation="dimension">
+							<path d="M136.7 222.8L122.4 251.4M371.3 340.1L357 368.7M124.2 247.8L358.8 365.2M122.8 243.8L125.5 251.9M357.5 361.1L360.2 369.2" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1"/>
+							<rect x="215.7" y="297" width="51.6" height="19" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1"/>
+							<text x="241.5" y="310.4" text-anchor="middle" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">140 mm</text>
+						</g>
+						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="motor" display="none"><path data-vpk-iso-role="leader" d="M88.5 140.2L158.8 140.2" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/><g data-vpk-iso-tag-disc><circle cx="71" cy="140.2" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="71" y="145.8" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">1</text></g></g>
+						<g data-vpk-iso-tag="2" data-vpk-iso-tag-for="drive" display="none"><path data-vpk-iso-role="leader" d="M159 68.1L201.3 68.1" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/><g data-vpk-iso-tag-disc><circle cx="141.5" cy="68.1" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="141.5" y="73.7" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">2</text></g></g>
+						<g data-vpk-iso-tag="3" data-vpk-iso-tag-for="belt" display="none"><path data-vpk-iso-role="leader" d="M589.9 228.4L512.1 205.4" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/><g data-vpk-iso-tag-disc><circle cx="606.7" cy="233.4" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="606.7" y="239" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">3</text></g></g>
+						<g data-vpk-iso-tag="4" data-vpk-iso-tag-for="driven" display="none"><path data-vpk-iso-role="leader" d="M552.5 196.4L504.6 196.4" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/><g data-vpk-iso-tag-disc><circle cx="570" cy="196.4" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="570" y="202" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">4</text></g></g>
+						<g data-vpk-iso-tag="5" data-vpk-iso-tag-for="block" display="none"><path data-vpk-iso-role="leader" d="M616.3 268.8L499.5 258.1" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/><g data-vpk-iso-tag-disc><circle cx="633.7" cy="270.4" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="633.7" y="276" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">5</text></g></g>
+						<g data-vpk-iso-tag="6" data-vpk-iso-tag-for="base" display="none"><path data-vpk-iso-role="leader" d="M76.1 211L131.1 211" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-annotated-mechanism-arrow)"/><g data-vpk-iso-tag-disc><circle cx="58.5" cy="211" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="58.5" y="216.6" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">6</text></g></g>
+						<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1240ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+					</g>
+				</svg>
+			</div>
+			<ol class="vpk-iso-legend" hidden data-vpk-review-ignore>
+				<li><span aria-hidden="true">1</span>Motor</li>
+				<li><span aria-hidden="true">2</span>Drive pulley</li>
+				<li><span aria-hidden="true">3</span>Belt</li>
+				<li><span aria-hidden="true">4</span>Driven pulley</li>
+				<li><span aria-hidden="true">5</span>Bearing block</li>
+				<li><span aria-hidden="true">6</span>Base plate</li>
+			</ol>
+			<div class="vpk-iso-plate__foot" data-vpk-review-ignore>
+				<output class="vpk-iso-readout" data-vpk-iso-readout data-vpk-iso-rest="Belt drive at rest" aria-live="off">Belt drive at rest</output>
+				<p class="vpk-iso-live" data-vpk-iso-live aria-live="polite"></p>
+			</div>
+		</div>
+		<figcaption data-vpk-review-ignore>The belt carries the motor’s turn 140 mm across to the driven pulley; at twice the drive pulley’s size, it turns at half the speed with twice the torque.</figcaption>
 	</figure>
+	<!-- vpk-figure:end id="annotated-mechanism" -->
 </main>
+<!-- vpk-smil-starter:start -->
+<script data-vpk-smil-starter>
+(() => {
+	if (window.vpkSmil) return;
+	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
+	const EXTERNAL = "svg[data-vpk-external-asset]";
+	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+	const calm = () => !media || media.matches;
+	const state = new WeakMap();
+	const seconds = value => {
+		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
+		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
+	};
+	const stagger = svg => {
+		const raw = svg.getAttribute("data-vpk-smil-stagger");
+		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
+		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
+	};
+	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
+	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
+	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
+	const schedule = svg => animations(svg).forEach((animation, index) => {
+		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
+	});
+	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
+	const begin = svg => {
+		if (!state.has(svg)) {
+			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
+			schedule(svg);
+		}
+		return state.get(svg);
+	};
+	const arm = svg => {
+		svg.pauseAnimations();
+		svg.setCurrentTime(0);
+		state.set(svg, { t0: 0, mode: "armed" });
+		schedule(svg);
+	};
+	const start = svg => {
+		if (calm()) return;
+		const entry = state.get(svg);
+		if (!entry) begin(svg);
+		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
+	};
+	const land = svg => {
+		const entry = state.get(svg);
+		if (!entry) return;
+		svg.setCurrentTime(1e6);
+		svg.unpauseAnimations();
+		entry.mode = "landed";
+	};
+	const hold = (t, svg) => {
+		const entry = begin(svg);
+		svg.pauseAnimations();
+		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
+		entry.mode = "held";
+	};
+	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
+	window.vpkSmil = {
+		version: 1,
+		figures: () => figures.slice(),
+		start: svg => each(start, svg),
+		land: svg => each(land, svg),
+		hold: (t, svg) => each(target => hold(t, target), svg),
+		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
+	};
+	window.addEventListener("beforeprint", () => each(land));
+	if (media) {
+		const onChange = () => { if (media.matches) each(land); };
+		if (media.addEventListener) media.addEventListener("change", onChange);
+		else if (media.addListener) media.addListener(onChange);
+	}
+	if (calm()) return;
+	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
+	if (!("IntersectionObserver" in window)) { each(start); return; }
+	const observer = new IntersectionObserver(entries => {
+		for (const entry of entries) {
+			if (!entry.isIntersecting) continue;
+			observer.unobserve(entry.target);
+			start(entry.target);
+		}
+	}, { rootMargin: "0px 0px -15% 0px" });
+	figures.forEach(svg => observer.observe(svg));
+})();
+</script>
+<!-- vpk-smil-starter:end -->
+<!-- vpk-iso:start -->
+<style data-vpk-iso-css>
+/* the one accent alias pair (iso/accent.mjs): ADS orange bold background, inverse text on it (AA in both themes) */
+:root {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+[data-theme="dark"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+/* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
+:root {
+	--ill-ray-r: #c9372c;
+	--ill-ray-g: #22a06b;
+	--ill-ray-b: #357de8;
+}
+[data-theme="dark"] {
+	--ill-ray-r: #e2483d;
+	--ill-ray-g: #2abb7f;
+	--ill-ray-b: #4688ec;
+}
+:where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso]) :where(path, line, polyline, polygon, ellipse, circle, rect) { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
+[data-vpk-iso-weight="2"] path { stroke-width: 2; }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
+[data-theme="dark"] [data-vpk-iso-shadows] { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-iso-received]) { fill: var(--ill-tone1); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-top"]) { fill: color-mix(in srgb, var(--ill-line) 90%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-dark"]) { fill: color-mix(in srgb, var(--ill-line) 62%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="recess"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="cut"]) { fill: color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken)); }
+svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+:where([data-vpk-engine="iso-kit"]) .is-active:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > [data-vpk-iso-role="dot"] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+:is([data-vpk-iso-enter], [data-vpk-iso-shadow-enter]).vpk-iso-wait { visibility: hidden; }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > *:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-iso-enter][class] [data-vpk-iso-part] > * { transition: fill 300ms var(--ease-out); }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage) { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 4px; }
+[data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
+.vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
+.vpk-iso-plate > * { align-self: stretch; }
+:where(.vpk-iso-plate) { position: relative; padding: 40px 28px 20px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; }
+:where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
+:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
+:where(.vpk-iso-control input) { accent-color: var(--ink); }
+svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-fade]) { visibility: hidden; }
+:where(.vpk-iso-switch) { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-switch button) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted-text); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-switch button[aria-pressed="true"]) { background: var(--surface-sunken); color: var(--ink); }
+:where(.vpk-iso-switch button:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }
+:where(.vpk-iso-plate--manual) { padding: 0; border: 0; border-radius: 0; background: none; }
+:where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+.vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
+:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+:where(.vpk-iso-plate--manual > .vpk-iso-plate__foot) { margin-top: 10px; }
+@media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
+@media screen and (max-width: 720px) {
+.vpk-iso-stage svg[data-vpk-iso-narrow] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"]) { display: none; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag] { display: inline; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-mark-disc] { transform: scale(var(--vpk-iso-mark-scale, 1.5)); transform-box: fill-box; transform-origin: center; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag-disc] { transform: scale(var(--vpk-iso-tag-scale, 1)); transform-box: fill-box; transform-origin: center; }
+.vpk-iso-stage > svg[data-vpk-iso-narrow] { width: var(--vpk-iso-crop-w, 100%); max-width: none; margin-inline: var(--vpk-iso-crop-x, 0) 0; }
+.vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: 11px/1.4 var(--font-mono) !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; letter-spacing: 0; line-height: 1 !important; }
+}
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: 2; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--surface-raised); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="fill"] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--surface-sunken); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised)); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); stroke-width: 1; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for][data-vpk-iso-accent]:not(.is-tour) > path { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); fill: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); }
+[data-vpk-iso-touring] > svg :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { visibility: hidden; }
+[data-vpk-iso-tour] [data-vpk-iso-part] > * { transition: fill 400ms var(--ease-out); }
+@keyframes vpk-iso-tour-fade-1 { from { color: var(--muted-text); } to { color: var(--ink); } }
+@keyframes vpk-iso-tour-fade-2 { from { color: var(--muted-text); } to { color: var(--ink); } }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="1"] { animation: vpk-iso-tour-fade-1 400ms var(--ease-out) both; }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="2"] { animation: vpk-iso-tour-fade-2 400ms var(--ease-out) both; }
+:where(.vpk-iso-tour__caption) { flex: 1 1 100%; min-width: 0; }
+:where(.vpk-iso-tour__title) { margin: 0; font: 500 13px/1.4 var(--font-sans, var(--font-body)); color: var(--ink); }
+:where(.vpk-iso-tour__text) { margin: 2px 0 0; max-width: 72ch; font: 13px/1.5 var(--font-body); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-tour__go) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-tour__go:hover) { background: var(--surface-sunken); }
+:where(.vpk-iso-tour__go[aria-disabled="true"]) { color: var(--muted-text); background: none; cursor: default; }
+:where(.vpk-iso-tour__go:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--muted-text); }
+@keyframes vpk-iso-drift-x { 0%, 100% { translate: 0 0; } 25% { translate: 1.5px 0; } 75% { translate: -1.5px 0; } }
+@keyframes vpk-iso-drift-y { 0%, 100% { transform: none; } 25% { transform: translateY(1.5px); } 75% { transform: translateY(-1.5px); } }
+@keyframes vpk-iso-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+.vpk-iso-stage[data-vpk-iso-rest] > svg { animation: vpk-iso-drift-x 8000ms cubic-bezier(0.37, 0, 0.63, 1) infinite, vpk-iso-drift-y 11000ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest] > svg [data-vpk-iso-focal] { animation: vpk-iso-bob 2500ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest="paused"] > svg, .vpk-iso-stage[data-vpk-iso-rest="paused"] > svg [data-vpk-iso-focal] { animation-play-state: paused; }
+}
+[data-vpk-iso-touring] > svg [data-vpk-iso-focal] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) { .vpk-iso-plate[data-vpk-engine="iso-kit"], .vpk-iso-plate[data-vpk-engine="iso-kit"] * { transition: none !important; } .vpk-iso-tour__title { animation-name: none !important; } }
+</style>
+<script data-vpk-iso-runtime>
+/* vpk iso runtime v1 · motion clocks and behaviours ported from hairline (MIT, Copyright (c) 2026 Lucas Marques, github.com/lucasmarkes/hairline) · see scripts/iso/NOTICE.md in the vpk-html skill */
+(()=>{"use strict";function createFrameLoop(env={}){const g=env.global||globalThis,later=env.setTimeout||((fn,ms)=>g.setTimeout(fn,ms)),now=env.now||(()=>g.performance?g.performance.now():Date.now()),raf=env.raf||(fn=>g.requestAnimationFrame(fn)),caf=env.caf||(!env.raf&&g.cancelAnimationFrame?id=>g.cancelAnimationFrame(id):null),IO="IO"in env?env.IO:g.IntersectionObserver,mm="matchMedia"in env?env.matchMedia:g.matchMedia&&(q=>g.matchMedia(q)),mql=mm?mm("(prefers-reduced-motion: reduce)"):null,boards=new Set,stages=new Map,listeners=new Set;let io=null,pending=!1,handle=null,gen=0,frames=0,override=null;const rethrow=error=>later(()=>{throw error},0),safely=(fn,arg)=>{try{return fn(arg)}catch(error){rethrow(error)}},reducedMotion=()=>override===null?!!mql?.matches:override,due=()=>[...boards].some(b=>b.awake&&b.visible),count=key=>[...boards].filter(b=>b[key]).length;let calm=reducedMotion();function schedule(){if(pending||!due())return;pending=!0;const mine=++gen;handle=raf(()=>mine===gen&&run())}function cancel(){pending&&(pending=!1,gen+=1,caf&&handle!=null&&caf(handle))}function run(){pending=!1,frames+=1;const t=now(),c=reducedMotion();for(const b of[...boards]){if(!b.awake||!b.visible)continue;const dt=Math.min(.05,Math.max(0,(t-b.last)/1e3));b.last=t,safely(()=>b.tick(dt,t,c))||(b.awake=!1)}schedule()}function update(){const next=reducedMotion();if(next===calm)return;calm=next;const t=now();for(const b of boards)b.awake||(b.last=t),b.awake=!0;for(const fn of[...listeners])safely(fn,next);schedule()}mql?.addEventListener?.("change",update);function onEntries(entries){const t=now();for(const entry of entries){const visible=!!(entry.isIntersecting||entry.intersectionRatio>0);for(const b of stages.get(entry.target)||[])visible&&!b.visible&&(b.last=t),b.visible=visible}due()?schedule():cancel()}function onPrint(){for(const b of[...boards])b.rest&&safely(b.rest)}function listenPrint(on){typeof g.addEventListener=="function"&&g[on?"addEventListener":"removeEventListener"]("beforeprint",onPrint)}function register(stage,tick,opts){if(!stage||typeof tick!="function")throw new TypeError("vpkFrameLoop.register: stage and tick required");const rest=opts&&typeof opts.rest=="function"?opts.rest:null,board={tick,rest,visible:!IO,awake:!1,last:0,live:!0};let peers=stages.get(stage);return peers?board.visible=[...peers][0].visible:(stages.set(stage,peers=new Set),IO&&(io||=new IO(onEntries,{rootMargin:"120px 0px"})).observe(stage)),peers.add(board),boards.add(board),boards.size===1&&listenPrint(!0),Object.freeze({wake(){!board.live||board.awake||(board.awake=!0,board.last=now(),schedule())},unregister(){board.live&&(board.live=board.awake=!1,boards.delete(board),peers.delete(board),peers.size||(stages.delete(stage),io?.unobserve(stage)),boards.size||(io?.disconnect(),io=null,listenPrint(!1)),due()||cancel())}})}return Object.freeze({version:1,register,reducedMotion,setReducedMotion(on){override=on==null?null:!!on,update()},onReducedMotionChange(fn){if(typeof fn!="function")throw new TypeError("vpkFrameLoop.onReducedMotionChange: fn required");return listeners.add(fn),()=>{listeners.delete(fn)}},stats:()=>({boards:boards.size,visible:count("visible"),awake:count("awake"),frames})})}function getFrameLoop(win=globalThis){return win.vpkFrameLoop??=createFrameLoop({global:win})}const kit=(()=>{"use strict";const Se=(t,e,o)=>Math.min(o,Math.max(e,t)),Le=(t,e,o)=>t+(e-t)*o;function St(t){const e=t.slice().sort((r,a)=>r[0]-a[0]||r[1]-a[1]);if(e.length<3)return e;const o=(r,a,u)=>(a[0]-r[0])*(u[1]-r[1])-(a[1]-r[1])*(u[0]-r[0]),s=[],i=[];for(const r of e){for(;s.length>1&&o(s[s.length-2],s[s.length-1],r)<=0;)s.pop();s.push(r)}for(let r=e.length-1;r>=0;r--){const a=e[r];for(;i.length>1&&o(i[i.length-2],i[i.length-1],a)<=0;)i.pop();i.push(a)}return s.pop(),i.pop(),s.concat(i)}function qt([t,e],o){let s=!1;for(let i=0,r=o.length-1;i<o.length;r=i++){const[a,u]=o[i],[h,q]=o[r];u>e!=q>e&&t<(h-a)*(e-u)/(q-u)+a&&(s=!s)}return s}function Te(t,e,o=1e-6){if(t.length<3||e.length<3)return!1;for(const s of[t,e])for(let i=0;i<s.length;i++){const[r,a]=s[i],[u,h]=s[(i+1)%s.length],q=a-h,U=u-r;let M=1/0,R=-1/0,z=1/0,ot=-1/0;for(const[Z,A]of t){const X=Z*q+A*U;M=Math.min(M,X),R=Math.max(R,X)}for(const[Z,A]of e){const X=Z*q+A*U;z=Math.min(z,X),ot=Math.max(ot,X)}const Y=Math.hypot(q,U)||1;if(R<=z+o*Y||ot<=M+o*Y)return!1}return!0}function Ft(t){if(typeof t!="string")return null;const e=t.trim();if(!/^M/.test(e)||/[^MLZ0-9.,\s+-]/.test(e))return null;const o=[],s=/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;for(const i of e.split(/[MLZ]/).filter(r=>r.trim()!=="")){if(i.replace(s,"").replace(/[\s,]/g,"")!=="")return null;const r=(i.match(s)||[]).map(Number);if(r.length%2||r.some(a=>!Number.isFinite(a)))return null;for(let a=0;a<r.length;a+=2)o.push([r[a],r[a+1]])}return o.length?o:null}function ie(t){const e=String(t??"").trim().split(/[\s,]+/);if(e.length!==2)return null;const o=e.map(Number);return o.every(Number.isFinite)&&e.every(s=>/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s))?o:null}function Kt(t,e=2){return St(t.flatMap(([o,s])=>[[o-e,s-e],[o+e,s-e],[o+e,s+e],[o-e,s+e]]))}function le(t,e){for(let o=t.length-1;o>=0;o--){const s=t[o];if(s&&!(s.window&&qt(e,s.window))&&(s.solids?s.solids.some(i=>qt(e,i)):qt(e,s)))return o}return-1}function ae(t){const e=a=>[...t.querySelectorAll(`[data-vpk-iso-role="${a}"]`)].map(u=>Ft(u.getAttribute("d"))||[]).filter(u=>u.length);let o=e("fill");o.length||(o=e("edge"));const s=o.flat();let i=St(s);i.length<3&&s.length&&(i=Kt(s)),t.getAttribute("data-vpk-iso-hit")==="solids"&&(i.solids=o.map(St).filter(a=>a.length>=3));const r=(t.getAttribute("data-vpk-iso-window")||"").trim().split(/\s+/).map(Number);return r.length>=6&&r.length%2===0&&r.every(Number.isFinite)&&(i.window=r.reduce((a,u,h)=>h%2?a:[...a,[u,r[h+1]]],[])),i}function Ot(t,e={}){return{x:t,v:0,t,k:e.k??100,c:e.c??18,m:e.m??1,eps:e.eps??.01}}function Rt(t,e,o=!1){if(o)return t.x=t.t,t.v=0,!1;const s=Math.max(1,Math.ceil(e*240)),i=e/s;for(let r=0;r<s;r++){const a=(-t.k*(t.x-t.t)-t.c*t.v)/t.m;t.v+=a*i,t.x+=t.v*i}return Math.abs(t.x-t.t)<t.eps&&Math.abs(t.v)<t.eps*10?(t.x=t.t,t.v=0,!1):!0}function Ut(t,e,o,s){const i=(r,a,u)=>3*r*u*(1-u)*(1-u)+3*a*u*u*(1-u)+u*u*u;return r=>{if(r<=0)return 0;if(r>=1)return 1;let a=0,u=1;for(let h=0;h<30;h++){const q=(a+u)/2;i(t,o,q)<r?a=q:u=q}return i(e,s,(a+u)/2)}}const Ht=Ut(.32,.72,0,1),Lt=(t,e=700)=>({from:t,to:t,t0:-1e9,dur:e}),ce=180,yt=(t,e,o=!1)=>t.from+(t.to-t.from)*(o?1:Ht(Math.min(1,Math.max(0,(e-t.t0)/t.dur))));function Ct(t,e,o,s=0,i=!1){t.to!==e&&(t.from=yt(t,o,i),t.to=e,t.t0=o+s)}const kt=(t,e,o=!1)=>o||e>=t.t0+t.dur,ue=(t,e)=>e==null?0:Math.abs(t-e)*10;function bt(t,e){const o=t.count;let s=t.active,i=!0;if(e.type==="hover")s=e.unit>=0?e.unit:null;else if(e.type==="leave")s=null;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"?s=s===null?0:Math.min(o-1,s+1):r==="ArrowLeft"||r==="ArrowUp"?s=s===null?o-1:Math.max(0,s-1):r==="Home"?s=0:r==="End"?s=o-1:r==="Escape"&&s!==null?s=null:i=!1}else i=!1;return{count:o,active:s,last:s??t.active??t.last??null,handled:i,changed:s!==t.active}}function Tt(t,e,o){const s={...t,live:null};return e.type==="hover"?s.preview=o.max:e.type==="toggle"?s.preview=t.preview===null?o.max:null:e.type==="leave"?s.preview=null:(e.type==="input"||e.type==="change")&&(s.committed=e.value,s.preview=null,e.type==="change"&&(s.live=`${o.unit} ${e.value.toFixed(2)}`)),s}const fe=t=>t.preview??t.committed,Vt=3e3,de=1500,pe=t=>(parseFloat(t)||0)*(/ms\s*$/.test(t)?1:/s\s*$/.test(t)?1e3:0);function ve(t,e,o){const s=t.document,i=new WeakSet,r=()=>t.performance?t.performance.now():Date.now(),a=f=>Math.round(f*10)/10,u=f=>{f.classList.remove("is-active"),f.classList.length||f.removeAttribute("class")},h=(f,S)=>{const T=f.firstChild;T&&T.nodeType===3&&f.childNodes.length===1?T.data=S:f.textContent=S},q=new WeakMap,U=(f,S)=>{t.clearTimeout(q.get(f)),h(f,S),q.set(f,t.setTimeout(()=>h(f,""),de))},M=(f,S)=>f.getAttribute(`data-vpk-iso-${S}`),R=(f,S)=>f.querySelector(`[data-vpk-iso-${S}]`),z=f=>`[data-vpk-iso-role="${f}"]`,ot=(f,S,T,w)=>({el:f,d0:f.getAttribute("d"),d:f.getAttribute("d"),pts:S,pairs:T,movers:w}),Y=/(-?[\d.]+) (-?[\d.]+)/g;function Z(f){const S=f.querySelector(z("top"));if(!S)return null;const T=new Set(S.getAttribute("d").match(Y));return[...f.children].map(w=>/^(fill|shade|top|crease|edge)$/.test(M(w,"role"))?{el:w,d:w.getAttribute("d"),keys:T}:{el:w})}function A(f,S){for(const T of f.grow){if(!T.d){S?T.el.setAttribute("transform",S):T.el.removeAttribute("transform");continue}T.el.setAttribute("d",S?T.d.replace(Y,(w,H,tt)=>T.keys.has(w)?`${a(+H+f.dx)} ${a(+tt+f.dy)}`:w):T.d)}}function X(f){let S=[];const T=f.closest("[data-vpk-engine]")||f,w=R(f,"id"),H=M(f,"behavior"),tt=()=>(w.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number),vt=w?tt():[];if(!w||vt.length!==4||!vt.every(Number.isFinite)||!["select","explode","teardown","step","scrub","tour"].includes(H))throw new Error("stage");const O=H==="teardown";let ut=null;const j=()=>ut=ut||w.getBoundingClientRect(),rt=()=>{ut=null};t.addEventListener("scroll",rt,{passive:!0,capture:!0}),t.ResizeObserver&&new t.ResizeObserver(rt).observe(f),f.addEventListener("pointerenter",rt);const b=(n,v)=>{const m=j(),g=tt(),L=Math.min(m.width/g[2],m.height/g[3])||1;return[(n-m.left-(m.width-g[2]*L)/2)/L+g[0],(v-m.top-(m.height-g[3]*L)/2)/L+g[1]]},c=f.hasAttribute("data-vpk-iso-tour")?o.mountTour({win:t,loop:e,core:o,stage:f,root:T,svg:w,attr:M,find:R,setText:h,speak:U,now:r,keys:H==="tour",clocks:{tween:Lt,tval:yt,tdone:kt}}):null;if(c&&it.push(c.pose),H==="tour"){if(!c)throw new Error("tour");return pt(f,T,w,c.still)}if(H==="step"||H==="scrub"){const n=o.mountStates({win:t,loop:e,core:o,stage:f,root:T,svg:w,attr:M,find:R,role:z,setText:h,speak:U,restore:u,now:r,line:ot,measure:j,toView:b,clocks:{tween:Lt,tset:Ct,tval:yt,tdone:kt,spring:Ot,stepS:Rt}});it.push(m=>{n.pose(m),ct.forEach(g=>g())});const v=s.querySelector("script[data-vpkh-enhance]");return v&&!v.textContent.includes("vpkh-no-lightbox")&&f.addEventListener("click",m=>m.stopPropagation()),pt(f,T,w,n.still)}const C=Number(M(w,"zdepth"))||0,D=Number(M(w,"lift-z"))||0,et=w.hasAttribute("data-vpk-iso-blink"),W=R(T,"readout"),ft=R(T,"live"),$=R(T,"control"),Mt=H==="select"?"lift":"explode",mt=[],Et=new Map,K=[...w.querySelectorAll("[data-vpk-iso-part]")].map((n,v)=>{const m=M(n,"part"),g=M(n,"of")||m,L=o.partPoly(n),I=(M(n,"plan")||"").split(";").map(P=>P.trim().split(/\s+/).map(Number)).filter(P=>P.length===4&&P.every(Number.isFinite)),k={el:n,i:v,id:m,name:g,poly:L,plan:I,depth:Number(M(n,"depth"))||0,depth0:Number(M(n,"depth0"))||0,group:n.parentNode,tw:Lt(0,ce),lv:0,k:0,dx:0,dy:0,tf:null,on:!1};if(n.hasAttribute("data-vpk-iso-fixed"))return L.solids??=[...n.querySelectorAll(z("fill"))].map(P=>o.hull(o.parsePolyPath(P.getAttribute("d"))||[])).filter(P=>P.length>=3),{...k,unit:-1,vec:[0,0]};const G=o.parseVec(M(n,Mt));if(!G)throw new Error("vector");return Et.has(g)||(Et.set(g,mt.length),mt.push({name:g,label:M(n,"label")||g})),{...k,unit:Et.get(g),vec:G,grow:n.hasAttribute("data-vpk-iso-grow")&&Z(n)}});if(!mt.length||K.some(n=>n.poly.length<3))throw new Error("polygon");const $t=K.map(n=>n.poly),Dt=new Map(K.map(n=>[n.id,n])),l=[...w.querySelectorAll(z("shadow"))].map(n=>{const v=n.closest("[data-vpk-iso-part]"),m=n.closest("[data-vpk-iso-cast]");return{el:n,vec:m&&o.parseVec(M(m,"cast")),less:o.parseVec(M(n,"cast-on")),on:v&&K.find(g=>g.el===v),of:K.find(g=>g.name===M(n,"shadow-for"))}}).filter(n=>n.vec&&n.of),y=[];for(const n of w.querySelectorAll(z("guide"))){const v=o.parsePolyPath(n.getAttribute("d")),m=I=>Dt.get(I)||K.find(k=>k.name===I),g=m(M(n,"from")),L=m(M(n,"to"));v&&g&&L&&y.push(ot(n,v,!0,v.map((I,k)=>k%2?L:g)))}for(const n of w.querySelectorAll("[data-vpk-iso-label-for]")){const v=n.querySelector(z("leader")),m=M(n,"label-for"),g=K.find(I=>I.id===m||I.name===m),L=v&&o.parsePolyPath(v.getAttribute("d"));L&&g&&y.push(ot(v,L,!1,L.map((I,k)=>k===L.length-1?g:null)))}w.querySelector("[data-vpk-iso-tag-for]")&&y.push(...o.tagLines(o.parsePolyPath,w,K,ot));const N=new Map;for(const n of K)N.has(n.group)||N.set(n.group,[]),N.get(n.group).push(n);const p=(n,v)=>n.plan.some(m=>v.plan.some(g=>m[0]<g[2]&&g[0]<m[2]&&m[1]<g[3]&&g[1]<m[3]));for(const n of N.values())n.order=n.slice(),n.tail=n[n.length-1].el.nextElementSibling,n.over=n.map(v=>n.map(m=>v!==m&&p(v,m)));const x=(H==="explode"||O)&&$?{rest:Number($.defaultValue||$.value),min:Number($.min),max:Number($.max),unit:O?"spread":W&&W.textContent.trim().split(" ")[0]||"gap"}:null;if((H==="explode"||O)&&!x)throw new Error("control");O&&$.hasAttribute("data-vpk-iso-start")&&($.value=$.getAttribute("data-vpk-iso-start"));const B=O?[...T.querySelectorAll("[data-vpk-iso-pose]")]:[],F=n=>n>=x.max-1e-6?"exploded":n<=x.min+1e-6?"assembled":`spread ${n.toFixed(2)}`;O&&$.setAttribute("aria-valuetext",F(Number($.value)));const V=W?M(W,"rest")||W.textContent:"",d={sel:{count:mt.length,active:null,last:null},ex:x?{committed:Number($.value),preview:null}:null,gap:Ot(x?Number($.value):0),text:W?W.textContent:"",said:null,liveText:null,leaveAt:null,apart:!0,closed:!1};let nt=null;const lt=()=>nt&&nt.wake(),xt=(n,v)=>{d.sel=n;const m=n.active===null?n.last:n.active,g=e.reducedMotion();for(const L of K)Ct(L.tw,L.unit===n.active?1:0,v,L.unit===n.active?0:ue(L.unit,m),g);n.changed&&n.active!==null&&(d.liveText=mt[n.active].label),lt()},Qt=(n,v)=>{O?v?d.leaveAt=n+1400:xt(bt(d.sel,{type:"leave"}),n):x?v||(d.ex=Tt(d.ex,{type:"leave"},x)):v?d.leaveAt=n+1400:xt(bt(d.sel,{type:"leave"}),n),lt()},ke=new Map(K.map(n=>[n.el,n])),Ae=n=>{const v=[...w.querySelectorAll("[data-vpk-iso-part]")].map(m=>ke.get(m)).filter(Boolean);for(let m=v.length-1;m>=0;m--){const g=v[m];if(o.topmostHit([g.poly],[n[0]-g.dx,n[1]-g.dy])===0)return g.unit}return-1},te=n=>{if(x&&!O){d.ex=Tt(d.ex,{type:n.pointerType==="mouse"?"hover":"toggle"},x),lt();return}d.leaveAt=null;const v=b(n.clientX,n.clientY),m=O?Ae(v):(g=>g<0?-1:K[g].unit)(o.topmostHit($t,v));(m<0?null:m)!==d.sel.active&&xt(bt(d.sel,{type:"hover",unit:m}),r())};if(f.addEventListener("pointerdown",n=>{rt(),n.pointerType!=="mouse"&&te(n)}),f.addEventListener("pointermove",n=>{(!x||O||n.pointerType==="mouse")&&te(n)}),f.addEventListener("pointerleave",n=>Qt(r(),n.pointerType==="touch")),f.addEventListener("pointercancel",n=>Qt(r(),n.pointerType==="touch")),x){$.addEventListener("input",()=>{d.ex=Tt(d.ex,{type:"input",value:Number($.value)},x),lt()}),$.addEventListener("change",()=>{d.ex=Tt(d.ex,{type:"change",value:Number($.value)},x),d.liveText=O?F(d.ex.committed):d.ex.live,O&&$.setAttribute("aria-valuetext",F(d.ex.committed)),lt()});for(const n of B)n.addEventListener("click",()=>{$.value=n.getAttribute("data-vpk-iso-pose"),$.dispatchEvent(new t.Event("input",{bubbles:!0})),$.dispatchEvent(new t.Event("change",{bubbles:!0}))})}(O||!x)&&f.addEventListener("keydown",n=>{if(n.altKey||n.ctrlKey||n.metaKey)return;const v=bt(d.sel,{type:"key",key:n.key});v.handled&&(n.preventDefault(),n.stopPropagation(),xt(v,r()))});const ee=s.querySelector("script[data-vpkh-enhance]");ee&&!ee.textContent.includes("vpkh-no-lightbox")&&f.addEventListener("click",n=>n.stopPropagation());function Me(){const n=v=>v.depth+v.lv*D*C;for(const[v,m]of N){const g=m.length;if(g<2)continue;const L=m.map(()=>[]),I=m.map(()=>0);for(let P=0;P<g;P++)for(let _=P+1;_<g;_++){const[at,gt]=m.over[P][_]&&n(m[_])<n(m[P])?[_,P]:[P,_];L[at].push(gt),I[gt]++}const k=m.map(()=>!1),G=[];for(;G.length<g;){let P=I.findIndex((_,at)=>!k[at]&&_<=0);P<0&&(P=k.indexOf(!1)),k[P]=!0,G.push(m[P]);for(const _ of L[P])I[_]--}if(!G.every((P,_)=>P===m.order[_])){m.order=G;for(const P of G)v.insertBefore(P.el,m.tail)}}}const ne=(n,v,m)=>{const g=Math.abs(v)>=.05||Math.abs(m)>=.05?`translate(${a(v)} ${a(m)})`:null;if(g!==n.tf){if(n.tf=g,n.grow)return A(n,g);g?n.el.setAttribute("transform",g):n.el.removeAttribute("transform")}};function oe(){for(const n of K)et&&o.blink(n),ne(n,n.dx,n.dy);for(const n of l){const v=n.less&&n.on?n.on.k:0;ne(n,n.vec[0]*n.of.k-(n.less?n.less[0]*v:0),n.vec[1]*n.of.k-(n.less?n.less[1]*v:0))}for(const n of y){const m=n.movers.some(g=>g&&g.tf)?n.pts.map(([g,L],I)=>{const k=n.movers[I]&&n.movers[I].tf?n.movers[I]:null;return`${n.pairs?I%2?"L":"M":I?"L":"M"}${a(g+(k?k.dx:0))} ${a(L+(k?k.dy:0))}`}).join(""):n.d0;m!==n.d&&(n.d=m,n.el.setAttribute("d",m))}D&&C&&Me()}let Bt=!1;const se=n=>{if(Bt=n,ct.forEach(v=>v()),!n)return lt();for(const v of K){v.dx=v.dy=v.lv=v.k=0,v.on=!1;for(const m of[v.el,...S[v.i]])u(m)}if(O){for(const[v,m]of N)if(m.orig)for(const g of m.orig)v.appendChild(g);d.closed=!1,d.apart=!0,w.classList.remove("vpk-iso-assembling"),w.classList.length||w.removeAttribute("class")}oe()};it.push(se);function Ee(n,v,m){if(Bt)return!1;const g=m===void 0?e.reducedMotion():m;let L=!1,I;if(x){d.gap.t=fe(d.ex),L=Rt(d.gap,n,g);for(const k of K)k.k=d.gap.x-x.rest,k.dx=k.vec[0]*k.k,k.dy=k.vec[1]*k.k;if(I=`${x.unit} ${d.gap.x.toFixed(2)}`,O){d.leaveAt!==null&&v>=d.leaveAt&&(d.leaveAt=null,xt(bt(d.sel,{type:"leave"}),v)),L=L||d.leaveAt!==null;for(const _ of K){_.lv=yt(_.tw,v,g),L=L||!kt(_.tw,v,g);const at=_.unit===d.sel.active;if(at!==_.on){_.on=at;for(const gt of[_.el,...S[_.i]])at?gt.classList.add("is-active"):u(gt)}}const k=Math.abs(d.gap.x-d.gap.t)<.005?d.gap.t:d.gap.x,G=k>=x.max-1e-6,P=d.gap.x<(x.min+x.max)/2;if(P!==d.closed){d.closed=P;for(const[_,at]of N){if(at.orig??=[..._.childNodes],!P){for(const wt of at.orig)_.appendChild(wt);continue}const gt=at.slice().sort((wt,re)=>wt.depth0-re.depth0||wt.i-re.i);for(const wt of gt)_.insertBefore(wt.el,at.tail)}}G!==d.apart&&(d.apart=G,w.classList.toggle("vpk-iso-assembling",!G),w.classList.length||w.removeAttribute("class")),I=d.sel.active===null?F(k):mt[d.sel.active].label;for(const _ of B)_.setAttribute("aria-pressed",String(Math.abs(Number(_.getAttribute("data-vpk-iso-pose"))-d.ex.committed)<1e-6))}}else{d.leaveAt!==null&&v>=d.leaveAt&&(d.leaveAt=null,xt(bt(d.sel,{type:"leave"}),v)),L=d.leaveAt!==null;for(const k of K){k.lv=k.k=yt(k.tw,v,g),k.dx=k.vec[0]*k.lv,k.dy=k.vec[1]*k.lv,L=L||!kt(k.tw,v,g);const G=k.unit===d.sel.active;if(G!==k.on){k.on=G;for(const P of[k.el,...S[k.i]])G?P.classList.add("is-active"):u(P)}}I=d.sel.active===null?V:mt[d.sel.active].label}return oe(),W&&I!==d.text&&(d.text=I,h(W,I)),ft&&d.liveText!==null&&(d.liveText!==d.said&&U(ft,d.liveText),d.said=d.liveText,d.liveText=null),L}S=K.map(n=>[...w.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].filter(v=>[n.id,n.name].includes(M(v,"label-for")||M(v,"arrow-for")))),nt=e.register(f,Ee,{rest:()=>se(!0)}),O&&Math.abs(d.gap.x-x.rest)>1e-6&&lt(),pt(f,T,w,()=>Bt)}function pt(f,S,T,w){let H=r()+Vt+Math.max(0,...[...T.querySelectorAll("[dur]")].map(j=>pe(j.getAttribute("dur")))),tt=!t.IntersectionObserver,vt=0;const O=()=>{t.clearTimeout(vt);const j=H-r();j>0&&(vt=t.setTimeout(O,j+20));const rt=tt&&!w()&&!s.hidden&&!e.reducedMotion();rt&&j<=0?f.setAttribute("data-vpk-iso-rest",""):rt&&f.hasAttribute("data-vpk-iso-rest")?f.setAttribute("data-vpk-iso-rest","paused"):f.removeAttribute("data-vpk-iso-rest")},ut=()=>{H=Math.max(H,r()+Vt),O()};for(const j of["pointerdown","pointermove","wheel","keydown","focusin","input"])S.addEventListener(j,ut,{passive:!0});tt||new t.IntersectionObserver(j=>{tt=j[j.length-1].isIntersecting,O()}).observe(f),s.addEventListener("visibilitychange",O),e.onReducedMotionChange&&e.onReducedMotionChange(O),ct.push(O),O()}const it=[],ct=[],ht=t.matchMedia?.("print"),Q=()=>it.forEach(f=>f(!!ht?.matches));t.addEventListener("afterprint",Q),ht?.addEventListener?.("change",Q);function dt(){for(const f of s.querySelectorAll('[data-vpk-engine="iso-kit"] [data-vpk-iso-stage][data-vpk-iso-behavior]'))if(!i.has(f)){i.add(f);try{X(f)}catch(S){t.console&&t.console.warn("vpk iso: figure left static:",S&&S.message?S.message:S)}}}const E=()=>[...s.querySelectorAll("svg[data-vpk-iso-id]")].filter(f=>f.querySelector("animate, animateTransform"));let st=0;const J={hold(f){if(st=Math.max(0,Number(f)||0),t.vpkSmil)for(const S of E())t.vpkSmil.hold(st,S)},release(){if(t.vpkSmil)for(const f of E())t.vpkSmil.land(f)},time:()=>st,get duration(){return t.vpkSmil?Math.max(0,...E().map(f=>t.vpkSmil.duration(f))):0}};return t.__vpkIsoRehearsal=J,t.__vpkRehearsal||(t.__vpkRehearsal=J),s.readyState==="loading"?s.addEventListener("DOMContentLoaded",dt,{once:!0}):dt(),{version:1,spring:Ot,stepS:Rt,tween:Lt,tset:Ct,tval:yt,tdone:kt,bezier:Ut,EASE_LIFT:Ht,scan:dt,rehearsal:J}}function me(t){const e=Math.round((t.tw.to===1&&t.lv<1?1-.55*Math.sin(Math.PI*t.lv):1)*20)/20;e!==(t.op??1)&&(t.op=e,e<1?t.el.setAttribute("opacity",e):t.el.removeAttribute("opacity"))}function he(t,e,o,s){const i=[];for(const r of e.querySelectorAll("[data-vpk-iso-tag-for]")){const a=r.querySelector('[data-vpk-iso-role="leader"]'),u=r.getAttribute("data-vpk-iso-tag-for"),h=o.find(U=>U.id===u||U.name===u),q=a&&t(a.getAttribute("d"));q&&h&&i.push(s(a,q,!1,q.map((U,M)=>M===q.length-1?h:null)))}return i}const Nt=[0,0,0,0];function jt(t,e,o={}){return String(t).replace(/\{([A-Za-z]\w*)(?::(\d+)(?:\.(\d+))?)?\}/g,(s,i,r,a)=>{const u={name:e.name,n:e.n,count:e.count,t:e.t},h=i in u?u[i]:e.values&&i in e.values?e.values[i]:void 0;if(h==null)return s;if(typeof h=="string")return h;const q=r!==void 0?a?a.length:0:i==="t"?2:i==="n"||i==="count"?0:o[i]||0,U=h.toFixed(q);return/^-0\.?0*$/.test(U)?U.slice(1):U})}function Ne(t,e){const o=t.states[e];return o.readout?o.readout:t.template?jt(t.template,{name:o.name,n:e+1,count:t.states.length,t:t.states.length>1?e/(t.states.length-1):0,values:o.values||{}},t.d||{}):o.name}function zt(t,e,o){const s=o.count;let i=t.at,r=!0;const a=()=>i+1<s?i+1:o.loop===!1?i:0,u=()=>i>0?i-1:o.loop===!1?i:s-1;if(e.type==="click")i=a();else if(e.type==="key"){const h=e.key;h==="ArrowRight"||h==="ArrowDown"||h==="PageDown"||h==="Enter"||h===" "?i=a():h==="ArrowLeft"||h==="ArrowUp"||h==="PageUp"?i=u():h==="Home"?i=0:h==="End"?i=s-1:h==="Escape"?i=o.rest:r=!1}else r=!1;return{at:i,handled:r,changed:i!==t.at}}function Zt(t,e,o){const s=o.count-1,i=u=>Math.min(s,Math.max(0,u)),r={...t,commit:!1,handled:!0},a=t.preview===null?t.committed:t.preview;if(e.type==="hover")!t.drag&&o.input==="pointer-x"&&(r.preview=i(e.x*s));else if(e.type==="down")r.drag=!0,r.preview=i(e.x*s);else if(e.type==="move")(t.drag||o.input==="pointer-x")&&(r.preview=i(e.x*s));else if(e.type==="up")t.drag&&(r.drag=!1,r.committed=a,r.preview=null,r.commit=!0);else if(e.type==="leave")t.drag||(r.preview=null);else if(e.type==="cancel")r.drag=!1,r.preview=null;else if(e.type==="input"||e.type==="change")r.committed=i(e.value),r.preview=null,r.commit=e.type==="change";else if(e.type==="key"){const u=e.key;let h=null;u==="ArrowRight"||u==="ArrowUp"||u==="PageUp"?h=Math.min(s,Math.floor(a+1e-6)+1):u==="ArrowLeft"||u==="ArrowDown"||u==="PageDown"?h=Math.max(0,Math.ceil(a-1e-6)-1):u==="Home"?h=0:u==="End"?h=s:u==="Escape"&&(h=o.rest),h===null?r.handled=!1:(r.committed=h,r.preview=null,r.drag=!1,r.commit=!0)}else r.handled=!1;return r}const Xt=t=>t.preview===null?t.committed:t.preview;function At(t,e){const o=t.states[e],s={};for(const i in t.turns||{})s[i]=o.p&&o.p[i]&&o.p[i].r!==void 0?o.p[i].r:t.turns[i][0];return{vec:o.m||{},values:o.values||{},turn:s,near:e,t:e,exact:!0}}const _t=(t,e,o,s)=>{const i={};for(const r of new Set([...Object.keys(t),...Object.keys(e)])){const a=r in t?t[r]:s(e[r]),u=r in e?e[r]:s(t[r]);i[r]=Array.isArray(a)?a.map((h,q)=>h+(u[q]-h)*o):a+(u-a)*o}return i};function Jt(t,e,o){return o<=0?t:o>=1?e:{vec:_t(t.vec,e.vec,o,()=>Nt),values:_t(t.values,e.values,o,s=>s),turn:_t(t.turn,e.turn,o,s=>s),near:o<.5?t.near:e.near,t:t.t+(e.t-t.t)*o,exact:!1}}function Pt(t,e){const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e))),s=Math.min(t.states.length-1,o+1);return Jt(At(t,o),At(t,s),e-o)}function It(t,e){if(e.exact||!t.template)return t.states[e.near].text;const o=t.states.length;return jt(t.template,{name:t.states[e.near].name,n:e.near+1,count:o,t:o>1?e.t/(o-1):0,values:e.values},t.d||{})}function ge(t,e){if(e.exact)return t.states[e.near].o;const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e.t))),s=t.states[o].s;if(!s||!s.length)return t.states[e.near].o;const i=e.t-o;let r=s[0][1];for(const[a,u]of s)a<=i&&(r=u);return r}function Wt(t,e,o){const s=(t.states[e.near].p||{})[o]||{};if(s.h)return{hidden:!0,variant:null};const i=t.turns&&t.turns[o];if(i){const r=e.turn[o];let a=0;return i.forEach((u,h)=>{Math.abs(u-r)<Math.abs(i[a]-r)-1e-9&&(a=h)}),{hidden:!1,variant:`turn-${a}`}}return{hidden:!1,variant:s.v||"base"}}function ye(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,role:h,setText:q,speak:U,restore:M,now:R,line:z,measure:ot,toView:Y,clocks:Z}=t,A=JSON.parse(a(s,"states")||"null");if(!A||!Array.isArray(A.states)||A.states.length<2)throw new Error("states");const X=a(s,"behavior")==="step",pt=A.states.length,it={count:pt,rest:A.rest,loop:A.loop,input:A.input},ct=u(i,"readout"),ht=u(i,"live"),Q=u(i,"control"),dt=l=>Math.round(l*10)/10,E=[],st=new Map,J=[...r.querySelectorAll("[data-vpk-iso-part]")].map((l,y)=>{const N=a(l,"part"),p=a(l,"of")||N;st.has(p)||(st.set(p,E.length),E.push({name:p,label:a(l,"label")||p}));const x=o.partPoly(l);return{el:l,i:y,id:N,name:p,unit:st.get(p),variant:a(l,"variant"),poly:x,group:l.parentNode,dx:0,dy:0,tf:null,on:!1,shown:!l.hasAttribute("display")}});if(A.states.some(l=>l.o.split(" ").length!==J.length||(l.s||[]).some(([,y])=>y.split(" ").length!==J.length)))throw new Error("order");const f=[...r.querySelectorAll(h("shadow"))].map(l=>{const y=l.closest("[data-vpk-iso-part]");return{el:l,of:a(l,"shadow-for"),on:y?a(y,"of")||a(y,"part"):null,variant:a(l,"variant"),tf:null,shown:!l.hasAttribute("display")}}),S=[],T=[...r.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].map(l=>({el:l,name:a(l,"label-for")||a(l,"arrow-for"),shown:!l.hasAttribute("display")}));for(const l of T){const y=l.el.querySelector(h("leader")),N=J.find(x=>x.id===l.name||x.name===l.name),p=y&&o.parsePolyPath(y.getAttribute("d"));p&&N&&S.push(z(y,p,!1,p.map((x,B)=>B===p.length-1?N:null)))}r.querySelector("[data-vpk-iso-tag-for]")&&S.push(...o.tagLines(o.parsePolyPath,r,J,z));const w=new Map;for(const l of J)w.has(l.group)||w.set(l.group,[]),w.get(l.group).push(l);for(const l of w.values())l.tail=l[l.length-1].el.nextSibling;let H=A.states[A.rest].o,tt=J.slice();const vt=(l,y,N)=>{const p=y.previousSibling;p&&p.nodeType===3&&!p.data.trim()&&l.insertBefore(p,N),l.insertBefore(y,N)},O=l=>{if(l===H)return;H=l;const y=new Map(l.split(" ").map((N,p)=>[Number(N),p]));tt=J.slice().sort((N,p)=>y.get(N.i)-y.get(p.i));for(const[N,p]of w)for(const x of p.slice().sort((B,F)=>y.get(B.i)-y.get(F.i)))vt(N,x.el,p.tail)},ut=(l,y,N)=>{const p=Math.abs(y)>=.05||Math.abs(N)>=.05?`translate(${dt(y)} ${dt(N)})`:null;p!==l.tf&&(l.tf=p,p?l.el.setAttribute("transform",p):l.el.removeAttribute("transform"))},j=(l,y)=>{y!==l.shown&&(l.shown=y,y?l.el.removeAttribute("display"):l.el.setAttribute("display","none"))};function rt(l){const y=E.map(p=>Wt(A,l,p.name)),N=p=>st.has(p)?y[st.get(p)]:null;for(const p of J){const x=l.vec[p.name];p.dx=x?x[0]:0,p.dy=x?x[1]:0,ut(p,p.dx,p.dy);const B=y[p.unit];j(p,!B.hidden&&(p.variant===null||p.variant===B.variant))}for(const p of f){const x=l.vec[p.of]||Nt,B=p.on&&l.vec[p.on]||Nt;ut(p,x[2]-B[2],x[3]-B[3]);const F=N(p.of);F&&j(p,!F.hidden&&(p.variant===null||p.variant===F.variant))}for(const p of T){const x=N(p.name);j(p,!(x&&x.hidden))}for(const p of S){const B=p.movers.some(F=>F&&F.tf)?p.pts.map(([F,V],d)=>{const nt=p.movers[d]&&p.movers[d].tf?p.movers[d]:null;return`${d?"L":"M"}${dt(F+(nt?nt.dx:0))} ${dt(V+(nt?nt.dy:0))}`}).join(""):p.d0;B!==p.d&&(p.d=B,p.el.setAttribute("d",B))}O(ge(A,l))}const b=At(A,A.rest),c={at:A.rest,from:b,cur:b,tw:Z.tween(1),sc:{committed:A.rest,preview:null,drag:!1},sp:Z.spring(A.rest),text:ct?ct.textContent:"",said:null,liveText:null,hover:null,block:null};let C=null;const D=()=>C&&C.wake(),et=()=>X?At(A,c.at):Pt(A,Xt(c.sc)),W=()=>{Q&&(Q.value=String(c.sc.committed),Q.setAttribute("aria-valuetext",It(A,Pt(A,c.sc.committed))))},ft=l=>{l.changed&&(c.from=c.cur,c.at=l.at,c.tw=Z.tween(0),Z.tset(c.tw,1,R(),0,e.reducedMotion()),c.liveText=A.states[c.at].text,c.hover=null,D())},$=l=>{const y=Zt(c.sc,l,it);return c.sc=y,y.commit&&(c.liveText=It(A,Pt(A,y.committed)),l.type!=="input"&&l.type!=="change"&&W()),D(),y},Mt=l=>{const y=ot();return y.width?Math.min(1,Math.max(0,(l.clientX-y.left)/y.width)):0},mt=l=>{const y=et(),[N,p]=Y(l.clientX,l.clientY);let x=null;for(let F=tt.length-1;F>=0;F--){const V=tt[F],d=Wt(A,y,V.name);if(d.hidden||V.variant!==null&&V.variant!==d.variant||V.poly.length<3)continue;const nt=y.vec[V.name]||Nt;if(o.topmostHit([V.poly],[N-nt[0],p-nt[1]])>=0){x=V.unit;break}}x!==c.block&&(c.block=null);const B=c.block===null?x:null;B!==c.hover&&(c.hover=B,D())},Et=X||A.input!=="pointer-x";s.addEventListener("pointermove",l=>{if(!X){if(c.sc.drag)return void $({type:"move",x:Mt(l)});l.pointerType==="mouse"&&A.input==="pointer-x"&&$({type:"hover",x:Mt(l)})}Et&&l.pointerType==="mouse"&&mt(l)}),s.addEventListener("pointerleave",()=>{c.hover=null,c.block=null,X||$({type:"leave"}),D()}),X?s.addEventListener("click",()=>{c.block=c.hover,ft(zt({at:c.at},{type:"click"},it))}):(s.addEventListener("pointerdown",l=>{if(!(A.input==="keys"||l.pointerType==="mouse"&&l.button)){if(s.setPointerCapture&&l.pointerId!==void 0)try{s.setPointerCapture(l.pointerId)}catch{}c.hover=null,$({type:"down",x:Mt(l)})}}),s.addEventListener("pointerup",()=>$({type:"up"})),s.addEventListener("pointercancel",()=>$({type:"cancel"})),Q&&(Q.addEventListener("input",()=>$({type:"input",value:Number(Q.value)})),Q.addEventListener("change",()=>$({type:"change",value:Number(Q.value)})))),s.addEventListener("keydown",l=>{if(!(l.altKey||l.ctrlKey||l.metaKey))if(X){const y=zt({at:c.at},{type:"key",key:l.key},it);if(!y.handled)return;l.preventDefault(),l.stopPropagation(),ft(y)}else{if(!Zt(c.sc,{type:"key",key:l.key},it).handled)return;l.preventDefault(),l.stopPropagation(),$({type:"key",key:l.key})}});let K=!1;const $t=l=>{if(K=l,!l)return D();for(const y of J)y.on=!1,M(y.el);for(const y of T)M(y.el);rt(b)};function Dt(l,y,N){if(K)return!1;const p=N===void 0?e.reducedMotion():N;let x,B;if(X){const V=Z.tval(c.tw,y,p);B=Jt(c.from,At(A,c.at),V),x=!Z.tdone(c.tw,y,p)}else c.sp.t=Xt(c.sc),x=Z.stepS(c.sp,l,p),B=Pt(A,Math.min(pt-1,Math.max(0,c.sp.x)));c.cur=B,rt(B);for(const V of J){const d=V.unit===c.hover;if(d!==V.on){V.on=d;for(const nt of[V.el,...T.filter(lt=>lt.name===V.name||lt.name===V.id).map(lt=>lt.el)])d?nt.classList.add("is-active"):M(nt)}}const F=c.hover!==null?E[c.hover].label:It(A,B);return ct&&F!==c.text&&(c.text=F,q(ct,F)),ht&&c.liveText!==null&&(c.liveText!==c.said&&U(ht,c.liveText),c.said=c.liveText,c.liveText=null),x}return C=e.register(s,Dt,{rest:()=>$t(!0)}),{pose:$t,still:()=>K}}const Yt=600,Pe=400,Gt=4;function be(t,e,o){let s=t,i=!0;if(e.type==="go")s=t+e.by;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"||r==="PageDown"?s=t+1:r==="ArrowLeft"||r==="ArrowUp"||r==="PageUp"?s=t-1:r==="Home"||r==="Escape"?s=0:r==="End"?s=o:i=!1}else i=!1;return s=Math.min(o,Math.max(0,s)),{at:s,handled:i,changed:s!==t}}function xe(t,e,o){if(!t.length)return o.slice();const s=t.map(R=>R[0]),i=t.map(R=>R[1]);let r=Math.min(...s)-e,a=Math.min(...i)-e,u=Math.max(...s)+e-r,h=Math.max(...i)+e-a;const q=o[2]/o[3],U=r+u/2,M=a+h/2;return u/h<q?u=h*q:h=u/q,u<o[2]/Gt&&(u=o[2]/Gt,h=u/q),u>=o[2]?o.slice():(r=Math.min(o[0]+o[2]-u,Math.max(o[0],U-u/2)),a=Math.min(o[1]+o[3]-h,Math.max(o[1],M-h/2)),[r,a,u,h])}function we(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,setText:h,speak:q,keys:U,clocks:M}=t,R=JSON.parse(a(s,"tour")||"null");if(!R||!Array.isArray(R.s)||!R.s.length)throw new Error("tour");const z=R.s.length,ot=r.getAttribute("viewBox"),Y=ot.trim().split(/[\s,]+/).map(Number),Z=u(i,"tour-title"),A=u(i,"tour-text"),X=u(i,"tour-count"),pt=u(i,"live"),it=[...i.querySelectorAll("[data-vpk-iso-tour-go]")],ct=u(i,"tour-controls"),ht=[...r.querySelectorAll("[data-vpk-iso-part]")].map(b=>({el:b,names:[a(b,"part"),a(b,"of")].filter(Boolean)})),Q=new Set,dt=[...r.querySelectorAll("[data-vpk-iso-arrow-for]")],E={at:0,shown:-1,box:Y.slice(),from:Y.slice(),to:Y.slice(),cam:M.tween(1,Yt),fade:0,liveText:null};let st=null,J=!1;const f=()=>st&&st.wake(),S=b=>{const c=/translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)\s*\)/.exec(b.getAttribute("transform")||"");return c?[Number(c[1]),Number(c[2])]:[0,0]},T=b=>{if(!b)return Y.slice();const c=new Set(R.s[b-1].p),C=[];for(const D of ht){if(!D.names.some(ft=>c.has(ft))||D.el.hasAttribute("display"))continue;const[et,W]=S(D.el);for(const[ft,$]of o.partPoly(D.el))C.push([ft+et,$+W])}return xe(C,R.s[b-1].d,Y)},w=(b,c)=>{if(c!==Q.has(b)){if(c){Q.add(b),b.classList.add("is-tour");return}Q.delete(b),b.classList.remove("is-tour"),b.classList.length||b.removeAttribute("class")}},H=b=>{const c=new Set(b?R.s[b-1].p:[]);for(const C of ht)w(C.el,C.names.some(D=>c.has(D)));for(const C of dt)w(C,c.has(a(C,"arrow-for")));b?s.setAttribute("data-vpk-iso-touring",""):s.removeAttribute("data-vpk-iso-touring")},tt=b=>{const c=et=>Math.round(et*10)/10,D=b.every((et,W)=>Math.abs(et-Y[W])<.05)?ot:b.map(c).join(" ");r.getAttribute("viewBox")!==D&&r.setAttribute("viewBox",D)},vt=(b,c)=>{const C=b?R.s[b-1]:null;Z&&(h(Z,C?C.t:"Overview"),E.fade=c?0:E.fade===1?2:1,E.fade?Z.setAttribute("data-vpk-iso-tour-fade",String(E.fade)):Z.removeAttribute("data-vpk-iso-tour-fade")),A&&h(A,C?C.x:R.o),X&&h(X,`${b} / ${z}`);for(const D of it){const et=Number(D.getAttribute("data-vpk-iso-tour-go"));D.setAttribute("aria-disabled",String(b+et<0||b+et>z))}},O=b=>{const c=be(E.at,b,z);if(!c.handled)return c;if(c.changed){E.at=c.at;const C=c.at?R.s[c.at-1]:null;E.liveText=C?`Step ${c.at} of ${z}: ${C.t}. ${C.x}`:`Overview. ${R.o}`,f()}return c};for(const b of it)b.addEventListener("click",()=>{O({type:"go",by:Number(b.getAttribute("data-vpk-iso-tour-go"))})});const ut=b=>{b.altKey||b.ctrlKey||b.metaKey||O({type:"key",key:b.key}).handled&&(b.preventDefault(),b.stopPropagation())};ct&&ct.addEventListener("keydown",ut),U&&s.addEventListener("keydown",ut);function j(b,c,C){if(J)return!1;const D=C===void 0?e.reducedMotion():C;E.at!==E.shown&&(E.shown=E.at,E.from=E.box.slice(),E.to=T(E.at),E.cam={from:0,to:1,t0:c,dur:Yt},H(E.at),vt(E.at,D));const et=M.tval(E.cam,c,D);return E.box=E.from.map((W,ft)=>W+(E.to[ft]-W)*et),tt(E.box),pt&&E.liveText!==null&&(q(pt,E.liveText),E.liveText=null),!M.tdone(E.cam,c,D)}const rt=b=>{if(J=b,!b)return E.shown=-1,E.box=Y.slice(),f();H(0),tt(Y)};return st=e.register(s,j,{rest:()=>rt(!0)}),{pose:rt,still:()=>J}}return{createIsoRuntime:ve,hull:St,padHull:Kt,parsePolyPath:Ft,parseVec:ie,topmostHit:le,blink:me,tagLines:he,mountStates:ye,mountTour:we,partPoly:ae}})();window.vpkIso??=kit.createIsoRuntime(window,getFrameLoop(window),kit)})();
+</script>
+<!-- vpk-iso:end -->
 </body>
 </html>

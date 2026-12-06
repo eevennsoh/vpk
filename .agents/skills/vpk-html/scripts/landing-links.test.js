@@ -61,7 +61,7 @@ test("the gallery lists examples first, then the asset groups, with no template 
 	const examples = html.slice(html.indexOf('id="examples"'), html.indexOf('id="illustrations"'));
 	assert.equal((examples.match(/class="gallery-row__uses"/g) || []).length, 3, "every example says which assets it uses");
 	assert.match(examples, /Charts: connected scatter, index chart, stacked area, waffle and chord diagram\./);
-	assert.match(examples, /Diagrams: architecture, swimlane, layer stack and state machine\. Illustrations: card anatomy and isometric pipeline\./);
+	assert.match(examples, /Diagrams: architecture, swimlane, layer stack and state machine\. Illustrations: card anatomy and content pipeline\./);
 });
 
 test("the EU26 example row stays hidden until a host serves local artifacts", async () => {

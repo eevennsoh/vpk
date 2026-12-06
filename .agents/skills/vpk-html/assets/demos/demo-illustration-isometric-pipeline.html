@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Isometric Pipeline · vpk-html illustration</title>
+<title>A three-stage content pipeline · vpk-html illustration</title>
 <meta name="author" content="vpk-html">
-<meta name="description" content="A remixable architecture-pipeline illustration with modules, flow arrows, and shaded joins.">
+<meta name="description" content="Three modules on a rail: a source holding a stack of files, a transform module and a deliver module with the packed bundle on top, joined by arrows. Hover a module to lift it; the transform module is the part to watch.">
 <meta name="keywords" content="vpk-html, technical illustration, isometric-pipeline">
 <meta name="generator" content="vpk-html">
+<meta name="vpk-figure-engine" content="iso-kit">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -1312,7 +1313,7 @@ main {
 	font-family: var(--font-body);
 	font-size: 13px;
 	letter-spacing: 0;
-	
+	text-transform: none;
 }
 
 h1 {
@@ -1358,864 +1359,6 @@ svg[data-vpk-illustration] {
 	body { background: var(--paper); padding: 18mm; }
 	.figure-frame { break-inside: avoid; }
 }
-/* vpk-algebrica-v2:start */
-/* algebrica component vocabulary */
-.post-header {
-	margin-bottom: 50px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text);
-	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 2px;
-	line-height: 1.4;
-	margin-bottom: 60px;
-	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 20px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 60px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 50px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 24px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 20px;
-	text-align: left;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 25px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
-}
-
-a,
-a:visited {
-	color: var(--link);
-	text-decoration-line: none;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-a:hover {
-	color: var(--ink);
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	color: var(--link);
-	text-decoration-line: underline;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
-	color: var(--ink);
-	text-decoration-color: currentColor;
-}
-
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none;
-}
-
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
-.eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
-.sidebar-list a:hover,
-.sidebar__bottom-links a:hover,
-.docnav-controls a:hover,
-.docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
-	color: var(--muted-text);
-}
-
-a:focus-visible,
-button:focus-visible,
-[role="button"]:focus-visible {
-	border-radius: 2px;
-	box-shadow: 0 0 0 2px var(--focus-ring);
-	outline: 0;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule);
-	border-collapse: collapse;
-	border-radius: 0;
-	box-shadow: none;
-	font-family: var(--font-body);
-	font-size: 12px;
-	margin: 0 auto 30px;
-	width: auto;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule);
-	padding: 8px 12px;
-	text-align: center;
-	vertical-align: middle;
-	white-space: nowrap;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header);
-	font-weight: 500;
-}
-
-figure,
-.pb-svg {
-	display: flex;
-	justify-content: center;
-	margin: 0 0 30px;
-	text-align: center;
-}
-
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
-	display: block;
-	height: auto;
-	max-width: 100%;
-}
-
-figcaption {
-	color: var(--muted-text);
-	font-size: 13px;
-	line-height: 1.4;
-	margin-top: 12px;
-	max-width: 62ch;
-	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
-}
-
-.module-index__title {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-	padding-top: 40px;
-}
-
-.module-index-section {
-	margin-bottom: 50px;
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: 32px;
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font-size: 15px;
-	font-weight: 600;
-	padding-bottom: 6px;
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: 15px;
-	gap: 5px;
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: 13px;
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.35;
-	white-space: nowrap;
-}
-
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
-button {
-	align-items: center;
-	background: transparent;
-	border: 2px solid var(--pill-border);
-	border-radius: 24px;
-	color: var(--muted-text);
-	display: inline-flex;
-	font-family: var(--font-body);
-	font-size: 13px;
-	font-weight: 500;
-	height: 34px;
-	justify-content: center;
-	padding: 0 14px;
-	transition: background-color 180ms ease, opacity 180ms ease;
-}
-
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 60px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
-html,
-body {
-	background: var(--paper-background) !important;
-	color: var(--ink) !important;
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	line-height: 23px !important;
-	letter-spacing: 0 !important;
-}
-
-body {
-	min-height: 100vh;
-}
-
-p,
-li,
-dd,
-dt,
-blockquote {
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	hyphens: auto !important;
-	line-height: 23px !important;
-	overflow-wrap: break-word !important;
-}
-
-.post-content p,
-.post-section p,
-.prose p,
-article p {
-	text-align: justify !important;
-}
-
-h1,
-.cover-title,
-.doc-title,
-.resume-name,
-.deck-cover .title,
-.hero h1,
-.title-block h1,
-.letter-subject,
-.masthead-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 36px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-h2,
-.section-title,
-.module-title,
-.panel-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 24px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.3 !important;
-}
-
-h3,
-.card-title,
-.metric-title {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 19px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.28 !important;
-}
-
-h4,
-h5,
-h6 {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.35 !important;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text) !important;
-	font-family: var(--font-mono) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	letter-spacing: 2px !important;
-	line-height: 1.4 !important;
-	text-transform: uppercase !important;
-}
-
-.label,
-.meta,
-.meta-mono,
-.figure-tag,
-.fig-num,
-.gutter-tag,
-.margin-label,
-.section-kicker,
-.source-label,
-.caption,
-.tag,
-.badge,
-.pill,
-.chip,
-.stat-label,
-.vpk-presenter-kicker {
-	color: var(--muted-text) !important;
-	font-family: var(--font-body) !important;
-	font-size: 13px !important;
-	font-weight: 400 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-code,
-kbd,
-samp,
-pre,
-.mono,
-.meta-mono,
-.fig-num,
-.gutter-tag,
-svg text {
-	font-family: var(--font-mono) !important;
-}
-
-a,
-a:visited {
-	color: var(--link) !important;
-	text-decoration-line: none !important;
-	text-decoration-color: transparent !important;
-	text-decoration-thickness: 1px !important;
-	text-underline-offset: 4px !important;
-}
-
-a:hover {
-	color: var(--ink) !important;
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	text-decoration-line: underline !important;
-	text-decoration-color: transparent !important;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover,
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor !important;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none !important;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule) !important;
-	border-collapse: collapse !important;
-	border-radius: 0 !important;
-	box-shadow: none !important;
-	font-family: var(--font-body) !important;
-	font-size: 12px !important;
-	margin: 0 auto 30px !important;
-	width: auto !important;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule) !important;
-	padding: 8px 12px !important;
-	text-align: center !important;
-	vertical-align: middle !important;
-	white-space: nowrap !important;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header) !important;
-	font-weight: 500 !important;
-}
-
-figure,
-.pb-svg {
-	display: flex !important;
-	justify-content: center !important;
-	margin: 0 0 30px !important;
-	text-align: center !important;
-}
-
-figure {
-	align-items: center !important;
-	flex-direction: column !important;
-}
-
-.review-code,
-.code-card {
-	background: var(--code-surface) !important;
-	border-radius: 8px !important;
-	font-family: var(--font-mono) !important;
-	font-size: 14px !important;
-	font-weight: 500 !important;
-	padding: 30px !important;
-}
-
-.frame,
-.page,
-section,
-.card,
-.metric,
-.metric-card,
-.header,
-.hero,
-.cover,
-.doc-cover,
-.quote,
-.pull-quote,
-.callout,
-.verdict,
-.panel {
-	box-shadow: none !important;
-}
-/* vpk-algebrica-v2:end */
 
 /* vpk presentation mode */
 @media screen {
@@ -2357,26 +1500,220 @@ section,
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main>
 	<p class="eyebrow">technical illustration · isometric-pipeline</p>
-	<h1>Isometric Pipeline</h1>
-	<p class="summary">A remixable architecture-pipeline illustration with modules, flow arrows, and shaded joins.</p>
-	<figure class="figure-frame">
-		<svg data-vpk-illustration viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric pipeline connecting source, transform, model, and delivery modules.">
-			<defs><marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--ill-line)"/></marker></defs>
-			<path d="M90 170 174 132 258 170 174 210Z" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-			<path d="M280 170 364 132 448 170 364 210Z" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-			<path d="M470 170 554 132 638 170 554 210Z" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-			<path d="M174 210v58L90 226v-56M174 268l84-42v-56" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-			<path d="M364 210v58l-84-42v-56M364 268l84-42v-56" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-			<path d="M554 210v58l-84-42v-56M554 268l84-42v-56" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-			<path d="M248 204h58M438 204h58" stroke="var(--ill-line)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
-			<path d="M136 226h78M326 226h78M516 226h78" stroke="var(--ill-hatch)" stroke-width="2" stroke-dasharray="12 10"/>
-			<text x="174" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">source</text>
-			<text x="364" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">transform</text>
-			<text x="554" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">deliver</text>
-		</svg>
-		<figcaption class="caption">A remixable architecture-pipeline illustration with modules, flow arrows, and shaded joins.</figcaption>
+	<h1>A three-stage content pipeline</h1>
+	<p class="summary">Three modules on a rail: a source holding a stack of files, a transform module and a deliver module with the packed bundle on top, joined by arrows. Hover a module to lift it; the transform module is the part to watch.</p>
+	<!-- vpk-figure:begin engine="iso-kit" id="isometric-pipeline" -->
+	<figure class="vpk-iso-plate vpk-iso-plate--manual" id="vpk-iso-isometric-pipeline" data-vpk-engine="iso-kit" data-vpk-figure="isometric-pipeline" data-vpk-fig-id="FIG_001" data-vpk-camera="45 30" data-vpk-block data-vpkh-no-lightbox>
+		<div class="vpk-iso-frame" data-vpk-review-ignore>
+			<div class="vpk-iso-stage" data-vpk-iso-stage data-vpk-iso-behavior="select" role="group" aria-roledescription="interactive figure" aria-label="A three-stage content pipeline. Move the pointer over a part, or focus the figure and use the arrow keys, to lift it and read its name; Escape returns it to rest." tabindex="0" data-vpk-review-ignore>
+				<svg data-vpk-illustration data-vpk-iso data-vpk-iso-id="isometric-pipeline" data-vpk-iso-style="manual" data-vpk-iso-blink data-vpk-iso-zdepth="0.5" data-vpk-iso-lift-z="8" data-vpk-smil-arm data-vpk-smil-stagger="0" data-vpk-iso-narrow viewBox="0 0 720 413" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric pipeline of three modules on a rail: a source module holding a stack of files, a transform module, and a deliver module with a packed bundle on top, joined by arrows. The transform module is accented." style="--vpk-iso-w: 1080px; --vpk-iso-tag-scale: 1.35">
+					<defs>
+						<marker id="vpk-iso-isometric-pipeline-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-line)"/>
+						</marker>
+						<marker id="vpk-iso-isometric-pipeline-arrow-accent" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-accent)" stroke="var(--ill-line)" stroke-width="1"/>
+						</marker>
+						<marker id="vpk-iso-isometric-pipeline-flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+							<path d="M0 0L8 4L0 8Z" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+						</marker>
+						<clipPath id="vpk-iso-isometric-pipeline-recv-rail">
+							<path d="M639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1L642.1 316.2L641.4 317.2L640.4 318.2L639 319L528.9 374.1L527.2 374.8L525.3 375.3L523.2 375.6L521 375.7L518.9 375.6L516.8 375.3L514.9 374.8L513.2 374.1L72.6 153.8L71.3 153L70.2 152L69.6 151L69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-isometric-pipeline-recv-source">
+							<path d="M271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8L273.6 105.6L273.1 106.4L272.3 107.1L271.3 107.7L212.3 137.2L211 137.7L209.6 138.1L208 138.3L206.4 138.4L204.7 138.3L203.2 138.1L201.7 137.7L200.5 137.2L121.8 97.9L120.8 97.2L120 96.5L119.5 95.7L119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-isometric-pipeline-recv-deliver">
+							<path d="M589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1L592.1 264.9L591.7 265.7L590.9 266.4L589.9 267L530.9 296.5L529.6 297L528.2 297.4L526.6 297.6L525 297.7L523.3 297.6L521.8 297.4L520.3 297L519.1 296.5L440.4 257.2L439.4 256.5L438.6 255.8L438.1 255L438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8Z"/>
+						</clipPath>
+					</defs>
+					<g data-vpk-iso-scene>
+						<g data-vpk-iso-shadows fill="color-mix(in srgb, var(--ill-line) 12%, var(--paper))">
+							<g data-vpk-iso-shadow-enter="0">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="rail" d="M69.4 159.5L69.6 158.4L70.2 157.4L71.3 156.4L72.6 155.6L182.8 100.5L184.5 99.8L186.4 99.3L188.5 99L190.6 98.9L192.8 99L194.9 99.3L196.8 99.8L198.5 100.5L639 320.8L640.4 321.6L642.1 322.8L643.2 323.8L643.8 324.8L644 325.9L643.8 327L643.2 328.1L642.1 329L640.7 329.9L530.6 384.9L528.9 385.6L527 386.1L524.9 386.5L522.7 386.6L520.6 386.5L518.5 386.1L516.6 385.6L514.9 384.9L74.4 164.7L73 163.8L71.3 162.6L70.2 161.6L69.6 160.6Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;0 0;0 0" keyTimes="0;0.565;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="1">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="source" data-vpk-iso-cast="3.4 2.4" d="M121.1 158.8L121.2 158L121.7 157.2L122.5 156.5L123.5 155.8L182.5 126.3L183.8 125.8L185.2 125.4L186.8 125.2L188.4 125.1L190 125.2L191.6 125.4L193.1 125.8L194.3 126.3L273 165.7L274 166.3L283.4 173L284.2 173.7L284.7 174.5L284.8 175.3L284.7 176.1L284.2 176.9L283.4 177.6L282.4 178.3L223.4 207.8L222.1 208.3L220.7 208.7L219.1 208.9L217.5 209L215.9 208.9L214.3 208.7L212.9 208.3L211.6 207.8L132.9 168.4L131.9 167.8L122.5 161.1L121.7 160.4L121.2 159.6Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="files" data-vpk-iso-cast="3.4 2.4" d="M153.7 166.5L153.8 166.2L154 165.9L154.2 165.7L154.6 165.5L197.8 143.9L198.2 143.7L198.7 143.5L199.2 143.5L199.8 143.4L200.3 143.5L200.9 143.5L201.3 143.7L201.8 143.9L260.8 173.4L261.1 173.6L263.7 175.4L263.9 175.6L264.1 175.9L264.1 176.2L264.1 176.4L263.9 176.7L263.7 176.9L263.3 177.1L220.1 198.8L219.6 199L219.1 199.1L218.6 199.2L218.1 199.2L217.5 199.2L217 199.1L216.5 199L216.1 198.8L157.1 169.3L156.8 169.1L154.2 167.2L154 167L153.8 166.7Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="2">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="transform" data-vpk-iso-cast="3.4 2.4" d="M280.4 238.4L280.5 237.6L281 236.8L281.8 236.1L282.8 235.5L341.8 206L343.1 205.4L344.5 205.1L346.1 204.8L347.7 204.7L349.3 204.8L350.9 205.1L352.3 205.4L353.6 206L432.3 245.3L433.3 245.9L444.4 253.9L445.2 254.6L445.7 255.4L445.8 256.2L445.7 257L445.2 257.8L444.4 258.5L443.4 259.1L384.4 288.6L383.1 289.2L381.7 289.5L380.1 289.8L378.5 289.9L376.9 289.8L375.3 289.5L373.9 289.2L372.6 288.6L293.9 249.3L292.9 248.7L281.8 240.7L281 240L280.5 239.2Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="3">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="deliver" data-vpk-iso-cast="3.4 2.4" d="M439.7 318.1L439.8 317.3L440.3 316.5L441.1 315.7L442.1 315.1L501.1 285.6L502.4 285.1L503.8 284.7L505.4 284.5L507 284.4L508.6 284.5L510.2 284.7L511.6 285.1L512.9 285.6L591.6 324.9L592.6 325.6L602 332.3L602.8 333L603.3 333.8L603.4 334.6L603.3 335.4L602.8 336.2L602 336.9L601 337.6L542 367.1L540.7 367.6L539.3 368L537.7 368.2L536.1 368.3L534.5 368.2L532.9 368L531.4 367.6L530.2 367.1L451.5 327.7L450.5 327.1L441.1 320.4L440.3 319.7L439.8 318.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="bundle" data-vpk-iso-cast="3.4 2.4" d="M486.1 328.7L486.2 328.4L486.3 328.2L486.6 327.9L486.9 327.7L522.3 310L522.7 309.9L523.2 309.7L523.7 309.7L524.3 309.6L524.8 309.7L525.3 309.7L525.8 309.9L526.2 310L565.6 329.7L565.9 329.9L571.9 334.2L572.2 334.4L572.3 334.7L572.4 335L572.3 335.2L572.2 335.5L571.9 335.7L571.6 335.9L536.2 353.6L535.7 353.8L535.3 353.9L534.7 354L534.2 354L533.7 354L533.1 353.9L532.7 353.8L532.2 353.6L492.9 334L492.6 333.8L486.6 329.5L486.3 329.2L486.2 329Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+							</g>
+						</g>
+						<g data-vpk-iso-enter="0">
+							<g data-vpk-iso-part="rail" data-vpk-iso-depth="91.6" data-vpk-iso-fixed data-vpk-iso-label="Rail">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9L639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1L642.3 324.7L642.1 325.8L641.4 326.8L640.4 327.8L639 328.6L528.9 383.7L527.2 384.4L525.3 384.9L523.2 385.2L521 385.3L518.9 385.2L516.8 384.9L514.9 384.4L513.2 383.7L72.6 163.4L71.3 162.6L70.2 161.6L69.6 160.6L69.4 159.5Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M642.3 324.7L642.1 325.8L642.1 316.2L642.3 315.1ZM642.1 325.8L641.4 326.8L641.4 317.2L642.1 316.2ZM641.4 326.8L640.4 327.8L640.4 318.2L641.4 317.2ZM640.4 327.8L639 328.6L639 319L640.4 318.2ZM639 328.6L528.9 383.7L528.9 374.1L639 319ZM528.9 383.7L527.2 384.4L527.2 374.8L528.9 374.1ZM527.2 384.4L525.3 384.9L525.3 375.3L527.2 374.8ZM525.3 384.9L523.2 385.2L523.2 375.6L525.3 375.3ZM523.2 385.2L521 385.3L521 375.7L523.2 375.6Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1L642.1 316.2L641.4 317.2L640.4 318.2L639 319L528.9 374.1L527.2 374.8L525.3 375.3L523.2 375.6L521 375.7L518.9 375.6L516.8 375.3L514.9 374.8L513.2 374.1L72.6 153.8L71.3 153L70.2 152L69.6 151L69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-isometric-pipeline-recv-rail)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="source" data-vpk-iso-cast="3.4 2.4" d="M119.4 147.9L119.5 147.1L120 146.3L120.8 145.6L121.8 145L180.8 115.5L182.1 114.9L183.5 114.6L185.1 114.3L186.7 114.2L188.3 114.3L189.9 114.6L191.3 114.9L192.6 115.5L271.3 154.8L272.3 155.4L281.7 162.1L282.5 162.9L283 163.6L283.1 164.5L283 165.3L282.5 166.1L281.7 166.8L280.7 167.4L221.7 196.9L220.4 197.4L219 197.8L217.4 198.1L215.8 198.1L214.1 198.1L212.6 197.8L211.1 197.4L209.9 196.9L131.2 157.6L130.2 156.9L120.8 150.2L120 149.5L119.5 148.7Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="files" data-vpk-iso-cast="3.4 2.4" d="M152 155.6L152.1 155.3L152.2 155.1L152.5 154.8L152.8 154.6L196.1 133L196.5 132.8L197 132.7L197.5 132.6L198.1 132.6L198.6 132.6L199.1 132.7L199.6 132.8L200 133L259 162.5L259.4 162.7L262 164.5L262.2 164.8L262.4 165L262.4 165.3L262.4 165.6L262.2 165.8L262 166.1L261.6 166.3L218.3 187.9L217.9 188.1L217.4 188.2L216.9 188.3L216.4 188.3L215.8 188.3L215.3 188.2L214.8 188.1L214.4 187.9L155.4 158.4L155.1 158.2L152.5 156.4L152.2 156.1L152.1 155.9Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="transform" data-vpk-iso-cast="3.4 2.4" d="M278.7 227.6L278.8 226.7L279.3 226L280.1 225.2L281.1 224.6L340.1 195.1L341.4 194.6L342.8 194.2L344.4 194L346 193.9L347.6 194L349.2 194.2L350.6 194.6L351.9 195.1L430.6 234.4L431.6 235.1L442.7 243L443.5 243.7L444 244.5L444.1 245.3L444 246.1L443.5 246.9L442.7 247.6L441.7 248.3L382.7 277.8L381.4 278.3L380 278.7L378.4 278.9L376.8 279L375.2 278.9L373.6 278.7L372.1 278.3L370.9 277.8L292.2 238.4L291.2 237.8L280.1 229.9L279.3 229.2L278.8 228.4Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="deliver" data-vpk-iso-cast="3.4 2.4" d="M438 307.2L438.1 306.4L438.6 305.6L439.4 304.9L440.4 304.3L499.4 274.8L500.7 274.2L502.1 273.9L503.7 273.6L505.3 273.5L506.9 273.6L508.5 273.9L509.9 274.2L511.2 274.8L589.9 314.1L590.9 314.7L600.3 321.4L601.1 322.2L601.6 322.9L601.7 323.8L601.6 324.6L601.1 325.4L600.3 326.1L599.3 326.7L540.3 356.2L539 356.7L537.6 357.1L536 357.3L534.4 357.4L532.7 357.3L531.2 357.1L529.7 356.7L528.5 356.2L449.8 316.9L448.8 316.2L439.4 309.5L438.6 308.8L438.1 308Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="bundle" data-vpk-iso-cast="3.4 2.4" d="M484.4 317.9L484.4 317.6L484.6 317.3L484.9 317.1L485.2 316.9L520.6 299.2L521 299L521.5 298.9L522 298.8L522.6 298.8L523.1 298.8L523.6 298.9L524.1 299L524.5 299.2L563.9 318.8L564.2 319.1L570.2 323.3L570.5 323.6L570.6 323.8L570.7 324.1L570.6 324.4L570.5 324.6L570.2 324.9L569.9 325.1L534.5 342.8L534 343L533.6 343.1L533 343.2L532.5 343.2L531.9 343.2L531.4 343.1L530.9 343L530.5 342.8L491.2 323.1L490.8 322.9L484.9 318.6L484.6 318.4L484.4 318.1Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M642.3 315.1L642.1 316.2L641.4 317.2L640.4 318.2L639 319L528.9 374.1L527.2 374.8L525.3 375.3L523.2 375.6L521 375.7L518.9 375.6L516.8 375.3L514.9 374.8L513.2 374.1L72.6 153.8L71.3 153L70.2 152L69.6 151L69.4 149.9" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9L639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1M642.3 324.7L642.1 325.8L641.4 326.8L640.4 327.8L639 328.6L528.9 383.7L527.2 384.4L525.3 384.9L523.2 385.2L521 385.3L518.9 385.2L516.8 384.9L514.9 384.4L513.2 383.7L72.6 163.4L71.3 162.6L70.2 161.6L69.6 160.6L69.4 159.5M642.3 315.1L642.3 324.7M69.4 149.9L69.4 159.5" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 0;0 0" keyTimes="0;0.565;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="1">
+							<g data-vpk-iso-part="source" data-vpk-iso-depth="91.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="12 14 58 50" data-vpk-iso-label="Source">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5L271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8L273.7 157.7L273.6 158.6L273.1 159.3L272.3 160.1L271.3 160.7L212.3 190.2L211 190.7L209.6 191.1L208 191.3L206.4 191.4L204.7 191.3L203.2 191.1L201.7 190.7L200.5 190.2L121.8 150.9L120.8 150.2L120 149.5L119.5 148.7L119.4 147.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M273.7 157.7L273.6 158.6L273.6 105.6L273.7 104.8ZM273.6 158.6L273.1 159.3L273.1 106.4L273.6 105.6ZM273.1 159.3L272.3 160.1L272.3 107.1L273.1 106.4ZM272.3 160.1L271.3 160.7L271.3 107.7L272.3 107.1ZM271.3 160.7L212.3 190.2L212.3 137.2L271.3 107.7ZM212.3 190.2L211 190.7L211 137.7L212.3 137.2ZM211 190.7L209.6 191.1L209.6 138.1L211 137.7ZM209.6 191.1L208 191.3L208 138.3L209.6 138.1ZM208 191.3L206.4 191.4L206.4 138.4L208 138.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8L273.6 105.6L273.1 106.4L272.3 107.1L271.3 107.7L212.3 137.2L211 137.7L209.6 138.1L208 138.3L206.4 138.4L204.7 138.3L203.2 138.1L201.7 137.7L200.5 137.2L121.8 97.9L120.8 97.2L120 96.5L119.5 95.7L119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-isometric-pipeline-recv-source)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="files" data-vpk-iso-cast="3.4 2.4" data-vpk-iso-cast-on="3.4 2.4" d="M142.6 95.9L142.7 95.6L142.8 95.4L143.1 95.1L143.4 94.9L186.7 73.3L187.1 73.1L187.6 73L188.1 72.9L188.7 72.9L189.2 72.9L189.7 73L190.2 73.1L190.6 73.3L249.6 102.8L250 103L252.5 104.8L252.8 105.1L253 105.3L253 105.6L253 105.9L252.8 106.1L252.5 106.4L252.2 106.6L208.9 128.2L208.5 128.4L208 128.5L207.5 128.6L207 128.6L206.4 128.6L205.9 128.5L205.4 128.4L205 128.2L146 98.7L145.7 98.5L143.1 96.7L142.8 96.4L142.7 96.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M273.7 104.8L273.6 105.6L273.1 106.4L272.3 107.1L271.3 107.7L212.3 137.2L211 137.7L209.6 138.1L208 138.3L206.4 138.4L204.7 138.3L203.2 138.1L201.7 137.7L200.5 137.2L121.8 97.9L120.8 97.2L120 96.5L119.5 95.7L119.4 94.9" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5L271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8M273.7 157.7L273.6 158.6L273.1 159.3L272.3 160.1L271.3 160.7L212.3 190.2L211 190.7L209.6 191.1L208 191.3L206.4 191.4L204.7 191.3L203.2 191.1L201.7 190.7L200.5 190.2L121.8 150.9L120.8 150.2L120 149.5L119.5 148.7L119.4 147.9M273.7 104.8L273.7 157.7M119.4 94.9L119.4 147.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="files" data-vpk-iso-depth="91.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="19 20 51 44" data-vpk-iso-label="Files">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M142.6 81.5L142.7 81.2L142.8 80.9L143.1 80.7L143.4 80.5L186.7 58.8L187.1 58.7L187.6 58.5L188.1 58.5L188.7 58.4L189.2 58.5L189.7 58.5L190.2 58.7L190.6 58.8L249.6 88.3L250 88.5L250.2 88.8L250.4 89.1L250.5 89.3L250.5 103.8L250.4 104L250.2 104.3L250 104.5L249.6 104.8L206.4 126.4L206 126.6L205.5 126.7L204.9 126.8L204.4 126.8L203.9 126.8L203.3 126.7L202.9 126.6L202.4 126.4L143.4 96.9L143.1 96.7L142.8 96.4L142.7 96.2L142.6 95.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M250.5 103.8L250.4 104L250.4 89.6L250.5 89.3ZM250.4 104L250.2 104.3L250.2 89.9L250.4 89.6ZM250.2 104.3L250 104.5L250 90.1L250.2 89.9ZM250 104.5L249.6 104.8L249.6 90.3L250 90.1ZM249.6 104.8L206.4 126.4L206.4 111.9L249.6 90.3ZM206.4 126.4L206 126.6L206 112.1L206.4 111.9ZM206 126.6L205.5 126.7L205.5 112.2L206 112.1ZM205.5 126.7L204.9 126.8L204.9 112.3L205.5 112.2ZM204.9 126.8L204.4 126.8L204.4 112.3L204.9 112.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M249.6 88.3L250 88.5L250.2 88.8L250.4 89.1L250.5 89.3L250.4 89.6L250.2 89.9L250 90.1L249.6 90.3L206.4 111.9L206 112.1L205.5 112.2L204.9 112.3L204.4 112.3L203.9 112.3L203.3 112.2L202.9 112.1L202.4 111.9L143.4 82.4L143.1 82.2L142.8 82L142.7 81.7L142.6 81.5L142.7 81.2L142.8 80.9L143.1 80.7L143.4 80.5L186.7 58.8L187.1 58.7L187.6 58.5L188.1 58.5L188.7 58.4L189.2 58.5L189.7 58.5L190.2 58.7L190.6 58.8Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="crease" d="M250.5 89.3L250.4 89.6L250.2 89.9L250 90.1L249.6 90.3L206.4 111.9L206 112.1L205.5 112.2L204.9 112.3L204.4 112.3L203.9 112.3L203.3 112.2L202.9 112.1L202.4 111.9L143.4 82.4L143.1 82.2L142.8 82L142.7 81.7L142.6 81.5" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M142.6 81.5L142.7 81.2L142.8 80.9L143.1 80.7L143.4 80.5L186.7 58.8L187.1 58.7L187.6 58.5L188.1 58.5L188.7 58.4L189.2 58.5L189.7 58.5L190.2 58.7L190.6 58.8L249.6 88.3L250 88.5L250.2 88.8L250.4 89.1L250.5 89.3M250.5 103.8L250.4 104L250.2 104.3L250 104.5L249.6 104.8L206.4 126.4L206 126.6L205.5 126.7L204.9 126.8L204.4 126.8L203.9 126.8L203.3 126.7L202.9 126.6L202.4 126.4L143.4 96.9L143.1 96.7L142.8 96.4L142.7 96.2L142.6 95.9M250.5 89.3L250.5 103.8M142.6 81.5L142.6 95.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="mark" d="M251.6 99L204.4 122.6M251.6 94.1L204.4 117.7" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 -72.3;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.145;0.29" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="2">
+							<g data-vpk-iso-part="transform" data-vpk-iso-depth="99.1" data-vpk-iso-lift="0 -19.3" data-vpk-iso-label="Transform" data-vpk-iso-focal>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent" d="M278.7 164.9L278.8 164.1L279.3 163.3L280.1 162.6L281.1 162L340.1 132.5L341.4 132L342.8 131.6L344.4 131.3L346 131.3L347.6 131.3L349.2 131.6L350.6 132L351.9 132.5L430.6 171.8L431.6 172.5L432.4 173.2L432.9 174L433 174.8L433 237.4L432.9 238.2L432.4 239L431.6 239.7L430.6 240.3L371.6 269.8L370.3 270.4L368.9 270.7L367.3 271L365.7 271.1L364 271L362.5 270.7L361 270.4L359.8 269.8L281.1 230.5L280.1 229.9L279.3 229.2L278.8 228.4L278.7 227.6Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent" d="M433 237.4L432.9 238.2L432.9 175.6L433 174.8ZM432.9 238.2L432.4 239L432.4 176.4L432.9 175.6ZM432.4 239L431.6 239.7L431.6 177.1L432.4 176.4ZM431.6 239.7L430.6 240.3L430.6 177.7L431.6 177.1ZM430.6 240.3L371.6 269.8L371.6 207.2L430.6 177.7ZM371.6 269.8L370.3 270.4L370.3 207.7L371.6 207.2ZM370.3 270.4L368.9 270.7L368.9 208.1L370.3 207.7ZM368.9 270.7L367.3 271L367.3 208.4L368.9 208.1ZM367.3 271L365.7 271.1L365.7 208.4L367.3 208.4Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="accent" d="M430.6 171.8L431.6 172.5L432.4 173.2L432.9 174L433 174.8L432.9 175.6L432.4 176.4L431.6 177.1L430.6 177.7L371.6 207.2L370.3 207.7L368.9 208.1L367.3 208.4L365.7 208.4L364 208.4L362.5 208.1L361 207.7L359.8 207.2L281.1 167.9L280.1 167.3L279.3 166.5L278.8 165.8L278.7 164.9L278.8 164.1L279.3 163.3L280.1 162.6L281.1 162L340.1 132.5L341.4 132L342.8 131.6L344.4 131.3L346 131.3L347.6 131.3L349.2 131.6L350.6 132L351.9 132.5Z" fill="var(--ill-accent)"/>
+								<path data-vpk-iso-role="crease" d="M433 174.8L432.9 175.6L432.4 176.4L431.6 177.1L430.6 177.7L371.6 207.2L370.3 207.7L368.9 208.1L367.3 208.4L365.7 208.4L364 208.4L362.5 208.1L361 207.7L359.8 207.2L281.1 167.9L280.1 167.3L279.3 166.5L278.8 165.8L278.7 164.9" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M278.7 164.9L278.8 164.1L279.3 163.3L280.1 162.6L281.1 162L340.1 132.5L341.4 132L342.8 131.6L344.4 131.3L346 131.3L347.6 131.3L349.2 131.6L350.6 132L351.9 132.5L430.6 171.8L431.6 172.5L432.4 173.2L432.9 174L433 174.8M433 237.4L432.9 238.2L432.4 239L431.6 239.7L430.6 240.3L371.6 269.8L370.3 270.4L368.9 270.7L367.3 271L365.7 271.1L364 271L362.5 270.7L361 270.4L359.8 269.8L281.1 230.5L280.1 229.9L279.3 229.2L278.8 228.4L278.7 227.6M433 174.8L433 237.4M278.7 164.9L278.7 227.6" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="recess" data-vpk-iso-tone="accent" d="M375.5 179.7L372.2 181.1L368.5 182.2L364.4 183.1L360.2 183.6L355.8 183.8L351.5 183.6L347.2 183.1L343.2 182.2L339.5 181.1L336.2 179.7L333.3 178L331.1 176.2L329.4 174.2L328.4 172L328 169.9L328.4 167.7L329.4 165.6L331.1 163.5L333.3 161.7L336.2 160L339.5 158.6L343.2 157.5L347.2 156.6L351.5 156.1L355.8 155.9L360.2 156.1L364.4 156.6L368.5 157.5L372.2 158.6L375.5 160L378.3 161.7L380.6 163.5L382.3 165.6L383.3 167.7L383.6 169.9L383.3 172L382.3 174.2L380.6 176.2L378.3 178Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="mark" d="M375.5 179.7L372.2 181.1L368.5 182.2L364.4 183.1L360.2 183.6L355.8 183.8L351.5 183.6L347.2 183.1L343.2 182.2L339.5 181.1L336.2 179.7L333.3 178L331.1 176.2L329.4 174.2L328.4 172L328 169.9L328.4 167.7L329.4 165.6L331.1 163.5L333.3 161.7L336.2 160L339.5 158.6L343.2 157.5L347.2 156.6L351.5 156.1L355.8 155.9L360.2 156.1L364.4 156.6L368.5 157.5L372.2 158.6L375.5 160L378.3 161.7L380.6 163.5L382.3 165.6L383.3 167.7L383.6 169.9L383.3 172L382.3 174.2L380.6 176.2L378.3 178ZM328.4 172.5L329.4 170.4L331.1 168.4L333.3 166.5L336.2 164.8L339.5 163.4L343.2 162.3L347.2 161.4L351.5 160.9L355.8 160.8L360.2 160.9L364.4 161.4L368.5 162.3L372.2 163.4L375.5 164.8L378.3 166.5L380.6 168.4L382.3 170.4L383.3 172.5" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 -72.3;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.29;0.435" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="3">
+							<g data-vpk-iso-part="deliver" data-vpk-iso-depth="147.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="174 14 220 50" data-vpk-iso-label="Deliver">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8L589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1L592.3 317L592.1 317.9L591.7 318.6L590.9 319.4L589.9 320L530.9 349.5L529.6 350L528.2 350.4L526.6 350.6L525 350.7L523.3 350.6L521.8 350.4L520.3 350L519.1 349.5L440.4 310.2L439.4 309.5L438.6 308.8L438.1 308L438 307.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M592.3 317L592.1 317.9L592.1 264.9L592.3 264.1ZM592.1 317.9L591.7 318.6L591.7 265.7L592.1 264.9ZM591.7 318.6L590.9 319.4L590.9 266.4L591.7 265.7ZM590.9 319.4L589.9 320L589.9 267L590.9 266.4ZM589.9 320L530.9 349.5L530.9 296.5L589.9 267ZM530.9 349.5L529.6 350L529.6 297L530.9 296.5ZM529.6 350L528.2 350.4L528.2 297.4L529.6 297ZM528.2 350.4L526.6 350.6L526.6 297.6L528.2 297.4ZM526.6 350.6L525 350.7L525 297.7L526.6 297.6Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1L592.1 264.9L591.7 265.7L590.9 266.4L589.9 267L530.9 296.5L529.6 297L528.2 297.4L526.6 297.6L525 297.7L523.3 297.6L521.8 297.4L520.3 297L519.1 296.5L440.4 257.2L439.4 256.5L438.6 255.8L438.1 255L438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-isometric-pipeline-recv-deliver)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="bundle" data-vpk-iso-cast="3.4 2.4" data-vpk-iso-cast-on="3.4 2.4" d="M475 258.2L475 257.9L475.2 257.6L475.5 257.4L475.8 257.2L511.2 239.5L511.6 239.3L512.1 239.2L512.6 239.1L513.2 239.1L513.7 239.1L514.2 239.2L514.7 239.3L515.1 239.5L554.5 259.1L554.8 259.3L560.8 263.6L561.1 263.9L561.2 264.1L561.3 264.4L561.2 264.7L561.1 264.9L560.8 265.2L560.5 265.4L525.1 283.1L524.6 283.2L524.1 283.4L523.6 283.5L523.1 283.5L522.5 283.5L522 283.4L521.5 283.2L521.1 283.1L481.8 263.4L481.4 263.2L475.5 258.9L475.2 258.7L475 258.4Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M592.3 264.1L592.1 264.9L591.7 265.7L590.9 266.4L589.9 267L530.9 296.5L529.6 297L528.2 297.4L526.6 297.6L525 297.7L523.3 297.6L521.8 297.4L520.3 297L519.1 296.5L440.4 257.2L439.4 256.5L438.6 255.8L438.1 255L438 254.2" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8L589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1M592.3 317L592.1 317.9L591.7 318.6L590.9 319.4L589.9 320L530.9 349.5L529.6 350L528.2 350.4L526.6 350.6L525 350.7L523.3 350.6L521.8 350.4L520.3 350L519.1 349.5L440.4 310.2L439.4 309.5L438.6 308.8L438.1 308L438 307.2M592.3 264.1L592.3 317M438 254.2L438 307.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="bundle" data-vpk-iso-depth="156.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="186 22 208 42" data-vpk-iso-label="Bundle">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M475 224.4L475 224.2L475.2 223.9L475.5 223.7L475.8 223.5L511.2 205.8L511.6 205.6L512.1 205.4L512.6 205.4L513.2 205.3L513.7 205.4L514.2 205.4L514.7 205.6L515.1 205.8L554.5 225.4L554.8 225.6L555.1 225.9L555.2 226.1L555.3 226.4L555.3 260.1L555.2 260.4L555.1 260.7L554.8 260.9L554.5 261.1L519.1 278.8L518.6 279L518.2 279.1L517.6 279.2L517.1 279.2L516.6 279.2L516 279.1L515.6 279L515.1 278.8L475.8 259.1L475.5 258.9L475.2 258.7L475 258.4L475 258.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M555.3 260.1L555.2 260.4L555.2 226.7L555.3 226.4ZM555.2 260.4L555.1 260.7L555.1 226.9L555.2 226.7ZM555.1 260.7L554.8 260.9L554.8 227.2L555.1 226.9ZM554.8 260.9L554.5 261.1L554.5 227.4L554.8 227.2ZM554.5 261.1L519.1 278.8L519.1 245.1L554.5 227.4ZM519.1 278.8L518.6 279L518.6 245.3L519.1 245.1ZM518.6 279L518.2 279.1L518.2 245.4L518.6 245.3ZM518.2 279.1L517.6 279.2L517.6 245.5L518.2 245.4ZM517.6 279.2L517.1 279.2L517.1 245.5L517.6 245.5Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M554.5 225.4L554.8 225.6L555.1 225.9L555.2 226.1L555.3 226.4L555.2 226.7L555.1 226.9L554.8 227.2L554.5 227.4L519.1 245.1L518.6 245.3L518.2 245.4L517.6 245.5L517.1 245.5L516.6 245.5L516 245.4L515.6 245.3L515.1 245.1L475.8 225.4L475.5 225.2L475.2 225L475 224.7L475 224.4L475 224.2L475.2 223.9L475.5 223.7L475.8 223.5L511.2 205.8L511.6 205.6L512.1 205.4L512.6 205.4L513.2 205.3L513.7 205.4L514.2 205.4L514.7 205.6L515.1 205.8Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="crease" d="M555.3 226.4L555.2 226.7L555.1 226.9L554.8 227.2L554.5 227.4L519.1 245.1L518.6 245.3L518.2 245.4L517.6 245.5L517.1 245.5L516.6 245.5L516 245.4L515.6 245.3L515.1 245.1L475.8 225.4L475.5 225.2L475.2 225L475 224.7L475 224.4" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M475 224.4L475 224.2L475.2 223.9L475.5 223.7L475.8 223.5L511.2 205.8L511.6 205.6L512.1 205.4L512.6 205.4L513.2 205.3L513.7 205.4L514.2 205.4L514.7 205.6L515.1 205.8L554.5 225.4L554.8 225.6L555.1 225.9L555.2 226.1L555.3 226.4M555.3 260.1L555.2 260.4L555.1 260.7L554.8 260.9L554.5 261.1L519.1 278.8L518.6 279L518.2 279.1L517.6 279.2L517.1 279.2L516.6 279.2L516 279.1L515.6 279L515.1 278.8L475.8 259.1L475.5 258.9L475.2 258.7L475 258.4L475 258.2M555.3 226.4L555.3 260.1M475 224.4L475 258.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="mark" d="M534.8 215.6L495.5 235.3" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 -72.3;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.435;0.581" calcMode="discrete" fill="freeze"/>
+						</g>
+					</g>
+					<g data-vpk-iso-labels>
+						<g data-vpk-iso-label-for="source">
+							<path data-vpk-iso-role="leader" d="M67.3 128.2L129.5 128.2" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="22.7" y="120.7" width="45.6" height="15" rx="2" fill="none"/>
+							<text x="65.3" y="132.1" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Source</text>
+						</g>
+						<g data-vpk-iso-label-for="files">
+							<path data-vpk-iso-role="leader" d="M99.1 93.4L150.9 93.4" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="61.1" y="85.9" width="39" height="15" rx="2" fill="none"/>
+							<text x="97.1" y="97.3" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Files</text>
+						</g>
+						<g data-vpk-iso-label-for="transform" data-vpk-iso-accent>
+							<path data-vpk-iso-role="leader" d="M518.4 193.5L371.6 193.5" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow-accent)"/>
+							<rect data-vpk-iso-chip x="517.4" y="186" width="65.4" height="15" rx="2" fill="none"/>
+							<text x="520.4" y="197.3" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Transform</text>
+						</g>
+						<g data-vpk-iso-label-for="deliver">
+							<path data-vpk-iso-role="leader" d="M646 295.9L585.1 295.9" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="645" y="288.4" width="52.2" height="15" rx="2" fill="none"/>
+							<text x="648" y="299.7" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Deliver</text>
+						</g>
+						<g data-vpk-iso-label-for="bundle">
+							<path data-vpk-iso-role="leader" d="M596.9 246.2L550.5 246.2" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="595.9" y="238.7" width="45.6" height="15" rx="2" fill="none"/>
+							<text x="598.9" y="250.1" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Bundle</text>
+						</g>
+						<g data-vpk-iso-annotation="arrow" data-vpk-iso-arrow-for="transform" data-vpk-iso-accent data-vpk-iso-weight="2">
+							<path d="M233.9 163.2L277.7 185.1" stroke="var(--ill-accent)" stroke-width="1"/>
+							<path data-vpk-iso-role="arrowhead" d="M284 188.2L278.6 181L275 188.2Z" fill="var(--ill-accent)"/>
+						</g>
+						<g data-vpk-iso-annotation="arrow" data-vpk-iso-weight="2">
+							<path d="M393.2 242.8L442.4 267.4" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-flow)"/>
+						</g>
+						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="source" display="none"><path data-vpk-iso-role="leader" d="M60.4 132.2L129.5 128.2" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="41.5" cy="133.2" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="41.5" y="138.8" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">1</text></g></g>
+						<g data-vpk-iso-tag="2" data-vpk-iso-tag-for="files" display="none"><path data-vpk-iso-role="leader" d="M92.7 93.4L150.9 93.4" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="73.8" cy="93.4" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="73.8" y="99" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">2</text></g></g>
+						<g data-vpk-iso-tag="3" data-vpk-iso-tag-for="transform" display="none"><path data-vpk-iso-role="leader" d="M539.3 193.5L371.6 193.5" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="558.2" cy="193.5" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="558.2" y="199.1" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">3</text></g></g>
+						<g data-vpk-iso-tag="4" data-vpk-iso-tag-for="deliver" display="none"><path data-vpk-iso-role="leader" d="M651.3 295.9L585.1 295.9" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="670.2" cy="295.9" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="670.2" y="301.5" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">4</text></g></g>
+						<g data-vpk-iso-tag="5" data-vpk-iso-tag-for="bundle" display="none"><path data-vpk-iso-role="leader" d="M604.3 246.2L550.5 246.2" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="623.2" cy="246.2" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="623.2" y="251.8" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">5</text></g></g>
+						<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1240ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+					</g>
+				</svg>
+			</div>
+			<ol class="vpk-iso-legend" hidden data-vpk-review-ignore>
+				<li><span aria-hidden="true">1</span>Source</li>
+				<li><span aria-hidden="true">2</span>Files</li>
+				<li><span aria-hidden="true">3</span>Transform</li>
+				<li><span aria-hidden="true">4</span>Deliver</li>
+				<li><span aria-hidden="true">5</span>Bundle</li>
+			</ol>
+			<div class="vpk-iso-plate__foot" data-vpk-review-ignore>
+				<output class="vpk-iso-readout" data-vpk-iso-readout data-vpk-iso-rest="Pipeline at rest" aria-live="off">Pipeline at rest</output>
+				<p class="vpk-iso-live" data-vpk-iso-live aria-live="polite"></p>
+			</div>
+		</div>
+		<figcaption data-vpk-review-ignore>Files enter at the source, the transform module turns them into one bundle, and the deliver module hands that bundle on; each arrow is one handoff.</figcaption>
 	</figure>
+	<!-- vpk-figure:end id="isometric-pipeline" -->
 </main>
+
 <script data-vpk-docnav-runtime>
 (() => {
 	if (!document.body.matches('[data-vpk-docnav]:not([data-vpk-docnav="off"])')) return;
@@ -2562,6 +1899,222 @@ section,
 })();
 </script>
 <!-- vpk-theme-runtime:end -->
+<!-- vpk-smil-starter:start -->
+<script data-vpk-smil-starter>
+(() => {
+	if (window.vpkSmil) return;
+	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
+	const EXTERNAL = "svg[data-vpk-external-asset]";
+	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+	const calm = () => !media || media.matches;
+	const state = new WeakMap();
+	const seconds = value => {
+		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
+		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
+	};
+	const stagger = svg => {
+		const raw = svg.getAttribute("data-vpk-smil-stagger");
+		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
+		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
+	};
+	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
+	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
+	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
+	const schedule = svg => animations(svg).forEach((animation, index) => {
+		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
+	});
+	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
+	const begin = svg => {
+		if (!state.has(svg)) {
+			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
+			schedule(svg);
+		}
+		return state.get(svg);
+	};
+	const arm = svg => {
+		svg.pauseAnimations();
+		svg.setCurrentTime(0);
+		state.set(svg, { t0: 0, mode: "armed" });
+		schedule(svg);
+	};
+	const start = svg => {
+		if (calm()) return;
+		const entry = state.get(svg);
+		if (!entry) begin(svg);
+		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
+	};
+	const land = svg => {
+		const entry = state.get(svg);
+		if (!entry) return;
+		svg.setCurrentTime(1e6);
+		svg.unpauseAnimations();
+		entry.mode = "landed";
+	};
+	const hold = (t, svg) => {
+		const entry = begin(svg);
+		svg.pauseAnimations();
+		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
+		entry.mode = "held";
+	};
+	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
+	window.vpkSmil = {
+		version: 1,
+		figures: () => figures.slice(),
+		start: svg => each(start, svg),
+		land: svg => each(land, svg),
+		hold: (t, svg) => each(target => hold(t, target), svg),
+		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
+	};
+	window.addEventListener("beforeprint", () => each(land));
+	if (media) {
+		const onChange = () => { if (media.matches) each(land); };
+		if (media.addEventListener) media.addEventListener("change", onChange);
+		else if (media.addListener) media.addListener(onChange);
+	}
+	if (calm()) return;
+	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
+	if (!("IntersectionObserver" in window)) { each(start); return; }
+	const observer = new IntersectionObserver(entries => {
+		for (const entry of entries) {
+			if (!entry.isIntersecting) continue;
+			observer.unobserve(entry.target);
+			start(entry.target);
+		}
+	}, { rootMargin: "0px 0px -15% 0px" });
+	figures.forEach(svg => observer.observe(svg));
+})();
+</script>
+<!-- vpk-smil-starter:end -->
+<!-- vpk-iso:start -->
+<style data-vpk-iso-css>
+/* the one accent alias pair (iso/accent.mjs): ADS orange bold background, inverse text on it (AA in both themes) */
+:root {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+[data-theme="dark"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+/* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
+:root {
+	--ill-ray-r: #c9372c;
+	--ill-ray-g: #22a06b;
+	--ill-ray-b: #357de8;
+}
+[data-theme="dark"] {
+	--ill-ray-r: #e2483d;
+	--ill-ray-g: #2abb7f;
+	--ill-ray-b: #4688ec;
+}
+:where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso]) :where(path, line, polyline, polygon, ellipse, circle, rect) { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
+[data-vpk-iso-weight="2"] path { stroke-width: 2; }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
+[data-theme="dark"] [data-vpk-iso-shadows] { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-iso-received]) { fill: var(--ill-tone1); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-top"]) { fill: color-mix(in srgb, var(--ill-line) 90%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-dark"]) { fill: color-mix(in srgb, var(--ill-line) 62%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="recess"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="cut"]) { fill: color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken)); }
+svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+:where([data-vpk-engine="iso-kit"]) .is-active:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > [data-vpk-iso-role="dot"] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+:is([data-vpk-iso-enter], [data-vpk-iso-shadow-enter]).vpk-iso-wait { visibility: hidden; }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > *:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-iso-enter][class] [data-vpk-iso-part] > * { transition: fill 300ms var(--ease-out); }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage) { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 4px; }
+[data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
+.vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
+.vpk-iso-plate > * { align-self: stretch; }
+:where(.vpk-iso-plate) { position: relative; padding: 40px 28px 20px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; }
+:where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
+:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
+:where(.vpk-iso-control input) { accent-color: var(--ink); }
+svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-fade]) { visibility: hidden; }
+:where(.vpk-iso-switch) { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-switch button) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted-text); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-switch button[aria-pressed="true"]) { background: var(--surface-sunken); color: var(--ink); }
+:where(.vpk-iso-switch button:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }
+:where(.vpk-iso-plate--manual) { padding: 0; border: 0; border-radius: 0; background: none; }
+:where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+.vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
+:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+:where(.vpk-iso-plate--manual > .vpk-iso-plate__foot) { margin-top: 10px; }
+@media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
+@media screen and (max-width: 720px) {
+.vpk-iso-stage svg[data-vpk-iso-narrow] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"]) { display: none; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag] { display: inline; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-mark-disc] { transform: scale(var(--vpk-iso-mark-scale, 1.5)); transform-box: fill-box; transform-origin: center; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag-disc] { transform: scale(var(--vpk-iso-tag-scale, 1)); transform-box: fill-box; transform-origin: center; }
+.vpk-iso-stage > svg[data-vpk-iso-narrow] { width: var(--vpk-iso-crop-w, 100%); max-width: none; margin-inline: var(--vpk-iso-crop-x, 0) 0; }
+.vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: 11px/1.4 var(--font-mono) !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; letter-spacing: 0; line-height: 1 !important; }
+}
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: 2; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--surface-raised); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="fill"] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--surface-sunken); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised)); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); stroke-width: 1; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for][data-vpk-iso-accent]:not(.is-tour) > path { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); fill: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); }
+[data-vpk-iso-touring] > svg :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { visibility: hidden; }
+[data-vpk-iso-tour] [data-vpk-iso-part] > * { transition: fill 400ms var(--ease-out); }
+@keyframes vpk-iso-tour-fade-1 { from { color: var(--muted-text); } to { color: var(--ink); } }
+@keyframes vpk-iso-tour-fade-2 { from { color: var(--muted-text); } to { color: var(--ink); } }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="1"] { animation: vpk-iso-tour-fade-1 400ms var(--ease-out) both; }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="2"] { animation: vpk-iso-tour-fade-2 400ms var(--ease-out) both; }
+:where(.vpk-iso-tour__caption) { flex: 1 1 100%; min-width: 0; }
+:where(.vpk-iso-tour__title) { margin: 0; font: 500 13px/1.4 var(--font-sans, var(--font-body)); color: var(--ink); }
+:where(.vpk-iso-tour__text) { margin: 2px 0 0; max-width: 72ch; font: 13px/1.5 var(--font-body); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-tour__go) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-tour__go:hover) { background: var(--surface-sunken); }
+:where(.vpk-iso-tour__go[aria-disabled="true"]) { color: var(--muted-text); background: none; cursor: default; }
+:where(.vpk-iso-tour__go:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--muted-text); }
+@keyframes vpk-iso-drift-x { 0%, 100% { translate: 0 0; } 25% { translate: 1.5px 0; } 75% { translate: -1.5px 0; } }
+@keyframes vpk-iso-drift-y { 0%, 100% { transform: none; } 25% { transform: translateY(1.5px); } 75% { transform: translateY(-1.5px); } }
+@keyframes vpk-iso-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+.vpk-iso-stage[data-vpk-iso-rest] > svg { animation: vpk-iso-drift-x 8000ms cubic-bezier(0.37, 0, 0.63, 1) infinite, vpk-iso-drift-y 11000ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest] > svg [data-vpk-iso-focal] { animation: vpk-iso-bob 2500ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest="paused"] > svg, .vpk-iso-stage[data-vpk-iso-rest="paused"] > svg [data-vpk-iso-focal] { animation-play-state: paused; }
+}
+[data-vpk-iso-touring] > svg [data-vpk-iso-focal] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) { .vpk-iso-plate[data-vpk-engine="iso-kit"], .vpk-iso-plate[data-vpk-engine="iso-kit"] * { transition: none !important; } .vpk-iso-tour__title { animation-name: none !important; } }
+</style>
+<script data-vpk-iso-runtime>
+/* vpk iso runtime v1 · motion clocks and behaviours ported from hairline (MIT, Copyright (c) 2026 Lucas Marques, github.com/lucasmarkes/hairline) · see scripts/iso/NOTICE.md in the vpk-html skill */
+(()=>{"use strict";function createFrameLoop(env={}){const g=env.global||globalThis,later=env.setTimeout||((fn,ms)=>g.setTimeout(fn,ms)),now=env.now||(()=>g.performance?g.performance.now():Date.now()),raf=env.raf||(fn=>g.requestAnimationFrame(fn)),caf=env.caf||(!env.raf&&g.cancelAnimationFrame?id=>g.cancelAnimationFrame(id):null),IO="IO"in env?env.IO:g.IntersectionObserver,mm="matchMedia"in env?env.matchMedia:g.matchMedia&&(q=>g.matchMedia(q)),mql=mm?mm("(prefers-reduced-motion: reduce)"):null,boards=new Set,stages=new Map,listeners=new Set;let io=null,pending=!1,handle=null,gen=0,frames=0,override=null;const rethrow=error=>later(()=>{throw error},0),safely=(fn,arg)=>{try{return fn(arg)}catch(error){rethrow(error)}},reducedMotion=()=>override===null?!!mql?.matches:override,due=()=>[...boards].some(b=>b.awake&&b.visible),count=key=>[...boards].filter(b=>b[key]).length;let calm=reducedMotion();function schedule(){if(pending||!due())return;pending=!0;const mine=++gen;handle=raf(()=>mine===gen&&run())}function cancel(){pending&&(pending=!1,gen+=1,caf&&handle!=null&&caf(handle))}function run(){pending=!1,frames+=1;const t=now(),c=reducedMotion();for(const b of[...boards]){if(!b.awake||!b.visible)continue;const dt=Math.min(.05,Math.max(0,(t-b.last)/1e3));b.last=t,safely(()=>b.tick(dt,t,c))||(b.awake=!1)}schedule()}function update(){const next=reducedMotion();if(next===calm)return;calm=next;const t=now();for(const b of boards)b.awake||(b.last=t),b.awake=!0;for(const fn of[...listeners])safely(fn,next);schedule()}mql?.addEventListener?.("change",update);function onEntries(entries){const t=now();for(const entry of entries){const visible=!!(entry.isIntersecting||entry.intersectionRatio>0);for(const b of stages.get(entry.target)||[])visible&&!b.visible&&(b.last=t),b.visible=visible}due()?schedule():cancel()}function onPrint(){for(const b of[...boards])b.rest&&safely(b.rest)}function listenPrint(on){typeof g.addEventListener=="function"&&g[on?"addEventListener":"removeEventListener"]("beforeprint",onPrint)}function register(stage,tick,opts){if(!stage||typeof tick!="function")throw new TypeError("vpkFrameLoop.register: stage and tick required");const rest=opts&&typeof opts.rest=="function"?opts.rest:null,board={tick,rest,visible:!IO,awake:!1,last:0,live:!0};let peers=stages.get(stage);return peers?board.visible=[...peers][0].visible:(stages.set(stage,peers=new Set),IO&&(io||=new IO(onEntries,{rootMargin:"120px 0px"})).observe(stage)),peers.add(board),boards.add(board),boards.size===1&&listenPrint(!0),Object.freeze({wake(){!board.live||board.awake||(board.awake=!0,board.last=now(),schedule())},unregister(){board.live&&(board.live=board.awake=!1,boards.delete(board),peers.delete(board),peers.size||(stages.delete(stage),io?.unobserve(stage)),boards.size||(io?.disconnect(),io=null,listenPrint(!1)),due()||cancel())}})}return Object.freeze({version:1,register,reducedMotion,setReducedMotion(on){override=on==null?null:!!on,update()},onReducedMotionChange(fn){if(typeof fn!="function")throw new TypeError("vpkFrameLoop.onReducedMotionChange: fn required");return listeners.add(fn),()=>{listeners.delete(fn)}},stats:()=>({boards:boards.size,visible:count("visible"),awake:count("awake"),frames})})}function getFrameLoop(win=globalThis){return win.vpkFrameLoop??=createFrameLoop({global:win})}const kit=(()=>{"use strict";const Se=(t,e,o)=>Math.min(o,Math.max(e,t)),Le=(t,e,o)=>t+(e-t)*o;function St(t){const e=t.slice().sort((r,a)=>r[0]-a[0]||r[1]-a[1]);if(e.length<3)return e;const o=(r,a,u)=>(a[0]-r[0])*(u[1]-r[1])-(a[1]-r[1])*(u[0]-r[0]),s=[],i=[];for(const r of e){for(;s.length>1&&o(s[s.length-2],s[s.length-1],r)<=0;)s.pop();s.push(r)}for(let r=e.length-1;r>=0;r--){const a=e[r];for(;i.length>1&&o(i[i.length-2],i[i.length-1],a)<=0;)i.pop();i.push(a)}return s.pop(),i.pop(),s.concat(i)}function qt([t,e],o){let s=!1;for(let i=0,r=o.length-1;i<o.length;r=i++){const[a,u]=o[i],[h,q]=o[r];u>e!=q>e&&t<(h-a)*(e-u)/(q-u)+a&&(s=!s)}return s}function Te(t,e,o=1e-6){if(t.length<3||e.length<3)return!1;for(const s of[t,e])for(let i=0;i<s.length;i++){const[r,a]=s[i],[u,h]=s[(i+1)%s.length],q=a-h,U=u-r;let M=1/0,R=-1/0,z=1/0,ot=-1/0;for(const[Z,A]of t){const X=Z*q+A*U;M=Math.min(M,X),R=Math.max(R,X)}for(const[Z,A]of e){const X=Z*q+A*U;z=Math.min(z,X),ot=Math.max(ot,X)}const Y=Math.hypot(q,U)||1;if(R<=z+o*Y||ot<=M+o*Y)return!1}return!0}function Ft(t){if(typeof t!="string")return null;const e=t.trim();if(!/^M/.test(e)||/[^MLZ0-9.,\s+-]/.test(e))return null;const o=[],s=/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;for(const i of e.split(/[MLZ]/).filter(r=>r.trim()!=="")){if(i.replace(s,"").replace(/[\s,]/g,"")!=="")return null;const r=(i.match(s)||[]).map(Number);if(r.length%2||r.some(a=>!Number.isFinite(a)))return null;for(let a=0;a<r.length;a+=2)o.push([r[a],r[a+1]])}return o.length?o:null}function ie(t){const e=String(t??"").trim().split(/[\s,]+/);if(e.length!==2)return null;const o=e.map(Number);return o.every(Number.isFinite)&&e.every(s=>/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s))?o:null}function Kt(t,e=2){return St(t.flatMap(([o,s])=>[[o-e,s-e],[o+e,s-e],[o+e,s+e],[o-e,s+e]]))}function le(t,e){for(let o=t.length-1;o>=0;o--){const s=t[o];if(s&&!(s.window&&qt(e,s.window))&&(s.solids?s.solids.some(i=>qt(e,i)):qt(e,s)))return o}return-1}function ae(t){const e=a=>[...t.querySelectorAll(`[data-vpk-iso-role="${a}"]`)].map(u=>Ft(u.getAttribute("d"))||[]).filter(u=>u.length);let o=e("fill");o.length||(o=e("edge"));const s=o.flat();let i=St(s);i.length<3&&s.length&&(i=Kt(s)),t.getAttribute("data-vpk-iso-hit")==="solids"&&(i.solids=o.map(St).filter(a=>a.length>=3));const r=(t.getAttribute("data-vpk-iso-window")||"").trim().split(/\s+/).map(Number);return r.length>=6&&r.length%2===0&&r.every(Number.isFinite)&&(i.window=r.reduce((a,u,h)=>h%2?a:[...a,[u,r[h+1]]],[])),i}function Ot(t,e={}){return{x:t,v:0,t,k:e.k??100,c:e.c??18,m:e.m??1,eps:e.eps??.01}}function Rt(t,e,o=!1){if(o)return t.x=t.t,t.v=0,!1;const s=Math.max(1,Math.ceil(e*240)),i=e/s;for(let r=0;r<s;r++){const a=(-t.k*(t.x-t.t)-t.c*t.v)/t.m;t.v+=a*i,t.x+=t.v*i}return Math.abs(t.x-t.t)<t.eps&&Math.abs(t.v)<t.eps*10?(t.x=t.t,t.v=0,!1):!0}function Ut(t,e,o,s){const i=(r,a,u)=>3*r*u*(1-u)*(1-u)+3*a*u*u*(1-u)+u*u*u;return r=>{if(r<=0)return 0;if(r>=1)return 1;let a=0,u=1;for(let h=0;h<30;h++){const q=(a+u)/2;i(t,o,q)<r?a=q:u=q}return i(e,s,(a+u)/2)}}const Ht=Ut(.32,.72,0,1),Lt=(t,e=700)=>({from:t,to:t,t0:-1e9,dur:e}),ce=180,yt=(t,e,o=!1)=>t.from+(t.to-t.from)*(o?1:Ht(Math.min(1,Math.max(0,(e-t.t0)/t.dur))));function Ct(t,e,o,s=0,i=!1){t.to!==e&&(t.from=yt(t,o,i),t.to=e,t.t0=o+s)}const kt=(t,e,o=!1)=>o||e>=t.t0+t.dur,ue=(t,e)=>e==null?0:Math.abs(t-e)*10;function bt(t,e){const o=t.count;let s=t.active,i=!0;if(e.type==="hover")s=e.unit>=0?e.unit:null;else if(e.type==="leave")s=null;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"?s=s===null?0:Math.min(o-1,s+1):r==="ArrowLeft"||r==="ArrowUp"?s=s===null?o-1:Math.max(0,s-1):r==="Home"?s=0:r==="End"?s=o-1:r==="Escape"&&s!==null?s=null:i=!1}else i=!1;return{count:o,active:s,last:s??t.active??t.last??null,handled:i,changed:s!==t.active}}function Tt(t,e,o){const s={...t,live:null};return e.type==="hover"?s.preview=o.max:e.type==="toggle"?s.preview=t.preview===null?o.max:null:e.type==="leave"?s.preview=null:(e.type==="input"||e.type==="change")&&(s.committed=e.value,s.preview=null,e.type==="change"&&(s.live=`${o.unit} ${e.value.toFixed(2)}`)),s}const fe=t=>t.preview??t.committed,Vt=3e3,de=1500,pe=t=>(parseFloat(t)||0)*(/ms\s*$/.test(t)?1:/s\s*$/.test(t)?1e3:0);function ve(t,e,o){const s=t.document,i=new WeakSet,r=()=>t.performance?t.performance.now():Date.now(),a=f=>Math.round(f*10)/10,u=f=>{f.classList.remove("is-active"),f.classList.length||f.removeAttribute("class")},h=(f,S)=>{const T=f.firstChild;T&&T.nodeType===3&&f.childNodes.length===1?T.data=S:f.textContent=S},q=new WeakMap,U=(f,S)=>{t.clearTimeout(q.get(f)),h(f,S),q.set(f,t.setTimeout(()=>h(f,""),de))},M=(f,S)=>f.getAttribute(`data-vpk-iso-${S}`),R=(f,S)=>f.querySelector(`[data-vpk-iso-${S}]`),z=f=>`[data-vpk-iso-role="${f}"]`,ot=(f,S,T,w)=>({el:f,d0:f.getAttribute("d"),d:f.getAttribute("d"),pts:S,pairs:T,movers:w}),Y=/(-?[\d.]+) (-?[\d.]+)/g;function Z(f){const S=f.querySelector(z("top"));if(!S)return null;const T=new Set(S.getAttribute("d").match(Y));return[...f.children].map(w=>/^(fill|shade|top|crease|edge)$/.test(M(w,"role"))?{el:w,d:w.getAttribute("d"),keys:T}:{el:w})}function A(f,S){for(const T of f.grow){if(!T.d){S?T.el.setAttribute("transform",S):T.el.removeAttribute("transform");continue}T.el.setAttribute("d",S?T.d.replace(Y,(w,H,tt)=>T.keys.has(w)?`${a(+H+f.dx)} ${a(+tt+f.dy)}`:w):T.d)}}function X(f){let S=[];const T=f.closest("[data-vpk-engine]")||f,w=R(f,"id"),H=M(f,"behavior"),tt=()=>(w.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number),vt=w?tt():[];if(!w||vt.length!==4||!vt.every(Number.isFinite)||!["select","explode","teardown","step","scrub","tour"].includes(H))throw new Error("stage");const O=H==="teardown";let ut=null;const j=()=>ut=ut||w.getBoundingClientRect(),rt=()=>{ut=null};t.addEventListener("scroll",rt,{passive:!0,capture:!0}),t.ResizeObserver&&new t.ResizeObserver(rt).observe(f),f.addEventListener("pointerenter",rt);const b=(n,v)=>{const m=j(),g=tt(),L=Math.min(m.width/g[2],m.height/g[3])||1;return[(n-m.left-(m.width-g[2]*L)/2)/L+g[0],(v-m.top-(m.height-g[3]*L)/2)/L+g[1]]},c=f.hasAttribute("data-vpk-iso-tour")?o.mountTour({win:t,loop:e,core:o,stage:f,root:T,svg:w,attr:M,find:R,setText:h,speak:U,now:r,keys:H==="tour",clocks:{tween:Lt,tval:yt,tdone:kt}}):null;if(c&&it.push(c.pose),H==="tour"){if(!c)throw new Error("tour");return pt(f,T,w,c.still)}if(H==="step"||H==="scrub"){const n=o.mountStates({win:t,loop:e,core:o,stage:f,root:T,svg:w,attr:M,find:R,role:z,setText:h,speak:U,restore:u,now:r,line:ot,measure:j,toView:b,clocks:{tween:Lt,tset:Ct,tval:yt,tdone:kt,spring:Ot,stepS:Rt}});it.push(m=>{n.pose(m),ct.forEach(g=>g())});const v=s.querySelector("script[data-vpkh-enhance]");return v&&!v.textContent.includes("vpkh-no-lightbox")&&f.addEventListener("click",m=>m.stopPropagation()),pt(f,T,w,n.still)}const C=Number(M(w,"zdepth"))||0,D=Number(M(w,"lift-z"))||0,et=w.hasAttribute("data-vpk-iso-blink"),W=R(T,"readout"),ft=R(T,"live"),$=R(T,"control"),Mt=H==="select"?"lift":"explode",mt=[],Et=new Map,K=[...w.querySelectorAll("[data-vpk-iso-part]")].map((n,v)=>{const m=M(n,"part"),g=M(n,"of")||m,L=o.partPoly(n),I=(M(n,"plan")||"").split(";").map(P=>P.trim().split(/\s+/).map(Number)).filter(P=>P.length===4&&P.every(Number.isFinite)),k={el:n,i:v,id:m,name:g,poly:L,plan:I,depth:Number(M(n,"depth"))||0,depth0:Number(M(n,"depth0"))||0,group:n.parentNode,tw:Lt(0,ce),lv:0,k:0,dx:0,dy:0,tf:null,on:!1};if(n.hasAttribute("data-vpk-iso-fixed"))return L.solids??=[...n.querySelectorAll(z("fill"))].map(P=>o.hull(o.parsePolyPath(P.getAttribute("d"))||[])).filter(P=>P.length>=3),{...k,unit:-1,vec:[0,0]};const G=o.parseVec(M(n,Mt));if(!G)throw new Error("vector");return Et.has(g)||(Et.set(g,mt.length),mt.push({name:g,label:M(n,"label")||g})),{...k,unit:Et.get(g),vec:G,grow:n.hasAttribute("data-vpk-iso-grow")&&Z(n)}});if(!mt.length||K.some(n=>n.poly.length<3))throw new Error("polygon");const $t=K.map(n=>n.poly),Dt=new Map(K.map(n=>[n.id,n])),l=[...w.querySelectorAll(z("shadow"))].map(n=>{const v=n.closest("[data-vpk-iso-part]"),m=n.closest("[data-vpk-iso-cast]");return{el:n,vec:m&&o.parseVec(M(m,"cast")),less:o.parseVec(M(n,"cast-on")),on:v&&K.find(g=>g.el===v),of:K.find(g=>g.name===M(n,"shadow-for"))}}).filter(n=>n.vec&&n.of),y=[];for(const n of w.querySelectorAll(z("guide"))){const v=o.parsePolyPath(n.getAttribute("d")),m=I=>Dt.get(I)||K.find(k=>k.name===I),g=m(M(n,"from")),L=m(M(n,"to"));v&&g&&L&&y.push(ot(n,v,!0,v.map((I,k)=>k%2?L:g)))}for(const n of w.querySelectorAll("[data-vpk-iso-label-for]")){const v=n.querySelector(z("leader")),m=M(n,"label-for"),g=K.find(I=>I.id===m||I.name===m),L=v&&o.parsePolyPath(v.getAttribute("d"));L&&g&&y.push(ot(v,L,!1,L.map((I,k)=>k===L.length-1?g:null)))}w.querySelector("[data-vpk-iso-tag-for]")&&y.push(...o.tagLines(o.parsePolyPath,w,K,ot));const N=new Map;for(const n of K)N.has(n.group)||N.set(n.group,[]),N.get(n.group).push(n);const p=(n,v)=>n.plan.some(m=>v.plan.some(g=>m[0]<g[2]&&g[0]<m[2]&&m[1]<g[3]&&g[1]<m[3]));for(const n of N.values())n.order=n.slice(),n.tail=n[n.length-1].el.nextElementSibling,n.over=n.map(v=>n.map(m=>v!==m&&p(v,m)));const x=(H==="explode"||O)&&$?{rest:Number($.defaultValue||$.value),min:Number($.min),max:Number($.max),unit:O?"spread":W&&W.textContent.trim().split(" ")[0]||"gap"}:null;if((H==="explode"||O)&&!x)throw new Error("control");O&&$.hasAttribute("data-vpk-iso-start")&&($.value=$.getAttribute("data-vpk-iso-start"));const B=O?[...T.querySelectorAll("[data-vpk-iso-pose]")]:[],F=n=>n>=x.max-1e-6?"exploded":n<=x.min+1e-6?"assembled":`spread ${n.toFixed(2)}`;O&&$.setAttribute("aria-valuetext",F(Number($.value)));const V=W?M(W,"rest")||W.textContent:"",d={sel:{count:mt.length,active:null,last:null},ex:x?{committed:Number($.value),preview:null}:null,gap:Ot(x?Number($.value):0),text:W?W.textContent:"",said:null,liveText:null,leaveAt:null,apart:!0,closed:!1};let nt=null;const lt=()=>nt&&nt.wake(),xt=(n,v)=>{d.sel=n;const m=n.active===null?n.last:n.active,g=e.reducedMotion();for(const L of K)Ct(L.tw,L.unit===n.active?1:0,v,L.unit===n.active?0:ue(L.unit,m),g);n.changed&&n.active!==null&&(d.liveText=mt[n.active].label),lt()},Qt=(n,v)=>{O?v?d.leaveAt=n+1400:xt(bt(d.sel,{type:"leave"}),n):x?v||(d.ex=Tt(d.ex,{type:"leave"},x)):v?d.leaveAt=n+1400:xt(bt(d.sel,{type:"leave"}),n),lt()},ke=new Map(K.map(n=>[n.el,n])),Ae=n=>{const v=[...w.querySelectorAll("[data-vpk-iso-part]")].map(m=>ke.get(m)).filter(Boolean);for(let m=v.length-1;m>=0;m--){const g=v[m];if(o.topmostHit([g.poly],[n[0]-g.dx,n[1]-g.dy])===0)return g.unit}return-1},te=n=>{if(x&&!O){d.ex=Tt(d.ex,{type:n.pointerType==="mouse"?"hover":"toggle"},x),lt();return}d.leaveAt=null;const v=b(n.clientX,n.clientY),m=O?Ae(v):(g=>g<0?-1:K[g].unit)(o.topmostHit($t,v));(m<0?null:m)!==d.sel.active&&xt(bt(d.sel,{type:"hover",unit:m}),r())};if(f.addEventListener("pointerdown",n=>{rt(),n.pointerType!=="mouse"&&te(n)}),f.addEventListener("pointermove",n=>{(!x||O||n.pointerType==="mouse")&&te(n)}),f.addEventListener("pointerleave",n=>Qt(r(),n.pointerType==="touch")),f.addEventListener("pointercancel",n=>Qt(r(),n.pointerType==="touch")),x){$.addEventListener("input",()=>{d.ex=Tt(d.ex,{type:"input",value:Number($.value)},x),lt()}),$.addEventListener("change",()=>{d.ex=Tt(d.ex,{type:"change",value:Number($.value)},x),d.liveText=O?F(d.ex.committed):d.ex.live,O&&$.setAttribute("aria-valuetext",F(d.ex.committed)),lt()});for(const n of B)n.addEventListener("click",()=>{$.value=n.getAttribute("data-vpk-iso-pose"),$.dispatchEvent(new t.Event("input",{bubbles:!0})),$.dispatchEvent(new t.Event("change",{bubbles:!0}))})}(O||!x)&&f.addEventListener("keydown",n=>{if(n.altKey||n.ctrlKey||n.metaKey)return;const v=bt(d.sel,{type:"key",key:n.key});v.handled&&(n.preventDefault(),n.stopPropagation(),xt(v,r()))});const ee=s.querySelector("script[data-vpkh-enhance]");ee&&!ee.textContent.includes("vpkh-no-lightbox")&&f.addEventListener("click",n=>n.stopPropagation());function Me(){const n=v=>v.depth+v.lv*D*C;for(const[v,m]of N){const g=m.length;if(g<2)continue;const L=m.map(()=>[]),I=m.map(()=>0);for(let P=0;P<g;P++)for(let _=P+1;_<g;_++){const[at,gt]=m.over[P][_]&&n(m[_])<n(m[P])?[_,P]:[P,_];L[at].push(gt),I[gt]++}const k=m.map(()=>!1),G=[];for(;G.length<g;){let P=I.findIndex((_,at)=>!k[at]&&_<=0);P<0&&(P=k.indexOf(!1)),k[P]=!0,G.push(m[P]);for(const _ of L[P])I[_]--}if(!G.every((P,_)=>P===m.order[_])){m.order=G;for(const P of G)v.insertBefore(P.el,m.tail)}}}const ne=(n,v,m)=>{const g=Math.abs(v)>=.05||Math.abs(m)>=.05?`translate(${a(v)} ${a(m)})`:null;if(g!==n.tf){if(n.tf=g,n.grow)return A(n,g);g?n.el.setAttribute("transform",g):n.el.removeAttribute("transform")}};function oe(){for(const n of K)et&&o.blink(n),ne(n,n.dx,n.dy);for(const n of l){const v=n.less&&n.on?n.on.k:0;ne(n,n.vec[0]*n.of.k-(n.less?n.less[0]*v:0),n.vec[1]*n.of.k-(n.less?n.less[1]*v:0))}for(const n of y){const m=n.movers.some(g=>g&&g.tf)?n.pts.map(([g,L],I)=>{const k=n.movers[I]&&n.movers[I].tf?n.movers[I]:null;return`${n.pairs?I%2?"L":"M":I?"L":"M"}${a(g+(k?k.dx:0))} ${a(L+(k?k.dy:0))}`}).join(""):n.d0;m!==n.d&&(n.d=m,n.el.setAttribute("d",m))}D&&C&&Me()}let Bt=!1;const se=n=>{if(Bt=n,ct.forEach(v=>v()),!n)return lt();for(const v of K){v.dx=v.dy=v.lv=v.k=0,v.on=!1;for(const m of[v.el,...S[v.i]])u(m)}if(O){for(const[v,m]of N)if(m.orig)for(const g of m.orig)v.appendChild(g);d.closed=!1,d.apart=!0,w.classList.remove("vpk-iso-assembling"),w.classList.length||w.removeAttribute("class")}oe()};it.push(se);function Ee(n,v,m){if(Bt)return!1;const g=m===void 0?e.reducedMotion():m;let L=!1,I;if(x){d.gap.t=fe(d.ex),L=Rt(d.gap,n,g);for(const k of K)k.k=d.gap.x-x.rest,k.dx=k.vec[0]*k.k,k.dy=k.vec[1]*k.k;if(I=`${x.unit} ${d.gap.x.toFixed(2)}`,O){d.leaveAt!==null&&v>=d.leaveAt&&(d.leaveAt=null,xt(bt(d.sel,{type:"leave"}),v)),L=L||d.leaveAt!==null;for(const _ of K){_.lv=yt(_.tw,v,g),L=L||!kt(_.tw,v,g);const at=_.unit===d.sel.active;if(at!==_.on){_.on=at;for(const gt of[_.el,...S[_.i]])at?gt.classList.add("is-active"):u(gt)}}const k=Math.abs(d.gap.x-d.gap.t)<.005?d.gap.t:d.gap.x,G=k>=x.max-1e-6,P=d.gap.x<(x.min+x.max)/2;if(P!==d.closed){d.closed=P;for(const[_,at]of N){if(at.orig??=[..._.childNodes],!P){for(const wt of at.orig)_.appendChild(wt);continue}const gt=at.slice().sort((wt,re)=>wt.depth0-re.depth0||wt.i-re.i);for(const wt of gt)_.insertBefore(wt.el,at.tail)}}G!==d.apart&&(d.apart=G,w.classList.toggle("vpk-iso-assembling",!G),w.classList.length||w.removeAttribute("class")),I=d.sel.active===null?F(k):mt[d.sel.active].label;for(const _ of B)_.setAttribute("aria-pressed",String(Math.abs(Number(_.getAttribute("data-vpk-iso-pose"))-d.ex.committed)<1e-6))}}else{d.leaveAt!==null&&v>=d.leaveAt&&(d.leaveAt=null,xt(bt(d.sel,{type:"leave"}),v)),L=d.leaveAt!==null;for(const k of K){k.lv=k.k=yt(k.tw,v,g),k.dx=k.vec[0]*k.lv,k.dy=k.vec[1]*k.lv,L=L||!kt(k.tw,v,g);const G=k.unit===d.sel.active;if(G!==k.on){k.on=G;for(const P of[k.el,...S[k.i]])G?P.classList.add("is-active"):u(P)}}I=d.sel.active===null?V:mt[d.sel.active].label}return oe(),W&&I!==d.text&&(d.text=I,h(W,I)),ft&&d.liveText!==null&&(d.liveText!==d.said&&U(ft,d.liveText),d.said=d.liveText,d.liveText=null),L}S=K.map(n=>[...w.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].filter(v=>[n.id,n.name].includes(M(v,"label-for")||M(v,"arrow-for")))),nt=e.register(f,Ee,{rest:()=>se(!0)}),O&&Math.abs(d.gap.x-x.rest)>1e-6&&lt(),pt(f,T,w,()=>Bt)}function pt(f,S,T,w){let H=r()+Vt+Math.max(0,...[...T.querySelectorAll("[dur]")].map(j=>pe(j.getAttribute("dur")))),tt=!t.IntersectionObserver,vt=0;const O=()=>{t.clearTimeout(vt);const j=H-r();j>0&&(vt=t.setTimeout(O,j+20));const rt=tt&&!w()&&!s.hidden&&!e.reducedMotion();rt&&j<=0?f.setAttribute("data-vpk-iso-rest",""):rt&&f.hasAttribute("data-vpk-iso-rest")?f.setAttribute("data-vpk-iso-rest","paused"):f.removeAttribute("data-vpk-iso-rest")},ut=()=>{H=Math.max(H,r()+Vt),O()};for(const j of["pointerdown","pointermove","wheel","keydown","focusin","input"])S.addEventListener(j,ut,{passive:!0});tt||new t.IntersectionObserver(j=>{tt=j[j.length-1].isIntersecting,O()}).observe(f),s.addEventListener("visibilitychange",O),e.onReducedMotionChange&&e.onReducedMotionChange(O),ct.push(O),O()}const it=[],ct=[],ht=t.matchMedia?.("print"),Q=()=>it.forEach(f=>f(!!ht?.matches));t.addEventListener("afterprint",Q),ht?.addEventListener?.("change",Q);function dt(){for(const f of s.querySelectorAll('[data-vpk-engine="iso-kit"] [data-vpk-iso-stage][data-vpk-iso-behavior]'))if(!i.has(f)){i.add(f);try{X(f)}catch(S){t.console&&t.console.warn("vpk iso: figure left static:",S&&S.message?S.message:S)}}}const E=()=>[...s.querySelectorAll("svg[data-vpk-iso-id]")].filter(f=>f.querySelector("animate, animateTransform"));let st=0;const J={hold(f){if(st=Math.max(0,Number(f)||0),t.vpkSmil)for(const S of E())t.vpkSmil.hold(st,S)},release(){if(t.vpkSmil)for(const f of E())t.vpkSmil.land(f)},time:()=>st,get duration(){return t.vpkSmil?Math.max(0,...E().map(f=>t.vpkSmil.duration(f))):0}};return t.__vpkIsoRehearsal=J,t.__vpkRehearsal||(t.__vpkRehearsal=J),s.readyState==="loading"?s.addEventListener("DOMContentLoaded",dt,{once:!0}):dt(),{version:1,spring:Ot,stepS:Rt,tween:Lt,tset:Ct,tval:yt,tdone:kt,bezier:Ut,EASE_LIFT:Ht,scan:dt,rehearsal:J}}function me(t){const e=Math.round((t.tw.to===1&&t.lv<1?1-.55*Math.sin(Math.PI*t.lv):1)*20)/20;e!==(t.op??1)&&(t.op=e,e<1?t.el.setAttribute("opacity",e):t.el.removeAttribute("opacity"))}function he(t,e,o,s){const i=[];for(const r of e.querySelectorAll("[data-vpk-iso-tag-for]")){const a=r.querySelector('[data-vpk-iso-role="leader"]'),u=r.getAttribute("data-vpk-iso-tag-for"),h=o.find(U=>U.id===u||U.name===u),q=a&&t(a.getAttribute("d"));q&&h&&i.push(s(a,q,!1,q.map((U,M)=>M===q.length-1?h:null)))}return i}const Nt=[0,0,0,0];function jt(t,e,o={}){return String(t).replace(/\{([A-Za-z]\w*)(?::(\d+)(?:\.(\d+))?)?\}/g,(s,i,r,a)=>{const u={name:e.name,n:e.n,count:e.count,t:e.t},h=i in u?u[i]:e.values&&i in e.values?e.values[i]:void 0;if(h==null)return s;if(typeof h=="string")return h;const q=r!==void 0?a?a.length:0:i==="t"?2:i==="n"||i==="count"?0:o[i]||0,U=h.toFixed(q);return/^-0\.?0*$/.test(U)?U.slice(1):U})}function Ne(t,e){const o=t.states[e];return o.readout?o.readout:t.template?jt(t.template,{name:o.name,n:e+1,count:t.states.length,t:t.states.length>1?e/(t.states.length-1):0,values:o.values||{}},t.d||{}):o.name}function zt(t,e,o){const s=o.count;let i=t.at,r=!0;const a=()=>i+1<s?i+1:o.loop===!1?i:0,u=()=>i>0?i-1:o.loop===!1?i:s-1;if(e.type==="click")i=a();else if(e.type==="key"){const h=e.key;h==="ArrowRight"||h==="ArrowDown"||h==="PageDown"||h==="Enter"||h===" "?i=a():h==="ArrowLeft"||h==="ArrowUp"||h==="PageUp"?i=u():h==="Home"?i=0:h==="End"?i=s-1:h==="Escape"?i=o.rest:r=!1}else r=!1;return{at:i,handled:r,changed:i!==t.at}}function Zt(t,e,o){const s=o.count-1,i=u=>Math.min(s,Math.max(0,u)),r={...t,commit:!1,handled:!0},a=t.preview===null?t.committed:t.preview;if(e.type==="hover")!t.drag&&o.input==="pointer-x"&&(r.preview=i(e.x*s));else if(e.type==="down")r.drag=!0,r.preview=i(e.x*s);else if(e.type==="move")(t.drag||o.input==="pointer-x")&&(r.preview=i(e.x*s));else if(e.type==="up")t.drag&&(r.drag=!1,r.committed=a,r.preview=null,r.commit=!0);else if(e.type==="leave")t.drag||(r.preview=null);else if(e.type==="cancel")r.drag=!1,r.preview=null;else if(e.type==="input"||e.type==="change")r.committed=i(e.value),r.preview=null,r.commit=e.type==="change";else if(e.type==="key"){const u=e.key;let h=null;u==="ArrowRight"||u==="ArrowUp"||u==="PageUp"?h=Math.min(s,Math.floor(a+1e-6)+1):u==="ArrowLeft"||u==="ArrowDown"||u==="PageDown"?h=Math.max(0,Math.ceil(a-1e-6)-1):u==="Home"?h=0:u==="End"?h=s:u==="Escape"&&(h=o.rest),h===null?r.handled=!1:(r.committed=h,r.preview=null,r.drag=!1,r.commit=!0)}else r.handled=!1;return r}const Xt=t=>t.preview===null?t.committed:t.preview;function At(t,e){const o=t.states[e],s={};for(const i in t.turns||{})s[i]=o.p&&o.p[i]&&o.p[i].r!==void 0?o.p[i].r:t.turns[i][0];return{vec:o.m||{},values:o.values||{},turn:s,near:e,t:e,exact:!0}}const _t=(t,e,o,s)=>{const i={};for(const r of new Set([...Object.keys(t),...Object.keys(e)])){const a=r in t?t[r]:s(e[r]),u=r in e?e[r]:s(t[r]);i[r]=Array.isArray(a)?a.map((h,q)=>h+(u[q]-h)*o):a+(u-a)*o}return i};function Jt(t,e,o){return o<=0?t:o>=1?e:{vec:_t(t.vec,e.vec,o,()=>Nt),values:_t(t.values,e.values,o,s=>s),turn:_t(t.turn,e.turn,o,s=>s),near:o<.5?t.near:e.near,t:t.t+(e.t-t.t)*o,exact:!1}}function Pt(t,e){const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e))),s=Math.min(t.states.length-1,o+1);return Jt(At(t,o),At(t,s),e-o)}function It(t,e){if(e.exact||!t.template)return t.states[e.near].text;const o=t.states.length;return jt(t.template,{name:t.states[e.near].name,n:e.near+1,count:o,t:o>1?e.t/(o-1):0,values:e.values},t.d||{})}function ge(t,e){if(e.exact)return t.states[e.near].o;const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e.t))),s=t.states[o].s;if(!s||!s.length)return t.states[e.near].o;const i=e.t-o;let r=s[0][1];for(const[a,u]of s)a<=i&&(r=u);return r}function Wt(t,e,o){const s=(t.states[e.near].p||{})[o]||{};if(s.h)return{hidden:!0,variant:null};const i=t.turns&&t.turns[o];if(i){const r=e.turn[o];let a=0;return i.forEach((u,h)=>{Math.abs(u-r)<Math.abs(i[a]-r)-1e-9&&(a=h)}),{hidden:!1,variant:`turn-${a}`}}return{hidden:!1,variant:s.v||"base"}}function ye(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,role:h,setText:q,speak:U,restore:M,now:R,line:z,measure:ot,toView:Y,clocks:Z}=t,A=JSON.parse(a(s,"states")||"null");if(!A||!Array.isArray(A.states)||A.states.length<2)throw new Error("states");const X=a(s,"behavior")==="step",pt=A.states.length,it={count:pt,rest:A.rest,loop:A.loop,input:A.input},ct=u(i,"readout"),ht=u(i,"live"),Q=u(i,"control"),dt=l=>Math.round(l*10)/10,E=[],st=new Map,J=[...r.querySelectorAll("[data-vpk-iso-part]")].map((l,y)=>{const N=a(l,"part"),p=a(l,"of")||N;st.has(p)||(st.set(p,E.length),E.push({name:p,label:a(l,"label")||p}));const x=o.partPoly(l);return{el:l,i:y,id:N,name:p,unit:st.get(p),variant:a(l,"variant"),poly:x,group:l.parentNode,dx:0,dy:0,tf:null,on:!1,shown:!l.hasAttribute("display")}});if(A.states.some(l=>l.o.split(" ").length!==J.length||(l.s||[]).some(([,y])=>y.split(" ").length!==J.length)))throw new Error("order");const f=[...r.querySelectorAll(h("shadow"))].map(l=>{const y=l.closest("[data-vpk-iso-part]");return{el:l,of:a(l,"shadow-for"),on:y?a(y,"of")||a(y,"part"):null,variant:a(l,"variant"),tf:null,shown:!l.hasAttribute("display")}}),S=[],T=[...r.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].map(l=>({el:l,name:a(l,"label-for")||a(l,"arrow-for"),shown:!l.hasAttribute("display")}));for(const l of T){const y=l.el.querySelector(h("leader")),N=J.find(x=>x.id===l.name||x.name===l.name),p=y&&o.parsePolyPath(y.getAttribute("d"));p&&N&&S.push(z(y,p,!1,p.map((x,B)=>B===p.length-1?N:null)))}r.querySelector("[data-vpk-iso-tag-for]")&&S.push(...o.tagLines(o.parsePolyPath,r,J,z));const w=new Map;for(const l of J)w.has(l.group)||w.set(l.group,[]),w.get(l.group).push(l);for(const l of w.values())l.tail=l[l.length-1].el.nextSibling;let H=A.states[A.rest].o,tt=J.slice();const vt=(l,y,N)=>{const p=y.previousSibling;p&&p.nodeType===3&&!p.data.trim()&&l.insertBefore(p,N),l.insertBefore(y,N)},O=l=>{if(l===H)return;H=l;const y=new Map(l.split(" ").map((N,p)=>[Number(N),p]));tt=J.slice().sort((N,p)=>y.get(N.i)-y.get(p.i));for(const[N,p]of w)for(const x of p.slice().sort((B,F)=>y.get(B.i)-y.get(F.i)))vt(N,x.el,p.tail)},ut=(l,y,N)=>{const p=Math.abs(y)>=.05||Math.abs(N)>=.05?`translate(${dt(y)} ${dt(N)})`:null;p!==l.tf&&(l.tf=p,p?l.el.setAttribute("transform",p):l.el.removeAttribute("transform"))},j=(l,y)=>{y!==l.shown&&(l.shown=y,y?l.el.removeAttribute("display"):l.el.setAttribute("display","none"))};function rt(l){const y=E.map(p=>Wt(A,l,p.name)),N=p=>st.has(p)?y[st.get(p)]:null;for(const p of J){const x=l.vec[p.name];p.dx=x?x[0]:0,p.dy=x?x[1]:0,ut(p,p.dx,p.dy);const B=y[p.unit];j(p,!B.hidden&&(p.variant===null||p.variant===B.variant))}for(const p of f){const x=l.vec[p.of]||Nt,B=p.on&&l.vec[p.on]||Nt;ut(p,x[2]-B[2],x[3]-B[3]);const F=N(p.of);F&&j(p,!F.hidden&&(p.variant===null||p.variant===F.variant))}for(const p of T){const x=N(p.name);j(p,!(x&&x.hidden))}for(const p of S){const B=p.movers.some(F=>F&&F.tf)?p.pts.map(([F,V],d)=>{const nt=p.movers[d]&&p.movers[d].tf?p.movers[d]:null;return`${d?"L":"M"}${dt(F+(nt?nt.dx:0))} ${dt(V+(nt?nt.dy:0))}`}).join(""):p.d0;B!==p.d&&(p.d=B,p.el.setAttribute("d",B))}O(ge(A,l))}const b=At(A,A.rest),c={at:A.rest,from:b,cur:b,tw:Z.tween(1),sc:{committed:A.rest,preview:null,drag:!1},sp:Z.spring(A.rest),text:ct?ct.textContent:"",said:null,liveText:null,hover:null,block:null};let C=null;const D=()=>C&&C.wake(),et=()=>X?At(A,c.at):Pt(A,Xt(c.sc)),W=()=>{Q&&(Q.value=String(c.sc.committed),Q.setAttribute("aria-valuetext",It(A,Pt(A,c.sc.committed))))},ft=l=>{l.changed&&(c.from=c.cur,c.at=l.at,c.tw=Z.tween(0),Z.tset(c.tw,1,R(),0,e.reducedMotion()),c.liveText=A.states[c.at].text,c.hover=null,D())},$=l=>{const y=Zt(c.sc,l,it);return c.sc=y,y.commit&&(c.liveText=It(A,Pt(A,y.committed)),l.type!=="input"&&l.type!=="change"&&W()),D(),y},Mt=l=>{const y=ot();return y.width?Math.min(1,Math.max(0,(l.clientX-y.left)/y.width)):0},mt=l=>{const y=et(),[N,p]=Y(l.clientX,l.clientY);let x=null;for(let F=tt.length-1;F>=0;F--){const V=tt[F],d=Wt(A,y,V.name);if(d.hidden||V.variant!==null&&V.variant!==d.variant||V.poly.length<3)continue;const nt=y.vec[V.name]||Nt;if(o.topmostHit([V.poly],[N-nt[0],p-nt[1]])>=0){x=V.unit;break}}x!==c.block&&(c.block=null);const B=c.block===null?x:null;B!==c.hover&&(c.hover=B,D())},Et=X||A.input!=="pointer-x";s.addEventListener("pointermove",l=>{if(!X){if(c.sc.drag)return void $({type:"move",x:Mt(l)});l.pointerType==="mouse"&&A.input==="pointer-x"&&$({type:"hover",x:Mt(l)})}Et&&l.pointerType==="mouse"&&mt(l)}),s.addEventListener("pointerleave",()=>{c.hover=null,c.block=null,X||$({type:"leave"}),D()}),X?s.addEventListener("click",()=>{c.block=c.hover,ft(zt({at:c.at},{type:"click"},it))}):(s.addEventListener("pointerdown",l=>{if(!(A.input==="keys"||l.pointerType==="mouse"&&l.button)){if(s.setPointerCapture&&l.pointerId!==void 0)try{s.setPointerCapture(l.pointerId)}catch{}c.hover=null,$({type:"down",x:Mt(l)})}}),s.addEventListener("pointerup",()=>$({type:"up"})),s.addEventListener("pointercancel",()=>$({type:"cancel"})),Q&&(Q.addEventListener("input",()=>$({type:"input",value:Number(Q.value)})),Q.addEventListener("change",()=>$({type:"change",value:Number(Q.value)})))),s.addEventListener("keydown",l=>{if(!(l.altKey||l.ctrlKey||l.metaKey))if(X){const y=zt({at:c.at},{type:"key",key:l.key},it);if(!y.handled)return;l.preventDefault(),l.stopPropagation(),ft(y)}else{if(!Zt(c.sc,{type:"key",key:l.key},it).handled)return;l.preventDefault(),l.stopPropagation(),$({type:"key",key:l.key})}});let K=!1;const $t=l=>{if(K=l,!l)return D();for(const y of J)y.on=!1,M(y.el);for(const y of T)M(y.el);rt(b)};function Dt(l,y,N){if(K)return!1;const p=N===void 0?e.reducedMotion():N;let x,B;if(X){const V=Z.tval(c.tw,y,p);B=Jt(c.from,At(A,c.at),V),x=!Z.tdone(c.tw,y,p)}else c.sp.t=Xt(c.sc),x=Z.stepS(c.sp,l,p),B=Pt(A,Math.min(pt-1,Math.max(0,c.sp.x)));c.cur=B,rt(B);for(const V of J){const d=V.unit===c.hover;if(d!==V.on){V.on=d;for(const nt of[V.el,...T.filter(lt=>lt.name===V.name||lt.name===V.id).map(lt=>lt.el)])d?nt.classList.add("is-active"):M(nt)}}const F=c.hover!==null?E[c.hover].label:It(A,B);return ct&&F!==c.text&&(c.text=F,q(ct,F)),ht&&c.liveText!==null&&(c.liveText!==c.said&&U(ht,c.liveText),c.said=c.liveText,c.liveText=null),x}return C=e.register(s,Dt,{rest:()=>$t(!0)}),{pose:$t,still:()=>K}}const Yt=600,Pe=400,Gt=4;function be(t,e,o){let s=t,i=!0;if(e.type==="go")s=t+e.by;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"||r==="PageDown"?s=t+1:r==="ArrowLeft"||r==="ArrowUp"||r==="PageUp"?s=t-1:r==="Home"||r==="Escape"?s=0:r==="End"?s=o:i=!1}else i=!1;return s=Math.min(o,Math.max(0,s)),{at:s,handled:i,changed:s!==t}}function xe(t,e,o){if(!t.length)return o.slice();const s=t.map(R=>R[0]),i=t.map(R=>R[1]);let r=Math.min(...s)-e,a=Math.min(...i)-e,u=Math.max(...s)+e-r,h=Math.max(...i)+e-a;const q=o[2]/o[3],U=r+u/2,M=a+h/2;return u/h<q?u=h*q:h=u/q,u<o[2]/Gt&&(u=o[2]/Gt,h=u/q),u>=o[2]?o.slice():(r=Math.min(o[0]+o[2]-u,Math.max(o[0],U-u/2)),a=Math.min(o[1]+o[3]-h,Math.max(o[1],M-h/2)),[r,a,u,h])}function we(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,setText:h,speak:q,keys:U,clocks:M}=t,R=JSON.parse(a(s,"tour")||"null");if(!R||!Array.isArray(R.s)||!R.s.length)throw new Error("tour");const z=R.s.length,ot=r.getAttribute("viewBox"),Y=ot.trim().split(/[\s,]+/).map(Number),Z=u(i,"tour-title"),A=u(i,"tour-text"),X=u(i,"tour-count"),pt=u(i,"live"),it=[...i.querySelectorAll("[data-vpk-iso-tour-go]")],ct=u(i,"tour-controls"),ht=[...r.querySelectorAll("[data-vpk-iso-part]")].map(b=>({el:b,names:[a(b,"part"),a(b,"of")].filter(Boolean)})),Q=new Set,dt=[...r.querySelectorAll("[data-vpk-iso-arrow-for]")],E={at:0,shown:-1,box:Y.slice(),from:Y.slice(),to:Y.slice(),cam:M.tween(1,Yt),fade:0,liveText:null};let st=null,J=!1;const f=()=>st&&st.wake(),S=b=>{const c=/translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)\s*\)/.exec(b.getAttribute("transform")||"");return c?[Number(c[1]),Number(c[2])]:[0,0]},T=b=>{if(!b)return Y.slice();const c=new Set(R.s[b-1].p),C=[];for(const D of ht){if(!D.names.some(ft=>c.has(ft))||D.el.hasAttribute("display"))continue;const[et,W]=S(D.el);for(const[ft,$]of o.partPoly(D.el))C.push([ft+et,$+W])}return xe(C,R.s[b-1].d,Y)},w=(b,c)=>{if(c!==Q.has(b)){if(c){Q.add(b),b.classList.add("is-tour");return}Q.delete(b),b.classList.remove("is-tour"),b.classList.length||b.removeAttribute("class")}},H=b=>{const c=new Set(b?R.s[b-1].p:[]);for(const C of ht)w(C.el,C.names.some(D=>c.has(D)));for(const C of dt)w(C,c.has(a(C,"arrow-for")));b?s.setAttribute("data-vpk-iso-touring",""):s.removeAttribute("data-vpk-iso-touring")},tt=b=>{const c=et=>Math.round(et*10)/10,D=b.every((et,W)=>Math.abs(et-Y[W])<.05)?ot:b.map(c).join(" ");r.getAttribute("viewBox")!==D&&r.setAttribute("viewBox",D)},vt=(b,c)=>{const C=b?R.s[b-1]:null;Z&&(h(Z,C?C.t:"Overview"),E.fade=c?0:E.fade===1?2:1,E.fade?Z.setAttribute("data-vpk-iso-tour-fade",String(E.fade)):Z.removeAttribute("data-vpk-iso-tour-fade")),A&&h(A,C?C.x:R.o),X&&h(X,`${b} / ${z}`);for(const D of it){const et=Number(D.getAttribute("data-vpk-iso-tour-go"));D.setAttribute("aria-disabled",String(b+et<0||b+et>z))}},O=b=>{const c=be(E.at,b,z);if(!c.handled)return c;if(c.changed){E.at=c.at;const C=c.at?R.s[c.at-1]:null;E.liveText=C?`Step ${c.at} of ${z}: ${C.t}. ${C.x}`:`Overview. ${R.o}`,f()}return c};for(const b of it)b.addEventListener("click",()=>{O({type:"go",by:Number(b.getAttribute("data-vpk-iso-tour-go"))})});const ut=b=>{b.altKey||b.ctrlKey||b.metaKey||O({type:"key",key:b.key}).handled&&(b.preventDefault(),b.stopPropagation())};ct&&ct.addEventListener("keydown",ut),U&&s.addEventListener("keydown",ut);function j(b,c,C){if(J)return!1;const D=C===void 0?e.reducedMotion():C;E.at!==E.shown&&(E.shown=E.at,E.from=E.box.slice(),E.to=T(E.at),E.cam={from:0,to:1,t0:c,dur:Yt},H(E.at),vt(E.at,D));const et=M.tval(E.cam,c,D);return E.box=E.from.map((W,ft)=>W+(E.to[ft]-W)*et),tt(E.box),pt&&E.liveText!==null&&(q(pt,E.liveText),E.liveText=null),!M.tdone(E.cam,c,D)}const rt=b=>{if(J=b,!b)return E.shown=-1,E.box=Y.slice(),f();H(0),tt(Y)};return st=e.register(s,j,{rest:()=>rt(!0)}),{pose:rt,still:()=>J}}return{createIsoRuntime:ve,hull:St,padHull:Kt,parsePolyPath:Ft,parseVec:ie,topmostHit:le,blink:me,tagLines:he,mountStates:ye,mountTour:we,partPoly:ae}})();window.vpkIso??=kit.createIsoRuntime(window,getFrameLoop(window),kit)})();
+</script>
+<!-- vpk-iso:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 /*

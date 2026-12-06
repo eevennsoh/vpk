@@ -112,7 +112,7 @@ Use these when the reader inspects a thing rather than data. As step figures the
 | Hardware shell / product surface | `illustrations/isometric-device.html` |
 | Layered component stack | `illustrations/exploded-assembly.html` |
 | Mechanism with dimension and leader lines | `illustrations/annotated-mechanism.html` |
-| Cutaway material section | `illustrations/hatched-cross-section.html` |
+| Cutaway material section | `illustrations/cutaway-section.html` |
 | Architecture pipeline / module flow | `illustrations/isometric-pipeline.html` |
 | An exploded isometric stack | `illustrations/iso-exploded-stack.html` |
 | An assembly-manual step / exploded product | `illustrations/iso-flatpack-shelf.html`, `illustrations/iso-phone-anatomy.html` |

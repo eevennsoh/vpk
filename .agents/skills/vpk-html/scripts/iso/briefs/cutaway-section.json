@@ -1,0 +1,176 @@
+{
+	"schema": "vpk-iso-brief/1",
+	"id": "cutaway-section",
+	"figId": "FIG_001",
+	"title": "Inside an insulated pipe",
+	"label": "Isometric insulated pipe on two saddles, cut open along its top so its layers show: a thin outer jacket, a thick insulation layer and the steel carrier pipe inside. The carrier pipe is accented.",
+	"caption": "The steel carrier pipe holds the flow; the thick insulation around it and the thin jacket over that are there to keep its heat in.",
+	"camera": {
+		"preset": "dimetric",
+		"scale": "fit"
+	},
+	"parts": [
+		{
+			"id": "saddle-a",
+			"kind": "box",
+			"at": [
+				44,
+				-16,
+				0
+			],
+			"size": [
+				14,
+				32,
+				12
+			],
+			"r": 2,
+			"fixed": true,
+			"label": "Saddle"
+		},
+		{
+			"id": "saddle-b",
+			"kind": "box",
+			"at": [
+				142,
+				-16,
+				0
+			],
+			"size": [
+				14,
+				32,
+				12
+			],
+			"r": 2,
+			"fixed": true
+		},
+		{
+			"id": "carrier",
+			"kind": "lathe",
+			"axis": "x",
+			"up": [
+				0,
+				0,
+				1
+			],
+			"at": [
+				0,
+				0,
+				32
+			],
+			"profile": [
+				[
+					0,
+					9
+				],
+				[
+					200,
+					9
+				]
+			],
+			"closed": false,
+			"label": "Carrier pipe"
+		},
+		{
+			"id": "insulation",
+			"kind": "cylinder",
+			"axis": "x",
+			"up": [
+				0,
+				0,
+				1
+			],
+			"at": [
+				20,
+				0,
+				32
+			],
+			"size": [
+				18,
+				18,
+				160
+			],
+			"cutaway": {
+				"from": -90,
+				"to": 0,
+				"wall": 8.5,
+				"hatch": 3
+			},
+			"label": "Insulation"
+		},
+		{
+			"id": "jacket",
+			"kind": "cylinder",
+			"axis": "x",
+			"up": [
+				0,
+				0,
+				1
+			],
+			"at": [
+				36,
+				0,
+				32
+			],
+			"size": [
+				20,
+				20,
+				128
+			],
+			"cutaway": {
+				"from": -110,
+				"to": 20,
+				"wall": 1.5
+			},
+			"label": "Jacket"
+		}
+	],
+	"focal": "carrier",
+	"labels": [
+		{
+			"text": "Jacket",
+			"target": "jacket",
+			"side": "right"
+		},
+		{
+			"text": "Insulation",
+			"target": "insulation",
+			"side": "left"
+		},
+		{
+			"text": "Carrier pipe",
+			"target": "carrier",
+			"side": "left"
+		},
+		{
+			"text": "Saddle",
+			"target": "saddle-a",
+			"side": "left"
+		}
+	],
+	"assemble": {
+		"layers": [
+			[
+				"saddle-a",
+				"saddle-b"
+			],
+			[
+				"carrier"
+			],
+			[
+				"insulation"
+			],
+			[
+				"jacket"
+			]
+		]
+	},
+	"interact": {
+		"behavior": "select",
+		"rest": "Pipe at rest",
+		"lift": 10
+	},
+	"meta": {
+		"margin": "[ CUTAWAY ]",
+		"corner": "VPK-HTML"
+	}
+}

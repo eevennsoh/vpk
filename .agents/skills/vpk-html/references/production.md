@@ -81,7 +81,7 @@ Chromium caps URLs at 2 MiB (2,097,152 characters). A viewer that opens HTML as 
 ## One-shot and generator scripts
 
 - Generators (`build-illustrations.mjs`) regenerate from source and drop later in-place migrations: review their diff and finish with `--refresh-library`.
-- `build-illustrations.mjs` (v2) writes only the iso-kit brief exemplars by default, through the runtime pipeline; `--check` exits 1 on drift and `--legacy` also rewrites the five hand-drawn exemplars (review that diff). An iso figure in a story is a step figure: its build file passes `buildFigure({ brief, fragment: true }).region` ([illustrations § Iso drawings as step figures](illustrations.md#iso-drawings-as-step-figures)). Lint the skill scripts explicitly, because `pnpm run lint` skips `.agents/`:
+- `build-illustrations.mjs` (v2) writes only the iso-kit brief exemplars by default, through the runtime pipeline; `--check` exits 1 on drift. An iso figure in a story is a step figure: its build file passes `buildFigure({ brief, fragment: true }).region` ([illustrations § Iso drawings as step figures](illustrations.md#iso-drawings-as-step-figures)). Lint the skill scripts explicitly, because `pnpm run lint` skips `.agents/`:
   `./node_modules/.bin/eslint --max-warnings 0 .agents/skills/vpk-html/scripts/iso`. `build.mjs --check-iso`
   exits 0 when clean, 1 on errors under `--strict`, and 2 for a missing file or bad usage.
 - The iso kit has one style (`manual`, `references/illustrations.md` § 7 "Style"); there is no preset to choose or compare.

@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Exploded Assembly · vpk-html illustration</title>
+<title>Anatomy of a keyboard key · vpk-html illustration</title>
 <meta name="author" content="vpk-html">
-<meta name="description" content="An exploded component stack with indefinite SMIL transforms started only when motion is allowed.">
+<meta name="description" content="One key of a keyboard pulled apart along its press axis: keycap, stem, spring, switch housing, plate and circuit board. Hover to pull it further apart; the orange stem is the one part that moves when the key is pressed.">
 <meta name="keywords" content="vpk-html, technical illustration, exploded-assembly">
 <meta name="generator" content="vpk-html">
+<meta name="vpk-figure-engine" content="iso-kit">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -1283,7 +1284,7 @@ main {
 	font-family: var(--font-body);
 	font-size: 13px;
 	letter-spacing: 0;
-	
+	text-transform: none;
 }
 
 h1 {
@@ -1329,893 +1330,362 @@ svg[data-vpk-illustration] {
 	body { background: var(--paper); padding: 18mm; }
 	.figure-frame { break-inside: avoid; }
 }
-/* vpk-algebrica-v2:start */
-/* algebrica component vocabulary */
-.post-header {
-	margin-bottom: 50px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text);
-	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 2px;
-	line-height: 1.4;
-	margin-bottom: 60px;
-	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 20px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 60px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 50px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 24px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 20px;
-	text-align: left;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 25px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
-}
-
-a,
-a:visited {
-	color: var(--link);
-	text-decoration-line: none;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-a:hover {
-	color: var(--ink);
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	color: var(--link);
-	text-decoration-line: underline;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
-	color: var(--ink);
-	text-decoration-color: currentColor;
-}
-
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none;
-}
-
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
-.eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
-.sidebar-list a:hover,
-.sidebar__bottom-links a:hover,
-.docnav-controls a:hover,
-.docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
-	color: var(--muted-text);
-}
-
-a:focus-visible,
-button:focus-visible,
-[role="button"]:focus-visible {
-	border-radius: 2px;
-	box-shadow: 0 0 0 2px var(--focus-ring);
-	outline: 0;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule);
-	border-collapse: collapse;
-	border-radius: 0;
-	box-shadow: none;
-	font-family: var(--font-body);
-	font-size: 12px;
-	margin: 0 auto 30px;
-	width: auto;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule);
-	padding: 8px 12px;
-	text-align: center;
-	vertical-align: middle;
-	white-space: nowrap;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header);
-	font-weight: 500;
-}
-
-figure,
-.pb-svg {
-	display: flex;
-	justify-content: center;
-	margin: 0 0 30px;
-	text-align: center;
-}
-
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
-	display: block;
-	height: auto;
-	max-width: 100%;
-}
-
-figcaption {
-	color: var(--muted-text);
-	font-size: 13px;
-	line-height: 1.4;
-	margin-top: 12px;
-	max-width: 62ch;
-	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
-}
-
-.module-index__title {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-	padding-top: 40px;
-}
-
-.module-index-section {
-	margin-bottom: 50px;
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: 32px;
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font-size: 15px;
-	font-weight: 600;
-	padding-bottom: 6px;
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: 15px;
-	gap: 5px;
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: 13px;
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.35;
-	white-space: nowrap;
-}
-
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
-button {
-	align-items: center;
-	background: transparent;
-	border: 2px solid var(--pill-border);
-	border-radius: 24px;
-	color: var(--muted-text);
-	display: inline-flex;
-	font-family: var(--font-body);
-	font-size: 13px;
-	font-weight: 500;
-	height: 34px;
-	justify-content: center;
-	padding: 0 14px;
-	transition: background-color 180ms ease, opacity 180ms ease;
-}
-
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 60px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
-html,
-body {
-	background: var(--paper-background) !important;
-	color: var(--ink) !important;
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	line-height: 23px !important;
-	letter-spacing: 0 !important;
-}
-
-body {
-	min-height: 100vh;
-}
-
-p,
-li,
-dd,
-dt,
-blockquote {
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	hyphens: auto !important;
-	line-height: 23px !important;
-	overflow-wrap: break-word !important;
-}
-
-.post-content p,
-.post-section p,
-.prose p,
-article p {
-	text-align: justify !important;
-}
-
-h1,
-.cover-title,
-.doc-title,
-.resume-name,
-.deck-cover .title,
-.hero h1,
-.title-block h1,
-.letter-subject,
-.masthead-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 36px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-h2,
-.section-title,
-.module-title,
-.panel-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 24px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.3 !important;
-}
-
-h3,
-.card-title,
-.metric-title {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 19px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.28 !important;
-}
-
-h4,
-h5,
-h6 {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.35 !important;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text) !important;
-	font-family: var(--font-mono) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	letter-spacing: 2px !important;
-	line-height: 1.4 !important;
-	text-transform: uppercase !important;
-}
-
-.label,
-.meta,
-.meta-mono,
-.figure-tag,
-.fig-num,
-.gutter-tag,
-.margin-label,
-.section-kicker,
-.source-label,
-.caption,
-.tag,
-.badge,
-.pill,
-.chip,
-.stat-label,
-.vpk-presenter-kicker {
-	color: var(--muted-text) !important;
-	font-family: var(--font-body) !important;
-	font-size: 13px !important;
-	font-weight: 400 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-code,
-kbd,
-samp,
-pre,
-.mono,
-.meta-mono,
-.fig-num,
-.gutter-tag,
-svg text {
-	font-family: var(--font-mono) !important;
-}
-
-a,
-a:visited {
-	color: var(--link) !important;
-	text-decoration-line: none !important;
-	text-decoration-color: transparent !important;
-	text-decoration-thickness: 1px !important;
-	text-underline-offset: 4px !important;
-}
-
-a:hover {
-	color: var(--ink) !important;
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	text-decoration-line: underline !important;
-	text-decoration-color: transparent !important;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover,
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor !important;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none !important;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule) !important;
-	border-collapse: collapse !important;
-	border-radius: 0 !important;
-	box-shadow: none !important;
-	font-family: var(--font-body) !important;
-	font-size: 12px !important;
-	margin: 0 auto 30px !important;
-	width: auto !important;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule) !important;
-	padding: 8px 12px !important;
-	text-align: center !important;
-	vertical-align: middle !important;
-	white-space: nowrap !important;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header) !important;
-	font-weight: 500 !important;
-}
-
-figure,
-.pb-svg {
-	display: flex !important;
-	justify-content: center !important;
-	margin: 0 0 30px !important;
-	text-align: center !important;
-}
-
-figure {
-	align-items: center !important;
-	flex-direction: column !important;
-}
-
-.review-code,
-.code-card {
-	background: var(--code-surface) !important;
-	border-radius: 8px !important;
-	font-family: var(--font-mono) !important;
-	font-size: 14px !important;
-	font-weight: 500 !important;
-	padding: 30px !important;
-}
-
-.frame,
-.page,
-section,
-.card,
-.metric,
-.metric-card,
-.header,
-.hero,
-.cover,
-.doc-cover,
-.quote,
-.pull-quote,
-.callout,
-.verdict,
-.panel {
-	box-shadow: none !important;
-}
-/* vpk-algebrica-v2:end */
 </style>
 </head>
 <body data-vpk-motion="document">
 <main>
 	<p class="eyebrow">technical illustration · exploded-assembly</p>
-	<h1>Exploded Assembly</h1>
-	<p class="summary">An exploded component stack with indefinite SMIL transforms started only when motion is allowed.</p>
-	<figure class="figure-frame">
-		<svg data-vpk-illustration data-vpk-smil-stagger="90" viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exploded assembly with three isometric plates moving into assembled position.">
-			<g>
-				<path d="M180 158 350 104 520 158 350 220Z" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-				<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="240ms" values="0 -46; 0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-			</g>
-			<g>
-				<path d="M180 216 350 162 520 216 350 278Z" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-				<path d="M250 218h200" stroke="var(--ill-hatch)" stroke-width="2" stroke-dasharray="10 10"/>
-				<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="240ms" values="0 0; 0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-			</g>
-			<g>
-				<path d="M180 274 350 220 520 274 350 336Z" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-				<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="240ms" values="0 46; 0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-			</g>
-			<path d="M112 158h60M112 216h60M112 274h60" stroke="var(--ill-line)" stroke-dasharray="24 6"/>
-			<text x="66" y="162" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">top</text>
-			<text x="52" y="220" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">core</text>
-			<text x="44" y="278" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">base</text>
-		</svg>
-		<figcaption class="caption">An exploded component stack with indefinite SMIL transforms started only when motion is allowed.</figcaption>
+	<h1>Anatomy of a keyboard key</h1>
+	<p class="summary">One key of a keyboard pulled apart along its press axis: keycap, stem, spring, switch housing, plate and circuit board. Hover to pull it further apart; the orange stem is the one part that moves when the key is pressed.</p>
+	<!-- vpk-figure:begin engine="iso-kit" id="exploded-assembly" -->
+	<figure class="vpk-iso-plate vpk-iso-plate--manual" id="vpk-iso-exploded-assembly" data-vpk-engine="iso-kit" data-vpk-figure="exploded-assembly" data-vpk-fig-id="FIG_001" data-vpk-camera="45 30" data-vpk-block data-vpkh-no-lightbox>
+		<div class="vpk-iso-frame" data-vpk-review-ignore>
+			<div class="vpk-iso-stage" data-vpk-iso-stage data-vpk-iso-behavior="explode" role="group" aria-roledescription="interactive figure" aria-label="Anatomy of a keyboard key. Point at the figure to separate the parts (tap on touch), or use the Gap slider to set it." data-vpk-review-ignore>
+				<svg data-vpk-illustration data-vpk-iso data-vpk-iso-id="exploded-assembly" data-vpk-iso-style="manual" data-vpk-iso-zdepth="0.5" data-vpk-smil-arm data-vpk-smil-stagger="0" data-vpk-iso-narrow viewBox="0 0 720 450" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One keyboard key pulled apart along its press axis: keycap, switch stem, spring, switch housing, mounting plate and circuit board, with dashed guides. The switch stem is accented." style="--vpk-iso-crop-w: 233.2%; --vpk-iso-crop-x: -57%; --vpk-iso-w: 1080px; --vpk-iso-tag-scale: 1">
+					<defs>
+						<marker id="vpk-iso-exploded-assembly-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-line)"/>
+						</marker>
+						<marker id="vpk-iso-exploded-assembly-arrow-accent" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-accent)" stroke="var(--ill-line)" stroke-width="1"/>
+						</marker>
+						<clipPath id="vpk-iso-exploded-assembly-recv-pcb">
+							<path d="M441 346.4L441.4 346.6L441.6 346.9L441.8 347.1L441.8 347.4L441.8 347.6L441.6 347.9L441.4 348.1L441 348.3L332.4 402.6L332 402.8L331.5 402.9L331 403L330.5 403L330 403L329.5 402.9L329 402.8L328.6 402.6L220 348.3L219.7 348.1L219.4 347.9L219.3 347.6L219.2 347.4L219.3 347.1L219.4 346.9L219.7 346.6L220 346.4L328.6 292.1L329 292L329.5 291.8L330 291.8L330.5 291.7L331 291.8L331.5 291.8L332 292L332.4 292.1Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-exploded-assembly-recv-plate">
+							<path d="M433.5 315.7L433.9 315.9L434.1 316.1L434.3 316.4L434.3 316.6L434.3 316.9L434.1 317.1L433.9 317.4L433.5 317.6L332.4 368.2L332 368.3L331.5 368.4L331 368.5L330.5 368.5L330 368.5L329.5 368.4L329 368.3L328.6 368.2L227.5 317.6L227.2 317.4L226.9 317.1L226.8 316.9L226.7 316.6L226.8 316.4L226.9 316.1L227.2 315.9L227.5 315.7L328.6 265.1L329 265L329.5 264.8L330 264.8L330.5 264.7L331 264.8L331.5 264.8L332 265L332.4 265.1Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-exploded-assembly-recv-housing">
+							<path d="M379.2 255.6L379.9 256L380.4 256.4L380.7 256.9L380.8 257.5L380.7 258L380.4 258.5L379.9 258.9L379.2 259.3L334.3 281.8L333.5 282.1L332.5 282.4L331.5 282.5L330.5 282.6L329.5 282.5L328.5 282.4L327.6 282.1L326.8 281.8L281.8 259.3L281.2 258.9L280.7 258.5L280.4 258L280.3 257.5L280.4 256.9L280.7 256.4L281.2 256L281.8 255.6L326.8 233.1L327.6 232.8L328.5 232.5L329.5 232.4L330.5 232.3L331.5 232.4L332.5 232.5L333.5 232.8L334.3 233.1Z"/>
+						</clipPath>
+					</defs>
+					<g data-vpk-iso-scene>
+						<g data-vpk-iso-shadows fill="color-mix(in srgb, var(--ill-line) 12%, var(--paper))">
+							<g data-vpk-iso-shadow-enter="0">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="pcb" data-vpk-iso-cast="0 0" d="M219.2 354.3L219.3 354L219.4 353.8L219.7 353.5L220 353.3L328.6 299L329 298.8L329.5 298.7L330 298.6L330.5 298.6L331 298.6L331.5 298.7L332 298.8L332.4 299L441 353.3L441.4 353.5L442.6 354.4L442.8 354.6L443 354.9L443 355.1L443 355.4L442.8 355.6L442.6 355.9L442.2 356.1L333.6 410.4L333.2 410.6L332.7 410.7L332.2 410.8L331.7 410.8L331.2 410.8L330.7 410.7L330.3 410.6L329.9 410.4L221.2 356.1L220.9 355.9L219.7 355L219.4 354.8L219.3 354.5Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;0 0;0 0" keyTimes="0;0.438;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="1">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="plate" data-vpk-iso-cast="4.9 3.5" d="M232.6 358.5L232.6 358.2L232.8 357.9L233 357.7L233.4 357.5L334.5 306.9L334.9 306.8L335.4 306.7L335.9 306.6L336.4 306.6L336.9 306.6L337.4 306.7L337.8 306.8L338.2 306.9L439.4 357.5L439.7 357.7L440.5 358.3L440.8 358.5L440.9 358.8L441 359L440.9 359.3L440.8 359.5L440.5 359.8L440.2 360L339.1 410.5L338.7 410.7L338.2 410.8L337.7 410.9L337.2 410.9L336.7 410.9L336.2 410.8L335.7 410.7L335.3 410.5L234.2 360L233.8 359.8L233 359.2L232.8 359L232.6 358.7Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.113;0.55;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.113" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="2">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="housing" data-vpk-iso-cast="10.6 7.6" d="M290.9 361.9L291 361.4L291.3 360.9L291.8 360.4L292.5 360L337.4 337.5L338.2 337.2L339.2 337L340.1 336.8L341.2 336.8L342.2 336.8L343.2 337L344.1 337.2L344.9 337.5L389.9 360L390.5 360.4L397.1 365.1L397.5 365.5L397.8 366L397.9 366.5L397.8 367.1L397.5 367.5L397.1 368L396.4 368.4L351.4 390.9L350.6 391.2L349.7 391.5L348.7 391.6L347.7 391.7L346.7 391.6L345.7 391.5L344.7 391.2L343.9 390.9L299 368.4L298.3 368L291.8 363.4L291.3 362.9L291 362.4Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.225;0.663;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.225" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="4">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M359.7 371.4L369.1 366.7L376.6 370.5L381.5 373.9L372.1 378.6L364.6 374.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M359.7 371.4L376.6 379.8L381.5 383.3L374 387.1L364.6 382.4L359.7 378.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M342.9 379.8L352.2 375.1L359.7 371.4L364.6 374.9L364.6 382.4L355.3 387.1L347.8 383.3Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M342.9 370.5L350.4 366.7L359.7 371.4L364.6 374.9L357.1 378.6L347.8 373.9Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="5">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="cap" data-vpk-iso-cast="28.5 20.4" d="M291.4 381.3L291.7 380L292.5 378.8L293.7 377.6L295.3 376.6L359 344.8L361 344L363.3 343.3L365.8 343L368.4 342.8L371 343L373.4 343.3L375.7 344L377.7 344.8L441.4 376.6L443.1 377.6L448 381.1L449.2 382.3L449.9 383.5L450.2 384.8L449.9 386.1L449.2 387.3L448 388.5L446.3 389.5L382.6 421.3L380.6 422.1L378.3 422.8L375.8 423.1L373.3 423.3L370.7 423.1L368.2 422.8L365.9 422.1L363.9 421.3L300.2 389.5L298.6 388.5L293.7 385L292.5 383.8L291.7 382.6Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0" keyTimes="0;0.563;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.563" calcMode="discrete" fill="freeze"/>
+							</g>
+						</g>
+						<g data-vpk-iso-enter="0">
+							<g data-vpk-iso-part="pcb" data-vpk-iso-depth="37.5" data-vpk-iso-explode="0 0" data-vpk-iso-label="Circuit board">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M219.2 347.4L219.3 347.1L219.4 346.9L219.7 346.6L220 346.4L328.6 292.1L329 292L329.5 291.8L330 291.8L330.5 291.7L331 291.8L331.5 291.8L332 292L332.4 292.1L441 346.4L441.4 346.6L441.6 346.9L441.8 347.1L441.8 347.4L441.8 354.3L441.8 354.5L441.6 354.8L441.4 355L441 355.2L332.4 409.5L332 409.7L331.5 409.8L331 409.9L330.5 409.9L330 409.9L329.5 409.8L329 409.7L328.6 409.5L220 355.2L219.7 355L219.4 354.8L219.3 354.5L219.2 354.3Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M441.8 354.3L441.8 354.5L441.8 347.6L441.8 347.4ZM441.8 354.5L441.6 354.8L441.6 347.9L441.8 347.6ZM441.6 354.8L441.4 355L441.4 348.1L441.6 347.9ZM441.4 355L441 355.2L441 348.3L441.4 348.1ZM441 355.2L332.4 409.5L332.4 402.6L441 348.3ZM332.4 409.5L332 409.7L332 402.8L332.4 402.6ZM332 409.7L331.5 409.8L331.5 402.9L332 402.8ZM331.5 409.8L331 409.9L331 403L331.5 402.9ZM331 409.9L330.5 409.9L330.5 403L331 403Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M441 346.4L441.4 346.6L441.6 346.9L441.8 347.1L441.8 347.4L441.8 347.6L441.6 347.9L441.4 348.1L441 348.3L332.4 402.6L332 402.8L331.5 402.9L331 403L330.5 403L330 403L329.5 402.9L329 402.8L328.6 402.6L220 348.3L219.7 348.1L219.4 347.9L219.3 347.6L219.2 347.4L219.3 347.1L219.4 346.9L219.7 346.6L220 346.4L328.6 292.1L329 292L329.5 291.8L330 291.8L330.5 291.7L331 291.8L331.5 291.8L332 292L332.4 292.1Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-exploded-assembly-recv-pcb)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="plate" data-vpk-iso-cast="4.9 3.5" d="M231.4 350.7L231.4 350.4L231.6 350.2L231.8 350L232.1 349.8L333.3 299.2L333.7 299L334.1 298.9L334.6 298.8L335.2 298.8L335.7 298.8L336.2 298.9L336.6 299L337 299.2L438.2 349.8L438.5 350L439.3 350.5L439.6 350.8L439.7 351L439.8 351.3L439.7 351.5L439.6 351.8L439.3 352L439 352.2L337.8 402.8L337.4 403L337 403.1L336.5 403.2L336 403.2L335.4 403.2L335 403.1L334.5 403L334.1 402.8L232.9 352.2L232.6 352L231.8 351.4L231.6 351.2L231.4 351Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.113;0.55;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.113" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="housing" data-vpk-iso-cast="10.6 7.6" d="M289.7 354.1L289.8 353.6L290.1 353.1L290.6 352.7L291.3 352.3L336.2 329.8L337 329.4L337.9 329.2L338.9 329.1L340 329L341 329.1L342 329.2L342.9 329.4L343.7 329.8L388.7 352.3L389.3 352.7L395.8 357.3L396.3 357.8L396.6 358.3L396.7 358.8L396.6 359.3L396.3 359.8L395.8 360.3L395.2 360.7L350.2 383.1L349.4 383.5L348.5 383.7L347.5 383.9L346.5 383.9L345.4 383.9L344.4 383.7L343.5 383.5L342.7 383.1L297.8 360.7L297.1 360.3L290.6 355.6L290.1 355.1L289.8 354.6Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.225;0.663;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.225" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M358.5 363.6L367.9 359L375.4 362.7L380.3 366.2L370.9 370.9L363.4 367.1Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M358.5 363.6L375.4 372.1L380.3 375.6L372.8 379.3L363.4 374.6L358.5 371.1Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M341.7 372.1L358.5 363.6L363.4 367.1L363.4 374.6L354 379.3L346.5 375.6Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" d="M341.7 362.7L349.2 359L358.5 363.6L363.4 367.1L355.9 370.9L346.5 366.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="5">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="cap" data-vpk-iso-cast="28.5 20.4" d="M290.2 373.5L290.5 372.3L291.2 371L292.5 369.9L294.1 368.9L357.8 337L359.8 336.2L362.1 335.6L364.6 335.2L367.2 335.1L369.7 335.2L372.2 335.6L374.5 336.2L376.5 337L440.2 368.9L441.9 369.9L446.7 373.4L448 374.5L448.7 375.7L449 377L448.7 378.3L448 379.6L446.7 380.7L445.1 381.7L381.4 413.6L379.4 414.4L377.1 415L374.6 415.4L372 415.5L369.5 415.4L367 415L364.7 414.4L362.7 413.6L299 381.7L297.3 380.7L292.5 377.2L291.2 376.1L290.5 374.8Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0" keyTimes="0;0.563;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.563" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M441.8 347.4L441.8 347.6L441.6 347.9L441.4 348.1L441 348.3L332.4 402.6L332 402.8L331.5 402.9L331 403L330.5 403L330 403L329.5 402.9L329 402.8L328.6 402.6L220 348.3L219.7 348.1L219.4 347.9L219.3 347.6L219.2 347.4" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M219.2 347.4L219.3 347.1L219.4 346.9L219.7 346.6L220 346.4L328.6 292.1L329 292L329.5 291.8L330 291.8L330.5 291.7L331 291.8L331.5 291.8L332 292L332.4 292.1L441 346.4L441.4 346.6L441.6 346.9L441.8 347.1L441.8 347.4M441.8 354.3L441.8 354.5L441.6 354.8L441.4 355L441 355.2L332.4 409.5L332 409.7L331.5 409.8L331 409.9L330.5 409.9L330 409.9L329.5 409.8L329 409.7L328.6 409.5L220 355.2L219.7 355L219.4 354.8L219.3 354.5L219.2 354.3M441.8 347.4L441.8 354.3M219.2 347.4L219.2 354.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="mark" d="M326.8 304.3L371.7 326.8L349.2 338M244.3 345.5L274.3 360.5" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="dot" d="M319.3 373.6a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0ZM334.3 381.1a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -68.8;0 0;0 0" keyTimes="0;0.438;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.113" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="1">
+							<g data-vpk-iso-fade>
+								<path data-vpk-iso-role="guide" data-vpk-iso-from="plate" data-vpk-iso-to="pcb" d="M226.7 321.2L226.7 347.4M434.3 321.2L434.3 347.4" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" stroke-dasharray="3 3"/>
+								<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1600ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-part="plate" data-vpk-iso-depth="44.4" data-vpk-iso-explode="0 -27.5" data-vpk-iso-label="Plate">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M226.7 316.6L226.8 316.4L226.9 316.1L227.2 315.9L227.5 315.7L328.6 265.1L329 265L329.5 264.8L330 264.8L330.5 264.7L331 264.8L331.5 264.8L332 265L332.4 265.1L433.5 315.7L433.9 315.9L434.1 316.1L434.3 316.4L434.3 316.6L434.3 321.2L434.3 321.5L434.1 321.7L433.9 322L433.5 322.2L332.4 372.7L332 372.9L331.5 373L331 373.1L330.5 373.1L330 373.1L329.5 373L329 372.9L328.6 372.7L227.5 322.2L227.2 322L226.9 321.7L226.8 321.5L226.7 321.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M434.3 321.2L434.3 321.5L434.3 316.9L434.3 316.6ZM434.3 321.5L434.1 321.7L434.1 317.1L434.3 316.9ZM434.1 321.7L433.9 322L433.9 317.4L434.1 317.1ZM433.9 322L433.5 322.2L433.5 317.6L433.9 317.4ZM433.5 322.2L332.4 372.7L332.4 368.2L433.5 317.6ZM332.4 372.7L332 372.9L332 368.3L332.4 368.2ZM332 372.9L331.5 373L331.5 368.4L332 368.3ZM331.5 373L331 373.1L331 368.5L331.5 368.4ZM331 373.1L330.5 373.1L330.5 368.5L331 368.5Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M433.5 315.7L433.9 315.9L434.1 316.1L434.3 316.4L434.3 316.6L434.3 316.9L434.1 317.1L433.9 317.4L433.5 317.6L332.4 368.2L332 368.3L331.5 368.4L331 368.5L330.5 368.5L330 368.5L329.5 368.4L329 368.3L328.6 368.2L227.5 317.6L227.2 317.4L226.9 317.1L226.8 316.9L226.7 316.6L226.8 316.4L226.9 316.1L227.2 315.9L227.5 315.7L328.6 265.1L329 265L329.5 264.8L330 264.8L330.5 264.7L331 264.8L331.5 264.8L332 265L332.4 265.1Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-exploded-assembly-recv-plate)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="housing" data-vpk-iso-cast="10.6 7.6" data-vpk-iso-cast-on="4.9 3.5" d="M284.2 319.5L284.3 319L284.7 318.5L285.1 318L285.8 317.6L330.8 295.1L331.6 294.8L332.5 294.6L333.5 294.4L334.5 294.4L335.5 294.4L336.5 294.6L337.4 294.8L338.2 295.1L383.2 317.6L383.9 318L390.4 322.7L390.9 323.1L391.2 323.6L391.3 324.1L391.2 324.7L390.9 325.2L390.4 325.6L389.7 326L344.8 348.5L344 348.8L343 349.1L342 349.2L341 349.3L340 349.2L339 349.1L338.1 348.8L337.3 348.5L292.3 326L291.7 325.6L285.1 321L284.7 320.5L284.3 320Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.225;0.663;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.225" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="4.9 3.5" d="M353.1 329L362.4 324.3L369.9 328.1L374.8 331.6L365.4 336.2L358 332.5Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="4.9 3.5" d="M353.1 329L369.9 337.4L374.8 340.9L367.3 344.7L358 340L353.1 336.5Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="4.9 3.5" d="M336.2 337.4L353.1 329L358 332.5L358 340L348.6 344.7L341.1 340.9Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="4.9 3.5" d="M336.2 328.1L343.7 324.3L353.1 329L358 332.5L350.5 336.2L341.1 331.6Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="5">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="cap" data-vpk-iso-cast="28.5 20.4" data-vpk-iso-cast-on="4.9 3.5" d="M284.8 338.9L285 337.6L285.8 336.4L287 335.2L288.6 334.2L352.3 302.4L354.3 301.6L356.6 300.9L359.1 300.6L361.7 300.4L364.3 300.6L366.8 300.9L369.1 301.6L371.1 302.4L434.7 334.2L436.4 335.2L441.3 338.7L442.5 339.9L443.3 341.1L443.5 342.4L443.3 343.7L442.5 344.9L441.3 346.1L439.6 347.1L375.9 378.9L373.9 379.7L371.7 380.4L369.2 380.7L366.6 380.9L364 380.7L361.5 380.4L359.2 379.7L357.2 378.9L293.5 347.1L291.9 346.1L287 342.6L285.8 341.4L285 340.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0" keyTimes="0;0.563;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.563" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M434.3 316.6L434.3 316.9L434.1 317.1L433.9 317.4L433.5 317.6L332.4 368.2L332 368.3L331.5 368.4L331 368.5L330.5 368.5L330 368.5L329.5 368.4L329 368.3L328.6 368.2L227.5 317.6L227.2 317.4L226.9 317.1L226.8 316.9L226.7 316.6" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M226.7 316.6L226.8 316.4L226.9 316.1L227.2 315.9L227.5 315.7L328.6 265.1L329 265L329.5 264.8L330 264.8L330.5 264.7L331 264.8L331.5 264.8L332 265L332.4 265.1L433.5 315.7L433.9 315.9L434.1 316.1L434.3 316.4L434.3 316.6M434.3 321.2L434.3 321.5L434.1 321.7L433.9 322L433.5 322.2L332.4 372.7L332 372.9L331.5 373L331 373.1L330.5 373.1L330 373.1L329.5 373L329 372.9L328.6 372.7L227.5 322.2L227.2 322L226.9 321.7L226.8 321.5L226.7 321.2M434.3 316.6L434.3 321.2M226.7 316.6L226.7 321.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M330.5 290.4L383 316.6L330.5 342.9L278.1 316.6Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="mark" d="M330.5 290.4L383 316.6L330.5 342.9L278.1 316.6Z" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -68.8;0 -68.8;0 0;0 0" keyTimes="0;0.113;0.55;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.113;0.225" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="2">
+							<g data-vpk-iso-fade>
+								<path data-vpk-iso-role="guide" data-vpk-iso-from="housing" data-vpk-iso-to="plate" d="M280.3 294.2L280.3 316.6M380.8 294.2L380.8 316.6" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" stroke-dasharray="3 3"/>
+								<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1600ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-part="housing" data-vpk-iso-depth="53.8" data-vpk-iso-explode="0 -59.6" data-vpk-iso-label="Housing">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M280.3 257.5L280.4 256.9L280.7 256.4L281.2 256L281.8 255.6L326.8 233.1L327.6 232.8L328.5 232.5L329.5 232.4L330.5 232.3L331.5 232.4L332.5 232.5L333.5 232.8L334.3 233.1L379.2 255.6L379.9 256L380.4 256.4L380.7 256.9L380.8 257.5L380.8 294.2L380.7 294.7L380.4 295.2L379.9 295.6L379.2 296L334.3 318.5L333.5 318.8L332.5 319.1L331.5 319.2L330.5 319.3L329.5 319.2L328.5 319.1L327.6 318.8L326.8 318.5L281.8 296L281.2 295.6L280.7 295.2L280.4 294.7L280.3 294.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M380.8 294.2L380.7 294.7L380.7 258L380.8 257.5ZM380.7 294.7L380.4 295.2L380.4 258.5L380.7 258ZM380.4 295.2L379.9 295.6L379.9 258.9L380.4 258.5ZM379.9 295.6L379.2 296L379.2 259.3L379.9 258.9ZM379.2 296L334.3 318.5L334.3 281.8L379.2 259.3ZM334.3 318.5L333.5 318.8L333.5 282.1L334.3 281.8ZM333.5 318.8L332.5 319.1L332.5 282.4L333.5 282.1ZM332.5 319.1L331.5 319.2L331.5 282.5L332.5 282.4ZM331.5 319.2L330.5 319.3L330.5 282.6L331.5 282.5Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M379.2 255.6L379.9 256L380.4 256.4L380.7 256.9L380.8 257.5L380.7 258L380.4 258.5L379.9 258.9L379.2 259.3L334.3 281.8L333.5 282.1L332.5 282.4L331.5 282.5L330.5 282.6L329.5 282.5L328.5 282.4L327.6 282.1L326.8 281.8L281.8 259.3L281.2 258.9L280.7 258.5L280.4 258L280.3 257.5L280.4 256.9L280.7 256.4L281.2 256L281.8 255.6L326.8 233.1L327.6 232.8L328.5 232.5L329.5 232.4L330.5 232.3L331.5 232.4L332.5 232.5L333.5 232.8L334.3 233.1Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-exploded-assembly-recv-housing)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="10.6 7.6" d="M342.6 262.3L351.9 257.6L359.4 261.4L364.3 264.9L354.9 269.5L347.4 265.8Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="10.6 7.6" d="M342.6 262.3L350.1 266.1L359.4 270.7L364.3 274.2L356.8 278L347.4 273.3L342.6 269.8Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="10.6 7.6" d="M325.7 270.7L342.6 262.3L347.4 265.8L347.4 273.3L338.1 278L330.6 274.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="4">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="stem" data-vpk-iso-cast="22 15.7" data-vpk-iso-cast-on="10.6 7.6" d="M325.7 261.4L333.2 257.6L342.6 262.3L347.4 265.8L340 269.5L330.6 264.9Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.45" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="5">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="cap" data-vpk-iso-cast="28.5 20.4" data-vpk-iso-cast-on="10.6 7.6" d="M274.3 272.2L274.5 270.9L275.3 269.7L276.5 268.5L278.1 267.5L341.8 235.7L343.8 234.9L346.1 234.3L348.6 233.9L351.2 233.8L353.8 233.9L356.3 234.3L358.6 234.9L360.6 235.7L424.2 267.5L425.9 268.5L430.8 272L432 273.2L432.8 274.4L433 275.7L432.8 277L432 278.2L430.8 279.4L429.1 280.4L365.4 312.2L363.4 313.1L361.1 313.7L358.7 314.1L356.1 314.2L353.5 314.1L351 313.7L348.7 313.1L346.7 312.2L283 280.4L281.4 279.4L276.5 275.9L275.3 274.8L274.5 273.5Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="12.2 8.7;12.2 8.7;0 0" keyTimes="0;0.563;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.563" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M380.8 257.5L380.7 258L380.4 258.5L379.9 258.9L379.2 259.3L334.3 281.8L333.5 282.1L332.5 282.4L331.5 282.5L330.5 282.6L329.5 282.5L328.5 282.4L327.6 282.1L326.8 281.8L281.8 259.3L281.2 258.9L280.7 258.5L280.4 258L280.3 257.5M380.8 257.5L377.5 257.7L377.4 257.9L377.2 258L376.9 258.3L332.1 280.6L331.7 280.8L331.3 280.9L330.9 281L330.5 281L330.1 281L329.7 280.9L329.3 280.8L328.9 280.6L284.2 258.3L283.8 258L283.6 257.9L283.5 257.7L280.3 257.5" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M280.3 257.5L280.4 256.9L280.7 256.4L281.2 256L281.8 255.6L326.8 233.1L327.6 232.8L328.5 232.5L329.5 232.4L330.5 232.3L331.5 232.4L332.5 232.5L333.5 232.8L334.3 233.1L379.2 255.6L379.9 256L380.4 256.4L380.7 256.9L380.8 257.5M380.8 294.2L380.7 294.7L380.4 295.2L379.9 295.6L379.2 296L334.3 318.5L333.5 318.8L332.5 319.1L331.5 319.2L330.5 319.3L329.5 319.2L328.5 319.1L327.6 318.8L326.8 318.5L281.8 296L281.2 295.6L280.7 295.2L280.4 294.7L280.3 294.2M380.8 257.5L380.8 294.2M280.3 257.5L280.3 294.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -68.8;0 -68.8;0 0;0 0" keyTimes="0;0.225;0.663;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.225;0.338" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="3">
+							<g data-vpk-iso-part="spring:0" data-vpk-iso-depth="67.1" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M339.1 231.7L341 232.7L341.9 233.7L342.2 234.4L341.9 235.1L341 236.1L339.3 237L336.8 237.8L333.8 238.3L330.6 238.3L327.4 237.9L324.4 237.1L321.9 236L320.2 234.7L319.1 233.3L318.9 232.1L319.1 230.9L320.2 229.5L321.9 228.2L324.4 227.1L327.4 226.3L330.6 225.9L331.8 225.9L331.8 222.8L330.4 222.7L326.8 223.2L323.4 224.1L320.3 225.5L317.9 227.3L316.3 229.5L315.7 232.1L316.3 234.7L317.9 236.9L320.3 238.7L323.4 240.1L326.8 241L330.4 241.5L334.1 241.4L337.5 240.9L340.5 240L342.9 238.6L344.7 236.7L345.3 234.4L344.7 232.1L342.9 230.2L340.7 228.9ZM340.4 228.8L340.1 228.8L339.9 228.9L339.6 229L339.3 229.2L339.1 229.4L338.9 229.7L338.7 230.1L338.6 230.4L338.6 230.7L338.6 231L338.7 231.3L338.9 231.5L339.1 231.7L339.3 231.8L339.6 231.8L339.9 231.7L340.2 231.6L340.4 231.4L340.7 231.1L340.9 230.8L341 230.5L341.1 230.2L341.1 229.9L341.1 229.6L341 229.3L340.9 229.1L340.7 228.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M339.5 231L341.6 232L343.1 233L344 234.4L343.8 236.2L342.4 237.9L340.1 239.1L337.3 240L334 240.4L330.5 240.3L327 239.8L323.8 238.9L321.1 237.5L319.1 235.7L318.1 233.8L318.1 232.1L318.8 230.7L319.9 229.3L321.8 228L324.3 226.8L327.3 226L330.6 225.5L333.1 225.5L333.1 224.8L330.5 224.9L327.2 225.3L324.1 226.2L321.5 227.4L319.5 228.9L318.2 230.4L317.5 232.1L317.5 234.1L318.7 236.2L320.8 238L323.6 239.5L326.9 240.5L330.4 241L334 241L337.4 240.6L340.4 239.7L342.8 238.4L344.3 236.5L344.6 234.4L343.6 232.7L342 231.5L339.8 230.4L338.8 229.9L338.7 230.1L338.6 230.4L338.6 230.5Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M339.8 230.3L341.9 231.6L343 233.1L343 234.4L342.4 235.4L341.3 236.5L339.5 237.5L336.9 238.4L333.9 238.8L330.6 238.9L327.2 238.6L324.2 237.8L321.5 236.8L319.4 235.4L318 233.9L317.3 232.1L317.5 230.1L318.8 228.2L321 226.6L323.8 225.3L327 224.5L330.5 224.1L333.1 224.2L333.2 223.4L330.5 223.4L326.9 223.7L323.5 224.6L320.6 225.9L318.3 227.6L316.8 229.8L316.5 232.1L317.3 234.2L318.9 236L321.1 237.4L323.9 238.6L327.1 239.3L330.5 239.7L333.9 239.6L337.1 239.1L339.8 238.2L341.8 237.1L343.1 235.8L343.8 234.4L343.6 232.7L342.4 231L340.2 229.7L339.3 229.2L339.3 229.2L339.1 229.4L338.9 229.7L338.9 229.8Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M339.1 231.7L341 232.7L341.9 233.7L342.2 234.4L341.9 235.1L341 236.1L339.3 237L336.8 237.8L333.8 238.3L330.6 238.3L327.4 237.9L324.4 237.1L321.9 236L320.2 234.7L319.1 233.3L318.9 232.1L319.1 230.9L320.2 229.5L321.9 228.2L324.4 227.1L327.4 226.3L330.6 225.9L331.8 225.9M340.7 228.9L342.9 230.2L344.7 232.1L345.3 234.4L344.7 236.7L342.9 238.6L340.5 240L337.5 240.9L334.1 241.4L330.4 241.5L326.8 241L323.4 240.1L320.3 238.7L317.9 236.9L316.3 234.7L315.7 232.1L316.3 229.5L317.9 227.3L320.3 225.5L323.4 224.1L326.8 223.2L330.4 222.7L331.8 222.8M339.1 231.7L338.9 231.5L338.7 231.3L338.6 231L338.6 230.7L338.6 230.4L338.7 230.1L338.9 229.7L339.1 229.4L339.3 229.2L339.6 229L339.9 228.9L340.1 228.8L340.4 228.8L340.7 228.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="spring:2" data-vpk-iso-depth="67.2" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M321.3 224.2L321.9 223.6L324.4 222.5L327.4 221.7L330.6 221.3L333.8 221.4L336.8 221.8L339.3 222.6L341 223.6L341.9 224.5L342.2 225.2L341.9 225.9L341 226.9L339.3 227.9L336.8 228.6L333.8 229.1L330.6 229.1L327.4 228.7L324.4 227.9L321.9 226.8L320.2 225.5L319.1 224.1L318.9 222.9L319 222.5L315.9 221.9L315.7 222.9L316.3 225.5L317.9 227.8L320.3 229.6L323.4 230.9L326.8 231.8L330.4 232.3L334.1 232.2L337.5 231.7L340.5 230.8L342.9 229.4L344.7 227.6L345.3 225.2L344.7 222.9L342.9 221L340.5 219.6L337.5 218.7L334.1 218.2L330.4 218.2L326.8 218.6L323.4 219.5L320.3 220.9L319.4 221.6Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M320.4 224.4L321.8 223.4L324.3 222.2L327.3 221.4L330.6 220.9L333.9 220.9L336.9 221.2L339.5 221.9L341.6 222.8L343.1 223.8L344 225.2L343.8 227L342.4 228.7L340.1 229.9L337.3 230.8L334 231.2L330.5 231.2L327 230.7L323.8 229.7L321.1 228.3L319.1 226.5L318.1 224.6L318.1 222.9L318.7 221.9L318.1 221.6L317.5 222.9L317.5 224.9L318.7 227L320.8 228.8L323.6 230.3L326.9 231.3L330.4 231.8L334 231.8L337.4 231.4L340.4 230.5L342.8 229.2L344.3 227.4L344.6 225.2L343.6 223.5L342 222.3L339.8 221.3L337.1 220.6L333.9 220.2L330.5 220.3L327.2 220.7L324.1 221.6L321.5 222.8L320 224Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M319.3 223.2L321 222L323.8 220.7L327 219.9L330.5 219.5L334 219.6L337.2 220.2L339.9 221.1L341.9 222.4L343 223.9L343 225.2L342.4 226.2L341.3 227.3L339.5 228.3L336.9 229.2L333.9 229.7L330.6 229.8L327.2 229.4L324.2 228.7L321.5 227.6L319.4 226.2L318 224.7L317.3 222.9L317.4 221.4L316.7 221.1L316.5 222.9L317.3 225L318.9 226.8L321.1 228.2L323.9 229.4L327.1 230.2L330.5 230.5L333.9 230.4L337.1 229.9L339.8 229L341.8 227.9L343.1 226.6L343.8 225.2L343.6 223.5L342.4 221.8L340.2 220.4L337.3 219.4L334 218.8L330.5 218.8L326.9 219.2L323.5 220L320.6 221.3L318.8 222.6Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M321.3 224.2L321.9 223.6L324.4 222.5L327.4 221.7L330.6 221.3L333.8 221.4L336.8 221.8L339.3 222.6L341 223.6L341.9 224.5L342.2 225.2L341.9 225.9L341 226.9L339.3 227.9L336.8 228.6L333.8 229.1L330.6 229.1L327.4 228.7L324.4 227.9L321.9 226.8L320.2 225.5L319.1 224.1L318.9 222.9L319 222.5M319.4 221.6L320.3 220.9L323.4 219.5L326.8 218.6L330.4 218.2L334.1 218.2L337.5 218.7L340.5 219.6L342.9 221L344.7 222.9L345.3 225.2L344.7 227.6L342.9 229.4L340.5 230.8L337.5 231.7L334.1 232.2L330.4 232.3L326.8 231.8L323.4 230.9L320.3 229.6L317.9 227.8L316.3 225.5L315.7 222.9L315.9 221.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="spring:1" data-vpk-iso-depth="68" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M329.4 226.1L330.6 225.9L333.8 226L336.8 226.4L339.3 227.2L341 228.2L341.9 229.1L342.2 229.8L341.9 230.5L341 231.5L339.3 232.5L336.8 233.2L333.8 233.7L330.6 233.7L327.4 233.3L324.4 232.5L321.9 231.4L320.2 230.1L319.1 228.7L318.9 227.5L319.1 226.3L320.2 225L321.9 223.6L322.9 223.2L321.5 220.4L320.3 220.9L317.9 222.7L316.3 224.9L315.7 227.5L316.3 230.1L317.9 232.3L320.3 234.1L323.4 235.5L326.8 236.4L330.4 236.9L334.1 236.8L337.5 236.3L340.5 235.4L342.9 234L344.7 232.2L345.3 229.8L344.7 227.5L342.9 225.6L340.5 224.2L337.5 223.3L334.1 222.8L330.4 222.7L329 222.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M328.1 225.9L330.6 225.5L333.9 225.5L336.9 225.8L339.5 226.5L341.6 227.4L343.1 228.4L344 229.8L343.8 231.6L342.4 233.3L340.1 234.5L337.3 235.4L334 235.8L330.5 235.8L327 235.3L323.8 234.3L321.1 232.9L319.1 231.1L318.1 229.2L318.1 227.5L318.8 226.1L319.9 224.7L321.8 223.4L323.7 222.5L323.5 221.9L321.5 222.8L319.5 224.3L318.2 225.8L317.5 227.5L317.5 229.5L318.7 231.6L320.8 233.4L323.6 234.9L326.9 235.9L330.4 236.4L334 236.4L337.4 236L340.4 235.1L342.8 233.8L344.3 232L344.6 229.8L343.6 228.1L342 226.9L339.8 225.9L337.1 225.2L333.9 224.8L330.5 224.9L328 225.2Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M327.9 224.4L330.5 224.1L334 224.2L337.2 224.7L339.9 225.7L341.9 227L343 228.5L343 229.8L342.4 230.8L341.3 231.9L339.5 232.9L336.9 233.8L333.9 234.3L330.6 234.3L327.2 234L324.2 233.3L321.5 232.2L319.4 230.8L318 229.3L317.3 227.5L317.5 225.5L318.8 223.6L321 222L323.1 221L322.8 220.3L320.6 221.3L318.3 223.1L316.8 225.2L316.5 227.5L317.3 229.6L318.9 231.4L321.1 232.8L323.9 234L327.1 234.8L330.5 235.1L333.9 235L337.1 234.5L339.8 233.6L341.8 232.5L343.1 231.2L343.8 229.8L343.6 228.1L342.4 226.4L340.2 225L337.3 224L334 223.4L330.5 223.4L327.7 223.6Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M329.4 226.1L330.6 225.9L333.8 226L336.8 226.4L339.3 227.2L341 228.2L341.9 229.1L342.2 229.8L341.9 230.5L341 231.5L339.3 232.5L336.8 233.2L333.8 233.7L330.6 233.7L327.4 233.3L324.4 232.5L321.9 231.4L320.2 230.1L319.1 228.7L318.9 227.5L319.1 226.3L320.2 225L321.9 223.6L322.9 223.2M329 222.9L330.4 222.7L334.1 222.8L337.5 223.3L340.5 224.2L342.9 225.6L344.7 227.5L345.3 229.8L344.7 232.2L342.9 234L340.5 235.4L337.5 236.3L334.1 236.8L330.4 236.9L326.8 236.4L323.4 235.5L320.3 234.1L317.9 232.3L316.3 230.1L315.7 227.5L316.3 224.9L317.9 222.7L320.3 220.9L321.5 220.4" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="spring:3" data-vpk-iso-depth="68" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M319 223.4L318.9 222.9L319.1 221.7L320.2 220.4L321.9 219L324.4 217.9L327.4 217.1L330.6 216.7L333.8 216.8L336.8 217.2L339.3 218L341 219L341.9 219.9L342.2 220.6L341.9 221.3L341 222.3L339.3 223.3L336.8 224.1L333.8 224.5L330.6 224.5L327.4 224.1L324.4 223.3L321.9 222.2L321.3 221.7L319.4 224.3L320.3 225L323.4 226.3L326.8 227.3L330.4 227.7L334.1 227.7L337.5 227.2L340.5 226.2L342.9 224.8L344.7 223L345.3 220.6L344.7 218.3L342.9 216.4L340.5 215.1L337.5 214.1L334.1 213.6L330.4 213.6L326.8 214L323.4 214.9L320.3 216.3L317.9 218.1L316.3 220.3L315.7 222.9L315.9 223.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M318.1 224.2L318.1 222.9L318.8 221.5L319.9 220.2L321.8 218.8L324.3 217.6L327.3 216.8L330.6 216.3L333.9 216.3L336.9 216.6L339.5 217.3L341.6 218.2L343.1 219.3L344 220.6L343.8 222.5L342.4 224.1L340.1 225.3L337.3 226.2L334 226.6L330.5 226.6L327 226.1L323.8 225.1L321.1 223.7L319.6 222.4L319.2 222.9L320.8 224.3L323.6 225.7L326.9 226.7L330.4 227.2L334 227.3L337.4 226.8L340.4 225.9L342.8 224.6L344.3 222.8L344.6 220.6L343.6 218.9L342 217.7L339.8 216.7L337.1 216L333.9 215.7L330.5 215.7L327.2 216.2L324.1 217L321.5 218.2L319.5 219.7L318.2 221.3L317.5 222.9L317.5 224.4Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M317.8 224.3L317.3 222.9L317.5 220.9L318.8 219L321 217.4L323.8 216.1L327 215.3L330.5 214.9L334 215L337.2 215.6L339.9 216.5L341.9 217.8L343 219.3L343 220.6L342.4 221.6L341.3 222.7L339.5 223.8L336.9 224.6L333.9 225.1L330.6 225.2L327.2 224.8L324.2 224.1L321.5 223L319.9 222L319.4 222.5L321.1 223.7L323.9 224.8L327.1 225.6L330.5 225.9L333.9 225.8L337.1 225.3L339.8 224.5L341.8 223.3L343.1 222L343.8 220.6L343.6 218.9L342.4 217.2L340.2 215.8L337.3 214.8L334 214.3L330.5 214.2L326.9 214.6L323.5 215.4L320.6 216.7L318.3 218.5L316.8 220.6L316.5 222.9L317.1 224.6Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M319 223.4L318.9 222.9L319.1 221.7L320.2 220.4L321.9 219L324.4 217.9L327.4 217.1L330.6 216.7L333.8 216.8L336.8 217.2L339.3 218L341 219L341.9 219.9L342.2 220.6L341.9 221.3L341 222.3L339.3 223.3L336.8 224.1L333.8 224.5L330.6 224.5L327.4 224.1L324.4 223.3L321.9 222.2L321.3 221.7M315.9 223.9L315.7 222.9L316.3 220.3L317.9 218.1L320.3 216.3L323.4 214.9L326.8 214L330.4 213.6L334.1 213.6L337.5 214.1L340.5 215.1L342.9 216.4L344.7 218.3L345.3 220.6L344.7 223L342.9 224.8L340.5 226.2L337.5 227.2L334.1 227.7L330.4 227.7L326.8 227.3L323.4 226.3L320.3 225L319.4 224.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="spring:4" data-vpk-iso-depth="68" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M322.9 222.6L321.9 222.2L320.2 220.9L319.1 219.6L318.9 218.3L319.1 217.1L320.2 215.8L321.9 214.5L324.4 213.3L327.4 212.5L330.6 212.2L333.8 212.2L336.8 212.6L339.3 213.4L341 214.4L341.9 215.3L342.2 216L341.9 216.7L341 217.7L339.3 218.7L336.8 219.5L333.8 219.9L330.6 219.9L329.4 219.8L329 222.9L330.4 223.1L334.1 223.1L337.5 222.6L340.5 221.6L342.9 220.2L344.7 218.4L345.3 216L344.7 213.7L342.9 211.8L340.5 210.5L337.5 209.5L334.1 209L330.4 209L326.8 209.4L323.4 210.3L320.3 211.7L317.9 213.5L316.3 215.7L315.7 218.3L316.3 220.9L317.9 223.2L320.3 225L321.5 225.5Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M323.2 224.8L321.1 223.7L319.1 222L318.1 220.1L318.1 218.3L318.8 216.9L319.9 215.6L321.8 214.2L324.3 213L327.3 212.2L330.6 211.7L333.9 211.7L336.9 212.1L339.5 212.7L341.6 213.6L343.1 214.7L344 216L343.8 217.9L342.4 219.5L340.1 220.8L337.3 221.6L334 222L330.5 222L327.8 221.6L327.7 222.2L330.4 222.6L334 222.7L337.4 222.2L340.4 221.3L342.8 220L344.3 218.2L344.6 216L343.6 214.3L342 213.1L339.8 212.1L337.1 211.4L333.9 211.1L330.5 211.1L327.2 211.6L324.1 212.4L321.5 213.7L319.5 215.1L318.2 216.7L317.5 218.3L317.5 220.3L318.7 222.4L320.8 224.3L322.9 225.4Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M323.5 223.8L321.5 223L319.4 221.7L318 220.1L317.3 218.3L317.5 216.3L318.8 214.4L321 212.8L323.8 211.6L327 210.7L330.5 210.3L334 210.4L337.2 211L339.9 211.9L341.9 213.2L343 214.7L343 216L342.4 217L341.3 218.1L339.5 219.2L336.9 220L333.9 220.5L330.6 220.6L328 220.3L327.9 221.1L330.5 221.3L333.9 221.3L337.1 220.8L339.8 219.9L341.8 218.7L343.1 217.4L343.8 216L343.6 214.3L342.4 212.6L340.2 211.2L337.3 210.2L334 209.7L330.5 209.6L326.9 210L323.5 210.8L320.6 212.1L318.3 213.9L316.8 216L316.5 218.3L317.3 220.5L318.9 222.2L321.1 223.7L323.2 224.5Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M322.9 222.6L321.9 222.2L320.2 220.9L319.1 219.6L318.9 218.3L319.1 217.1L320.2 215.8L321.9 214.5L324.4 213.3L327.4 212.5L330.6 212.2L333.8 212.2L336.8 212.6L339.3 213.4L341 214.4L341.9 215.3L342.2 216L341.9 216.7L341 217.7L339.3 218.7L336.8 219.5L333.8 219.9L330.6 219.9L329.4 219.8M321.5 225.5L320.3 225L317.9 223.2L316.3 220.9L315.7 218.3L316.3 215.7L317.9 213.5L320.3 211.7L323.4 210.3L326.8 209.4L330.4 209L334.1 209L337.5 209.5L340.5 210.5L342.9 211.8L344.7 213.7L345.3 216L344.7 218.4L342.9 220.2L340.5 221.6L337.5 222.6L334.1 223.1L330.4 223.1L329 222.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="spring:5" data-vpk-iso-depth="68.1" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M331.8 219.9L330.6 219.9L327.4 219.5L324.4 218.8L321.9 217.6L320.2 216.3L319.1 215L318.9 213.8L319.1 212.5L320.2 211.2L321.9 209.9L324.4 208.8L327.4 208L330.6 207.6L333.8 207.6L336.8 208L339.3 208.8L341 209.8L341.9 210.8L342.2 211.5L341.9 212.2L341 213.1L339.3 214.1L338.3 214.4L339.3 217.4L340.5 217L342.9 215.7L344.7 213.8L345.3 211.5L344.7 209.1L342.9 207.3L340.5 205.9L337.5 204.9L334.1 204.4L330.4 204.4L326.8 204.8L323.4 205.8L320.3 207.1L317.9 208.9L316.3 211.2L315.7 213.8L316.3 216.3L317.9 218.6L320.3 220.4L323.4 221.8L326.8 222.7L330.4 223.1L331.8 223.1Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M333.2 222L330.5 222L327 221.5L323.8 220.5L321.1 219.1L319.1 217.4L318.1 215.5L318.1 213.8L318.8 212.4L319.9 211L321.8 209.6L324.3 208.5L327.3 207.6L330.6 207.2L333.9 207.1L336.9 207.5L339.5 208.1L341.6 209L343.1 210.1L344 211.5L343.8 213.3L342.4 214.9L340.1 216.2L337.9 216.8L338.1 217.4L340.4 216.8L342.8 215.4L344.3 213.6L344.6 211.5L343.6 209.8L342 208.5L339.8 207.6L337.1 206.8L333.9 206.5L330.5 206.5L327.2 207L324.1 207.9L321.5 209.1L319.5 210.5L318.2 212.1L317.5 213.8L317.5 215.7L318.7 217.8L320.8 219.7L323.6 221.1L326.9 222.1L330.4 222.6L333.2 222.7Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M333.1 220.5L330.6 220.6L327.2 220.2L324.2 219.5L321.5 218.4L319.4 217.1L318 215.5L317.3 213.8L317.5 211.8L318.8 209.8L321 208.2L323.8 207L327 206.1L330.5 205.8L334 205.8L337.2 206.4L339.9 207.3L341.9 208.6L343 210.1L343 211.5L342.4 212.5L341.3 213.5L339.5 214.6L337.5 215.2L337.7 216L339.8 215.3L341.8 214.1L343.1 212.9L343.8 211.5L343.6 209.8L342.4 208L340.2 206.6L337.3 205.6L334 205.1L330.5 205L326.9 205.4L323.5 206.3L320.6 207.6L318.3 209.3L316.8 211.4L316.5 213.8L317.3 215.9L318.9 217.6L321.1 219.1L323.9 220.2L327.1 221L330.5 221.3L333.1 221.3Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M331.8 219.9L330.6 219.9L327.4 219.5L324.4 218.8L321.9 217.6L320.2 216.3L319.1 215L318.9 213.8L319.1 212.5L320.2 211.2L321.9 209.9L324.4 208.8L327.4 208L330.6 207.6L333.8 207.6L336.8 208L339.3 208.8L341 209.8L341.9 210.8L342.2 211.5L341.9 212.2L341 213.1L339.3 214.1L338.3 214.4M331.8 223.1L330.4 223.1L326.8 222.7L323.4 221.8L320.3 220.4L317.9 218.6L316.3 216.3L315.7 213.8L316.3 211.2L317.9 208.9L320.3 207.1L323.4 205.8L326.8 204.8L330.4 204.4L334.1 204.4L337.5 204.9L340.5 205.9L342.9 207.3L344.7 209.1L345.3 211.5L344.7 213.8L342.9 215.7L340.5 217L339.3 217.4" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="spring:6" data-vpk-iso-depth="68.1" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M339.9 213.7L339.3 214.1L336.8 214.9L333.8 215.3L330.6 215.3L327.4 215L324.4 214.2L321.9 213L320.2 211.7L319.1 210.4L318.9 209.2L319.1 207.9L320.2 206.6L321.9 205.3L324.4 204.2L327.4 203.4L330.6 203L333.8 203L336.8 203.5L339.3 204.2L341 205.2L341.9 206.2L342.2 206.9L342 207.1L345.1 207.8L345.3 206.9L344.7 204.5L342.9 202.7L340.5 201.3L337.5 200.3L334.1 199.8L330.4 199.8L326.8 200.3L323.4 201.2L320.3 202.5L317.9 204.3L316.3 206.6L315.7 209.2L316.3 211.8L317.9 214L320.3 215.8L323.4 217.2L326.8 218.1L330.4 218.5L334.1 218.5L337.5 218L340.5 217L341.4 216.5Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M341.9 215.2L340.1 216.2L337.3 217L334 217.4L330.5 217.4L327 216.9L323.8 215.9L321.1 214.5L319.1 212.8L318.1 210.9L318.1 209.2L318.8 207.8L319.9 206.4L321.8 205L324.3 203.9L327.3 203L330.6 202.6L333.9 202.5L336.9 202.9L339.5 203.6L341.6 204.5L343.1 205.5L344 206.9L343.9 208.2L344.5 208.5L344.6 206.9L343.6 205.2L342 204L339.8 203L337.1 202.3L333.9 201.9L330.5 201.9L327.2 202.4L324.1 203.3L321.5 204.5L319.5 205.9L318.2 207.5L317.5 209.2L317.5 211.1L318.7 213.2L320.8 215.1L323.6 216.5L326.9 217.5L330.4 218L334 218.1L337.4 217.6L340.4 216.8L342.2 215.8Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M340.9 213.8L339.5 214.6L336.9 215.4L333.9 215.9L330.6 216L327.2 215.6L324.2 214.9L321.5 213.8L319.4 212.5L318 210.9L317.3 209.2L317.5 207.2L318.8 205.3L321 203.6L323.8 202.4L327 201.6L330.5 201.2L334 201.3L337.2 201.8L339.9 202.8L341.9 204.1L343 205.6L343 206.9L342.5 207.6L343.2 207.9L343.8 206.9L343.6 205.2L342.4 203.4L340.2 202.1L337.3 201.1L334 200.5L330.5 200.4L326.9 200.8L323.5 201.7L320.6 203L318.3 204.7L316.8 206.8L316.5 209.2L317.3 211.3L318.9 213L321.1 214.5L323.9 215.6L327.1 216.4L330.5 216.8L333.9 216.7L337.1 216.2L339.8 215.3L341.3 214.4Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M339.9 213.7L339.3 214.1L336.8 214.9L333.8 215.3L330.6 215.3L327.4 215L324.4 214.2L321.9 213L320.2 211.7L319.1 210.4L318.9 209.2L319.1 207.9L320.2 206.6L321.9 205.3L324.4 204.2L327.4 203.4L330.6 203L333.8 203L336.8 203.5L339.3 204.2L341 205.2L341.9 206.2L342.2 206.9L342 207.1M341.4 216.5L340.5 217L337.5 218L334.1 218.5L330.4 218.5L326.8 218.1L323.4 217.2L320.3 215.8L317.9 214L316.3 211.8L315.7 209.2L316.3 206.6L317.9 204.3L320.3 202.5L323.4 201.2L326.8 200.3L330.4 199.8L334.1 199.8L337.5 200.3L340.5 201.3L342.9 202.7L344.7 204.5L345.3 206.9L345.1 207.8" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="spring:7" data-vpk-iso-depth="70.9" data-vpk-iso-of="spring" data-vpk-iso-explode="0 -91.8" data-vpk-iso-label="Spring">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M342 206.6L342.2 206.9L341.9 207.6L341 208.5L339.3 209.5L336.8 210.3L333.8 210.7L330.6 210.8L327.4 210.4L324.4 209.6L321.9 208.5L320.2 207.1L319.1 205.8L318.9 204.6L319.1 203.4L320.2 202L321.9 200.7L324.4 199.6L327.4 198.8L330.6 198.4L333.8 198.4L336.8 198.9L339.4 199.7L340.4 196.7L337.5 195.8L334.1 195.3L330.4 195.2L326.8 195.7L323.4 196.6L320.3 197.9L317.9 199.7L316.3 202L315.7 204.6L316.3 207.2L317.9 209.4L320.3 211.2L323.4 212.6L326.8 213.5L330.4 213.9L334.1 213.9L337.5 213.4L340.5 212.4L342.9 211.1L344.7 209.2L345.3 206.9L345.1 205.9ZM340.2 196.6L339.9 196.7L339.7 196.8L339.5 197L339.3 197.3L339.2 197.6L339 197.9L338.9 198.3L338.9 198.6L338.9 198.9L339 199.2L339.1 199.4L339.2 199.6L339.4 199.7L339.6 199.7L339.8 199.7L340 199.5L340.2 199.3L340.4 199.1L340.6 198.8L340.7 198.4L340.8 198.1L340.8 197.8L340.8 197.4L340.8 197.2L340.7 196.9L340.5 196.8L340.4 196.7Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M343.3 205.8L344 206.9L343.8 208.7L342.4 210.3L340.1 211.6L337.3 212.4L334 212.9L330.5 212.8L327 212.3L323.8 211.3L321.1 209.9L319.1 208.2L318.1 206.3L318.1 204.6L318.8 203.2L319.9 201.8L321.8 200.4L324.3 199.3L327.3 198.4L330.6 198L333.9 197.9L336.9 198.3L339.6 199.1L338.9 198.9L338.9 198.6L338.9 198.3L339 198.2L339.8 198.5L337.1 197.7L333.9 197.3L330.5 197.3L327.2 197.8L324.1 198.7L321.5 199.9L319.5 201.3L318.2 202.9L317.5 204.6L317.5 206.6L318.7 208.6L320.8 210.5L323.6 211.9L326.9 212.9L330.4 213.5L334 213.5L337.4 213L340.4 212.2L342.8 210.8L344.3 209L344.6 206.9L343.8 205.5Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M343 205.9L343 206.9L342.4 207.9L341.3 208.9L339.5 210L336.9 210.8L333.9 211.3L330.6 211.4L327.2 211.1L324.2 210.3L321.5 209.2L319.4 207.9L318 206.4L317.3 204.6L317.5 202.6L318.8 200.7L321 199L323.8 197.8L327 197L330.5 196.6L334 196.7L337.2 197.2L339.9 198.1L339.1 197.8L339.2 197.6L339.3 197.3L339.4 197.2L340.1 197.4L337.3 196.5L334 195.9L330.5 195.8L326.9 196.2L323.5 197.1L320.6 198.4L318.3 200.1L316.8 202.2L316.5 204.6L317.3 206.7L318.9 208.4L321.1 209.9L323.9 211L327.1 211.8L330.5 212.2L333.9 212.1L337.1 211.6L339.8 210.7L341.8 209.5L343.1 208.3L343.8 206.9L343.7 205.6Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="edge" d="M342 206.6L342.2 206.9L341.9 207.6L341 208.5L339.3 209.5L336.8 210.3L333.8 210.7L330.6 210.8L327.4 210.4L324.4 209.6L321.9 208.5L320.2 207.1L319.1 205.8L318.9 204.6L319.1 203.4L320.2 202L321.9 200.7L324.4 199.6L327.4 198.8L330.6 198.4L333.8 198.4L336.8 198.9L339.4 199.7M345.1 205.9L345.3 206.9L344.7 209.2L342.9 211.1L340.5 212.4L337.5 213.4L334.1 213.9L330.4 213.9L326.8 213.5L323.4 212.6L320.3 211.2L317.9 209.4L316.3 207.2L315.7 204.6L316.3 202L317.9 199.7L320.3 197.9L323.4 196.6L326.8 195.7L330.4 195.2L334.1 195.3L337.5 195.8L340.4 196.7M340.4 196.7L340.5 196.8L340.7 196.9L340.8 197.2L340.8 197.4L340.8 197.8L340.8 198.1L340.7 198.4L340.6 198.8L340.4 199.1L340.2 199.3L340 199.5L339.8 199.7L339.6 199.7L339.4 199.7M339.4 199.7L339.2 199.6L339.1 199.4L339 199.2L338.9 198.9L338.9 198.6L338.9 198.3L339 197.9L339.2 197.6L339.3 197.3L339.5 197L339.7 196.8L339.9 196.7L340.2 196.6L340.4 196.7" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -68.8;0 -68.8;0 0;0 0" keyTimes="0;0.338;0.775;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.338;0.45" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="4">
+							<g data-vpk-iso-fade>
+								<path data-vpk-iso-role="guide" data-vpk-iso-from="stem" data-vpk-iso-to="housing" d="M313.7 194.2L313.7 262.1M347.4 184.9L347.4 252.8" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" stroke-dasharray="3 3"/>
+								<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1600ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-part="stem" data-vpk-iso-depth="75.6" data-vpk-iso-explode="0 -123.9" data-vpk-iso-label="Stem" data-vpk-iso-focal data-vpk-iso-hit="solids">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent" d="M330.3 158.4L339.9 153.6L347.4 157.3L347.4 184.9L337.8 189.7L330.3 185.9Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent" d="M347.4 184.9L338 189.5L338 162L347.4 157.3Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="edge" d="M347.4 184.9L338 189.5M347.4 184.9L347.4 157.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent" d="M330.2 165.8L330.4 158.2L338.2 161.9L347.4 166.7L347.4 194.2L339.9 198L330.2 193.3Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent" d="M347.4 194.2L339.9 198L339.9 170.4L347.4 166.7Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="crease" d="M339.9 198L339.9 170.4" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M347.4 194.2L339.9 198M339.9 198L330.5 193.3M338 189.5L338 162M347.4 194.2L347.4 166.7" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent" d="M313.7 157.3L321.1 153.6L330.7 158.4L330.7 185.9L323.2 189.7L313.7 184.9Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="edge" d="M323 189.5L313.7 184.9M313.7 184.9L313.7 157.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent" d="M313.7 166.7L322.8 161.9L330.6 158.2L330.8 165.8L330.8 193.3L321.1 198L313.7 194.2Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent" d="M330.5 193.3L321.1 198L321.1 170.4L330.5 165.8Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="crease" d="M330.5 193.3L330.5 165.8M321.1 198L321.1 170.4" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M330.5 193.3L321.1 198M321.1 198L313.7 194.2M313.7 194.2L313.7 166.7M323 189.5L323 162" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="accent" d="M339.9 153.6L347.4 157.3L338 162L347.4 166.7L339.9 170.4L330.5 165.8L321.1 170.4L313.7 166.7L323 162L313.7 157.3L321.1 153.6L330.5 158.3Z" fill="var(--ill-accent)"/>
+								<path data-vpk-iso-role="crease" d="M347.4 157.3L338 162M347.4 166.7L339.9 170.4M339.9 170.4L330.5 165.8M330.5 165.8L321.1 170.4M321.1 170.4L313.7 166.7M323 162L313.7 157.3" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M339.9 153.6L347.4 157.3M338 162L347.4 166.7M313.7 166.7L323 162M313.7 157.3L321.1 153.6M321.1 153.6L330.5 158.3M330.5 158.3L339.9 153.6" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -68.8;0 -68.8;0 0;0 0" keyTimes="0;0.45;0.888;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.45;0.563" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="5">
+							<g data-vpk-iso-fade>
+								<path data-vpk-iso-role="guide" data-vpk-iso-from="cap" data-vpk-iso-to="plate" d="M253.6 140.9L253.6 316.6M407.4 140.9L407.4 316.6" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" stroke-dasharray="3 3"/>
+								<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1600ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-part="cap" data-vpk-iso-depth="86.2" data-vpk-iso-explode="0 -160.6" data-vpk-iso-label="Keycap">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M253.6 113.4L253.8 112.1L254.6 110.9L255.8 109.7L257.5 108.7L321.1 76.9L323.2 76L325.4 75.4L327.9 75L330.5 74.9L333.1 75L335.6 75.4L337.9 76L339.9 76.9L403.6 108.7L405.2 109.7L406.4 110.9L407.2 112.1L407.4 113.4L407.4 140.9L407.2 142.2L406.4 143.4L405.2 144.6L403.6 145.6L339.9 177.4L337.9 178.3L335.6 178.9L333.1 179.3L330.5 179.4L327.9 179.3L325.4 178.9L323.2 178.3L321.1 177.4L257.5 145.6L255.8 144.6L254.6 143.4L253.8 142.2L253.6 140.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M407.4 140.9L407.2 142.2L407.2 114.7L407.4 113.4ZM407.2 142.2L406.4 143.4L406.4 115.9L407.2 114.7ZM406.4 143.4L405.2 144.6L405.2 117.1L406.4 115.9ZM405.2 144.6L403.6 145.6L403.6 118.1L405.2 117.1ZM403.6 145.6L339.9 177.4L339.9 149.9L403.6 118.1ZM339.9 177.4L337.9 178.3L337.9 150.7L339.9 149.9ZM337.9 178.3L335.6 178.9L335.6 151.3L337.9 150.7ZM335.6 178.9L333.1 179.3L333.1 151.7L335.6 151.3ZM333.1 179.3L330.5 179.4L330.5 151.9L333.1 151.7Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M403.6 108.7L405.2 109.7L406.4 110.9L407.2 112.1L407.4 113.4L407.2 114.7L406.4 115.9L405.2 117.1L403.6 118.1L339.9 149.9L337.9 150.7L335.6 151.3L333.1 151.7L330.5 151.9L327.9 151.7L325.4 151.3L323.2 150.7L321.1 149.9L257.5 118.1L255.8 117.1L254.6 115.9L253.8 114.7L253.6 113.4L253.8 112.1L254.6 110.9L255.8 109.7L257.5 108.7L321.1 76.9L323.2 76L325.4 75.4L327.9 75L330.5 74.9L333.1 75L335.6 75.4L337.9 76L339.9 76.9Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="crease" d="M407.4 113.4L407.2 114.7L406.4 115.9L405.2 117.1L403.6 118.1L339.9 149.9L337.9 150.7L335.6 151.3L333.1 151.7L330.5 151.9L327.9 151.7L325.4 151.3L323.2 150.7L321.1 149.9L257.5 118.1L255.8 117.1L254.6 115.9L253.8 114.7L253.6 113.4M407.4 113.4L401.5 114.1L401.1 114.8L400.4 115.4L399.2 116.1L336 147.8L334.6 148.3L333.3 148.7L332 148.9L330.5 148.9L329.1 148.9L327.7 148.7L326.4 148.3L325.1 147.8L261.8 116.1L260.7 115.4L260 114.8L259.5 114.1L253.6 113.4" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M253.6 113.4L253.8 112.1L254.6 110.9L255.8 109.7L257.5 108.7L321.1 76.9L323.2 76L325.4 75.4L327.9 75L330.5 74.9L333.1 75L335.6 75.4L337.9 76L339.9 76.9L403.6 108.7L405.2 109.7L406.4 110.9L407.2 112.1L407.4 113.4M407.4 140.9L407.2 142.2L406.4 143.4L405.2 144.6L403.6 145.6L339.9 177.4L337.9 178.3L335.6 178.9L333.1 179.3L330.5 179.4L327.9 179.3L325.4 178.9L323.2 178.3L321.1 177.4L257.5 145.6L255.8 144.6L254.6 143.4L253.8 142.2L253.6 140.9M407.4 113.4L407.4 140.9M253.6 113.4L253.6 140.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M356.7 126.5L352.3 128.4L347.3 129.9L342 131L336.3 131.7L330.5 131.9L324.7 131.7L319.1 131L313.7 129.9L308.7 128.4L304.3 126.5L300.5 124.3L297.5 121.8L295.2 119.1L293.9 116.3L293.4 113.4L293.9 110.5L295.2 107.7L297.5 105L300.5 102.5L304.3 100.3L308.7 98.4L313.7 96.9L319.1 95.7L324.7 95.1L330.5 94.8L336.3 95.1L342 95.7L347.3 96.9L352.3 98.4L356.7 100.3L360.5 102.5L363.6 105L365.8 107.7L367.1 110.5L367.6 113.4L367.1 116.3L365.8 119.1L363.6 121.8L360.5 124.3Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="mark" d="M356.7 126.5L352.3 128.4L347.3 129.9L342 131L336.3 131.7L330.5 131.9L324.7 131.7L319.1 131L313.7 129.9L308.7 128.4L304.3 126.5L300.5 124.3L297.5 121.8L295.2 119.1L293.9 116.3L293.4 113.4L293.9 110.5L295.2 107.7L297.5 105L300.5 102.5L304.3 100.3L308.7 98.4L313.7 96.9L319.1 95.7L324.7 95.1L330.5 94.8L336.3 95.1L342 95.7L347.3 96.9L352.3 98.4L356.7 100.3L360.5 102.5L363.6 105L365.8 107.7L367.1 110.5L367.6 113.4L367.1 116.3L365.8 119.1L363.6 121.8L360.5 124.3ZM293.9 112.3L295.2 109.5L297.5 106.8L300.5 104.3L304.3 102.1L308.7 100.2L313.7 98.7L319.1 97.6L324.7 96.9L330.5 96.7L336.3 96.9L342 97.6L347.3 98.7L352.3 100.2L356.7 102.1L360.5 104.3L363.6 106.8L365.8 109.5L367.1 112.3" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -68.8;0 -68.8;0 0" keyTimes="0;0.563;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.563;0.675" calcMode="discrete" fill="freeze"/>
+						</g>
+					</g>
+					<g data-vpk-iso-labels>
+						<g data-vpk-iso-label-for="cap">
+							<path data-vpk-iso-role="leader" d="M235.6 133.3L260.5 133.3" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/>
+							<rect data-vpk-iso-chip x="191" y="125.8" width="45.6" height="15" rx="2" fill="none"/>
+							<text x="233.6" y="137.2" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Keycap</text>
+						</g>
+						<g data-vpk-iso-label-for="stem" data-vpk-iso-accent>
+							<path data-vpk-iso-role="leader" d="M432.7 182.3L343.6 182.3" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow-accent)"/>
+							<rect data-vpk-iso-chip x="431.7" y="174.8" width="32.4" height="15" rx="2" fill="none"/>
+							<text x="434.7" y="186.2" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Stem</text>
+						</g>
+						<g data-vpk-iso-label-for="spring">
+							<path data-vpk-iso-role="leader" d="M224.9 205.9L318.8 205.9" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/>
+							<rect data-vpk-iso-chip x="180.3" y="198.4" width="45.6" height="15" rx="2" fill="none"/>
+							<text x="222.9" y="209.8" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Spring</text>
+						</g>
+						<g data-vpk-iso-label-for="housing">
+							<path data-vpk-iso-role="leader" d="M447 279.7L375.1 279.7" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/>
+							<rect data-vpk-iso-chip x="446" y="272.2" width="52.2" height="15" rx="2" fill="none"/>
+							<text x="449" y="283.6" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Housing</text>
+						</g>
+						<g data-vpk-iso-label-for="plate">
+							<path data-vpk-iso-role="leader" d="M208.6 316.6L257.1 316.6" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/>
+							<rect data-vpk-iso-chip x="170.6" y="309.1" width="39" height="15" rx="2" fill="none"/>
+							<text x="206.6" y="320.5" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Plate</text>
+						</g>
+						<g data-vpk-iso-label-for="pcb">
+							<path data-vpk-iso-role="leader" d="M455.8 359.3L426 359.3" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/>
+							<rect data-vpk-iso-chip x="454.8" y="351.8" width="91.8" height="15" rx="2" fill="none"/>
+							<text x="457.8" y="363.1" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Circuit board</text>
+						</g>
+						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="cap" display="none"><path data-vpk-iso-role="leader" d="M239.3 133.3L260.5 133.3" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/><g data-vpk-iso-tag-disc><circle cx="224.3" cy="133.3" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="224.3" y="138.9" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">1</text></g></g>
+						<g data-vpk-iso-tag="2" data-vpk-iso-tag-for="stem" display="none"><path data-vpk-iso-role="leader" d="M428.9 182.3L343.6 182.3" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/><g data-vpk-iso-tag-disc><circle cx="443.9" cy="182.3" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="443.9" y="187.9" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">2</text></g></g>
+						<g data-vpk-iso-tag="3" data-vpk-iso-tag-for="spring" display="none"><path data-vpk-iso-role="leader" d="M228.6 205.9L318.8 205.9" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/><g data-vpk-iso-tag-disc><circle cx="213.6" cy="205.9" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="213.6" y="211.5" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">3</text></g></g>
+						<g data-vpk-iso-tag="4" data-vpk-iso-tag-for="housing" display="none"><path data-vpk-iso-role="leader" d="M443.2 279.7L375.1 279.7" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/><g data-vpk-iso-tag-disc><circle cx="458.2" cy="279.7" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="458.2" y="285.3" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">4</text></g></g>
+						<g data-vpk-iso-tag="5" data-vpk-iso-tag-for="plate" display="none"><path data-vpk-iso-role="leader" d="M212.4 316.6L257.1 316.6" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/><g data-vpk-iso-tag-disc><circle cx="197.4" cy="316.6" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="197.4" y="322.2" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">5</text></g></g>
+						<g data-vpk-iso-tag="6" data-vpk-iso-tag-for="pcb" display="none"><path data-vpk-iso-role="leader" d="M450.8 359.3L426 359.3" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-exploded-assembly-arrow)"/><g data-vpk-iso-tag-disc><circle cx="465.8" cy="359.3" r="14" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="465.8" y="364.9" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">6</text></g></g>
+						<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1600ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+					</g>
+				</svg>
+			</div>
+			<ol class="vpk-iso-legend" hidden data-vpk-review-ignore>
+				<li><span aria-hidden="true">1</span>Keycap</li>
+				<li><span aria-hidden="true">2</span>Stem</li>
+				<li><span aria-hidden="true">3</span>Spring</li>
+				<li><span aria-hidden="true">4</span>Housing</li>
+				<li><span aria-hidden="true">5</span>Plate</li>
+				<li><span aria-hidden="true">6</span>Circuit board</li>
+			</ol>
+			<div class="vpk-iso-plate__foot" data-vpk-review-ignore>
+				<output class="vpk-iso-readout" data-vpk-iso-readout aria-live="off">gap 0.70</output>
+				<p class="vpk-iso-live" data-vpk-iso-live aria-live="polite"></p>
+			</div>
+		</div>
+		<div class="vpk-iso-plate__foot" data-vpk-review-ignore>
+			<label class="vpk-iso-control">Gap <input type="range" data-vpk-iso-control="explode" min="0.7" max="1" step="0.1" value="0.7" autocomplete="off"></label>
+		</div>
+		<figcaption data-vpk-review-ignore>The stem is the only part that moves: the keycap pushes it down through the housing, and the spring pushes it back up.</figcaption>
 	</figure>
+	<!-- vpk-figure:end id="exploded-assembly" -->
 </main>
 <!-- vpk-smil-starter:start -->
 <script data-vpk-smil-starter>
@@ -2303,5 +1773,135 @@ section,
 })();
 </script>
 <!-- vpk-smil-starter:end -->
+<!-- vpk-iso:start -->
+<style data-vpk-iso-css>
+/* the one accent alias pair (iso/accent.mjs): ADS orange bold background, inverse text on it (AA in both themes) */
+:root {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+[data-theme="dark"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+/* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
+:root {
+	--ill-ray-r: #c9372c;
+	--ill-ray-g: #22a06b;
+	--ill-ray-b: #357de8;
+}
+[data-theme="dark"] {
+	--ill-ray-r: #e2483d;
+	--ill-ray-g: #2abb7f;
+	--ill-ray-b: #4688ec;
+}
+:where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso]) :where(path, line, polyline, polygon, ellipse, circle, rect) { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
+[data-vpk-iso-weight="2"] path { stroke-width: 2; }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
+[data-theme="dark"] [data-vpk-iso-shadows] { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-iso-received]) { fill: var(--ill-tone1); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-top"]) { fill: color-mix(in srgb, var(--ill-line) 90%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-dark"]) { fill: color-mix(in srgb, var(--ill-line) 62%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="recess"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="cut"]) { fill: color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken)); }
+svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+:where([data-vpk-engine="iso-kit"]) .is-active:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > [data-vpk-iso-role="dot"] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+:is([data-vpk-iso-enter], [data-vpk-iso-shadow-enter]).vpk-iso-wait { visibility: hidden; }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > *:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-iso-enter][class] [data-vpk-iso-part] > * { transition: fill 300ms var(--ease-out); }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage) { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 4px; }
+[data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
+.vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
+.vpk-iso-plate > * { align-self: stretch; }
+:where(.vpk-iso-plate) { position: relative; padding: 40px 28px 20px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; }
+:where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
+:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
+:where(.vpk-iso-control input) { accent-color: var(--ink); }
+svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-fade]) { visibility: hidden; }
+:where(.vpk-iso-switch) { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-switch button) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted-text); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-switch button[aria-pressed="true"]) { background: var(--surface-sunken); color: var(--ink); }
+:where(.vpk-iso-switch button:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }
+:where(.vpk-iso-plate--manual) { padding: 0; border: 0; border-radius: 0; background: none; }
+:where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+.vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
+:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+:where(.vpk-iso-plate--manual > .vpk-iso-plate__foot) { margin-top: 10px; }
+@media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
+@media screen and (max-width: 720px) {
+.vpk-iso-stage svg[data-vpk-iso-narrow] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"]) { display: none; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag] { display: inline; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-mark-disc] { transform: scale(var(--vpk-iso-mark-scale, 1.5)); transform-box: fill-box; transform-origin: center; }
+.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag-disc] { transform: scale(var(--vpk-iso-tag-scale, 1)); transform-box: fill-box; transform-origin: center; }
+.vpk-iso-stage > svg[data-vpk-iso-narrow] { width: var(--vpk-iso-crop-w, 100%); max-width: none; margin-inline: var(--vpk-iso-crop-x, 0) 0; }
+.vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: 11px/1.4 var(--font-mono) !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; letter-spacing: 0; line-height: 1 !important; }
+}
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: 2; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--surface-raised); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="fill"] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--surface-sunken); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised)); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); stroke-width: 1; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for][data-vpk-iso-accent]:not(.is-tour) > path { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); fill: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); }
+[data-vpk-iso-touring] > svg :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { visibility: hidden; }
+[data-vpk-iso-tour] [data-vpk-iso-part] > * { transition: fill 400ms var(--ease-out); }
+@keyframes vpk-iso-tour-fade-1 { from { color: var(--muted-text); } to { color: var(--ink); } }
+@keyframes vpk-iso-tour-fade-2 { from { color: var(--muted-text); } to { color: var(--ink); } }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="1"] { animation: vpk-iso-tour-fade-1 400ms var(--ease-out) both; }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="2"] { animation: vpk-iso-tour-fade-2 400ms var(--ease-out) both; }
+:where(.vpk-iso-tour__caption) { flex: 1 1 100%; min-width: 0; }
+:where(.vpk-iso-tour__title) { margin: 0; font: 500 13px/1.4 var(--font-sans, var(--font-body)); color: var(--ink); }
+:where(.vpk-iso-tour__text) { margin: 2px 0 0; max-width: 72ch; font: 13px/1.5 var(--font-body); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-tour__go) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-tour__go:hover) { background: var(--surface-sunken); }
+:where(.vpk-iso-tour__go[aria-disabled="true"]) { color: var(--muted-text); background: none; cursor: default; }
+:where(.vpk-iso-tour__go:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--muted-text); }
+@keyframes vpk-iso-drift-x { 0%, 100% { translate: 0 0; } 25% { translate: 1.5px 0; } 75% { translate: -1.5px 0; } }
+@keyframes vpk-iso-drift-y { 0%, 100% { transform: none; } 25% { transform: translateY(1.5px); } 75% { transform: translateY(-1.5px); } }
+@keyframes vpk-iso-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+.vpk-iso-stage[data-vpk-iso-rest] > svg { animation: vpk-iso-drift-x 8000ms cubic-bezier(0.37, 0, 0.63, 1) infinite, vpk-iso-drift-y 11000ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest] > svg [data-vpk-iso-focal] { animation: vpk-iso-bob 2500ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest="paused"] > svg, .vpk-iso-stage[data-vpk-iso-rest="paused"] > svg [data-vpk-iso-focal] { animation-play-state: paused; }
+}
+[data-vpk-iso-touring] > svg [data-vpk-iso-focal] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) { .vpk-iso-plate[data-vpk-engine="iso-kit"], .vpk-iso-plate[data-vpk-engine="iso-kit"] * { transition: none !important; } .vpk-iso-tour__title { animation-name: none !important; } }
+</style>
+<script data-vpk-iso-runtime>
+/* vpk iso runtime v1 · motion clocks and behaviours ported from hairline (MIT, Copyright (c) 2026 Lucas Marques, github.com/lucasmarkes/hairline) · see scripts/iso/NOTICE.md in the vpk-html skill */
+(()=>{"use strict";function createFrameLoop(env={}){const g=env.global||globalThis,later=env.setTimeout||((fn,ms)=>g.setTimeout(fn,ms)),now=env.now||(()=>g.performance?g.performance.now():Date.now()),raf=env.raf||(fn=>g.requestAnimationFrame(fn)),caf=env.caf||(!env.raf&&g.cancelAnimationFrame?id=>g.cancelAnimationFrame(id):null),IO="IO"in env?env.IO:g.IntersectionObserver,mm="matchMedia"in env?env.matchMedia:g.matchMedia&&(q=>g.matchMedia(q)),mql=mm?mm("(prefers-reduced-motion: reduce)"):null,boards=new Set,stages=new Map,listeners=new Set;let io=null,pending=!1,handle=null,gen=0,frames=0,override=null;const rethrow=error=>later(()=>{throw error},0),safely=(fn,arg)=>{try{return fn(arg)}catch(error){rethrow(error)}},reducedMotion=()=>override===null?!!mql?.matches:override,due=()=>[...boards].some(b=>b.awake&&b.visible),count=key=>[...boards].filter(b=>b[key]).length;let calm=reducedMotion();function schedule(){if(pending||!due())return;pending=!0;const mine=++gen;handle=raf(()=>mine===gen&&run())}function cancel(){pending&&(pending=!1,gen+=1,caf&&handle!=null&&caf(handle))}function run(){pending=!1,frames+=1;const t=now(),c=reducedMotion();for(const b of[...boards]){if(!b.awake||!b.visible)continue;const dt=Math.min(.05,Math.max(0,(t-b.last)/1e3));b.last=t,safely(()=>b.tick(dt,t,c))||(b.awake=!1)}schedule()}function update(){const next=reducedMotion();if(next===calm)return;calm=next;const t=now();for(const b of boards)b.awake||(b.last=t),b.awake=!0;for(const fn of[...listeners])safely(fn,next);schedule()}mql?.addEventListener?.("change",update);function onEntries(entries){const t=now();for(const entry of entries){const visible=!!(entry.isIntersecting||entry.intersectionRatio>0);for(const b of stages.get(entry.target)||[])visible&&!b.visible&&(b.last=t),b.visible=visible}due()?schedule():cancel()}function onPrint(){for(const b of[...boards])b.rest&&safely(b.rest)}function listenPrint(on){typeof g.addEventListener=="function"&&g[on?"addEventListener":"removeEventListener"]("beforeprint",onPrint)}function register(stage,tick,opts){if(!stage||typeof tick!="function")throw new TypeError("vpkFrameLoop.register: stage and tick required");const rest=opts&&typeof opts.rest=="function"?opts.rest:null,board={tick,rest,visible:!IO,awake:!1,last:0,live:!0};let peers=stages.get(stage);return peers?board.visible=[...peers][0].visible:(stages.set(stage,peers=new Set),IO&&(io||=new IO(onEntries,{rootMargin:"120px 0px"})).observe(stage)),peers.add(board),boards.add(board),boards.size===1&&listenPrint(!0),Object.freeze({wake(){!board.live||board.awake||(board.awake=!0,board.last=now(),schedule())},unregister(){board.live&&(board.live=board.awake=!1,boards.delete(board),peers.delete(board),peers.size||(stages.delete(stage),io?.unobserve(stage)),boards.size||(io?.disconnect(),io=null,listenPrint(!1)),due()||cancel())}})}return Object.freeze({version:1,register,reducedMotion,setReducedMotion(on){override=on==null?null:!!on,update()},onReducedMotionChange(fn){if(typeof fn!="function")throw new TypeError("vpkFrameLoop.onReducedMotionChange: fn required");return listeners.add(fn),()=>{listeners.delete(fn)}},stats:()=>({boards:boards.size,visible:count("visible"),awake:count("awake"),frames})})}function getFrameLoop(win=globalThis){return win.vpkFrameLoop??=createFrameLoop({global:win})}const kit=(()=>{"use strict";const Se=(t,e,o)=>Math.min(o,Math.max(e,t)),Le=(t,e,o)=>t+(e-t)*o;function St(t){const e=t.slice().sort((r,a)=>r[0]-a[0]||r[1]-a[1]);if(e.length<3)return e;const o=(r,a,u)=>(a[0]-r[0])*(u[1]-r[1])-(a[1]-r[1])*(u[0]-r[0]),s=[],i=[];for(const r of e){for(;s.length>1&&o(s[s.length-2],s[s.length-1],r)<=0;)s.pop();s.push(r)}for(let r=e.length-1;r>=0;r--){const a=e[r];for(;i.length>1&&o(i[i.length-2],i[i.length-1],a)<=0;)i.pop();i.push(a)}return s.pop(),i.pop(),s.concat(i)}function qt([t,e],o){let s=!1;for(let i=0,r=o.length-1;i<o.length;r=i++){const[a,u]=o[i],[h,q]=o[r];u>e!=q>e&&t<(h-a)*(e-u)/(q-u)+a&&(s=!s)}return s}function Te(t,e,o=1e-6){if(t.length<3||e.length<3)return!1;for(const s of[t,e])for(let i=0;i<s.length;i++){const[r,a]=s[i],[u,h]=s[(i+1)%s.length],q=a-h,U=u-r;let M=1/0,R=-1/0,z=1/0,ot=-1/0;for(const[Z,A]of t){const X=Z*q+A*U;M=Math.min(M,X),R=Math.max(R,X)}for(const[Z,A]of e){const X=Z*q+A*U;z=Math.min(z,X),ot=Math.max(ot,X)}const Y=Math.hypot(q,U)||1;if(R<=z+o*Y||ot<=M+o*Y)return!1}return!0}function Ft(t){if(typeof t!="string")return null;const e=t.trim();if(!/^M/.test(e)||/[^MLZ0-9.,\s+-]/.test(e))return null;const o=[],s=/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;for(const i of e.split(/[MLZ]/).filter(r=>r.trim()!=="")){if(i.replace(s,"").replace(/[\s,]/g,"")!=="")return null;const r=(i.match(s)||[]).map(Number);if(r.length%2||r.some(a=>!Number.isFinite(a)))return null;for(let a=0;a<r.length;a+=2)o.push([r[a],r[a+1]])}return o.length?o:null}function ie(t){const e=String(t??"").trim().split(/[\s,]+/);if(e.length!==2)return null;const o=e.map(Number);return o.every(Number.isFinite)&&e.every(s=>/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s))?o:null}function Kt(t,e=2){return St(t.flatMap(([o,s])=>[[o-e,s-e],[o+e,s-e],[o+e,s+e],[o-e,s+e]]))}function le(t,e){for(let o=t.length-1;o>=0;o--){const s=t[o];if(s&&!(s.window&&qt(e,s.window))&&(s.solids?s.solids.some(i=>qt(e,i)):qt(e,s)))return o}return-1}function ae(t){const e=a=>[...t.querySelectorAll(`[data-vpk-iso-role="${a}"]`)].map(u=>Ft(u.getAttribute("d"))||[]).filter(u=>u.length);let o=e("fill");o.length||(o=e("edge"));const s=o.flat();let i=St(s);i.length<3&&s.length&&(i=Kt(s)),t.getAttribute("data-vpk-iso-hit")==="solids"&&(i.solids=o.map(St).filter(a=>a.length>=3));const r=(t.getAttribute("data-vpk-iso-window")||"").trim().split(/\s+/).map(Number);return r.length>=6&&r.length%2===0&&r.every(Number.isFinite)&&(i.window=r.reduce((a,u,h)=>h%2?a:[...a,[u,r[h+1]]],[])),i}function Ot(t,e={}){return{x:t,v:0,t,k:e.k??100,c:e.c??18,m:e.m??1,eps:e.eps??.01}}function Rt(t,e,o=!1){if(o)return t.x=t.t,t.v=0,!1;const s=Math.max(1,Math.ceil(e*240)),i=e/s;for(let r=0;r<s;r++){const a=(-t.k*(t.x-t.t)-t.c*t.v)/t.m;t.v+=a*i,t.x+=t.v*i}return Math.abs(t.x-t.t)<t.eps&&Math.abs(t.v)<t.eps*10?(t.x=t.t,t.v=0,!1):!0}function Ut(t,e,o,s){const i=(r,a,u)=>3*r*u*(1-u)*(1-u)+3*a*u*u*(1-u)+u*u*u;return r=>{if(r<=0)return 0;if(r>=1)return 1;let a=0,u=1;for(let h=0;h<30;h++){const q=(a+u)/2;i(t,o,q)<r?a=q:u=q}return i(e,s,(a+u)/2)}}const Ht=Ut(.32,.72,0,1),Lt=(t,e=700)=>({from:t,to:t,t0:-1e9,dur:e}),ce=180,yt=(t,e,o=!1)=>t.from+(t.to-t.from)*(o?1:Ht(Math.min(1,Math.max(0,(e-t.t0)/t.dur))));function Ct(t,e,o,s=0,i=!1){t.to!==e&&(t.from=yt(t,o,i),t.to=e,t.t0=o+s)}const kt=(t,e,o=!1)=>o||e>=t.t0+t.dur,ue=(t,e)=>e==null?0:Math.abs(t-e)*10;function bt(t,e){const o=t.count;let s=t.active,i=!0;if(e.type==="hover")s=e.unit>=0?e.unit:null;else if(e.type==="leave")s=null;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"?s=s===null?0:Math.min(o-1,s+1):r==="ArrowLeft"||r==="ArrowUp"?s=s===null?o-1:Math.max(0,s-1):r==="Home"?s=0:r==="End"?s=o-1:r==="Escape"&&s!==null?s=null:i=!1}else i=!1;return{count:o,active:s,last:s??t.active??t.last??null,handled:i,changed:s!==t.active}}function Tt(t,e,o){const s={...t,live:null};return e.type==="hover"?s.preview=o.max:e.type==="toggle"?s.preview=t.preview===null?o.max:null:e.type==="leave"?s.preview=null:(e.type==="input"||e.type==="change")&&(s.committed=e.value,s.preview=null,e.type==="change"&&(s.live=`${o.unit} ${e.value.toFixed(2)}`)),s}const fe=t=>t.preview??t.committed,Vt=3e3,de=1500,pe=t=>(parseFloat(t)||0)*(/ms\s*$/.test(t)?1:/s\s*$/.test(t)?1e3:0);function ve(t,e,o){const s=t.document,i=new WeakSet,r=()=>t.performance?t.performance.now():Date.now(),a=f=>Math.round(f*10)/10,u=f=>{f.classList.remove("is-active"),f.classList.length||f.removeAttribute("class")},h=(f,S)=>{const T=f.firstChild;T&&T.nodeType===3&&f.childNodes.length===1?T.data=S:f.textContent=S},q=new WeakMap,U=(f,S)=>{t.clearTimeout(q.get(f)),h(f,S),q.set(f,t.setTimeout(()=>h(f,""),de))},M=(f,S)=>f.getAttribute(`data-vpk-iso-${S}`),R=(f,S)=>f.querySelector(`[data-vpk-iso-${S}]`),z=f=>`[data-vpk-iso-role="${f}"]`,ot=(f,S,T,w)=>({el:f,d0:f.getAttribute("d"),d:f.getAttribute("d"),pts:S,pairs:T,movers:w}),Y=/(-?[\d.]+) (-?[\d.]+)/g;function Z(f){const S=f.querySelector(z("top"));if(!S)return null;const T=new Set(S.getAttribute("d").match(Y));return[...f.children].map(w=>/^(fill|shade|top|crease|edge)$/.test(M(w,"role"))?{el:w,d:w.getAttribute("d"),keys:T}:{el:w})}function A(f,S){for(const T of f.grow){if(!T.d){S?T.el.setAttribute("transform",S):T.el.removeAttribute("transform");continue}T.el.setAttribute("d",S?T.d.replace(Y,(w,H,tt)=>T.keys.has(w)?`${a(+H+f.dx)} ${a(+tt+f.dy)}`:w):T.d)}}function X(f){let S=[];const T=f.closest("[data-vpk-engine]")||f,w=R(f,"id"),H=M(f,"behavior"),tt=()=>(w.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number),vt=w?tt():[];if(!w||vt.length!==4||!vt.every(Number.isFinite)||!["select","explode","teardown","step","scrub","tour"].includes(H))throw new Error("stage");const O=H==="teardown";let ut=null;const j=()=>ut=ut||w.getBoundingClientRect(),rt=()=>{ut=null};t.addEventListener("scroll",rt,{passive:!0,capture:!0}),t.ResizeObserver&&new t.ResizeObserver(rt).observe(f),f.addEventListener("pointerenter",rt);const b=(n,v)=>{const m=j(),g=tt(),L=Math.min(m.width/g[2],m.height/g[3])||1;return[(n-m.left-(m.width-g[2]*L)/2)/L+g[0],(v-m.top-(m.height-g[3]*L)/2)/L+g[1]]},c=f.hasAttribute("data-vpk-iso-tour")?o.mountTour({win:t,loop:e,core:o,stage:f,root:T,svg:w,attr:M,find:R,setText:h,speak:U,now:r,keys:H==="tour",clocks:{tween:Lt,tval:yt,tdone:kt}}):null;if(c&&it.push(c.pose),H==="tour"){if(!c)throw new Error("tour");return pt(f,T,w,c.still)}if(H==="step"||H==="scrub"){const n=o.mountStates({win:t,loop:e,core:o,stage:f,root:T,svg:w,attr:M,find:R,role:z,setText:h,speak:U,restore:u,now:r,line:ot,measure:j,toView:b,clocks:{tween:Lt,tset:Ct,tval:yt,tdone:kt,spring:Ot,stepS:Rt}});it.push(m=>{n.pose(m),ct.forEach(g=>g())});const v=s.querySelector("script[data-vpkh-enhance]");return v&&!v.textContent.includes("vpkh-no-lightbox")&&f.addEventListener("click",m=>m.stopPropagation()),pt(f,T,w,n.still)}const C=Number(M(w,"zdepth"))||0,D=Number(M(w,"lift-z"))||0,et=w.hasAttribute("data-vpk-iso-blink"),W=R(T,"readout"),ft=R(T,"live"),$=R(T,"control"),Mt=H==="select"?"lift":"explode",mt=[],Et=new Map,K=[...w.querySelectorAll("[data-vpk-iso-part]")].map((n,v)=>{const m=M(n,"part"),g=M(n,"of")||m,L=o.partPoly(n),I=(M(n,"plan")||"").split(";").map(P=>P.trim().split(/\s+/).map(Number)).filter(P=>P.length===4&&P.every(Number.isFinite)),k={el:n,i:v,id:m,name:g,poly:L,plan:I,depth:Number(M(n,"depth"))||0,depth0:Number(M(n,"depth0"))||0,group:n.parentNode,tw:Lt(0,ce),lv:0,k:0,dx:0,dy:0,tf:null,on:!1};if(n.hasAttribute("data-vpk-iso-fixed"))return L.solids??=[...n.querySelectorAll(z("fill"))].map(P=>o.hull(o.parsePolyPath(P.getAttribute("d"))||[])).filter(P=>P.length>=3),{...k,unit:-1,vec:[0,0]};const G=o.parseVec(M(n,Mt));if(!G)throw new Error("vector");return Et.has(g)||(Et.set(g,mt.length),mt.push({name:g,label:M(n,"label")||g})),{...k,unit:Et.get(g),vec:G,grow:n.hasAttribute("data-vpk-iso-grow")&&Z(n)}});if(!mt.length||K.some(n=>n.poly.length<3))throw new Error("polygon");const $t=K.map(n=>n.poly),Dt=new Map(K.map(n=>[n.id,n])),l=[...w.querySelectorAll(z("shadow"))].map(n=>{const v=n.closest("[data-vpk-iso-part]"),m=n.closest("[data-vpk-iso-cast]");return{el:n,vec:m&&o.parseVec(M(m,"cast")),less:o.parseVec(M(n,"cast-on")),on:v&&K.find(g=>g.el===v),of:K.find(g=>g.name===M(n,"shadow-for"))}}).filter(n=>n.vec&&n.of),y=[];for(const n of w.querySelectorAll(z("guide"))){const v=o.parsePolyPath(n.getAttribute("d")),m=I=>Dt.get(I)||K.find(k=>k.name===I),g=m(M(n,"from")),L=m(M(n,"to"));v&&g&&L&&y.push(ot(n,v,!0,v.map((I,k)=>k%2?L:g)))}for(const n of w.querySelectorAll("[data-vpk-iso-label-for]")){const v=n.querySelector(z("leader")),m=M(n,"label-for"),g=K.find(I=>I.id===m||I.name===m),L=v&&o.parsePolyPath(v.getAttribute("d"));L&&g&&y.push(ot(v,L,!1,L.map((I,k)=>k===L.length-1?g:null)))}w.querySelector("[data-vpk-iso-tag-for]")&&y.push(...o.tagLines(o.parsePolyPath,w,K,ot));const N=new Map;for(const n of K)N.has(n.group)||N.set(n.group,[]),N.get(n.group).push(n);const p=(n,v)=>n.plan.some(m=>v.plan.some(g=>m[0]<g[2]&&g[0]<m[2]&&m[1]<g[3]&&g[1]<m[3]));for(const n of N.values())n.order=n.slice(),n.tail=n[n.length-1].el.nextElementSibling,n.over=n.map(v=>n.map(m=>v!==m&&p(v,m)));const x=(H==="explode"||O)&&$?{rest:Number($.defaultValue||$.value),min:Number($.min),max:Number($.max),unit:O?"spread":W&&W.textContent.trim().split(" ")[0]||"gap"}:null;if((H==="explode"||O)&&!x)throw new Error("control");O&&$.hasAttribute("data-vpk-iso-start")&&($.value=$.getAttribute("data-vpk-iso-start"));const B=O?[...T.querySelectorAll("[data-vpk-iso-pose]")]:[],F=n=>n>=x.max-1e-6?"exploded":n<=x.min+1e-6?"assembled":`spread ${n.toFixed(2)}`;O&&$.setAttribute("aria-valuetext",F(Number($.value)));const V=W?M(W,"rest")||W.textContent:"",d={sel:{count:mt.length,active:null,last:null},ex:x?{committed:Number($.value),preview:null}:null,gap:Ot(x?Number($.value):0),text:W?W.textContent:"",said:null,liveText:null,leaveAt:null,apart:!0,closed:!1};let nt=null;const lt=()=>nt&&nt.wake(),xt=(n,v)=>{d.sel=n;const m=n.active===null?n.last:n.active,g=e.reducedMotion();for(const L of K)Ct(L.tw,L.unit===n.active?1:0,v,L.unit===n.active?0:ue(L.unit,m),g);n.changed&&n.active!==null&&(d.liveText=mt[n.active].label),lt()},Qt=(n,v)=>{O?v?d.leaveAt=n+1400:xt(bt(d.sel,{type:"leave"}),n):x?v||(d.ex=Tt(d.ex,{type:"leave"},x)):v?d.leaveAt=n+1400:xt(bt(d.sel,{type:"leave"}),n),lt()},ke=new Map(K.map(n=>[n.el,n])),Ae=n=>{const v=[...w.querySelectorAll("[data-vpk-iso-part]")].map(m=>ke.get(m)).filter(Boolean);for(let m=v.length-1;m>=0;m--){const g=v[m];if(o.topmostHit([g.poly],[n[0]-g.dx,n[1]-g.dy])===0)return g.unit}return-1},te=n=>{if(x&&!O){d.ex=Tt(d.ex,{type:n.pointerType==="mouse"?"hover":"toggle"},x),lt();return}d.leaveAt=null;const v=b(n.clientX,n.clientY),m=O?Ae(v):(g=>g<0?-1:K[g].unit)(o.topmostHit($t,v));(m<0?null:m)!==d.sel.active&&xt(bt(d.sel,{type:"hover",unit:m}),r())};if(f.addEventListener("pointerdown",n=>{rt(),n.pointerType!=="mouse"&&te(n)}),f.addEventListener("pointermove",n=>{(!x||O||n.pointerType==="mouse")&&te(n)}),f.addEventListener("pointerleave",n=>Qt(r(),n.pointerType==="touch")),f.addEventListener("pointercancel",n=>Qt(r(),n.pointerType==="touch")),x){$.addEventListener("input",()=>{d.ex=Tt(d.ex,{type:"input",value:Number($.value)},x),lt()}),$.addEventListener("change",()=>{d.ex=Tt(d.ex,{type:"change",value:Number($.value)},x),d.liveText=O?F(d.ex.committed):d.ex.live,O&&$.setAttribute("aria-valuetext",F(d.ex.committed)),lt()});for(const n of B)n.addEventListener("click",()=>{$.value=n.getAttribute("data-vpk-iso-pose"),$.dispatchEvent(new t.Event("input",{bubbles:!0})),$.dispatchEvent(new t.Event("change",{bubbles:!0}))})}(O||!x)&&f.addEventListener("keydown",n=>{if(n.altKey||n.ctrlKey||n.metaKey)return;const v=bt(d.sel,{type:"key",key:n.key});v.handled&&(n.preventDefault(),n.stopPropagation(),xt(v,r()))});const ee=s.querySelector("script[data-vpkh-enhance]");ee&&!ee.textContent.includes("vpkh-no-lightbox")&&f.addEventListener("click",n=>n.stopPropagation());function Me(){const n=v=>v.depth+v.lv*D*C;for(const[v,m]of N){const g=m.length;if(g<2)continue;const L=m.map(()=>[]),I=m.map(()=>0);for(let P=0;P<g;P++)for(let _=P+1;_<g;_++){const[at,gt]=m.over[P][_]&&n(m[_])<n(m[P])?[_,P]:[P,_];L[at].push(gt),I[gt]++}const k=m.map(()=>!1),G=[];for(;G.length<g;){let P=I.findIndex((_,at)=>!k[at]&&_<=0);P<0&&(P=k.indexOf(!1)),k[P]=!0,G.push(m[P]);for(const _ of L[P])I[_]--}if(!G.every((P,_)=>P===m.order[_])){m.order=G;for(const P of G)v.insertBefore(P.el,m.tail)}}}const ne=(n,v,m)=>{const g=Math.abs(v)>=.05||Math.abs(m)>=.05?`translate(${a(v)} ${a(m)})`:null;if(g!==n.tf){if(n.tf=g,n.grow)return A(n,g);g?n.el.setAttribute("transform",g):n.el.removeAttribute("transform")}};function oe(){for(const n of K)et&&o.blink(n),ne(n,n.dx,n.dy);for(const n of l){const v=n.less&&n.on?n.on.k:0;ne(n,n.vec[0]*n.of.k-(n.less?n.less[0]*v:0),n.vec[1]*n.of.k-(n.less?n.less[1]*v:0))}for(const n of y){const m=n.movers.some(g=>g&&g.tf)?n.pts.map(([g,L],I)=>{const k=n.movers[I]&&n.movers[I].tf?n.movers[I]:null;return`${n.pairs?I%2?"L":"M":I?"L":"M"}${a(g+(k?k.dx:0))} ${a(L+(k?k.dy:0))}`}).join(""):n.d0;m!==n.d&&(n.d=m,n.el.setAttribute("d",m))}D&&C&&Me()}let Bt=!1;const se=n=>{if(Bt=n,ct.forEach(v=>v()),!n)return lt();for(const v of K){v.dx=v.dy=v.lv=v.k=0,v.on=!1;for(const m of[v.el,...S[v.i]])u(m)}if(O){for(const[v,m]of N)if(m.orig)for(const g of m.orig)v.appendChild(g);d.closed=!1,d.apart=!0,w.classList.remove("vpk-iso-assembling"),w.classList.length||w.removeAttribute("class")}oe()};it.push(se);function Ee(n,v,m){if(Bt)return!1;const g=m===void 0?e.reducedMotion():m;let L=!1,I;if(x){d.gap.t=fe(d.ex),L=Rt(d.gap,n,g);for(const k of K)k.k=d.gap.x-x.rest,k.dx=k.vec[0]*k.k,k.dy=k.vec[1]*k.k;if(I=`${x.unit} ${d.gap.x.toFixed(2)}`,O){d.leaveAt!==null&&v>=d.leaveAt&&(d.leaveAt=null,xt(bt(d.sel,{type:"leave"}),v)),L=L||d.leaveAt!==null;for(const _ of K){_.lv=yt(_.tw,v,g),L=L||!kt(_.tw,v,g);const at=_.unit===d.sel.active;if(at!==_.on){_.on=at;for(const gt of[_.el,...S[_.i]])at?gt.classList.add("is-active"):u(gt)}}const k=Math.abs(d.gap.x-d.gap.t)<.005?d.gap.t:d.gap.x,G=k>=x.max-1e-6,P=d.gap.x<(x.min+x.max)/2;if(P!==d.closed){d.closed=P;for(const[_,at]of N){if(at.orig??=[..._.childNodes],!P){for(const wt of at.orig)_.appendChild(wt);continue}const gt=at.slice().sort((wt,re)=>wt.depth0-re.depth0||wt.i-re.i);for(const wt of gt)_.insertBefore(wt.el,at.tail)}}G!==d.apart&&(d.apart=G,w.classList.toggle("vpk-iso-assembling",!G),w.classList.length||w.removeAttribute("class")),I=d.sel.active===null?F(k):mt[d.sel.active].label;for(const _ of B)_.setAttribute("aria-pressed",String(Math.abs(Number(_.getAttribute("data-vpk-iso-pose"))-d.ex.committed)<1e-6))}}else{d.leaveAt!==null&&v>=d.leaveAt&&(d.leaveAt=null,xt(bt(d.sel,{type:"leave"}),v)),L=d.leaveAt!==null;for(const k of K){k.lv=k.k=yt(k.tw,v,g),k.dx=k.vec[0]*k.lv,k.dy=k.vec[1]*k.lv,L=L||!kt(k.tw,v,g);const G=k.unit===d.sel.active;if(G!==k.on){k.on=G;for(const P of[k.el,...S[k.i]])G?P.classList.add("is-active"):u(P)}}I=d.sel.active===null?V:mt[d.sel.active].label}return oe(),W&&I!==d.text&&(d.text=I,h(W,I)),ft&&d.liveText!==null&&(d.liveText!==d.said&&U(ft,d.liveText),d.said=d.liveText,d.liveText=null),L}S=K.map(n=>[...w.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].filter(v=>[n.id,n.name].includes(M(v,"label-for")||M(v,"arrow-for")))),nt=e.register(f,Ee,{rest:()=>se(!0)}),O&&Math.abs(d.gap.x-x.rest)>1e-6&&lt(),pt(f,T,w,()=>Bt)}function pt(f,S,T,w){let H=r()+Vt+Math.max(0,...[...T.querySelectorAll("[dur]")].map(j=>pe(j.getAttribute("dur")))),tt=!t.IntersectionObserver,vt=0;const O=()=>{t.clearTimeout(vt);const j=H-r();j>0&&(vt=t.setTimeout(O,j+20));const rt=tt&&!w()&&!s.hidden&&!e.reducedMotion();rt&&j<=0?f.setAttribute("data-vpk-iso-rest",""):rt&&f.hasAttribute("data-vpk-iso-rest")?f.setAttribute("data-vpk-iso-rest","paused"):f.removeAttribute("data-vpk-iso-rest")},ut=()=>{H=Math.max(H,r()+Vt),O()};for(const j of["pointerdown","pointermove","wheel","keydown","focusin","input"])S.addEventListener(j,ut,{passive:!0});tt||new t.IntersectionObserver(j=>{tt=j[j.length-1].isIntersecting,O()}).observe(f),s.addEventListener("visibilitychange",O),e.onReducedMotionChange&&e.onReducedMotionChange(O),ct.push(O),O()}const it=[],ct=[],ht=t.matchMedia?.("print"),Q=()=>it.forEach(f=>f(!!ht?.matches));t.addEventListener("afterprint",Q),ht?.addEventListener?.("change",Q);function dt(){for(const f of s.querySelectorAll('[data-vpk-engine="iso-kit"] [data-vpk-iso-stage][data-vpk-iso-behavior]'))if(!i.has(f)){i.add(f);try{X(f)}catch(S){t.console&&t.console.warn("vpk iso: figure left static:",S&&S.message?S.message:S)}}}const E=()=>[...s.querySelectorAll("svg[data-vpk-iso-id]")].filter(f=>f.querySelector("animate, animateTransform"));let st=0;const J={hold(f){if(st=Math.max(0,Number(f)||0),t.vpkSmil)for(const S of E())t.vpkSmil.hold(st,S)},release(){if(t.vpkSmil)for(const f of E())t.vpkSmil.land(f)},time:()=>st,get duration(){return t.vpkSmil?Math.max(0,...E().map(f=>t.vpkSmil.duration(f))):0}};return t.__vpkIsoRehearsal=J,t.__vpkRehearsal||(t.__vpkRehearsal=J),s.readyState==="loading"?s.addEventListener("DOMContentLoaded",dt,{once:!0}):dt(),{version:1,spring:Ot,stepS:Rt,tween:Lt,tset:Ct,tval:yt,tdone:kt,bezier:Ut,EASE_LIFT:Ht,scan:dt,rehearsal:J}}function me(t){const e=Math.round((t.tw.to===1&&t.lv<1?1-.55*Math.sin(Math.PI*t.lv):1)*20)/20;e!==(t.op??1)&&(t.op=e,e<1?t.el.setAttribute("opacity",e):t.el.removeAttribute("opacity"))}function he(t,e,o,s){const i=[];for(const r of e.querySelectorAll("[data-vpk-iso-tag-for]")){const a=r.querySelector('[data-vpk-iso-role="leader"]'),u=r.getAttribute("data-vpk-iso-tag-for"),h=o.find(U=>U.id===u||U.name===u),q=a&&t(a.getAttribute("d"));q&&h&&i.push(s(a,q,!1,q.map((U,M)=>M===q.length-1?h:null)))}return i}const Nt=[0,0,0,0];function jt(t,e,o={}){return String(t).replace(/\{([A-Za-z]\w*)(?::(\d+)(?:\.(\d+))?)?\}/g,(s,i,r,a)=>{const u={name:e.name,n:e.n,count:e.count,t:e.t},h=i in u?u[i]:e.values&&i in e.values?e.values[i]:void 0;if(h==null)return s;if(typeof h=="string")return h;const q=r!==void 0?a?a.length:0:i==="t"?2:i==="n"||i==="count"?0:o[i]||0,U=h.toFixed(q);return/^-0\.?0*$/.test(U)?U.slice(1):U})}function Ne(t,e){const o=t.states[e];return o.readout?o.readout:t.template?jt(t.template,{name:o.name,n:e+1,count:t.states.length,t:t.states.length>1?e/(t.states.length-1):0,values:o.values||{}},t.d||{}):o.name}function zt(t,e,o){const s=o.count;let i=t.at,r=!0;const a=()=>i+1<s?i+1:o.loop===!1?i:0,u=()=>i>0?i-1:o.loop===!1?i:s-1;if(e.type==="click")i=a();else if(e.type==="key"){const h=e.key;h==="ArrowRight"||h==="ArrowDown"||h==="PageDown"||h==="Enter"||h===" "?i=a():h==="ArrowLeft"||h==="ArrowUp"||h==="PageUp"?i=u():h==="Home"?i=0:h==="End"?i=s-1:h==="Escape"?i=o.rest:r=!1}else r=!1;return{at:i,handled:r,changed:i!==t.at}}function Zt(t,e,o){const s=o.count-1,i=u=>Math.min(s,Math.max(0,u)),r={...t,commit:!1,handled:!0},a=t.preview===null?t.committed:t.preview;if(e.type==="hover")!t.drag&&o.input==="pointer-x"&&(r.preview=i(e.x*s));else if(e.type==="down")r.drag=!0,r.preview=i(e.x*s);else if(e.type==="move")(t.drag||o.input==="pointer-x")&&(r.preview=i(e.x*s));else if(e.type==="up")t.drag&&(r.drag=!1,r.committed=a,r.preview=null,r.commit=!0);else if(e.type==="leave")t.drag||(r.preview=null);else if(e.type==="cancel")r.drag=!1,r.preview=null;else if(e.type==="input"||e.type==="change")r.committed=i(e.value),r.preview=null,r.commit=e.type==="change";else if(e.type==="key"){const u=e.key;let h=null;u==="ArrowRight"||u==="ArrowUp"||u==="PageUp"?h=Math.min(s,Math.floor(a+1e-6)+1):u==="ArrowLeft"||u==="ArrowDown"||u==="PageDown"?h=Math.max(0,Math.ceil(a-1e-6)-1):u==="Home"?h=0:u==="End"?h=s:u==="Escape"&&(h=o.rest),h===null?r.handled=!1:(r.committed=h,r.preview=null,r.drag=!1,r.commit=!0)}else r.handled=!1;return r}const Xt=t=>t.preview===null?t.committed:t.preview;function At(t,e){const o=t.states[e],s={};for(const i in t.turns||{})s[i]=o.p&&o.p[i]&&o.p[i].r!==void 0?o.p[i].r:t.turns[i][0];return{vec:o.m||{},values:o.values||{},turn:s,near:e,t:e,exact:!0}}const _t=(t,e,o,s)=>{const i={};for(const r of new Set([...Object.keys(t),...Object.keys(e)])){const a=r in t?t[r]:s(e[r]),u=r in e?e[r]:s(t[r]);i[r]=Array.isArray(a)?a.map((h,q)=>h+(u[q]-h)*o):a+(u-a)*o}return i};function Jt(t,e,o){return o<=0?t:o>=1?e:{vec:_t(t.vec,e.vec,o,()=>Nt),values:_t(t.values,e.values,o,s=>s),turn:_t(t.turn,e.turn,o,s=>s),near:o<.5?t.near:e.near,t:t.t+(e.t-t.t)*o,exact:!1}}function Pt(t,e){const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e))),s=Math.min(t.states.length-1,o+1);return Jt(At(t,o),At(t,s),e-o)}function It(t,e){if(e.exact||!t.template)return t.states[e.near].text;const o=t.states.length;return jt(t.template,{name:t.states[e.near].name,n:e.near+1,count:o,t:o>1?e.t/(o-1):0,values:e.values},t.d||{})}function ge(t,e){if(e.exact)return t.states[e.near].o;const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e.t))),s=t.states[o].s;if(!s||!s.length)return t.states[e.near].o;const i=e.t-o;let r=s[0][1];for(const[a,u]of s)a<=i&&(r=u);return r}function Wt(t,e,o){const s=(t.states[e.near].p||{})[o]||{};if(s.h)return{hidden:!0,variant:null};const i=t.turns&&t.turns[o];if(i){const r=e.turn[o];let a=0;return i.forEach((u,h)=>{Math.abs(u-r)<Math.abs(i[a]-r)-1e-9&&(a=h)}),{hidden:!1,variant:`turn-${a}`}}return{hidden:!1,variant:s.v||"base"}}function ye(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,role:h,setText:q,speak:U,restore:M,now:R,line:z,measure:ot,toView:Y,clocks:Z}=t,A=JSON.parse(a(s,"states")||"null");if(!A||!Array.isArray(A.states)||A.states.length<2)throw new Error("states");const X=a(s,"behavior")==="step",pt=A.states.length,it={count:pt,rest:A.rest,loop:A.loop,input:A.input},ct=u(i,"readout"),ht=u(i,"live"),Q=u(i,"control"),dt=l=>Math.round(l*10)/10,E=[],st=new Map,J=[...r.querySelectorAll("[data-vpk-iso-part]")].map((l,y)=>{const N=a(l,"part"),p=a(l,"of")||N;st.has(p)||(st.set(p,E.length),E.push({name:p,label:a(l,"label")||p}));const x=o.partPoly(l);return{el:l,i:y,id:N,name:p,unit:st.get(p),variant:a(l,"variant"),poly:x,group:l.parentNode,dx:0,dy:0,tf:null,on:!1,shown:!l.hasAttribute("display")}});if(A.states.some(l=>l.o.split(" ").length!==J.length||(l.s||[]).some(([,y])=>y.split(" ").length!==J.length)))throw new Error("order");const f=[...r.querySelectorAll(h("shadow"))].map(l=>{const y=l.closest("[data-vpk-iso-part]");return{el:l,of:a(l,"shadow-for"),on:y?a(y,"of")||a(y,"part"):null,variant:a(l,"variant"),tf:null,shown:!l.hasAttribute("display")}}),S=[],T=[...r.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].map(l=>({el:l,name:a(l,"label-for")||a(l,"arrow-for"),shown:!l.hasAttribute("display")}));for(const l of T){const y=l.el.querySelector(h("leader")),N=J.find(x=>x.id===l.name||x.name===l.name),p=y&&o.parsePolyPath(y.getAttribute("d"));p&&N&&S.push(z(y,p,!1,p.map((x,B)=>B===p.length-1?N:null)))}r.querySelector("[data-vpk-iso-tag-for]")&&S.push(...o.tagLines(o.parsePolyPath,r,J,z));const w=new Map;for(const l of J)w.has(l.group)||w.set(l.group,[]),w.get(l.group).push(l);for(const l of w.values())l.tail=l[l.length-1].el.nextSibling;let H=A.states[A.rest].o,tt=J.slice();const vt=(l,y,N)=>{const p=y.previousSibling;p&&p.nodeType===3&&!p.data.trim()&&l.insertBefore(p,N),l.insertBefore(y,N)},O=l=>{if(l===H)return;H=l;const y=new Map(l.split(" ").map((N,p)=>[Number(N),p]));tt=J.slice().sort((N,p)=>y.get(N.i)-y.get(p.i));for(const[N,p]of w)for(const x of p.slice().sort((B,F)=>y.get(B.i)-y.get(F.i)))vt(N,x.el,p.tail)},ut=(l,y,N)=>{const p=Math.abs(y)>=.05||Math.abs(N)>=.05?`translate(${dt(y)} ${dt(N)})`:null;p!==l.tf&&(l.tf=p,p?l.el.setAttribute("transform",p):l.el.removeAttribute("transform"))},j=(l,y)=>{y!==l.shown&&(l.shown=y,y?l.el.removeAttribute("display"):l.el.setAttribute("display","none"))};function rt(l){const y=E.map(p=>Wt(A,l,p.name)),N=p=>st.has(p)?y[st.get(p)]:null;for(const p of J){const x=l.vec[p.name];p.dx=x?x[0]:0,p.dy=x?x[1]:0,ut(p,p.dx,p.dy);const B=y[p.unit];j(p,!B.hidden&&(p.variant===null||p.variant===B.variant))}for(const p of f){const x=l.vec[p.of]||Nt,B=p.on&&l.vec[p.on]||Nt;ut(p,x[2]-B[2],x[3]-B[3]);const F=N(p.of);F&&j(p,!F.hidden&&(p.variant===null||p.variant===F.variant))}for(const p of T){const x=N(p.name);j(p,!(x&&x.hidden))}for(const p of S){const B=p.movers.some(F=>F&&F.tf)?p.pts.map(([F,V],d)=>{const nt=p.movers[d]&&p.movers[d].tf?p.movers[d]:null;return`${d?"L":"M"}${dt(F+(nt?nt.dx:0))} ${dt(V+(nt?nt.dy:0))}`}).join(""):p.d0;B!==p.d&&(p.d=B,p.el.setAttribute("d",B))}O(ge(A,l))}const b=At(A,A.rest),c={at:A.rest,from:b,cur:b,tw:Z.tween(1),sc:{committed:A.rest,preview:null,drag:!1},sp:Z.spring(A.rest),text:ct?ct.textContent:"",said:null,liveText:null,hover:null,block:null};let C=null;const D=()=>C&&C.wake(),et=()=>X?At(A,c.at):Pt(A,Xt(c.sc)),W=()=>{Q&&(Q.value=String(c.sc.committed),Q.setAttribute("aria-valuetext",It(A,Pt(A,c.sc.committed))))},ft=l=>{l.changed&&(c.from=c.cur,c.at=l.at,c.tw=Z.tween(0),Z.tset(c.tw,1,R(),0,e.reducedMotion()),c.liveText=A.states[c.at].text,c.hover=null,D())},$=l=>{const y=Zt(c.sc,l,it);return c.sc=y,y.commit&&(c.liveText=It(A,Pt(A,y.committed)),l.type!=="input"&&l.type!=="change"&&W()),D(),y},Mt=l=>{const y=ot();return y.width?Math.min(1,Math.max(0,(l.clientX-y.left)/y.width)):0},mt=l=>{const y=et(),[N,p]=Y(l.clientX,l.clientY);let x=null;for(let F=tt.length-1;F>=0;F--){const V=tt[F],d=Wt(A,y,V.name);if(d.hidden||V.variant!==null&&V.variant!==d.variant||V.poly.length<3)continue;const nt=y.vec[V.name]||Nt;if(o.topmostHit([V.poly],[N-nt[0],p-nt[1]])>=0){x=V.unit;break}}x!==c.block&&(c.block=null);const B=c.block===null?x:null;B!==c.hover&&(c.hover=B,D())},Et=X||A.input!=="pointer-x";s.addEventListener("pointermove",l=>{if(!X){if(c.sc.drag)return void $({type:"move",x:Mt(l)});l.pointerType==="mouse"&&A.input==="pointer-x"&&$({type:"hover",x:Mt(l)})}Et&&l.pointerType==="mouse"&&mt(l)}),s.addEventListener("pointerleave",()=>{c.hover=null,c.block=null,X||$({type:"leave"}),D()}),X?s.addEventListener("click",()=>{c.block=c.hover,ft(zt({at:c.at},{type:"click"},it))}):(s.addEventListener("pointerdown",l=>{if(!(A.input==="keys"||l.pointerType==="mouse"&&l.button)){if(s.setPointerCapture&&l.pointerId!==void 0)try{s.setPointerCapture(l.pointerId)}catch{}c.hover=null,$({type:"down",x:Mt(l)})}}),s.addEventListener("pointerup",()=>$({type:"up"})),s.addEventListener("pointercancel",()=>$({type:"cancel"})),Q&&(Q.addEventListener("input",()=>$({type:"input",value:Number(Q.value)})),Q.addEventListener("change",()=>$({type:"change",value:Number(Q.value)})))),s.addEventListener("keydown",l=>{if(!(l.altKey||l.ctrlKey||l.metaKey))if(X){const y=zt({at:c.at},{type:"key",key:l.key},it);if(!y.handled)return;l.preventDefault(),l.stopPropagation(),ft(y)}else{if(!Zt(c.sc,{type:"key",key:l.key},it).handled)return;l.preventDefault(),l.stopPropagation(),$({type:"key",key:l.key})}});let K=!1;const $t=l=>{if(K=l,!l)return D();for(const y of J)y.on=!1,M(y.el);for(const y of T)M(y.el);rt(b)};function Dt(l,y,N){if(K)return!1;const p=N===void 0?e.reducedMotion():N;let x,B;if(X){const V=Z.tval(c.tw,y,p);B=Jt(c.from,At(A,c.at),V),x=!Z.tdone(c.tw,y,p)}else c.sp.t=Xt(c.sc),x=Z.stepS(c.sp,l,p),B=Pt(A,Math.min(pt-1,Math.max(0,c.sp.x)));c.cur=B,rt(B);for(const V of J){const d=V.unit===c.hover;if(d!==V.on){V.on=d;for(const nt of[V.el,...T.filter(lt=>lt.name===V.name||lt.name===V.id).map(lt=>lt.el)])d?nt.classList.add("is-active"):M(nt)}}const F=c.hover!==null?E[c.hover].label:It(A,B);return ct&&F!==c.text&&(c.text=F,q(ct,F)),ht&&c.liveText!==null&&(c.liveText!==c.said&&U(ht,c.liveText),c.said=c.liveText,c.liveText=null),x}return C=e.register(s,Dt,{rest:()=>$t(!0)}),{pose:$t,still:()=>K}}const Yt=600,Pe=400,Gt=4;function be(t,e,o){let s=t,i=!0;if(e.type==="go")s=t+e.by;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"||r==="PageDown"?s=t+1:r==="ArrowLeft"||r==="ArrowUp"||r==="PageUp"?s=t-1:r==="Home"||r==="Escape"?s=0:r==="End"?s=o:i=!1}else i=!1;return s=Math.min(o,Math.max(0,s)),{at:s,handled:i,changed:s!==t}}function xe(t,e,o){if(!t.length)return o.slice();const s=t.map(R=>R[0]),i=t.map(R=>R[1]);let r=Math.min(...s)-e,a=Math.min(...i)-e,u=Math.max(...s)+e-r,h=Math.max(...i)+e-a;const q=o[2]/o[3],U=r+u/2,M=a+h/2;return u/h<q?u=h*q:h=u/q,u<o[2]/Gt&&(u=o[2]/Gt,h=u/q),u>=o[2]?o.slice():(r=Math.min(o[0]+o[2]-u,Math.max(o[0],U-u/2)),a=Math.min(o[1]+o[3]-h,Math.max(o[1],M-h/2)),[r,a,u,h])}function we(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,setText:h,speak:q,keys:U,clocks:M}=t,R=JSON.parse(a(s,"tour")||"null");if(!R||!Array.isArray(R.s)||!R.s.length)throw new Error("tour");const z=R.s.length,ot=r.getAttribute("viewBox"),Y=ot.trim().split(/[\s,]+/).map(Number),Z=u(i,"tour-title"),A=u(i,"tour-text"),X=u(i,"tour-count"),pt=u(i,"live"),it=[...i.querySelectorAll("[data-vpk-iso-tour-go]")],ct=u(i,"tour-controls"),ht=[...r.querySelectorAll("[data-vpk-iso-part]")].map(b=>({el:b,names:[a(b,"part"),a(b,"of")].filter(Boolean)})),Q=new Set,dt=[...r.querySelectorAll("[data-vpk-iso-arrow-for]")],E={at:0,shown:-1,box:Y.slice(),from:Y.slice(),to:Y.slice(),cam:M.tween(1,Yt),fade:0,liveText:null};let st=null,J=!1;const f=()=>st&&st.wake(),S=b=>{const c=/translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)\s*\)/.exec(b.getAttribute("transform")||"");return c?[Number(c[1]),Number(c[2])]:[0,0]},T=b=>{if(!b)return Y.slice();const c=new Set(R.s[b-1].p),C=[];for(const D of ht){if(!D.names.some(ft=>c.has(ft))||D.el.hasAttribute("display"))continue;const[et,W]=S(D.el);for(const[ft,$]of o.partPoly(D.el))C.push([ft+et,$+W])}return xe(C,R.s[b-1].d,Y)},w=(b,c)=>{if(c!==Q.has(b)){if(c){Q.add(b),b.classList.add("is-tour");return}Q.delete(b),b.classList.remove("is-tour"),b.classList.length||b.removeAttribute("class")}},H=b=>{const c=new Set(b?R.s[b-1].p:[]);for(const C of ht)w(C.el,C.names.some(D=>c.has(D)));for(const C of dt)w(C,c.has(a(C,"arrow-for")));b?s.setAttribute("data-vpk-iso-touring",""):s.removeAttribute("data-vpk-iso-touring")},tt=b=>{const c=et=>Math.round(et*10)/10,D=b.every((et,W)=>Math.abs(et-Y[W])<.05)?ot:b.map(c).join(" ");r.getAttribute("viewBox")!==D&&r.setAttribute("viewBox",D)},vt=(b,c)=>{const C=b?R.s[b-1]:null;Z&&(h(Z,C?C.t:"Overview"),E.fade=c?0:E.fade===1?2:1,E.fade?Z.setAttribute("data-vpk-iso-tour-fade",String(E.fade)):Z.removeAttribute("data-vpk-iso-tour-fade")),A&&h(A,C?C.x:R.o),X&&h(X,`${b} / ${z}`);for(const D of it){const et=Number(D.getAttribute("data-vpk-iso-tour-go"));D.setAttribute("aria-disabled",String(b+et<0||b+et>z))}},O=b=>{const c=be(E.at,b,z);if(!c.handled)return c;if(c.changed){E.at=c.at;const C=c.at?R.s[c.at-1]:null;E.liveText=C?`Step ${c.at} of ${z}: ${C.t}. ${C.x}`:`Overview. ${R.o}`,f()}return c};for(const b of it)b.addEventListener("click",()=>{O({type:"go",by:Number(b.getAttribute("data-vpk-iso-tour-go"))})});const ut=b=>{b.altKey||b.ctrlKey||b.metaKey||O({type:"key",key:b.key}).handled&&(b.preventDefault(),b.stopPropagation())};ct&&ct.addEventListener("keydown",ut),U&&s.addEventListener("keydown",ut);function j(b,c,C){if(J)return!1;const D=C===void 0?e.reducedMotion():C;E.at!==E.shown&&(E.shown=E.at,E.from=E.box.slice(),E.to=T(E.at),E.cam={from:0,to:1,t0:c,dur:Yt},H(E.at),vt(E.at,D));const et=M.tval(E.cam,c,D);return E.box=E.from.map((W,ft)=>W+(E.to[ft]-W)*et),tt(E.box),pt&&E.liveText!==null&&(q(pt,E.liveText),E.liveText=null),!M.tdone(E.cam,c,D)}const rt=b=>{if(J=b,!b)return E.shown=-1,E.box=Y.slice(),f();H(0),tt(Y)};return st=e.register(s,j,{rest:()=>rt(!0)}),{pose:rt,still:()=>J}}return{createIsoRuntime:ve,hull:St,padHull:Kt,parsePolyPath:Ft,parseVec:ie,topmostHit:le,blink:me,tagLines:he,mountStates:ye,mountTour:we,partPoly:ae}})();window.vpkIso??=kit.createIsoRuntime(window,getFrameLoop(window),kit)})();
+</script>
+<!-- vpk-iso:end -->
 </body>
 </html>
