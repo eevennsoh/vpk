@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { SPAWN_LEDGER_ENV, UNIT_BATCH_MARKER_ENV, findMarkedProcesses, groupAlive, groupMemberStates, isGroupTracked, killGroup, selectBatchRows, spawnInGroup, spawnLedgerPath } = require("./test-process.js");
+const { SPAWN_LEDGER_ENV, UNIT_BATCH_MARKER_ENV, findMarkedProcesses, groupAlive, groupMemberStates, isGroupTracked, killGroup, selectBatchRows, spawnInGroup, spawnLedgerPath, watchSpawnLedger } = require("./test-process.js");
 
 const SPAWN_RECORDER = path.join(__dirname, "record-detached-spawns.js");
 
@@ -115,17 +115,45 @@ process.stdout.write(String(shell.pid));`;
 	});
 	assert.ok(shellPid > 1, run.stderr);
 
-	const recorded = fs.readFileSync(ledger, "utf8").trim().split("\n").map((line) => line.split(" ").map(Number));
-	assert.deepEqual(recorded.map(([pid]) => pid), [shellPid], "only the detached child is recorded");
-	assert.ok(Math.abs(Date.now() - recorded[0][1]) < 60_000);
+	assert.equal(fs.readFileSync(ledger, "utf8"), `${shellPid}\n`, "only the detached child is recorded");
+	const groups = watchSpawnLedger(ledger).finish();
+	assert.deepEqual(groups, [shellPid]);
+	assert.equal(fs.existsSync(ledger), false, "finish removes the ledger");
 
-	const found = findMarkedProcesses(marker, { ledger });
+	const found = findMarkedProcesses(marker, { groups });
 	assert.match(found.find((row) => row.pid === shellPid)?.command ?? "", new RegExp(tag, "u"));
-	// A recorded pid whose process started after the record was written is someone else's.
-	const stale = path.join(directory, "stale.spawns");
-	fs.writeFileSync(stale, `${shellPid} ${Date.now() - 60_000}\n`);
-	assert.deepEqual(findMarkedProcesses(randomUUID(), { ledger: stale }), []);
-	assert.deepEqual(findMarkedProcesses(randomUUID(), { ledger: path.join(directory, "missing.spawns") }), []);
+});
+
+test("watchSpawnLedger retires a recorded group once it is seen empty, even when its id comes back", (t) => {
+	const directory = fs.mkdtempSync(path.join(os.tmpdir(), "spawn-ledger-test-"));
+	t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+	const ledger = path.join(directory, "batch.spawns");
+	// Two recorded groups and a line that is still being written.
+	fs.writeFileSync(ledger, "4001\n4002\n40");
+	const inUse = new Set([4001]);
+	const probed = [];
+	const watch = watchSpawnLedger(ledger, {
+		intervalMs: 1 << 30,
+		signalable: (pgid) => {
+			probed.push(pgid);
+			return inUse.has(pgid);
+		},
+	});
+	assert.deepEqual(watch.groups(), [4001], "4002 has no member");
+
+	// The id 4002 is in use again: by a later group that is not the batch's.
+	inUse.add(4002);
+	assert.deepEqual(watch.groups(), [4001]);
+
+	// The batch itself records 4002 again: a new entry, judged on its own.
+	fs.appendFileSync(ledger, "03\n4002\n");
+	assert.deepEqual(watch.groups(), [4001, 4002]);
+	inUse.delete(4001);
+	assert.deepEqual(watch.finish(), [4002]);
+	assert.equal(fs.existsSync(ledger), false);
+	assert.equal(probed.includes(40), false, "an unfinished line is never read as a group id");
+	assert.deepEqual(watchSpawnLedger(null).finish(), [], "no ledger on Linux");
+	assert.deepEqual(watchSpawnLedger(path.join(directory, "missing.spawns")).finish(), [], "no detached child was started");
 });
 
 test("selectBatchRows follows the batch's groups and children, and nothing else", () => {

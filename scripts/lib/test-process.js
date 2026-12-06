@@ -11,9 +11,9 @@
 // group. A process still carrying the marker after its batch exited is a leak. macOS hides the
 // environment of its own binaries, so there the batch's process group is searched as well.
 //
-// recordDetachedSpawns: a detached child leaves the batch's group, so on macOS every batch
-// process writes each one it starts to the batch's spawn ledger, and findMarkedProcesses searches
-// those groups too.
+// recordDetachedSpawns, watchSpawnLedger: a detached child leaves the batch's group, so on macOS
+// every batch process writes each one it starts to the batch's spawn ledger, and the runner
+// passes the groups that stayed in use to findMarkedProcesses too.
 
 const { ChildProcess, spawn, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -22,8 +22,7 @@ const path = require("node:path");
 
 const UNIT_BATCH_MARKER_ENV = "VPK_UNIT_BATCH";
 const SPAWN_LEDGER_ENV = "VPK_UNIT_BATCH_SPAWNS";
-// ps reports elapsed time in whole seconds; a pid cannot come round again this fast.
-const START_SLACK_MS = 2_000;
+const LEDGER_POLL_MS = 250;
 const RECORDING = Symbol.for("vpk.recordDetachedSpawns");
 const GROUP_EXIT_TIMEOUT_MS = 5_000;
 
@@ -151,9 +150,9 @@ function spawnLedgerPath(marker, { directory = os.tmpdir(), platform = process.p
 	return platform === "linux" ? null : path.join(directory, `vpk-unit-batch-${marker}.spawns`);
 }
 
-// Loaded into every batch process (scripts/lib/record-detached-spawns.js): appends `pid time` to
-// the batch's ledger for each detached child, the leader of a new process group. Every
-// asynchronous spawn, fork and exec goes through ChildProcess.prototype.spawn.
+// Loaded into every batch process (scripts/lib/record-detached-spawns.js): appends a line with
+// the pid of each detached child, the leader of a new process group, to the batch's ledger.
+// Every asynchronous spawn, fork and exec goes through ChildProcess.prototype.spawn.
 function recordDetachedSpawns({ ledger = process.env[SPAWN_LEDGER_ENV] } = {}) {
 	const original = ChildProcess.prototype.spawn;
 	if (!ledger || original[RECORDING]) return;
@@ -161,7 +160,7 @@ function recordDetachedSpawns({ ledger = process.env[SPAWN_LEDGER_ENV] } = {}) {
 		const result = original.call(this, options);
 		if (options?.detached && this.pid) {
 			try {
-				fs.appendFileSync(ledger, `${this.pid} ${Date.now()}\n`);
+				fs.appendFileSync(ledger, `${this.pid}\n`);
 			} catch {
 				// The ledger only feeds the leak check; a spawn never fails over it.
 			}
@@ -172,6 +171,7 @@ function recordDetachedSpawns({ ledger = process.env[SPAWN_LEDGER_ENV] } = {}) {
 	ChildProcess.prototype.spawn = spawnAndRecord;
 }
 
+// The recorded group ids, one per complete line, in the order they were written.
 function readSpawnLedger(ledger) {
 	let text = "";
 	try {
@@ -179,33 +179,49 @@ function readSpawnLedger(ledger) {
 	} catch {
 		// No detached child was started.
 	}
-	return text.split("\n").map((line) => /^(\d+) (\d+)$/u.exec(line)).filter(Boolean).map((match) => ({ pid: Number(match[1]), at: Number(match[2]) }));
+	return text.slice(0, text.lastIndexOf("\n") + 1).split("\n").filter((line) => /^\d+$/u.test(line)).map(Number);
 }
 
-// `[[dd-]hh:]mm:ss`, as ps prints etime.
-function elapsedSeconds(text) {
-	const [clock, days = "0"] = text.split("-").reverse();
-	const [seconds = 0, minutes = 0, hours = 0] = clock.split(":").reverse().map(Number);
-	return ((Number(days) * 24 + hours) * 60 + minutes) * 60 + seconds;
+// Follows the groups recorded in a batch's spawn ledger while the batch runs. An empty group's
+// id can be handed out again, to a group that has nothing to do with the batch, so an entry
+// seen without a member is retired for good, and only a group that has had a member at every
+// poll counts as the batch's. Polls come far closer together than a pid can come round again
+// (the system has to start tens of thousands of other processes first). `groups()` polls now;
+// `finish()` polls a last time, stops, and removes the ledger.
+function watchSpawnLedger(ledger, { intervalMs = LEDGER_POLL_MS, signalable = groupSignalable } = {}) {
+	if (!ledger) return { finish: () => [], groups: () => [] };
+	// Ledger line numbers, so that a pid recorded again later is a new entry.
+	const retired = new Set();
+	const groups = () => {
+		const held = new Set();
+		for (const [line, pgid] of readSpawnLedger(ledger).entries()) {
+			if (retired.has(line)) continue;
+			if (signalable(pgid)) held.add(pgid);
+			else retired.add(line);
+		}
+		return [...held];
+	};
+	const timer = setInterval(groups, intervalMs);
+	timer.unref();
+	return {
+		finish: () => {
+			clearInterval(timer);
+			const held = groups();
+			fs.rmSync(ledger, { force: true });
+			return held;
+		},
+		groups,
+	};
 }
 
 function listProcessesDarwin() {
-	const readAt = Date.now();
-	const result = spawnSync("ps", ["-axE", "-ww", "-o", "pid=,ppid=,pgid=,etime=,command="], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+	const result = spawnSync("ps", ["-axE", "-ww", "-o", "pid=,ppid=,pgid=,command="], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 	if (result.status !== 0) return null;
 	return result.stdout.split("\n").filter(Boolean).map((line) => {
-		const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+([\d:-]+)\s(.*)$/u.exec(line);
-		if (!match) return null;
+		const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s(.*)$/u.exec(line);
 		// ps prints the command and then the environment, space separated.
-		return { pid: Number(match[1]), ppid: Number(match[2]), pgid: Number(match[3]), startedAt: readAt - elapsedSeconds(match[4]) * 1000, environment: match[5].split(" ") };
+		return match ? { pid: Number(match[1]), ppid: Number(match[2]), pgid: Number(match[3]), environment: match[4].split(" ") } : null;
 	}).filter(Boolean);
-}
-
-// The recorded group ids that still name the group the batch started. A live process that has a
-// recorded pid but started after the record was written is a later process that got the pid.
-function recordedGroups(rows, spawned) {
-	const startedAt = new Map(rows.map((row) => [row.pid, row.startedAt]));
-	return spawned.filter(({ pid, at }) => !(startedAt.get(pid) > at + START_SLACK_MS)).map(({ pid }) => pid);
 }
 
 // macOS shows no environment for Apple's own binaries (/bin/bash, /bin/zsh, /bin/sleep, …), so
@@ -233,10 +249,10 @@ function selectBatchRows(rows, entry, groups) {
 
 // Every live process of the batch `marker`, with its command line: on Linux, each one whose
 // environment has `${UNIT_BATCH_MARKER_ENV}=${marker}`. On macOS, those plus the members of
-// `groups` (ids of process groups the caller started for the batch), of the groups recorded in
-// `ledger` (a spawnLedgerPath file), and their descendants, see selectBatchRows. Returns null
-// when the process table cannot be read (for example in an agent sandbox).
-function findMarkedProcesses(marker, { groups = [], ledger = null, platform = process.platform } = {}) {
+// `groups` (ids of process groups known to be the batch's: the one it leads, and those
+// watchSpawnLedger held) and their descendants, see selectBatchRows. Returns null when the
+// process table cannot be read (for example in an agent sandbox).
+function findMarkedProcesses(marker, { groups = [], platform = process.platform } = {}) {
 	const entry = `${UNIT_BATCH_MARKER_ENV}=${marker}`;
 	let rows;
 	try {
@@ -244,7 +260,7 @@ function findMarkedProcesses(marker, { groups = [], ledger = null, platform = pr
 			rows = listProcessEnvironmentsLinux().filter((row) => row.pid !== process.pid && row.environment.includes(entry));
 		} else {
 			const table = listProcessesDarwin();
-			rows = table === null ? null : selectBatchRows(table, entry, [...groups, ...recordedGroups(table, ledger ? readSpawnLedger(ledger) : [])]);
+			rows = table === null ? null : selectBatchRows(table, entry, groups);
 		}
 	} catch {
 		rows = null;
@@ -279,4 +295,5 @@ module.exports = {
 	selectBatchRows,
 	spawnInGroup,
 	spawnLedgerPath,
+	watchSpawnLedger,
 };

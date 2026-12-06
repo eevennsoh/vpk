@@ -1,6 +1,6 @@
 import { spawn as spawnChild, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
 import { dirname } from "node:path";
@@ -35,7 +35,7 @@ const BATCH_TIMINGS = JSON.parse(readFileSync(new URL("./js-unit-test-timings.js
 export const UNIT_SHARD_COUNT = 4;
 
 const requireCjs = createRequire(import.meta.url);
-const { SPAWN_LEDGER_ENV, UNIT_BATCH_MARKER_ENV, findMarkedProcesses, spawnLedgerPath } = requireCjs("./lib/test-process.js");
+const { SPAWN_LEDGER_ENV, UNIT_BATCH_MARKER_ENV, findMarkedProcesses, spawnLedgerPath, watchSpawnLedger } = requireCjs("./lib/test-process.js");
 // How long a batch's leftover processes get to finish exiting before they count as leaked.
 const LEAK_GRACE_MS = 2_000;
 const { acquireHeavyRunLock } = requireCjs("./lib/heavy-run-lock.js");
@@ -475,10 +475,9 @@ export function batchEnvironment(marker, env = process.env) {
 let leakCheckUnavailableReported = false;
 
 // Processes a finished batch left running: every descendant carries the batch's marker, even
-// one that detached or was orphaned, and `groups` (the batch's own process group) with the
-// batch's spawn ledger cover what macOS hides the marker of. Waits up to LEAK_GRACE_MS for
-// exiting ones, then kills (by pid) and returns what is still alive. Returns [] when the process
-// table is unreadable.
+// one that detached or was orphaned, and `groups` (the batch's process groups, see runBatch)
+// covers what macOS hides the marker of. Waits up to LEAK_GRACE_MS for exiting ones, then kills
+// (by pid) and returns what is still alive. Returns [] when the process table is unreadable.
 export function collectLeakedProcesses(marker, {
 	find = findMarkedProcesses,
 	groups = [],
@@ -489,13 +488,11 @@ export function collectLeakedProcesses(marker, {
 	warn = console.warn,
 } = {}) {
 	const deadline = now() + graceMs;
-	const ledger = spawnLedgerPath(marker);
-	let leaked = find(marker, { groups, ledger });
+	let leaked = find(marker, { groups });
 	while (leaked !== null && leaked.length > 0 && now() < deadline) {
 		pause(50);
-		leaked = find(marker, { groups, ledger });
+		leaked = find(marker, { groups });
 	}
-	if (ledger) rmSync(ledger, { force: true });
 	if (leaked === null) {
 		if (!leakCheckUnavailableReported) warn("js-unit-tests: process-leak check unavailable here (cannot read the process table); CI runs it.");
 		leakCheckUnavailableReported = true;
@@ -514,9 +511,19 @@ export function formatLeakedProcesses(id, leaked) {
 	].join("\n");
 }
 
-// The batch leads its own process group (spawnBatch), so that group is the batch's alone.
-function batchGroups(result) {
-	return Number.isInteger(result.pid) ? [result.pid] : [];
+// Runs one batch to its end. `groups` are the process groups it may have left members in: its
+// own (spawnBatch makes it the leader of a new group, which is then the batch's alone) and those
+// of the detached children its processes recorded, watched for as long as the batch ran.
+async function runBatch(spawn, args, marker) {
+	const detached = watchSpawnLedger(spawnLedgerPath(marker));
+	let recorded = [];
+	let result;
+	try {
+		result = await spawn(process.execPath, args, { env: batchEnvironment(marker) });
+	} finally {
+		recorded = detached.finish();
+	}
+	return { groups: [...(Number.isInteger(result.pid) ? [result.pid] : []), ...recorded], result };
 }
 
 export async function runTestFiles(testFiles, {
@@ -538,8 +545,8 @@ export async function runTestFiles(testFiles, {
 		log(`js-unit-tests: batch ${id} (${batch.files.length} files, ${batch.reason})`);
 		const started = now();
 		const marker = randomUUID();
-		const result = await spawn(process.execPath, [...batch.nodeArgs, "--test", ...batch.files], { env: batchEnvironment(marker) });
-		const leaked = leakCheck(marker, { groups: batchGroups(result) });
+		const { groups, result } = await runBatch(spawn, [...batch.nodeArgs, "--test", ...batch.files], marker);
+		const leaked = leakCheck(marker, { groups });
 		if (leaked.length > 0) log(formatLeakedProcesses(id, leaked));
 		const batchStatus = leaked.length > 0 ? (result.status || 1) : (result.status ?? 1);
 		if (status === 0) status = batchStatus;
@@ -647,8 +654,8 @@ export async function runTestFilesParallel(testFiles, {
 			const id = batchIdentity(batch);
 			const started = now();
 			const marker = randomUUID();
-			const result = await spawn(process.execPath, [...batch.nodeArgs, `--test-concurrency=${concurrency}`, "--test", ...batch.files], { env: batchEnvironment(marker) });
-			const leaked = leakCheck(marker, { groups: batchGroups(result) });
+			const { groups, result } = await runBatch(spawn, [...batch.nodeArgs, `--test-concurrency=${concurrency}`, "--test", ...batch.files], marker);
+			const leaked = leakCheck(marker, { groups });
 			if (leaked.length > 0) result.output = `${result.output ?? ""}${formatLeakedProcesses(id, leaked)}\n`;
 			const batchStatus = leaked.length > 0 ? (result.status || 1) : (result.status ?? 1);
 			if (status === 0) status = batchStatus;
