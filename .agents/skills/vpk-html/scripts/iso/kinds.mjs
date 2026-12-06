@@ -8,7 +8,7 @@ import { iso, pathOf } from "../anatomy/vendor/kit/iso-kit.mjs";
 import { dot3, lathe, pointOf, sphereOf, viewOf } from "../anatomy/vendor/kit/lathe.mjs";
 import { tubePieces } from "../anatomy/vendor/kit/tube.mjs";
 import * as A from "../anatomy/vendor/kit/audit.mjs";
-import { bodiesOf, boundsOf, TUBE_KINDS } from "./geometry.mjs";
+import { bodiesOf, bodyShape, boundsOf, TUBE_KINDS } from "./geometry.mjs";
 import { prismPieces } from "./prism.mjs";
 import { cutawayPieces } from "./cutaway.mjs";
 
@@ -57,19 +57,13 @@ function tubeSolid(chunk, { shading }) {
 
 const chunksOf = (body, P) => tubePieces(body.points, body.radius, P, { closed: body.closed, caps: body.caps, ...(body.spacing ? { spacing: body.spacing } : {}), rings: body.corrugate ? { pitch: body.corrugate.every } : null });
 
-function shapeOfBody(body) {
-	if (body.type === "lathe") return body.closed ? A.body(body.F, body.meridian) : A.solid(body.F, body.meridian);
-	if (body.type === "ball") return A.ball(body.centre, body.r);
-	if (body.type === "tube") return A.tube(body.points, body.radius);
-	return A.tube(body.points, 0.3);
-}
-
 // One new-kind part → its pieces (same shape as solids.mjs pieces: { id, of, kind, solids, plan, depthPoint, bottom, top,
-// shapes, chunk?, chunks?, loop? }). `others`: the figure's other parts, which a cutaway checks its open end against.
+// shapes, chunk?, chunks?, loop? }). `others`: the figure's other parts, which a cutaway checks its open end against and is shaded
+// inside by.
 export function newKindPieces(part, P, style, others = []) {
 	const bodies = bodiesOf(part);
 	if (bodies.length === 1 && bodies[0].type === "prism") return prismPieces(part, bodies[0], P, style);
-	if (part.cutaway && bodies.length === 1 && bodies[0].type === "lathe") return cutawayPieces(part, bodies[0], P, style, { shape: shapeOfBody(bodies[0]), solidOf: latheSolid, others });
+	if (part.cutaway && bodies.length === 1 && bodies[0].type === "lathe") return cutawayPieces(part, bodies[0], P, style, { shape: bodyShape(bodies[0]), solidOf: latheSolid, others });
 	const bounds = boundsOf(part);
 	const base = { kind: part.kind, plan: [bounds.plan], bottom: bounds.bottom, top: bounds.top };
 	const shading = style.shading;
@@ -105,5 +99,5 @@ export function newKindPieces(part, P, style, others = []) {
 		else solids.push({ fill: null, top: null, shade: null, edge: pathOf(body.points.map(point => iso(point, P))), crease: null });
 	}
 	// A glow is light, not a solid: it hides nothing, so it carries no painter shape and keeps its depth-point order.
-	return [{ ...base, id: part.id, of: undefined, solids, depthPoint: bounds.centre, shapes: part.kind === "glow" ? [] : bodies.map(shapeOfBody) }];
+	return [{ ...base, id: part.id, of: undefined, solids, depthPoint: bounds.centre, shapes: part.kind === "glow" ? [] : bodies.map(bodyShape) }];
 }

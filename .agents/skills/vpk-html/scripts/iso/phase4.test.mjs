@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { collectColorTokenIssues, collectSvgGrammarIssues } from "../check-html.mjs";
 import { auditSvg } from "./audit.mjs";
-import { hatchSegments, openEndOf, shellOf, unionConvex, windowOf } from "./cutaway.mjs";
+import { hatchSegments, openEndOf, shellOf, unionConvex, WINDOW_GROW, windowOf } from "./cutaway.mjs";
 import { renderRegion, renderSvg } from "./emit.mjs";
 import { frameFor } from "./geometry.mjs";
 import { nearPolygon } from "./layout.mjs";
@@ -110,7 +110,8 @@ test("C emit: back shell before the contents, clipped front after, section faces
 	const order = scene.pieces.map(piece => piece.id);
 	assert.ok(order.indexOf("casing:back") < order.indexOf("impeller") && order.indexOf("impeller") < order.indexOf("casing:front"), order.join(" "));
 	const front = scene.pieces.find(piece => piece.id === "casing:front");
-	for (const point of front.window) assert.ok(nearPolygon(point, front.hit, 0.5), "the window lies inside the hull");
+	// The window reaches WINDOW_GROW past the removed material's outline, so the clip takes that outline's stroke too.
+	for (const point of front.window) assert.ok(nearPolygon(point, front.hit, WINDOW_GROW + 0.5), "the window lies inside the hull, grown by a stroke and a half");
 	const svg = renderSvg(scene);
 	assert.match(svg, /<clipPath id="vpk-iso-p4-win-casing">\s*<path d="M0 0L720 0L720 450L0 450Z[^"]+" clip-rule="evenodd"\/>/);
 	assert.match(svg, /data-vpk-iso-part="casing:front"[^>]*data-vpk-iso-window="/);
@@ -190,13 +191,14 @@ test("C open end: unionConvex joins overlapping convex polygons into one simple 
 	assert.equal(unionConvex(a, b.map(([x, y]) => [x + 10, y])), null);
 });
 
-test("C open end: the cable's near end opens (window, hit and audit) with a rim crease; a core through it keeps it shut", () => {
+test("C open end: the cable's near end opens (window, hit and audit) with its ring a cut face; a core through it keeps it shut", () => {
 	const { scene, front } = frontOf(CABLE);
 	assert.ok(core.pointInPolygon(nearEnd(scene), front.window), "the bore's centre is in the front's window");
 	assert.ok(core.pointInPolygon(nearEnd(scene, 6), front.window), "so is the bore near its lower rim, below the cut");
 	assert.ok(!core.pointInPolygon(nearEnd(scene, 8.6), front.window), "the wall's ring is not");
 	assert.ok(!selfIntersects(front.window));
-	assert.equal(front.solids.filter(solid => solid.crease && !solid.fill && !solid.cut).length, 1, "one rim crease, unclipped");
+	assert.equal(front.solids.filter(solid => solid.crease && !solid.fill && !solid.cut).length, 0, "no rim crease: the ring is a face");
+	assert.equal(front.solids.filter(solid => solid.cut).length, 3, "the end ring and the two section faces");
 	// Painter order: the core, then the front shell over it; the bore leaves the core's end to the core.
 	const [coreHit, frontHit] = ["core", "sheath:front"].map(id => scene.pieces.find(piece => piece.id === id)).map(piece => Object.assign(piece.hit.slice(), { window: piece.window }));
 	assert.equal(core.topmostHit([coreHit, frontHit], nearEnd(scene, 1)), 0, "the core's end is hit through the bore, not the sheath");
@@ -205,7 +207,7 @@ test("C open end: the cable's near end opens (window, hit and audit) with a rim 
 	assert.ok(!auditSvg(svg, { figure: "p4" }).some(f => f.rule === "A5"), "no painter warning either");
 	const shut = frontOf(brief([SHEATH, { ...coreOf(80), at: [-10, 0, 10] }], { emphasis: "accent", focal: "core" })).front;
 	assert.ok(!core.pointInPolygon(nearEnd(scene), shut.window), "a core running out through the mouth: the end stays a face");
-	assert.equal(shut.solids.filter(solid => solid.crease && !solid.fill && !solid.cut).length, 0);
+	assert.equal(shut.solids.filter(solid => solid.cut).length, 2, "a shut end has no ring face, only the section faces");
 });
 test("X schema: line takes via, dash, spectrum and ends; text and of do not apply", () => {
 	assert.deepEqual(validateBrief(RAYS), []);

@@ -16,7 +16,7 @@ import { auditLabelPoses, dimStrokes, boxPolygon, clipConvex, labelBox, nearPoly
 import { auditDetailBudget, auditFocalVisible, auditLeaderInk, auditShadows, FOCAL_MIN_VISIBLE, paintedValue } from "./manual-audit.mjs";
 import { MAX_TOTAL_MS, staggerFor } from "./motion.mjs";
 import { ACCENT_TOKENS } from "./accent.mjs";
-import { EMPHASES, isAccentPaint, isInkFace, ISO_PRESET, isAllowedIsoPaint, KIT_STYLE, RAY_ISO_TOKENS, rolesFor, STROKE_SET } from "./palette.mjs";
+import { EMPHASES, isAccentPaint, isCavityFill, isInkFace, ISO_PRESET, isAllowedIsoPaint, KIT_STYLE, RAY_ISO_TOKENS, rolesFor, STROKE_SET } from "./palette.mjs";
 import { ISO_THRESHOLDS } from "./thresholds.mjs";
 
 // A17 (checks-thresholds.json → iso): file size does not block parity. A figure's SVG warns above SVG_WARN_BYTES and fails only
@@ -150,8 +150,9 @@ export function auditSvg(svgSource, context = {}) {
 		return nums.length >= 6 && nums.every(Number.isFinite) ? nums.flatMap((v, k) => (k % 2 ? [] : [[v, nums[k + 1]]])) : null;
 	};
 
-	// A2 distinct face fills (a pattern fill counts once, and so do the accent faces and the three ink faces: one tone each)
-	const fillKey = value => (/^url\(/.test(value) ? (glowIds.has(/#([\w-]+)/.exec(value)?.[1]) ? "glow" : "pattern") : isAccentPaint(value) ? "accent" : isInkFace(value) ? "ink" : norm(value));
+	// A2 distinct face fills (a pattern fill counts once, and so do the accent faces, the three ink faces and a cutaway's three inner-wall
+	// steps with the recess: one tone each)
+	const fillKey = value => (/^url\(/.test(value) ? (glowIds.has(/#([\w-]+)/.exec(value)?.[1]) ? "glow" : "pattern") : isAccentPaint(value) ? "accent" : isInkFace(value) ? "ink" : isCavityFill(value) ? "recess" : norm(value));
 	const fills = new Set([...faces, ...elements.filter(el => ["recess", "cut"].includes(attr(el, "data-vpk-iso-role")))].map(el => fillKey(attr(el, "fill") ?? "none")));
 	if (fills.size > MAX_FILLS) push("A2", `${fills.size} distinct face fills (${[...fills].join(", ")}); at most ${MAX_FILLS}`);
 

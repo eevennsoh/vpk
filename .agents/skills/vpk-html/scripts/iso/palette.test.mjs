@@ -49,7 +49,8 @@ function allPaints() {
 	const preset = ISO_PRESET;
 	const values = [];
 	for (const focal of [false, true]) for (const active of [false, true]) {
-		for (const role of Object.values(rolesFor({ focal, active }))) values.push(role.fill ?? role.stroke);
+		// A role is one paint, or (the cavity) a map of tone steps, each one paint.
+		for (const role of Object.values(rolesFor({ focal, active }))) values.push(...(role.fill || role.stroke ? [role.fill ?? role.stroke] : Object.values(role).map(step => step.fill)));
 	}
 	values.push(preset.edge, preset.crease, preset.mark, preset.guide.stroke, preset.leader, preset.label.fill, ACCENT_FACES.edge, preset.ink, preset.paper);
 	return values;

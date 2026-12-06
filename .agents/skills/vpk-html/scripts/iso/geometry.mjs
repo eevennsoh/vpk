@@ -9,6 +9,7 @@ import { add3, cross3, cut as cutPath, dot3, fillet, frameAlong, len3, mul3, pat
 import { hull, pointInPolygon } from "./core.mjs";
 import { ISO_PRESET } from "./palette.mjs";
 import { convexParts, normalizePolygon, roundPolygon } from "./polygon.mjs";
+import * as A from "../anatomy/vendor/kit/audit.mjs";
 
 export const LEGACY_KINDS = Object.freeze(["slab", "box", "plate", "cylinder", "tray", "ring", "gap"]);
 export const NEW_KINDS = Object.freeze(["lathe", "cone", "torus", "tube", "rod", "leg", "spring", "catenary", "wire", "sphere", "pin", "prism", "glow"]);
@@ -38,6 +39,31 @@ export function frameFor(at, axis = "z", up = null) {
 
 // The legacy tray wall (solids.mjs traySplit and the tray's floor detail share it).
 export const trayWall = (w, d) => Math.min(4, Math.max(1.2, Math.min(w, d) * 0.08));
+
+// The vendored signed-distance shapes (painter.mjs orders pieces by them; a cutaway shell's inner wall is shaded by the shapes that
+// stand near it): a new kind's bodies, one each.
+export function bodyShape(body) {
+	if (body.type === "lathe") return body.closed ? A.body(body.F, body.meridian) : A.solid(body.F, body.meridian);
+	if (body.type === "ball") return A.ball(body.centre, body.r);
+	if (body.type === "tube") return A.tube(body.points, body.radius);
+	if (body.type === "prism") return A.prism(body.F, body.ring, 0, body.depth);
+	return A.tube(body.points, 0.3);
+}
+
+// The vendored signed-distance shapes of a legacy piece (painter.mjs): boxes for slabs and tray walls, a disc for a cylinder.
+const boxShape = (x, y, z, w, d, h) => A.box([x, y, z], [x + w, y + d, z + h]);
+export function legacyShapes(part, half) {
+	const [x, y, z] = part.at;
+	const [w, d, h] = part.size;
+	if (part.kind === "cylinder") return [A.cylinder(x, y, w, z, h)];
+	if (part.kind !== "tray") return ["ring", "gap"].includes(part.kind) ? [] : [boxShape(x, y, z, w, d, h)];
+	const t = trayWall(w, d);
+	if (half === "back") return [boxShape(x, y, z, w, d, t), boxShape(x, y, z, w, t, h), boxShape(x, y, z, t, d, h)];
+	return [boxShape(x + w - t, y, z, t, d, h), boxShape(x, y + d - t, z, w, t, h)];
+}
+
+// Every shape a whole part stands in: a legacy part's (a tray both halves), or one per body of a new kind; a glow is light, so none.
+export const partShapes = part => (isLegacy(part) ? legacyShapes(part) : part.kind === "glow" ? [] : (bodiesOf(part) ?? []).map(bodyShape));
 
 // --- prisms and turned boxes (plan § 2 P, R) ---
 // A prism's frame: the polygon lies in (u, v) and is extruded along a, from s = 0 to its depth. v is `up` made perpendicular to the

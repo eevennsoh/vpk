@@ -83,6 +83,18 @@ export const isInkFace = value => Object.values(INK_TONES).includes(String(value
 export const CUT_TONE = "color-mix(in srgb, var(--ill-tone3) 80%, var(--ill-line))";
 export const DARK_CUT_OVERRIDES = Object.freeze({ cut: "color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken))" });
 
+// A cutaway's inner wall (hollow.mjs), seen from inside: three flat steps, all darker than the shell's outside. `lit` faces the light
+// (the recess tone), `mid` turns from it, `deep` faces away from it or is occluded by a part inside. The dark theme has no
+// tone below the sunken surface to spare, so the steps ride the existing overrides by tone name: lit and mid the recess's (tone 1
+// into the sunken surface), deep the far side's (the sunken surface), and the CSS stays as it was. They count as one fill for A2
+// ("recess").
+export const CAVITY_STEPS = Object.freeze({
+	lit: Object.freeze({ fill: RECESS_TONE, tone: "recess" }),
+	mid: Object.freeze({ fill: "color-mix(in srgb, var(--ill-tone3) 80%, var(--surface-raised))", tone: "recess" }),
+	deep: Object.freeze({ fill: "var(--ill-tone3)", tone: "dark" }),
+});
+export const isCavityFill = value => Object.values(CAVITY_STEPS).some(step => step.fill === String(value).trim().replace(/\s+/g, " "));
+
 // How a figure emphasises its focal parts (brief.emphasis, rule 4): "accent" (default) paints them with the three accent faces
 // and the same neutral line work as every other part (the darker-accent outline is hover only, runtime-css); "ink" keeps their faces and draws a 2 px ink outline, with no accent anywhere in the figure
 // (rest art, entry hand-off or hover); "none" has no focal part and no accent.
@@ -160,6 +172,8 @@ export function rolesFor({ focal = false, active = false, tone: partTone = null,
 		// focal, the ink far side on an ink part); face text the leader ink (the ink on an accent focal, the raised surface on ink).
 		dot: { fill: ink ? INK_MARK : p.mark },
 		recess: accent ? { fill: p.accent.dark, tone: "accent" } : ink ? { fill: INK_TONES.dark, tone: INK_TONE_NAMES.dark } : { fill: RECESS_TONE, tone: "recess" },
+		// A cutaway's inner wall: the three hollow steps, or the one recess paint of an accent or ink shell on every step.
+		cavity: accent || ink ? Object.fromEntries(Object.keys(CAVITY_STEPS).map(step => [step, accent ? { fill: p.accent.dark, tone: "accent" } : { fill: INK_TONES.dark, tone: INK_TONE_NAMES.dark }])) : CAVITY_STEPS,
 		text: { fill: accent ? p.ink : ink ? "var(--surface-raised)" : p.leader },
 		// A cutaway's section faces (role "cut"): one flat tone a step below the far side (the accent's far side on an accent focal).
 		cut: accent ? { fill: p.accent.dark, tone: "accent" } : { fill: CUT_TONE, tone: "cut" },

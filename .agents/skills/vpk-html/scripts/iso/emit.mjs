@@ -122,7 +122,8 @@ export function renderPart(piece, scene, indent = "") {
 		if (solid.fill && !glass) add(`<path data-vpk-iso-role="fill" data-vpk-iso-tone="${roles.fill.tone}" d="${solid.fill}" fill="${roles.fill.fill}"${rule}/>`);
 		if (solid.shade && roles.shade && !glass) add(`<path data-vpk-iso-role="shade" data-vpk-iso-tone="${roles.shade.tone}" d="${solid.shade}" fill="${roles.shade.fill}"/>`);
 		if (solid.top && !glass) add(`<path data-vpk-iso-role="top" data-vpk-iso-tone="${roles.top.tone}" d="${solid.top}" fill="${roles.top.fill}"/>`);
-		// A cutaway's cavity (the inner wall seen through the window) is a recess-tone fill; its section faces take the cut tone.
+		// A cutaway's inner wall (hollow.mjs) is drawn in the recess role, one path per tone step; its cut faces take the cut tone.
+		for (const step of solid.cavity ?? []) add(`<path data-vpk-iso-role="recess" data-vpk-iso-tone="${roles.cavity[step.tone].tone}" d="${step.d}" fill="${roles.cavity[step.tone].fill}"/>`);
 		if (solid.recess) add(`<path data-vpk-iso-role="recess" data-vpk-iso-tone="${roles.recess.tone}" d="${solid.recess}" fill="${roles.recess.fill}"/>`);
 		if (solid.cut) add(`<path data-vpk-iso-role="cut" data-vpk-iso-tone="${roles.cut.tone}" d="${solid.cut}" fill="${roles.cut.fill}"/>`);
 		// Section hatch is drawn in the edge stroke: the mark grey vanished on the mid-grey cut tone.
