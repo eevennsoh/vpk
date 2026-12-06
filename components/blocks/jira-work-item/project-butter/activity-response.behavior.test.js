@@ -334,7 +334,9 @@ test("a reply that finishes after another comment appears at the end of the thre
 	await view.click(view.getByRole("button", { name: "First" }));
 	const thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-ordering-test"]');
 	assert.equal(thread.textContent.includes("👀"), false);
-	await act(async () => { await new Promise((resolve) => setTimeout(resolve, 2200)); });
+	// Wait for the acknowledgement instead of a fixed delay: a loaded CI runner can take longer.
+	const acknowledged = Date.now() + 10000;
+	while (!thread.textContent.includes("👀") && Date.now() < acknowledged) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
 	assert.equal(thread.textContent.includes("👀"), true);
 	assert.equal(thread.textContent.includes("I've received your request"), false);
 	await view.click(view.getByRole("button", { name: "Later" }));
