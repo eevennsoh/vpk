@@ -4,8 +4,10 @@
 // runners. State lives in $FAKE_HERDR_DIR: config.json (read), and calls.jsonl,
 // reports.jsonl and panes.jsonl (append-only, so concurrent calls never lose a write).
 // Like herdr, a pane's state is its highest-seq report. `pane run` really starts the
-// command, detached, with HERDR_PANE_ID set, so the runner's own herdr calls come back
-// here. Tabs get panes <workspace>:p100, p101, … in creation order.
+// command, with HERDR_PANE_ID set, so the runner's own herdr calls come back here. The
+// runner outlives this call but stays in the caller's process group, so a test that
+// kills that group (spawnInGroup) ends a runner it never released. Tabs get panes
+// <workspace>:p100, p101, … in creation order.
 //
 // config.json: { workspace, rootPane, alreadyOpen, rootHeld,
 //                delayMs: { "<group> <verb>" or "<caller pane> <group> <verb>": ms },
@@ -63,7 +65,7 @@ function handle() {
 			return ok({});
 		case "pane run": {
 			const [pane, command] = rest;
-			spawn("bash", ["-c", command], { detached: true, stdio: "ignore", env: { ...process.env, HERDR_PANE_ID: pane } }).unref();
+			spawn("bash", ["-c", command], { stdio: "ignore", env: { ...process.env, HERDR_PANE_ID: pane } }).unref();
 			return ok();
 		}
 		case "pane close":
