@@ -3365,102 +3365,56 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 				<section id="story-hero" class="story-hero" aria-label="Figure for the current step">
 <div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0" data-story-figure-index="0">
 <div class="iso-stage story-figures-stage">
-<svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="architecture diagram primitive">
-<g data-story-figure="0"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" viewBox="0 0 960 460">
-      <defs>
-        <pattern id="sf0-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="var(--rule)"/>
-        </pattern>
-        <marker id="sf0-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="var(--muted-text)"/>
-        </marker>
-        <marker id="sf0-arrow-brand" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="var(--focal)"/>
-        </marker>
-      </defs>
-
-      
-      
-
-      <!-- Arrows (behind nodes) -->
-      <line x1="168" y1="240" x2="220" y2="240" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#sf0-arrow)"/>
-      <line x1="364" y1="240" x2="416" y2="240" stroke="var(--focal)" stroke-width="1.4" marker-end="url(#sf0-arrow-brand)"/>
-      <line x1="576" y1="224" x2="628" y2="180" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#sf0-arrow)"/>
-      <line x1="576" y1="256" x2="628" y2="300" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#sf0-arrow)"/>
-
-      <!-- Arrow labels (masked rect prevents line bleed-through) -->
-      <rect x="172" y="220" width="48" height="12" rx="2" fill="var(--paper)"/>
-      <text x="196" y="230" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">HTTPS</text>
-
-      <rect x="368" y="220" width="48" height="12" rx="2" fill="var(--paper)"/>
-      <text x="392" y="230" fill="var(--focal)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">SSR</text>
-
-      <rect x="560" y="180" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="588" y="190" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">READ</text>
-
-      <rect x="560" y="288" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="588" y="298" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">QUERY</text>
-
-      <!-- Node 1: Reader (external) -->
-      <rect x="40" y="208" width="128" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="40" y="208" width="128" height="64" rx="6" fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="62" y="226" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">USER</text>
-      <text x="104" y="246" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">Reader</text>
-      <text x="104" y="262" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Browser</text>
-
-      <!-- Node 2: Edge / CDN (cloud) -->
-      <rect x="220" y="208" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="220" y="208" width="144" height="64" rx="6" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="242" y="226" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">EDGE</text>
-      <text x="292" y="246" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">CDN</text>
-      <text x="292" y="262" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cache · SSL</text>
-
-      <!-- Node 3: Origin (FOCAL - brand accent) -->
-      <rect x="416" y="208" width="160" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="416" y="208" width="160" height="64" rx="6" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="438" y="226" fill="var(--focal)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">ORIGIN</text>
-      <text x="496" y="246" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">App Server</text>
-      <text x="496" y="262" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">render · route</text>
-
-      <!-- Node 4: Store (content) -->
-      <rect x="628" y="128" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="628" y="128" width="144" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="650" y="146" fill="var(--ink)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">BUNDLE</text>
-      <text x="700" y="166" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">Content</text>
-      <text x="700" y="182" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">*.mdx · assets</text>
-
-      <!-- Node 5: Database (store) -->
-      <rect x="628" y="288" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="628" y="288" width="144" height="64" rx="6" fill="var(--surface-sunken)" stroke="var(--muted-text)" stroke-width="1"/>
-      <text x="650" y="306" fill="var(--muted-text)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">STORE</text>
-      <text x="700" y="326" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">Database</text>
-      <text x="700" y="342" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">postgres · vectors</text>
-
-      <!-- Legend strip -->
-      <line x1="40" y1="390" x2="920" y2="390" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="406" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0">LEGEND</text>
-
-      <rect x="40" y="422" width="14" height="10" rx="2" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="60" y="430" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal · origin</text>
-
-      <rect x="170" y="422" width="14" height="10" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="190" y="430" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Backend · bundle</text>
-
-      <rect x="320" y="422" width="14" height="10" rx="2" fill="var(--surface-sunken)" stroke="var(--muted-text)" stroke-width="1"/>
-      <text x="340" y="430" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Store</text>
-
-      <rect x="420" y="422" width="14" height="10" rx="2" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="440" y="430" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Cloud</text>
-
-      <rect x="510" y="422" width="14" height="10" rx="2" fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="530" y="430" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">External</text>
-
-      <line x1="620" y1="428" x2="650" y2="428" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#sf0-arrow)"/>
-      <text x="658" y="430" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Standard flow</text>
-
-      <line x1="780" y1="428" x2="810" y2="428" stroke="var(--focal)" stroke-width="1.4" marker-end="url(#sf0-arrow-brand)"/>
-      <text x="818" y="430" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Primary path</text>
-    </svg></g>
+<svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of a reader, a CDN, an app server and the content bundle and database behind it">
+<g data-story-figure="0"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" data-vpk-diagram viewBox="0 0 720 260" fill="none">
+        <g style="--vpk-stagger-index: 1;" aria-label="Reader: a browser that asks for each page over HTTPS" data-tooltip="Reader · a browser that asks for each page over HTTPS">
+          <rect data-vpk-face x="10" y="104" width="136" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="78" y="127" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Reader</text>
+          <text data-vpk-label x="78" y="143" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">browser</text>
+        </g>
+        <g style="--vpk-stagger-index: 2;" aria-label="Reader → CDN: HTTPS, every page request reaches the edge first" data-tooltip="Reader → CDN · HTTPS · every page request reaches the edge first">
+          <polyline data-vpk-line points="146,130 190,130" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="198,130 190,133.5 190,126.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 3;" aria-label="CDN: answers from its cache when it can, and ends SSL at the edge" data-tooltip="CDN · answers from its cache when it can, and ends SSL at the edge">
+          <rect data-vpk-face x="198" y="104" width="136" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="266" y="127" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">CDN</text>
+          <text data-vpk-label x="266" y="143" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">cache · SSL</text>
+        </g>
+        <g style="--vpk-stagger-index: 4;" aria-label="CDN → App Server: SSR, a cache miss asks the server to render the page" data-tooltip="CDN → App Server · SSR · a cache miss asks the server to render the page">
+          <polyline data-vpk-line points="334,130 378,130" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="386,130 378,133.5 378,126.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 5;" aria-label="App Server: renders each page on the server and routes every request" data-tooltip="App Server · renders each page on the server and routes every request">
+          <rect data-vpk-face x="386" y="104" width="136" height="52" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="app-server"/>
+          <text data-vpk-label x="454" y="127" fill="var(--ill-accent-ink)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="app-server">App Server</text>
+          <text data-vpk-label x="454" y="143" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" data-vpk-focal="app-server">render · route</text>
+        </g>
+        <g style="--vpk-stagger-index: 6;" aria-label="App Server → Content: read, loads the page’s *.mdx and assets from the bundle" data-tooltip="App Server → Content · read · loads the page’s *.mdx and assets from the bundle">
+          <polyline data-vpk-line points="454,104 454,34 566,34" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="574,34 566,37.5 566,30.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 7;" aria-label="Content: the published bundle, read-only at runtime" data-tooltip="Content · the published bundle, read-only at runtime">
+          <rect data-vpk-face x="574" y="8" width="136" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="642" y="31" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Content</text>
+          <text data-vpk-label x="642" y="47" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">*.mdx · assets</text>
+        </g>
+        <g style="--vpk-stagger-index: 8;" aria-label="App Server → Database: query, fetches records and vector matches for the page" data-tooltip="App Server → Database · query · fetches records and vector matches for the page">
+          <polyline data-vpk-line points="454,156 454,226 566,226" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="574,226 566,229.5 566,222.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 9;" aria-label="Database: the only part that holds data written at runtime" data-tooltip="Database · the only part that holds data written at runtime">
+          <rect data-vpk-face x="574" y="200" width="136" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="642" y="223" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Database</text>
+          <text data-vpk-label x="642" y="239" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">postgres · vectors</text>
+        </g>
+        <g aria-hidden="true">
+          <text x="172" y="122" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">HTTPS</text>
+          <text x="360" y="122" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">SSR</text>
+          <text x="514" y="26" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">read</text>
+          <text x="514" y="218" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">query</text>
+        </g>
+      </svg></g>
 <g data-story-figure="1" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" data-vpk-diagram viewBox="0 0 720 348" fill="none">
         <g aria-hidden="true">
           <rect x="0.5" y="0.5" width="719" height="347" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
@@ -3510,106 +3464,45 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
           <text x="594" y="178" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">response</text>
         </g>
       </svg></g>
-<g data-story-figure="2" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" viewBox="0 0 960 460">
-      <defs>
-        <pattern id="sf2-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="var(--rule)"/>
-        </pattern>
-      </defs>
-
-      
-      
-
-      <!-- ── Layer bands (x=96 w=724) ── -->
-
-      <!-- L1: Presentation, y=52, h=56 -->
-      <rect x="96" y="52" width="724" height="56" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="128" y="74" fill="var(--ink)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">01</text>
-      <text x="152" y="74" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Presentation</text>
-      <text x="152" y="94" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            UI · views · routing</text>
-
-      <!-- L2: Business Logic, y=116, h=56, FOCAL -->
-      <rect x="96" y="116" width="724" height="56" rx="4" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="128" y="138" fill="var(--focal)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">02 · FOCAL</text>
-      <text x="224" y="138" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Business Logic</text>
-      <text x="224" y="158" fill="var(--focal)" font-size="9" font-family="'Geist Mono', monospace">
-            rules · validation · orchestration</text>
-
-      <!-- L3: Data Access, y=180, h=56 -->
-      <rect x="96" y="180" width="724" height="56" rx="4"
-            fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1"/>
-      <text x="128" y="202" fill="var(--muted-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">03</text>
-      <text x="152" y="202" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Data Access</text>
-      <text x="152" y="222" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            repositories · queries · cache</text>
-
-      <!-- L4: Storage, y=244, h=56 -->
-      <rect x="96" y="244" width="724" height="56" rx="4"
-            fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="128" y="266" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">04</text>
-      <text x="152" y="266" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Storage</text>
-      <text x="152" y="286" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            database · object store · search index</text>
-
-      <!-- L5: Infrastructure, y=308, h=56 -->
-      <rect x="96" y="308" width="724" height="56" rx="4"
-            fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="128" y="330" fill="var(--rule-strong)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">05</text>
-      <text x="152" y="330" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Infrastructure</text>
-      <text x="152" y="350" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            cloud · network · runtime</text>
-
-      <!-- ── Left: REQUEST down-arrow ── -->
-      <line x1="52" y1="64" x2="52" y2="352" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <path d="M 47,346 L 52,352 L 57,346"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="28" y="192" width="48" height="12" rx="2" fill="var(--paper)"/>
-      <text x="52" y="202" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">REQUEST</text>
-
-      <!-- ── Right: RESPONSE up-arrow ── -->
-      <line x1="872" y1="352" x2="872" y2="64" stroke="var(--focal)" stroke-width="1.4"/>
-      <path d="M 867,70 L 872,64 L 877,70"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="848" y="192" width="52" height="12" rx="2" fill="var(--paper)"/>
-      <text x="872" y="202" fill="var(--focal)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">RESPONSE</text>
-
-      <!-- ── Legend ── -->
-      <line x1="40" y1="388" x2="920" y2="388" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="404" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            letter-spacing="0">LEGEND</text>
-
-      <rect x="40" y="418" width="14" height="10" rx="2" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="60" y="426" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal layer</text>
-
-      <rect x="170" y="418" width="14" height="10" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="190" y="426" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Top layer</text>
-
-      <rect x="290" y="418" width="14" height="10" rx="2" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="310" y="426" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Foundation</text>
-
-      <line x1="420" y1="424" x2="452" y2="424" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <path d="M 446,420 L 452,424 L 446,428"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="460" y="427" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Request direction</text>
-
-      <line x1="620" y1="424" x2="652" y2="424" stroke="var(--focal)" stroke-width="1.4"/>
-      <path d="M 646,420 L 652,424 L 646,428"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="660" y="427" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Response direction</text>
-    </svg></g>
+<g data-story-figure="2" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" data-vpk-diagram viewBox="0 0 720 284" fill="none">
+        <g style="--vpk-stagger-index: 1;" aria-label="Request: enters at the top and passes each layer in turn on its way down" data-tooltip="Request · enters at the top and passes each layer in turn on its way down">
+          <polyline data-vpk-line points="58,16 58,260" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="58,268 54.5,260 61.5,260" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 2;" aria-label="Presentation: the only layer the reader sees; it hands each request down to business logic" data-tooltip="Presentation · the only layer the reader sees; it hands each request down to business logic">
+          <rect data-vpk-face x="76" y="16" width="556" height="44" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="42" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Presentation</text>
+          <text data-vpk-label x="226" y="42" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">UI · views · routing</text>
+        </g>
+        <g style="--vpk-stagger-index: 3;" aria-label="Business Logic: decides what a request may do before any data is touched" data-tooltip="Business Logic · decides what a request may do before any data is touched">
+          <rect data-vpk-face x="76" y="68" width="556" height="44" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="logic"/>
+          <text data-vpk-label x="92" y="94" fill="var(--ill-accent-ink)" font-size="12" font-family="Geist Mono, monospace" font-weight="500" data-vpk-focal="logic">Business Logic</text>
+          <text data-vpk-label x="226" y="94" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" data-vpk-focal="logic">rules · validation · orchestration</text>
+        </g>
+        <g style="--vpk-stagger-index: 4;" aria-label="Data Access: turns each domain request into queries and caches what comes back" data-tooltip="Data Access · turns each domain request into queries and caches what comes back">
+          <rect data-vpk-face x="76" y="120" width="556" height="44" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="146" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Data Access</text>
+          <text data-vpk-label x="226" y="146" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">repositories · queries · cache</text>
+        </g>
+        <g style="--vpk-stagger-index: 5;" aria-label="Storage: keeps every record, file and index the layers above ask for" data-tooltip="Storage · keeps every record, file and index the layers above ask for">
+          <rect data-vpk-face x="76" y="172" width="556" height="44" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="198" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Storage</text>
+          <text data-vpk-label x="226" y="198" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">database · object store · search index</text>
+        </g>
+        <g style="--vpk-stagger-index: 6;" aria-label="Infrastructure: what every layer above runs on; no domain code lives here" data-tooltip="Infrastructure · what every layer above runs on; no domain code lives here">
+          <rect data-vpk-face x="76" y="224" width="556" height="44" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="250" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Infrastructure</text>
+          <text data-vpk-label x="226" y="250" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">cloud · network · runtime</text>
+        </g>
+        <g style="--vpk-stagger-index: 7;" aria-label="Response: climbs back up through the same layers to the reader" data-tooltip="Response · climbs back up through the same layers to the reader">
+          <polyline data-vpk-line points="650,268 650,24" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+          <polygon data-vpk-arrowhead points="650,16 653.5,24 646.5,24" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g aria-hidden="true">
+          <text x="50" y="146" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">request</text>
+          <text x="658" y="146" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">response</text>
+        </g>
+      </svg></g>
 <g data-story-figure="3" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-vpk-illustration data-vpk-iso data-vpk-iso-style="manual" data-vpk-iso-zdepth="0.5" data-vpk-iso-lift-z="12" data-vpk-iso-narrow viewBox="0 0 720 450" fill="none" style="--vpk-iso-w: 1080px; --vpk-iso-tag-scale: 1.35">
 					<defs>
 						<marker id="sf3-vpk-iso-card-stack-ui-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
@@ -3980,139 +3873,55 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 						
 					</g>
 				</svg></g>
-<g data-story-figure="5" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" viewBox="0 0 960 460">
-      <defs>
-        <pattern id="sf5-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="var(--rule)"/>
-        </pattern>
-      </defs>
-
-      
-      
-
-      <!-- ── Back arc: Processing → Idle (reset / timeout) ── -->
-      <path d="M 560,196 Q 356,120 152,196"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.2" stroke-dasharray="4,3"/>
-      <rect x="328" y="120" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="356" y="130" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">RESET</text>
-      <!-- Left-pointing chevron at Idle top -->
-      <path d="M 158,191 L 152,196 L 158,201"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- ── Forward arrows (behind nodes) ── -->
-      <!-- Start dot → Idle -->
-      <line x1="46" y1="228" x2="80" y2="228" stroke="var(--subtlest-text)" stroke-width="1.2"/>
-      <path d="M 74,224 L 80,228 L 74,232"
-            fill="none" stroke="var(--subtlest-text)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- Idle → Active -->
-      <line x1="224" y1="228" x2="284" y2="228" stroke="var(--focal)" stroke-width="1.4"/>
-      <rect x="226" y="218" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="254" y="228" fill="var(--focal)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">TRIGGER</text>
-      <path d="M 278,224 L 284,228 L 278,232"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- Active → Processing -->
-      <line x1="428" y1="228" x2="488" y2="228" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <rect x="430" y="218" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="458" y="228" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">SUBMIT</text>
-      <path d="M 482,224 L 488,228 L 482,232"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- Processing → Done -->
-      <line x1="632" y1="228" x2="720" y2="228" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <rect x="634" y="218" width="84" height="12" rx="2" fill="var(--paper)"/>
-      <text x="676" y="228" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">COMPLETE</text>
-      <path d="M 714,224 L 720,228 L 714,232"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- Done → End marker -->
-      <line x1="848" y1="228" x2="896" y2="228" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <path d="M 890,224 L 896,228 L 890,232"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- ── Start marker (solid circle) ── -->
-      <circle cx="40" cy="228" r="6" fill="var(--ink)"/>
-
-      <!-- ── State nodes ── -->
-
-      <!-- S1: Idle -->
-      <rect x="80" y="196" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="80" y="196" width="144" height="64" rx="6"
-            fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="102" y="214" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">STATE</text>
-      <text x="152" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Idle</text>
-      <text x="152" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">waiting</text>
-
-      <!-- S2: Active (FOCAL) -->
-      <rect x="284" y="196" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="284" y="196" width="144" height="64" rx="6"
-            fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="306" y="214" fill="var(--focal)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">FOCAL</text>
-      <text x="356" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Active</text>
-      <text x="356" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">editing</text>
-
-      <!-- S3: Processing -->
-      <rect x="488" y="196" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="488" y="196" width="144" height="64" rx="6"
-            fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="510" y="214" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">STATE</text>
-      <text x="560" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Processing</text>
-      <text x="560" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">running</text>
-
-      <!-- S4: Done -->
-      <rect x="720" y="196" width="128" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="720" y="196" width="128" height="64" rx="6"
-            fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="742" y="214" fill="var(--ink)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">TERMINAL</text>
-      <text x="784" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Done</text>
-      <text x="784" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">resolved</text>
-
-      <!-- ── End marker (double circle) ── -->
-      <circle cx="916" cy="228" r="8" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
-      <circle cx="916" cy="228" r="4" fill="var(--ink)"/>
-
-      <!-- ── Legend ── -->
-      <line x1="40" y1="386" x2="920" y2="386" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="402" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            letter-spacing="0">LEGEND</text>
-
-      <circle cx="47" cy="420" r="6" fill="var(--ink)"/>
-      <text x="60" y="424" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Start</text>
-
-      <rect x="100" y="413" width="14" height="10" rx="2" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="120" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal state</text>
-
-      <rect x="230" y="413" width="14" height="10" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="250" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Terminal</text>
-
-      <line x1="360" y1="418" x2="392" y2="418" stroke="var(--focal)" stroke-width="1.4"/>
-      <path d="M 386,414 L 392,418 L 386,422"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="400" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Forward transition</text>
-
-      <line x1="560" y1="418" x2="592" y2="418" stroke="var(--muted-text)" stroke-width="1.2"
-            stroke-dasharray="4,3"/>
-      <path d="M 586,414 L 592,418 L 586,422"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="600" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Reset / timeout</text>
-    </svg></g>
+<g data-story-figure="5" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" data-vpk-diagram viewBox="0 0 720 164" fill="none">
+        <g aria-hidden="true">
+          <circle data-vpk-terminal cx="16" cy="116" r="6" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="22,116 44,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="52,116 44,119.5 44,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="652,116 680,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="688,116 680,119.5 680,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="696" cy="116" r="8" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5"/>
+          <circle data-vpk-terminal cx="696" cy="116" r="4" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 1;" aria-label="Idle: nothing is being edited; the page waits for its first change" data-tooltip="Idle · nothing is being edited; the page waits for its first change">
+          <rect data-vpk-face x="52" y="92" width="96" height="48" rx="12" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="100" y="120" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Idle</text>
+        </g>
+        <g style="--vpk-stagger-index: 2;" aria-label="Idle → Active: edit, the first change opens the page for editing" data-tooltip="Idle → Active · edit · the first change opens the page for editing">
+          <polyline data-vpk-line points="148,116 212,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="220,116 212,119.5 212,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 3;" aria-label="Active: the page is being edited, where it spends most of its time" data-tooltip="Active · the page is being edited, where it spends most of its time">
+          <rect data-vpk-face x="220" y="92" width="96" height="48" rx="12" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="active"/>
+          <text data-vpk-label x="268" y="120" fill="var(--ill-accent-ink)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="active">Active</text>
+        </g>
+        <g style="--vpk-stagger-index: 4;" aria-label="Active → Processing: submit, the edits are saved and queued for publishing" data-tooltip="Active → Processing · submit · the edits are saved and queued for publishing">
+          <polyline data-vpk-line points="316,116 380,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="388,116 380,119.5 380,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 5;" aria-label="Processing: the submitted page is being published and cannot be edited" data-tooltip="Processing · the submitted page is being published and cannot be edited">
+          <rect data-vpk-face x="388" y="92" width="96" height="48" rx="12" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="436" y="120" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Processing</text>
+        </g>
+        <g style="--vpk-stagger-index: 6;" aria-label="Processing → Done: complete, publishing succeeded and the page is live" data-tooltip="Processing → Done · complete · publishing succeeded and the page is live">
+          <polyline data-vpk-line points="484,116 548,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="556,116 548,119.5 548,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g style="--vpk-stagger-index: 7;" aria-label="Done: the page is published; the lifecycle ends here" data-tooltip="Done · the page is published; the lifecycle ends here">
+          <rect data-vpk-face x="556" y="92" width="96" height="48" rx="12" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="604" y="120" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Done</text>
+        </g>
+        <g style="--vpk-stagger-index: 8;" aria-label="Processing → Idle: reset or timeout, a failed or slow publish returns the page to idle, not to editing" data-tooltip="Processing → Idle · reset or timeout · a failed or slow publish returns the page to idle, not to editing">
+          <path data-vpk-line d="M 436,92 C 436,20 100,20 100,84" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+          <polygon data-vpk-arrowhead points="100,92 96.5,84 103.5,84" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g aria-hidden="true">
+          <text x="184" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">edit</text>
+          <text x="352" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">submit</text>
+          <text x="520" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">complete</text>
+          <text x="268" y="30" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">reset · timeout</text>
+        </g>
+      </svg></g>
 </svg>
 </div>
 </div>
@@ -4143,7 +3952,7 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 				<aside class="speaker-notes" aria-hidden="true" hidden>Trace the path: down to Validate, across to Route, down to Query, then up to Response.</aside>
 			</article><article id="layers" class="story-step" data-story-step data-story-index="2" aria-labelledby="layers-heading">
 				<p class="story-step-kicker"><span class="story-step-index">03</span> / 06 <span class="story-step-time">8.0s</span></p>
-				<h2 id="layers-heading">Business logic sits in the middle of five layers</h2><p class="story-step-summary">Requests travel down from presentation through business logic, data access and storage to infrastructure. Responses travel back up.</p>
+				<h2 id="layers-heading">Business logic sits between presentation and data</h2><p class="story-step-summary">Requests travel down from presentation through business logic, data access and storage to infrastructure. Responses travel back up.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>The focal layer is business logic, where the most domain-specific code lives. The layers above it carry what the reader sees, and the layers below carry infrastructure.</p></div></details>
 				<a class="story-step-play" href="#layers" data-story-jump="2">View this moment <span aria-hidden="true">↗</span></a>
 			</article><article id="components" class="story-step" data-story-step data-story-index="3" aria-labelledby="components-heading">
@@ -4166,7 +3975,7 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 		</div>
 	</div>
 	<div id="story-player-controls" data-vpkh-no-lightbox></div>
-	<script type="application/json" data-vpk-story-model>{"mode":"page","steps":[{"id":"system","title":"Five parts serve every page","time":0},{"id":"request","title":"One request crosses three lanes and comes back","time":4},{"id":"layers","title":"Business logic sits in the middle of five layers","time":8},{"id":"components","title":"The presentation layer builds each page from parts","time":12},{"id":"pipeline","title":"Content passes three stages before it is served","time":16},{"id":"lifecycle","title":"A page stays editable until it is submitted","time":20}]}</script>
+	<script type="application/json" data-vpk-story-model>{"mode":"page","steps":[{"id":"system","title":"Five parts serve every page","time":0},{"id":"request","title":"One request crosses three lanes and comes back","time":4},{"id":"layers","title":"Business logic sits between presentation and data","time":8},{"id":"components","title":"The presentation layer builds each page from parts","time":12},{"id":"pipeline","title":"Content passes three stages before it is served","time":16},{"id":"lifecycle","title":"A page stays editable until it is submitted","time":20}]}</script>
 </main></div>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>
@@ -4397,7 +4206,7 @@ return (win.vpkFrameLoop ??= createFrameLoop({ global: win }));
 }
 getFrameLoop(self);
 })();</script>
-<script type="application/json" data-story-figures-model>{"times":[0,4,8,12,16,20],"figures":[0,1,2,3,4,5],"labels":["architecture diagram primitive","Swimlane of one request crossing the client, server and database lanes and its response","layer stack diagram primitive","A UI card pulled apart into stacked isometric layers: card surface, media, heading, body text, and the primary button inside its dashed focus ring. The button is accented.","Isometric pipeline of three modules on a rail: a source module holding a stack of files, a transform module, and a deliver module with a packed bundle on top, joined by arrows. The transform module is accented.","state machine diagram primitive"]}</script>
+<script type="application/json" data-story-figures-model>{"times":[0,4,8,12,16,20],"figures":[0,1,2,3,4,5],"labels":["Architecture of a reader, a CDN, an app server and the content bundle and database behind it","Swimlane of one request crossing the client, server and database lanes and its response","Stack of five layers from presentation to infrastructure, with a request down one side and its response up the other","A UI card pulled apart into stacked isometric layers: card surface, media, heading, body text, and the primary button inside its dashed focus ring. The button is accented.","Isometric pipeline of three modules on a rail: a source module holding a stack of files, a transform module, and a deliver module with a packed bundle on top, joined by arrows. The transform module is accented.","State machine of four states from idle to done, with a dashed reset arc from processing back to idle"]}</script>
 <script data-story-figures-runtime>(() => {
 	// Step figures (story-figures.mjs): one drawing per step inside #story-hero. The player seeks by time and the
 	// drawing whose step starts at or before that time shows; a chapter jump cross-fades the two drawings by the
@@ -5061,7 +4870,7 @@ getFrameLoop(self);
 	else mount();
 })();
 </script><!-- vpk-story-runtime:end -->
-<!-- story-player-runtime:begin --><script type="application/json" data-story-player-model>{"states":[{"id":"system","title":"Five parts serve every page","description":"The browser connects to a CDN over HTTPS. The CDN sends server-rendered requests to the app server, which reads the content bundle and queries the database.","time":0},{"id":"request","title":"One request crosses three lanes and comes back","description":"The client sends a request, the server validates and routes it, the database answers a query, and the response returns to the client.","time":4},{"id":"layers","title":"Business logic sits in the middle of five layers","description":"Requests travel down from presentation through business logic, data access and storage to infrastructure. Responses travel back up.","time":8},{"id":"components","title":"The presentation layer builds each page from parts","description":"A card pulled apart shows its layers: surface, media, heading, body text and a primary button inside its focus ring.","time":12},{"id":"pipeline","title":"Content passes three stages before it is served","description":"Source files are transformed, then delivered as the content bundle that the app server reads.","time":16},{"id":"lifecycle","title":"A page stays editable until it is submitted","description":"A page moves from idle to active when an edit starts, to processing on submit and to done on complete. A reset or timeout sends it back to idle.","time":20}],"duration":24,"playbackRate":1,"variants":[],"figure":"story-figures","timelineIcons":{"previous":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 15V3.56l3.72 3.72 1.06-1.06-5-5a.75.75 0 0 0-1.06 0l-5 5 1.06 1.06 3.72-3.72V15z\" clip-rule=\"evenodd\"/>\u003c/svg>","next":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 1v11.44l3.72-3.72 1.06 1.06-5 5a.75.75 0 0 1-1.06 0l-5-5 1.06-1.06 3.72 3.72V1z\" clip-rule=\"evenodd\"/>\u003c/svg>","play":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M2 3.112C2 1.592 3.63.627 4.963 1.36l8.902 4.888c1.383.76 1.383 2.747 0 3.506l-8.902 4.888C3.63 15.373 2 14.408 2 12.888zm2.24-.438a.5.5 0 0 0-.74.438v9.776a.5.5 0 0 0 .74.438l8.903-4.888a.5.5 0 0 0 0-.876z\" clip-rule=\"evenodd\"/>\u003c/svg>","pause":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M2 3a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5zM9 3a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5z\" clip-rule=\"evenodd\"/>\u003c/svg>","replay":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M1 8a7 7 0 0 1 12.5-4.33V1H15v5a.75.75 0 0 1-.75.75H9.5v-1.5h3.264a5.5 5.5 0 1 0 .665 3.63l1.482.24A7.002 7.002 0 0 1 1 8\" clip-rule=\"evenodd\"/>\u003c/svg>","frames":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M1 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v4.25h4.75V2.5zm5.75 0v4.75h4.75V3a.5.5 0 0 0-.5-.5zm4.75 6.25H8.75v4.75H13a.5.5 0 0 0 .5-.5zM7.25 13.5V8.75H2.5V13a.5.5 0 0 0 .5.5z\" clip-rule=\"evenodd\"/>\u003c/svg>"}}</script><script data-story-timeline-motion>window.vpkTimelineMotion=(function createTimelineMotion(resolveMagneticAxisOffset) {
+<!-- story-player-runtime:begin --><script type="application/json" data-story-player-model>{"states":[{"id":"system","title":"Five parts serve every page","description":"The browser connects to a CDN over HTTPS. The CDN sends server-rendered requests to the app server, which reads the content bundle and queries the database.","time":0},{"id":"request","title":"One request crosses three lanes and comes back","description":"The client sends a request, the server validates and routes it, the database answers a query, and the response returns to the client.","time":4},{"id":"layers","title":"Business logic sits between presentation and data","description":"Requests travel down from presentation through business logic, data access and storage to infrastructure. Responses travel back up.","time":8},{"id":"components","title":"The presentation layer builds each page from parts","description":"A card pulled apart shows its layers: surface, media, heading, body text and a primary button inside its focus ring.","time":12},{"id":"pipeline","title":"Content passes three stages before it is served","description":"Source files are transformed, then delivered as the content bundle that the app server reads.","time":16},{"id":"lifecycle","title":"A page stays editable until it is submitted","description":"A page moves from idle to active when an edit starts, to processing on submit and to done on complete. A reset or timeout sends it back to idle.","time":20}],"duration":24,"playbackRate":1,"variants":[],"figure":"story-figures","timelineIcons":{"previous":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 15V3.56l3.72 3.72 1.06-1.06-5-5a.75.75 0 0 0-1.06 0l-5 5 1.06 1.06 3.72-3.72V15z\" clip-rule=\"evenodd\"/>\u003c/svg>","next":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 1v11.44l3.72-3.72 1.06 1.06-5 5a.75.75 0 0 1-1.06 0l-5-5 1.06-1.06 3.72 3.72V1z\" clip-rule=\"evenodd\"/>\u003c/svg>","play":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M2 3.112C2 1.592 3.63.627 4.963 1.36l8.902 4.888c1.383.76 1.383 2.747 0 3.506l-8.902 4.888C3.63 15.373 2 14.408 2 12.888zm2.24-.438a.5.5 0 0 0-.74.438v9.776a.5.5 0 0 0 .74.438l8.903-4.888a.5.5 0 0 0 0-.876z\" clip-rule=\"evenodd\"/>\u003c/svg>","pause":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M2 3a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5zM9 3a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5z\" clip-rule=\"evenodd\"/>\u003c/svg>","replay":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M1 8a7 7 0 0 1 12.5-4.33V1H15v5a.75.75 0 0 1-.75.75H9.5v-1.5h3.264a5.5 5.5 0 1 0 .665 3.63l1.482.24A7.002 7.002 0 0 1 1 8\" clip-rule=\"evenodd\"/>\u003c/svg>","frames":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">\u003cpath fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M1 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v4.25h4.75V2.5zm5.75 0v4.75h4.75V3a.5.5 0 0 0-.5-.5zm4.75 6.25H8.75v4.75H13a.5.5 0 0 0 .5-.5zM7.25 13.5V8.75H2.5V13a.5.5 0 0 0 .5.5z\" clip-rule=\"evenodd\"/>\u003c/svg>"}}</script><script data-story-timeline-motion>window.vpkTimelineMotion=(function createTimelineMotion(resolveMagneticAxisOffset) {
 	const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 	const smooth = value => value * value * (3 - 2 * value);
 	const marks = intervals => Array.from({ length: intervals + 1 }, (_, index) => ({ fraction: index / Math.max(1, intervals) }));

@@ -28,7 +28,7 @@ export const story = {
 		},
 		{
 			id: 'layers',
-			title: 'Business logic sits in the middle of five layers',
+			title: 'Business logic sits between presentation and data',
 			description: 'Requests travel down from presentation through business logic, data access and storage to infrastructure. Responses travel back up.',
 			body: 'The focal layer is business logic, where the most domain-specific code lives. The layers above it carry what the reader sees, and the layers below carry infrastructure.',
 			time: 8,

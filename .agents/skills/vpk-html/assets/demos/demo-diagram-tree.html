@@ -1380,7 +1380,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1390,11 +1389,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2406,153 +2409,212 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">tree · vpk-html diagram</p>
-    <h1>vpk-html hierarchy</h1>
+    <h1>vpk-html keeps most of its parts under Landing previews.</h1>
 
-    <svg aria-label="tree diagram primitive" viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="var(--rule)"/>
-        </pattern>
-      </defs>
+    <!-- ============================================================
+         DATA START
+         One root, two branches and five leaves, top to bottom. One accent: the Landing previews branch, its node and its child links.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="tree-hierarchy" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-diagram role="group" aria-label="Tree of one root, two branches and five leaves" viewBox="0 0 720 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <polyline data-vpk-line points="326,56 326,84 140,84 140,112" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polyline data-vpk-line points="326,56 326,84 512,84 512,112" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polyline data-vpk-line points="140,152 140,180 72,180 72,208" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polyline data-vpk-line points="140,152 140,180 208,180 208,208" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polyline data-vpk-line points="512,152 512,180 376,180 376,208" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="branch"/>
+          <polyline data-vpk-line points="512,152 512,208" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="branch"/>
+          <polyline data-vpk-line points="512,152 512,180 648,180 648,208" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="branch"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Demo catalog: the root; every part below belongs to it" data-tooltip="Demo catalog · the root; every part below belongs to it">
+          <rect data-vpk-face x="258" y="16" width="136" height="40" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="326" y="40" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Demo catalog</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Source files: the smaller branch, with two leaves" data-tooltip="Source files · the smaller branch, with two leaves">
+          <rect data-vpk-face x="72" y="112" width="136" height="40" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="140" y="136" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Source files</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="one-pager: a leaf under Source files, with nothing below it" data-tooltip="one-pager · a leaf under Source files, with nothing below it">
+          <rect data-vpk-face x="16" y="208" width="112" height="40" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="72" y="232" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">one-pager</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="long-doc: a leaf under Source files, with nothing below it" data-tooltip="long-doc · a leaf under Source files, with nothing below it">
+          <rect data-vpk-face x="152" y="208" width="112" height="40" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="208" y="232" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">long-doc</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Landing previews: the larger branch, with three of the five leaves" data-tooltip="Landing previews · the larger branch, with three of the five leaves">
+          <rect data-vpk-face x="444" y="112" width="136" height="40" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="branch"/>
+          <text data-vpk-label x="512" y="136" fill="var(--ill-accent-ink)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="branch">Landing previews</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="letter: a leaf under Landing previews, with nothing below it" data-tooltip="letter · a leaf under Landing previews, with nothing below it">
+          <rect data-vpk-face x="320" y="208" width="112" height="40" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="376" y="232" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">letter</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="slides: a leaf under Landing previews, with nothing below it" data-tooltip="slides · a leaf under Landing previews, with nothing below it">
+          <rect data-vpk-face x="456" y="208" width="112" height="40" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="512" y="232" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">slides</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="diagrams: a leaf under Landing previews, with nothing below it" data-tooltip="diagrams · a leaf under Landing previews, with nothing below it">
+          <rect data-vpk-face x="592" y="208" width="112" height="40" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="648" y="232" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">diagrams</text>
+        </g>
+      </svg>
+      <figcaption><strong>Landing previews holds three of the five leaves.</strong> Read top down: each elbow joins a parent to its children, and the amber node and links mark the Landing previews branch.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample hierarchy.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
 
-      <rect width="100%" height="100%" fill="var(--paper)"/>
-      <rect width="100%" height="100%" fill="var(--paper-background)" opacity="0.55"/>
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
 
-      <!-- ── Connector lines (drawn behind nodes) ── -->
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
 
-      <!-- Root → junction at y=116, then branch to C1(x=248) and C2(x=712) -->
-      <line x1="480" y1="88" x2="480" y2="116" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <line x1="248" y1="116" x2="712" y2="116" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <line x1="248" y1="116" x2="248" y2="152" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <line x1="712" y1="116" x2="712" y2="152" stroke="var(--focal)" stroke-width="1.4"/>
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
 
-      <!-- Chevrons at C1 and C2 tops -->
-      <path d="M 243,148 L 248,152 L 253,148"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M 707,148 L 712,152 L 717,148"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-      <!-- C1 branch → junction at y=244, then to L1(x=112) and L2(x=268) -->
-      <line x1="248" y1="200" x2="248" y2="244" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <line x1="112" y1="244" x2="268" y2="244" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <line x1="112" y1="244" x2="112" y2="280" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <line x1="268" y1="244" x2="268" y2="280" stroke="var(--muted-text)" stroke-width="1.2"/>
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
 
-      <!-- Chevrons at L1 and L2 tops -->
-      <path d="M 107,276 L 112,280 L 117,276"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M 263,276 L 268,280 L 273,276"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
 
-      <!-- C2 branch → junction at y=244, then to L3(x=552), L4(x=712), L5(x=872) -->
-      <line x1="712" y1="200" x2="712" y2="244" stroke="var(--focal)" stroke-width="1.4"/>
-      <line x1="552" y1="244" x2="872" y2="244" stroke="var(--focal)" stroke-width="1.4"/>
-      <line x1="552" y1="244" x2="552" y2="280" stroke="var(--focal)" stroke-width="1.4"/>
-      <line x1="712" y1="244" x2="712" y2="280" stroke="var(--focal)" stroke-width="1.4"/>
-      <line x1="872" y1="244" x2="872" y2="280" stroke="var(--focal)" stroke-width="1.4"/>
-
-      <!-- Chevrons at L3, L4, L5 tops -->
-      <path d="M 547,276 L 552,280 L 557,276"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M 707,276 L 712,280 L 717,276"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M 867,276 L 872,280 L 877,276"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- ── Root node ── -->
-      <rect x="408" y="40" width="144" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="408" y="40" width="144" height="48" rx="6"
-            fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="430" y="56" fill="var(--ink)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">ROOT</text>
-      <text x="480" y="72" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Demo catalog</text>
-
-      <!-- ── Child nodes ── -->
-
-      <!-- C1: left branch -->
-      <rect x="176" y="152" width="144" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="176" y="152" width="144" height="48" rx="6"
-            fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="198" y="168" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">MODULE</text>
-      <text x="248" y="184" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Source files</text>
-
-      <!-- C2: right branch (FOCAL) -->
-      <rect x="640" y="152" width="144" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="640" y="152" width="144" height="48" rx="6"
-            fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="662" y="168" fill="var(--focal)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">FOCAL</text>
-      <text x="712" y="184" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Landing previews</text>
-
-      <!-- ── Leaf nodes (C1 branch) ── -->
-
-      <!-- L1 -->
-      <rect x="48" y="280" width="128" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="48" y="280" width="128" height="48" rx="6"
-            fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="112" y="300" fill="var(--ink)" font-size="11" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">one-pager</text>
-      <text x="112" y="316" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">service</text>
-
-      <!-- L2 -->
-      <rect x="204" y="280" width="128" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="204" y="280" width="128" height="48" rx="6"
-            fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="268" y="300" fill="var(--ink)" font-size="11" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">long-doc</text>
-      <text x="268" y="316" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">service</text>
-
-      <!-- ── Leaf nodes (C2 branch, focal) ── -->
-
-      <!-- L3 -->
-      <rect x="488" y="280" width="128" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="488" y="280" width="128" height="48" rx="6"
-            fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="0.8"/>
-      <text x="552" y="300" fill="var(--ink)" font-size="11" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">letter</text>
-      <text x="552" y="316" fill="var(--focal)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">component</text>
-
-      <!-- L4 -->
-      <rect x="648" y="280" width="128" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="648" y="280" width="128" height="48" rx="6"
-            fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="0.8"/>
-      <text x="712" y="300" fill="var(--ink)" font-size="11" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">slides</text>
-      <text x="712" y="316" fill="var(--focal)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">component</text>
-
-      <!-- L5 -->
-      <rect x="808" y="280" width="128" height="48" rx="6" fill="var(--paper)"/>
-      <rect x="808" y="280" width="128" height="48" rx="6"
-            fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="0.8"/>
-      <text x="872" y="300" fill="var(--ink)" font-size="11" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">diagrams</text>
-      <text x="872" y="316" fill="var(--focal)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">component</text>
-
-      <!-- ── Legend ── -->
-      <line x1="40" y1="376" x2="920" y2="376" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="392" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            letter-spacing="0">LEGEND</text>
-
-      <rect x="40" y="406" width="14" height="10" rx="2" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="60" y="414" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal sub-tree</text>
-
-      <rect x="190" y="406" width="14" height="10" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="210" y="414" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Root</text>
-
-      <rect x="280" y="406" width="14" height="10" rx="2" fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="300" y="414" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Secondary branch</text>
-    </svg>
-
-    <p class="caption">Focal rule: one sub-tree in darkest ink marks the branch where complexity lives, or the path the reader needs to understand first. Orthogonal elbows make parent-child relationships unambiguous.</p>
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
   </div>
 </main>
 

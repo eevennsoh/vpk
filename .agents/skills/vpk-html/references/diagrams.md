@@ -4,7 +4,7 @@ Owner of the diagram asset grammar for [SKILL.md](../SKILL.md): the flat diagram
 
 Contents: [Use a diagram as a step figure](#use-a-diagram-as-a-step-figure) · [The diagram look](#the-diagram-look-nodes-connectors-and-one-accent) · [Migrate a diagram to the flat look](#migrate-a-diagram-to-the-flat-look) · [Anti-patterns](#anti-patterns) · [Regenerate through the library refresh](#regenerate-through-the-library-refresh)
 
-vpk-html ships 61 standalone SVG diagram and chart primitives at `assets/diagrams/*.html`, all in one figure language: token-only, flat, precise and typography-led. The 52 charts (gallery sections 5 to 9) are data charts, owned by [charts](charts.md). The nine diagrams of gallery section 4 are node-and-connector drawings in the same flat look, with the few allowances below that a diagram needs and a data chart does not. Staging: `flowchart`, `swimlane` and `quadrant` carry the flat diagram look; `architecture`, `state-machine`, `timeline`, `tree`, `layer-stack` and `venn` still carry the earlier grayscale look (one `var(--focal)` darkest-ink element, a legend strip) until each is migrated with [the recipe](#migrate-a-diagram-to-the-flat-look). For object, assembly and mechanism drawings, use [illustrations](illustrations.md) and `assets/illustrations/`. Read [SVG style](svg-style.md) before drawing or modifying any SVG.
+vpk-html ships 61 standalone SVG diagram and chart primitives at `assets/diagrams/*.html`, all in one figure language: token-only, flat, precise and typography-led. The 52 charts (gallery sections 5 to 9) are data charts, owned by [charts](charts.md). The nine diagrams of gallery section 4 are node-and-connector drawings in the same flat look, with the few allowances below that a diagram needs and a data chart does not. For object, assembly and mechanism drawings, use [illustrations](illustrations.md) and `assets/illustrations/`. Read [SVG style](svg-style.md) before drawing or modifying any SVG.
 
 ## Use a diagram as a step figure
 
@@ -32,20 +32,25 @@ A reader should, in a few seconds, name the kind of diagram, follow it in the ri
 | Highlight and tooltip | The shared highlight: the pointed, focused or tapped node turns amber with a 2 px edge, its `data-vpk-label` text takes the accent ink, nothing else changes; the tooltip says what the label does not (what happens at this step, what triggers this transition) | `data-tooltip="<label> · <what it adds>"`; points in reading order, so Tab and the arrow keys follow the flow |
 | Words | The demo twin’s headline states the finding or answer; the caption is a bold takeaway, one sentence on how to read the diagram (direction, what the accent marks), then the source; no authoring advice on the page | `<figcaption><strong>…</strong> …<span class="source-label" …>Source: …</span></figcaption>` |
 
-| Diagram | What it needs beyond the table |
+Each of the nine shows its kind of diagram drawn this way; when you adapt one or draw a new one of the same kind, keep what its row says:
+
+| Diagram | What the drawing needs beyond the table |
 |---|---|
-| `venn` | Overlapping sets cannot be opaque faces over each other: draw each region (A only, both, B only) as its own `data-vpk-face` path from the circle arcs, one point per region, and the set circles as `fill="none"` EDGE outlines in an `aria-hidden` group on top; the focal region takes the accent |
+| `flowchart` | Start and end pills, steps as rects, the decision a diamond; branches leave the diamond’s side corners as elbows labelled “Yes” and “No”, which are not points because the label says it all |
+| `swimlane` | One outer rect with divider lines for the lanes, each lane named top left; the request runs as solid connectors that are points (their protocol is information), the response is the one dash |
+| `quadrant` | A plane with its two midlines and the four region names in its corners; items are dots, each a point, with their label beside the dot; the focal region may take `--ill-tone1` behind the dots |
+| `venn` | Overlapping sets cannot be opaque faces over each other: draw each region (A only, both, B only) as its own `data-vpk-face` path cut from the circle arcs between the two intersections, so every edge lies on an outline, one point per region, and the set circles as `fill="none"` EDGE outlines in an `aria-hidden` group on top, each set named just outside its circle; the focal region takes the accent |
 | `timeline` | A time axis: one EDGE line with ticks and 11 px date labels; milestones are dots or small nodes, each a point; leaders are plain EDGE lines at 1 (no head: the axis gives the order); the focal milestone in the accent |
-| `layer-stack` | Stacked bands are nodes that alternate `--ill-tone1` and `--paper` like stacked parts, the focal layer in the accent; the request and response arrows down and up the side are connectors, the response the one dashed meaning |
-| `state-machine` | Start and end markers with `data-vpk-terminal`; transitions are connectors whose triggers are their direct labels (points when the tooltip adds the guard or effect); the reset or timeout return arc is a curved `data-vpk-line` with the one dash and a head on its end tangent |
-| `architecture` | Components are nodes; the protocol links (HTTPS, SSR, read, query) are connectors and points; keep the `App Server` label (`scripts/story/story-figures.test.mjs` reads it) |
-| `tree` | Parent-child links are orthogonal elbows without heads; a focal sub-tree is one role across its root node and child links |
+| `layer-stack` | Stacked bands are nodes that alternate `--ill-tone1` and `--paper` like stacked parts, the focal layer in the accent, the name at the left and its contents in one column; the request and response arrows down and up the side are connectors, the response the one dashed meaning, each named by a direct label |
+| `state-machine` | Start and end markers with `data-vpk-terminal`; states are rounded rects; transitions are connectors whose triggers are their direct labels (points when the tooltip adds the guard or effect); the reset or timeout return arc is a curved `data-vpk-line` with the one dash, ending at its head’s base with its last control point straight behind the tip, so the head sits on the end tangent |
+| `architecture` | Components are nodes, the flow left to right; the protocol links (HTTPS, SSR, read, query) are connectors and points, a fan-out an elbow from the node’s top or bottom edge; keep the `App Server` label (`scripts/story/story-figures.test.mjs` reads it) |
+| `tree` | Parent-child links are orthogonal elbows without heads, siblings sharing one bus line; a focal sub-tree is one role across its root node and child links, the leaves below it staying white |
 
 `check-html` enforces the mechanical half (`scripts/check-html-figures.test.mjs`): everything listed under the chart look, plus, under a `data-vpk-diagram` flat root only, `data-vpk-arrowhead` polygons and `data-vpk-terminal` circles filled EDGE or the focal accent within their size limits, and every dashed `data-vpk-line` sharing one pattern. Under a data chart root the same hooks and any dashed `data-vpk-line` fail; an unhooked filled head or dot fails as a dark face. The browser test (`scripts/figures/charts.browser.test.mjs`) discovers every flat root, diagrams included, and checks the highlight, that arrowheads and face labels follow it, the tooltip at the pointer and keyboard order; for a diagram it checks that the tooltip says more than the label instead of holding a number.
 
 ## Migrate a diagram to the flat look
 
-Worked examples: `assets/diagrams/flowchart.html` (nodes, a decision, branches, placeholders), `swimlane.html` (lanes, connectors as points, the dashed response) and `quadrant.html` (a plane, regions, dots with side labels, twelve placeholders). Everything a migration needs is in the diagram’s own two files; the shared stylesheet, runtime, check and tests stay untouched.
+All nine section 4 diagrams carry this look; follow these steps to redraw one or to add a diagram page. Worked examples: `assets/diagrams/flowchart.html` (nodes, a decision, branches, placeholders), `swimlane.html` (lanes, connectors as points, the dashed response), `quadrant.html` (a plane, regions, dots with side labels, twelve placeholders), `venn.html` (regions cut from circle arcs under outlines), `state-machine.html` (start and end markers, the curved dashed return arc) and `tree.html` (headless elbows, a focal sub-tree, nine placeholders). Everything a migration needs is in the diagram’s own two files; the shared stylesheet, runtime, check and tests stay untouched.
 
 1. **Files and page.** A diagram owns `assets/diagrams/<slug>.html` and its twin `assets/demos/demo-diagram-<slug>.html`. Replace the asset’s `<main>` region with box-plot’s structure: eyebrow, `<h1>`, the `DATA START` comment, `<figure class="chart-figure">` holding the `<svg>` and a `<figcaption>`. In both files the page CSS (from `/* vpk-shared:end */` to `/* vpk-algebrica-v2:start */`) becomes `box-plot.html`’s, byte for byte: copy that range over. Do not paste the chart runtime; the library refresh adds it to every page with a `data-vpk-chart` root (step 8).
 2. **Root.** `<svg id="<slug>-…" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-diagram role="group" aria-label="<what it shows>" viewBox="0 0 720 …" fill="none" xmlns="http://www.w3.org/2000/svg">`. Drop the full-size canvas rects, the `<defs>` markers and patterns, `opacity`, rotated text, the legend and every `--focal`, `--ink`, `--muted-text`, `--subtle*`, `--surface-sunken` and `--rule*` paint.
@@ -63,7 +68,7 @@ Worked examples: `assets/diagrams/flowchart.html` (nodes, a decision, branches, 
    VPK_HTML_CHART=<slug> VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/figures/charts.browser.test.mjs
    ```
 
-   A story that inlines the diagram (`assets/examples/*/content.mjs`) is rebuilt with its `build.mjs`; reread its step text and change only the sentences the new drawing makes untrue. When the last of the nine is migrated, drop the staging line at the top of this file and in [charts](charts.md) and [svg style](svg-style.md).
+   A story that inlines the diagram (`assets/examples/*/content.mjs`) is rebuilt with its `build.mjs`; reread its step text and change only the sentences the new drawing makes untrue.
 
 ## Anti-patterns
 
@@ -88,7 +93,7 @@ The committed diagrams are maintained in place. For shared CSS/font/token/runtim
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library
 ```
 
-A flat diagram carries no `var(--focal)`, so the focal gate passes it trivially and `check-html` (one `data-vpk-focal` role) is what holds it to one focal; the gate still counts `--focal` in a diagram that keeps the earlier look and in hand-drawn inline SVG ([quality gates](quality-gates.md#which-gates-mean-something-on-a-story)):
+A flat diagram carries no `var(--focal)`, so the focal gate passes it trivially and `check-html` (one `data-vpk-focal` role) is what holds it to one focal; the gate still counts `--focal` in hand-drawn inline SVG ([quality gates](quality-gates.md#which-gates-mean-something-on-a-story)):
 
 ```bash
 node .agents/skills/vpk-html/scripts/build.mjs --check-focal .agents/skills/vpk-html/assets/diagrams/<type>.html --strict

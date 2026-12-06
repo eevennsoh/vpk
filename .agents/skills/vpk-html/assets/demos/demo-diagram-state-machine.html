@@ -1380,7 +1380,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1390,11 +1389,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2406,143 +2409,218 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">state machine · vpk-html diagram</p>
-    <h1>Demo Row lifecycle</h1>
+    <h1>Demo Row stays editable until it is submitted.</h1>
 
-    <svg aria-label="state machine diagram primitive" viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="var(--rule)"/>
-        </pattern>
-      </defs>
+    <!-- ============================================================
+         DATA START
+         Four states left to right from the start dot to the end ring, each transition named by its trigger, and one dashed return arc. One accent: Active.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="state-machine-lifecycle" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-diagram role="group" aria-label="State machine of four states from idle to done, with a dashed reset arc from processing back to idle" viewBox="0 0 720 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <circle data-vpk-terminal cx="16" cy="116" r="6" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="22,116 44,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="52,116 44,119.5 44,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="652,116 680,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="688,116 680,119.5 680,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="696" cy="116" r="8" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5"/>
+          <circle data-vpk-terminal cx="696" cy="116" r="4" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Idle: nothing is being edited; the page waits for its first change" data-tooltip="Idle · nothing is being edited; the page waits for its first change">
+          <rect data-vpk-face x="52" y="92" width="96" height="48" rx="12" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="100" y="120" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Idle</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Idle → Active: edit, the first change opens the page for editing" data-tooltip="Idle → Active · edit · the first change opens the page for editing">
+          <polyline data-vpk-line points="148,116 212,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="220,116 212,119.5 212,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Active: the page is being edited, where it spends most of its time" data-tooltip="Active · the page is being edited, where it spends most of its time">
+          <rect data-vpk-face x="220" y="92" width="96" height="48" rx="12" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="active"/>
+          <text data-vpk-label x="268" y="120" fill="var(--ill-accent-ink)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="active">Active</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Active → Processing: submit, the edits are saved and queued for publishing" data-tooltip="Active → Processing · submit · the edits are saved and queued for publishing">
+          <polyline data-vpk-line points="316,116 380,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="388,116 380,119.5 380,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Processing: the submitted page is being published and cannot be edited" data-tooltip="Processing · the submitted page is being published and cannot be edited">
+          <rect data-vpk-face x="388" y="92" width="96" height="48" rx="12" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="436" y="120" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Processing</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Processing → Done: complete, publishing succeeded and the page is live" data-tooltip="Processing → Done · complete · publishing succeeded and the page is live">
+          <polyline data-vpk-line points="484,116 548,116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="556,116 548,119.5 548,112.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Done: the page is published; the lifecycle ends here" data-tooltip="Done · the page is published; the lifecycle ends here">
+          <rect data-vpk-face x="556" y="92" width="96" height="48" rx="12" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="604" y="120" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Done</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="Processing → Idle: reset or timeout, a failed or slow publish returns the page to idle, not to editing" data-tooltip="Processing → Idle · reset or timeout · a failed or slow publish returns the page to idle, not to editing">
+          <path data-vpk-line d="M 436,92 C 436,20 100,20 100,84" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+          <polygon data-vpk-arrowhead points="100,92 96.5,84 103.5,84" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g aria-hidden="true">
+          <text x="184" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">edit</text>
+          <text x="352" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">submit</text>
+          <text x="520" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">complete</text>
+          <text x="268" y="30" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">reset · timeout</text>
+        </g>
+      </svg>
+      <figcaption><strong>The page spends most of its life in Active, and a reset or timeout sends it back to Idle.</strong> Read left to right from the start dot: each arrow is a transition named by its trigger, the amber state is where the page spends its time, and the dashed arc is the exceptional path back.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample lifecycle.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
 
-      <rect width="100%" height="100%" fill="var(--paper)"/>
-      <rect width="100%" height="100%" fill="var(--paper-background)" opacity="0.55"/>
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
 
-      <!-- ── Back arc: Processing → Idle (reset / timeout) ── -->
-      <path d="M 560,196 Q 356,120 152,196"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.2" stroke-dasharray="4,3"/>
-      <rect x="328" y="120" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="356" y="130" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">RESET</text>
-      <!-- Left-pointing chevron at Idle top -->
-      <path d="M 158,191 L 152,196 L 158,201"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
 
-      <!-- ── Forward arrows (behind nodes) ── -->
-      <!-- Start dot → Idle -->
-      <line x1="46" y1="228" x2="80" y2="228" stroke="var(--subtlest-text)" stroke-width="1.2"/>
-      <path d="M 74,224 L 80,228 L 74,232"
-            fill="none" stroke="var(--subtlest-text)" stroke-width="1.5" stroke-linecap="round"/>
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
 
-      <!-- Idle → Active -->
-      <line x1="224" y1="228" x2="284" y2="228" stroke="var(--focal)" stroke-width="1.4"/>
-      <rect x="226" y="218" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="254" y="228" fill="var(--focal)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">TRIGGER</text>
-      <path d="M 278,224 L 284,228 L 278,232"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-      <!-- Active → Processing -->
-      <line x1="428" y1="228" x2="488" y2="228" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <rect x="430" y="218" width="56" height="12" rx="2" fill="var(--paper)"/>
-      <text x="458" y="228" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">SUBMIT</text>
-      <path d="M 482,224 L 488,228 L 482,232"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
 
-      <!-- Processing → Done -->
-      <line x1="632" y1="228" x2="720" y2="228" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <rect x="634" y="218" width="84" height="12" rx="2" fill="var(--paper)"/>
-      <text x="676" y="228" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">COMPLETE</text>
-      <path d="M 714,224 L 720,228 L 714,232"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
 
-      <!-- Done → End marker -->
-      <line x1="848" y1="228" x2="896" y2="228" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <path d="M 890,224 L 896,228 L 890,232"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-
-      <!-- ── Start marker (solid circle) ── -->
-      <circle cx="40" cy="228" r="6" fill="var(--ink)"/>
-
-      <!-- ── State nodes ── -->
-
-      <!-- S1: Idle -->
-      <rect x="80" y="196" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="80" y="196" width="144" height="64" rx="6"
-            fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="102" y="214" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">STATE</text>
-      <text x="152" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Idle</text>
-      <text x="152" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">waiting</text>
-
-      <!-- S2: Active (FOCAL) -->
-      <rect x="284" y="196" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="284" y="196" width="144" height="64" rx="6"
-            fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="306" y="214" fill="var(--focal)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">FOCAL</text>
-      <text x="356" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Active</text>
-      <text x="356" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">editing</text>
-
-      <!-- S3: Processing -->
-      <rect x="488" y="196" width="144" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="488" y="196" width="144" height="64" rx="6"
-            fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="510" y="214" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">STATE</text>
-      <text x="560" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Processing</text>
-      <text x="560" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">running</text>
-
-      <!-- S4: Done -->
-      <rect x="720" y="196" width="128" height="64" rx="6" fill="var(--paper)"/>
-      <rect x="720" y="196" width="128" height="64" rx="6"
-            fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="742" y="214" fill="var(--ink)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">TERMINAL</text>
-      <text x="784" y="234" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace" text-anchor="middle">Done</text>
-      <text x="784" y="250" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace"
-            text-anchor="middle">resolved</text>
-
-      <!-- ── End marker (double circle) ── -->
-      <circle cx="916" cy="228" r="8" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
-      <circle cx="916" cy="228" r="4" fill="var(--ink)"/>
-
-      <!-- ── Legend ── -->
-      <line x1="40" y1="386" x2="920" y2="386" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="402" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            letter-spacing="0">LEGEND</text>
-
-      <circle cx="47" cy="420" r="6" fill="var(--ink)"/>
-      <text x="60" y="424" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Start</text>
-
-      <rect x="100" y="413" width="14" height="10" rx="2" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="120" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal state</text>
-
-      <rect x="230" y="413" width="14" height="10" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="250" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Terminal</text>
-
-      <line x1="360" y1="418" x2="392" y2="418" stroke="var(--focal)" stroke-width="1.4"/>
-      <path d="M 386,414 L 392,418 L 386,422"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="400" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Forward transition</text>
-
-      <line x1="560" y1="418" x2="592" y2="418" stroke="var(--muted-text)" stroke-width="1.2"
-            stroke-dasharray="4,3"/>
-      <path d="M 586,414 L 592,418 L 586,422"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="600" y="421" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Reset / timeout</text>
-    </svg>
-
-    <p class="caption">Focal rule: one darkest-ink state per diagram marks where the user spends most time. Start and terminal markers follow UML convention; the dashed arc shows the exceptional path.</p>
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
   </div>
 </main>
 

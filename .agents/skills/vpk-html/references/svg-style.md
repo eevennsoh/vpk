@@ -49,7 +49,7 @@ One element may be the darkest-ink focal element:
 
 Everything else should use `--ill-line`, `--ill-ink50`, `--ill-tone*`, or rule tokens. Use `--ill-guide`, `--ill-guide-dashed`, `--ill-frame`, `--ill-fill`, and `--ill-fill-alt` when the sampled Algebrica figure roles are more precise. If the figure needs multiple focal elements, split the figure.
 
-A flat chart or diagram (a `data-vpk-chart` root with `data-vpk-chart-look="flat"`: every chart in gallery sections 5 to 9 and the migrated diagrams of section 4) marks its one focal role in `--ill-accent` with `data-vpk-focal` instead, and never uses `--focal`: [charts § The chart look](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent), [diagrams § The diagram look](diagrams.md#the-diagram-look-nodes-connectors-and-one-accent). The `--focal` rule here is for illustrations, hand-drawn inline figures, and the section 4 diagrams not yet migrated ([staging](diagrams.md)).
+A flat chart or diagram (a `data-vpk-chart` root with `data-vpk-chart-look="flat"`: every chart in gallery sections 5 to 9 and every diagram of section 4) marks its one focal role in `--ill-accent` with `data-vpk-focal` instead, and never uses `--focal`: [charts § The chart look](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent), [diagrams § The diagram look](diagrams.md#the-diagram-look-nodes-connectors-and-one-accent). The `--focal` rule here is for illustrations and hand-drawn inline figures.
 
 ## Separate series by tone, dash and marker, never hue
 
@@ -62,7 +62,7 @@ A flat chart or diagram (a `data-vpk-chart` root with `data-vpk-chart-look="flat
 | Identification | Direct labels beside each line or bar when possible |
 | Heatmap or intensity | `--heat0` through `--heat4` (in a flat chart only with `data-vpk-chart-ramp="heat"` on the root) |
 
-This table is the earlier look, kept by hand-drawn inline figures and by the section 4 diagrams not yet migrated ([staging](diagrams.md)). A flat chart tells series apart by part-edge hairlines, one accent and direct labels, never by a dash or marker code ([charts](charts.md)); a flat diagram may dash one kind of connector, once, named by a direct label, because it marks one different meaning rather than telling equal series apart ([diagrams](diagrams.md#the-diagram-look-nodes-connectors-and-one-accent)). For animated or interactive charts, follow `references/charts.md`. Keyframe classes, transforms, CSS custom properties such as `--vpk-draw-length`, `data-*` hooks, ARIA attributes, and inline `data-vpk-chart-runtime` scripts are allowed when the SVG still renders complete without JavaScript and every paint value remains token-safe.
+This table is the earlier look, kept by hand-drawn inline figures. A flat chart tells series apart by part-edge hairlines, one accent and direct labels, never by a dash or marker code ([charts](charts.md)); a flat diagram may dash one kind of connector, once, named by a direct label, because it marks one different meaning rather than telling equal series apart ([diagrams](diagrams.md#the-diagram-look-nodes-connectors-and-one-accent)). For animated or interactive charts, follow `references/charts.md`. Keyframe classes, transforms, CSS custom properties such as `--vpk-draw-length`, `data-*` hooks, ARIA attributes, and inline `data-vpk-chart-runtime` scripts are allowed when the SVG still renders complete without JavaScript and every paint value remains token-safe.
 
 ## SMIL motion
 

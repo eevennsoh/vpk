@@ -1380,7 +1380,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1390,11 +1389,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2406,110 +2409,208 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">layer stack · vpk-html diagram</p>
-    <h1>vpk-html Landing architecture layers</h1>
+    <h1>vpk-html Landing keeps its business rules in one layer, just under presentation.</h1>
 
-    <svg aria-label="layer stack diagram primitive" viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="var(--rule)"/>
-        </pattern>
-      </defs>
+    <!-- ============================================================
+         DATA START
+         Five layers top to bottom, a request down the left side and its response up the right. One accent: business logic.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="layer-stack-layers" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-diagram role="group" aria-label="Stack of five layers from presentation to infrastructure, with a request down one side and its response up the other" viewBox="0 0 720 284" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Request: enters at the top and passes each layer in turn on its way down" data-tooltip="Request · enters at the top and passes each layer in turn on its way down">
+          <polyline data-vpk-line points="58,16 58,260" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="58,268 54.5,260 61.5,260" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Presentation: the only layer the reader sees; it hands each request down to business logic" data-tooltip="Presentation · the only layer the reader sees; it hands each request down to business logic">
+          <rect data-vpk-face x="76" y="16" width="556" height="44" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="42" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Presentation</text>
+          <text data-vpk-label x="226" y="42" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">UI · views · routing</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Business Logic: decides what a request may do before any data is touched" data-tooltip="Business Logic · decides what a request may do before any data is touched">
+          <rect data-vpk-face x="76" y="68" width="556" height="44" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="logic"/>
+          <text data-vpk-label x="92" y="94" fill="var(--ill-accent-ink)" font-size="12" font-family="Geist Mono, monospace" font-weight="500" data-vpk-focal="logic">Business Logic</text>
+          <text data-vpk-label x="226" y="94" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" data-vpk-focal="logic">rules · validation · orchestration</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Data Access: turns each domain request into queries and caches what comes back" data-tooltip="Data Access · turns each domain request into queries and caches what comes back">
+          <rect data-vpk-face x="76" y="120" width="556" height="44" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="146" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Data Access</text>
+          <text data-vpk-label x="226" y="146" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">repositories · queries · cache</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Storage: keeps every record, file and index the layers above ask for" data-tooltip="Storage · keeps every record, file and index the layers above ask for">
+          <rect data-vpk-face x="76" y="172" width="556" height="44" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="198" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Storage</text>
+          <text data-vpk-label x="226" y="198" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">database · object store · search index</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Infrastructure: what every layer above runs on; no domain code lives here" data-tooltip="Infrastructure · what every layer above runs on; no domain code lives here">
+          <rect data-vpk-face x="76" y="224" width="556" height="44" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="92" y="250" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Infrastructure</text>
+          <text data-vpk-label x="226" y="250" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">cloud · network · runtime</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Response: climbs back up through the same layers to the reader" data-tooltip="Response · climbs back up through the same layers to the reader">
+          <polyline data-vpk-line points="650,268 650,24" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+          <polygon data-vpk-arrowhead points="650,16 653.5,24 646.5,24" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g aria-hidden="true">
+          <text x="50" y="146" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">request</text>
+          <text x="658" y="146" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">response</text>
+        </g>
+      </svg>
+      <figcaption><strong>Every request passes business logic before it reaches data access and storage.</strong> Read top to bottom: the request travels down the left through each layer, the dashed response climbs back up the right, and the amber band is where the domain rules live.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample service layering.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
 
-      <rect width="100%" height="100%" fill="var(--paper)"/>
-      <rect width="100%" height="100%" fill="var(--paper-background)" opacity="0.55"/>
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
 
-      <!-- ── Layer bands (x=96 w=724) ── -->
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
 
-      <!-- L1: Presentation, y=52, h=56 -->
-      <rect x="96" y="52" width="724" height="56" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="128" y="74" fill="var(--ink)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">01</text>
-      <text x="152" y="74" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Presentation</text>
-      <text x="152" y="94" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            UI · views · routing</text>
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
 
-      <!-- L2: Business Logic, y=116, h=56, FOCAL -->
-      <rect x="96" y="116" width="724" height="56" rx="4" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="128" y="138" fill="var(--focal)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">02 · FOCAL</text>
-      <text x="224" y="138" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Business Logic</text>
-      <text x="224" y="158" fill="var(--focal)" font-size="9" font-family="'Geist Mono', monospace">
-            rules · validation · orchestration</text>
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-      <!-- L3: Data Access, y=180, h=56 -->
-      <rect x="96" y="180" width="724" height="56" rx="4"
-            fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1"/>
-      <text x="128" y="202" fill="var(--muted-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">03</text>
-      <text x="152" y="202" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Data Access</text>
-      <text x="152" y="222" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            repositories · queries · cache</text>
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
 
-      <!-- L4: Storage, y=244, h=56 -->
-      <rect x="96" y="244" width="724" height="56" rx="4"
-            fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="128" y="266" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">04</text>
-      <text x="152" y="266" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Storage</text>
-      <text x="152" y="286" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            database · object store · search index</text>
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
 
-      <!-- L5: Infrastructure, y=308, h=56 -->
-      <rect x="96" y="308" width="724" height="56" rx="4"
-            fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="128" y="330" fill="var(--rule-strong)" font-size="7" font-family="'Geist Mono', monospace"
-            letter-spacing="0">05</text>
-      <text x="152" y="330" fill="var(--ink)" font-size="12" font-weight="500"
-            font-family="Geist Mono, monospace">Infrastructure</text>
-      <text x="152" y="350" fill="var(--muted-text)" font-size="9" font-family="'Geist Mono', monospace">
-            cloud · network · runtime</text>
-
-      <!-- ── Left: REQUEST down-arrow ── -->
-      <line x1="52" y1="64" x2="52" y2="352" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <path d="M 47,346 L 52,352 L 57,346"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="28" y="192" width="48" height="12" rx="2" fill="var(--paper)"/>
-      <text x="52" y="202" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">REQUEST</text>
-
-      <!-- ── Right: RESPONSE up-arrow ── -->
-      <line x1="872" y1="352" x2="872" y2="64" stroke="var(--focal)" stroke-width="1.4"/>
-      <path d="M 867,70 L 872,64 L 877,70"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="848" y="192" width="52" height="12" rx="2" fill="var(--paper)"/>
-      <text x="872" y="202" fill="var(--focal)" font-size="8" font-family="'Geist Mono', monospace"
-            text-anchor="middle" letter-spacing="0">RESPONSE</text>
-
-      <!-- ── Legend ── -->
-      <line x1="40" y1="388" x2="920" y2="388" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="404" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace"
-            letter-spacing="0">LEGEND</text>
-
-      <rect x="40" y="418" width="14" height="10" rx="2" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="60" y="426" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal layer</text>
-
-      <rect x="170" y="418" width="14" height="10" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="190" y="426" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Top layer</text>
-
-      <rect x="290" y="418" width="14" height="10" rx="2" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="310" y="426" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Foundation</text>
-
-      <line x1="420" y1="424" x2="452" y2="424" stroke="var(--muted-text)" stroke-width="1.2"/>
-      <path d="M 446,420 L 452,424 L 446,428"
-            fill="none" stroke="var(--muted-text)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="460" y="427" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Request direction</text>
-
-      <line x1="620" y1="424" x2="652" y2="424" stroke="var(--focal)" stroke-width="1.4"/>
-      <path d="M 646,420 L 652,424 L 646,428"
-            fill="none" stroke="var(--focal)" stroke-width="1.5" stroke-linecap="round"/>
-      <text x="660" y="427" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Response direction</text>
-    </svg>
-
-    <p class="caption">Focal rule: one layer in darkest ink marks where the most domain-specific logic lives. Layers above carry user-facing concerns; layers below carry infrastructure. Side arrows orient the reader to flow direction without cluttering the bands.</p>
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
   </div>
 </main>
 
