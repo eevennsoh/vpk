@@ -19,12 +19,9 @@ folder holds only what is Jira’s:
   its own clock: `loop.from`) and the figure CSS, then refreshes the content
   contract.
 - `_video/`: the local Hyperframes exporter for Generate video.
-- `_figures/playback.js`, `_figures/build-playback.mjs` and the six `*.iso.json`
-  briefs: the earlier per-chapter iso figures. The story page does not use
-  them; the script and the briefs are kept for their timings and captions.
-  Do not run `build-playback.mjs`: it rewrites the six `*.iso.json` briefs
-  first and only then fails, because it calls `build-figure.mjs --inject`
-  and `--inject` is gone. To show one of these
+- `_figures/playback.js` and the six `*.iso.json` briefs: the earlier
+  per-chapter iso figures. The story page does not use them; they are kept
+  for their timings and captions. To show one of these
   drawings today, build it in `build-explorer.mjs` with
   `buildFigure({ brief, fragment: true })` and pass its `.region` to
   `buildStory()` as a step figure (`figure: { svg: region, label }`).
