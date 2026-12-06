@@ -6,7 +6,7 @@ In a story a chart is a still step figure: the kit strips the motion classes, to
 
 ## The chart look: readable first, grey tones and one accent
 
-A chart is a flat, conventional data chart that a reader understands in a few seconds: 2D geometry and axes so values read by position, in the iso kit’s language (white and lightest-tone faces, thin grey hairlines, one amber focal mark). It is never isometric or decorative. It sits alone on the figure page in the paper look of [paper system](paper-system.md) § 4. Staging: every chart in gallery sections 5 to 9 carries this look; the diagrams in section 4 (`architecture` to `venn`) keep the earlier grayscale `--focal` look until the owner reviews them. A chart redrawn later follows [the recipe below](#migrate-a-chart-to-the-flat-look).
+A chart is a flat, conventional data chart that a reader understands in a few seconds: 2D geometry and axes so values read by position, in the iso kit’s language (white and lightest-tone faces, thin grey hairlines, one amber focal mark). It is never isometric or decorative. It sits alone on the figure page in the paper look of [paper system](paper-system.md) § 4. Every chart in gallery sections 5 to 9 carries this look. The diagrams of section 4 take the same look with a few diagram-only allowances (arrowheads, start and end markers, one dashed connector meaning), owned by [diagrams](diagrams.md#the-diagram-look-nodes-connectors-and-one-accent). Staging: `flowchart`, `swimlane` and `quadrant` carry it; `architecture`, `state-machine`, `timeline`, `tree`, `layer-stack` and `venn` keep the earlier grayscale `--focal` look until migrated with [the diagram recipe](diagrams.md#migrate-a-diagram-to-the-flat-look). A chart redrawn later follows [the recipe below](#migrate-a-chart-to-the-flat-look).
 
 | Rule | Value |
 |---|---|
@@ -36,7 +36,7 @@ A chart is a flat, conventional data chart that a reader understands in a few se
 | A heat ramp in a chart whose root does not say `data-vpk-chart-ramp="heat"` | → the opt-in, or lightest-tone faces |
 | An isometric or decorative chart | → flat; illustrations are for structure, not data |
 
-`check-html` enforces the mechanical half (`scripts/check-html-figures.test.mjs`): in a chart (a `data-vpk-chart` root) `--ill-accent`, as fill or stroke, paints only `data-vpk-focal` elements of a flat chart, all with one role; a flat chart’s faces (rect, circle above r 2.5, ellipse, polygon, path) are `--paper`, `--surface-raised`, `--ill-tone1`, `--ill-tone2` or the accent, plus `--heat0` to `--heat4` under `data-vpk-chart-ramp="heat"`, where no face is filled with the accent and every `data-vpk-cell` has a stroke; a `data-vpk-line` is never filled and never stroked in `--focal`, `--ink` or `--ill-line`.
+`check-html` enforces the mechanical half (`scripts/check-html-figures.test.mjs`): in a chart (a `data-vpk-chart` root) `--ill-accent`, as fill or stroke, paints only `data-vpk-focal` elements of a flat chart, all with one role; a flat chart’s faces (rect, circle above r 2.5, ellipse, polygon, path) are `--paper`, `--surface-raised`, `--ill-tone1`, `--ill-tone2` or the accent, plus `--heat0` to `--heat4` under `data-vpk-chart-ramp="heat"`, where no face is filled with the accent and every `data-vpk-cell` has a stroke; a `data-vpk-line` is never filled, never dashed and never stroked in `--focal`, `--ink` or `--ill-line`; `data-vpk-arrowhead` and `data-vpk-terminal` fail in a data chart (they are a flat diagram’s, under a `data-vpk-diagram` root).
 
 ## Render the static chart first
 
@@ -104,7 +104,7 @@ Everything a migration needs is in the chart’s own two files; shared files (`s
    | A ribbon whose width is its value (`chord-diagram`, `sankey`) | a face (`data-vpk-face`), not a line: ribbons cycle tone1 and white like parts, nodes tone2 |
    | Marks with no value (network links) | plain strokes that are not points; when a link must be a point, its tooltip gives its count (“1 import link”) |
    | A focal node and its links | one role may span them (`edge-bundling`, `force-network`); still one role per chart |
-   | A directed link (`gantt`, `connected-scatter`) | no filled arrowhead (it fails as a dark face) and no open chevron: a connector that ends in a 2 px leader dot on the target, or labels that give the order |
+   | A directed link (`gantt`, `connected-scatter`) | no filled arrowhead (it fails as a dark face, and `data-vpk-arrowhead` is a diagram’s only) and no open chevron: a connector that ends in a 2 px leader dot on the target, or labels that give the order |
    | No shared baseline (`streamgraph`) | the value axis measures thickness either side of the centre line; its title says so |
    | Qualitative bands (`bullet`) | tone2, tone1 and white from poor to good, not points; the target is an `--ill-line` tick |
    | The three part tones run out (`voronoi-treemap`) | any assignment of tone1, white and tone2 in which no two neighbours share a tone, checked by script, not reading order |

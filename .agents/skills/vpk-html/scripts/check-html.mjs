@@ -240,21 +240,53 @@ function collectSvgColorIssues(svg, baseLine) {
 // not the markup). A flat chart's faces are white or the lightest tones; a leader dot (a circle of r ≤ 2.5) is line work, not
 // a face. A line (data-vpk-line) is never filled and never painted in a dark ink. A ramp chart (data-vpk-chart-ramp="heat")
 // may also paint faces --heat0 to --heat4, outlines each ramp cell (data-vpk-cell), and never fills a face with the accent:
-// its focal is an accent outline or label. Other SVG is out of scope: an iso root has its own audit, and a story stage is a
+// its focal is an accent outline or label. A line is never dashed in a data chart. A flat diagram (data-vpk-diagram on a flat
+// root, references/diagrams.md) has three allowances a data chart never gets: arrowheads (a <polygon data-vpk-arrowhead> of
+// three points within 12 units), the filled dot of a start or end marker (a <circle data-vpk-terminal> of r ≤ 7), both filled
+// with the part edge or, on the focal path, the accent; and one dash pattern shared by every dashed line (one second
+// connector meaning). Other SVG is out of scope: an iso root has its own audit, and a story stage is a
 // plain <svg> wrapping nested figures that keep their accent.
 const ACCENT_PAINT = /var\(--ill-accent(?:-ink)?\)/;
 export const FLAT_CHART_FACES = Object.freeze(["none", "transparent", "var(--paper)", "var(--surface-raised)", "var(--ill-tone1)", "var(--ill-tone2)", "var(--ill-fill-alt)", "var(--ill-accent)"]);
 export const FLAT_CHART_RAMP = Object.freeze(["var(--heat0)", "var(--heat1)", "var(--heat2)", "var(--heat3)", "var(--heat4)"]);
+const PART_EDGE ="color-mix(in srgb, var(--ill-line) 60%, var(--paper))";
 const DARK_LINE_INKS = new Set(["var(--focal)", "var(--ink)", "var(--ill-line)"]);
 const FACE_TAGS = new Set(["rect", "circle", "ellipse", "polygon", "path"]);
+const ARROWHEAD_SIZE = 12;
+const TERMINAL_RADIUS = 7;
+const hasHook = (attrs, hook) => new RegExp(`\\s${hook}(?=[\\s=/]|$)`).test(attrs);
+
+// Why an arrowhead is not the one a flat diagram may draw, or null when it is.
+function arrowheadIssue(name, attrs, fill, stroke) {
+	if (name.toLowerCase() !== "polygon") return `<${name} data-vpk-arrowhead> is not a <polygon>; an arrowhead is a small filled triangle`;
+	if (fill !== PART_EDGE && fill !== "var(--ill-accent)") return `<polygon data-vpk-arrowhead> fill="${fill}"; an arrowhead takes its connector's colour, the part edge (${PART_EDGE}) or, on the focal path, var(--ill-accent)`;
+	if (stroke !== undefined && stroke !== "none") return `<polygon data-vpk-arrowhead> has a stroke; an arrowhead is a fill only`;
+	const numbers = (/\spoints=["']([^"']*)["']/.exec(attrs)?.[1] ?? "").trim().split(/[\s,]+/).filter(Boolean).map(Number);
+	const xs = numbers.filter((_, index) => index % 2 === 0);
+	const ys = numbers.filter((_, index) => index % 2 === 1);
+	if (numbers.length !== 6 || numbers.some(Number.isNaN)) return `<polygon data-vpk-arrowhead> has ${numbers.length / 2} points; an arrowhead is a triangle`;
+	if (Math.max(...xs) - Math.min(...xs) > ARROWHEAD_SIZE || Math.max(...ys) - Math.min(...ys) > ARROWHEAD_SIZE) return `<polygon data-vpk-arrowhead> is larger than ${ARROWHEAD_SIZE} units; an arrowhead is a small head, not a face`;
+	return null;
+}
+
+// Why a start or end marker's filled dot is not the one a flat diagram may draw, or null when it is.
+function terminalIssue(name, attrs, fill) {
+	if (name.toLowerCase() !== "circle") return `<${name} data-vpk-terminal> is not a <circle>; a start or end marker is a filled dot`;
+	if (fill !== PART_EDGE && fill !== "var(--ill-accent)") return `<circle data-vpk-terminal> fill="${fill}"; a marker dot takes the connector colour, the part edge (${PART_EDGE}) or, on the focal path, var(--ill-accent)`;
+	const r = Number(/\sr=["']([\d.]+)["']/.exec(attrs)?.[1]);
+	if (!(r <= TERMINAL_RADIUS)) return `<circle data-vpk-terminal> r="${r}"; a marker dot is at most r ${TERMINAL_RADIUS}, not a face`;
+	return null;
+}
 
 function collectChartLookIssues(svg, baseLine) {
 	const root = svgRoot(svg);
 	if (isIsoRoot(svg) || !/\sdata-vpk-chart[\s>=]/.test(root)) return [];
 	const flat = /\sdata-vpk-chart-look=["']flat["']/.test(root);
 	const ramp = flat && /\sdata-vpk-chart-ramp=["']heat["']/.test(root);
+	const diagram = flat && /\sdata-vpk-diagram[\s>=]/.test(root);
 	const issues = [];
 	const roles = new Set();
+	const dashes = new Set();
 	for (const match of svg.matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
 		const [, name, attrs] = match;
 		if (/^(?:animate|animateTransform|animateMotion|set)$/i.test(name)) continue;
@@ -269,9 +301,24 @@ function collectChartLookIssues(svg, baseLine) {
 			else roles.add(role[1]);
 		}
 		if (!flat) continue;
-		if (/\sdata-vpk-line(?=[\s=/]|$)/.test(attrs)) {
+		if (hasHook(attrs, "data-vpk-arrowhead")) {
+			const problem = diagram ? arrowheadIssue(name, attrs, fill, stroke) : `<${name} data-vpk-arrowhead> in a data chart; arrowheads are a diagram's (root data-vpk-diagram), a directed link in a chart ends in a leader dot`;
+			if (problem) issues.push(`${at}: ${problem}`);
+			continue;
+		}
+		if (hasHook(attrs, "data-vpk-terminal")) {
+			const problem = diagram ? terminalIssue(name, attrs, fill) : `<${name} data-vpk-terminal> in a data chart; start and end markers are a diagram's (root data-vpk-diagram)`;
+			if (problem) issues.push(`${at}: ${problem}`);
+			continue;
+		}
+		if (hasHook(attrs, "data-vpk-line")) {
 			if (fill !== undefined && fill !== "none" && fill !== "transparent") issues.push(`${at}: <${name} data-vpk-line> fill="${fill}"; a line is a stroke and is never filled (fill="none")`);
-			if (DARK_LINE_INKS.has(stroke)) issues.push(`${at}: <${name} data-vpk-line> stroke="${stroke}" is a dark ink; a non-focal line is a grey hairline (color-mix(in srgb, var(--ill-line) 60%, var(--paper)))`);
+			if (DARK_LINE_INKS.has(stroke)) issues.push(`${at}: <${name} data-vpk-line> stroke="${stroke}" is a dark ink; a non-focal line is a grey hairline (${PART_EDGE})`);
+			const dash = /\sstroke-dasharray=["']([^"']+)["']/.exec(attrs)?.[1].trim().replace(/[\s,]+/g, " ");
+			if (dash && dash !== "none") {
+				if (diagram) dashes.add(dash);
+				else issues.push(`${at}: <${name} data-vpk-line> is dashed; a data chart tells lines apart by direct labels, never a dash code`);
+			}
 		}
 		if (ramp && /\sdata-vpk-cell(?=[\s=/]|$)/.test(attrs) && (stroke === undefined || stroke === "none")) issues.push(`${at}: <${name} data-vpk-cell> has no outline; a ramp cell carries the hairline stroke`);
 		if (!FACE_TAGS.has(name.toLowerCase())) continue;
@@ -287,6 +334,7 @@ function collectChartLookIssues(svg, baseLine) {
 		else issues.push(`${at}: <${name}> fill="${fill}" is a mid or dark face; a flat chart paints marks white or the lightest tones (${FLAT_CHART_FACES.slice(2, 6).join(", ")})`);
 	}
 	if (roles.size > 1) issues.push(`line ${baseLine}: flat chart has ${roles.size} resting accent roles (${[...roles].join(", ")}); keep one focal role`);
+	if (dashes.size > 1) issues.push(`line ${baseLine}: flat diagram has ${dashes.size} dash patterns (${[...dashes].join("; ")}); one dashed connector meaning per diagram`);
 	return issues;
 }
 

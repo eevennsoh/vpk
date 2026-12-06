@@ -79,11 +79,11 @@ Pass `hero` or give steps `figure`, never both; `buildStory()` throws on the mix
 | The asset shows | Do |
 | --- | --- |
 | exactly the labels and values your material states | `{ asset }` as is |
-| your shape, with `{{placeholders}}` where your labels go | `{ asset, label, replace: { '{{Decision}}': 'Cache hit?', 'one short line': 'every request' } }`. `replace` swaps any text in the drawing, every occurrence, so also replace the asset’s generic sublabels and legend entries (the flowchart keeps “one short line”, “what happens next” and “Deferred branch” otherwise); a placeholder left over throws, and `replace` never moves geometry |
+| your shape, with `{{placeholders}}` where your labels go | `{ asset, label, replace: { '{{Decision}}': 'Cache hit?', '{{Describe input}}': 'Request arrives' } }`. `replace` swaps any text in the drawing, every occurrence (tooltips included), so also replace any other label of the asset that does not fit your material; a placeholder left over throws, a key the drawing does not contain throws, and `replace` never moves geometry |
 | the right chart type with other numbers or labels | copy its `<svg>…</svg>` into the step as inline SVG and redraw the marks and labels from the material, keeping its grammar: tokens, Geist Mono labels, one focal mark ([charts](charts.md), [SVG style](svg-style.md)) |
 | nothing close | draw inline SVG from [diagrams](diagrams.md) and [SVG style](svg-style.md), or reconsider whether the step needs a figure |
 
-**Name every asset with `label`.** An asset’s own `aria-label` is generic (“flowchart diagram primitive”), and it becomes the stage’s accessible name and the thumbnail name; give each asset step a `label` that says what this drawing shows. Inline SVG is named by its own `aria-label`.
+**Name every asset with `label`.** An asset’s own `aria-label` is generic (“Flowchart of one step, a decision and its two outcomes”), and it becomes the stage’s accessible name and the thumbnail name; give each asset step a `label` that says what this drawing shows. Inline SVG is named by its own `aria-label`.
 
 Nineteen diagram assets carry `{{placeholders}}` inside the drawing ([CHEATSHEET](../CHEATSHEET.md) marks them †); the build throws, naming the asset, on any you leave. Never present an asset’s illustrative numbers as the material’s; the content IR coverage check (`--check-content`) cannot catch a chart whose marks disagree with its caption.
 

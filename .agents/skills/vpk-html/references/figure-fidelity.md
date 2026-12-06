@@ -51,7 +51,7 @@ assert.equal([...svg.querySelectorAll("text")].filter(text => !text.matches(allo
 
 ## 3. Shading after the reference video
 
-No solid black fill in any figure, diagram or scene. Full ink goes only to strokes and lettering: cursor arrows, cursor names and a diagram’s one `--focal` stroke ([svg style](svg-style.md#one-focal-element-per-figure)).
+No solid black fill in any figure, diagram or scene. Full ink goes only to strokes and lettering: cursor arrows, cursor names and an earlier-look figure’s one `--focal` stroke ([svg style](svg-style.md#one-focal-element-per-figure)); a flat chart or diagram marks its focal in the accent instead.
 
 Product-UI scenes set the values below in figure-scoped light and dark token blocks (§ 4); kit diagrams keep 72% hairlines ([illustrations](illustrations.md)). Values are `color-mix(in srgb, var(--ink) N%, var(--paper))`; edit this table and [paper-shading.json](paper-shading.json) together (`scripts/paper-shading.test.mjs`).
 

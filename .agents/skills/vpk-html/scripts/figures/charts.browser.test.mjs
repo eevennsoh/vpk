@@ -1,6 +1,8 @@
 // Flat-look chart interaction (references/charts.md § Wire interaction): the shared data-vpk-chart-runtime gives every
 // flat chart one highlight and one tooltip placement. The charts are discovered: every assets/diagrams/*.html whose chart
-// root carries data-vpk-chart-look="flat" is tested, so a migrated chart needs no edit here. Opt-in like the rest of the
+// root carries data-vpk-chart-look="flat" is tested, so a migrated chart needs no edit here. A flat diagram (the root also
+// carries data-vpk-diagram, references/diagrams.md) takes every assertion but one: its tooltips need not hold a number,
+// because a step or state has no value; instead each must say more than the node's own label. Opt-in like the rest of the
 // browser suite; needs Playwright Chromium and the unsandboxed shell:
 //   VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/figures/charts.browser.test.mjs
 //   VPK_HTML_CHART=line-chart VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/figures/charts.browser.test.mjs
@@ -35,9 +37,8 @@ const NEAR = 16;
 
 test("the flat charts are discovered from their chart roots", () => {
 	const names = discoverFlatCharts();
-	for (const name of ["box-plot", "histogram", "line-chart", "stacked-area", "calendar-heatmap"]) assert.ok(names.includes(name), name);
-	// flowchart is a gallery section 4 diagram that keeps the earlier look; the fixture is a chart root without the flat opt-in.
-	assert.ok(!names.includes("flowchart"), "a diagram with the earlier look is not tested as flat");
+	for (const name of ["box-plot", "histogram", "line-chart", "stacked-area", "calendar-heatmap", "flowchart"]) assert.ok(names.includes(name), name);
+	// The fixture keeps the earlier look's case: a chart root without the flat opt-in is not tested as flat.
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "vpk-flat-discovery-"));
 	fs.writeFileSync(path.join(fixture, "earlier.html"), `<style>.vpk-chart[data-vpk-chart-look="flat"] {}</style><svg class="vpk-chart" data-vpk-chart aria-label="x"></svg>`);
 	fs.writeFileSync(path.join(fixture, "flat.html"), `<svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" aria-label="x"></svg>`);
@@ -125,6 +126,11 @@ const readState = async frame => (await settled(frame), frame.evaluate(() => {
 	const paint = element => { const s = getComputedStyle(element); return [s.fill, s.stroke, s.strokeWidth, s.fillOpacity, s.strokeOpacity, s.opacity].join("|"); };
 	const marks = points.map(point => [point, ...point.querySelectorAll("*:not([data-vpk-hit])")].map(paint).join(";"));
 	const active = points.filter(point => point.classList.contains("is-active"));
+	const fillOf = element => getComputedStyle(element).fill;
+	probe.style.fill = "var(--ill-accent-ink)";
+	chart.appendChild(probe);
+	const accentInk = getComputedStyle(probe).fill;
+	probe.remove();
 	const kind = element => (element.matches("[data-vpk-line]") ? "line" : element.matches("[data-vpk-cell]") ? "cell" : "face");
 	const targets = active[0] ? (active[0].matches("g") ? [...active[0].querySelectorAll("[data-vpk-face], [data-vpk-line], [data-vpk-cell]")] : [active[0]]) : [];
 	// Each target's place in its point's entry of marks, so a target can be compared with its own resting paint.
@@ -139,6 +145,11 @@ const readState = async frame => (await settled(frame), frame.evaluate(() => {
 		activeBox: active[0] ? (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(active[0].getBoundingClientRect()) : null,
 		targets: targets.map(element => ({ kind: kind(element), slot: slot(element), fill: getComputedStyle(element).fill, stroke: getComputedStyle(element).stroke })),
 		accent,
+		accentInk,
+		diagram: chart.hasAttribute("data-vpk-diagram"),
+		activeText: active[0] ? [...active[0].querySelectorAll("text")].map(text => text.textContent.trim()) : [],
+		heads: active[0] ? [...active[0].querySelectorAll("[data-vpk-arrowhead]")].map(fillOf) : [],
+		labels: active[0] ? [...active[0].querySelectorAll("[data-vpk-label]")].map(fillOf) : [],
 		accentResolved: accent !== "" && accent !== "none" && accent !== "rgb(0, 0, 0)",
 		marks,
 		focusedTip: document.activeElement?.getAttribute?.("data-tooltip") ?? null,
@@ -154,6 +165,10 @@ function assertHighlighted(state, rest, name) {
 		else assert.equal(target.stroke, state.accent, `${name}: a ${target.kind} takes the accent stroke`);
 		if (target.kind === "line") assert.equal(target.fill, "none", `${name}: a line is never filled`);
 	}
+	// A diagram's arrowhead turns with its connector, and a label drawn on a node's face takes the accent ink, so it stays
+	// readable on amber in both themes.
+	for (const head of state.heads) assert.equal(head, state.accent, `${name}: an arrowhead takes the accent fill with its connector`);
+	for (const label of state.labels) assert.equal(label, state.accentInk, `${name}: a label on the pointed face takes the accent ink`);
 	for (const cell of state.targets.filter(target => target.kind === "cell")) {
 		const before = rest.marks[state.activeIndex].split(";")[cell.slot].split("|")[0];
 		assert.equal(cell.fill, before, `${name}: a ramp cell keeps its tone`);
@@ -194,7 +209,12 @@ for (const name of FLAT_CHARTS) {
 			assert.equal(hovered.activeCount, 1);
 			assert.equal(hovered.activeIndex, aim.index);
 			assert.equal(hovered.tooltip, hovered.activeTip, "the tooltip carries the mark's label and value");
-			assert.match(hovered.tooltip, /\d/, "the tooltip shows a number");
+			if (hovered.diagram) {
+				const extra = hovered.activeText.reduce((rest, label) => rest.replace(label, ""), hovered.tooltip);
+				assert.match(extra, /[a-z]{3,}.*[a-z]{3,}/i, `${name}: the tooltip says more than the node's label (${hovered.tooltip})`);
+			} else {
+				assert.match(hovered.tooltip, /\d/, "the tooltip shows a number");
+			}
 			assertHighlighted(hovered, rest, name);
 			assertOthersUnchanged(hovered, rest, name);
 			// The shared rule passes the pointer through labels and focal outlines, and never through a mark.

@@ -14,7 +14,7 @@ Use an illustration when the reader must inspect structure or mechanics; use a d
 
 | Family | Lives in | Draws | Use when |
 |---|---|---|---|
-| Diagram primitives | `assets/diagrams/` | Data shapes, flows, hierarchies, timelines and system maps with one `--focal` element | The point is a data shape |
+| Diagram primitives | `assets/diagrams/` | Data charts and node-and-connector diagrams (flows, hierarchies, timelines, system maps) in the flat look with one accent focal role | The point is a data shape |
 | Iso kit (engine id `iso-kit`) | `scripts/iso/` | A JSON brief becomes an isometric SVG with painter-ordered opaque plates (every side face a plain flat face, never hatched), guides, labels, a one-shot assembly and one pointer behaviour | An interactive isometric figure (objects, stacks, assemblies). It is the default engine when nobody answers the engine question (`references/figure-engines.md` §1) |
 | Hand-drawn SVG (the v1 recipe) | `assets/illustrations/` | Flat parallelogram faces in `--ill-tone1…3`, 1–2px `--ill-line` outlines, `--ill-hatch` parallel strokes, `--ill-guide` dimension lines with filled triangle arrowheads, Geist Mono labels in `--ill-ink50`, `--ill-frame` frames with `rx ≤ 9` | Orthographic sections and mechanisms the kit does not model |
 

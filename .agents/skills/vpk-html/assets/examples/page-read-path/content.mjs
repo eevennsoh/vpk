@@ -21,10 +21,10 @@ export const story = {
 			id: 'request',
 			title: 'One request crosses three lanes and comes back',
 			description: 'The client sends a request, the server validates and routes it, the database answers a query, and the response returns to the client.',
-			body: 'Each lane is one owner: client, server and database. The server lane is the focal lane because it carries the business logic.',
+			body: 'Each lane is one owner: client, server and database. Validate, in the server lane, is the focal step because it carries the business logic.',
 			time: 4,
 			figure: { asset: 'diagrams/swimlane.html' },
-			notes: 'Trace the path: down to Validate, across to Route, down to Query, then up to Respond.',
+			notes: 'Trace the path: down to Validate, across to Route, down to Query, then up to Response.',
 		},
 		{
 			id: 'layers',

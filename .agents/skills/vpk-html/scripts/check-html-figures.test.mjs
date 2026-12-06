@@ -109,3 +109,45 @@ test("stacked parts alternate white and the two lightest tones; the focal part t
 	assert.equal(grammar(flat(`<path d="M0 0H5V2H0Z" fill="var(--ill-tone1)" stroke="${EDGE}" stroke-width="1"/><path d="M0 2H5V4H0Z" fill="var(--ill-accent)" stroke="${EDGE}" stroke-width="1" data-vpk-focal="automations"/><path d="M0 4H5V6H0Z" fill="var(--paper)" stroke="${EDGE}" stroke-width="1"/><path d="M0 6H5V8H0Z" fill="var(--ill-tone2)" stroke="${EDGE}" stroke-width="1"/>`)), "");
 	assert.match(grammar(flat(`<path d="M0 0H5V2H0Z" fill="var(--ill-tone3)" stroke="${EDGE}" stroke-width="1"/>`)), /is a mid or dark face/, "no third grey for a fourth part");
 });
+
+// Flat diagrams (references/diagrams.md § The diagram look): data-vpk-diagram on a flat root adds three allowances, arrowheads,
+// start and end marker dots and one dash pattern, that a data chart never gets.
+const diagram = body => `<svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-diagram viewBox="0 0 100 100" aria-label="x" fill="none">${body}</svg>`;
+const HEAD = `<polygon data-vpk-arrowhead points="40,10 48,14 40,18" fill="${EDGE}"/>`;
+const NODE = `<rect width="20" height="10" rx="3" fill="var(--paper)" stroke="${EDGE}" stroke-width="1"/>`;
+
+test("a flat diagram may draw part-edge arrowheads and an accent head on its focal path", () => {
+	assert.equal(grammar(diagram(`${NODE}<line data-vpk-line x1="0" y1="14" x2="40" y2="14" stroke="${EDGE}" stroke-width="1.5"/>${HEAD}`)), "");
+	assert.equal(grammar(diagram(`<g data-vpk-point aria-label="a" data-tooltip="a"><rect data-vpk-face width="20" height="10" rx="3" fill="var(--ill-accent)" stroke="${EDGE}" stroke-width="1" data-vpk-focal="check"/><text data-vpk-label x="2" y="8" fill="var(--ill-accent-ink)" data-vpk-focal="check" font-family="Geist Mono, monospace">a</text></g><path data-vpk-line d="M20 5H40" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="check"/><polygon data-vpk-arrowhead points="40,1 48,5 40,9" fill="var(--ill-accent)" data-vpk-focal="check"/>`)), "", "one focal role across node, connector and head");
+});
+
+test("an arrowhead fails in a data chart, unhooked, oversized, stroked or in another colour", () => {
+	assert.match(grammar(flat(HEAD)), /data-vpk-arrowhead> in a data chart/, "a data chart has no arrowheads");
+	assert.match(grammar(diagram(`<polygon points="40,10 48,14 40,18" fill="${EDGE}"/>`)), /is a mid or dark face/, "a head without the hook is a dark face");
+	assert.match(grammar(diagram(`<polygon data-vpk-arrowhead points="0,0 40,20 0,40" fill="${EDGE}"/>`)), /larger than 12 units/);
+	assert.match(grammar(diagram(`<polygon data-vpk-arrowhead points="0,0 8,4 0,8 -2,4" fill="${EDGE}"/>`)), /has 4 points; an arrowhead is a triangle/);
+	assert.match(grammar(diagram('<polygon data-vpk-arrowhead points="0,0 8,4 0,8" fill="var(--ill-line)"/>')), /an arrowhead takes its connector's colour/);
+	assert.match(grammar(diagram(`<polygon data-vpk-arrowhead points="0,0 8,4 0,8" fill="${EDGE}" stroke="${EDGE}" stroke-width="1"/>`)), /has a stroke/);
+	assert.match(grammar(diagram(`<path data-vpk-arrowhead d="M0 0L8 4L0 8Z" fill="${EDGE}"/>`)), /is not a <polygon>/);
+	assert.match(grammar(diagram('<polygon data-vpk-arrowhead points="0,0 8,4 0,8" fill="var(--ill-accent)"/>')), /paints the accent without data-vpk-focal/);
+	assert.equal(grammar(`<svg class="vpk-chart" data-vpk-chart data-vpk-diagram viewBox="0 0 10 10" aria-label="x">${HEAD}</svg>`), "", "without the flat look the hook is not read (the earlier look is unchecked)");
+});
+
+test("a dashed line: never in a data chart, one pattern per diagram", () => {
+	const dashed = pattern => `<path data-vpk-line d="M0 0H40" stroke="${EDGE}" stroke-width="1.5" stroke-dasharray="${pattern}"/>`;
+	assert.match(grammar(flat(dashed("4 3"))), /is dashed; a data chart tells lines apart by direct labels/);
+	assert.equal(grammar(flat('<line x1="0" x2="5" y1="1" y2="1" stroke="var(--ill-line)" stroke-width="1" stroke-dasharray="4 3"/>')), "", "a dashed rule that is not a line mark stays allowed");
+	assert.equal(grammar(diagram(`${dashed("4 3")}${dashed("4,3")}`)), "", "one pattern, written either way");
+	assert.match(grammar(diagram(`${dashed("4 3")}${dashed("2 2")}`)), /2 dash patterns \(4 3; 2 2\); one dashed connector meaning per diagram/);
+});
+
+test("a start or end marker's filled dot: part edge or focal accent, small, and only in a diagram", () => {
+	const start = `<circle data-vpk-terminal cx="10" cy="10" r="6" fill="${EDGE}"/>`;
+	const end = `<circle cx="30" cy="10" r="8" fill="var(--paper)" stroke="${EDGE}" stroke-width="1.5"/><circle data-vpk-terminal cx="30" cy="10" r="4" fill="${EDGE}"/>`;
+	assert.equal(grammar(diagram(`${start}${end}`)), "", "a filled start dot and a ring around a filled end dot");
+	assert.match(grammar(flat(start)), /data-vpk-terminal> in a data chart/);
+	assert.match(grammar(diagram(`<circle cx="10" cy="10" r="6" fill="${EDGE}"/>`)), /is a mid or dark face/, "a dot without the hook is a dark face");
+	assert.match(grammar(diagram(`<circle data-vpk-terminal cx="10" cy="10" r="12" fill="${EDGE}"/>`)), /a marker dot is at most r 7/);
+	assert.match(grammar(diagram('<circle data-vpk-terminal cx="10" cy="10" r="6" fill="var(--ink)"/>')), /a marker dot takes the connector colour/);
+	assert.match(grammar(diagram(`<rect data-vpk-terminal width="6" height="6" fill="${EDGE}"/>`)), /is not a <circle>/);
+});

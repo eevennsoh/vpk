@@ -426,12 +426,10 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	pointer-events: stroke;
 }
 
-/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
-   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
-   the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
-   children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
-   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
+/* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
+   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
+   outline over its tone (the data). A heavier edge tells it from the resting focal: face 2 px (focal 1), cell 2.5 (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -446,14 +444,14 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	cursor: default;
 }
 
-.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell]) {
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
 	transition:
 		fill 140ms var(--ease-out),
 		stroke 140ms var(--ease-out);
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
 	fill: var(--ill-accent);
 	stroke-width: 2;
 }
@@ -466,6 +464,10 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
 	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
+	fill: var(--ill-accent-ink);
 }
 
 /* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
@@ -1378,7 +1380,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1388,11 +1389,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2404,99 +2409,219 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">quadrant · vpk-html diagram</p>
-    <h1>Demo fidelity × Authoring reuse</h1>
+    <h1>Filled demo scores highest on both demo fidelity and authoring reuse.</h1>
 
-    <svg aria-label="quadrant diagram primitive" viewBox="0 0 820 540" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="var(--muted-text)"/>
-        </marker>
-      </defs>
+    <!-- ============================================================
+         DATA START
+         Eight items on a 2×2 plane, low to high on both axes; the upper-right quadrant is the one to do first. One accent: the focal item.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="quadrant-plane" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-diagram role="group" aria-label="Quadrant plane of eight items by two scores" viewBox="0 0 720 452" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <rect x="392" y="32" width="296" height="184" fill="var(--ill-tone1)"/>
+          <rect x="96" y="32" width="592" height="368" rx="3" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <line x1="392" y1="32" x2="392" y2="400" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <line x1="96" y1="216" x2="688" y2="216" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="108" y="54" fill="var(--ill-ink50)" font-size="12" font-family="Geist Mono, monospace">Incubate</text>
+          <text x="676" y="54" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Do first</text>
+          <text x="108" y="388" fill="var(--ill-ink50)" font-size="12" font-family="Geist Mono, monospace">Drop</text>
+          <text x="676" y="388" fill="var(--ill-ink50)" font-size="12" font-family="Geist Mono, monospace" text-anchor="end">Delegate</text>
+          <text x="96" y="18" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Authoring reuse</text>
+          <text x="88" y="40" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">high</text>
+          <text x="88" y="400" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">low</text>
+          <text x="96" y="418" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">low</text>
+          <text x="688" y="418" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">high</text>
+          <text x="392" y="442" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Demo fidelity</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Filled demo: Do first, highest on both axes" data-tooltip="Filled demo · Do first · highest on both axes">
+          <circle data-vpk-face cx="590" cy="96" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="first"/>
+          <text x="578" y="100" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Filled demo</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Raw template: Incubate, high authoring reuse, low demo fidelity" data-tooltip="Raw template · Incubate · high authoring reuse, low demo fidelity">
+          <circle data-vpk-face cx="195" cy="148" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="206" y="152" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Raw template</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Doc table: Do first, high on both, behind Filled demo" data-tooltip="Doc table · Do first · high on both, behind Filled demo">
+          <circle data-vpk-face cx="560" cy="168" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="571" y="172" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Doc table</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Diagram primitive: Do first, just past both midlines" data-tooltip="Diagram primitive · Do first · just past both midlines">
+          <circle data-vpk-face cx="464" cy="204" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="475" y="208" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Diagram primitive</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Regression test: Drop, just short of both midlines" data-tooltip="Regression test · Drop · just short of both midlines">
+          <circle data-vpk-face cx="365" cy="236" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="354" y="240" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="end">Regression test</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Mock preview: Drop, below both midlines" data-tooltip="Mock preview · Drop · below both midlines">
+          <circle data-vpk-face cx="275" cy="303" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="286" y="307" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Mock preview</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Landing row: Delegate, high demo fidelity, low authoring reuse" data-tooltip="Landing row · Delegate · high demo fidelity, low authoring reuse">
+          <circle data-vpk-face cx="544" cy="340" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="555" y="344" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Landing row</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="Source copy: Drop, lowest on both axes" data-tooltip="Source copy · Drop · lowest on both axes">
+          <circle data-vpk-face cx="185" cy="342" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="196" y="346" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Source copy</text>
+        </g>
+      </svg>
+      <figcaption><strong>Filled demo sits furthest into the do-first corner.</strong> Each dot is one item placed by its two scores; the midlines split the plane into four quadrants, and the amber dot is the item to act on first.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample scores.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
 
-      <rect width="100%" height="100%" fill="var(--paper)"/>
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
 
-      <!-- Quadrant zones (subtle background tint on the "preferred" quadrant) -->
-      <rect x="80" y="60" width="660" height="380" fill="none" stroke="var(--rule)" stroke-width="0.8"/>
-      <rect x="410" y="60" width="330" height="190" fill="var(--surface-sunken)"/>
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
 
-      <!-- Cross axes (through midpoint) -->
-      <line x1="80" y1="250" x2="740" y2="250" stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="410" y1="60" x2="410" y2="440" stroke="var(--rule)" stroke-width="0.8"/>
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
 
-      <!-- Axis arrows + labels -->
-      <line x1="80" y1="460" x2="740" y2="460" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#arrow)"/>
-      <line x1="60" y1="440" x2="60" y2="60" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#arrow)"/>
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-      <text x="410" y="480" fill="var(--ink)" font-size="11" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0">low fidelity -> high fidelity</text>
-      <text x="30" y="250" fill="var(--ink)" font-size="11" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0" transform="rotate(-90 30 250)">single-use -> reusable</text>
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
 
-      <!-- Quadrant labels -->
-      <text x="244" y="88" fill="var(--subtlest-text)" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">HIGH-Y · LOW-X</text>
-      <text x="244" y="102" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">incubate</text>
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
 
-      <text x="576" y="88" fill="var(--focal)" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">HIGH-Y · HIGH-X</text>
-      <text x="576" y="102" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">do first</text>
-
-      <text x="244" y="428" fill="var(--subtlest-text)" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">LOW-Y · LOW-X</text>
-      <text x="244" y="420" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">drop</text>
-
-      <text x="576" y="428" fill="var(--subtlest-text)" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">LOW-Y · HIGH-X</text>
-      <text x="576" y="420" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">delegate</text>
-
-      <!-- Plotted points -->
-      <!-- 1: Top-left (incubate) -->
-      <circle cx="190" cy="180" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="200" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">raw template</text>
-
-      <!-- 2: Top-right FOCAL (do first) -->
-      <circle cx="550" cy="140" r="6.5" fill="var(--focal)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="562" y="145" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">filled demo</text>
-
-      <!-- 3: Top-right secondary -->
-      <circle cx="640" cy="200" r="5" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="650" y="204" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">doc table</text>
-
-      <!-- 4: Top-right -->
-      <circle cx="490" cy="210" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="500" y="214" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">diagram primitive</text>
-
-      <!-- 5: Bottom-right (delegate) -->
-      <circle cx="580" cy="350" r="4.5" fill="var(--surface-sunken)" stroke="var(--muted-text)" stroke-width="1"/>
-      <text x="590" y="354" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace">landing row</text>
-
-      <!-- 6: Bottom-left (drop) -->
-      <circle cx="180" cy="380" r="4" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="190" y="384" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace">source copy</text>
-
-      <!-- 7: Bottom-left -->
-      <circle cx="280" cy="340" r="4" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="290" y="344" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace">mock preview</text>
-
-      <!-- 8: Near center -->
-      <circle cx="380" cy="270" r="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="390" y="274" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">regression test</text>
-
-      <!-- Legend -->
-      <line x1="40" y1="502" x2="780" y2="502" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="518" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0">LEGEND</text>
-
-      <circle cx="180" cy="514" r="5" fill="var(--focal)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="192" y="518" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal · do first</text>
-
-      <circle cx="328" cy="514" r="5" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="340" y="518" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Near-focal</text>
-
-      <circle cx="450" cy="514" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="462" y="518" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Standard</text>
-
-      <circle cx="555" cy="514" r="5" fill="var(--surface-sunken)" stroke="var(--muted-text)" stroke-width="1"/>
-      <text x="567" y="518" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Secondary</text>
-
-      <circle cx="660" cy="514" r="5" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="672" y="518" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Drop</text>
-    </svg>
-
-    <p class="caption">The darkest-ink point is where the reader's eye lands. The tinted upper-right quadrant is the preferred region. Everything else recedes so the judgment reads instantly.</p>
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
   </div>
 </main>
 

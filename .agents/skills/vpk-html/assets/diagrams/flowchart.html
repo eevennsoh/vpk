@@ -397,12 +397,10 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	pointer-events: stroke;
 }
 
-/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
-   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
-   the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
-   children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
-   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
+/* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
+   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
+   outline over its tone (the data). A heavier edge tells it from the resting focal: face 2 px (focal 1), cell 2.5 (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -417,14 +415,14 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	cursor: default;
 }
 
-.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell]) {
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
 	transition:
 		fill 140ms var(--ease-out),
 		stroke 140ms var(--ease-out);
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
 	fill: var(--ill-accent);
 	stroke-width: 2;
 }
@@ -437,6 +435,10 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
 	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
+	fill: var(--ill-accent-ink);
 }
 
 /* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
@@ -1349,7 +1351,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1359,11 +1360,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2241,93 +2246,209 @@ section,
     <p class="eyebrow">flowchart · vpk-html diagram</p>
     <h1>{{Question the flow answers}}</h1>
 
-    <svg aria-label="flowchart diagram primitive" viewBox="0 0 860 520" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="var(--muted-text)"/>
-        </marker>
-        <marker id="arrow-brand" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="var(--focal)"/>
-        </marker>
-      </defs>
+    <!-- ============================================================
+         DATA START
+         Decision flow, top to bottom: start, one step, one decision, its two outcomes, end. One accent: the decision.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="flowchart-decision" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-diagram role="group" aria-label="Flowchart of one step, a decision and its two outcomes" viewBox="0 0 720 428" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <polyline data-vpk-line points="360,48 360,76" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="360,84 356.5,76 363.5,76" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="360,132 360,156" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="360,164 356.5,156 363.5,156" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="230,214 130,214 130,292" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="130,300 126.5,292 133.5,292" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="490,214 590,214 590,292" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="590,300 586.5,292 593.5,292" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="130,348 130,396 292,396" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="300,396 292,399.5 292,392.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <polyline data-vpk-line points="590,348 590,396 428,396" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon data-vpk-arrowhead points="420,396 428,392.5 428,399.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <text x="180" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Yes</text>
+          <text x="540" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">No</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Start: every input enters the flow here" data-tooltip="Start · every input enters the flow here">
+          <rect data-vpk-face x="300" y="16" width="120" height="32" rx="16" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="360" y="36" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Start</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Step 1: {{Describe input}}, runs once before the decision" data-tooltip="Step 1 · {{Describe input}} · runs once, before the decision">
+          <rect data-vpk-face x="265" y="84" width="190" height="48" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="360" y="112" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">{{Describe input}}</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Decision: {{Decision}}; yes leads to {{Path taken}}, no to {{Alt path}}" data-tooltip="Decision · {{Decision}} · yes leads to {{Path taken}}, no to {{Alt path}}">
+          <polygon data-vpk-face points="360,164 490,214 360,264 230,214" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="decision"/>
+          <text data-vpk-label x="360" y="218" fill="var(--ill-accent-ink)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="decision">{{Decision}}</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Outcome on yes: {{Path taken}}, then the flow ends" data-tooltip="Outcome on yes · {{Path taken}} · then the flow ends">
+          <rect data-vpk-face x="35" y="300" width="190" height="48" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="130" y="328" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">{{Path taken}}</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Outcome on no: {{Alt path}}, then the flow ends" data-tooltip="Outcome on no · {{Alt path}} · then the flow ends">
+          <rect data-vpk-face x="495" y="300" width="190" height="48" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="590" y="328" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">{{Alt path}}</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="End: both outcomes finish here" data-tooltip="End · both outcomes finish here">
+          <rect data-vpk-face x="300" y="380" width="120" height="32" rx="16" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text data-vpk-label x="360" y="400" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">End</text>
+        </g>
+      </svg>
+      <figcaption><strong>Only a yes at “{{Decision}}” leads to {{Path taken}}; every other input ends at {{Alt path}}.</strong> Read top to bottom: each arrow points to the next step, the amber diamond is the one decision, and both outcomes end the flow.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample flow.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
 
-      <rect width="100%" height="100%" fill="var(--paper)"/>
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
 
-      <!-- ========== Flow ========== -->
-      <!-- Start → Check -->
-      <line x1="430" y1="72" x2="430" y2="112" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#arrow)"/>
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
 
-      <!-- Check → Decision (focal) -->
-      <line x1="430" y1="176" x2="430" y2="216" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#arrow)"/>
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
 
-      <!-- Decision → Yes branch (brand) -->
-      <path d="M 360 268 L 200 268 L 200 332" fill="none" stroke="var(--focal)" stroke-width="1.4" marker-end="url(#arrow-brand)"/>
-      <rect x="170" y="284" width="34" height="14" rx="2" fill="var(--paper)"/>
-      <text x="187" y="294" fill="var(--focal)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">YES</text>
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-      <!-- Decision → No branch -->
-      <path d="M 500 268 L 660 268 L 660 332" fill="none" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#arrow)"/>
-      <rect x="636" y="284" width="30" height="14" rx="2" fill="var(--paper)"/>
-      <text x="651" y="294" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">NO</text>
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
 
-      <!-- Yes outcome → End -->
-      <path d="M 200 396 L 200 440 L 396 440" fill="none" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#arrow)"/>
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
 
-      <!-- No outcome → End -->
-      <path d="M 660 396 L 660 440 L 464 440" fill="none" stroke="var(--muted-text)" stroke-width="1.2" marker-end="url(#arrow)"/>
-
-      <!-- ========== Nodes ========== -->
-
-      <!-- Start (pill) -->
-      <rect x="360" y="40" width="140" height="32" rx="16" fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="430" y="58" fill="var(--ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Start</text>
-
-      <!-- Check step -->
-      <rect x="350" y="112" width="160" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="364" y="130" fill="var(--muted-text)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">STEP 01</text>
-      <text x="430" y="150" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">{{Describe input}}</text>
-      <text x="430" y="166" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">one short line</text>
-
-      <!-- Decision diamond (FOCAL) -->
-      <polygon points="430,216 500,242 500,268 430,320 360,268 360,242"
-               fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1.2"/>
-      <text x="430" y="266" fill="var(--ink)" font-size="11" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">{{Decision}}</text>
-      <text x="430" y="282" fill="var(--focal)" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0">BRANCH</text>
-
-      <!-- Yes outcome -->
-      <rect x="120" y="332" width="160" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="134" y="350" fill="var(--muted-text)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">OUTCOME A</text>
-      <text x="200" y="370" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">{{Path taken}}</text>
-      <text x="200" y="386" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">what happens next</text>
-
-      <!-- No outcome -->
-      <rect x="580" y="332" width="160" height="64" rx="6" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="594" y="350" fill="var(--subtlest-text)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0">OUTCOME B</text>
-      <text x="660" y="370" fill="var(--ink)" font-size="12" font-weight="500" font-family="Geist Mono, monospace" text-anchor="middle">{{Alt path}}</text>
-      <text x="660" y="386" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">skipped / deferred</text>
-
-      <!-- End (pill) -->
-      <rect x="396" y="424" width="68" height="32" rx="16" fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="430" y="442" fill="var(--ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">End</text>
-
-      <!-- Legend -->
-      <line x1="40" y1="484" x2="820" y2="484" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="40" y="500" fill="var(--muted-text)" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0">LEGEND</text>
-
-      <polygon points="180,492 192,498 180,504 168,498" fill="var(--ill-tone1)" stroke="var(--focal)" stroke-width="1"/>
-      <text x="202" y="502" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Focal decision</text>
-
-      <rect x="310" y="494" width="14" height="10" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-      <text x="330" y="502" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Step · outcome</text>
-
-      <rect x="440" y="494" width="14" height="10" rx="16" fill="var(--surface-sunken)" stroke="var(--subtlest-text)" stroke-width="1"/>
-      <text x="460" y="502" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Start · end</text>
-
-      <rect x="560" y="494" width="14" height="10" rx="2" fill="var(--surface-sunken)" stroke="var(--rule-strong)" stroke-width="1"/>
-      <text x="580" y="502" fill="var(--muted-text)" font-size="8.5" font-family="Geist Mono, monospace">Deferred branch</text>
-    </svg>
-
-    <p class="caption">The decision diamond carries the accent. Its two branches diverge into equal weights so the reader sees the question, not an implied answer.</p>
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
   </div>
 </main>
 </body>

@@ -36,7 +36,7 @@ Who supplied a claim decides whether you verify it, render it as given or mark a
 | --- | --- |
 | A status report where every metric is up | Report what slipped and why. |
 | “Drove cross-functional alignment” | Action, scope, result: “Led 3 people migrating 142 tables from pg15 to pg16 in 47 minutes.” |
-| An architecture diagram with every box in the darkest ink | One focal node, the rest demoted ([diagrams](diagrams.md)). |
+| An architecture diagram with every box in the darkest ink | One focal node in the accent, the rest white or the lightest tone ([diagrams](diagrams.md)). |
 | A post-mortem with “Action: improve monitoring” and no root cause | Contributing factors, then root cause, then actions. |
 
 The tell: it passes “looks like the right shape” and fails “is this useful”.
