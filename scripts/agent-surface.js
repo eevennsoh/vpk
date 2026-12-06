@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 
 // Runs a prepared shell script in a visible terminal surface when the caller is
-// inside herdr, and inline otherwise, then waits for it and exits with its status.
+// inside herdr or Rex, and inline otherwise, then waits for it and exits with its status.
 // Each run leaves <script>.start, <script>.exit, and a start and end line in the
 // script directory's runs.jsonl.
 //
 //   node scripts/agent-surface.js run --script <file> --label <name> [--cwd <dir>]
 //        [--worktree <path>] [--group <name>] [--no-wait] [--timeout-ms <n>]
-//        [--surface auto|herdr|inline]
+//        [--surface auto|herdr|rex|inline]
 //
 // --label and --group are vpk-<type>-<slug>[-<pane>] names (SURFACE_NAME_PATTERN).
+// auto picks herdr when HERDR_ENV=1 (herdr is the inner multiplexer when both are
+// present), else Rex when REX_BLOCK is set, else inline. Each terminal is an adapter in
+// scripts/agent-surface/: placement, launch, liveness, pane steps, and task reports.
 //
-// Placement inside herdr:
+// Placement inside herdr (Rex: a session, a window, and a block in their place, see
+// scripts/agent-surface/rex.js):
 //   --worktree <path>  the herdr workspace for that git worktree, opened from the main
 //                      checkout so it lands in the sidebar even when the caller sits in
 //                      a linked worktree; a new tab or split when it is already open
@@ -19,32 +23,38 @@
 //   neither            a new tab labelled --label in the caller's workspace
 //
 // A --worktree run also reports on the task workspace's root pane: working while any of its
-// runs goes, then idle or blocked (taskState). `task-state` is the pane's call as its script
-// starts and again once it has exited:
+// runs goes, then idle or blocked (taskState; Rex: done or error, shown by the task
+// session's first block). `task-state` is the pane's call as its script starts and again
+// once it has exited:
 //
 //   node scripts/agent-surface.js task-state start|end --root <pane> --workspace <id>
 //        --script <file> --pid <runner pid> [--exit <status>] [--caller <pane>]
+//   node scripts/agent-surface.js task-state start|end --surface rex --label <name>
+//        --script <file> --pid <runner pid> [--exit <status>]
 
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
+const { liveRunsDirFor, runnerFileFor, runsFileFor, shellQuote, splitDirection } = require("./agent-surface/common.js");
+const herdrAdapter = require("./agent-surface/herdr.js");
+const rexAdapter = require("./agent-surface/rex.js");
+
+// Each adapter: createClient(env) → its CLI with SURFACE_TIMEOUT_MS; place(client, options,
+// env) → { pane, closeOnExit, task }; launch(client, pane, line); describe(pane) → the
+// first JSON line's IDs; isAlive(client, pane); paneSteps(…) → the pane command's
+// terminal steps; reportTaskState(client, report); taskStateRequires; paneEnv.
+const SURFACES = { herdr: herdrAdapter.surface, rex: rexAdapter.surface };
+
 const POLL_INTERVAL_MS = 1000;
-// Every herdr call: the wrapper's as it places and launches a run, and the pane's task-state
-// reports as a run starts and ends. A hung herdr then fails a launch it cannot place within
-// seconds, and never delays a run's script or its exit file.
-const HERDR_TIMEOUT_MS = 3000;
-// Longer than a lock holder can take: three herdr calls at HERDR_TIMEOUT_MS.
+// Longer than a lock holder can take: three terminal calls at SURFACE_TIMEOUT_MS.
 const LOCK_STALE_MS = 20000;
 const LOCK_POLL_MS = 25;
 const PANE_CHECK_EVERY = 10;
 
-function shellQuote(value) {
-	return `'${String(value).replace(/'/gu, `'\\''`)}'`;
-}
-
-// One name for every vpk-remote surface: herdr workspace, tab, and pane labels.
+// One name for every vpk-remote surface: herdr workspace, tab, and pane labels, and Rex
+// session, window, and block labels.
 const SURFACE_NAME_PATTERN = /^vpk-(feat|fix|refactor|perf|docs|chore|audit|research)-[a-z0-9]+(-[a-z0-9]+)*$/u;
 
 function assertSurfaceName(flag, value) {
@@ -59,13 +69,15 @@ function parseTaskStateArgs([phase, ...rest]) {
 	for (let index = 0; index < rest.length; index += 2) {
 		const [flag, value] = [rest[index], rest[index + 1]];
 		if (value === undefined) throw new Error(`${flag} needs a value`);
-		const key = { "--root": "rootPaneId", "--workspace": "workspaceId", "--caller": "callerPaneId", "--script": "script", "--pid": "pid", "--exit": "status" }[flag];
+		const key = { "--root": "rootPaneId", "--workspace": "workspaceId", "--caller": "callerPaneId", "--script": "script", "--pid": "pid", "--exit": "status", "--surface": "surface", "--label": "label" }[flag];
 		if (!key) throw new Error(`unknown option ${flag}`);
 		options[key] = value;
 	}
 	const pid = Number(options.pid);
-	if (!["start", "end"].includes(phase) || !options.rootPaneId || !options.workspaceId || !options.script || !Number.isInteger(pid) || pid <= 0 || (phase === "end" && options.status === undefined)) {
-		throw new Error("usage: agent-surface.js task-state start|end --root <pane> --workspace <id> --script <file> --pid <runner pid> [--exit <status>] [--caller <pane>]");
+	options.surface ??= "herdr";
+	const terminal = SURFACES[options.surface];
+	if (!["start", "end"].includes(phase) || !terminal || terminal.taskStateRequires.some((key) => !options[key]) || !options.script || !Number.isInteger(pid) || pid <= 0 || (phase === "end" && options.status === undefined)) {
+		throw new Error("usage: agent-surface.js task-state start|end (--root <pane> --workspace <id> [--caller <pane>] | --surface rex --label <name>) --script <file> --pid <runner pid> [--exit <status>]");
 	}
 	return { ...options, pid };
 }
@@ -98,19 +110,16 @@ function parseArgs(argv) {
 	if (!options.label) throw new Error("--label is required");
 	assertSurfaceName("--label", options.label);
 	if (options.group !== undefined) assertSurfaceName("--group", options.group);
-	if (!["auto", "herdr", "inline"].includes(options.surface)) throw new Error("--surface must be auto, herdr, or inline");
+	if (!["auto", "herdr", "rex", "inline"].includes(options.surface)) throw new Error("--surface must be auto, herdr, rex, or inline");
 	options.cwd ??= options.worktree ?? process.cwd();
 	return options;
 }
 
+// herdr first: inside herdr inside Rex, herdr is the multiplexer the caller's pane is in.
 function resolveSurface(requested, env = process.env) {
 	if (requested !== "auto") return requested;
-	return env.HERDR_ENV === "1" ? "herdr" : "inline";
-}
-
-// Terminal cells are roughly twice as tall as they are wide.
-function splitDirection(rect) {
-	return rect.width / 2 >= rect.height ? "right" : "down";
+	if (env.HERDR_ENV === "1") return "herdr";
+	return env.REX_BLOCK ? "rex" : "inline";
 }
 
 function exitFileFor(script) {
@@ -122,10 +131,6 @@ function exitFileFor(script) {
 // by these records, never by file times.
 function startFileFor(script) {
 	return `${script}.start`;
-}
-
-function runsFileFor(script) {
-	return path.join(path.dirname(script), "runs.jsonl");
 }
 
 function recordStart(script, startedAt) {
@@ -144,50 +149,17 @@ function worktreeHead(worktree) {
 	return result.status === 0 ? result.stdout.trim() : null;
 }
 
-// The pane command is written here and run as `bash <runner>`: typed into a shell in
-// canonical mode, a line over 1024 bytes is rejected by `herdr pane run`.
-function runnerFileFor(script) {
-	return `${script}.pane.sh`;
-}
-
-// Herdr lifecycle reporting for the pane (see .agents/docs/herdr.md). The pane is
-// not a recognised agent, so without these reports it shows as "unknown".
-const REPORT_SOURCE = "vpk-agent-surface";
-const REPORT_AGENT = "vpk-worker";
-
-// `herdr agent wait <name>` needs [a-z][a-z0-9_-]{0,31}. A surface name that fits is
-// used as is; a longer one becomes its first 25 characters plus a 6-character hash of
-// the whole label, so labels that differ only past the cut stay distinct.
-const AGENT_NAME_MAX = 32;
-const AGENT_NAME_HASH_LENGTH = 6;
-
-function agentNameFor(label) {
-	if (label.length <= AGENT_NAME_MAX) return label;
-	const hash = crypto.createHash("sha256").update(label).digest("hex").slice(0, AGENT_NAME_HASH_LENGTH);
-	const prefix = label.slice(0, AGENT_NAME_MAX - AGENT_NAME_HASH_LENGTH - 1).replace(/-+$/u, "");
-	return `${prefix}-${hash}`;
-}
-
 // The pane closes itself once the exit file is written, success or failure: the planner
-// reports the outcome, and herdr drops a tab when its last pane closes. The root pane of
-// a workspace opened for the run stays (`closeOnExit: false`), because closing it would
-// close the task's sidebar workspace. A --worktree run (`task`) reports its task state
-// as its script starts and again after the exit file. herdr clears a report once its pane
-// is back at a shell prompt, so the root pane then holds at a read until the user presses
-// Enter. `worktree` adds the worktree's HEAD to the run's end line.
-function buildPaneCommand({ script, exitFile, label, seq = Date.now(), startedAt = new Date().toISOString(), closeOnExit = true, task = null, worktree = null }) {
-	// Seqs must increase per pane across runs and fit in a u64.
-	const base = seq * 1000;
-	const name = agentNameFor(label);
-	// Reports run detached with output discarded, so a slow or failing herdr never blocks or fails the run.
-	const bg = (command) => `( { ${command}; } >/dev/null 2>&1 & )`;
-	const herdr = (args) => `"$h" ${args} "$HERDR_PANE_ID" --source ${REPORT_SOURCE} --agent ${REPORT_AGENT}`;
-	const start = [
-		herdr("pane report-agent") + ` --state working --seq ${base}`,
-		herdr("pane report-metadata") + ` --title ${shellQuote(label)}`,
-		`"$h" agent rename "$HERDR_PANE_ID" ${name}`,
-		`"$h" pane rename "$HERDR_PANE_ID" ${shellQuote(label)}`,
-	].join("; ");
+// reports the outcome, and the terminal drops a tab when its last pane closes. The root
+// pane of a workspace (Rex: session) opened for the run stays (`closeOnExit: false`),
+// because closing it would close the task's workspace. A --worktree run (`task`) reports
+// its task state as its script starts and again after the exit file. herdr clears a
+// report once its pane is back at a shell prompt, so the root pane then holds at a read
+// until the user presses Enter. `worktree` adds the worktree's HEAD to the run's end line.
+// `surface` picks the terminal steps: its reports, the task-state call's arguments, and
+// the close (paneSteps in scripts/agent-surface/<surface>.js).
+function buildPaneCommand({ script, exitFile, label, seq = Date.now(), startedAt = new Date().toISOString(), closeOnExit = true, task = null, worktree = null, surface = "herdr" }) {
+	const terminal = SURFACES[surface].paneSteps({ script, label, seq, task, closeOnExit });
 	// The pane records the run's end itself, so it lands even with --no-wait or a dead
 	// wrapper, and before the exit file, so status never sees an exit without it.
 	const record = shellQuote(`${JSON.stringify({ script: path.basename(script), startedAt }).slice(0, -1)},`);
@@ -196,11 +168,10 @@ function buildPaneCommand({ script, exitFile, label, seq = Date.now(), startedAt
 	const endedAt = `"$(${shellQuote(process.execPath)} -e 'process.stdout.write(new Date().toISOString())' 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%S.999Z)"`;
 	// $$ is the pane runner, alive until the pane closes or its hold ends: the task's
 	// registry of live runs checks that pid. `ts start|end` is the task-state call.
-	const caller = task?.callerPaneId ? ` --caller ${shellQuote(task.callerPaneId)}` : "";
 	const taskSteps = task ? [
-		`ts() { ${shellQuote(process.execPath)} ${shellQuote(__filename)} task-state "$@" --root ${shellQuote(task.rootPaneId)} --workspace ${shellQuote(task.workspaceId)}${caller} --script ${shellQuote(script)} --pid $$; }`,
-		// In the background, so a slow herdr or a held lock never delays the script; the end
-		// waits for it, so a run never unregisters before it has registered.
+		`ts() { ${shellQuote(process.execPath)} ${shellQuote(__filename)} task-state "$@"${terminal.taskArgs} --script ${shellQuote(script)} --pid $$; }`,
+		// In the background, so a slow terminal or a held lock never delays the script; the
+		// end waits for it, so a run never unregisters before it has registered.
 		"{ ts start; } & t=$!",
 		// A runner killed mid-run (its pane closed) still unregisters, so the workspace does
 		// not stay working; only SIGKILL skips this, and the registry prunes that run.
@@ -208,8 +179,7 @@ function buildPaneCommand({ script, exitFile, label, seq = Date.now(), startedAt
 	] : [];
 	const head = worktree ? `,"head":"%s"` : "";
 	const steps = [
-		`h="${"$"}{HERDR_BIN_PATH:-herdr}"`,
-		bg(start),
+		...terminal.start,
 		...taskSteps,
 		`bash ${shellQuote(script)}; s=$?`,
 		...(worktree ? [`hd="$(git -C ${shellQuote(worktree)} rev-parse HEAD 2>/dev/null)"`] : []),
@@ -219,113 +189,9 @@ function buildPaneCommand({ script, exitFile, label, seq = Date.now(), startedAt
 		`printf '%s\\n' "$s" > ${shellQuote(exitFile)}`,
 	];
 	if (task) steps.push(`wait "$t"`, `ts end --exit "$s"`, "trap - EXIT");
-	if (closeOnExit) steps.push(`"$h" pane close "$HERDR_PANE_ID" >/dev/null 2>&1`);
-	else if (task) steps.push(`printf '\\nPress Enter for a shell.\\n'`, "read -r _");
+	if (closeOnExit) steps.push(terminal.close);
+	else if (task) steps.push(...terminal.beforeHold, `printf '\\nPress Enter for a shell.\\n'`, "read -r _", ...terminal.afterHold);
 	return steps.join("; ");
-}
-
-function createHerdr(env = process.env, { timeoutMs = HERDR_TIMEOUT_MS } = {}) {
-	const bin = env.HERDR_BIN_PATH || "herdr";
-	return function herdr(args) {
-		const result = spawnSync(bin, args, { encoding: "utf8", env, timeout: timeoutMs, killSignal: "SIGKILL" });
-		if (result.error?.code === "ETIMEDOUT") {
-			throw Object.assign(new Error(`herdr ${args.slice(0, 2).join(" ")} timed out after ${timeoutMs}ms`), { code: "ETIMEDOUT" });
-		}
-		if (result.status !== 0) {
-			throw new Error(`herdr ${args.slice(0, 2).join(" ")} failed: ${(result.stderr || result.stdout || "").trim()}`);
-		}
-		// `pane run` acknowledges admission with no output.
-		return result.stdout.trim() ? JSON.parse(result.stdout).result : {};
-	};
-}
-
-function findTab(herdr, workspaceId, label) {
-	return herdr(["tab", "list", "--workspace", workspaceId]).tabs.find((tab) => tab.label === label);
-}
-
-function splitIntoTab(herdr, tab, cwd) {
-	const panes = herdr(["pane", "list", "--workspace", tab.workspace_id]).panes.filter((pane) => pane.tab_id === tab.tab_id);
-	const { layout } = herdr(["pane", "layout", "--pane", panes[0].pane_id]);
-	const target = layout.panes.at(-1);
-	return herdr([
-		"pane", "split", target.pane_id,
-		"--direction", splitDirection(target.rect),
-		"--cwd", cwd,
-		"--no-focus",
-	]).pane;
-}
-
-function createTab(herdr, workspaceId, label, cwd) {
-	return herdr(["tab", "create", "--workspace", workspaceId, "--cwd", cwd, "--label", label, "--no-focus"]).root_pane;
-}
-
-// herdr opens worktree workspaces only from the repo parent (`linked_worktree_source`
-// otherwise), so `worktree open` gets the main checkout as --cwd, never the worktree.
-// Git lists the main working tree first. With --separate-git-dir git keeps no record
-// of the main checkout and lists the git dir there instead, so that is refused too.
-function mainCheckoutFor(worktree) {
-	const git = (...args) => {
-		const result = spawnSync("git", ["-C", worktree, ...args], { encoding: "utf8" });
-		if (result.status !== 0) throw new Error(`--worktree ${worktree} is not a git worktree: ${result.stderr.trim()}`);
-		return result.stdout;
-	};
-	const lines = git("worktree", "list", "--porcelain").split("\n\n")[0].split("\n");
-	if (lines.includes("bare")) throw new Error(`--worktree ${worktree} belongs to a bare repository; herdr needs a main checkout to open it from`);
-	const main = lines.find((line) => line.startsWith("worktree "))?.slice("worktree ".length);
-	if (!main) throw new Error(`--worktree ${worktree}: git worktree list printed no main working tree`);
-	if (main === git("rev-parse", "--path-format=absolute", "--git-common-dir").trim()) {
-		throw new Error(`--worktree ${worktree}: git does not record the main checkout (separate git dir at ${main}); herdr needs one to open it from`);
-	}
-	return main;
-}
-
-// Returns the pane to run in, and whether it may close on exit: never the root pane of
-// a worktree workspace it just opened. A worktree run also gets its workspace's root pane.
-function placePane(herdr, options, env = process.env) {
-	if (options.worktree) {
-		const opened = herdr([
-			"worktree", "open",
-			"--cwd", mainCheckoutFor(options.worktree),
-			"--path", options.worktree,
-			"--label", options.label,
-			"--no-focus",
-		]);
-		const task = { rootPaneId: opened.root_pane.pane_id, workspaceId: opened.workspace.workspace_id, callerPaneId: env.HERDR_PANE_ID ?? null };
-		if (!opened.already_open) return { pane: opened.root_pane, closeOnExit: false, task };
-		const tabLabel = options.group ?? options.label;
-		const existing = findTab(herdr, opened.workspace.workspace_id, tabLabel);
-		const pane = existing
-			? splitIntoTab(herdr, existing, options.worktree)
-			: createTab(herdr, opened.workspace.workspace_id, tabLabel, options.worktree);
-		return { pane, closeOnExit: true, task };
-	}
-
-	const workspaceId = env.HERDR_WORKSPACE_ID;
-	if (!workspaceId) throw new Error("HERDR_WORKSPACE_ID is not set; run inside a herdr pane or pass --surface inline");
-	if (options.group) {
-		const existing = findTab(herdr, workspaceId, options.group);
-		const pane = existing ? splitIntoTab(herdr, existing, options.cwd) : createTab(herdr, workspaceId, options.group, options.cwd);
-		return { pane, closeOnExit: true };
-	}
-	return { pane: createTab(herdr, workspaceId, options.label, options.cwd), closeOnExit: true };
-}
-
-// A writing task's sidebar workspace keeps its root pane between runs. Each run reports
-// there too, so the workspace shows working while any of its runs goes, then idle or
-// blocked. Only the root pane of the task's workspace is reported on, never the caller's
-// (the planner's) pane, and only while a pane runner holds it: herdr clears a report on a
-// pane back at its shell prompt, and a bare prompt may be the user's. Returns what it
-// did; herdr errors throw.
-function reportTaskState(herdr, { rootPaneId, workspaceId, callerPaneId = null, state, message, seq }) {
-	if (rootPaneId === callerPaneId) return "skipped: the caller's pane";
-	const { pane } = herdr(["pane", "get", rootPaneId]);
-	if (pane.workspace_id !== workspaceId) return "skipped: outside the task workspace";
-	if (pane.agent && pane.agent !== REPORT_AGENT) return `skipped: the pane hosts ${pane.agent}`;
-	const { foreground_processes: processes = [] } = herdr(["pane", "process-info", "--pane", rootPaneId]).process_info ?? {};
-	const held = processes.some(({ argv = [] }) => /^(?:\S*\/)?bash$/u.test(argv[0] ?? "") && (argv[1] ?? "").endsWith(".pane.sh"));
-	if (!held) return "skipped: the root pane is at a shell prompt, where herdr clears reports";
-	herdr(["pane", "report-agent", rootPaneId, "--source", REPORT_SOURCE, "--agent", REPORT_AGENT, "--state", state, "--message", message, "--seq", String(seq)]);
-	return "reported";
 }
 
 function endOfRunState(script, status) {
@@ -339,10 +205,8 @@ function endOfRunState(script, status) {
 // unregisters once it has exited; each change and the report that follows it happen
 // under live-runs.lock, so the root pane's reports land in the order the registry
 // changed. A run ending cannot overwrite the working of a run that registered after it,
-// and of two runs ending together the second sees the first gone.
-function liveRunsDirFor(script) {
-	return path.join(path.dirname(script), "live-runs");
-}
+// and of two runs ending together the second sees the first gone. The directory is
+// liveRunsDirFor (scripts/agent-surface/common.js).
 
 function sleepSync(ms) {
 	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -383,7 +247,7 @@ function liveRuns(dir, isAlive) {
 
 // One holder at a time: the lock directory appears with its owner file inside, and goes,
 // by atomic renames, so it is never empty (a rename may replace an empty directory). A
-// holder makes at most three herdr calls of HERDR_TIMEOUT_MS each, so a lock whose holder
+// holder makes at most three terminal calls of SURFACE_TIMEOUT_MS each, so a lock whose holder
 // died, or older than LOCK_STALE_MS, is broken.
 function withLock(lockDir, fn) {
 	const token = `${process.pid} ${crypto.randomUUID()}`;
@@ -444,16 +308,6 @@ function nextSeq(dir) {
 	return seq;
 }
 
-// A herdr that timed out says nothing about the pane, so the wait goes on.
-function paneAlive(herdr, paneId) {
-	try {
-		herdr(["pane", "get", paneId]);
-		return true;
-	} catch (error) {
-		return error.code === "ETIMEDOUT";
-	}
-}
-
 // An empty file is one the shell has created but not yet written.
 function readExitFile(exitFile) {
 	const text = fs.existsSync(exitFile) ? fs.readFileSync(exitFile, "utf8").trim() : "";
@@ -481,7 +335,8 @@ async function waitForExitFile(exitFile, { timeoutMs, isAlive, pollIntervalMs = 
 	}
 }
 
-async function run(options, { env = process.env, herdr = createHerdr(env), log = console.log } = {}) {
+// `herdr` and `rex` are the terminal CLIs, injectable for tests; only the resolved surface's is used.
+async function run(options, { env = process.env, herdr, rex, log = console.log, pollIntervalMs = POLL_INTERVAL_MS } = {}) {
 	if (!fs.existsSync(options.script)) throw new Error(`script not found: ${options.script}`);
 	const exitFile = exitFileFor(options.script);
 	fs.rmSync(exitFile, { force: true });
@@ -499,26 +354,23 @@ async function run(options, { env = process.env, herdr = createHerdr(env), log =
 		return status;
 	}
 
-	// Every herdr call here times out (HERDR_TIMEOUT_MS). The pane names itself and reports
-	// the task state, so only the calls that place and start the run stand before it, and a
-	// hung herdr there fails the launch instead of hanging it.
-	const { pane, closeOnExit, task = null } = placePane(herdr, options, env);
+	// Every terminal call here times out (SURFACE_TIMEOUT_MS). The pane names itself and
+	// reports the task state, so only the calls that place and start the run stand before
+	// it, and a hung terminal there fails the launch instead of hanging it.
+	const terminal = SURFACES[surface];
+	const client = (surface === "rex" ? rex : herdr) ?? terminal.createClient(env);
+	const { pane, closeOnExit, task = null } = terminal.place(client, options, env);
 	const runner = runnerFileFor(options.script);
-	fs.writeFileSync(runner, `${buildPaneCommand({ script: options.script, exitFile, label: options.label, startedAt, closeOnExit, task, worktree: options.worktree ?? null })}\n`);
+	fs.writeFileSync(runner, `${buildPaneCommand({ script: options.script, exitFile, label: options.label, startedAt, closeOnExit, task, worktree: options.worktree ?? null, surface })}\n`);
 	recordStart(options.script, startedAt);
-	herdr(["pane", "run", pane.pane_id, `bash ${shellQuote(runner)}`]);
-	log(JSON.stringify({
-		surface,
-		workspace_id: pane.workspace_id,
-		tab_id: pane.tab_id,
-		pane_id: pane.pane_id,
-		exit_file: exitFile,
-	}));
+	terminal.launch(client, pane, `bash ${shellQuote(runner)}`);
+	log(JSON.stringify({ surface, ...terminal.describe(pane), exit_file: exitFile }));
 	if (!options.wait) return 0;
 
 	const status = await waitForExitFile(exitFile, {
 		timeoutMs: options.timeoutMs,
-		isAlive: () => paneAlive(herdr, pane.pane_id),
+		isAlive: () => terminal.isAlive(client, pane),
+		pollIntervalMs,
 	});
 	log(JSON.stringify({ exit: status }));
 	return status;
@@ -526,18 +378,21 @@ async function run(options, { env = process.env, herdr = createHerdr(env), log =
 
 // The pane's task-state call, as its script starts (`start`) and once it has exited
 // (`end`): register or unregister the run, then report working while any registered run
-// is live, otherwise idle or blocked from this run's exit. A failure prints one line and
+// is live, otherwise idle or blocked from this run's exit (Rex: done or error). The
+// report goes through the surface's reportTaskState. A failure prints one line and
 // still exits 0: the run's status is in its exit file.
-function taskState(argv, { env = process.env, herdr = createHerdr(env), log = console.error, isAlive = runnerAlive } = {}) {
+function taskState(argv, { env = process.env, herdr, rex, log = console.error, isAlive = runnerAlive } = {}) {
 	let options;
 	try {
 		options = parseTaskStateArgs(argv);
+		const terminal = SURFACES[options.surface];
+		const client = (options.surface === "rex" ? rex : herdr) ?? terminal.createClient(env);
 		const dir = liveRunsDirFor(options.script);
 		const outcome = withLock(`${dir}.lock`, () => {
 			const entry = path.join(dir, `${options.pid}.json`);
 			fs.mkdirSync(dir, { recursive: true });
 			if (options.phase === "start") {
-				fs.writeFileSync(entry, `${JSON.stringify({ pid: options.pid, pane: env.HERDR_PANE_ID ?? null, script: options.script, registeredAt: Date.now() })}\n`);
+				fs.writeFileSync(entry, `${JSON.stringify({ pid: options.pid, pane: env[terminal.paneEnv] ?? null, script: options.script, registeredAt: Date.now() })}\n`);
 			} else {
 				fs.rmSync(entry, { force: true });
 			}
@@ -547,7 +402,7 @@ function taskState(argv, { env = process.env, herdr = createHerdr(env), log = co
 			const next = live.length > 0
 				? { state: "working", message: `working · ${path.basename(live.at(-1).script)}` }
 				: endOfRunState(options.script, Number.isNaN(status) ? 1 : status);
-			return reportTaskState(herdr, { ...options, ...next, seq: nextSeq(dir) });
+			return terminal.reportTaskState(client, { ...options, ...next, seq: nextSeq(dir) });
 		});
 		if (outcome !== "reported") log(`agent-surface: task workspace state ${outcome}`);
 	} catch (error) {
@@ -573,12 +428,16 @@ if (require.main === module) {
 	})();
 }
 
+const { agentNameFor, createHerdr, mainCheckoutFor, reportTaskState } = herdrAdapter;
+const { createRex } = rexAdapter;
+
 module.exports = {
 	SURFACE_NAME_PATTERN,
 	agentNameFor,
 	assertSurfaceName,
 	buildPaneCommand,
 	createHerdr,
+	createRex,
 	mainCheckoutFor,
 	parseArgs,
 	reportTaskState,

@@ -18,7 +18,7 @@ name: `vpk-<type>-<slug>[-<pane>]`, lowercase kebab-case.
 
 | Thing | Format | Example |
 | --- | --- | --- |
-| herdr workspace / tab / pane label | `vpk-<type>-<slug>[-<pane>]` | `vpk-fix-sidebar-flicker` |
+| herdr workspace / tab / pane label, Rex session / window / block label | `vpk-<type>-<slug>[-<pane>]` | `vpk-fix-sidebar-flicker` |
 | Branch | `vpk/<type>-<slug>` | `vpk/fix-sidebar-flicker` |
 | Worktree | `.claude/worktrees/vpk-<type>-<slug>` | `.claude/worktrees/vpk-fix-sidebar-flicker` |
 | Artifacts | `output/remote-<lane>/vpk-<type>-<slug>[-<pane>]/` | `output/remote-claude/vpk-fix-sidebar-flicker/` |
@@ -32,7 +32,9 @@ itself when it fits herdr's 32-character limit. A longer label becomes its
 first 25 characters, `-`, and a 6-character hash of the whole label:
 `vpk-research-authentication-middleware-1` →
 `vpk-research-authenticati-<hash>`. The hash is stable, so `-1` and `-2`
-stay distinct and a label always maps to the same name.
+stay distinct and a label always maps to the same name. Rex has no agent
+name; a Rex block is found by its label or the block ID in the wrapper's
+first JSON line.
 
 ## Worktree isolation
 

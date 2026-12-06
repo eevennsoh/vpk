@@ -219,7 +219,12 @@ exists, retry read-only GitHub commands with
    superseded tracked-edit exception permits `--force`. Inside herdr (`HERDR_ENV=1`), first
    read `open_workspace_id` for that path from `herdr worktree list --cwd <repo>`
    and close it with `herdr workspace close <id>` (never `--group`); skip if the
-   workspace hosts a live agent and report it instead. A registered worktree
+   workspace hosts a live agent and report it instead. Inside Rex (`REX_BLOCK`
+   set, not herdr), find the task session labelled with the worktree's
+   directory name in `rex ls --json`, confirm with `rex block call -s <session>
+   -b <block> process` that its blocks' cwd is in that worktree and each
+   foreground is a shell (else report it as live and skip), then
+   `rex kill <session>`; never the session holding `$REX_BLOCK`. A registered worktree
    whose directory is gone is in the report's `missingWorktrees`: remove that
    entry alone with `git worktree remove <path>`, and only when it says
    `removeSafe: true` and it is not locked. Never run `git worktree prune`,

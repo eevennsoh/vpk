@@ -22,6 +22,8 @@ function fixture(t) {
 	write(path.join(bin, "open"), '#!/bin/sh\nprintf "%s" "$1" > "$OPEN_MARKER"\n');
 	write(path.join(bin, "osascript"), '#!/bin/sh\nexit 0\n');
 	const env = { ...process.env, HOME: root, HERDR_ENV: "0", PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, OPEN_MARKER: path.join(root, "opened"), PROBE_MARKER: path.join(root, "probed"), CURL_MARKER: path.join(root, "curl-used") };
+	// A test run inside Rex must not open real Rex windows.
+	delete env.REX_BLOCK;
 	delete env.LITELLM_KEY;
 	delete env.PROBE_FAIL;
 	delete env.WORKER_EXIT;
@@ -78,6 +80,38 @@ test("new windows preserve Codex and Node resolution without embedding the key",
 	assert.equal(output.args[0], "fork");
 	assert.equal(output.args.at(-1), "fixture-session");
 	assert.equal(output.args.includes("claude-sonnet-5-5"), true);
+});
+
+// A fake rex that logs each call and answers `window new` with block:b1.
+function fakeRex(f) {
+	const log = path.join(f.root, "rex.log");
+	fs.writeFileSync(path.join(f.bin, "rex"), `#!/bin/sh\nprintf '%s\\n' "$*" >> ${JSON.stringify(log)}\ncase "$3 $4" in "window new") echo '{"window_id":"window:w1","block_ids":["block:b1"]}' ;; esac\n`, { mode: 0o755 });
+	return () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n") : []);
+}
+
+test("inside Rex, a new window opens in the caller's session without focus and runs the launcher", (t) => {
+	const f = fixture(t);
+	const calls = fakeRex(f);
+	const result = f.run(["codex", "--model", "sonnet", "--new-window"], { REX_BLOCK: "block:planner" });
+	assert.equal(result.status, 0, result.stderr);
+	assert.equal(fs.existsSync(f.env.OPEN_MARKER), false, "no Terminal.app window");
+	const [create, send, rename] = calls();
+	assert.equal(create, `--timeout 3000ms window new -s block:planner api-claude-sonnet-5-5 -c ${fs.realpathSync(f.root)} --focus=false --json`);
+	assert.match(send, /^--timeout 3000ms send -s block:planner -b block:b1 --submit \S+\/session\.command$/u);
+	assert.equal(rename, "--timeout 3000ms block rename -s block:planner block:b1 api-claude-sonnet-5-5");
+	assert.match(result.stderr, /opened Rex window 'api-claude-sonnet-5-5' \(block block:b1\)/u);
+	fs.rmSync(path.dirname(send.split(" ").at(-1)), { recursive: true, force: true });
+});
+
+test("inside herdr inside Rex, herdr opens the new window", (t) => {
+	const f = fixture(t);
+	const calls = fakeRex(f);
+	const herdr = path.join(f.bin, "herdr");
+	fs.writeFileSync(herdr, '#!/bin/sh\ncase "$1 $2" in "tab create") echo \'{"result":{"root_pane":{"pane_id":"w1:p2"}}}\' ;; esac\n', { mode: 0o755 });
+	const result = f.run(["codex", "--model", "sonnet", "--new-window"], { REX_BLOCK: "block:planner", HERDR_ENV: "1", HERDR_BIN_PATH: herdr, HERDR_WORKSPACE_ID: "w1" });
+	assert.equal(result.status, 0, result.stderr);
+	assert.match(result.stderr, /opened herdr tab/u);
+	assert.deepEqual(calls(), []);
 });
 
 test("failed readiness prevents a new window or a worker from being launched", (t) => {
