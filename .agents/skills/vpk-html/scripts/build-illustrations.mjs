@@ -97,9 +97,9 @@ export const BRIEF_EXAMPLES = Object.freeze([
 	{
 		slug: "cutaway-section",
 		brief: "iso/briefs/cutaway-section.json",
-		title: "Inside an insulated pipe",
+		title: "Inside a power cable",
 		hub: false,
-		summary: "An insulated pipe on two saddles, cut open along its top: a thin jacket, a thick insulation layer and the steel carrier pipe inside. Hover a layer to lift it; the carrier pipe is the part to watch.",
+		summary: "A length of power cable with its outer sheath cut open along the top, so the three cores inside it show: live, neutral and earth. Hover a part to lift it; the live core is the part to watch.",
 	},
 	{
 		slug: "isometric-pipeline",

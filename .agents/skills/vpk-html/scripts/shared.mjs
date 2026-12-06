@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ACCENT } from "./iso/accent.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -355,6 +356,44 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart [data-vpk-point]:focus-visible {
 \toutline: none;
 \tstroke-width: 2.5;
+}
+
+/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
+   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
+   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
+   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+\t--ill-accent: ${ACCENT.light.accent};
+\t--ill-accent-ink: ${ACCENT.light.ink};
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+\t--ill-accent: ${ACCENT.dark.accent};
+\t--ill-accent-ink: ${ACCENT.dark.ink};
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+\tcursor: default;
+\ttransition:
+\t\tfill 140ms var(--ease-out),
+\t\tfill-opacity 140ms var(--ease-out),
+\t\tstroke-opacity 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
+\tfill-opacity: .35;
+\tstroke-opacity: .45;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+\tfill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+\toutline: 2px solid var(--focus-ring);
+\toutline-offset: 3px;
+\tstroke-width: 1;
 }
 
 .vpk-chart-draw {
@@ -1265,35 +1304,52 @@ export function buildChartInteractionScriptBlock() {
 \t\tconst points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 \t\tconst toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
+\t\t// One highlight for every chart: the pointed or focused point gets .is-active and the chart
+\t\t// data-vpk-chart-active, so CSS can quieten the rest (references/charts.md). A touch tap keeps
+\t\t// its point shown until the next tap elsewhere; Escape clears it.
+\t\tlet active = null;
+\t\tfunction show(point, event) {
+\t\t\tif (active && active !== point) active.classList.remove("is-active");
+\t\t\tactive = point;
+\t\t\tpoint.classList.add("is-active");
+\t\t\tchart.setAttribute("data-vpk-chart-active", "");
+\t\t\tconst text = point.getAttribute("data-tooltip");
+\t\t\tif (!text) return;
+\t\t\ttooltip.textContent = text;
+\t\t\ttooltip.hidden = false;
+\t\t\tpoint.setAttribute("aria-describedby", tooltip.id);
+\t\t\tmoveTooltip(tooltip, event, point);
+\t\t}
+\t\tfunction hide(point) {
+\t\t\tif (point !== active) return;
+\t\t\tactive = null;
+\t\t\tpoint.classList.remove("is-active");
+\t\t\tchart.removeAttribute("data-vpk-chart-active");
+\t\t\ttooltip.hidden = true;
+\t\t\tpoint.removeAttribute("aria-describedby");
+\t\t}
+\t\tdocument.addEventListener("pointerdown", event => {
+\t\t\tif (active && !active.contains(event.target)) hide(active);
+\t\t});
+
 \t\tpoints.forEach((point, pointIndex) => {
 \t\t\tif (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 \t\t\tif (!point.hasAttribute("role")) point.setAttribute("role", "button");
-\t\t\tpoint.addEventListener("pointerenter", event => {
-\t\t\t\tconst text = point.getAttribute("data-tooltip");
-\t\t\t\tif (!text) return;
-\t\t\t\ttooltip.textContent = text;
-\t\t\t\ttooltip.hidden = false;
-\t\t\t\tpoint.setAttribute("aria-describedby", tooltip.id);
-\t\t\t\tmoveTooltip(tooltip, event, point);
+\t\t\tpoint.addEventListener("pointerenter", event => show(point, event));
+\t\t\tpoint.addEventListener("pointerdown", event => show(point, event));
+\t\t\tpoint.addEventListener("pointermove", event => {
+\t\t\t\tif (point === active) moveTooltip(tooltip, event, point);
 \t\t\t});
-\t\t\tpoint.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-\t\t\tpoint.addEventListener("pointerleave", () => {
-\t\t\t\ttooltip.hidden = true;
-\t\t\t\tpoint.removeAttribute("aria-describedby");
+\t\t\tpoint.addEventListener("pointerleave", event => {
+\t\t\t\tif (event.pointerType !== "touch") hide(point);
 \t\t\t});
-\t\t\tpoint.addEventListener("focus", event => {
-\t\t\t\tconst text = point.getAttribute("data-tooltip");
-\t\t\t\tif (!text) return;
-\t\t\t\ttooltip.textContent = text;
-\t\t\t\ttooltip.hidden = false;
-\t\t\t\tpoint.setAttribute("aria-describedby", tooltip.id);
-\t\t\t\tmoveTooltip(tooltip, event, point);
-\t\t\t});
-\t\t\tpoint.addEventListener("blur", () => {
-\t\t\t\ttooltip.hidden = true;
-\t\t\t\tpoint.removeAttribute("aria-describedby");
-\t\t\t});
+\t\t\tpoint.addEventListener("focus", event => show(point, event));
+\t\t\tpoint.addEventListener("blur", () => hide(point));
 \t\t\tpoint.addEventListener("keydown", event => {
+\t\t\t\tif (event.key === "Escape") {
+\t\t\t\t\thide(point);
+\t\t\t\t\treturn;
+\t\t\t\t}
 \t\t\t\tconst keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 \t\t\t\tlet nextIndex = pointIndex;
 \t\t\t\tif (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;

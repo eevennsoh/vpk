@@ -35,7 +35,7 @@ Forbidden in SVGs:
 - `var(--link*)`
 - gradients, filters, blur, glow, drop shadows
 
-Exceptions in the iso kit (`references/illustrations.md` § 4): its flat cast shadows are plain token-filled paths (one fill on `g[data-vpk-iso-shadows]`, `color-mix(in srgb, var(--ill-line) 12%, var(--paper))`, no filter, blur, gradient or opacity), so they are figure paint, not a drop-shadow effect; and the one accent pair (`--ill-accent`, `--ill-accent-ink`) marks only the focal or active part, its motion arrow, the focal leader dot and, during the one-shot entry, the layer that is dropping (a SMIL `class` animation on the scene group switches the accent faces on and hands them back to the neutral tone map; the rest pose carries no class). Neither is a `var(--accent*)` token. The iso kit draws no hatching, no entry arrow and no ghost outline, and no `opacity` attribute anywhere.
+Exceptions in the iso kit (`references/illustrations.md` § 4): its flat cast shadows are plain token-filled paths (one fill on `g[data-vpk-iso-shadows]`, `color-mix(in srgb, var(--ill-line) 12%, var(--paper))`, no filter, blur, gradient or opacity), so they are figure paint, not a drop-shadow effect; and the one accent pair (`--ill-accent`, `--ill-accent-ink`) marks only the focal or active part, its motion arrow, the focal leader dot and, during the one-shot entry, the layer that is dropping (a SMIL `class` animation on the scene group switches the accent faces on and hands them back to the neutral tone map; the rest pose carries no class). Neither is a `var(--accent*)` token. Outside the iso kit the same pair paints only a flat-look chart’s one focal role (`data-vpk-chart-look="flat"`, `data-vpk-focal`) and its hover highlight ([charts](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent)); check-html rejects it in any other chart. The iso kit draws no hatching, no entry arrow and no ghost outline, and no `opacity` attribute anywhere.
 
 Dark mode works only when figures route all paint through tokens. Raw grayscale is not an exception: the lint rejects raw `#000000`, `#333333`, `#636363`, `#bababa`, `#d3d3d3`, `#c9c9c9`, `#eaeaea`, `#f6f6f6`, and every other fixed color inside generated SVGs.
 
@@ -158,5 +158,6 @@ Use this only for externally supplied assets. Generated vpk-html diagrams and il
 | SVG `font-family` does not resolve to Geist Mono | Geist Mono |
 | Numeric `stroke-width` is outside 0.5-2.5 | A stroke within the range |
 | `--accent*` or `--link*` appears inside SVG paint/style | `--focal` or an `--ill-*` token |
+| `--ill-accent*` in a chart (`data-vpk-chart` root) on anything but a flat chart’s one `data-vpk-focal` role, or a mid or dark face in a flat chart | the chart rules in [charts](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent) |
 
 The lint does not reject chart keyframes, transforms, `data-*` attributes, ARIA attributes, or inline progressive-enhancement scripts by themselves.

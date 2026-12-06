@@ -290,7 +290,7 @@ The index’s Illustrations section holds one brief per library role (`CHEATSHEE
 - `isometric-device` (`briefs/isometric-device.json`): a handheld device; hover lifts a part, the screen accented.
 - `exploded-assembly` (`briefs/exploded-assembly.json`): one keyboard key pulled apart along its press axis; `explode` behaviour, the stem accented.
 - `annotated-mechanism` (`briefs/annotated-mechanism.json`): a belt drive with a boxed centre-distance dimension; the belt is two fixed tube parts split where it passes behind each pulley, so the painter never orders one chunk both in front of and behind a pulley; the driven pulley accented.
-- `cutaway-section` (`briefs/cutaway-section.json`): an insulated pipe whose jacket and insulation are `cutaway` shells; the uncut carrier pipe accented (a focal with a `cutaway` paints its section faces in the accent, which A3 rejects).
+- `cutaway-section` (`briefs/cutaway-section.json`): a power cable whose outer sheath is the one `cutaway` shell, an open lathe (`closed: false`), with three uncut cores wholly inside it and the live core accented. Nothing passes through the shell and no shell sits inside another, so the audit reports no painter cycle: a capped shell’s end discs, a part that runs out through a shell, or a shell nested in another’s window each produce A5 cycles and draw out of order.
 - `isometric-pipeline` (`briefs/isometric-pipeline.json`): source, transform and deliver modules on a rail joined by arrows; the transform module and its incoming arrow accented.
 
 ```bash

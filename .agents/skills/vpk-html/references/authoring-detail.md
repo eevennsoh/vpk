@@ -85,7 +85,7 @@ Pass `hero` or give steps `figure`, never both; `buildStory()` throws on the mix
 
 **Name every asset with `label`.** An asset’s own `aria-label` is generic (“flowchart diagram primitive”), and it becomes the stage’s accessible name and the thumbnail name; give each asset step a `label` that says what this drawing shows. Inline SVG is named by its own `aria-label`.
 
-Twenty diagram assets carry `{{placeholders}}` inside the drawing ([CHEATSHEET](../CHEATSHEET.md) marks them †); the build throws, naming the asset, on any you leave. Never present an asset’s illustrative numbers as the material’s; the content IR coverage check (`--check-content`) cannot catch a chart whose marks disagree with its caption.
+Nineteen diagram assets carry `{{placeholders}}` inside the drawing ([CHEATSHEET](../CHEATSHEET.md) marks them †); the build throws, naming the asset, on any you leave. Never present an asset’s illustrative numbers as the material’s; the content IR coverage check (`--check-content`) cannot catch a chart whose marks disagree with its caption.
 
 ## The build file
 

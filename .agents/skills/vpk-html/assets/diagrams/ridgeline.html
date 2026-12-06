@@ -389,6 +389,44 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	stroke-width: 2.5;
 }
 
+/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
+   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
+   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
+   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+	transition:
+		fill 140ms var(--ease-out),
+		fill-opacity 140ms var(--ease-out),
+		stroke-opacity 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
+	fill-opacity: .35;
+	stroke-opacity: .45;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+	stroke-width: 1;
+}
+
 .vpk-chart-draw {
 	animation: vpk-chart-draw var(--vpk-chart-draw-duration) var(--ease-out) both;
 	animation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
@@ -1301,7 +1339,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2177,86 +2219,48 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">ridgeline · vpk-html diagram</p>
-    <h1>Search tickets concentrate earliest in the queue.</h1>
+    <h1>Search tickets get their first response soonest.</h1>
 
     <!-- ============================================================
          DATA START
-         Seven precomputed density profiles. X-axis: minutes to first response.
-         Search is the single focal row.
+         Seven precomputed density profiles, normalised per row. X-axis: minutes to first response.
+         One accent: the Search row.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="ridgeline-distribution" class="vpk-chart" data-vpk-chart aria-label="Ridgeline plot of first response times by queue" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="ridgeline-distribution" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Ridgeline plot of minutes to first response by support queue" viewBox="0 0 640 384" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="120" y1="330" x2="620" y2="330" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="120" y1="326" x2="120" y2="334" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="287" y1="326" x2="287" y2="334" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="453" y1="326" x2="453" y2="334" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="620" y1="326" x2="620" y2="334" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <text x="120" y="352" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
-          <text x="287" y="352" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">30</text>
-          <text x="453" y="352" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">60</text>
-          <text x="620" y="352" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">90 min</text>
+          <line x1="296" y1="52" x2="296" y2="342" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="456" y1="52" x2="456" y2="342" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="616" y1="52" x2="616" y2="342" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="136" y1="342" x2="616" y2="342" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="136" y="362" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="296" y="362" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">30</text>
+          <text x="456" y="362" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">60</text>
+          <text x="616" y="362" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">90 min</text>
+          <text x="124" y="88" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Billing</text>
+          <text x="124" y="126" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Auth</text>
+          <text x="124" y="164" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Search</text>
+          <text x="124" y="202" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Mobile</text>
+          <text x="124" y="240" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Integrations</text>
+          <text x="124" y="278" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Docs</text>
+          <text x="124" y="316" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Ops</text>
         </g>
-
-        <g data-series="density" aria-label="Billing response-time density">
-          <line x1="120" y1="90" x2="620" y2="90" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" d="M120 90 C168 88 184 68 226 66 C266 64 292 84 334 83 C410 82 490 88 620 90 L620 90 L120 90 Z" fill="var(--ill-fill-alt)" stroke="none"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 2;" d="M120 90 C168 88 184 68 226 66 C266 64 292 84 334 83 C410 82 490 88 620 90" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="density" style="--vpk-stagger-index: 4;" cx="226" cy="66" r="3.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.3" aria-label="Billing peak density, median 46 minutes" data-tooltip="Billing / peak density / median 46 min"/>
-          <text x="92" y="82" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Billing</text>
+        <g data-series="density" aria-label="Share of tickets by minutes to first response, one row per queue">
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" d="M136 92 C182.1 89.8 197.4 67.8 237.8 65.6 C276.2 63.4 301.1 85.4 341.4 84.3 C414.4 83.2 491.2 89.8 616 92 L616 92 L136 92 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-point aria-label="Billing: peaks at 19 minutes, median 46 minutes" data-tooltip="Billing · peak 19 min · median 46 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" d="M136 130 C174.4 127.8 191.7 105.8 226.2 103.6 C260.8 100.3 289.6 120.1 326.1 115.7 C385.6 109.1 472 125.6 616 130 L616 130 L136 130 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-point aria-label="Auth: peaks at 17 minutes, median 42 minutes" data-tooltip="Auth · peak 17 min · median 42 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" d="M136 168 C164.8 165.8 182.1 147.1 209 143.8 C237.8 139.4 258.9 158.1 291.5 155.9 C349.1 152.6 433.6 163.6 616 168 L616 168 L136 168 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="search" data-vpk-point aria-label="Search: peaks at 14 minutes, median 31 minutes" data-tooltip="Search · peak 14 min · median 31 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" d="M136 206 C184 203.8 214.7 179.6 255 177.4 C293.4 174.1 324.2 197.2 362.6 193.9 C431.7 187.3 514.2 200.5 616 206 L616 206 L136 206 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-point aria-label="Mobile: peaks at 22 minutes, median 50 minutes" data-tooltip="Mobile · peak 22 min · median 50 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" d="M136 244 C197.4 241.8 241.6 217.6 295.4 215.4 C337.6 214.3 366.4 233 408.6 229.7 C481.6 223.1 546.9 239.6 616 244 L616 244 L136 244 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-point aria-label="Integrations: peaks at 30 minutes, median 58 minutes" data-tooltip="Integrations · peak 30 min · median 58 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" d="M136 282 C166.7 279.8 189.8 255.6 232 252.3 C270.4 249 299.2 274.3 343.4 269.9 C399 264.4 504.6 276.5 616 282 L616 282 L136 282 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-point aria-label="Docs: peaks at 18 minutes, median 44 minutes" data-tooltip="Docs · peak 18 min · median 44 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" d="M136 320 C209 317.8 262.7 294.7 322.2 292.5 C366.4 290.3 397.1 312.3 445.1 307.9 C502.7 302.4 558.4 315.6 616 320 L616 320 L136 320 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-point aria-label="Ops: peaks at 35 minutes, median 63 minutes" data-tooltip="Ops · peak 35 min · median 63 min"/>
         </g>
-        <g data-series="density" aria-label="Auth response-time density">
-          <line x1="120" y1="125" x2="620" y2="125" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" d="M120 125 C160 123 178 103 214 101 C250 98 280 116 318 112 C380 106 470 121 620 125 L620 125 L120 125 Z" fill="var(--ill-fill-alt)" stroke="none"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 3;" d="M120 125 C160 123 178 103 214 101 C250 98 280 116 318 112 C380 106 470 121 620 125" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="density" style="--vpk-stagger-index: 5;" cx="214" cy="101" r="3.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.3" aria-label="Auth peak density, median 42 minutes" data-tooltip="Auth / peak density / median 42 min"/>
-          <text x="92" y="117" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Auth</text>
-        </g>
-        <g data-series="density" aria-label="Search response-time density">
-          <line x1="120" y1="160" x2="620" y2="160" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" d="M120 160 C150 158 168 141 196 138 C226 134 248 151 282 149 C342 146 430 156 620 160 L620 160 L120 160 Z" fill="var(--ill-tone2)" stroke="none"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 4;" d="M120 160 C150 158 168 141 196 138 C226 134 248 151 282 149 C342 146 430 156 620 160" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="density" style="--vpk-stagger-index: 6;" cx="196" cy="138" r="3.5" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.3" aria-label="Search peak density, median 31 minutes" data-tooltip="Search / peak density / median 31 min"/>
-          <text x="92" y="152" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Search</text>
-        </g>
-        <g data-series="density" aria-label="Mobile response-time density">
-          <line x1="120" y1="195" x2="620" y2="195" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" d="M120 195 C170 193 202 171 244 169 C284 166 316 187 356 184 C428 178 514 190 620 195 L620 195 L120 195 Z" fill="var(--ill-fill-alt)" stroke="none"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 5;" d="M120 195 C170 193 202 171 244 169 C284 166 316 187 356 184 C428 178 514 190 620 195" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="density" style="--vpk-stagger-index: 7;" cx="244" cy="169" r="3.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.3" aria-label="Mobile peak density, median 50 minutes" data-tooltip="Mobile / peak density / median 50 min"/>
-          <text x="92" y="187" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Mobile</text>
-        </g>
-        <g data-series="density" aria-label="Integrations response-time density">
-          <line x1="120" y1="230" x2="620" y2="230" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" d="M120 230 C184 228 230 206 286 204 C330 203 360 220 404 217 C480 211 548 226 620 230 L620 230 L120 230 Z" fill="var(--ill-fill-alt)" stroke="none"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 6;" d="M120 230 C184 228 230 206 286 204 C330 203 360 220 404 217 C480 211 548 226 620 230" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="density" style="--vpk-stagger-index: 8;" cx="286" cy="204" r="3.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.3" aria-label="Integrations peak density, median 58 minutes" data-tooltip="Integrations / peak density / median 58 min"/>
-          <text x="92" y="222" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Integrations</text>
-        </g>
-        <g data-series="density" aria-label="Docs response-time density">
-          <line x1="120" y1="265" x2="620" y2="265" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" d="M120 265 C152 263 176 241 220 238 C260 235 290 258 336 254 C394 249 504 260 620 265 L620 265 L120 265 Z" fill="var(--ill-fill-alt)" stroke="none"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 7;" d="M120 265 C152 263 176 241 220 238 C260 235 290 258 336 254 C394 249 504 260 620 265" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="density" style="--vpk-stagger-index: 9;" cx="220" cy="238" r="3.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.3" aria-label="Docs peak density, median 44 minutes" data-tooltip="Docs / peak density / median 44 min"/>
-          <text x="92" y="257" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Docs</text>
-        </g>
-        <g data-series="density" aria-label="Ops response-time density">
-          <line x1="120" y1="300" x2="620" y2="300" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" d="M120 300 C196 298 252 277 314 275 C360 273 392 293 442 289 C502 284 560 296 620 300 L620 300 L120 300 Z" fill="var(--ill-fill-alt)" stroke="none"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 8;" d="M120 300 C196 298 252 277 314 275 C360 273 392 293 442 289 C502 284 560 296 620 300" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="density" style="--vpk-stagger-index: 10;" cx="314" cy="275" r="3.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.3" aria-label="Ops peak density, median 63 minutes" data-tooltip="Ops / peak density / median 63 min"/>
-          <text x="92" y="292" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Ops</text>
-        </g>
-
         <g aria-hidden="true">
-          <line x1="198" y1="138" x2="262" y2="112" stroke="var(--ill-ink50)" stroke-width="1"/>
-          <text x="270" y="106" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Peak near 14 minutes</text>
-          <text x="270" y="121" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">and median at 31.</text>
+          <line x1="209" y1="143.8" x2="326" y2="143.8" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1"/>
+          <circle cx="209" cy="143.8" r="2" fill="var(--ill-line)"/>
+          <text x="332" y="147.8" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Peak 14 min</text>
         </g>
       </svg>
-      <figcaption>The Search queue has the earliest and narrowest response-time profile, while Ops and Integrations carry longer tails.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample support queue export, 1,260 tickets. Note: density curves are precomputed and normalized per row.</span></figcaption>
+      <figcaption><strong>Search tickets peak at 14 minutes, earlier than any other queue.</strong> Each row shows when one queue’s tickets got a first response; the higher the curve, the more tickets at that minute.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample support queue export, 1,260 tickets; curves normalised per row.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
@@ -2288,35 +2292,52 @@ section,
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
+		// One highlight for every chart: the pointed or focused point gets .is-active and the chart
+		// data-vpk-chart-active, so CSS can quieten the rest (references/charts.md). A touch tap keeps
+		// its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		function show(point, event) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			chart.setAttribute("data-vpk-chart-active", "");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			moveTooltip(tooltip, event, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			chart.removeAttribute("data-vpk-chart-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
 		points.forEach((point, pointIndex) => {
 			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => show(point, event));
+			point.addEventListener("pointerdown", event => show(point, event));
+			point.addEventListener("pointermove", event => {
+				if (point === active) moveTooltip(tooltip, event, point);
 			});
-			point.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-			point.addEventListener("pointerleave", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
+			point.addEventListener("pointerleave", event => {
+				if (event.pointerType !== "touch") hide(point);
 			});
-			point.addEventListener("focus", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
-			});
-			point.addEventListener("blur", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
+			point.addEventListener("focus", event => show(point, event));
+			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
 				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 				let nextIndex = pointIndex;
 				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;

@@ -415,6 +415,44 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	stroke-width: 2.5;
 }
 
+/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
+   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
+   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
+   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+	transition:
+		fill 140ms var(--ease-out),
+		fill-opacity 140ms var(--ease-out),
+		stroke-opacity 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
+	fill-opacity: .35;
+	stroke-opacity: .45;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+	stroke-width: 1;
+}
+
 .vpk-chart-draw {
 	animation: vpk-chart-draw var(--vpk-chart-draw-duration) var(--ease-out) both;
 	animation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
@@ -1893,8 +1931,8 @@ svg[data-vpk-illustration] {
 			<tr><th scope="row">Iso runtime block</th><td>48.6 KB</td></tr>
 			<tr><th scope="row">Hero region</th><td>95.0 KB: SVG 90.4 KB, live script 2.2 KB, data island 0.5 KB</td></tr>
 			<tr><th scope="row">Anatomy CSS and runtime blocks</th><td>39.2 KB: CSS 11.1 KB, runtime 28.1 KB</td></tr>
-			<tr><th scope="row">Shell, copy and this table</th><td>347.2 KB</td></tr>
-			<tr><th scope="row">Page total</th><td>560.7 KB</td></tr>
+			<tr><th scope="row">Shell, copy and this table</th><td>348.5 KB</td></tr>
+			<tr><th scope="row">Page total</th><td>562.1 KB</td></tr>
 		</table>
 	</section>
 </main>

@@ -389,6 +389,44 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	stroke-width: 2.5;
 }
 
+/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
+   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
+   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
+   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+	transition:
+		fill 140ms var(--ease-out),
+		fill-opacity 140ms var(--ease-out),
+		stroke-opacity 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
+	fill-opacity: .35;
+	stroke-opacity: .45;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+	stroke-width: 1;
+}
+
 .vpk-chart-draw {
 	animation: vpk-chart-draw var(--vpk-chart-draw-duration) var(--ease-out) both;
 	animation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
@@ -1301,7 +1339,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2177,80 +2219,56 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">histogram · vpk-html diagram</p>
-    <h1>Most onboarding sessions finish before the 25-minute mean.</h1>
+    <h1>The most common onboarding session lasts 15 to 20 minutes.</h1>
 
     <!-- ============================================================
          DATA START
-         Histogram with explicit zero baseline, mean reference line,
-         and dashed cumulative step layer.
+         Histogram: sessions per five-minute band, 155 sessions. One accent: the modal band (15–20 min).
+         Mean 19.9 min from the band midpoints.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="histogram-distribution" class="vpk-chart" data-vpk-chart aria-label="Histogram of onboarding session length" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="histogram-distribution" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Histogram of onboarding session length in five-minute bands" viewBox="0 0 640 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="70" y1="310" x2="610" y2="310" stroke="var(--ill-line)" stroke-width="0.9"/>
-          <line x1="70" y1="250" x2="610" y2="250" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="190" x2="610" y2="190" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="130" x2="610" y2="130" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="70" x2="610" y2="70" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <text x="60" y="314" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">0</text>
-          <text x="60" y="254" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">10</text>
-          <text x="60" y="194" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">20</text>
-          <text x="60" y="134" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">30</text>
-          <text x="60" y="74" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">40</text>
-          <text x="18" y="190" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 18 190)" text-anchor="middle">SESSIONS</text>
-          <text x="102" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">0-5</text>
-          <text x="160" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">5-10</text>
-          <text x="218" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">10-15</text>
-          <text x="276" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">15-20</text>
-          <text x="334" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">20-25</text>
-          <text x="392" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">25-30</text>
-          <text x="450" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">30-35</text>
-          <text x="508" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">35-40</text>
-          <text x="566" y="334" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">40-45</text>
-          <text x="346" y="360" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">SESSION LENGTH, MINUTES</text>
+          <line x1="64" y1="256" x2="616" y2="256" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="260" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">10</text>
+          <line x1="64" y1="196" x2="616" y2="196" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="200" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">20</text>
+          <line x1="64" y1="136" x2="616" y2="136" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="140" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">30</text>
+          <line x1="64" y1="76" x2="616" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="80" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">40</text>
+          <line x1="64" y1="316" x2="616" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Sessions</text>
+          <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="125.3" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
+          <text x="186.7" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10</text>
+          <text x="248" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">15</text>
+          <text x="309.3" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">20</text>
+          <text x="370.7" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
+          <text x="432" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">30</text>
+          <text x="493.3" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">35</text>
+          <text x="554.7" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">40</text>
+          <text x="616" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">45 min</text>
         </g>
-
-        <g data-series="frequency" aria-label="Session count by time bin">
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 1;" x="82" y="274" width="40" height="36" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="0-5 minutes, 6 sessions" data-tooltip="0-5 min / 6 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 2;" x="140" y="226" width="40" height="84" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="5-10 minutes, 14 sessions" data-tooltip="5-10 min / 14 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 3;" x="198" y="142" width="40" height="168" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="10-15 minutes, 28 sessions" data-tooltip="10-15 min / 28 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 4;" x="256" y="106" width="40" height="204" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="15-20 minutes, 34 sessions" data-tooltip="15-20 min / 34 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 5;" x="314" y="130" width="40" height="180" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="20-25 minutes, 30 sessions" data-tooltip="20-25 min / 30 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 6;" x="372" y="178" width="40" height="132" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="25-30 minutes, 22 sessions" data-tooltip="25-30 min / 22 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 7;" x="430" y="238" width="40" height="72" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="30-35 minutes, 12 sessions" data-tooltip="30-35 min / 12 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 8;" x="488" y="274" width="40" height="36" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="35-40 minutes, 6 sessions" data-tooltip="35-40 min / 6 sessions"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="frequency" style="--vpk-stagger-index: 9;" x="546" y="292" width="40" height="18" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-frame)" stroke-width="1" aria-label="40-45 minutes, 3 sessions" data-tooltip="40-45 min / 3 sessions"/>
-          <text class="vpk-chart-reveal" x="276" y="96" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 11;">bin count</text>
+        <g data-series="sessions" aria-label="Sessions per five-minute band">
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" x="65.5" y="280" width="58.3" height="36" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="0–5 min: 6 sessions" data-tooltip="0–5 min · 6 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" x="126.8" y="232" width="58.3" height="84" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="5–10 min: 14 sessions" data-tooltip="5–10 min · 14 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" x="188.2" y="148" width="58.3" height="168" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="10–15 min: 28 sessions" data-tooltip="10–15 min · 28 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" x="249.5" y="112" width="58.3" height="204" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="mode" data-vpk-point aria-label="15–20 min: 34 sessions" data-tooltip="15–20 min · 34 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" x="310.8" y="136" width="58.3" height="180" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="20–25 min: 30 sessions" data-tooltip="20–25 min · 30 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 6;" x="372.2" y="184" width="58.3" height="132" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="25–30 min: 22 sessions" data-tooltip="25–30 min · 22 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 7;" x="433.5" y="244" width="58.3" height="72" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="30–35 min: 12 sessions" data-tooltip="30–35 min · 12 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 8;" x="494.8" y="280" width="58.3" height="36" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="35–40 min: 6 sessions" data-tooltip="35–40 min · 6 sessions"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 9;" x="556.2" y="298" width="58.3" height="18" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="40–45 min: 3 sessions" data-tooltip="40–45 min · 3 sessions"/>
         </g>
-
-        <g data-series="cumulative" aria-label="Cumulative share of sessions">
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 760; --vpk-stagger-index: 3;" d="M82 300.4 L122 300.4 L122 278.8 L180 278.8 L180 235.6 L238 235.6 L238 182.8 L296 182.8 L296 137.2 L354 137.2 L354 103.6 L412 103.6 L412 84.4 L470 84.4 L470 74.8 L528 74.8 L528 70.0 L586 70.0" fill="none" stroke="var(--muted-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 4;" cx="122" cy="300.4" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 0-5 minutes is 4 percent" data-tooltip="Cumulative through 0-5 min / 4%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 5;" cx="180" cy="278.8" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 5-10 minutes is 13 percent" data-tooltip="Cumulative through 5-10 min / 13%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 6;" cx="238" cy="235.6" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 10-15 minutes is 31 percent" data-tooltip="Cumulative through 10-15 min / 31%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 7;" cx="296" cy="182.8" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 15-20 minutes is 53 percent" data-tooltip="Cumulative through 15-20 min / 53%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 8;" cx="354" cy="137.2" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 20-25 minutes is 72 percent" data-tooltip="Cumulative through 20-25 min / 72%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 9;" cx="412" cy="103.6" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 25-30 minutes is 86 percent" data-tooltip="Cumulative through 25-30 min / 86%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 10;" cx="470" cy="84.4" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 30-35 minutes is 94 percent" data-tooltip="Cumulative through 30-35 min / 94%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 11;" cx="528" cy="74.8" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 35-40 minutes is 98 percent" data-tooltip="Cumulative through 35-40 min / 98%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="cumulative" style="--vpk-stagger-index: 12;" cx="586" cy="70.0" r="3" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.4" aria-label="Cumulative share after 40-45 minutes is 100 percent" data-tooltip="Cumulative through 40-45 min / 100%"/>
-          <text class="vpk-chart-reveal" x="594" y="58" fill="var(--muted-text)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 13;" text-anchor="end">cumulative 100%</text>
-        </g>
-
         <g aria-hidden="true">
-          <line x1="318" y1="64" x2="318" y2="310" stroke="var(--focal)" stroke-width="1.4"/>
-          <line x1="318" y1="108" x2="374" y2="84" stroke="var(--ill-ink50)" stroke-width="1"/>
-          <text x="382" y="78" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Mean 21 min</text>
-          <text x="382" y="93" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">tail lifts the average.</text>
+          <line x1="308.3" y1="316" x2="308.3" y2="62" stroke="var(--ill-line)" stroke-width="1" stroke-dasharray="4 3"/>
+          <text x="314.3" y="64" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Mean 20 min</text>
+          <text x="278.7" y="104" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">34</text>
         </g>
       </svg>
-      <div class="vpk-chart-legend" aria-label="Histogram layer controls">
-        <button type="button" data-vpk-legend-toggle data-series="frequency" aria-controls="histogram-distribution" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Bin count</button>
-        <button type="button" data-vpk-legend-toggle data-series="cumulative" aria-controls="histogram-distribution" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Cumulative share</button>
-      </div>
-      <figcaption>The modal session is 15-20 minutes, but a small right tail pulls the mean past 20 minutes.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample onboarding telemetry, 155 sessions. Note: cumulative share is scaled to the chart height, not the count axis.</span></figcaption>
+      <figcaption><strong>34 of 155 sessions end between 15 and 20 minutes.</strong> Each bar counts the sessions that ended in a five-minute band; the dashed line is the mean.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample onboarding telemetry, 155 sessions.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
@@ -2282,35 +2300,52 @@ section,
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
+		// One highlight for every chart: the pointed or focused point gets .is-active and the chart
+		// data-vpk-chart-active, so CSS can quieten the rest (references/charts.md). A touch tap keeps
+		// its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		function show(point, event) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			chart.setAttribute("data-vpk-chart-active", "");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			moveTooltip(tooltip, event, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			chart.removeAttribute("data-vpk-chart-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
 		points.forEach((point, pointIndex) => {
 			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => show(point, event));
+			point.addEventListener("pointerdown", event => show(point, event));
+			point.addEventListener("pointermove", event => {
+				if (point === active) moveTooltip(tooltip, event, point);
 			});
-			point.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-			point.addEventListener("pointerleave", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
+			point.addEventListener("pointerleave", event => {
+				if (event.pointerType !== "touch") hide(point);
 			});
-			point.addEventListener("focus", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
-			});
-			point.addEventListener("blur", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
+			point.addEventListener("focus", event => show(point, event));
+			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
 				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 				let nextIndex = pointIndex;
 				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;

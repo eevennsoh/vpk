@@ -418,6 +418,44 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	stroke-width: 2.5;
 }
 
+/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
+   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
+   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
+   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+	transition:
+		fill 140ms var(--ease-out),
+		fill-opacity 140ms var(--ease-out),
+		stroke-opacity 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
+	fill-opacity: .35;
+	stroke-opacity: .45;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+	stroke-width: 1;
+}
+
 .vpk-chart-draw {
 	animation: vpk-chart-draw var(--vpk-chart-draw-duration) var(--ease-out) both;
 	animation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
@@ -2797,35 +2835,52 @@ section,
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
+		// One highlight for every chart: the pointed or focused point gets .is-active and the chart
+		// data-vpk-chart-active, so CSS can quieten the rest (references/charts.md). A touch tap keeps
+		// its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		function show(point, event) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			chart.setAttribute("data-vpk-chart-active", "");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			moveTooltip(tooltip, event, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			chart.removeAttribute("data-vpk-chart-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
 		points.forEach((point, pointIndex) => {
 			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => show(point, event));
+			point.addEventListener("pointerdown", event => show(point, event));
+			point.addEventListener("pointermove", event => {
+				if (point === active) moveTooltip(tooltip, event, point);
 			});
-			point.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-			point.addEventListener("pointerleave", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
+			point.addEventListener("pointerleave", event => {
+				if (event.pointerType !== "touch") hide(point);
 			});
-			point.addEventListener("focus", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
-			});
-			point.addEventListener("blur", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
+			point.addEventListener("focus", event => show(point, event));
+			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
 				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 				let nextIndex = pointIndex;
 				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;

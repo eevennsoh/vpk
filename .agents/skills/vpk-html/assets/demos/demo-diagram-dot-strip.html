@@ -418,6 +418,44 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	stroke-width: 2.5;
 }
 
+/* Flat-look charts (references/charts.md): white and lightest-tone marks on hairlines, one resting accent on the focal mark
+   (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
+   the pointed or focused point .is-active and the chart [data-vpk-chart-active]; the point takes the accent and the other
+   points quieten through fill and stroke opacity, which the entry animations' opacity fill does not hold. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+	transition:
+		fill 140ms var(--ease-out),
+		fill-opacity 140ms var(--ease-out),
+		stroke-opacity 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"][data-vpk-chart-active] [data-vpk-point]:not(.is-active) {
+	fill-opacity: .35;
+	stroke-opacity: .45;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
+	fill: var(--ill-accent);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+	stroke-width: 1;
+}
+
 .vpk-chart-draw {
 	animation: vpk-chart-draw var(--vpk-chart-draw-duration) var(--ease-out) both;
 	animation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
@@ -1330,7 +1368,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2342,65 +2384,57 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">dot strip · vpk-html diagram</p>
-    <h1>The pilot group sits beyond the peer cluster on readiness.</h1>
+    <h1>The VPK pilot scores 29 points above the peer median.</h1>
 
     <!-- ============================================================
          DATA START
-         Labeled dot strip with light vertical jitter. X-axis: readiness score.
+         One dot per team on a 0–100 readiness score; vertical offsets are fixed jitter and carry no value.
+         Dashed line: median of the 17 other teams (63). One accent: the VPK pilot.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="dot-strip-readiness" class="vpk-chart" data-vpk-chart aria-label="Dot strip comparing readiness scores across teams" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="dot-strip-readiness" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Dot strip of readiness scores, one dot per team" viewBox="0 0 640 270" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="80" y1="270" x2="620" y2="270" stroke="var(--ill-line)" stroke-width="0.9"/>
-          <line x1="80" y1="266" x2="80" y2="274" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="215" y1="266" x2="215" y2="274" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="350" y1="266" x2="350" y2="274" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="485" y1="266" x2="485" y2="274" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="620" y1="266" x2="620" y2="274" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <text x="80" y="294" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
-          <text x="215" y="294" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
-          <text x="350" y="294" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
-          <text x="485" y="294" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">75</text>
-          <text x="620" y="294" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">100</text>
-          <text x="350" y="320" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">READINESS SCORE</text>
+          <line x1="202" y1="116" x2="202" y2="224" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="340" y1="116" x2="340" y2="224" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="478" y1="116" x2="478" y2="224" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="616" y1="116" x2="616" y2="224" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="64" y1="224" x2="616" y2="224" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="64" y="244" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="202" y="244" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
+          <text x="340" y="244" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <text x="478" y="244" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">75</text>
+          <text x="616" y="244" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">100</text>
+          <text x="64" y="266" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Readiness score, out of 100</text>
+          <line x1="411.8" y1="120" x2="411.8" y2="200" stroke="var(--ill-line)" stroke-width="1" stroke-dasharray="4 3"/>
+          <text x="411.8" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Peer median 63</text>
         </g>
-
-        <g data-series="readiness" aria-label="Readiness score dots">
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 1;" cx="285.2" cy="204" r="4.8" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="Legacy desk, readiness score 38" data-tooltip="Legacy desk / readiness 38"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 2;" cx="306.8" cy="191" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Ops north, readiness score 42" data-tooltip="Ops north / readiness 42"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 3;" cx="328.4" cy="218" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Support west, readiness score 46" data-tooltip="Support west / readiness 46"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 4;" cx="344.6" cy="202" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Forms, readiness score 49" data-tooltip="Forms / readiness 49"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 5;" cx="360.8" cy="188" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Docs hub, readiness score 52" data-tooltip="Docs hub / readiness 52"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 6;" cx="377.0" cy="224" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Partner sync, readiness score 55" data-tooltip="Partner sync / readiness 55"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 7;" cx="393.2" cy="207" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Billing, readiness score 58" data-tooltip="Billing / readiness 58"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 8;" cx="409.4" cy="193" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Search ops, readiness score 61" data-tooltip="Search ops / readiness 61"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 9;" cx="420.2" cy="218" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="QA desk, readiness score 63" data-tooltip="QA desk / readiness 63"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 10;" cx="447.2" cy="201" r="4.8" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="Peer median, readiness score 68" data-tooltip="Peer median / readiness 68"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 11;" cx="458.0" cy="184" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Commerce, readiness score 70" data-tooltip="Commerce / readiness 70"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 12;" cx="468.8" cy="221" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Mobile, readiness score 72" data-tooltip="Mobile / readiness 72"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 13;" cx="479.6" cy="206" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Infra, readiness score 74" data-tooltip="Infra / readiness 74"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 14;" cx="490.4" cy="191" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Growth, readiness score 76" data-tooltip="Growth / readiness 76"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 15;" cx="506.6" cy="217" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Data, readiness score 79" data-tooltip="Data / readiness 79"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 16;" cx="517.4" cy="202" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Platform, readiness score 81" data-tooltip="Platform / readiness 81"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 17;" cx="544.4" cy="188" r="4.8" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="Acme team, readiness score 86" data-tooltip="Acme team / readiness 86"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 18;" cx="576.8" cy="211" r="5.8" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2" aria-label="VPK pilot, readiness score 92" data-tooltip="VPK pilot / readiness 92"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="readiness" style="--vpk-stagger-index: 19;" cx="587.6" cy="196" r="4.2" fill="var(--ill-tone3)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Launch, readiness score 94" data-tooltip="Launch / readiness 94"/>
+        <g data-series="readiness" aria-label="One dot per team">
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 0;" cx="273.8" cy="160" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Legacy desk: readiness 38" data-tooltip="Legacy desk · 38"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 0;" cx="295.8" cy="151" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Ops north: readiness 42" data-tooltip="Ops north · 42"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" cx="317.9" cy="169" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Support west: readiness 46" data-tooltip="Support west · 46"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" cx="334.5" cy="160" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Forms: readiness 49" data-tooltip="Forms · 49"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" cx="351" cy="151" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Docs hub: readiness 52" data-tooltip="Docs hub · 52"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" cx="367.6" cy="169" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Partner sync: readiness 55" data-tooltip="Partner sync · 55"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" cx="384.2" cy="160" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Billing: readiness 58" data-tooltip="Billing · 58"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" cx="400.7" cy="151" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Search ops: readiness 61" data-tooltip="Search ops · 61"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" cx="411.8" cy="169" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="QA desk: readiness 63" data-tooltip="QA desk · 63"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" cx="450.4" cy="160" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Commerce: readiness 70" data-tooltip="Commerce · 70"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" cx="461.4" cy="151" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Mobile: readiness 72" data-tooltip="Mobile · 72"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" cx="472.5" cy="169" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Infra: readiness 74" data-tooltip="Infra · 74"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" cx="483.5" cy="160" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Growth: readiness 76" data-tooltip="Growth · 76"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" cx="500.1" cy="151" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Data: readiness 79" data-tooltip="Data · 79"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" cx="511.1" cy="169" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Platform: readiness 81" data-tooltip="Platform · 81"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" cx="538.7" cy="160" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Acme team: readiness 86" data-tooltip="Acme team · 86"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" cx="571.8" cy="160" r="5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="pilot" data-vpk-point aria-label="VPK pilot: readiness 92" data-tooltip="VPK pilot · 92"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" cx="582.9" cy="169" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-point aria-label="Launch: readiness 94" data-tooltip="Launch · 94"/>
         </g>
-
         <g aria-hidden="true">
-          <line x1="285.2" y1="204" x2="234" y2="148" stroke="var(--ill-ink50)" stroke-width="1"/>
-          <text x="142" y="142" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">Legacy desk: 38</text>
-          <line x1="447.2" y1="201" x2="430" y2="132" stroke="var(--ill-ink50)" stroke-width="1"/>
-          <text x="376" y="126" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">Peer median: 68</text>
-          <line x1="544.4" y1="188" x2="518" y2="108" stroke="var(--ill-ink50)" stroke-width="1"/>
-          <text x="482" y="102" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">Acme: 86</text>
-          <line x1="576.8" y1="211" x2="576" y2="158" stroke="var(--ill-ink50)" stroke-width="1"/>
-          <text x="496" y="152" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">VPK pilot: 92</text>
+          <line x1="571.8" y1="155" x2="571.8" y2="100" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1"/>
+          <circle cx="571.8" cy="155" r="2" fill="var(--ill-line)"/>
+          <text x="571.8" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">VPK pilot 92</text>
         </g>
       </svg>
-      <figcaption>The pilot group is separated from the main peer cluster and lands eight points below the maximum observed score.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample readiness survey, 19 teams. Note: vertical position is light jitter; the x-axis carries the measure.</span></figcaption>
+      <figcaption><strong>VPK pilot 92, peers 63.</strong> Each dot is one team’s readiness score; the dashed line is the median of the other 17 teams, and the small vertical offsets only keep dots apart.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample readiness survey, 18 teams.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
@@ -2432,35 +2466,52 @@ section,
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
+		// One highlight for every chart: the pointed or focused point gets .is-active and the chart
+		// data-vpk-chart-active, so CSS can quieten the rest (references/charts.md). A touch tap keeps
+		// its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		function show(point, event) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			chart.setAttribute("data-vpk-chart-active", "");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			moveTooltip(tooltip, event, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			chart.removeAttribute("data-vpk-chart-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
 		points.forEach((point, pointIndex) => {
 			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => show(point, event));
+			point.addEventListener("pointerdown", event => show(point, event));
+			point.addEventListener("pointermove", event => {
+				if (point === active) moveTooltip(tooltip, event, point);
 			});
-			point.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-			point.addEventListener("pointerleave", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
+			point.addEventListener("pointerleave", event => {
+				if (event.pointerType !== "touch") hide(point);
 			});
-			point.addEventListener("focus", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
-			});
-			point.addEventListener("blur", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
+			point.addEventListener("focus", event => show(point, event));
+			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
 				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 				let nextIndex = pointIndex;
 				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;

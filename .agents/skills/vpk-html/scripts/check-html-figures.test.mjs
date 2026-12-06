@@ -46,3 +46,33 @@ test("validateHtmlString reports the url rule through its SVG grammar failure", 
 	const page = `<!doctype html><html><head><style>x{}</style></head><body><main>${svg('<path d="M0 0L5 5Z" fill="url(#vpk-x)"/>')}</main></body></html>`;
 	assert.ok(validateHtmlString(page).failures.some(failure => /that is not a local <pattern>/.test(failure)));
 });
+
+// Flat-look charts (references/charts.md § the chart look): in a chart the accent is one focal role, and only in a flat chart.
+const flat = body => `<svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" viewBox="0 0 10 10" aria-label="x" fill="none">${body}</svg>`;
+const BAR = 'width="2" height="5" rx="1" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"';
+
+test("a flat chart may paint its one focal role in the accent", () => {
+	assert.equal(grammar(flat(`<rect x="0" ${BAR} fill="var(--ill-tone1)"/><rect x="3" ${BAR} fill="var(--ill-accent)" data-vpk-focal="mode"/><line x1="3" x2="5" y1="2" y2="2" stroke="var(--ill-accent-ink)" stroke-width="1.5" data-vpk-focal="mode"/>`)), "");
+	assert.equal(grammar(flat(`<circle cx="2" cy="2" r="4" fill="var(--surface-raised)" stroke="var(--ill-line)" stroke-width="1"/><circle cx="6" cy="2" r="2" fill="var(--ill-line)"/>`)), "", "white dots and a leader dot pass");
+});
+
+test("a second resting accent role, an unmarked accent or accent outside a flat chart fails", () => {
+	assert.match(grammar(flat(`<rect ${BAR} fill="var(--ill-accent)" data-vpk-focal="a"/><circle cx="2" cy="2" r="4" fill="var(--ill-accent)" data-vpk-focal="b"/>`)), /2 resting accent roles \(a, b\)/);
+	assert.match(grammar(flat(`<rect ${BAR} fill="var(--ill-accent)"/>`)), /paints the accent without data-vpk-focal/);
+	assert.match(grammar(`<svg data-vpk-chart viewBox="0 0 10 10" aria-label="x"><rect width="2" height="2" style="fill: var(--ill-accent)" data-vpk-focal="a"/></svg>`), /--ill-accent in a chart paints only a flat chart's focal mark/, "a chart without the flat look");
+	assert.match(grammar(`<svg class="vpk-chart" data-vpk-chart viewBox="0 0 10 10" aria-label="x"><rect width="2" height="2" fill="var(--ill-accent)"/></svg>`), /in a chart paints only/, "an unmarked accent in a non-flat chart");
+	assert.equal(grammar('<svg data-vpk-iso viewBox="0 0 10 10" aria-label="x"><rect width="2" height="2" fill="var(--ill-accent)"/></svg>'), "", "iso roots keep their own audit (A3)");
+	assert.equal(grammar('<svg class="story-figures-svg" viewBox="0 0 10 10" aria-label="x"><svg viewBox="0 0 10 10" aria-hidden="true" data-vpk-chart-look="flat"><rect width="2" height="2" fill="var(--ill-accent)" data-vpk-focal="a"/></svg></svg>'), "", "a story stage wrapping a still chart keeps its focal accent");
+});
+
+test("a flat chart fails on a mid or dark grey face, a hex colour, a gradient or a filter", () => {
+	for (const face of ["var(--ill-tone3)", "var(--focal)", "var(--ill-line)", "var(--ill-ink50)", "var(--muted-text)", "var(--ill-guide)"]) {
+		assert.match(grammar(flat(`<rect ${BAR} fill="${face}"/>`)), /is a mid or dark face/, face);
+	}
+	assert.match(grammar(flat('<circle cx="2" cy="2" r="4" style="fill: var(--ill-tone3)"/>')), /is a mid or dark face/, "style attribute");
+	assert.match(grammar(flat('<path d="M0 0L5 5Z" fill="var(--ink)"/>')), /is a mid or dark face/);
+	assert.equal(grammar(flat('<text x="1" y="1" fill="var(--ill-line)" font-family="Geist Mono, monospace">1</text>')), "", "text is not a face");
+	assert.match(grammar(flat('<rect width="2" height="2" fill="#fca700"/>')), /must use grayscale figure tokens/);
+	assert.match(grammar(flat('<defs><linearGradient id="g"/></defs><rect width="2" height="2" fill="var(--ill-tone1)"/>')), /must not use gradients, filters, or drop shadows/);
+	assert.match(grammar(flat('<rect width="2" height="2" fill="var(--ill-tone1)" filter="url(#f)"/>')), /must not use gradients, filters, or drop shadows/);
+});

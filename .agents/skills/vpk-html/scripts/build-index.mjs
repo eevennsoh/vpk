@@ -25,7 +25,7 @@ export const ASSET_GROUPS = [
 			["illustrations/isometric-device.html", "Handheld device"],
 			["illustrations/exploded-assembly.html", "Keyboard key anatomy"],
 			["illustrations/annotated-mechanism.html", "Belt drive"],
-			["illustrations/cutaway-section.html", "Insulated pipe cutaway"],
+			["illustrations/cutaway-section.html", "Power cable cutaway"],
 			["illustrations/isometric-pipeline.html", "Content pipeline"],
 		],
 	},

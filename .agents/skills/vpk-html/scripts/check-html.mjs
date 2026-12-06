@@ -234,6 +234,43 @@ function collectSvgColorIssues(svg, baseLine) {
 	return issues;
 }
 
+// Flat-look charts (references/charts.md § the chart look). In a chart (a data-vpk-chart root) the accent pair paints only the
+// focal mark, and only when the chart is marked data-vpk-chart-look="flat": every accent-painted element carries data-vpk-focal,
+// all with one value (one resting accent role; the hover highlight comes from the shared stylesheet, not the markup). A flat
+// chart's faces are white or the lightest tones; a leader dot (a circle of r ≤ 2.5) is line work, not a face. Other SVG is out of
+// scope: an iso root has its own audit, and a story stage is a plain <svg> wrapping nested figures that keep their accent.
+const ACCENT_PAINT = /var\(--ill-accent(?:-ink)?\)/;
+export const FLAT_CHART_FACES = Object.freeze(["none", "transparent", "var(--paper)", "var(--surface-raised)", "var(--ill-tone1)", "var(--ill-tone2)", "var(--ill-fill-alt)", "var(--ill-accent)"]);
+const FACE_TAGS = new Set(["rect", "circle", "ellipse", "polygon", "path"]);
+
+function collectChartLookIssues(svg, baseLine) {
+	const root = svgRoot(svg);
+	if (isIsoRoot(svg) || !/\sdata-vpk-chart[\s>=]/.test(root)) return [];
+	const flat = /\sdata-vpk-chart-look=["']flat["']/.test(root);
+	const issues = [];
+	const roles = new Set();
+	for (const match of svg.matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
+		const [, name, attrs] = match;
+		if (/^(?:animate|animateTransform|animateMotion|set)$/i.test(name)) continue;
+		const at = `line ${baseLine + findLineNumber(svg, match.index) - 1}`;
+		const paints = [...attrs.matchAll(/\b(fill|stroke)=["']([^"']+)["']/gi), ...[...attrs.matchAll(/\bstyle=["']([^"']+)["']/gi)].flatMap(style => [...style[1].matchAll(/\b(fill|stroke)\s*:\s*([^;]+)/gi)])].map(([, property, value]) => [property.toLowerCase(), value.trim().replace(/\s+/g, " ")]);
+		if (paints.some(([, value]) => ACCENT_PAINT.test(value))) {
+			const role = /\sdata-vpk-focal=["']([^"']*)["']/.exec(attrs);
+			if (!flat) issues.push(`${at}: --ill-accent in a chart paints only a flat chart's focal mark (data-vpk-chart-look="flat", data-vpk-focal)`);
+			else if (!role) issues.push(`${at}: <${name}> paints the accent without data-vpk-focal; a flat chart's accent is its one focal role`);
+			else roles.add(role[1]);
+		}
+		if (!flat || !FACE_TAGS.has(name.toLowerCase())) continue;
+		const fill = paints.filter(([property]) => property === "fill").at(-1)?.[1];
+		if (fill === undefined || FLAT_CHART_FACES.includes(fill)) continue;
+		const r = Number(/\sr=["']([\d.]+)["']/.exec(attrs)?.[1]);
+		if (name.toLowerCase() === "circle" && r <= 2.5) continue;
+		issues.push(`${at}: <${name}> fill="${fill}" is a mid or dark face; a flat chart paints marks white or the lightest tones (${FLAT_CHART_FACES.slice(2, 6).join(", ")})`);
+	}
+	if (roles.size > 1) issues.push(`line ${baseLine}: flat chart has ${roles.size} resting accent roles (${[...roles].join(", ")}); keep one focal role`);
+	return issues;
+}
+
 const SMIL_PAINT_ATTRIBUTES = new Set(["fill", "stroke", "stop-color", "color", "flood-color", "lighting-color"]);
 
 // SMIL paint animations (locked decision 2): every values item and from/to/by use grayscale figure tokens.
@@ -310,6 +347,7 @@ export function collectSvgGrammarIssues(source) {
 		}
 		issues.push(...collectSvgColorIssues(svg, baseLine));
 		issues.push(...collectSmilPaintIssues(svg, baseLine));
+		issues.push(...collectChartLookIssues(svg, baseLine));
 		issues.push(...collectSvgFontIssues(svg, baseLine));
 		issues.push(...collectSvgStrokeWidthIssues(svg, baseLine));
 		if (issues.length >= 12) return [`SVG grammar violations (${issues.slice(0, 12).join("; ")})`];

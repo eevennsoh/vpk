@@ -4,18 +4,32 @@ Owner of the chart assets’ look, motion and interaction for [SKILL.md](../SKIL
 
 In a story a chart is a still step figure: the kit strips the motion classes, tooltips and focus stops below, so the static chart must carry every label and value. The motion and interaction sections apply to the assets and their demos.
 
-## Charts take the paper look and stay grayscale
+## The chart look: readable first, grey tones and one accent
 
-Charts follow the one paper look in [paper system](paper-system.md) § 4: a step’s chart sits alone on the figure page, with no readout or card furniture of its own.
+A chart is a flat, conventional data chart that a reader understands in a few seconds: 2D geometry and axes so values read by position, in the iso kit’s language (white and lightest-tone faces, thin grey hairlines, one amber focal mark). It is never isometric or decorative. It sits alone on the figure page in the paper look of [paper system](paper-system.md) § 4. Staging: the six distribution charts (`box-plot`, `histogram`, `ridgeline`, `beeswarm`, `dot-strip`, `violin-plot`) carry this look; sections 6 to 9 of the gallery and the diagrams keep the earlier grayscale `--focal` look until the owner has reviewed this section.
+
+| Rule | Value |
+|---|---|
+| One message | The headline states the takeaway; the chart shows the one comparison that supports it; nothing else on the chart |
+| Values by position | A labelled value axis with units, a few `--ill-guide` grid lines at 0.5, no axis box, no tick clutter; conventional forms (a box plot looks like a box plot) |
+| Labels | Direct labels before legends; the focal mark labelled with its value; no label overlaps a label or a mark at 1280 px or 390 px; Geist Mono 11–12 in `--ill-ink50` (axes) and `--ill-line` (direct labels) |
+| Faces | Data marks `--ill-tone1` (areas) or `--surface-raised` (dots); never a mid or dark grey; two series by the lightest two tones, dash, marker shape or direct labels |
+| Lines | Mark outlines are the iso kit’s part edge: `color-mix(in srgb, var(--ill-line) 60%, var(--paper))`, `stroke-width="1"`; grid and axis quieter in `--ill-guide`; a median or mean rule may take `--ill-line` at 1–1.5 |
+| Focal | The one focal mark or series in `--ill-accent`, anything drawn on it in `--ill-accent-ink`, each carrying `data-vpk-focal="<role>"` with one role per chart; a chart with no focal has no accent |
+| Shapes | Rectangles `rx="3"`; a leader ends in a 2 px `--ill-line` dot on the mark |
+| Root | `class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat"`; the shared stylesheet declares the accent pair on it and owns the highlight |
+| Caption | A short bold lead-in, one sentence on how to read the chart, then the source |
 
 | Wrong | → Right |
 |---|---|
-| A hex fill, gradient, filter or drop shadow in the SVG | → token-only grayscale from `--ill-*`, `--rule`, `--ink`, `--muted-text` and `--focal` |
-| `--accent*` or `--link*` tokens inside a generated SVG | → the same grayscale tokens; accent belongs to the page, not the figure |
-| Heat tokens on a plain bar or line | → `--heat0` to `--heat4` only for heatmap-like density or intensity |
-| A new hue per series | → tone, dash, marker shape, stroke width, direct labels and layering |
-| Several marks competing for emphasis | → one darkest-ink focal role when the chart has a primary argument |
-| Proportional labels or `stroke-width="thin"` | → Geist Mono labels and numeric strokes within 0.5-2.5 |
+| A cumulative line, mean rule and three callouts over a histogram | → the bars and the mean; the headline names the one comparison |
+| A mid or dark grey box, bar or dot for the focal (`--ill-tone3`, `--focal`) | → `--ill-accent` with `data-vpk-focal`, everything else `--ill-tone1` or white |
+| Accent on two roles at rest (the focal bar and a second callout) | → one `data-vpk-focal` role; anything else in grey |
+| A hex fill, gradient, filter or drop shadow | → tokens only (check-html rejects them) |
+| Legend toggles to tell series apart | → direct labels; toggles only when the chart cannot be read without them |
+| An isometric or decorative chart | → flat; illustrations are for structure, not data |
+
+`check-html` enforces the mechanical half: in a chart (a `data-vpk-chart` root) `--ill-accent` paints only `data-vpk-focal` elements of a flat chart, all with one role, and a flat chart’s faces (rect, circle above r 2.5, ellipse, polygon, path) are `--paper`, `--surface-raised`, `--ill-tone1`, `--ill-tone2` or the accent (`scripts/check-html-figures.test.mjs`).
 
 ## Render the static chart first
 
@@ -44,17 +58,18 @@ Prefer these utilities. SMIL is allowed for motion they can’t express, under `
 
 ## Wire interaction through the inline chart runtime
 
-Use the inline `data-vpk-chart-runtime` pattern from `scripts/shared.mjs`. It is dependency-free and inline. `assets/diagrams/line-chart.html` is the worked scaffold: figure block, caption, direct value labels, focal mark, animation classes, tooltip hooks, legend toggles, `data-series` grouping and keyboard traversal.
+Use the inline `data-vpk-chart-runtime` pattern from `scripts/shared.mjs`. It is dependency-free and inline, and every chart gets the same behaviour from it: no per-chart script. `assets/diagrams/box-plot.html` is the worked flat-look scaffold (figure block, caption, direct value labels, one focal role, animation classes, grouped points); `assets/diagrams/line-chart.html` still shows legend toggles.
 
 | Element | Attributes | Runtime behavior |
 |---|---|---|
-| SVG root | `data-vpk-chart` | Scopes the runtime |
+| SVG root | `data-vpk-chart` (`data-vpk-chart-look="flat"` for the chart look) | Scopes the runtime |
 | Series group and each interactive point | `data-series="<id>"` | Groups marks for legend toggles |
-| Focusable data point | `data-vpk-point`, `aria-label`, `data-tooltip` | Adds `tabindex="0"` and `role="button"` when absent; Arrow keys move between points, Home and End jump to the first and last |
+| Focusable data point | `data-vpk-point`, `aria-label`, `data-tooltip` (label and exact value) | Adds `tabindex="0"` and `role="button"` when absent; Arrow keys move between points, Home and End jump to the first and last, Escape clears |
+| Highlight | runtime-set `.is-active` on the point, `data-vpk-chart-active` on the root | Pointer enter, focus or a touch tap shows the tooltip and marks the point; leaving, blur, Escape or a tap elsewhere restores the rest state. In a flat chart the point (or its `data-vpk-face` children, when the point is a `<g>`) takes `--ill-accent` and the other points drop to 35% fill and 45% stroke opacity; the focus ring is a 2 px `--focus-ring` outline |
 | Legend button | `data-vpk-legend-toggle data-series="<id>" aria-pressed="true"` | Toggling dims the matching series with `.is-muted` |
-| Tooltip | `role="tooltip"`, `.vpk-chart-tooltip` | Token-styled; appears on hover/focus only |
+| Tooltip | `role="tooltip"`, `.vpk-chart-tooltip` | Token-styled; appears on hover, focus or tap only |
 
-Keep direct labels in the SVG whenever they read better than a legend. Use legend toggles for series visibility, not as the only way to identify series.
+Keep direct labels in the SVG whenever they read better than a legend. Use legend toggles for series visibility, not as the only way to identify series. With JavaScript off the chart is complete: every value the headline needs is a direct label, the rest are in the axes.
 
 ## Catalog
 
@@ -65,10 +80,11 @@ Keep direct labels in the SVG whenever they read better than a legend. Use legen
 | `donut-chart` | Part-to-whole share when there are six or fewer slices. | Reveal slices and labels; focal slice may pulse once. Keep center label static-readable. |
 | `candlestick` | OHLC movement across ordered periods. | Reveal wick/body groups by period; tooltip each candle with open/high/low/close. |
 | `waterfall` | Positive and negative contributions from a start value to an end value. | Grow bridge bars in order; tooltip each bridge contribution and keep total labels visible. |
-| `box-plot` | Distribution spread, median, quartiles, whiskers, and outliers by group. | Draw whiskers and reveal boxes/points; tooltip group summary and labeled outliers. |
-| `histogram` | Frequency distribution and right/left-tail shape. | Grow bins from the baseline; optional cumulative line draws over the static bars. |
-| `ridgeline` | Multiple normalized distributions compared across rows. | Draw density curves row-by-row; tooltip each ridge with the named queue or cohort. |
-| `beeswarm` | Individual observations clustered along one measure without hiding density. | Reveal points with stagger; tooltip each point and keep jitter non-semantic. |
+| `box-plot` | Distribution spread, median, quartiles, whiskers, and outliers by group. | Grow each box group; tooltip the group summary and each outlier. |
+| `histogram` | Frequency distribution and right/left-tail shape. | Grow bins from the baseline; one mean rule, no cumulative overlay. |
+| `ridgeline` | Multiple normalized distributions compared across rows. | Reveal ridges row by row; tooltip each ridge with its queue, peak and median. |
+| `beeswarm` | Individual observations clustered along one measure without hiding density. | Reveal points with stagger; tooltip each point; the dodge is deterministic and carries no value. |
+| `violin-plot` | Distribution shapes compared by group, with each median. | Grow each violin; tooltip the median and middle half. |
 | `dot-strip` | Individual observations on a single axis with light jitter. | Reveal dots with stagger; tooltip each observation and use the x-axis as the only measure. |
 | `slope-chart` | Before/after rank or percentage change across named entities. | Draw each slope segment; tooltip endpoints and keep direct labels at both sides. |
 | `dumbbell` | Current-versus-target gaps by category. | Draw connector strokes and reveal both endpoint dots; tooltip gap size. |

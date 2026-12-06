@@ -64,7 +64,7 @@ Read the asset before you use it: each one brings its own labels and illustrativ
 | --- | --- |
 | Frequency distribution | `diagrams/histogram.html` |
 | Quartiles, whiskers, outliers | `diagrams/box-plot.html` |
-| Distribution shapes compared by group | `diagrams/violin-plot.html` † |
+| Distribution shapes compared by group | `diagrams/violin-plot.html` |
 | Multiple stacked distributions | `diagrams/ridgeline.html` |
 | Individual observations with density | `diagrams/beeswarm.html` |
 | One-dimensional individual observations | `diagrams/dot-strip.html` |
