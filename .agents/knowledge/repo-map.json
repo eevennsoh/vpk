@@ -4409,10 +4409,10 @@
 	},
 	"components": {
 		"summary": {
-			"manifestEntryCount": 455,
+			"manifestEntryCount": 456,
 			"categoryCount": 8,
 			"statusCounts": {
-				"live": 449,
+				"live": 450,
 				"frozen": 5,
 				"superseded": 1
 			}
@@ -6885,7 +6885,7 @@
 			},
 			{
 				"category": "visual",
-				"entryCount": 111,
+				"entryCount": 112,
 				"entries": [
 					{
 						"category": "visual",
@@ -7053,6 +7053,13 @@
 						"slug": "glass-tabs",
 						"name": "Glass Tabs",
 						"importPath": "@/components/visual/glass-tabs",
+						"status": "live"
+					},
+					{
+						"category": "visual",
+						"slug": "glassen",
+						"name": "Glassen",
+						"importPath": "@/components/visual/glassen",
 						"status": "live"
 					},
 					{

@@ -79,6 +79,9 @@ export const VISUAL_DEMOS: Record<string, ComponentType> = {
 	"glass-tabs": dynamic(() => import("../demos/visual/glass-tabs-demo"), {
 		ssr: false,
 	}),
+	glassen: dynamic(() => import("../demos/visual/glassen-demo"), {
+		ssr: false,
+	}),
 	glimm: dynamic(() => import("../demos/visual/glimm-demo"), {
 		ssr: false,
 	}),

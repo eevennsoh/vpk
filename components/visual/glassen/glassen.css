@@ -1,0 +1,9 @@
+.goop-orb[tabindex="0"]:focus-visible::after {
+	position: absolute;
+	inset: 18.5%;
+	border-radius: 50%;
+	outline: 2px solid var(--ds-border-focused);
+	outline-offset: 2px;
+	pointer-events: none;
+	content: "";
+}

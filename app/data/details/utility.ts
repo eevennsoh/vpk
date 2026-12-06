@@ -168,7 +168,7 @@ function TimelineExample() {
 			{ name: "GUI.Toggle", description: "Boolean switch row with optional helper text and value-key registration." },
 			{ name: "GUI.Select", description: "Compact segmented select for short option sets or dropdown select for larger/enriched options. Options support swatch, description, meta text, sticky option, and default reset." },
 			{ name: "GUI.SegmentedControl", description: "Compact option group for string or boolean values with optional Atlaskit icons." },
-			{ name: "GUI.TextInput", description: "Small labeled text input for strings and shader text fields." },
+			{ name: "GUI.TextInput", description: "Small labeled text input for strings. Use multiline for text with line breaks and maxLength to limit its length." },
 			{ name: "GUI.ColorInput", description: "String color input for hex or CSS colors with color picker, draft buffering for partial hex input, disabled state, default reset, and value-key registration." },
 			{ name: "GUI.ColorList", description: "Editable string[] color stop list with picker rows, add/remove controls, max color support, disabled state, and default reset." },
 			{ name: "GUI.RgbaColorInput", description: "RGBA unit tuple editor with alpha-aware swatch, alpha slider, HEX/RGB/HSL editing, and default reset." },
