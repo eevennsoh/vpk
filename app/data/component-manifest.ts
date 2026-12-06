@@ -829,6 +829,7 @@ export const VISUAL_COMPONENTS: ComponentManifestEntry[] = catalogEntries([
 		"@/components/website/demos/visual/shader-lab-effect-demo",
 	),
 	visualComponent("liquid-glass", "Liquid Glass", "@/components/website/demos/visual/shaders/liquid-glass"),
+	visualComponent("glassen", "Glassen", "@/components/visual/glassen"),
 	visualComponent("logo-glass", "Logo Glass", "@/components/website/demos/visual/shaders/logo-glass"),
 	visualComponent(
 		"glass-tabs",

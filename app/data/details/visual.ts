@@ -46,6 +46,7 @@ import { PIXELS_DETAIL } from "./visual/pixels";
 import { TRUCHET_DETAIL } from "./visual/truchet";
 import { FLUTED_GLASS_DETAIL } from "./visual/fluted-glass";
 import { LIQUID_GLASS_DETAIL } from "./visual/liquid-glass";
+import { GLASSEN_DETAIL } from "./visual/glassen";
 import { LOGO_GLASS_DETAIL } from "./visual/logo-glass";
 import { GLASS_TABS_DETAIL } from "./visual/glass-tabs";
 import { GLASS_SLIDER_DETAIL } from "./visual/glass-slider";
@@ -243,6 +244,7 @@ export const VISUAL_DETAILS: Record<string, ComponentDetail> = {
 	truchet: TRUCHET_DETAIL,
 	"fluted-glass": FLUTED_GLASS_DETAIL,
 	"liquid-glass": LIQUID_GLASS_DETAIL,
+	glassen: GLASSEN_DETAIL,
 	"logo-glass": LOGO_GLASS_DETAIL,
 	"glass-tabs": GLASS_TABS_DETAIL,
 	"glass-slider": GLASS_SLIDER_DETAIL,
