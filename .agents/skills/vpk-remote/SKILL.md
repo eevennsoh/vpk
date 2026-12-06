@@ -156,9 +156,9 @@ before naming a task or creating its worktree, and when deciding whether
    [references/claude-executor.md](references/claude-executor.md).
    Write that command to `run.sh` in the worker directory and launch it
    through the surface wrapper (see *Terminal surfaces*) rather than running
-   it bare, so the user can watch the worker in herdr. A writing task's
+   it bare, so the user can watch the worker in herdr or Rex. A writing task's
    worker launches with `--worktree "$tree"`, which opens it as its own
-   workspace in the herdr sidebar automatically, unless `--no-worktree`
+   herdr sidebar workspace (Rex: session) automatically, unless `--no-worktree`
    applies. Then there is no `$tree`: the worker runs in the current checkout
    as a tab in the planner's workspace, labelled per *Naming and worktree isolation*. Leave
    `--worktree` off only under `--no-worktree`.
@@ -170,8 +170,8 @@ before naming a task or creating its worktree, and when deciding whether
    An absent or empty report does **not** imply an absent diff: a worker killed mid-run may have already written
    every file. Always check `git status` in the task worktree before
    re-dispatching. After reading the report, close any leftover finished
-   worker tab (`herdr tab close <tab_id>`, from the wrapper's first JSON
-   line); never close the user's own tabs or the task's sidebar workspace.
+   tab (`herdr tab close <tab_id>`, Rex `rex window close <window_id>`, from the
+   wrapper's first JSON line); never close the user's tabs or the task's workspace.
 6. **Verify.** Inspect `git status` and `git diff` **in the task worktree**,
    run the brief's proof command if cheap (targeted `node --test`, a single
    grep). Delegate heavy verification (full `pnpm run lint &&
@@ -246,8 +246,8 @@ before any fan-out or when a writing task seems to want parallel workers.
 ## Terminal surfaces
 
 Launch every worker, advisor, and fan-out pane through the surface wrapper
-(background Bash; a Codex planner runs it in the foreground). Inside herdr it
-opens a labelled surface; outside herdr it runs the worker inline:
+(background Bash; a Codex planner runs it in the foreground). Inside herdr or
+Rex it opens a labelled surface; outside both it runs the worker inline:
 
 ```bash
 node scripts/agent-surface.js run \
@@ -255,7 +255,7 @@ node scripts/agent-surface.js run \
 ```
 
 Read [references/terminal-surfaces.md](references/terminal-surfaces.md) when
-choosing flags for a run shape, when the wrapper reports a herdr error, when
+choosing flags for a run shape, when the wrapper reports a herdr or Rex error, when
 the user asks for progress, or when reading pane status.
 
 ## Status

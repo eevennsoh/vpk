@@ -49,6 +49,7 @@ Next.js 16 (React 19, Tailwind CSS v4) + Express backend with AI SDK (Vercel), A
 | Architecture overview | `.agents/docs/architecture-overview.md` |
 | Extended workflows | `.agents/docs/workflows-extended.md` |
 | herdr panes, tabs, and agent topology | `.agents/docs/herdr.md`, `scripts/agent-surface.js` |
+| Rex sessions, windows, blocks, and program status | `.agents/docs/rex.md`, `scripts/agent-surface/rex.js` |
 | Step-by-step task playbooks | `.agents/docs/playbooks/` |
 | Cursor Cloud environment setup | `.agents/docs/cursor-cloud.md` |
 | Symphony orchestrator | `.agents/skills/vpk-symphony/SKILL.md`, `.agents/docs/symphony.md`, `WORKFLOW.md`, `scripts/symphony.sh` |
@@ -138,7 +139,7 @@ Selection priority: semantic shadcn/ADS utilities, accent Tailwind classes from 
 
 ### Debugging
 
-Inside herdr (`HERDR_ENV=1`), use the `herdr` skill and `herdr pane read <pane> --source recent-unwrapped` to inspect the failing pane before guessing. Outside herdr, run `pnpm run doctor` (preflight, ports, stack, env settings as SET/MISSING, `/api/health`; `--json`) and read the stack's output in `output/logs/<worktree>/dev.log`. Details: `.agents/docs/herdr.md`.
+Inside herdr (`HERDR_ENV=1`), use the `herdr` skill and `herdr pane read <pane> --source recent-unwrapped` to inspect the failing pane before guessing; inside Rex (`REX_BLOCK` set), `rex capture -s <session> -b <block> --trim --unwrap` (`.agents/docs/rex.md`). Otherwise, run `pnpm run doctor` (preflight, ports, stack, env settings as SET/MISSING, `/api/health`; `--json`) and read the stack's output in `output/logs/<worktree>/dev.log`. Details: `.agents/docs/herdr.md`.
 
 ## Gotchas
 

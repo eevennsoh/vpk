@@ -33,7 +33,9 @@ ai-api <claude|codex> [--model M] [--effort E]
 - `--dry-run` prints the exact command and changes nothing. `--new-window`
   opens the session in a new labelled **herdr tab** (`api-<model>`) in the
   caller's workspace when run inside herdr (`HERDR_ENV=1`), where herdr tracks
-  the agent's state; elsewhere it opens a new window of the macOS default
+  the agent's state; inside Rex (`REX_BLOCK` set, not herdr) it opens a new
+  labelled **window** in the caller's session without taking focus;
+  elsewhere it opens a new window of the macOS default
   terminal (whatever app opens `.command` files; Terminal.app unless changed). `--background
   "task"` runs headless instead: nothing opens. `ai-api` appends a verify step
   to the task (run the relevant test plus lint and typecheck where they exist,
@@ -78,7 +80,7 @@ session in the other app with a short summary as its first prompt instead.
    mid-conversation. Do not use `ai-api --background` from this skill: it
    detaches the run, so this session is never told when it finishes and cannot
    verify it. Tasks go to a worker instead.
-4. **Report exactly what was verified.** Outside herdr this opens a window of
+4. **Report exactly what was verified.** Outside herdr and Rex this opens a window of
    the default terminal, not a Codex desktop sidebar chat. A successful launcher
    exit proves that opening was requested after a route probe; it does not prove
    the interactive session answered. State the app, model, terminal location, and

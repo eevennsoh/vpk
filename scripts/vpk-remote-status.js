@@ -11,8 +11,8 @@
 //
 // Facts come from the main checkout's output/remote-{claude,gpt}/<name>/ directories
 // (task.json, runs.jsonl, run*.sh and their .start/.exit files, report.md and its
-// report-<k>.md snapshots), git, `gh`, `ps`, and herdr when
-// HERDR_ENV=1. A worker and its <name>-review[-n] advisor runs form one task, across both
+// report-<k>.md snapshots), git, `gh`, `ps`, and the terminal's surface labels: herdr when
+// HERDR_ENV=1, else Rex when REX_BLOCK is set (agent-surface's order). A worker and its <name>-review[-n] advisor runs form one task, across both
 // lanes. Every external command goes through one runner with a timeout; one that fails
 // records "unknown", never a negative fact such as "no process" or "no commits".
 
@@ -668,21 +668,36 @@ async function fetchPullRequests(runCommand, cwd, branches, { timeoutMs = GH_TIM
 	}
 }
 
-async function herdrLabels(runCommand, env) {
-	if (env.HERDR_ENV !== "1") return null;
-	const bin = env.HERDR_BIN_PATH || "herdr";
-	const [workspaces, tabs] = await Promise.all([
-		runCommand(bin, ["workspace", "list"]),
-		runCommand(bin, ["tab", "list"]),
-	]);
+// The labels of the surfaces agent-surface opens: herdr workspaces and tabs, or Rex
+// sessions and the caller's session's windows (task sessions, and group and one-off
+// windows). Null outside both, or when neither listing answered.
+async function surfaceLabels(runCommand, env) {
+	let listings;
+	if (env.HERDR_ENV === "1") {
+		const bin = env.HERDR_BIN_PATH || "herdr";
+		listings = [
+			[runCommand(bin, ["workspace", "list"]), (stdout) => JSON.parse(stdout).result.workspaces],
+			[runCommand(bin, ["tab", "list"]), (stdout) => JSON.parse(stdout).result.tabs],
+		];
+	} else if (env.REX_BLOCK) {
+		const bin = env.VPK_REX_BIN || "rex";
+		listings = [
+			[runCommand(bin, ["ls", "--json"]), (stdout) => JSON.parse(stdout).sessions],
+			[runCommand(bin, ["window", "ls", "-s", env.REX_BLOCK, "--json"]), (stdout) => JSON.parse(stdout).windows],
+		];
+	} else {
+		return null;
+	}
+	const results = await Promise.all(listings.map(([call]) => call));
 	const labels = new Set();
 	try {
-		if (workspaces.ok) for (const workspace of JSON.parse(workspaces.stdout).result.workspaces) labels.add(workspace.label);
-		if (tabs.ok) for (const tab of JSON.parse(tabs.stdout).result.tabs) labels.add(tab.label);
+		results.forEach((result, index) => {
+			if (result.ok) for (const item of listings[index][1](result.stdout)) labels.add(item.label);
+		});
 	} catch {
 		return null;
 	}
-	return workspaces.ok || tabs.ok ? labels : null;
+	return results.some((result) => result.ok) ? labels : null;
 }
 
 // One task per name. A worker directory joins its <name>-review[-n] advisors, and the same
@@ -784,7 +799,7 @@ async function collectStatus({ cwd = process.cwd(), runCommand = createRunner(),
 	const [processList, prs, labels] = await Promise.all([
 		runCommand("ps", ["-axo", "pid=,command="]),
 		fetchPullRequests(runCommand, mainCheckout, candidates),
-		herdrLabels(runCommand, env),
+		surfaceLabels(runCommand, env),
 	]);
 	const processes = processList.ok ? parseProcessList(processList.stdout).filter((proc) => proc.pid !== process.pid) : null;
 	base.observations = { ps: processes ? "ok" : "failed", branches: localBranches ? "ok" : "failed", gh: candidates.length === 0 ? "skipped" : prs ? "ok" : "failed" };
@@ -861,7 +876,7 @@ async function collectStatus({ cwd = process.cwd(), runCommand = createRunner(),
 			age: Number.isFinite(createdAt) ? formatAge(now - createdAt) : null,
 			lastActivityAt: lastActivity > 0 ? isoOrNull(lastActivity) : null,
 			idle: lastActivity > 0 ? formatAge(now - lastActivity) : null,
-			herdrOpen: labels ? taskDirs.some((dir) => labels.has(dir.name)) || labels.has(group.key) : null,
+			surfaceOpen: labels ? taskDirs.some((dir) => labels.has(dir.name)) || labels.has(group.key) : null,
 			runs,
 			reports: taskDirs.map((dir) => ({
 				dir: dir.name,

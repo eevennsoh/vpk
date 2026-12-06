@@ -61,7 +61,8 @@ foreground; see [planner-detection.md § Codex as the planner](planner-detection
 JSON event per line on **stdout**; `scripts/agent-stream-format.js` saves
 every event to `events.jsonl`, shows only a status in the pane, and writes
 the final `result` text to `report.md` — the analogue of codex's
-`--output-last-message`. The pane matches herdr's sidebar statuses:
+`--output-last-message`. The pane matches herdr's sidebar statuses (and Rex's
+program status words):
 
 ```text
 working · claude-opus-5[1m] · started 14:02

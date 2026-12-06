@@ -481,7 +481,7 @@ test("collectStatus groups a worker with its -review runs and reads legacy direc
 	assert.deepEqual([byName["vpk-fix-beta"].status, byName["vpk-fix-beta"].goal, byName["vpk-fix-beta"].kind], ["running", "", "worker"]);
 	assert.equal(byName["vpk-research-gamma"].status, "done (read-only)");
 	assert.equal(calls.filter(([command]) => command === "gh").length, 1, "one batched gh call");
-	assert.equal(calls.some(([command]) => command === "herdr"), false, "herdr skipped outside herdr");
+	assert.equal(calls.some(([command]) => command === "herdr" || command === "rex"), false, "no surface listing outside herdr and Rex");
 });
 
 test("collectStatus reports PR open and herdr surfaces", async () => {
@@ -496,9 +496,32 @@ test("collectStatus reports PR open and herdr surfaces", async () => {
 	};
 	const result = await collectStatus({ cwd: fixture.root, runCommand, env: { HERDR_ENV: "1" }, now: NOW });
 	const alpha = result.tasks.find((task) => task.name === "vpk-feat-alpha");
-	assert.deepEqual([alpha.status, alpha.nextAction, alpha.herdrOpen], ["PR open", "/vpk-git-ship --merge 7", true]);
+	assert.deepEqual([alpha.status, alpha.nextAction, alpha.surfaceOpen], ["PR open", "/vpk-git-ship --merge 7", true]);
 	assert.deepEqual(alpha.pr, { number: 7, state: "OPEN", url: "https://x/7" });
-	assert.equal(result.tasks.find((task) => task.name === "vpk-fix-beta").herdrOpen, false);
+	assert.equal(result.tasks.find((task) => task.name === "vpk-fix-beta").surfaceOpen, false);
+});
+
+test("collectStatus reads Rex session and window labels when only REX_BLOCK is set, and herdr's inside both", async () => {
+	const fixture = fixtureCheckout();
+	const { runCommand: base } = fakeRunner(fixture);
+	const calls = [];
+	const runCommand = async (command, args) => {
+		if (command === "rex" || command === "herdr") {
+			calls.push([command, ...args]);
+			if (command === "herdr") return { ok: true, stdout: JSON.stringify({ result: { workspaces: [], tabs: [] } }), stderr: "" };
+			const stdout = args[0] === "ls" ? { sessions: [{ label: "vpk-feat-alpha" }] } : { windows: [{ label: "vpk-research-gamma" }] };
+			return { ok: true, stdout: JSON.stringify(stdout), stderr: "" };
+		}
+		return base(command, args);
+	};
+	const result = await collectStatus({ cwd: fixture.root, runCommand, env: { REX_BLOCK: "block:planner" }, now: NOW });
+	const open = Object.fromEntries(result.tasks.map((task) => [task.name, task.surfaceOpen]));
+	assert.deepEqual(open, { "vpk-feat-alpha": true, "vpk-fix-beta": false, "vpk-research-gamma": true });
+	assert.deepEqual(calls, [["rex", "ls", "--json"], ["rex", "window", "ls", "-s", "block:planner", "--json"]]);
+
+	calls.length = 0;
+	await collectStatus({ cwd: fixture.root, runCommand, env: { HERDR_ENV: "1", REX_BLOCK: "block:planner" }, now: NOW });
+	assert.deepEqual(calls.map(([command]) => command), ["herdr", "herdr"]);
 });
 
 test("a gh failure reads unknown and never throws", async () => {
@@ -894,7 +917,7 @@ test("default output is the JSON facts, and --json prints the same", async () =>
 	assert.deepEqual(Object.keys(alpha), [
 		"name", "goal", "kind", "status", "nextAction", "pr",
 		"branch", "localBranch", "worktree", "worktreeExists", "dirty", "ahead", "aheadOfMergedPr",
-		"createdAt", "age", "lastActivityAt", "idle", "herdrOpen", "runs", "reports",
+		"createdAt", "age", "lastActivityAt", "idle", "surfaceOpen", "runs", "reports",
 	]);
 	assert.deepEqual([alpha.branch, alpha.worktree, alpha.age, alpha.idle], ["vpk/feat-alpha", fixture.tree, "2h 10m", "1h 0m"]);
 	assert.deepEqual(alpha.runs[0], {
