@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2397,112 +2401,205 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">bar chart · vpk-html diagram</p>
-    <h1>Landing link targets by type</h1>
+    <h1>Raw links doubled to 88 in 2024.</h1>
 
     <!-- ============================================================
          DATA START
-         Chart area: x=60 y=40 w=560 h=280 · base y=320
-         viewBox: 0 0 680 420
-         Groups: 4 · group-width=140 · bar-width=32 · gap=8
-         Scale: max=140 · 1 unit = 2px
-         Y-axis labels: 0/20/40/60/80/100/120/140
-         Series colors: brand=var(--focal)  olive=var(--muted-text)
+         Two series by year, 0–100. One accent: the 2024 Raw links bar, labelled with its value.
          ============================================================ -->
-    <svg aria-label="bar chart diagram primitive" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
+    <figure class="chart-figure">
+      <svg id="bar-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Grouped bar chart of Raw links and Demo links by year, 2021 to 2024" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <line x1="64" y1="253.5" x2="600" y2="253.5" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="257.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">25</text>
+          <line x1="64" y1="191" x2="600" y2="191" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="195" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+          <line x1="64" y1="128.5" x2="600" y2="128.5" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="132.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">75</text>
+          <line x1="64" y1="66" x2="600" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+          <line x1="64" y1="316" x2="600" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Value</text>
+          <text x="131" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">2021</text>
+          <text x="265" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">2022</text>
+          <text x="399" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">2023</text>
+          <text x="533" y="336" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">2024</text>
+        </g>
+        <g data-series="values" aria-label="Values by year">
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Raw links, 2021: 44" data-tooltip="Raw links · 2021 · 44" x="92" y="206" width="36" height="110" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Demo links, 2021: 32" data-tooltip="Demo links · 2021 · 32" x="134" y="236" width="36" height="80" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Raw links, 2022: 60" data-tooltip="Raw links · 2022 · 60" x="226" y="166" width="36" height="150" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Demo links, 2022: 48" data-tooltip="Demo links · 2022 · 48" x="268" y="196" width="36" height="120" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Raw links, 2023: 72" data-tooltip="Raw links · 2023 · 72" x="360" y="136" width="36" height="180" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Demo links, 2023: 64" data-tooltip="Demo links · 2023 · 64" x="402" y="156" width="36" height="160" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Raw links, 2024: 88" data-tooltip="Raw links · 2024 · 88" x="494" y="96" width="36" height="220" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="latest"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="Demo links, 2024: 76" data-tooltip="Demo links · 2024 · 76" x="536" y="126" width="36" height="190" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true">
+          <text x="512" y="88" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">88</text>
+          <line x1="512" y1="106" x2="580" y2="106" stroke="var(--ill-line)" stroke-width="0.5"/>
+          <circle cx="512" cy="106" r="2" fill="var(--ill-accent-ink)" data-vpk-focal="latest"/>
+          <text x="584" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Raw links</text>
+          <text x="584" y="140" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Demo links</text>
+        </g>
+      </svg>
+      <figcaption><strong>Raw links rose from 44 in 2021 to 88 in 2024, staying ahead of demo links every year.</strong> Each pair of bars compares the two series in one year against the left axis; the labels at the right name the pair.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample values.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
 
-      <!-- Canvas -->
-      <rect width="100%" height="100%" fill="var(--paper)"/>
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
 
-      <!-- Horizontal grid lines (y = 320 down to 40, step 40 = 20 units × 2px) -->
-      <line x1="60" y1="320" x2="620" y2="320" stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="60" y1="280" x2="620" y2="280" stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="60" y1="240" x2="620" y2="240" stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="60" y1="200" x2="620" y2="200" stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="60" y1="160" x2="620" y2="160" stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="60" y1="120" x2="620" y2="120" stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="60" y1="80"  x2="620" y2="80"  stroke="var(--rule)" stroke-width="0.8"/>
-      <line x1="60" y1="40"  x2="620" y2="40"  stroke="var(--rule)" stroke-width="0.8"/>
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
 
-      <!-- Y-axis labels -->
-      <text x="52" y="324" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">0</text>
-      <text x="52" y="284" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">20</text>
-      <text x="52" y="244" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">40</text>
-      <text x="52" y="204" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">60</text>
-      <text x="52" y="164" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">80</text>
-      <text x="52" y="124" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">100</text>
-      <text x="52" y="84"  fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">120</text>
-      <text x="52" y="44"  fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">140</text>
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
 
-      <!-- Y-axis unit label -->
-      <text x="16" y="184" fill="var(--subtlest-text)" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0" transform="rotate(-90 16 184)" text-anchor="middle">UNIT</text>
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-      <!-- X-axis baseline -->
-      <line x1="60" y1="320" x2="620" y2="320" stroke="var(--ink)" stroke-width="0.8"/>
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
 
-      <!-- ==================================================
-           BARS · replace values between DATA START / DATA END
-           Group centers: 130, 270, 410, 550
-           Series A (brand) bars at: 94/234/374/514 · h from base 320
-           Series B (olive) bars at: 134/274/414/554 · h from base 320
-           ================================================== -->
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
 
-      <!-- Group 1: x-label "2021" -->
-      <!-- Series A: value 44 → height 88, top y=232 -->
-      <rect x="94"  y="232" width="32" height="88" fill="var(--focal)" rx="2"/>
-      <!-- Series B: value 32 → height 64, top y=256 -->
-      <rect x="134" y="256" width="32" height="64" fill="var(--muted-text)" rx="2"/>
-
-      <!-- Group 2: x-label "2022" -->
-      <!-- Series A: value 60 → height 120, top y=200 -->
-      <rect x="234" y="200" width="32" height="120" fill="var(--focal)" rx="2"/>
-      <!-- Series B: value 48 → height 96, top y=224 -->
-      <rect x="274" y="224" width="32" height="96"  fill="var(--muted-text)" rx="2"/>
-
-      <!-- Group 3: x-label "2023" (focal) -->
-      <!-- Series A: value 72 → height 144, top y=176 -->
-      <rect x="374" y="176" width="32" height="144" fill="var(--focal)" rx="2"/>
-      <!-- Series B: value 64 → height 128, top y=192 -->
-      <rect x="414" y="192" width="32" height="128" fill="var(--muted-text)" rx="2"/>
-
-      <!-- Group 4: x-label "2024" -->
-      <!-- Series A: value 88 → height 176, top y=144 -->
-      <rect x="514" y="144" width="32" height="176" fill="var(--focal)" rx="2"/>
-      <!-- Series B: value 76 → height 152, top y=168 -->
-      <rect x="554" y="168" width="32" height="152" fill="var(--muted-text)" rx="2"/>
-
-      <!-- Data labels (top of each bar) -->
-      <text x="110" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle">44</text>
-      <text x="150" y="252" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">32</text>
-
-      <text x="250" y="196" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle">60</text>
-      <text x="290" y="220" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">48</text>
-
-      <text x="390" y="172" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle">72</text>
-      <text x="430" y="188" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">64</text>
-
-      <text x="530" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle">88</text>
-      <text x="570" y="164" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">76</text>
-
-      <!-- X-axis category labels (group centers) -->
-      <text x="130" y="340" fill="var(--ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">2021</text>
-      <text x="270" y="340" fill="var(--ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">2022</text>
-      <text x="410" y="340" fill="var(--ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">2023</text>
-      <text x="550" y="340" fill="var(--ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">2024</text>
-
-      <!-- ================================================== DATA END -->
-
-      <!-- Legend -->
-      <line x1="60" y1="368" x2="620" y2="368" stroke="var(--rule)" stroke-width="0.8"/>
-
-      <rect x="60" y="380" width="12" height="12" fill="var(--focal)" rx="2"/>
-      <text x="78" y="391" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace">Raw links</text>
-
-      <rect x="200" y="380" width="12" height="12" fill="var(--muted-text)" rx="2"/>
-      <text x="218" y="391" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace">Demo links</text>
-
-    </svg>
-
-    <p class="caption">The darkest-ink demo-link series confirms every landing target is now a filled demo file.</p>
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
   </div>
 </main>
 

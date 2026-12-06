@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <!-- ==================================================================
      DIAGRAM · grid-cartogram (vpk-html palette)
-     Hand-authored SVG primitive in the vpk-html Algebrica identity.
-     Drop the SVG block into a long-doc, portfolio, or design-system
-     payload via section.trustedHtml.
+     Flat-look chart (references/charts.md § The chart look): token-only
+     faces and hairlines, one focal accent, and the shared chart runtime
+     for the hover and focus highlight.
      ================================================================== -->
 <html lang="en" data-vpk-literal-double-braces="true" data-vpk-landing-demo="true" data-vpk-demo-source="diagram:grid-cartogram">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Office headcount becomes comparable when every region is built from equal tiles.">
+<meta name="description" content="East has the most people, 150 of the 550.">
 <meta name="generator" content="vpk-html">
-<title>Office headcount becomes comparable when every region is built from equal tiles. · grid-cartogram</title>
+<title>East has the most people, 150 of the 550. · grid-cartogram</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -1409,6 +1409,21 @@ h1 {
 	overflow: visible;
 }
 
+svg {
+	display: block;
+	min-width: 560px;
+	width: 100%;
+	height: auto;
+}
+
+.chart-figure {
+	overflow-x: auto;
+}
+
+.chart-figure > svg {
+	align-self: flex-start;
+}
+
 figcaption {
 	color: var(--muted-text);
 	font-size: 13px;
@@ -1557,119 +1572,230 @@ figcaption {
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">grid cartogram · vpk-html diagram</p>
-		<h1>Office headcount becomes comparable when every region is built from equal tiles.</h1>
-		<figure class="chart-figure">
-			<svg id="grid-cartogram-scaffold" class="vpk-chart" aria-label="Grid cartogram of regional office headcount using equal tiles" viewBox="0 0 720 430" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="Geist Mono, monospace">
-				<rect width="720" height="430" fill="var(--paper)"/>
-				<g aria-hidden="true">
-					<path d="M176 78 H514 V316 H176 Z" fill="none" stroke="var(--ill-frame)" stroke-width="1" stroke-dasharray="4 5"/>
-					<text x="82" y="91" fill="var(--ill-ink50)" font-size="10">25 people</text>
-					<text x="82" y="106" fill="var(--ill-ink50)" font-size="10">per tile</text>
-				</g>
-				<g aria-label="tiles easing from approximate geographic footprint into a cartogram grid">
-				<g transform="translate(0 0)" aria-label="West office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-58 -24; 0 0" begin="indefinite" data-vpk-begin="0ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="272" y="92" width="34" height="34" rx="5" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="West office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-50 -30; 0 0" begin="indefinite" data-vpk-begin="28ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="312" y="92" width="34" height="34" rx="5" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="West office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-42 -36; 0 0" begin="indefinite" data-vpk-begin="56ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="352" y="92" width="34" height="34" rx="5" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="West office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-48 -18; 0 0" begin="indefinite" data-vpk-begin="84ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="272" y="132" width="34" height="34" rx="5" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="West office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-40 -24; 0 0" begin="indefinite" data-vpk-begin="112ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="312" y="132" width="34" height="34" rx="5" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="East office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="54 -34; 0 0" begin="indefinite" data-vpk-begin="140ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="392" y="92" width="34" height="34" rx="5" fill="var(--heat4)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="East office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="62 -28; 0 0" begin="indefinite" data-vpk-begin="168ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="432" y="92" width="34" height="34" rx="5" fill="var(--heat4)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="East office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="46 -22; 0 0" begin="indefinite" data-vpk-begin="196ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="392" y="132" width="34" height="34" rx="5" fill="var(--heat4)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="East office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="54 -16; 0 0" begin="indefinite" data-vpk-begin="224ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="432" y="132" width="34" height="34" rx="5" fill="var(--heat4)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="East office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="38 -10; 0 0" begin="indefinite" data-vpk-begin="252ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="392" y="172" width="34" height="34" rx="5" fill="var(--heat4)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="East office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="46 -4; 0 0" begin="indefinite" data-vpk-begin="280ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="432" y="172" width="34" height="34" rx="5" fill="var(--heat4)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Central office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-6 -42; 0 0" begin="indefinite" data-vpk-begin="308ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="312" y="172" width="34" height="34" rx="5" fill="var(--heat2)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Central office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="0 -36; 0 0" begin="indefinite" data-vpk-begin="336ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="352" y="172" width="34" height="34" rx="5" fill="var(--heat2)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Central office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-10 -28; 0 0" begin="indefinite" data-vpk-begin="364ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="312" y="212" width="34" height="34" rx="5" fill="var(--heat2)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Central office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-4 -22; 0 0" begin="indefinite" data-vpk-begin="392ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="352" y="212" width="34" height="34" rx="5" fill="var(--heat2)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="South office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-32 42; 0 0" begin="indefinite" data-vpk-begin="420ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="272" y="212" width="34" height="34" rx="5" fill="var(--heat1)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="South office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-24 48; 0 0" begin="indefinite" data-vpk-begin="448ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="272" y="252" width="34" height="34" rx="5" fill="var(--heat1)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="South office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="-16 54; 0 0" begin="indefinite" data-vpk-begin="476ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="312" y="252" width="34" height="34" rx="5" fill="var(--heat1)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Remote office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="36 42; 0 0" begin="indefinite" data-vpk-begin="504ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="392" y="212" width="34" height="34" rx="5" fill="var(--heat0)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Remote office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="44 48; 0 0" begin="indefinite" data-vpk-begin="532ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="432" y="212" width="34" height="34" rx="5" fill="var(--heat0)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Intl office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="8 58; 0 0" begin="indefinite" data-vpk-begin="560ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="352" y="252" width="34" height="34" rx="5" fill="var(--heat1)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				<g transform="translate(0 0)" aria-label="Intl office headcount tile">
-					<animateTransform attributeName="transform" type="translate" values="16 64; 0 0" begin="indefinite" data-vpk-begin="588ms" dur="620ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					<rect x="392" y="252" width="34" height="34" rx="5" fill="var(--heat1)" stroke="var(--ill-line)" stroke-width="0.9"/>
-				</g>
-				</g>
-				<g aria-label="region labels">
-					<text x="292" y="75" fill="var(--ill-line)" font-size="10" text-anchor="middle">West 125</text>
-					<text x="456" y="75" fill="var(--focal)" font-size="10" text-anchor="middle">East 150</text>
-					<text x="334" y="248" fill="var(--ill-line)" font-size="10" text-anchor="middle">Central 100</text>
-					<text x="270" y="330" fill="var(--ill-line)" font-size="10" text-anchor="middle">South 75</text>
-					<text x="438" y="330" fill="var(--ill-line)" font-size="10" text-anchor="middle">Remote 50</text>
-					<text x="402" y="370" fill="var(--ill-line)" font-size="10" text-anchor="middle">Intl 50</text>
-				</g>
-			</svg>
-			<figcaption>FIG_022 - Illustrative regional office headcount. Each tile represents twenty five people and eases from an approximate footprint into a simplified grid cartogram.</figcaption>
-		</figure>
-	</div>
+  <div class="frame">
+    <p class="eyebrow">grid cartogram · vpk-html diagram</p>
+    <h1>East has the most people, 150 of the 550.</h1>
+
+    <!-- ============================================================
+         DATA START
+         Office headcount by region, 550 people; one tile = 25 people, so a region's tile count is its headcount.
+         West 125, East 150, Central 100, South 75, Remote 50, Intl 50.
+         One accent: the East region, labelled with its headcount.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="grid-cartogram-headcount" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Grid cartogram of office headcount by region, one tile per 25 people" viewBox="0 0 640 316" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-label="Headcount by region">
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="West: 125 people, 5 tiles, 23% of 550" data-tooltip="West · 125 people · 5 tiles · 23%">
+            <rect data-vpk-face x="110" y="20" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="166" y="20" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="222" y="20" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="110" y="76" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="166" y="76" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="East: 150 people, 6 tiles, 27% of 550" data-tooltip="East · 150 people · 6 tiles · 27%">
+            <rect data-vpk-face data-vpk-focal="east" x="278" y="20" width="52" height="52" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face data-vpk-focal="east" x="334" y="20" width="52" height="52" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face data-vpk-focal="east" x="278" y="76" width="52" height="52" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face data-vpk-focal="east" x="334" y="76" width="52" height="52" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face data-vpk-focal="east" x="278" y="132" width="52" height="52" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face data-vpk-focal="east" x="334" y="132" width="52" height="52" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Central: 100 people, 4 tiles, 18% of 550" data-tooltip="Central · 100 people · 4 tiles · 18%">
+            <rect data-vpk-face x="166" y="132" width="52" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="222" y="132" width="52" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="166" y="188" width="52" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="222" y="188" width="52" height="52" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="South: 75 people, 3 tiles, 14% of 550" data-tooltip="South · 75 people · 3 tiles · 14%">
+            <rect data-vpk-face x="110" y="188" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="110" y="244" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="166" y="244" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Remote: 50 people, 2 tiles, 9% of 550" data-tooltip="Remote · 50 people · 2 tiles · 9%">
+            <rect data-vpk-face x="278" y="188" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="334" y="188" width="52" height="52" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Intl: 50 people, 2 tiles, 9% of 550" data-tooltip="Intl · 50 people · 2 tiles · 9%">
+            <rect data-vpk-face x="222" y="244" width="52" height="52" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <rect data-vpk-face x="278" y="244" width="52" height="52" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+        </g>
+        <g aria-hidden="true" pointer-events="none">
+          <text x="136" y="43" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">West</text>
+          <text x="136" y="57" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">125</text>
+          <text x="192" y="155" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Central</text>
+          <text x="192" y="169" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">100</text>
+          <text x="136" y="211" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">South</text>
+          <text x="136" y="225" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">75</text>
+          <text x="304" y="211" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Remote</text>
+          <text x="304" y="225" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <text x="248" y="267" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Intl</text>
+          <text x="248" y="281" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <text x="304" y="43" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="east">East</text>
+          <text x="304" y="57" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="east">150</text>
+        </g>
+        <g aria-hidden="true">
+          <rect x="418" y="20" width="16" height="16" rx="3" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <text x="442" y="32" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">= 25 people</text>
+        </g>
+      </svg>
+      <figcaption><strong>East has 150 people, 27% of the 550; West is next with 125.</strong> Each tile is 25 people, so a region’s tile count is its headcount.<span class="source-label" style="display:block; margin-top:6px;">Source: Illustrative regional office headcount.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>
@@ -1857,92 +1983,6 @@ figcaption {
 	setActive(currentIndex());
 })();
 </script>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
-(() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
-	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
-		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
-})();
-</script>
-<!-- vpk-smil-starter:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 /*

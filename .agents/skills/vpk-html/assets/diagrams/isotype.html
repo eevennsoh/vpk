@@ -1373,11 +1373,19 @@ h1 {
 	text-align: center;
 }
 
-.chart-figure svg {
+svg {
 	display: block;
+	min-width: 560px;
+	width: 100%;
 	height: auto;
-	max-width: 100%;
-	overflow: visible;
+}
+
+.chart-figure {
+	overflow-x: auto;
+}
+
+.chart-figure > svg {
+	align-self: flex-start;
 }
 
 figcaption {
@@ -1392,307 +1400,249 @@ figcaption {
 </head>
 <body data-vpk-motion="document">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">isotype · vpk-html diagram</p>
-		<h1>Department headcount stays countable because each symbol carries ten people.</h1>
-		<figure class="chart-figure">
-			<svg id="isotype-scaffold" class="vpk-chart" aria-label="Isotype pictogram of department headcount with one icon equal to ten people" viewBox="0 0 720 460" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="Geist Mono, monospace">
-				<rect width="720" height="460" fill="var(--paper)"/>
-				<g aria-hidden="true">
-					<text x="74" y="70" fill="var(--ill-ink50)" font-size="11">1 icon = 10 people</text>
-					<line x1="72" y1="86" x2="640" y2="86" stroke="var(--ill-guide)" stroke-width="0.8"/>
-				</g>
-				
-				<g aria-label="Engineering headcount, 90 people">
-					<text x="74" y="116" fill="var(--ill-line)" font-size="12">Engineering</text>
-					<text x="74" y="135" fill="var(--ill-ink50)" font-size="10">90</text>
-					<g opacity="1" aria-hidden="true">
-					<circle cx="210" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="0ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="202" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="0ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="248" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="40ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="240" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="40ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="286" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="80ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="278" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="80ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="324" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="120ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="316" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="120ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="362" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="160ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="354" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="160ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="400" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="200ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="392" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="200ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="438" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="240ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="430" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="240ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="476" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="280ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="468" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="280ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="514" cy="104" r="7" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="320ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="506" y="114" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="320ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-				</g>
-				<g aria-label="Support headcount, 60 people">
-					<text x="74" y="196" fill="var(--ill-line)" font-size="12">Support</text>
-					<text x="74" y="215" fill="var(--ill-ink50)" font-size="10">60</text>
-					<g opacity="1" aria-hidden="true">
-					<circle cx="210" cy="184" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="360ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="202" y="194" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="360ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="248" cy="184" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="400ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="240" y="194" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="400ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="286" cy="184" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="440ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="278" y="194" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="440ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="324" cy="184" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="480ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="316" y="194" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="480ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="362" cy="184" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="520ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="354" y="194" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="520ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="400" cy="184" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="560ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="392" y="194" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="560ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-				</g>
-				<g aria-label="Sales headcount, 50 people">
-					<text x="74" y="276" fill="var(--ill-line)" font-size="12">Sales</text>
-					<text x="74" y="295" fill="var(--ill-ink50)" font-size="10">50</text>
-					<g opacity="1" aria-hidden="true">
-					<circle cx="210" cy="264" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="600ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="202" y="274" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="600ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="248" cy="264" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="640ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="240" y="274" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="640ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="286" cy="264" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="680ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="278" y="274" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="680ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="324" cy="264" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="720ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="316" y="274" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="720ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="362" cy="264" r="7" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="760ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="354" y="274" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="760ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-				</g>
-				<g aria-label="Research headcount, 30 people">
-					<text x="74" y="356" fill="var(--focal)" font-size="12">Research</text>
-					<text x="74" y="375" fill="var(--ill-ink50)" font-size="10">30</text>
-					<g opacity="1" aria-hidden="true">
-					<circle cx="210" cy="344" r="7" fill="var(--paper)" stroke="var(--focal)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="800ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="202" y="354" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--focal)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="800ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="248" cy="344" r="7" fill="var(--paper)" stroke="var(--focal)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="840ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="240" y="354" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--focal)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="840ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-<g opacity="1" aria-hidden="true">
-					<circle cx="286" cy="344" r="7" fill="var(--paper)" stroke="var(--focal)" stroke-width="1.5">
-						<animate attributeName="r" from="0" to="7" begin="indefinite" data-vpk-begin="880ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<rect x="278" y="354" width="16" height="25" rx="7" fill="var(--ill-fill)" stroke="var(--focal)" stroke-width="1.2">
-						<animate attributeName="height" from="0" to="25" begin="indefinite" data-vpk-begin="880ms" dur="220ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</rect>
-				</g>
-				</g>
-			</svg>
-			<figcaption>FIG_016 - Illustrative headcount by department. Icons pop in with a forty millisecond stagger; one symbol equals ten people, keeping the pictogram readable in both themes.</figcaption>
-		</figure>
-	</div>
-</main>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
+  <div class="frame">
+    <p class="eyebrow">isotype · vpk-html diagram</p>
+    <h1>Engineering is as large as Support and Research combined.</h1>
+
+    <!-- ============================================================
+         DATA START
+         Headcount by department, one symbol per ten people. One accent: the Engineering row, labelled with its headcount.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="isotype-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Isotype pictogram of headcount by department, one symbol per ten people" viewBox="0 0 640 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <line x1="160" y1="66" x2="160" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="160" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <line x1="310" y1="66" x2="310" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="310" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <line x1="460" y1="66" x2="460" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="460" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start" dx="-8">100 people</text>
+          <text x="64" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">1 symbol = 10 people</text>
+          <text x="64" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Engineering</text>
+          <text x="64" y="166" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Support</text>
+          <text x="64" y="224" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Sales</text>
+          <text x="64" y="282" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Research</text>
+        </g>
+        <g data-series="headcount" aria-label="Headcount by department">
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-series="engineering" data-vpk-point aria-label="Engineering: 90 people" data-tooltip="Engineering · 90 people · 9 symbols">
+            <circle data-vpk-face cx="175" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M167 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="205" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M197 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="235" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M227 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="265" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M257 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="295" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M287 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="325" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M317 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="355" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M347 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="385" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M377 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+            <circle data-vpk-face cx="415" cy="89" r="6" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="engineering"/>
+            <path data-vpk-face d="M407 122 V104 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V122 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="engineering"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="support" data-vpk-point aria-label="Support: 60 people" data-tooltip="Support · 60 people · 6 symbols">
+            <circle data-vpk-face cx="175" cy="147" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M167 180 V162 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V180 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="205" cy="147" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M197 180 V162 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V180 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="235" cy="147" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M227 180 V162 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V180 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="265" cy="147" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M257 180 V162 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V180 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="295" cy="147" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M287 180 V162 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V180 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="325" cy="147" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M317 180 V162 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V180 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="sales" data-vpk-point aria-label="Sales: 50 people" data-tooltip="Sales · 50 people · 5 symbols">
+            <circle data-vpk-face cx="175" cy="205" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M167 238 V220 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V238 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="205" cy="205" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M197 238 V220 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V238 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="235" cy="205" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M227 238 V220 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V238 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="265" cy="205" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M257 238 V220 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V238 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="295" cy="205" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M287 238 V220 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V238 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-series="research" data-vpk-point aria-label="Research: 30 people" data-tooltip="Research · 30 people · 3 symbols">
+            <circle data-vpk-face cx="175" cy="263" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M167 296 V278 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V296 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="205" cy="263" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M197 296 V278 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V296 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <circle data-vpk-face cx="235" cy="263" r="6" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <path data-vpk-face d="M227 296 V278 a6 6 0 0 1 6 -6 h4 a6 6 0 0 1 6 6 V296 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" aria-hidden="true">
+          <text x="440" y="112" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">90</text>
+          <text x="350" y="170" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">60</text>
+          <text x="320" y="228" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">50</text>
+          <text x="260" y="286" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">30</text>
+        </g>
+      </svg>
+      <figcaption><strong>Engineering has 90 people, as many as Support’s 60 and Research’s 30 together.</strong> Each symbol stands for ten people, so a row’s length is its department’s headcount.<span class="source-label" style="display:block; margin-top:6px;">Source: Illustrative headcount by department.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
 (() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
 	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
 		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
 })();
 </script>
-<!-- vpk-smil-starter:end -->
+  </div>
+</main>
 </body>
 </html>

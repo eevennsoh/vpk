@@ -1384,7 +1384,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2394,61 +2398,212 @@ section,
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">streamgraph &middot; vpk-html diagram</p>
-		<h1>CI build time shifts from queueing into tests.</h1>
+  <div class="frame">
+    <p class="eyebrow">streamgraph · vpk-html diagram</p>
+    <h1>CI build time shifts from queueing into tests.</h1>
 
-		<!-- ============================================================
-		     DATA START
-		     Streamgraph bands for weekly CI build-time distribution across five pipeline stages.
-		     ============================================================ -->
-		<figure class="chart-figure">
-			<svg data-vpk-chart role="img" aria-label="Streamgraph of weekly CI build-time distribution across pipeline stages" viewBox="0 0 760 430" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<rect width="100%" height="100%" fill="var(--paper)"/>
-				<g aria-hidden="true">
-					<line x1="110" y1="210" x2="630" y2="210" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 6"/>
-					<line x1="110" y1="332" x2="630" y2="332" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<text x="110" y="354" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">W1</text>
-					<text x="284" y="354" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">W4</text>
-					<text x="456" y="354" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">W7</text>
-					<text x="630" y="354" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">W10</text>
-				</g>
-				<g transform="translate(110 210)">
-				<g aria-label="Queue stream band">
-					<path d="M0 -8 C60 -20 102 -16 152 -28 C210 -42 270 -30 332 -38 C402 -48 458 -30 520 -34 L520 -6 C458 -8 400 -16 332 -12 C270 -8 210 -12 152 -10 C102 -8 60 -4 0 -2 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-ink50)" stroke-width="0.9" stroke-linejoin="round"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="460ms" values="1 0.02;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<g aria-label="Checkout stream band">
-					<path d="M0 -2 C60 -4 102 -8 152 -10 C210 -12 270 -8 332 -12 C400 -16 458 -8 520 -6 L520 16 C458 22 400 16 332 24 C270 28 210 18 152 22 C102 26 60 18 0 14 Z" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="0.9" stroke-linejoin="round"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="460ms" values="1 0.02;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<g aria-label="Test stream band">
-					<path d="M0 14 C60 18 102 26 152 22 C210 18 270 28 332 24 C400 16 458 22 520 16 L520 44 C458 58 400 50 332 62 C270 70 210 52 152 58 C102 66 60 48 0 42 Z" fill="var(--ill-tone2)" stroke="var(--focal)" stroke-width="1.5" stroke-linejoin="round"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="460ms" values="1 0.02;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<g aria-label="Bundle stream band">
-					<path d="M0 42 C60 48 102 66 152 58 C210 52 270 70 332 62 C400 50 458 58 520 44 L520 74 C458 88 400 86 332 96 C270 106 210 82 152 88 C102 96 60 78 0 72 Z" fill="var(--ill-tone3)" stroke="var(--ill-line)" stroke-width="0.9" stroke-linejoin="round"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="460ms" values="1 0.02;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<g aria-label="Deploy stream band">
-					<path d="M0 72 C60 78 102 96 152 88 C210 82 270 106 332 96 C400 86 458 88 520 74 L520 104 C458 116 400 118 332 124 C270 132 210 108 152 114 C102 122 60 102 0 98 Z" fill="var(--ill-fill)" stroke="var(--ill-ink50)" stroke-width="0.9" stroke-linejoin="round"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="460ms" values="1 0.02;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				</g>
-				<text x="548" y="196" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Queue</text>
-				<text x="548" y="251" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Checkout</text>
-				<text x="548" y="276" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">Test</text>
-				<text x="548" y="301" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Bundle</text>
-				<text x="548" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Deploy</text>
-				<g aria-hidden="true">
-					<path d="M432 266 L452 208" stroke="var(--ill-ink50)" stroke-width="1"/>
-					<text x="458" y="188" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Test dominates week 7</text>
-					<text x="458" y="204" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">35% of build time</text>
-				</g>
-			</svg>
-			<figcaption>FIG_001 - Test execution becomes the dominant CI build-time band by week 7, while queueing recedes after the runner pool change.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample weekly CI timing export. Note: stacked values are precomputed minutes by pipeline stage.</span></figcaption>
-		</figure>
-	</div>
+    <!-- ============================================================
+         DATA START
+         Minutes per CI build by pipeline stage, weeks 1–10, stacked around a centre line.
+         One accent: the Test band, labelled with its week-7 share.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="streamgraph-chart" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Streamgraph of minutes per CI build by pipeline stage, weeks 1 to 10" viewBox="0 0 720 348" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <line x1="64" y1="290" x2="612" y2="290" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="294" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">20</text>
+          <line x1="64" y1="240" x2="612" y2="240" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="244" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">10</text>
+          <line x1="64" y1="190" x2="612" y2="190" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="194" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <line x1="64" y1="140" x2="612" y2="140" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="144" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">10</text>
+          <line x1="64" y1="90" x2="612" y2="90" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="94" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">20</text>
+          <text x="54" y="50" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Minutes per build, either side of the centre line</text>
+          <text x="64" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W1</text>
+          <text x="124" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W2</text>
+          <text x="184" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W3</text>
+          <text x="244" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W4</text>
+          <text x="304" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W5</text>
+          <text x="364" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W6</text>
+          <text x="424" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W7</text>
+          <text x="484" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W8</text>
+          <text x="544" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W9</text>
+          <text x="604" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">W10</text>
+        </g>
+        <g aria-label="Minutes per build by stage">
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point d="M64 77.5 C74 77.1 104 75.4 124 75 C144 74.6 164 74.6 184 75 C204 75.4 224 76.7 244 77.5 C264 78.3 284 79.2 304 80 C324 80.8 344 82.1 364 82.5 C384 82.9 404 82.1 424 82.5 C444 82.9 464 84.2 484 85 C504 85.8 524 86.7 544 87.5 C564 88.3 594 89.6 604 90 L604 110 C594 109.6 564 108.3 544 107.5 C524 106.7 504 105 484 105 C464 105 444 106.3 424 107.5 C404 108.8 384 110.4 364 112.5 C344 114.6 324 117.5 304 120 C284 122.5 264 125 244 127.5 C224 130 204 132.9 184 135 C164 137.1 144 137.9 124 140 C104 142.1 74 146.3 64 147.5 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Queue: 14 minutes per build in week 1, 5 in week 7, 4 in week 10" data-tooltip="Queue · W1 14 → W10 4 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point d="M64 147.5 C74 146.3 104 142.1 124 140 C144 137.9 164 137.1 184 135 C204 132.9 224 130 244 127.5 C264 125 284 122.5 304 120 C324 117.5 344 114.6 364 112.5 C384 110.4 404 108.8 424 107.5 C444 106.3 464 105 484 105 C504 105 524 106.7 544 107.5 C564 108.3 594 109.6 604 110 L604 140 C594 139.6 564 138.3 544 137.5 C524 136.7 504 135 484 135 C464 135 444 135.4 424 137.5 C404 139.6 384 145.4 364 147.5 C344 149.6 324 148.3 304 150 C284 151.7 264 154.2 244 157.5 C224 160.8 204 167.9 184 170 C164 172.1 144 168.8 124 170 C104 171.3 74 176.3 64 177.5 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Checkout: 6 minutes per build in week 1, 6 in week 7, 6 in week 10" data-tooltip="Checkout · W1 6 → W10 6 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point d="M64 177.5 C74 176.3 104 171.3 124 170 C144 168.8 164 172.1 184 170 C204 167.9 224 160.8 244 157.5 C264 154.2 284 151.7 304 150 C324 148.3 344 149.6 364 147.5 C384 145.4 404 139.6 424 137.5 C444 135.4 464 135 484 135 C504 135 524 136.7 544 137.5 C564 138.3 594 139.6 604 140 L604 215 C594 214.6 564 212.5 544 212.5 C524 212.5 504 215 484 215 C464 215 444 211.3 424 212.5 C404 213.8 384 221.3 364 222.5 C344 223.8 324 220 304 220 C284 220 264 220.8 244 222.5 C224 224.2 204 229.6 184 230 C164 230.4 144 225.4 124 225 C104 224.6 74 227.1 64 227.5 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="c" aria-label="Test: 10 minutes per build in week 1, 15 in week 7, 15 in week 10" data-tooltip="Test · W1 10 → W10 15 min · W7 15 of 43 min (35%)"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point d="M64 227.5 C74 227.1 104 224.6 124 225 C144 225.4 164 230.4 184 230 C204 229.6 224 224.2 244 222.5 C264 220.8 284 220 304 220 C324 220 344 223.8 364 222.5 C384 221.3 404 213.8 424 212.5 C444 211.3 464 215 484 215 C504 215 524 212.5 544 212.5 C564 212.5 594 214.6 604 215 L604 255 C594 255.4 564 256.7 544 257.5 C524 258.3 504 260 484 260 C464 260 444 257.1 424 257.5 C404 257.9 384 261.3 364 262.5 C344 263.8 324 264.2 304 265 C284 265.8 264 265.8 244 267.5 C224 269.2 204 274.6 184 275 C164 275.4 144 271.3 124 270 C104 268.8 74 267.9 64 267.5 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Bundle: 8 minutes per build in week 1, 9 in week 7, 8 in week 10" data-tooltip="Bundle · W1 8 → W10 8 min"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point d="M64 267.5 C74 267.9 104 268.8 124 270 C144 271.3 164 275.4 184 275 C204 274.6 224 269.2 244 267.5 C264 265.8 284 265.8 304 265 C324 264.2 344 263.8 364 262.5 C384 261.3 404 257.9 424 257.5 C444 257.1 464 260 484 260 C504 260 524 258.3 544 257.5 C564 256.7 594 255.4 604 255 L604 290 C594 290.4 564 291.7 544 292.5 C524 293.3 504 294.2 484 295 C464 295.8 444 297.1 424 297.5 C404 297.9 384 297.1 364 297.5 C344 297.9 324 299.2 304 300 C284 300.8 264 301.7 244 302.5 C224 303.3 204 304.6 184 305 C164 305.4 144 305.4 124 305 C104 304.6 74 302.9 64 302.5 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Deploy: 7 minutes per build in week 1, 8 in week 7, 7 in week 10" data-tooltip="Deploy · W1 7 → W10 7 min"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" aria-hidden="true">
+          <text x="124" y="111.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Queue</text>
+          <text x="244" y="146.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Checkout</text>
+          <text x="424" y="179" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="c">Test 35% in W7</text>
+          <text x="244" y="249" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Bundle</text>
+          <text x="244" y="289" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Deploy</text>
+        </g>
+      </svg>
+      <figcaption><strong>Test grew from 10 minutes per build in week 1 to 15 in week 7, 35% of the build, while queueing fell from 14 minutes to 5.</strong> Each band is one stage: its thickness is that stage’s minutes per build, and the bands stack around a centre line.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample weekly CI timing export. Note: stacked values are precomputed minutes by pipeline stage.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>
@@ -2636,92 +2791,6 @@ section,
 	setActive(currentIndex());
 })();
 </script>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
-(() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
-	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
-		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
-})();
-</script>
-<!-- vpk-smil-starter:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 /*

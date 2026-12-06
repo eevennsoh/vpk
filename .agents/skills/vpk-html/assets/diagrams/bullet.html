@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2236,70 +2240,68 @@ section,
 
     <!-- ============================================================
          DATA START
-         KPI bullet graphs: qualitative bands, measure bars, target ticks,
-         and direct labels. Measure bars use shared grow animation.
+         Launch readiness KPIs against their targets, 0–100%, over poor, watch and ready bands. One accent: the Reliability bar, labelled with its value.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="bullet-chart-scaffold" class="vpk-chart" data-vpk-chart aria-label="bullet graph comparing launch readiness KPIs to targets" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="bullet-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Bullet graph of launch readiness KPIs against their targets" viewBox="0 0 680 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="210" y1="334" x2="602" y2="334" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="210" y1="64" x2="210" y2="334" stroke="var(--ill-guide)" stroke-width="0.5"/>
-          <line x1="308" y1="64" x2="308" y2="334" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="406" y1="64" x2="406" y2="334" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="504" y1="64" x2="504" y2="334" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="602" y1="64" x2="602" y2="334" stroke="var(--ill-guide)" stroke-width="0.5"/>
-          <text x="210" y="356" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0%</text>
-          <text x="406" y="356" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
-          <text x="602" y="356" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">100</text>
+          <line x1="170" y1="66" x2="170" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="170" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <line x1="257.5" y1="66" x2="257.5" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="257.5" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
+          <line x1="345" y1="66" x2="345" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="345" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <line x1="432.5" y1="66" x2="432.5" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="432.5" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">75</text>
+          <line x1="520" y1="66" x2="520" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="520" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">100%</text>
+          <text x="170" y="358" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Readiness, % of plan</text>
+          <text x="176" y="78" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">poor</text>
+          <text x="281" y="78" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">watch</text>
+          <text x="386" y="78" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">ready</text>
+          <text x="150" y="104" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Reliability</text>
+          <text x="150" y="162" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Migration</text>
+          <text x="150" y="220" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Training</text>
+          <text x="150" y="278" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Support</text>
         </g>
-
-        <g class="vpk-chart-series" data-series="kpis" aria-label="Launch readiness KPI bullets">
-          <text x="172" y="91" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Reliability</text>
-          <rect x="210" y="72" width="392" height="32" fill="var(--ill-tone1)"/>
-          <rect x="210" y="72" width="235" height="32" fill="var(--ill-tone2)"/>
-          <rect x="210" y="72" width="118" height="32" fill="var(--ill-tone3)"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="kpis" style="--vpk-stagger-index: 1;" x="210" y="82" width="361" height="12" fill="var(--focal)" aria-label="Reliability actual 92 percent" data-tooltip="Reliability · actual 92%"/>
-          <line data-vpk-point data-series="kpis" x1="563" y1="70" x2="563" y2="106" stroke="var(--focal)" stroke-width="2.2" aria-label="Reliability target 90 percent" data-tooltip="Reliability · target 90%"/>
-          <text x="582" y="93" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">92%</text>
-
-          <text x="172" y="151" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Migration</text>
-          <rect x="210" y="132" width="392" height="32" fill="var(--ill-tone1)"/>
-          <rect x="210" y="132" width="235" height="32" fill="var(--ill-tone2)"/>
-          <rect x="210" y="132" width="118" height="32" fill="var(--ill-tone3)"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="kpis" style="--vpk-stagger-index: 2;" x="210" y="142" width="306" height="12" fill="var(--ill-line)" aria-label="Migration actual 78 percent" data-tooltip="Migration · actual 78%"/>
-          <line data-vpk-point data-series="kpis" x1="543" y1="130" x2="543" y2="166" stroke="var(--ill-line)" stroke-width="1.8" aria-label="Migration target 85 percent" data-tooltip="Migration · target 85%"/>
-          <text x="526" y="153" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">78%</text>
-
-          <text x="172" y="211" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Training</text>
-          <rect x="210" y="192" width="392" height="32" fill="var(--ill-tone1)"/>
-          <rect x="210" y="192" width="235" height="32" fill="var(--ill-tone2)"/>
-          <rect x="210" y="192" width="118" height="32" fill="var(--ill-tone3)"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="kpis" style="--vpk-stagger-index: 3;" x="210" y="202" width="255" height="12" fill="var(--ill-ink50)" aria-label="Training actual 65 percent" data-tooltip="Training · actual 65%"/>
-          <line data-vpk-point data-series="kpis" x1="524" y1="190" x2="524" y2="226" stroke="var(--ill-ink50)" stroke-width="1.6" stroke-dasharray="4 3" aria-label="Training target 80 percent" data-tooltip="Training · target 80%"/>
-          <text x="476" y="213" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">65%</text>
-
-          <text x="172" y="271" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Support</text>
-          <rect x="210" y="252" width="392" height="32" fill="var(--ill-tone1)"/>
-          <rect x="210" y="252" width="235" height="32" fill="var(--ill-tone2)"/>
-          <rect x="210" y="252" width="118" height="32" fill="var(--ill-tone3)"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="kpis" style="--vpk-stagger-index: 4;" x="210" y="262" width="282" height="12" fill="var(--ill-ink50)" aria-label="Support actual 72 percent" data-tooltip="Support · actual 72%"/>
-          <line data-vpk-point data-series="kpis" x1="543" y1="250" x2="543" y2="286" stroke="var(--ill-ink50)" stroke-width="1.6" stroke-dasharray="4 3" aria-label="Support target 85 percent" data-tooltip="Support · target 85%"/>
-          <text x="502" y="273" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">72%</text>
+        <g data-series="kpis" aria-label="Launch readiness by KPI">
+          <g data-series="reliability" data-vpk-point aria-label="Reliability: 92% against a 90% target, 2 pts above target" data-tooltip="Reliability · 92% · target 90% · +2 pts">
+            <rect x="170" y="86" width="350" height="28" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+            <rect x="170.5" y="86.5" width="104.5" height="27" rx="3" fill="var(--ill-tone2)"/>
+            <rect x="275" y="86.5" width="105" height="27" fill="var(--ill-tone1)"/>
+            <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-vpk-face x="170" y="95" width="322" height="10" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="reliability"/>
+            <line x1="485" y1="89" x2="485" y2="111" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g data-series="migration" data-vpk-point aria-label="Migration: 78% against a 85% target, 7 pts below target" data-tooltip="Migration · 78% · target 85% · −7 pts">
+            <rect x="170" y="144" width="350" height="28" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+            <rect x="170.5" y="144.5" width="104.5" height="27" rx="3" fill="var(--ill-tone2)"/>
+            <rect x="275" y="144.5" width="105" height="27" fill="var(--ill-tone1)"/>
+            <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-vpk-face x="170" y="153" width="273" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <line x1="467.5" y1="147" x2="467.5" y2="169" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g data-series="training" data-vpk-point aria-label="Training: 65% against a 80% target, 15 pts below target" data-tooltip="Training · 65% · target 80% · −15 pts">
+            <rect x="170" y="202" width="350" height="28" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+            <rect x="170.5" y="202.5" width="104.5" height="27" rx="3" fill="var(--ill-tone2)"/>
+            <rect x="275" y="202.5" width="105" height="27" fill="var(--ill-tone1)"/>
+            <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-vpk-face x="170" y="211" width="227.5" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <line x1="450" y1="205" x2="450" y2="227" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g data-series="support" data-vpk-point aria-label="Support: 72% against a 85% target, 13 pts below target" data-tooltip="Support · 72% · target 85% · −13 pts">
+            <rect x="170" y="260" width="350" height="28" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+            <rect x="170.5" y="260.5" width="104.5" height="27" rx="3" fill="var(--ill-tone2)"/>
+            <rect x="275" y="260.5" width="105" height="27" fill="var(--ill-tone1)"/>
+            <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-vpk-face x="170" y="269" width="252" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+            <line x1="467.5" y1="263" x2="467.5" y2="285" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
+          </g>
         </g>
-
-        <g aria-hidden="true">
-          <text x="226" y="58" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">poor</text>
-          <text x="342" y="58" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">watch</text>
-          <text x="484" y="58" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">ready</text>
-          <line x1="571" y1="84" x2="623" y2="50" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="506" y="40" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">Only metric</text>
-          <text x="506" y="55" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">above target</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" aria-hidden="true">
+          <text x="532" y="104" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">92% · target 90</text>
+          <text x="532" y="162" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">78% · target 85</text>
+          <text x="532" y="220" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">65% · target 80</text>
+          <text x="532" y="278" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">72% · target 85</text>
         </g>
       </svg>
-
-      <figcaption>Reliability is launch-ready, but migration, training, and support are still below their target ticks.<br>Source: Sample launch readiness review. Note: shaded bands mark poor, watch, and ready ranges.</figcaption>
+      <figcaption><strong>Reliability reached 92% against a 90% target; the other three are 7 to 15 points short.</strong> Each bar is a KPI’s actual, the tick its target, and the shading behind it the poor, watch and ready ranges.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample launch readiness review.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

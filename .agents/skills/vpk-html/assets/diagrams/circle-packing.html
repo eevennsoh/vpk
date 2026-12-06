@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!-- ==================================================================
-     DIAGRAM - circle packing (vpk-html palette)
-     SVG primitive for the vpk-html Algebrica diagram library.
-     Hand-authored deterministic SVG, token-only figure grammar,
-     and SMIL entrance choreography started by the shared contract.
+     DIAGRAM · circle packing (vpk-html palette)
+     Flat-look chart (references/charts.md § The chart look): token-only
+     faces and hairlines, one focal accent, and the shared chart runtime
+     for the hover and focus highlight.
      ================================================================== -->
 <html lang="en" data-vpk-literal-double-braces="true">
 <head>
@@ -1355,7 +1355,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2229,150 +2233,204 @@ section,
 </head>
 <body data-vpk-motion="document">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">circle packing &middot; vpk-html diagram</p>
-		<h1>{{Circle packing title}}</h1>
+  <div class="frame">
+    <p class="eyebrow">circle packing · vpk-html diagram</p>
+    <h1>{{Circle packing title}}</h1>
 
-		<!-- ============================================================
-		     DATA START
-		     Two-level nested circles approximating package and module source-file composition.
-		     ============================================================ -->
-		<figure class="chart-figure">
-			<svg data-vpk-chart role="img" aria-label="{{Accessible chart summary}}" viewBox="0 0 760 430" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<rect width="100%" height="100%" fill="var(--paper)"/>
-				<circle cx="380" cy="220" r="188" fill="none" stroke="var(--ill-guide-dashed)" stroke-width="0.8" stroke-dasharray="5 7"/>
-				
-				<g transform="translate(310 210)" aria-label="{{Components}} package circle">
-					<circle r="118" fill="var(--ill-tone2)" stroke="var(--focal)" stroke-width="1.6"/>
-					<text x="0" y="4" fill="var(--focal)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">{{Components}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="420ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<g transform="translate(492 180)" aria-label="{{Backend}} package circle">
-					<circle r="86" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="0" y="4" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">{{Backend}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="420ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<g transform="translate(502 294)" aria-label="{{App}} package circle">
-					<circle r="62" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="0" y="4" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">{{App}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="420ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<g transform="translate(224 142)" aria-label="{{UI}} package circle">
-					<circle r="50" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="0" y="4" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">{{UI}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="300ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<g transform="translate(326 138)" aria-label="{{Charts}} package circle">
-					<circle r="42" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="0" y="4" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">{{Charts}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="300ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<g transform="translate(360 260)" aria-label="{{Projects}} package circle">
-					<circle r="54" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="0" y="4" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">{{Projects}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="300ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<g transform="translate(462 158)" aria-label="{{Routes}} package circle">
-					<circle r="38" fill="var(--ill-tone2)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="0" y="4" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">{{Routes}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="300ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<g transform="translate(528 206)" aria-label="{{Chat}} package circle">
-					<circle r="32" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="0" y="4" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">{{Chat}}</text>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="300ms" values="0.01 0.01;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</g>
-				<text x="380" y="386" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Circle area approximates tracked source-file count</text>
-			</svg>
-			<figcaption>FIG_001 - {{Caption text. State the dominant packed circle or module cluster.}}<span class="source-label" style="display:block; margin-top:6px;">Source: {{Source / period}}.</span></figcaption>
-		</figure>
-	</div>
-</main>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
+    <!-- ============================================================
+         DATA START
+         Source files by package (outer circles) and module (circles inside them), 759 files; each circle's area is its file count.
+         components 420 (projects 88, ui 75, charts 53), backend 223 (routes 44, chat 31), app 116.
+         One accent: the components package, labelled with its file count.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="circle-packing-files" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="{{Accessible chart summary}}" viewBox="0 0 640 347" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-label="Source files by package and module">
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point data-vpk-focal="components" aria-label="{{Components}} package: 420 files, 55% of the codebase" data-tooltip="{{Components}} · 420 files · 55% of codebase" cx="247.82" cy="212.2" r="118" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="{{Projects}} module in {{Components}}: 88 files" data-tooltip="{{Projects}} · 88 files · in {{Components}}" cx="195.82" cy="234.2" r="54.01" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="{{UI}} module in {{Components}}: 75 files" data-tooltip="{{UI}} · 75 files · in {{Components}}" cx="303.82" cy="234.2" r="49.87" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="{{Charts}} module in {{Components}}: 53 files" data-tooltip="{{Charts}} · 53 files · in {{Components}}" cx="247.82" cy="148.2" r="41.92" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="{{Backend}} package: 223 files, 29% of the codebase" data-tooltip="{{Backend}} · 223 files · 29% of codebase" cx="424.2" cy="101.99" r="85.99" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="{{Routes}} module in {{Backend}}: 44 files" data-tooltip="{{Routes}} · 44 files · in {{Backend}}" cx="388.2" cy="83.99" r="38.19" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="{{Chat}} module in {{Backend}}: 31 files" data-tooltip="{{Chat}} · 31 files · in {{Backend}}" cx="463.2" cy="83.99" r="32.06" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="{{App}} package: 116 files, 15% of the codebase" data-tooltip="{{App}} · 116 files · 15% of codebase" cx="427.04" cy="253.96" r="62.02" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        </g>
+        <g aria-hidden="true" pointer-events="none">
+          <text x="195.82" y="231.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Projects}}</text>
+          <text x="195.82" y="245.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">88</text>
+          <text x="303.82" y="231.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{UI}}</text>
+          <text x="303.82" y="245.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">75</text>
+          <text x="247.82" y="145.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Charts}}</text>
+          <text x="247.82" y="159.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">53</text>
+          <text x="424.2" y="153.99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Backend}}</text>
+          <text x="424.2" y="167.99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">223 files</text>
+          <text x="388.2" y="80.99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Routes}}</text>
+          <text x="388.2" y="94.99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">44</text>
+          <text x="463.2" y="80.99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Chat}}</text>
+          <text x="463.2" y="94.99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
+          <text x="427.04" y="250.96" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{App}}</text>
+          <text x="427.04" y="264.96" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">116 files</text>
+          <text x="247.82" y="300.2" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="components">{{Components}}</text>
+          <text x="247.82" y="314.2" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="components">420 files</text>
+        </g>
+      </svg>
+      <figcaption><strong>{{Caption text. State the dominant packed circle or module cluster.}}</strong> Each circle’s area is its file count, and each module sits inside the package that holds it.<span class="source-label" style="display:block; margin-top:6px;">Source: {{Source / period}}.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
 (() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
 	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
 		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
 })();
 </script>
-<!-- vpk-smil-starter:end -->
+  </div>
+</main>
 </body>
 </html>

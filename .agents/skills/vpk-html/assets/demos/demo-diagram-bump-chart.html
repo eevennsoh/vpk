@@ -1384,7 +1384,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2394,272 +2398,241 @@ section,
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">bump chart &middot; vpk-html diagram</p>
-		<h1>Nova finishes first after two quarters of rank churn.</h1>
+  <div class="frame">
+    <p class="eyebrow">bump chart · vpk-html diagram</p>
+    <h1>Nova rose from third to first and finished on top.</h1>
 
-		<!-- ============================================================
-		     DATA START
-		     Quarterly ranking of six SKUs over eight quarters; y-axis uses integer ranks.
-		     ============================================================ -->
-		<figure class="chart-figure">
-			<svg data-vpk-chart role="img" aria-label="Bump chart of quarterly SKU rankings with crossing rank lines" viewBox="0 0 760 430" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<rect width="100%" height="100%" fill="var(--paper)"/>
-				<g aria-hidden="true">
-					<line x1="88" y1="72" x2="640" y2="72" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 6"/><text x="72" y="76" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">1</text>
-					<line x1="88" y1="118" x2="640" y2="118" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 6"/><text x="72" y="122" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">2</text>
-					<line x1="88" y1="164" x2="640" y2="164" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 6"/><text x="72" y="168" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">3</text>
-					<line x1="88" y1="210" x2="640" y2="210" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 6"/><text x="72" y="214" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">4</text>
-					<line x1="88" y1="256" x2="640" y2="256" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 6"/><text x="72" y="260" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">5</text>
-					<line x1="88" y1="302" x2="640" y2="302" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 6"/><text x="72" y="306" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">6</text>
-					<text x="108" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
-					<text x="186" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
-					<text x="264" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
-					<text x="342" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
-					<text x="420" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q5</text>
-					<text x="498" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q6</text>
-					<text x="576" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q7</text>
-					<text x="654" y="374" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q8</text>
-					<text x="52" y="50" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" text-anchor="end">RANK</text>
-				</g>
-				<g aria-label="Nova quarterly rank line">
-					<polyline points="108,164 186,118 264,118 342,72 420,72 498,118 576,72 654,72" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="" stroke-dashoffset="0">
-						<animate attributeName="stroke-dashoffset" begin="indefinite" dur="620ms" values="720;0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</polyline>
-					<g transform="translate(108 164)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(186 118)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(264 118)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(342 72)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(420 72)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(498 118)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(576 72)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(654 72)">
-						<circle r="4" fill="var(--focal)" stroke="var(--focal)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<text x="38" y="168" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Nova</text>
-					<text x="668" y="76" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">Nova</text>
-				</g>
-				<g aria-label="Atlas quarterly rank line">
-					<polyline points="108,72 186,72 264,164 342,210 420,164 498,164 576,118 654,164" fill="none" stroke="var(--ill-line)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" stroke-dashoffset="0">
-						<animate attributeName="stroke-dashoffset" begin="indefinite" dur="620ms" values="720;0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</polyline>
-					<g transform="translate(108 72)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(186 72)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(264 164)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(342 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(420 164)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(498 164)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(576 118)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(654 164)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<text x="38" y="76" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Atlas</text>
-					<text x="668" y="168" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Atlas</text>
-				</g>
-				<g aria-label="Pulse quarterly rank line">
-					<polyline points="108,256 186,210 264,72 342,118 420,118 498,72 576,164 654,118" fill="none" stroke="var(--ill-ink50)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="" stroke-dashoffset="0">
-						<animate attributeName="stroke-dashoffset" begin="indefinite" dur="620ms" values="720;0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</polyline>
-					<g transform="translate(108 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(186 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(264 72)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(342 118)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(420 118)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(498 72)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(576 164)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(654 118)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<text x="38" y="260" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Pulse</text>
-					<text x="668" y="122" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Pulse</text>
-				</g>
-				<g aria-label="Cedar quarterly rank line">
-					<polyline points="108,118 186,164 264,210 342,164 420,256 498,210 576,210 654,256" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" stroke-dashoffset="0">
-						<animate attributeName="stroke-dashoffset" begin="indefinite" dur="620ms" values="720;0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</polyline>
-					<g transform="translate(108 118)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(186 164)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(264 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(342 164)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(420 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(498 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(576 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(654 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<text x="38" y="122" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Cedar</text>
-					<text x="668" y="260" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Cedar</text>
-				</g>
-				<g aria-label="Orbit quarterly rank line">
-					<polyline points="108,302 186,302 264,256 342,256 420,210 498,256 576,256 654,210" fill="none" stroke="var(--ill-line)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5" stroke-dashoffset="0">
-						<animate attributeName="stroke-dashoffset" begin="indefinite" dur="620ms" values="720;0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</polyline>
-					<g transform="translate(108 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(186 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(264 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(342 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(420 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(498 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(576 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(654 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<text x="38" y="306" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Orbit</text>
-					<text x="668" y="214" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Orbit</text>
-				</g>
-				<g aria-label="Keel quarterly rank line">
-					<polyline points="108,210 186,256 264,302 342,302 420,302 498,302 576,302 654,302" fill="none" stroke="var(--ill-ink50)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="" stroke-dashoffset="0">
-						<animate attributeName="stroke-dashoffset" begin="indefinite" dur="620ms" values="720;0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</polyline>
-					<g transform="translate(108 210)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(186 256)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(264 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(342 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(420 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(498 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(576 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<g transform="translate(654 302)">
-						<circle r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2"/>
-						<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="220ms" values="0 -6;0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-					</g>
-					<text x="38" y="214" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Keel</text>
-					<text x="668" y="306" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Keel</text>
-				</g>
-			</svg>
-			<figcaption>FIG_001 - Nova holds the number-one SKU rank at the end of the period, despite Pulse briefly crossing into first place midyear.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample quarterly SKU ranking table, Q1-Q8.</span></figcaption>
-		</figure>
-	</div>
+    <!-- ============================================================
+         DATA START
+         Quarterly rank of six SKUs over eight quarters, 1 = top. One accent: the Nova line, labelled with its Q8 rank.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="bump-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Bump chart of six SKUs’ quarterly sales rank from Q1 to Q8; Nova rises from third to first" viewBox="0 0 720 352" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <line x1="150" y1="76" x2="584" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="40" y="80" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">1</text>
+          <line x1="150" y1="120" x2="584" y2="120" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="40" y="124" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">2</text>
+          <line x1="150" y1="164" x2="584" y2="164" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="40" y="168" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">3</text>
+          <line x1="150" y1="208" x2="584" y2="208" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="40" y="212" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">4</text>
+          <line x1="150" y1="252" x2="584" y2="252" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="40" y="256" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">5</text>
+          <line x1="150" y1="296" x2="584" y2="296" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="40" y="300" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">6</text>
+          <text x="24" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Rank</text>
+          <text x="150" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+          <text x="212" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+          <text x="274" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+          <text x="336" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+          <text x="398" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q5</text>
+          <text x="460" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q6</text>
+          <text x="522" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q7</text>
+          <text x="584" y="326" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q8</text>
+        </g>
+        <g data-series="sku-b" data-vpk-point aria-label="Atlas: rank 1, 1, 3, 4, 3, 3, 2, 3 from Q1 to Q8" data-tooltip="Atlas · Q1 1st → Q8 3rd · best 1st">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 536; --vpk-stagger-index: 2;" data-vpk-line points="150,76 212,76 274,164 336,208 398,164 460,164 522,120 584,164" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="150" cy="76" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="584" cy="164" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="sku-c" data-vpk-point aria-label="Pulse: rank 5, 4, 1, 2, 2, 1, 3, 2 from Q1 to Q8" data-tooltip="Pulse · Q1 5th → Q8 2nd · best 1st">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 620; --vpk-stagger-index: 3;" data-vpk-line points="150,252 212,208 274,76 336,120 398,120 460,76 522,164 584,120" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="150" cy="252" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="584" cy="120" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="sku-d" data-vpk-point aria-label="Cedar: rank 2, 3, 4, 3, 5, 4, 4, 5 from Q1 to Q8" data-tooltip="Cedar · Q1 2nd → Q8 5th · best 2nd">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 550; --vpk-stagger-index: 4;" data-vpk-line points="150,120 212,164 274,208 336,164 398,252 460,208 522,208 584,252" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="150" cy="120" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="584" cy="252" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="sku-e" data-vpk-point aria-label="Orbit: rank 6, 6, 5, 5, 4, 5, 5, 4 from Q1 to Q8" data-tooltip="Orbit · Q1 6th → Q8 4th · best 4th">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 491; --vpk-stagger-index: 5;" data-vpk-line points="150,296 212,296 274,252 336,252 398,208 460,252 522,252 584,208" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="150" cy="296" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="584" cy="208" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="sku-f" data-vpk-point aria-label="Keel: rank 4, 5, 6, 6, 6, 6, 6, 6 from Q1 to Q8" data-tooltip="Keel · Q1 4th → Q8 6th · best 4th">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 463; --vpk-stagger-index: 6;" data-vpk-line points="150,208 212,252 274,296 336,296 398,296 460,296 522,296 584,296" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="150" cy="208" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="584" cy="296" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="sku-a" data-vpk-point aria-label="Nova: rank 3, 2, 2, 1, 1, 2, 1, 1 from Q1 to Q8" data-tooltip="Nova · Q1 3rd → Q8 1st · best 1st">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 491; --vpk-stagger-index: 1;" data-vpk-line points="150,164 212,120 274,120 336,76 398,76 460,120 522,76 584,76" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="sku-a"/>
+          <circle cx="150" cy="164" r="2.5" fill="var(--ill-accent)" data-vpk-focal="sku-a"/>
+          <circle cx="584" cy="76" r="2.5" fill="var(--ill-accent)" data-vpk-focal="sku-a"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" aria-hidden="true">
+          <text x="138" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Nova</text>
+          <text x="596" y="80" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Nova, 1st</text>
+          <text x="138" y="80" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Atlas</text>
+          <text x="596" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Atlas</text>
+          <text x="138" y="256" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Pulse</text>
+          <text x="596" y="124" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Pulse</text>
+          <text x="138" y="124" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Cedar</text>
+          <text x="596" y="256" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Cedar</text>
+          <text x="138" y="300" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Orbit</text>
+          <text x="596" y="212" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Orbit</text>
+          <text x="138" y="212" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Keel</text>
+          <text x="596" y="300" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Keel</text>
+        </g>
+      </svg>
+      <figcaption><strong>Nova ended Q8 in first place, up from third in Q1; Pulse held first only in Q3 and Q6.</strong> Each line follows one SKU’s rank from Q1 to Q8, first at the top; the names at each end give its first and last rank.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample quarterly SKU ranking table, Q1–Q8.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>
@@ -2847,92 +2820,6 @@ section,
 	setActive(currentIndex());
 })();
 </script>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
-(() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
-	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
-		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
-})();
-</script>
-<!-- vpk-smil-starter:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 /*

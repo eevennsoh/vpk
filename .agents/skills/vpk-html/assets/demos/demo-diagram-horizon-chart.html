@@ -1384,7 +1384,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2394,77 +2398,241 @@ section,
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">horizon chart &middot; vpk-html diagram</p>
-		<h1>Media latency has the darkest folded p99 band.</h1>
+  <div class="frame">
+    <p class="eyebrow">horizon chart · vpk-html diagram</p>
+    <h1>Media is the only service whose p99 latency passes 400 ms.</h1>
 
-		<!-- ============================================================
-		     DATA START
-		     Folded latency percentile bands across microservice rows, with darker bands indicating higher folded ranges.
-		     ============================================================ -->
-		<figure class="chart-figure">
-			<svg data-vpk-chart role="img" aria-label="Horizon chart of latency percentiles across microservices" viewBox="0 0 760 430" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<rect width="100%" height="100%" fill="var(--paper)"/>
-				<g aria-hidden="true">
-					<text x="132" y="48" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">00:00</text>
-					<text x="382" y="48" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">12:00</text>
-					<text x="632" y="48" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">24:00</text>
-				</g>
-				<g transform="translate(132 72)" aria-label="Checkout latency horizon row">
-					<rect x="0" y="0" width="500" height="42" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-					<path d="M0 42 L0 34 C42 29 76 38 112 30 C158 19 190 36 230 28 C274 18 304 31 348 24 C396 16 438 29 500 21 L500 42 Z" fill="var(--heat1)" stroke="none"/>
-					<path d="M0 42 L0 39 C48 36 80 40 120 34 C158 26 190 40 238 32 C274 25 308 36 354 29 C406 23 444 33 500 26 L500 42 Z" fill="var(--heat2)" stroke="none"/>
-					<path d="M0 42 L0 41 C58 40 96 41 136 39 C176 35 214 41 260 37 C304 33 340 38 390 35 C430 32 462 38 500 33 L500 42 Z" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<line x1="0" y1="42" x2="500" y2="42" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="360ms" values="1 0.05;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<text x="112" y="98" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Checkout</text>
-				<g transform="translate(132 128)" aria-label="Search latency horizon row">
-					<rect x="0" y="0" width="500" height="42" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-					<path d="M0 42 L0 34 C42 29 76 38 112 30 C158 19 190 36 230 28 C274 18 304 31 348 24 C396 16 438 29 500 21 L500 42 Z" fill="var(--heat1)" stroke="none"/>
-					<path d="M0 42 L0 39 C48 36 80 40 120 34 C158 26 190 40 238 32 C274 25 308 36 354 29 C406 23 444 33 500 26 L500 42 Z" fill="var(--heat2)" stroke="none"/>
-					<path d="M0 42 L0 41 C58 40 96 41 136 39 C176 35 214 41 260 37 C304 33 340 38 390 35 C430 32 462 38 500 33 L500 42 Z" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<line x1="0" y1="42" x2="500" y2="42" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="360ms" values="1 0.05;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<text x="112" y="154" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Search</text>
-				<g transform="translate(132 184)" aria-label="Media latency horizon row">
-					<rect x="0" y="0" width="500" height="42" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-					<path d="M0 42 L0 34 C42 29 76 38 112 30 C158 19 190 36 230 28 C274 18 304 31 348 24 C396 16 438 29 500 21 L500 42 Z" fill="var(--heat1)" stroke="none"/>
-					<path d="M0 42 L0 39 C48 36 80 40 120 34 C158 26 190 40 238 32 C274 25 308 36 354 29 C406 23 444 33 500 26 L500 42 Z" fill="var(--heat2)" stroke="none"/>
-					<path d="M0 42 L0 41 C58 40 96 41 136 39 C176 35 214 41 260 37 C304 33 340 38 390 35 C430 32 462 38 500 33 L500 42 Z" fill="var(--heat4)" stroke="var(--focal)" stroke-width="1.3"/>
-					<line x1="0" y1="42" x2="500" y2="42" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="360ms" values="1 0.05;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<text x="112" y="210" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Media</text>
-				<g transform="translate(132 240)" aria-label="Billing latency horizon row">
-					<rect x="0" y="0" width="500" height="42" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-					<path d="M0 42 L0 34 C42 29 76 38 112 30 C158 19 190 36 230 28 C274 18 304 31 348 24 C396 16 438 29 500 21 L500 42 Z" fill="var(--heat1)" stroke="none"/>
-					<path d="M0 42 L0 39 C48 36 80 40 120 34 C158 26 190 40 238 32 C274 25 308 36 354 29 C406 23 444 33 500 26 L500 42 Z" fill="var(--heat2)" stroke="none"/>
-					<path d="M0 42 L0 41 C58 40 96 41 136 39 C176 35 214 41 260 37 C304 33 340 38 390 35 C430 32 462 38 500 33 L500 42 Z" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<line x1="0" y1="42" x2="500" y2="42" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="360ms" values="1 0.05;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<text x="112" y="266" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Billing</text>
-				<g transform="translate(132 296)" aria-label="Sync latency horizon row">
-					<rect x="0" y="0" width="500" height="42" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-					<path d="M0 42 L0 34 C42 29 76 38 112 30 C158 19 190 36 230 28 C274 18 304 31 348 24 C396 16 438 29 500 21 L500 42 Z" fill="var(--heat1)" stroke="none"/>
-					<path d="M0 42 L0 39 C48 36 80 40 120 34 C158 26 190 40 238 32 C274 25 308 36 354 29 C406 23 444 33 500 26 L500 42 Z" fill="var(--heat2)" stroke="none"/>
-					<path d="M0 42 L0 41 C58 40 96 41 136 39 C176 35 214 41 260 37 C304 33 340 38 390 35 C430 32 462 38 500 33 L500 42 Z" fill="var(--heat3)" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<line x1="0" y1="42" x2="500" y2="42" stroke="var(--ill-line)" stroke-width="0.8"/>
-					<animateTransform attributeName="transform" type="scale" begin="indefinite" dur="360ms" values="1 0.05;1 1" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<text x="112" y="322" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Sync</text>
-				<g aria-hidden="true">
-					<rect x="132" y="370" width="34" height="10" fill="var(--heat1)"/>
-					<rect x="176" y="370" width="34" height="10" fill="var(--heat2)"/>
-					<rect x="220" y="370" width="34" height="10" fill="var(--heat4)" stroke="var(--focal)" stroke-width="0.8"/>
-					<text x="268" y="380" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">folded bands: p75 / p90 / p99</text>
-				</g>
-			</svg>
-			<figcaption>FIG_001 - The Media service shows the most persistent upper-percentile latency band, with darker folds concentrated after midday.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample service-latency percentile extract, one production day.</span></figcaption>
-		</figure>
-	</div>
+    <!-- ============================================================
+         DATA START
+         Hourly p99 latency for five services across one day, each row folded into 200 ms bands on the heat ramp (data-vpk-chart-ramp="heat").
+         One accent: the outline around the Media row, labelled with its peak; the bands keep their tones.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="horizon-chart-latency" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-chart-ramp="heat" role="group" aria-label="Horizon chart of p99 latency through one day for five services, folded into 200 millisecond bands" viewBox="0 0 720 356" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <line x1="136" y1="50" x2="136" y2="298" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="136" y="314" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">00:00</text>
+          <line x1="256" y1="50" x2="256" y2="298" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="256" y="314" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">06:00</text>
+          <line x1="376" y1="50" x2="376" y2="298" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="376" y="314" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">12:00</text>
+          <line x1="496" y1="50" x2="496" y2="298" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="496" y="314" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">18:00</text>
+          <line x1="616" y1="50" x2="616" y2="298" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="616" y="314" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">24:00</text>
+          <text x="624" y="42" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">p99 peak</text>
+        </g>
+        <g aria-label="p99 latency by service, folded into 200 ms bands">
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Checkout: p99 latency peaks at 270 milliseconds at 12:00" data-tooltip="Checkout · p99 peak 270 ms at 12:00">
+            <rect x="136" y="56" width="480" height="36" rx="2" fill="var(--heat0)"/>
+            <path d="M136 92 L136 70.4 L156 72.2 L176 74 L196 74.9 L216 75.8 L236 74 L256 68.6 L276 61.4 L296 56 L316 56 L336 56 L356 56 L376 56 L396 56 L416 56 L436 56 L456 56 L476 56 L496 56 L516 56 L536 56 L556 57.8 L576 63.2 L596 66.8 L616 69.5 L616 92 Z" fill="var(--heat1)"/>
+            <path d="M136 92 L136 92 L156 92 L176 92 L196 92 L216 92 L236 92 L256 92 L276 92 L296 90.2 L316 84.8 L336 83 L356 81.2 L376 79.4 L396 81.2 L416 83 L436 84.8 L456 83 L476 81.2 L496 79.4 L516 83 L536 88.4 L556 92 L576 92 L596 92 L616 92 L616 92 Z" fill="var(--heat2)"/>
+            <rect data-vpk-cell x="136" y="56" width="480" height="36" rx="2" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Search: p99 latency peaks at 230 milliseconds at 12:00" data-tooltip="Search · p99 peak 230 ms at 12:00">
+            <rect x="136" y="106" width="480" height="36" rx="2" fill="var(--heat0)"/>
+            <path d="M136 142 L136 125.8 L156 126.7 L176 127.6 L196 127.6 L216 126.7 L236 124.9 L256 120.4 L276 115 L296 109.6 L316 106 L336 106 L356 106 L376 106 L396 106 L416 106 L436 106 L456 106 L476 106 L496 106 L516 106 L536 109.6 L556 115 L576 120.4 L596 124 L616 125.4 L616 142 Z" fill="var(--heat1)"/>
+            <path d="M136 142 L136 142 L156 142 L176 142 L196 142 L216 142 L236 142 L256 142 L276 142 L296 142 L316 142 L336 140.2 L356 138.4 L376 136.6 L396 138.4 L416 140.2 L436 141.1 L456 140.2 L476 138.4 L496 137.5 L516 140.2 L536 142 L556 142 L576 142 L596 142 L616 142 L616 142 Z" fill="var(--heat2)"/>
+            <rect data-vpk-cell x="136" y="106" width="480" height="36" rx="2" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Media: p99 latency peaks at 560 milliseconds at 18:00, above 400 milliseconds from 12:00 to 20:00" data-tooltip="Media · p99 peak 560 ms at 18:00 · above 400 ms 12:00–20:00">
+            <rect x="136" y="156" width="480" height="36" rx="2" fill="var(--heat0)"/>
+            <path d="M136 192 L136 165 L156 166.8 L176 168.6 L196 170.4 L216 170.4 L236 166.8 L256 159.6 L276 156 L296 156 L316 156 L336 156 L356 156 L376 156 L396 156 L416 156 L436 156 L456 156 L476 156 L496 156 L516 156 L536 156 L556 156 L576 156 L596 156 L616 161.4 L616 192 Z" fill="var(--heat1)"/>
+            <path d="M136 192 L136 192 L156 192 L176 192 L196 192 L216 192 L236 192 L256 192 L276 184.8 L296 174 L316 165 L336 159.6 L356 156 L376 156 L396 156 L416 156 L436 156 L456 156 L476 156 L496 156 L516 156 L536 156 L556 156 L576 170.4 L596 184.8 L616 192 L616 192 Z" fill="var(--heat2)"/>
+            <path d="M136 192 L136 192 L156 192 L176 192 L196 192 L216 192 L236 192 L256 192 L276 192 L296 192 L316 192 L336 192 L356 192 L376 188.4 L396 184.8 L416 181.2 L436 177.6 L456 172.2 L476 166.8 L496 163.2 L516 170.4 L536 179.4 L556 192 L576 192 L596 192 L616 192 L616 192 Z" fill="var(--heat3)"/>
+            <rect data-vpk-cell x="136" y="156" width="480" height="36" rx="2" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Billing: p99 latency peaks at 210 milliseconds at 12:00" data-tooltip="Billing · p99 peak 210 ms at 12:00">
+            <rect x="136" y="206" width="480" height="36" rx="2" fill="var(--heat0)"/>
+            <path d="M136 242 L136 227.6 L156 228.5 L176 229.4 L196 229.4 L216 229.4 L236 227.6 L256 224 L276 218.6 L296 213.2 L316 209.6 L336 207.8 L356 206 L376 206 L396 206 L416 207.8 L436 208.7 L456 209.6 L476 210.5 L496 211.4 L516 213.2 L536 216.8 L556 220.4 L576 224 L596 225.8 L616 227.2 L616 242 Z" fill="var(--heat1)"/>
+            <path d="M136 242 L136 242 L156 242 L176 242 L196 242 L216 242 L236 242 L256 242 L276 242 L296 242 L316 242 L336 242 L356 242 L376 240.2 L396 242 L416 242 L436 242 L456 242 L476 242 L496 242 L516 242 L536 242 L556 242 L576 242 L596 242 L616 242 L616 242 Z" fill="var(--heat2)"/>
+            <rect data-vpk-cell x="136" y="206" width="480" height="36" rx="2" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Sync: p99 latency peaks at 240 milliseconds at 04:00" data-tooltip="Sync · p99 peak 240 ms at 04:00">
+            <rect x="136" y="256" width="480" height="36" rx="2" fill="var(--heat0)"/>
+            <path d="M136 292 L136 256 L156 256 L176 256 L196 256 L216 256 L236 256 L256 256 L276 261.4 L296 265 L316 266.8 L336 268.6 L356 268.6 L376 266.8 L396 265 L416 263.2 L436 261.4 L456 259.6 L476 257.8 L496 256 L516 256 L536 256 L556 256 L576 256 L596 256 L616 256 L616 292 Z" fill="var(--heat1)"/>
+            <path d="M136 292 L136 292 L156 290.2 L176 288.4 L196 286.6 L216 284.8 L236 286.6 L256 292 L276 292 L296 292 L316 292 L336 292 L356 292 L376 292 L396 292 L416 292 L436 292 L456 292 L476 292 L496 292 L516 290.2 L536 288.4 L556 288.4 L576 290.2 L596 291.1 L616 292 L616 292 Z" fill="var(--heat2)"/>
+            <rect data-vpk-cell x="136" y="256" width="480" height="36" rx="2" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          </g>
+        </g>
+        <rect x="133" y="153" width="486" height="42" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" pointer-events="none" data-vpk-focal="peak"/>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" aria-hidden="true">
+          <text x="124" y="78" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Checkout</text>
+          <text x="624" y="78" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">270 ms</text>
+          <text x="124" y="128" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Search</text>
+          <text x="624" y="128" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">230 ms</text>
+          <text x="124" y="178" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Media</text>
+          <text x="624" y="178" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">560 ms</text>
+          <text x="124" y="228" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Billing</text>
+          <text x="624" y="228" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">210 ms</text>
+          <text x="124" y="278" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Sync</text>
+          <text x="624" y="278" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">240 ms</text>
+          <text x="136" y="340" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">p99 latency</text>
+          <rect x="232" y="331" width="10" height="10" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="248" y="340" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">0–200 ms</text>
+          <rect x="336" y="331" width="10" height="10" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="352" y="340" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">200–400 ms</text>
+          <rect x="440" y="331" width="10" height="10" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="456" y="340" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">400–600 ms</text>
+        </g>
+      </svg>
+      <figcaption><strong>Media’s p99 latency peaks at 560 ms at 18:00 and stays above 400 ms from 12:00 to 20:00; no other service passes 300 ms.</strong> Each row folds one service’s p99 latency into 200 ms bands, so a darker band means a higher value; the right column gives each row’s peak.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample service-latency percentile extract, one production day.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>
@@ -2652,92 +2820,6 @@ section,
 	setActive(currentIndex());
 })();
 </script>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
-(() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
-	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
-		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
-})();
-</script>
-<!-- vpk-smil-starter:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 /*

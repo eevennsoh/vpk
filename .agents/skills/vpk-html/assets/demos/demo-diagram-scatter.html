@@ -9,7 +9,7 @@
 <html lang="en" data-vpk-literal-double-braces="true" data-vpk-landing-demo="true" data-vpk-demo-source="diagram:scatter">
 <head>
 <meta charset="UTF-8">
-<title>High automation coverage clusters below the defect target · scatter plot</title>
+<title>AI-assisted teams let fewer defects escape than manual-review teams at the same coverage · scatter plot</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2397,79 +2401,58 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">scatter · vpk-html diagram</p>
-    <h1>High automation coverage clusters below the defect target.</h1>
+    <h1>AI-assisted teams let fewer defects escape than manual-review teams at the same coverage.</h1>
 
     <!-- ============================================================
          DATA START
-         Static scatter plot with direct labels and legend toggles.
+         Twelve QA teams, last 10 launches: automated coverage of release checks (x, %) against defect escape rate (y, %).
+         One accent: the six AI-assisted teams, labelled with the best team’s 2.1% at 90% coverage.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="scatter-scaffold" class="vpk-chart" data-vpk-chart aria-label="Scatter plot comparing test automation coverage and defect escape rate" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="scatter-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Scatter plot of test automation coverage against defect escape rate for AI-assisted and manual-review QA teams" viewBox="0 0 640 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="70" y1="320" x2="610" y2="320" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="70" y1="60" x2="70" y2="320" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="70" y1="255" x2="610" y2="255" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="70" y1="190" x2="610" y2="190" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="70" y1="125" x2="610" y2="125" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="70" y1="60" x2="610" y2="60" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="205" y1="60" x2="205" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 5"/>
-          <line x1="340" y1="60" x2="340" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 5"/>
-          <line x1="475" y1="60" x2="475" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 5"/>
-          <text x="70" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
-          <text x="205" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
-          <text x="340" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
-          <text x="475" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">75</text>
-          <text x="610" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">100%</text>
-          <text x="62" y="324" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">0</text>
-          <text x="62" y="259" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">3</text>
-          <text x="62" y="194" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">6</text>
-          <text x="62" y="129" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">9</text>
-          <text x="62" y="64" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">12%</text>
-          <text x="340" y="376" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Automated coverage of release checks</text>
-          <text x="20" y="190" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" transform="rotate(-90 20 190)" text-anchor="middle">Defect escape rate</text>
+          <line x1="64" y1="316" x2="616" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <line x1="64" y1="266" x2="616" y2="266" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="270" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">2</text>
+          <line x1="64" y1="216" x2="616" y2="216" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="220" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">4</text>
+          <line x1="64" y1="166" x2="616" y2="166" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="170" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">6</text>
+          <line x1="64" y1="116" x2="616" y2="116" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="120" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">8</text>
+          <line x1="64" y1="66" x2="616" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">10</text>
+          <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Defect escape rate, %</text>
+          <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="202" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
+          <text x="340" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <text x="478" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">75</text>
+          <text x="616" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">100</text>
+          <text x="340" y="358" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Automated coverage of release checks, %</text>
         </g>
-
-        <g aria-hidden="true">
-          <line class="vpk-chart-draw" style="--vpk-draw-length: 540; --vpk-stagger-index: 1;" x1="70" y1="211.7" x2="610" y2="211.7" stroke="var(--ill-line)" stroke-width="1" stroke-dasharray="6 5"/>
-          <text x="612" y="207" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">5% target</text>
-          <line class="vpk-chart-draw" style="--vpk-draw-length: 360; --vpk-stagger-index: 2;" x1="235" y1="146" x2="565" y2="272" stroke="var(--ill-guide)" stroke-width="1.2" stroke-dasharray="4 5" stroke-linecap="round"/>
+        <g data-series="manual-review" aria-label="Manual-review QA teams">
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point x="235.6" y="101" width="10" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual-review team A: 32 percent coverage, 8.4 percent defect escape" data-tooltip="Manual review A · 32% coverage · 8.4% escape"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point x="307.4" y="133.5" width="10" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual-review team B: 45 percent coverage, 7.1 percent defect escape" data-tooltip="Manual review B · 45% coverage · 7.1% escape"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="346" y="153.5" width="10" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual-review team C: 52 percent coverage, 6.3 percent defect escape" data-tooltip="Manual review C · 52% coverage · 6.3% escape"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point x="395.7" y="166" width="10" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual-review team D: 61 percent coverage, 5.8 percent defect escape" data-tooltip="Manual review D · 61% coverage · 5.8% escape"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point x="445.4" y="181" width="10" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual-review team E: 70 percent coverage, 5.2 percent defect escape" data-tooltip="Manual review E · 70% coverage · 5.2% escape"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point x="478.5" y="188.5" width="10" height="10" rx="3" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual-review team F: 76 percent coverage, 4.9 percent defect escape" data-tooltip="Manual review F · 76% coverage · 4.9% escape"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="ai-assisted" aria-label="AI-assisted QA teams">
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai-assisted" style="--vpk-stagger-index: 3;" cx="275.2" cy="185.7" r="4.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="AI-assisted team A, 38 percent coverage, 6.2 percent defect escape" data-tooltip="AI-assisted A · 38% coverage · 6.2% escape"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai-assisted" style="--vpk-stagger-index: 4;" cx="340" cy="209.5" r="4.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="AI-assisted team B, 50 percent coverage, 5.1 percent defect escape" data-tooltip="AI-assisted B · 50% coverage · 5.1% escape"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai-assisted" style="--vpk-stagger-index: 5;" cx="410.2" cy="233.3" r="4.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="AI-assisted team C, 63 percent coverage, 4.0 percent defect escape" data-tooltip="AI-assisted C · 63% coverage · 4.0% escape"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai-assisted" style="--vpk-stagger-index: 6;" cx="475" cy="252.8" r="4.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="AI-assisted team D, 75 percent coverage, 3.1 percent defect escape" data-tooltip="AI-assisted D · 75% coverage · 3.1% escape"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai-assisted" style="--vpk-stagger-index: 7;" cx="523.6" cy="263.7" r="4.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="AI-assisted team E, 84 percent coverage, 2.6 percent defect escape" data-tooltip="AI-assisted E · 84% coverage · 2.6% escape"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="ai-assisted" style="--vpk-stagger-index: 8;" cx="556" cy="274.5" r="6" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="AI-assisted team F, 90 percent coverage, 2.1 percent defect escape, focal point" data-tooltip="AI-assisted F · 90% coverage · 2.1% escape · focal point"/>
-          <text class="vpk-chart-reveal" x="492" y="237" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 9;">AI-assisted</text>
-          <text class="vpk-chart-reveal" x="565" y="266" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 10;">90%, 2.1%</text>
+        <g data-series="ai-assisted" aria-label="AI-assisted QA teams">
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point cx="273.8" cy="161" r="4.5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="ai-assisted" aria-label="AI-assisted team A: 38 percent coverage, 6.2 percent defect escape" data-tooltip="AI-assisted A · 38% coverage · 6.2% escape"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point cx="340" cy="188.5" r="4.5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="ai-assisted" aria-label="AI-assisted team B: 50 percent coverage, 5.1 percent defect escape" data-tooltip="AI-assisted B · 50% coverage · 5.1% escape"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point cx="411.8" cy="216" r="4.5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="ai-assisted" aria-label="AI-assisted team C: 63 percent coverage, 4.0 percent defect escape" data-tooltip="AI-assisted C · 63% coverage · 4.0% escape"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point cx="478" cy="238.5" r="4.5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="ai-assisted" aria-label="AI-assisted team D: 75 percent coverage, 3.1 percent defect escape" data-tooltip="AI-assisted D · 75% coverage · 3.1% escape"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" data-vpk-point cx="527.7" cy="251" r="4.5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="ai-assisted" aria-label="AI-assisted team E: 84 percent coverage, 2.6 percent defect escape" data-tooltip="AI-assisted E · 84% coverage · 2.6% escape"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 12;" data-vpk-point cx="560.8" cy="263.5" r="4.5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="ai-assisted" aria-label="AI-assisted team F: 90 percent coverage, 2.1 percent defect escape, the lowest" data-tooltip="AI-assisted F · 90% coverage · 2.1% escape"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="manual-review" aria-label="Manual review QA teams">
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="manual-review" style="--vpk-stagger-index: 3;" x="237.8" y="133" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Manual review team A, 32 percent coverage, 8.4 percent defect escape" data-tooltip="Manual review A · 32% coverage · 8.4% escape"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="manual-review" style="--vpk-stagger-index: 4;" x="308" y="161.2" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Manual review team B, 45 percent coverage, 7.1 percent defect escape" data-tooltip="Manual review B · 45% coverage · 7.1% escape"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="manual-review" style="--vpk-stagger-index: 5;" x="345.8" y="178.5" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Manual review team C, 52 percent coverage, 6.3 percent defect escape" data-tooltip="Manual review C · 52% coverage · 6.3% escape"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="manual-review" style="--vpk-stagger-index: 6;" x="394.4" y="189.3" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Manual review team D, 61 percent coverage, 5.8 percent defect escape" data-tooltip="Manual review D · 61% coverage · 5.8% escape"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="manual-review" style="--vpk-stagger-index: 7;" x="443" y="202.3" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Manual review team E, 70 percent coverage, 5.2 percent defect escape" data-tooltip="Manual review E · 70% coverage · 5.2% escape"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="manual-review" style="--vpk-stagger-index: 8;" x="475.4" y="208.8" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Manual review team F, 76 percent coverage, 4.9 percent defect escape" data-tooltip="Manual review F · 76% coverage · 4.9% escape"/>
-          <text class="vpk-chart-reveal" x="250" y="122" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 9;">legacy queue</text>
-          <text class="vpk-chart-reveal" x="492" y="205" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 10;">Manual review</text>
-        </g>
-
-        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" aria-hidden="true">
-          <path d="M518 286 L552 277" fill="none" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="378" y="296" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">lowest escape rate</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" aria-hidden="true">
+          <text x="252" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Manual review</text>
+          <text x="561" y="288" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">AI-assisted · best 2.1% at 90%</text>
         </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Scatter plot series controls">
-        <button type="button" data-vpk-legend-toggle data-series="ai-assisted" aria-controls="scatter-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>AI-assisted</button>
-        <button type="button" data-vpk-legend-toggle data-series="manual-review" aria-controls="scatter-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Manual review</button>
-      </div>
-      <figcaption>Source: illustrative release-quality panel, last 10 launches. Note: x-axis is percent of release checks automated; y-axis is percent of defects found after release.</figcaption>
+      <figcaption><strong>At every coverage level the AI-assisted teams sit below the manual-review teams; the best lets 2.1% of defects escape.</strong> Each mark is one QA team: across for the share of release checks automated, up for the share of defects found after release.<span class="source-label" style="display:block; margin-top:6px;">Source: Illustrative release-quality panel, last 10 launches.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

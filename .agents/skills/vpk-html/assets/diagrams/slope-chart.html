@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2236,70 +2240,61 @@ section,
 
     <!-- ============================================================
          DATA START
-         Slope chart: before/after comparison with direct endpoint labels.
-         The Atlas line is the single focal argument; context entities are
-         muted and dashed. Endpoint marks carry progressive tooltips.
+         Approval before and after the onboarding reset, 40–90%. One accent: the Atlas line, labelled with its gain.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="slope-chart-scaffold" class="vpk-chart" data-vpk-chart aria-label="slope chart comparing customer approval before and after onboarding changes" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="slope-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Slope chart of customer approval by brand, before and after the onboarding reset" viewBox="0 0 640 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="190" y1="72" x2="190" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="490" y1="72" x2="490" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="190" y1="326" x2="490" y2="326" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="190" y1="262" x2="490" y2="262" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="190" y1="198" x2="490" y2="198" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="190" y1="134" x2="490" y2="134" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <text x="190" y="48" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">Before</text>
-          <text x="490" y="48" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" text-anchor="middle">After</text>
-          <text x="116" y="90" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">90%</text>
-          <text x="116" y="154" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">75</text>
-          <text x="116" y="218" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">60</text>
-          <text x="116" y="282" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">45</text>
-          <text x="100" y="206" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 100 206)" text-anchor="middle">APPROVAL</text>
+          <line x1="64" y1="266" x2="580" y2="266" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="270" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+          <line x1="64" y1="216" x2="580" y2="216" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="220" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">60</text>
+          <line x1="64" y1="166" x2="580" y2="166" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="170" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">70</text>
+          <line x1="64" y1="116" x2="580" y2="116" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="120" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">80</text>
+          <line x1="64" y1="66" x2="580" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">90</text>
+          <line x1="64" y1="316" x2="580" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">40</text>
+          <line x1="230" y1="66" x2="230" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="450" y1="66" x2="450" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Approval, %</text>
+          <text x="230" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Before</text>
+          <text x="450" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">After</text>
         </g>
-
-        <g class="vpk-chart-series" data-series="atlas" aria-label="Atlas approval">
-          <line class="vpk-chart-draw" style="--vpk-draw-length: 330; --vpk-stagger-index: 1;" x1="190" y1="224" x2="490" y2="106" stroke="var(--focal)" stroke-width="2.4" stroke-linecap="round"/>
-          <circle data-vpk-point data-series="atlas" cx="190" cy="224" r="5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Atlas before approval 56 percent" data-tooltip="Atlas · before · 56%"/>
-          <circle data-vpk-point data-series="atlas" cx="490" cy="106" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Atlas after approval 84 percent" data-tooltip="Atlas · after · 84%"/>
-          <text x="178" y="228" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Atlas 56%</text>
-          <text x="502" y="110" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">84%</text>
+        <g data-series="atlas" data-vpk-point aria-label="Atlas: 56% before to 84% after, up 28 points" data-tooltip="Atlas · 56% → 84% (+28 pts)">
+          <line class="vpk-chart-draw" style="--vpk-draw-length: 261; --vpk-stagger-index: 1;" data-vpk-line x1="230" y1="236" x2="450" y2="96" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="atlas"/>
+          <circle cx="230" cy="236" r="2.5" fill="var(--ill-accent)" data-vpk-focal="atlas"/>
+          <circle cx="450" cy="96" r="2.5" fill="var(--ill-accent)" data-vpk-focal="atlas"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="bravo" aria-label="Bravo approval">
-          <line class="vpk-chart-draw" style="--vpk-draw-length: 305; --vpk-stagger-index: 2;" x1="190" y1="160" x2="490" y2="135" stroke="var(--ill-ink50)" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="6 5"/>
-          <circle data-vpk-point data-series="bravo" cx="190" cy="160" r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.4" aria-label="Bravo before approval 71 percent" data-tooltip="Bravo · before · 71%"/>
-          <circle data-vpk-point data-series="bravo" cx="490" cy="135" r="4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.4" aria-label="Bravo after approval 77 percent" data-tooltip="Bravo · after · 77%"/>
-          <text x="178" y="164" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Bravo 71%</text>
-          <text x="502" y="139" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">77%</text>
+        <g data-series="bravo" data-vpk-point aria-label="Bravo: 71% before to 77% after, up 6 points" data-tooltip="Bravo · 71% → 77% (+6 pts)">
+          <line class="vpk-chart-draw" style="--vpk-draw-length: 223; --vpk-stagger-index: 2;" data-vpk-line x1="230" y1="161" x2="450" y2="131" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="230" cy="161" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="450" cy="131" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="cinder" aria-label="Cinder approval">
-          <line class="vpk-chart-draw" style="--vpk-draw-length: 306; --vpk-stagger-index: 3;" x1="190" y1="194" x2="490" y2="167" stroke="var(--muted-text)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
-          <circle data-vpk-point data-series="cinder" cx="190" cy="194" r="3.8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.2" aria-label="Cinder before approval 63 percent" data-tooltip="Cinder · before · 63%"/>
-          <circle data-vpk-point data-series="cinder" cx="490" cy="167" r="3.8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.2" aria-label="Cinder after approval 69 percent" data-tooltip="Cinder · after · 69%"/>
-          <text x="178" y="198" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Cinder 63%</text>
-          <text x="502" y="171" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">69%</text>
+        <g data-series="cinder" data-vpk-point aria-label="Cinder: 63% before to 69% after, up 6 points" data-tooltip="Cinder · 63% → 69% (+6 pts)">
+          <line class="vpk-chart-draw" style="--vpk-draw-length: 223; --vpk-stagger-index: 3;" data-vpk-line x1="230" y1="201" x2="450" y2="171" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="230" cy="201" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="450" cy="171" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="delta" aria-label="Delta approval">
-          <line class="vpk-chart-draw" style="--vpk-draw-length: 302; --vpk-stagger-index: 4;" x1="190" y1="258" x2="490" y2="242" stroke="var(--rule-strong)" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="8 6"/>
-          <rect data-vpk-point data-series="delta" x="186" y="254" width="8" height="8" fill="var(--ill-fill-alt)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Delta before approval 48 percent" data-tooltip="Delta · before · 48%"/>
-          <rect data-vpk-point data-series="delta" x="486" y="238" width="8" height="8" fill="var(--ill-fill-alt)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Delta after approval 52 percent" data-tooltip="Delta · after · 52%"/>
-          <text x="178" y="262" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Delta 48%</text>
-          <text x="502" y="246" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">52%</text>
+        <g data-series="delta" data-vpk-point aria-label="Delta: 48% before to 52% after, up 4 points" data-tooltip="Delta · 48% → 52% (+4 pts)">
+          <line class="vpk-chart-draw" style="--vpk-draw-length: 221; --vpk-stagger-index: 4;" data-vpk-line x1="230" y1="276" x2="450" y2="256" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="230" cy="276" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+          <circle cx="450" cy="256" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
         </g>
-
-        <g aria-hidden="true">
-          <line x1="504" y1="114" x2="554" y2="146" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="560" y="142" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">+28 pts after</text>
-          <text x="560" y="157" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">guided setup</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" aria-hidden="true">
+          <text x="220" y="240" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Atlas 56%</text>
+          <text x="460" y="100" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Atlas 84%, +28 pts</text>
+          <text x="220" y="165" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Bravo 71%</text>
+          <text x="460" y="135" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">77%</text>
+          <text x="220" y="205" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Cinder 63%</text>
+          <text x="460" y="175" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">69%</text>
+          <text x="220" y="280" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Delta 48%</text>
+          <text x="460" y="260" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">52%</text>
         </g>
       </svg>
-
-      <figcaption>Atlas is the only brand with a step-change gain, rising 28 points while peers moved six points or less.<br>Source: Sample onboarding survey, n=1,240. Note: approval is the share rating onboarding 4 or 5 out of 5.</figcaption>
+      <figcaption><strong>Atlas rose 28 points, from 56% to 84%; no other brand gained more than six.</strong> Each line joins one brand’s approval before and after the reset, so the steeper the line, the bigger the change.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample onboarding survey, n=1,240. Approval is the share rating onboarding 4 or 5 out of 5.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

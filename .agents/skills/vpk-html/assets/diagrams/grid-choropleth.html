@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2232,304 +2236,147 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">grid choropleth · vpk-html diagram</p>
-    <h1>Coastal and Gulf tiles carry the highest premium stress.</h1>
+    <h1>Texas, Louisiana, Florida and California carry the highest premium stress.</h1>
 
     <!-- ============================================================
          DATA START
-         Phase E4 chart primitive. Static SVG is complete without
-         JavaScript; classes add optional shared motion, and data-*
-         hooks add progressive chart interaction.
+         Premium stress index by state on a tile grid, on the five-step heat ramp (data-vpk-chart-ramp="heat"); carrier exit status is in the tooltips.
+         One accent: outlines around the four states at 90 or more, labelled with their scores; the tiles keep their tones.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="grid-choropleth-scaffold" class="vpk-chart" data-vpk-chart aria-label="grid choropleth diagram primitive" viewBox="0 0 730 420" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="grid-choropleth-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--ill-guide)" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="grid-choropleth-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-chart-ramp="heat" role="group" aria-label="Tile-grid choropleth of premium stress index by state" viewBox="0 0 720 352" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g data-series="premium" aria-label="Premium stress index by state">
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 0;" data-vpk-point data-vpk-cell x="58" y="32" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="AK: premium stress index 52" data-tooltip="AK · stress index 52"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="498" y="32" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="ME: premium stress index 64" data-tooltip="ME · stress index 64"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point data-vpk-cell x="58" y="76" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="WA: premium stress index 65" data-tooltip="WA · stress index 65"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point data-vpk-cell x="102" y="76" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="ID: premium stress index 54" data-tooltip="ID · stress index 54"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-cell x="146" y="76" width="38" height="38" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="MT: premium stress index 43" data-tooltip="MT · stress index 43"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="190" y="76" width="38" height="38" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="ND: premium stress index 44" data-tooltip="ND · stress index 44"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="234" y="76" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="MN: premium stress index 52" data-tooltip="MN · stress index 52"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="278" y="76" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="WI: premium stress index 53" data-tooltip="WI · stress index 53"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="322" y="76" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="MI: premium stress index 66" data-tooltip="MI · stress index 66"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="410" y="76" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="NY: premium stress index 80" data-tooltip="NY · stress index 80"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="454" y="76" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="VT: premium stress index 52" data-tooltip="VT · stress index 52"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" data-vpk-point data-vpk-cell x="498" y="76" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="NH: premium stress index 65" data-tooltip="NH · stress index 65"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point data-vpk-cell x="58" y="120" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="OR: premium stress index 66" data-tooltip="OR · stress index 66"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-cell x="102" y="120" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="NV: premium stress index 67" data-tooltip="NV · stress index 67"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="146" y="120" width="38" height="38" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="WY: premium stress index 44" data-tooltip="WY · stress index 44"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="190" y="120" width="38" height="38" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="SD: premium stress index 40" data-tooltip="SD · stress index 40"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="234" y="120" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="IA: premium stress index 53" data-tooltip="IA · stress index 53"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="278" y="120" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="IL: premium stress index 66" data-tooltip="IL · stress index 66"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="322" y="120" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="IN: premium stress index 55" data-tooltip="IN · stress index 55"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="366" y="120" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="OH: premium stress index 68" data-tooltip="OH · stress index 68"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="410" y="120" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="PA: premium stress index 64" data-tooltip="PA · stress index 64"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" data-vpk-point data-vpk-cell x="454" y="120" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="NJ: premium stress index 77" data-tooltip="NJ · stress index 77"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 12;" data-vpk-point data-vpk-cell x="498" y="120" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="MA: premium stress index 78" data-tooltip="MA · stress index 78"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-cell x="58" y="164" width="38" height="38" rx="2" fill="var(--heat4)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="CA: premium stress index 91, carrier exit" data-tooltip="CA · stress index 91 · carrier exit"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="102" y="164" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="UT: premium stress index 56" data-tooltip="UT · stress index 56"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="146" y="164" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="CO: premium stress index 64" data-tooltip="CO · stress index 64"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="190" y="164" width="38" height="38" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="NE: premium stress index 41" data-tooltip="NE · stress index 41"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="234" y="164" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="MO: premium stress index 66" data-tooltip="MO · stress index 66"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="278" y="164" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="KY: premium stress index 55" data-tooltip="KY · stress index 55"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="322" y="164" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="WV: premium stress index 68" data-tooltip="WV · stress index 68"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="366" y="164" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="VA: premium stress index 64" data-tooltip="VA · stress index 64"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" data-vpk-point data-vpk-cell x="410" y="164" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="MD: premium stress index 77" data-tooltip="MD · stress index 77"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 12;" data-vpk-point data-vpk-cell x="454" y="164" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="DE: premium stress index 78" data-tooltip="DE · stress index 78"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point data-vpk-cell x="498" y="164" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="RI: premium stress index 67" data-tooltip="RI · stress index 67"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="102" y="208" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="AZ: premium stress index 76" data-tooltip="AZ · stress index 76"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="146" y="208" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="NM: premium stress index 65" data-tooltip="NM · stress index 65"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="190" y="208" width="38" height="38" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="KS: premium stress index 54" data-tooltip="KS · stress index 54"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="234" y="208" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="AR: premium stress index 67" data-tooltip="AR · stress index 67"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="278" y="208" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="TN: premium stress index 68" data-tooltip="TN · stress index 68"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="322" y="208" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="NC: premium stress index 76" data-tooltip="NC · stress index 76"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" data-vpk-point data-vpk-cell x="366" y="208" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="SC: premium stress index 77" data-tooltip="SC · stress index 77"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 12;" data-vpk-point data-vpk-cell x="410" y="208" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="DC: premium stress index 66" data-tooltip="DC · stress index 66"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point data-vpk-cell x="454" y="208" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="CT: premium stress index 67" data-tooltip="CT · stress index 67"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="58" y="252" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="HI: premium stress index 64" data-tooltip="HI · stress index 64"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="190" y="252" width="38" height="38" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="OK: premium stress index 67" data-tooltip="OK · stress index 67"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="234" y="252" width="38" height="38" rx="2" fill="var(--heat4)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="LA: premium stress index 92, carrier exit" data-tooltip="LA · stress index 92 · carrier exit"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="278" y="252" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="MS: premium stress index 76" data-tooltip="MS · stress index 76"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" data-vpk-point data-vpk-cell x="322" y="252" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="AL: premium stress index 77" data-tooltip="AL · stress index 77"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 12;" data-vpk-point data-vpk-cell x="366" y="252" width="38" height="38" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="GA: premium stress index 78" data-tooltip="GA · stress index 78"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="190" y="296" width="38" height="38" rx="2" fill="var(--heat4)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="TX: premium stress index 92" data-tooltip="TX · stress index 92"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 14;" data-vpk-point data-vpk-cell x="410" y="296" width="38" height="38" rx="2" fill="var(--heat4)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="FL: premium stress index 92, carrier exit" data-tooltip="FL · stress index 92 · carrier exit"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 14;" aria-hidden="true" pointer-events="none">
+          <text x="77" y="55" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">AK</text>
+          <text x="517" y="55" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">ME</text>
+          <text x="77" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">WA</text>
+          <text x="121" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">ID</text>
+          <text x="165" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">MT</text>
+          <text x="209" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">ND</text>
+          <text x="253" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">MN</text>
+          <text x="297" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">WI</text>
+          <text x="341" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">MI</text>
+          <text x="429" y="99" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">NY</text>
+          <text x="473" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">VT</text>
+          <text x="517" y="99" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">NH</text>
+          <text x="77" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">OR</text>
+          <text x="121" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">NV</text>
+          <text x="165" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">WY</text>
+          <text x="209" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">SD</text>
+          <text x="253" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">IA</text>
+          <text x="297" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">IL</text>
+          <text x="341" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">IN</text>
+          <text x="385" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">OH</text>
+          <text x="429" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">PA</text>
+          <text x="473" y="143" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">NJ</text>
+          <text x="517" y="143" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">MA</text>
+          <text x="77" y="187" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">CA</text>
+          <text x="121" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">UT</text>
+          <text x="165" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">CO</text>
+          <text x="209" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">NE</text>
+          <text x="253" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">MO</text>
+          <text x="297" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">KY</text>
+          <text x="341" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">WV</text>
+          <text x="385" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">VA</text>
+          <text x="429" y="187" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">MD</text>
+          <text x="473" y="187" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">DE</text>
+          <text x="517" y="187" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">RI</text>
+          <text x="121" y="231" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">AZ</text>
+          <text x="165" y="231" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">NM</text>
+          <text x="209" y="231" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">KS</text>
+          <text x="253" y="231" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">AR</text>
+          <text x="297" y="231" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">TN</text>
+          <text x="341" y="231" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">NC</text>
+          <text x="385" y="231" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">SC</text>
+          <text x="429" y="231" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">DC</text>
+          <text x="473" y="231" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">CT</text>
+          <text x="77" y="275" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">HI</text>
+          <text x="209" y="275" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">OK</text>
+          <text x="253" y="275" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">LA</text>
+          <text x="297" y="275" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">MS</text>
+          <text x="341" y="275" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">AL</text>
+          <text x="385" y="275" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">GA</text>
+          <text x="209" y="319" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">TX</text>
+          <text x="429" y="319" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">FL</text>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 15;" aria-hidden="true" pointer-events="none">
+          <rect x="55" y="161" width="44" height="44" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="above-90"/>
+          <rect x="231" y="249" width="44" height="44" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="above-90"/>
+          <rect x="187" y="293" width="44" height="44" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="above-90"/>
+          <rect x="407" y="293" width="44" height="44" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="above-90"/>
+          <text x="584" y="268" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Outlined: 90 or more</text>
+          <text x="584" y="286" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">TX, LA, FL 92</text>
+          <text x="584" y="302" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">CA 91</text>
+        </g>
         <g aria-hidden="true">
-          <text x="58" y="46" fill="var(--ink)" font-size="12" font-family="Geist Mono, monospace" font-weight="500">Premium stress index, tile-grid states</text>
-          <rect x="420" y="35" width="16" height="16" rx="3" fill="var(--heat0)"/>
-          <rect x="442" y="35" width="16" height="16" rx="3" fill="var(--heat1)"/>
-          <rect x="464" y="35" width="16" height="16" rx="3" fill="var(--heat2)"/>
-          <rect x="486" y="35" width="16" height="16" rx="3" fill="var(--heat3)"/>
-          <rect x="508" y="35" width="16" height="16" rx="3" fill="var(--heat4)"/>
-          <text x="420" y="64" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">Low</text>
-          <text x="502" y="64" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">High</text>
-          <rect x="560" y="35" width="16" height="16" rx="3" fill="var(--ill-hatch)" style="--ill-hatch: url(#grid-choropleth-hatch);" stroke="var(--ill-frame)" stroke-width="0.8"/>
-          <text x="582" y="48" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">carrier exit</text>
-        </g>
-
-        <g aria-label="State tile premium stress map">
-          <g data-series="premium" aria-label="AK premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 0;" x="58" y="72" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="AK premium stress index 52" data-tooltip="AK · premium stress index 52"/>
-            
-            <text x="77" y="96" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">AK</text>
-          </g>
-          <g data-series="premium" aria-label="ME premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 1;" x="498" y="72" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="ME premium stress index 64" data-tooltip="ME · premium stress index 64"/>
-            
-            <text x="517" y="96" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">ME</text>
-          </g>
-          <g data-series="premium" aria-label="WA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 2;" x="58" y="116" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="WA premium stress index 65" data-tooltip="WA · premium stress index 65"/>
-            
-            <text x="77" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">WA</text>
-          </g>
-          <g data-series="premium" aria-label="ID premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 3;" x="102" y="116" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="ID premium stress index 54" data-tooltip="ID · premium stress index 54"/>
-            
-            <text x="121" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">ID</text>
-          </g>
-          <g data-series="premium" aria-label="MT premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 4;" x="146" y="116" width="38" height="38" rx="5" fill="var(--heat0)" stroke="var(--paper)" stroke-width="1" aria-label="MT premium stress index 43" data-tooltip="MT · premium stress index 43"/>
-            
-            <text x="165" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">MT</text>
-          </g>
-          <g data-series="premium" aria-label="ND premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 5;" x="190" y="116" width="38" height="38" rx="5" fill="var(--heat0)" stroke="var(--paper)" stroke-width="1" aria-label="ND premium stress index 44" data-tooltip="ND · premium stress index 44"/>
-            
-            <text x="209" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">ND</text>
-          </g>
-          <g data-series="premium" aria-label="MN premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 6;" x="234" y="116" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="MN premium stress index 52" data-tooltip="MN · premium stress index 52"/>
-            
-            <text x="253" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">MN</text>
-          </g>
-          <g data-series="premium" aria-label="WI premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 7;" x="278" y="116" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="WI premium stress index 53" data-tooltip="WI · premium stress index 53"/>
-            
-            <text x="297" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">WI</text>
-          </g>
-          <g data-series="premium" aria-label="MI premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 8;" x="322" y="116" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="MI premium stress index 66" data-tooltip="MI · premium stress index 66"/>
-            
-            <text x="341" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">MI</text>
-          </g>
-          <g data-series="premium" aria-label="NY premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 9;" x="410" y="116" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="NY premium stress index 80" data-tooltip="NY · premium stress index 80"/>
-            
-            <text x="429" y="140" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">NY</text>
-          </g>
-          <g data-series="premium" aria-label="VT premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 10;" x="454" y="116" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="VT premium stress index 52" data-tooltip="VT · premium stress index 52"/>
-            
-            <text x="473" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">VT</text>
-          </g>
-          <g data-series="premium" aria-label="NH premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 11;" x="498" y="116" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="NH premium stress index 65" data-tooltip="NH · premium stress index 65"/>
-            
-            <text x="517" y="140" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">NH</text>
-          </g>
-          <g data-series="premium" aria-label="OR premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 12;" x="58" y="160" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="OR premium stress index 66" data-tooltip="OR · premium stress index 66"/>
-            
-            <text x="77" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">OR</text>
-          </g>
-          <g data-series="premium" aria-label="NV premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 13;" x="102" y="160" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="NV premium stress index 67" data-tooltip="NV · premium stress index 67"/>
-            
-            <text x="121" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">NV</text>
-          </g>
-          <g data-series="premium" aria-label="WY premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 14;" x="146" y="160" width="38" height="38" rx="5" fill="var(--heat0)" stroke="var(--paper)" stroke-width="1" aria-label="WY premium stress index 44" data-tooltip="WY · premium stress index 44"/>
-            
-            <text x="165" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">WY</text>
-          </g>
-          <g data-series="premium" aria-label="SD premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 15;" x="190" y="160" width="38" height="38" rx="5" fill="var(--heat0)" stroke="var(--paper)" stroke-width="1" aria-label="SD premium stress index 40" data-tooltip="SD · premium stress index 40"/>
-            
-            <text x="209" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">SD</text>
-          </g>
-          <g data-series="premium" aria-label="IA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 16;" x="234" y="160" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="IA premium stress index 53" data-tooltip="IA · premium stress index 53"/>
-            
-            <text x="253" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">IA</text>
-          </g>
-          <g data-series="premium" aria-label="IL premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 17;" x="278" y="160" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="IL premium stress index 66" data-tooltip="IL · premium stress index 66"/>
-            
-            <text x="297" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">IL</text>
-          </g>
-          <g data-series="premium" aria-label="IN premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 18;" x="322" y="160" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="IN premium stress index 55" data-tooltip="IN · premium stress index 55"/>
-            
-            <text x="341" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">IN</text>
-          </g>
-          <g data-series="premium" aria-label="OH premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 19;" x="366" y="160" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="OH premium stress index 68" data-tooltip="OH · premium stress index 68"/>
-            
-            <text x="385" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">OH</text>
-          </g>
-          <g data-series="premium" aria-label="PA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 20;" x="410" y="160" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="PA premium stress index 64" data-tooltip="PA · premium stress index 64"/>
-            
-            <text x="429" y="184" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">PA</text>
-          </g>
-          <g data-series="premium" aria-label="NJ premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 21;" x="454" y="160" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="NJ premium stress index 77" data-tooltip="NJ · premium stress index 77"/>
-            
-            <text x="473" y="184" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">NJ</text>
-          </g>
-          <g data-series="premium" aria-label="MA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 22;" x="498" y="160" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="MA premium stress index 78" data-tooltip="MA · premium stress index 78"/>
-            
-            <text x="517" y="184" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">MA</text>
-          </g>
-          <g data-series="premium" aria-label="CA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 23;" x="58" y="204" width="38" height="38" rx="5" fill="var(--heat4)" stroke="var(--paper)" stroke-width="1" aria-label="CA premium stress index 91" data-tooltip="CA · premium stress index 91 · carrier exit status"/>
-            <rect x="60" y="206" width="34" height="34" rx="4" fill="var(--ill-hatch)" style="--ill-hatch: url(#grid-choropleth-hatch);" pointer-events="none"/>
-            <text x="77" y="228" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">CA</text>
-          </g>
-          <g data-series="premium" aria-label="UT premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 24;" x="102" y="204" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="UT premium stress index 56" data-tooltip="UT · premium stress index 56"/>
-            
-            <text x="121" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">UT</text>
-          </g>
-          <g data-series="premium" aria-label="CO premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 25;" x="146" y="204" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="CO premium stress index 64" data-tooltip="CO · premium stress index 64"/>
-            
-            <text x="165" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">CO</text>
-          </g>
-          <g data-series="premium" aria-label="NE premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 26;" x="190" y="204" width="38" height="38" rx="5" fill="var(--heat0)" stroke="var(--paper)" stroke-width="1" aria-label="NE premium stress index 41" data-tooltip="NE · premium stress index 41"/>
-            
-            <text x="209" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">NE</text>
-          </g>
-          <g data-series="premium" aria-label="MO premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 27;" x="234" y="204" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="MO premium stress index 66" data-tooltip="MO · premium stress index 66"/>
-            
-            <text x="253" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">MO</text>
-          </g>
-          <g data-series="premium" aria-label="KY premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 28;" x="278" y="204" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="KY premium stress index 55" data-tooltip="KY · premium stress index 55"/>
-            
-            <text x="297" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">KY</text>
-          </g>
-          <g data-series="premium" aria-label="WV premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 29;" x="322" y="204" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="WV premium stress index 68" data-tooltip="WV · premium stress index 68"/>
-            
-            <text x="341" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">WV</text>
-          </g>
-          <g data-series="premium" aria-label="VA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 30;" x="366" y="204" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="VA premium stress index 64" data-tooltip="VA · premium stress index 64"/>
-            
-            <text x="385" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">VA</text>
-          </g>
-          <g data-series="premium" aria-label="MD premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 31;" x="410" y="204" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="MD premium stress index 77" data-tooltip="MD · premium stress index 77"/>
-            
-            <text x="429" y="228" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">MD</text>
-          </g>
-          <g data-series="premium" aria-label="DE premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 32;" x="454" y="204" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="DE premium stress index 78" data-tooltip="DE · premium stress index 78"/>
-            
-            <text x="473" y="228" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">DE</text>
-          </g>
-          <g data-series="premium" aria-label="RI premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 33;" x="498" y="204" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="RI premium stress index 67" data-tooltip="RI · premium stress index 67"/>
-            
-            <text x="517" y="228" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">RI</text>
-          </g>
-          <g data-series="premium" aria-label="AZ premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 34;" x="102" y="248" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="AZ premium stress index 76" data-tooltip="AZ · premium stress index 76"/>
-            
-            <text x="121" y="272" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">AZ</text>
-          </g>
-          <g data-series="premium" aria-label="NM premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 35;" x="146" y="248" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="NM premium stress index 65" data-tooltip="NM · premium stress index 65"/>
-            
-            <text x="165" y="272" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">NM</text>
-          </g>
-          <g data-series="premium" aria-label="KS premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 36;" x="190" y="248" width="38" height="38" rx="5" fill="var(--heat1)" stroke="var(--paper)" stroke-width="1" aria-label="KS premium stress index 54" data-tooltip="KS · premium stress index 54"/>
-            
-            <text x="209" y="272" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">KS</text>
-          </g>
-          <g data-series="premium" aria-label="AR premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 37;" x="234" y="248" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="AR premium stress index 67" data-tooltip="AR · premium stress index 67"/>
-            
-            <text x="253" y="272" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">AR</text>
-          </g>
-          <g data-series="premium" aria-label="TN premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 38;" x="278" y="248" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="TN premium stress index 68" data-tooltip="TN · premium stress index 68"/>
-            
-            <text x="297" y="272" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">TN</text>
-          </g>
-          <g data-series="premium" aria-label="NC premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 39;" x="322" y="248" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="NC premium stress index 76" data-tooltip="NC · premium stress index 76"/>
-            
-            <text x="341" y="272" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">NC</text>
-          </g>
-          <g data-series="premium" aria-label="SC premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 40;" x="366" y="248" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="SC premium stress index 77" data-tooltip="SC · premium stress index 77"/>
-            
-            <text x="385" y="272" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">SC</text>
-          </g>
-          <g data-series="premium" aria-label="DC premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 41;" x="410" y="248" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="DC premium stress index 66" data-tooltip="DC · premium stress index 66"/>
-            
-            <text x="429" y="272" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">DC</text>
-          </g>
-          <g data-series="premium" aria-label="CT premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 42;" x="454" y="248" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="CT premium stress index 67" data-tooltip="CT · premium stress index 67"/>
-            
-            <text x="473" y="272" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">CT</text>
-          </g>
-          <g data-series="premium" aria-label="HI premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 43;" x="58" y="292" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="HI premium stress index 64" data-tooltip="HI · premium stress index 64"/>
-            
-            <text x="77" y="316" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">HI</text>
-          </g>
-          <g data-series="premium" aria-label="OK premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 44;" x="190" y="292" width="38" height="38" rx="5" fill="var(--heat2)" stroke="var(--paper)" stroke-width="1" aria-label="OK premium stress index 67" data-tooltip="OK · premium stress index 67"/>
-            
-            <text x="209" y="316" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">OK</text>
-          </g>
-          <g data-series="premium" aria-label="LA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 45;" x="234" y="292" width="38" height="38" rx="5" fill="var(--heat4)" stroke="var(--paper)" stroke-width="1" aria-label="LA premium stress index 92" data-tooltip="LA · premium stress index 92 · carrier exit status"/>
-            <rect x="236" y="294" width="34" height="34" rx="4" fill="var(--ill-hatch)" style="--ill-hatch: url(#grid-choropleth-hatch);" pointer-events="none"/>
-            <text x="253" y="316" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">LA</text>
-          </g>
-          <g data-series="premium" aria-label="MS premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 46;" x="278" y="292" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="MS premium stress index 76" data-tooltip="MS · premium stress index 76"/>
-            
-            <text x="297" y="316" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">MS</text>
-          </g>
-          <g data-series="premium" aria-label="AL premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 47;" x="322" y="292" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="AL premium stress index 77" data-tooltip="AL · premium stress index 77"/>
-            
-            <text x="341" y="316" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">AL</text>
-          </g>
-          <g data-series="premium" aria-label="GA premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 48;" x="366" y="292" width="38" height="38" rx="5" fill="var(--heat3)" stroke="var(--paper)" stroke-width="1" aria-label="GA premium stress index 78" data-tooltip="GA · premium stress index 78"/>
-            
-            <text x="385" y="316" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">GA</text>
-          </g>
-          <g data-series="premium" aria-label="TX premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 49;" x="190" y="336" width="38" height="38" rx="5" fill="var(--heat4)" stroke="var(--paper)" stroke-width="1" aria-label="TX premium stress index 92" data-tooltip="TX · premium stress index 92"/>
-            
-            <text x="209" y="360" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">TX</text>
-          </g>
-          <g data-series="premium" aria-label="FL premium stress tile">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="premium" style="--vpk-stagger-index: 50;" x="410" y="336" width="38" height="38" rx="5" fill="var(--heat4)" stroke="var(--paper)" stroke-width="1" aria-label="FL premium stress index 92" data-tooltip="FL · premium stress index 92 · carrier exit status"/>
-            <rect x="412" y="338" width="34" height="34" rx="4" fill="var(--ill-hatch)" style="--ill-hatch: url(#grid-choropleth-hatch);" pointer-events="none"/>
-            <text x="429" y="360" fill="var(--inverse-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">FL</text>
-          </g>
-        </g>
-
-        <g aria-label="Florida focal tile annotation">
-          <rect class="vpk-chart-focal-pulse" x="408" y="334" width="42" height="42" rx="6" fill="none" stroke="var(--focal)" stroke-width="2"/>
-          <path d="M456 354 H 620" fill="none" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="624" y="348" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">Highest stress</text>
-          <text x="624" y="363" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">with exit status</text>
+          <text x="584" y="40" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Stress index</text>
+          <rect x="584" y="54" width="10" height="10" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="600" y="63" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Under 50</text>
+          <rect x="584" y="74" width="10" height="10" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="600" y="83" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">50–59</text>
+          <rect x="584" y="94" width="10" height="10" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="600" y="103" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">60–69</text>
+          <rect x="584" y="114" width="10" height="10" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="600" y="123" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">70–89</text>
+          <rect x="584" y="134" width="10" height="10" rx="2" fill="var(--heat4)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="600" y="143" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">90 or more</text>
         </g>
       </svg>
-      <figcaption>Source: synthetic insurance-market sample. Note: hatching marks states with carrier exit status; heat encodes the primary stress index only.</figcaption>
+      <figcaption><strong>Texas, Louisiana and Florida score 92 and California 91; no other state scores above 80.</strong> Each tile is one state, placed roughly where it sits on the map, and the stronger its tone, the higher its premium stress index.<span class="source-label" style="display:block; margin-top:6px;">Source: Synthetic insurance-market sample.</span></figcaption>
     </figure>
-        <script data-vpk-chart-runtime>
+    <script data-vpk-chart-runtime>
 (() => {
 	const charts = document.querySelectorAll("[data-vpk-chart]");
 	if (!charts.length) return;

@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2397,99 +2401,61 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">index chart · vpk-html diagram</p>
-    <h1>AI support usage outpaced every baseline cohort by Q4.</h1>
+    <h1>AI support grew 48% from launch, more than twice any other channel.</h1>
 
     <!-- ============================================================
          DATA START
-         Worked scaffold for Phase E chart templates.
-         Static SVG is complete without JavaScript; classes add optional
-         draw/reveal motion, and data-* hooks add progressive interaction.
+         Four channels indexed to launch = 100 (60–160), launch to Q6; the 100 rule is the launch level.
+         One accent: the AI support line, labelled with its Q6 index.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="index-chart" class="vpk-chart" data-vpk-chart aria-label="Index chart comparing percent change from launch baseline" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
-        <g aria-hidden="true">
-          <line x1="70" y1="285" x2="640" y2="285" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="215" x2="640" y2="215" stroke="var(--ill-line)" stroke-width="1.1"/>
-          <line x1="70" y1="145" x2="640" y2="145" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="75" x2="640" y2="75" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="320" x2="640" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="40" x2="70" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="62" y="289" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">80</text>
-          <text x="62" y="219" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">100</text>
-          <text x="62" y="149" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">120</text>
-          <text x="62" y="79" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">140</text>
-          <text x="18" y="182" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 18 182)" text-anchor="middle">INDEX, LAUNCH=100</text>
-          <text x="646" y="211" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">launch baseline</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="email" aria-label="Email queue">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 640; --vpk-stagger-index: 4;" points="70,215 165,229 260,243 355,257 450,271 545,281.5 640,292" fill="none" stroke="var(--ill-ink50)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="email" style="--vpk-stagger-index: 5;" d="M70 210 L75 215 L70 220 L65 215 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Launch 100 index" data-tooltip="Email queue · Launch · 100"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="email" style="--vpk-stagger-index: 6;" d="M165 224 L170 229 L165 234 L160 229 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q1 96 index" data-tooltip="Email queue · Q1 · 96"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="email" style="--vpk-stagger-index: 7;" d="M260 238 L265 243 L260 248 L255 243 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q2 92 index" data-tooltip="Email queue · Q2 · 92"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="email" style="--vpk-stagger-index: 8;" d="M355 252 L360 257 L355 262 L350 257 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q3 88 index" data-tooltip="Email queue · Q3 · 88"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="email" style="--vpk-stagger-index: 9;" d="M450 266 L455 271 L450 276 L445 271 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q4 84 index" data-tooltip="Email queue · Q4 · 84"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="email" style="--vpk-stagger-index: 10;" d="M545 276.5 L550 281.5 L545 286.5 L540 281.5 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q5 81 index" data-tooltip="Email queue · Q5 · 81"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="email" style="--vpk-stagger-index: 11;" d="M640 287 L645 292 L640 297 L635 292 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q6 78 index" data-tooltip="Email queue · Q6 · 78"/>
-          <text class="vpk-chart-reveal" x="650" y="296" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 12;">Email queue 78</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="search" aria-label="Search traffic">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 640; --vpk-stagger-index: 3;" points="70,215 165,211.5 260,218.5 355,201 450,180 545,159 640,141.5" fill="none" stroke="var(--ill-line)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="search" style="--vpk-stagger-index: 4;" d="M70 209 L76 221 L64 221 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Launch 100 index" data-tooltip="Search traffic · Launch · 100"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="search" style="--vpk-stagger-index: 5;" d="M165 205.5 L171 217.5 L159 217.5 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q1 101 index" data-tooltip="Search traffic · Q1 · 101"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="search" style="--vpk-stagger-index: 6;" d="M260 212.5 L266 224.5 L254 224.5 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q2 99 index" data-tooltip="Search traffic · Q2 · 99"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="search" style="--vpk-stagger-index: 7;" d="M355 195 L361 207 L349 207 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q3 104 index" data-tooltip="Search traffic · Q3 · 104"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="search" style="--vpk-stagger-index: 8;" d="M450 174 L456 186 L444 186 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q4 110 index" data-tooltip="Search traffic · Q4 · 110"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="search" style="--vpk-stagger-index: 9;" d="M545 153 L551 165 L539 165 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q5 116 index" data-tooltip="Search traffic · Q5 · 116"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="search" style="--vpk-stagger-index: 10;" d="M640 135.5 L646 147.5 L634 147.5 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q6 121 index" data-tooltip="Search traffic · Q6 · 121"/>
-          <text class="vpk-chart-reveal" x="650" y="146" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 11;">Search traffic 121</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="docs" aria-label="Self-serve docs">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 620; --vpk-stagger-index: 2;" points="70,215 165,204.5 260,187 355,173 450,162.5 545,155.5 640,148.5" fill="none" stroke="var(--muted-text)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="docs" style="--vpk-stagger-index: 3;" x="66" y="211" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Launch 100 index" data-tooltip="Self-serve docs · Launch · 100"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="docs" style="--vpk-stagger-index: 4;" x="161" y="200.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q1 103 index" data-tooltip="Self-serve docs · Q1 · 103"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="docs" style="--vpk-stagger-index: 5;" x="256" y="183" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q2 108 index" data-tooltip="Self-serve docs · Q2 · 108"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="docs" style="--vpk-stagger-index: 6;" x="351" y="169" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q3 112 index" data-tooltip="Self-serve docs · Q3 · 112"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="docs" style="--vpk-stagger-index: 7;" x="446" y="158.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q4 115 index" data-tooltip="Self-serve docs · Q4 · 115"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="docs" style="--vpk-stagger-index: 8;" x="541" y="151.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q5 117 index" data-tooltip="Self-serve docs · Q5 · 117"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="docs" style="--vpk-stagger-index: 9;" x="636" y="144.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q6 119 index" data-tooltip="Self-serve docs · Q6 · 119"/>
-          <text class="vpk-chart-reveal" x="650" y="156" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 10;">Docs 119</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="ai" aria-label="AI support">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 660; --vpk-stagger-index: 1;" points="70,215 165,187 260,159 355,131 450,103 545,71.5 640,47" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai" style="--vpk-stagger-index: 2;" cx="70" cy="215" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Launch 100 index" data-tooltip="AI support · Launch · 100"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai" style="--vpk-stagger-index: 3;" cx="165" cy="187" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q1 108 index" data-tooltip="AI support · Q1 · 108"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai" style="--vpk-stagger-index: 4;" cx="260" cy="159" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q2 116 index" data-tooltip="AI support · Q2 · 116"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai" style="--vpk-stagger-index: 5;" cx="355" cy="131" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q3 124 index" data-tooltip="AI support · Q3 · 124"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai" style="--vpk-stagger-index: 6;" cx="450" cy="103" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q4 132 index" data-tooltip="AI support · Q4 · 132"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="ai" style="--vpk-stagger-index: 7;" cx="545" cy="71.5" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q5 141 index" data-tooltip="AI support · Q5 · 141"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="ai" style="--vpk-stagger-index: 8;" cx="640" cy="47" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q6 148 index focal value" data-tooltip="AI support · Q6 · 148 · focal value"/>
-          <text class="vpk-chart-reveal" x="650" y="51" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 9;">AI support 148</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="70" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Launch</text>
-          <text x="260" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
-          <text x="450" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
-          <text x="640" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q6</text>
-        </g>
+      <svg id="index-chart" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Index chart of four support channels from launch to Q6, each indexed to 100 at launch" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g aria-hidden="true">
+        <line x1="64" y1="316" x2="552" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+        <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">60</text>
+        <line x1="64" y1="266" x2="552" y2="266" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="270" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">80</text>
+        <line x1="64" y1="166" x2="552" y2="166" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="170" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">120</text>
+        <line x1="64" y1="116" x2="552" y2="116" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="120" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">140</text>
+        <line x1="64" y1="66" x2="552" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">160</text>
+        <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Index, launch = 100</text>
+        <line x1="64" y1="216" x2="552" y2="216" stroke="var(--ill-line)" stroke-width="1"/>
+        <text x="54" y="220" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+        <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Launch</text>
+        <text x="144" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="224" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="304" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="384" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+        <text x="464" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q5</text>
+        <text x="544" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q6</text>
+      </g>
+      <g data-series="email" data-vpk-point aria-label="Email queue: index 78 in Q6, down 22% since launch; quarters 96, 92, 88, 84, 81, 78" data-tooltip="Email queue · Q6 78 (−22% since launch)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 520; --vpk-stagger-index: 2;" data-vpk-line points="64,216 144,226 224,236 304,246 384,256 464,263.5 544,271" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="544" cy="271" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="docs" data-vpk-point aria-label="Self-serve docs: index 119 in Q6, up 19% since launch; quarters 103, 108, 112, 115, 117, 119" data-tooltip="Self-serve docs · Q6 119 (+19% since launch)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 520; --vpk-stagger-index: 3;" data-vpk-line points="64,216 144,208.5 224,196 304,186 384,178.5 464,173.5 544,168.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="544" cy="168.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="search" data-vpk-point aria-label="Search traffic: index 121 in Q6, up 21% since launch; quarters 101, 99, 104, 110, 116, 121" data-tooltip="Search traffic · Q6 121 (+21% since launch)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 520; --vpk-stagger-index: 4;" data-vpk-line points="64,216 144,213.5 224,218.5 304,206 384,191 464,176 544,163.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="544" cy="163.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="ai" data-vpk-point aria-label="AI support: index 148 in Q6, up 48% since launch; quarters 108, 116, 124, 132, 141, 148" data-tooltip="AI support · Q6 148 (+48% since launch)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 520; --vpk-stagger-index: 1;" data-vpk-line points="64,216 144,196 224,176 304,156 384,136 464,113.5 544,96" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="ai-support"/>
+        <circle cx="544" cy="96" r="2.5" fill="var(--ill-accent)" data-vpk-focal="ai-support"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" aria-hidden="true">
+        <text x="556" y="275" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Email queue 78</text>
+        <text x="556" y="179.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Self-serve docs 119</text>
+        <text x="556" y="160.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Search traffic 121</text>
+        <text x="556" y="100" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">AI support 148</text>
+      </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Index chart series controls">
-        <button type="button" data-vpk-legend-toggle data-series="ai" aria-controls="index-chart" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>AI support</button>
-        <button type="button" data-vpk-legend-toggle data-series="docs" aria-controls="index-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Self-serve docs</button>
-        <button type="button" data-vpk-legend-toggle data-series="search" aria-controls="index-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Search traffic</button>
-        <button type="button" data-vpk-legend-toggle data-series="email" aria-controls="index-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Email queue</button>
-      </div>
-      <figcaption>Source: VPK sample adoption telemetry, indexed to launch month = 100. Note: values show percent change from baseline, not absolute volume.</figcaption>
+      <figcaption><strong>AI support reached 148 in Q6, 48% above its launch level.</strong> Every channel starts at 100, so the lines compare growth rather than volume; the email queue is the only one that ends below its launch level.<span class="source-label" style="display:block; margin-top:6px;">Source: VPK sample adoption telemetry, launch to Q6.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

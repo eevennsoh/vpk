@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2397,103 +2401,48 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">treemap · vpk-html diagram</p>
-    <h1>Compute work dominates the platform budget.</h1>
+    <h1>Compute is the largest line of the cloud budget, at 32%.</h1>
 
     <!-- ============================================================
          DATA START
-         Phase E4 chart primitive. Static SVG is complete without
-         JavaScript; classes add optional shared motion, and data-*
-         hooks add progressive chart interaction.
+         Ten workstreams in three groups; each rectangle’s area is its budget share (platform 58%, experience 35%, operations 7%).
+         One accent: the Compute block, labelled with its share. Neighbouring tiles never share a tone.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="treemap-scaffold" class="vpk-chart" data-vpk-chart aria-label="treemap diagram primitive" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="treemap-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Treemap of cloud budget share by workstream and group" viewBox="0 0 720 356" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <text x="72" y="48" fill="var(--ink)" font-size="12" font-family="Geist Mono, monospace" font-weight="500">Share of platform budget by workstream</text>
-          <text x="72" y="64" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">Tone groups: platform, experience, operations.</text>
+          <text x="80" y="42" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Platform 58%</text>
+          <text x="408.2" y="42" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Experience 35%</text>
+          <text x="408.2" y="344" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Operations 7%</text>
         </g>
-
-        <g aria-label="Budget share treemap">
-          <g data-series="platform" aria-label="Compute treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="platform" style="--vpk-stagger-index: 0;" x="72" y="72" width="210" height="165" rx="5" fill="var(--ill-fill-alt)" stroke="var(--focal)" stroke-width="2" aria-label="Compute is 32 percent of platform budget" data-tooltip="Compute · 32% · platform"/>
-            <text x="84" y="96" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">Compute</text>
-            <text x="84" y="114" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">32%</text>
-          </g>
-          <g data-series="platform" aria-label="Storage treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="platform" style="--vpk-stagger-index: 1;" x="72" y="242" width="102" height="110" rx="5" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="1" aria-label="Storage is 15 percent of platform budget" data-tooltip="Storage · 15% · platform"/>
-            <text x="84" y="266" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">Storage</text>
-            <text x="84" y="284" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">15%</text>
-          </g>
-          <g data-series="platform" aria-label="Network treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="platform" style="--vpk-stagger-index: 2;" x="180" y="242" width="102" height="110" rx="5" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="1" aria-label="Network is 11 percent of platform budget" data-tooltip="Network · 11% · platform"/>
-            <text x="192" y="266" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">Network</text>
-            <text x="192" y="284" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">11%</text>
-          </g>
-          <g data-series="experience" aria-label="Editor treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="experience" style="--vpk-stagger-index: 3;" x="288" y="72" width="125" height="118" rx="5" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="1" aria-label="Editor is 14 percent of platform budget" data-tooltip="Editor · 14% · experience"/>
-            <text x="300" y="96" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">Editor</text>
-            <text x="300" y="114" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">14%</text>
-          </g>
-          <g data-series="experience" aria-label="Search treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="experience" style="--vpk-stagger-index: 4;" x="418" y="72" width="94" height="118" rx="5" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="1" aria-label="Search is 9 percent of platform budget" data-tooltip="Search · 9% · experience"/>
-            <text x="430" y="96" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">Search</text>
-            <text x="430" y="114" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">9%</text>
-          </g>
-          <g data-series="experience" aria-label="Media treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="experience" style="--vpk-stagger-index: 5;" x="288" y="196" width="84" height="68" rx="5" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="1" aria-label="Media is 7 percent of platform budget" data-tooltip="Media · 7% · experience"/>
-            <text x="300" y="220" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace">Media</text>
-            <text x="300" y="238" fill="var(--ill-ink50)" font-size="8" font-family="Geist Mono, monospace">7%</text>
-          </g>
-          <g data-series="experience" aria-label="Auth treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="experience" style="--vpk-stagger-index: 6;" x="376" y="196" width="136" height="68" rx="5" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="1" aria-label="Auth is 5 percent of platform budget" data-tooltip="Auth · 5% · experience"/>
-            <text x="388" y="220" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace">Auth</text>
-            <text x="388" y="238" fill="var(--ill-ink50)" font-size="8" font-family="Geist Mono, monospace">5%</text>
-          </g>
-          <g data-series="ops" aria-label="Observe treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="ops" style="--vpk-stagger-index: 7;" x="288" y="270" width="84" height="82" rx="5" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Observe is 3 percent of platform budget" data-tooltip="Observe · 3% · ops"/>
-            <text x="300" y="294" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">Observe</text>
-            <text x="300" y="312" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">3%</text>
-          </g>
-          <g data-series="ops" aria-label="Queue treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="ops" style="--vpk-stagger-index: 8;" x="376" y="270" width="60" height="82" rx="5" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Queue is 2 percent of platform budget" data-tooltip="Queue · 2% · ops"/>
-            <text x="388" y="294" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace">Queue</text>
-            <text x="388" y="312" fill="var(--ill-ink50)" font-size="8" font-family="Geist Mono, monospace">2%</text>
-          </g>
-          <g data-series="ops" aria-label="Jobs treemap cell">
-            <rect class="vpk-chart-grow" data-vpk-point data-series="ops" style="--vpk-stagger-index: 9;" x="440" y="270" width="72" height="82" rx="5" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Jobs is 2 percent of platform budget" data-tooltip="Jobs · 2% · ops"/>
-            <text x="452" y="294" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace">Jobs</text>
-            <text x="452" y="312" fill="var(--ill-ink50)" font-size="8" font-family="Geist Mono, monospace">2%</text>
-          </g>
+        <g data-series="budget" aria-label="Budget share by workstream">
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point x="81" y="53" width="318.2" height="148.1" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="compute" aria-label="Compute, platform: 32% of the cloud budget" data-tooltip="Compute · platform · 32%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point x="81" y="203.1" width="182.7" height="119.9" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Storage, platform: 15% of the cloud budget" data-tooltip="Storage · platform · 15%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="265.7" y="203.1" width="133.5" height="119.9" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Network, platform: 11% of the cloud budget" data-tooltip="Network · platform · 11%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point x="409.2" y="53" width="139.1" height="142.6" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Editor, experience: 14% of the cloud budget" data-tooltip="Editor · experience · 14%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point x="550.3" y="53" width="88.7" height="142.6" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Search, experience: 9% of the cloud budget" data-tooltip="Search · experience · 9%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point x="409.2" y="197.6" width="133.2" height="73.4" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Media, experience: 7% of the cloud budget" data-tooltip="Media · experience · 7%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point x="544.4" y="197.6" width="94.6" height="73.4" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Auth, experience: 5% of the cloud budget" data-tooltip="Auth · experience · 5%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point x="409.2" y="281" width="97.4" height="42" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Observe, operations: 3% of the cloud budget" data-tooltip="Observe · operations · 3%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point x="508.5" y="281" width="64.2" height="42" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Queue, operations: 2% of the cloud budget" data-tooltip="Queue · operations · 2%"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point x="574.8" y="281" width="64.2" height="42" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Jobs, operations: 2% of the cloud budget" data-tooltip="Jobs · operations · 2%"/>
         </g>
-
-        <g aria-label="Compute focal annotation">
-          <path d="M282 118 H 548" fill="none" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="552" y="112" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">Compute is the</text>
-          <text x="552" y="127" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">largest block at 32%</text>
-          <text x="552" y="148" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">Storage and network</text>
-          <text x="552" y="162" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">are platform context.</text>
-        </g>
-
-        <g aria-hidden="true">
-          <line x1="72" y1="372" x2="512" y2="372" stroke="var(--rule)" stroke-width="0.8"/>
-          <rect x="72" y="388" width="12" height="12" rx="2" fill="var(--ill-fill-alt)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-          <text x="90" y="398" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">platform</text>
-          <rect x="164" y="388" width="12" height="12" rx="2" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-          <text x="182" y="398" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">experience</text>
-          <rect x="270" y="388" width="12" height="12" rx="2" fill="var(--ill-tone3)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-          <text x="288" y="398" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">operations</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" aria-hidden="true" pointer-events="none">
+          <text x="89" y="71" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" data-vpk-focal="compute">Compute 32%</text>
+          <text x="89" y="221.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Storage 15%</text>
+          <text x="273.7" y="221.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Network 11%</text>
+          <text x="417.2" y="71" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Editor 14%</text>
+          <text x="558.3" y="71" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Search 9%</text>
+          <text x="417.2" y="215.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Media 7%</text>
+          <text x="552.4" y="215.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Auth 5%</text>
+          <text x="417.2" y="299" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Observe 3%</text>
+          <text x="516.5" y="299" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Queue 2%</text>
+          <text x="582.8" y="299" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Jobs 2%</text>
         </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Treemap group controls">
-        <button type="button" data-vpk-legend-toggle data-series="platform" aria-controls="treemap-scaffold" aria-pressed="true"><span class="vpk-chart-swatch" style="background: var(--ill-fill-alt); border: 1px solid var(--rule-strong);" aria-hidden="true"></span>platform</button>
-        <button type="button" data-vpk-legend-toggle data-series="experience" aria-controls="treemap-scaffold" aria-pressed="true"><span class="vpk-chart-swatch" style="background: var(--ill-fill); border: 1px solid var(--rule-strong);" aria-hidden="true"></span>experience</button>
-        <button type="button" data-vpk-legend-toggle data-series="ops" aria-controls="treemap-scaffold" aria-pressed="true"><span class="vpk-chart-swatch" style="background: var(--ill-tone3); border: 1px solid var(--rule-strong);" aria-hidden="true"></span>operations</button>
-      </div>
-      <figcaption>Source: synthetic cloud cost allocation sample, Q2 2026. Note: rectangles are precomputed and sized to budget share; group tone is not a heat scale.</figcaption>
+      <figcaption><strong>Compute takes 32% of the cloud budget, more than twice storage at 15%.</strong> Each rectangle’s area is its share of the cloud budget, and the rectangles sit in three groups: platform, experience and operations.<span class="source-label" style="display:block; margin-top:6px;">Source: Synthetic cloud cost allocation sample, Q2 2026.</span></figcaption>
     </figure>
-        <script data-vpk-chart-runtime>
+    <script data-vpk-chart-runtime>
 (() => {
 	const charts = document.querySelectorAll("[data-vpk-chart]");
 	if (!charts.length) return;

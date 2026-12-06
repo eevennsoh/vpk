@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2401,66 +2405,59 @@ section,
 
     <!-- ============================================================
          DATA START
-         Ranked horizontal lollipop chart with one focal item, direct values,
-         and a data-anchored annotation inspired by editorial bar lists.
+         Cost per retained member by outreach program, ranked, US$0–900. One accent: Text reminders, labelled with its cost.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="lollipop-chart-scaffold" class="vpk-chart" data-vpk-chart aria-label="ranked lollipop chart comparing retention cost by outreach program" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="lollipop-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Lollipop chart of cost per retained member by outreach program, cheapest first" viewBox="0 0 680 390" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="184" y1="318" x2="604" y2="318" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="184" y1="78" x2="604" y2="78" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="184" y1="126" x2="604" y2="126" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="184" y1="174" x2="604" y2="174" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="184" y1="222" x2="604" y2="222" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="184" y1="270" x2="604" y2="270" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="184" y1="318" x2="184" y2="324" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="296" y1="318" x2="296" y2="324" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="408" y1="318" x2="408" y2="324" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="520" y1="318" x2="520" y2="324" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <text x="184" y="344" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">$0</text>
-          <text x="296" y="344" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">$250</text>
-          <text x="408" y="344" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">$500</text>
-          <text x="520" y="344" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">$750</text>
-          <text x="394" y="372" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">COST PER RETAINED MEMBER</text>
+          <line x1="200" y1="70" x2="200" y2="330" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="200" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">$0</text>
+          <line x1="288" y1="70" x2="288" y2="330" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="288" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">$200</text>
+          <line x1="376" y1="70" x2="376" y2="330" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="376" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">$400</text>
+          <line x1="464" y1="70" x2="464" y2="330" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="464" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">$600</text>
+          <line x1="552" y1="70" x2="552" y2="330" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="552" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">$800</text>
+          <text x="200" y="372" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Cost per retained member, US dollars</text>
+          <text x="184" y="100" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Text reminders</text>
+          <text x="184" y="152" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Callback team</text>
+          <text x="184" y="204" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Clinic voucher</text>
+          <text x="184" y="256" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Home visit</text>
+          <text x="184" y="308" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Specialist consult</text>
         </g>
-
-        <g class="vpk-chart-series" data-series="programs" aria-label="Retention outreach program costs">
-          <text x="160" y="82" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Text reminders</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" x="184" y="76" width="73" height="4" rx="2" fill="var(--focal)"/>
-          <circle data-vpk-point data-series="programs" cx="257" cy="78" r="5.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Text reminders cost 164 dollars per retained member" data-tooltip="Text reminders · $164 per retained member"/>
-          <text x="270" y="82" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">$164</text>
-
-          <text x="160" y="130" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Callback team</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" x="184" y="124" width="138" height="4" rx="2" fill="var(--ill-guide)"/>
-          <circle data-vpk-point data-series="programs" cx="322" cy="126" r="5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Callback team cost 309 dollars per retained member" data-tooltip="Callback team · $309 per retained member"/>
-          <text x="334" y="130" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">$309</text>
-
-          <text x="160" y="178" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Clinic voucher</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" x="184" y="172" width="180" height="4" rx="2" fill="var(--ill-guide)"/>
-          <rect data-vpk-point data-series="programs" x="360" y="170" width="9" height="9" fill="var(--ill-fill-alt)" stroke="var(--ill-ink50)" stroke-width="1.4" aria-label="Clinic voucher cost 402 dollars per retained member" data-tooltip="Clinic voucher · $402 per retained member"/>
-          <text x="376" y="178" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">$402</text>
-
-          <text x="160" y="226" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Home visit</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" x="184" y="220" width="247" height="4" rx="2" fill="var(--ill-guide)"/>
-          <circle data-vpk-point data-series="programs" cx="431" cy="222" r="5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Home visit cost 552 dollars per retained member" data-tooltip="Home visit · $552 per retained member"/>
-          <text x="444" y="226" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">$552</text>
-
-          <text x="160" y="274" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Specialist consult</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" x="184" y="268" width="361" height="4" rx="2" fill="var(--ill-guide)"/>
-          <path data-vpk-point data-series="programs" d="M545 264 L551 270 L545 276 L539 270 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Specialist consult cost 806 dollars per retained member" data-tooltip="Specialist consult · $806 per retained member"/>
-          <text x="558" y="274" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">$806</text>
+        <g data-series="cost" aria-label="Cost per retained member by outreach program">
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-series="text-reminders" data-vpk-point aria-label="Text reminders: $164 per retained member, rank 1 of 5" data-tooltip="Text reminders · $164 per retained member · rank 1">
+            <line data-vpk-line x1="200" y1="96" x2="267.16" y2="96" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="text-reminders"/>
+            <circle data-vpk-face cx="272.16" cy="96" r="5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="text-reminders"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="callback-team" data-vpk-point aria-label="Callback team: $309 per retained member, rank 2 of 5" data-tooltip="Callback team · $309 per retained member · rank 2">
+            <line data-vpk-line x1="200" y1="148" x2="330.96" y2="148" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle data-vpk-face cx="335.96" cy="148" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="clinic-voucher" data-vpk-point aria-label="Clinic voucher: $402 per retained member, rank 3 of 5" data-tooltip="Clinic voucher · $402 per retained member · rank 3">
+            <line data-vpk-line x1="200" y1="200" x2="371.88" y2="200" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle data-vpk-face cx="376.88" cy="200" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-series="home-visit" data-vpk-point aria-label="Home visit: $552 per retained member, rank 4 of 5" data-tooltip="Home visit · $552 per retained member · rank 4">
+            <line data-vpk-line x1="200" y1="252" x2="437.88" y2="252" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle data-vpk-face cx="442.88" cy="252" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
+          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-series="specialist-consult" data-vpk-point aria-label="Specialist consult: $806 per retained member, rank 5 of 5" data-tooltip="Specialist consult · $806 per retained member · rank 5">
+            <line data-vpk-line x1="200" y1="304" x2="549.64" y2="304" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle data-vpk-face cx="554.64" cy="304" r="5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          </g>
         </g>
-
-        <g aria-hidden="true">
-          <line x1="257" y1="68" x2="360" y2="42" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="366" y="39" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">Lowest cost,</text>
-          <text x="366" y="54" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">and fastest to scale</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" aria-hidden="true">
+          <text x="284.16" y="100" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">$164</text>
+          <text x="347.96" y="152" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">$309</text>
+          <text x="388.88" y="204" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">$402</text>
+          <text x="454.88" y="256" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">$552</text>
+          <text x="566.64" y="308" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">$806</text>
         </g>
       </svg>
-
-      <figcaption>Text reminders cost about one-fifth as much as a specialist consult for each retained member.<br>Source: Sample payer retention pilot. Note: costs include staff time and vendor spend over 90 days.</figcaption>
+      <figcaption><strong>Text reminders cost $164 per retained member, about one-fifth of a specialist consult’s $806.</strong> Programs are ranked cheapest first, and each stem runs from $0 to the program’s cost.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample payer retention pilot. Costs include staff time and vendor spend over 90 days.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

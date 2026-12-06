@@ -1402,12 +1402,11 @@ h1 {
 	text-align: center;
 }
 
-.chart-figure svg {
-	display: block;
-	height: auto;
-	max-width: 100%;
-	overflow: visible;
-}
+svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+.chart-figure { overflow-x: auto; }
+
+.chart-figure > svg { align-self: flex-start; }
 
 figcaption {
 	color: var(--muted-text);
@@ -1557,58 +1556,197 @@ figcaption {
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">chord diagram · vpk-html diagram</p>
-		<h1>Ticket handoffs concentrate in one support-to-engineering ribbon.</h1>
-		<figure class="chart-figure">
-			<svg id="chord-diagram-scaffold" class="vpk-chart" aria-label="Chord diagram of ticket handoffs between departments" viewBox="0 0 720 460" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="Geist Mono, monospace">
-				<rect width="720" height="460" fill="var(--paper)"/>
-				<g aria-label="department outer arcs">
-				<path d="M360 78 A152 152 0 0 1 485 144" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="210" stroke-dashoffset="0">
-					<animate attributeName="stroke-dashoffset" from="210" to="0" begin="indefinite" data-vpk-begin="0s" dur="560ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<text x="448" y="96" fill="var(--ill-line)" font-size="11" text-anchor="middle">Support</text>
-				<path d="M505 169 A152 152 0 0 1 482 322" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="255" stroke-dashoffset="0">
-					<animate attributeName="stroke-dashoffset" from="255" to="0" begin="indefinite" data-vpk-begin="80ms" dur="560ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<text x="570" y="250" fill="var(--ill-line)" font-size="11" text-anchor="middle">Engineering</text>
-				<path d="M452 349 A152 152 0 0 1 292 370" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="250" stroke-dashoffset="0">
-					<animate attributeName="stroke-dashoffset" from="250" to="0" begin="indefinite" data-vpk-begin="160ms" dur="560ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<text x="354" y="397" fill="var(--ill-line)" font-size="11" text-anchor="middle">Product</text>
-				<path d="M250 350 A152 152 0 0 1 208 184" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="260" stroke-dashoffset="0">
-					<animate attributeName="stroke-dashoffset" from="260" to="0" begin="indefinite" data-vpk-begin="240ms" dur="560ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<text x="166" y="276" fill="var(--ill-line)" font-size="11" text-anchor="middle">Sales</text>
-				<path d="M232 146 A152 152 0 0 1 330 82" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="0">
-					<animate attributeName="stroke-dashoffset" from="170" to="0" begin="indefinite" data-vpk-begin="320ms" dur="560ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<text x="252" y="103" fill="var(--ill-line)" font-size="11" text-anchor="middle">Legal</text>
-				</g>
-				<g aria-label="handoff ribbons faded largest first">
-					<path d="M483 146 C438 174 417 210 407 260 C360 236 319 215 250 181 C294 151 339 132 360 80 Z" fill="var(--ill-tone3)" fill-opacity="0.74" stroke="var(--focal)" stroke-width="1.2" aria-label="Support to engineering, forty two handoffs">
-						<animate attributeName="fill-opacity" from="0" to="0.74" begin="indefinite" data-vpk-begin="520ms" dur="300ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</path>
-					<path d="M480 318 C432 296 385 282 315 290 C307 326 299 350 292 370 C370 365 430 347 452 349 Z" fill="var(--ill-tone2)" fill-opacity="0.72" stroke="var(--ill-line)" stroke-width="1" aria-label="Engineering to product, thirty one handoffs">
-						<animate attributeName="fill-opacity" from="0" to="0.72" begin="indefinite" data-vpk-begin="680ms" dur="300ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</path>
-					<path d="M211 184 C260 198 303 214 340 246 C310 270 277 306 250 350 C220 312 198 245 211 184 Z" fill="var(--ill-fill)" fill-opacity="0.78" stroke="var(--ill-ink50)" stroke-width="1" aria-label="Sales to product, twenty four handoffs">
-						<animate attributeName="fill-opacity" from="0" to="0.78" begin="indefinite" data-vpk-begin="840ms" dur="280ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</path>
-					<path d="M330 82 C344 138 363 188 407 260 C385 282 361 310 292 370 C302 290 300 183 232 146 Z" fill="var(--ill-fill-alt)" fill-opacity="0.9" stroke="var(--ill-ink50)" stroke-width="1" aria-label="Legal to product, eighteen handoffs">
-						<animate attributeName="fill-opacity" from="0" to="0.9" begin="indefinite" data-vpk-begin="1s" dur="280ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</path>
-					<path d="M505 169 C457 198 419 230 407 260 C435 268 463 291 482 322 C512 275 521 220 505 169 Z" fill="var(--ill-tone1)" fill-opacity="0.92" stroke="var(--ill-guide)" stroke-width="1" aria-label="Engineering support loop, twelve handoffs">
-						<animate attributeName="fill-opacity" from="0" to="0.92" begin="indefinite" data-vpk-begin="1.16s" dur="240ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</path>
-				</g>
-				<g aria-hidden="true">
-					<text x="78" y="410" fill="var(--ill-ink50)" font-size="10">Ribbons are ordered by handoff volume; the largest support to engineering loop is the focal path.</text>
-				</g>
-			</svg>
-			<figcaption>FIG_014 - Illustrative department handoff counts. Outer arcs draw first; ribbons fade in largest-first so the dominant support-to-engineering loop lands as the focal relationship.</figcaption>
-		</figure>
-	</div>
+  <div class="frame">
+    <p class="eyebrow">chord diagram · vpk-html diagram</p>
+    <h1>Support’s 42 handoffs to engineering are the largest flow between any two teams.</h1>
+
+    <!-- ============================================================
+         DATA START
+         Five ribbons of ticket handoffs between five teams, 127 handoffs in all; a ribbon's width is its count.
+         One accent: the support-to-engineering ribbon, labelled with its count.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="chord-diagram-handoffs" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Chord diagram of ticket handoffs between support, engineering, product, sales and legal" viewBox="0 0 720 412" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Support: 54 handoffs, 12 from engineering, 42 to engineering" data-tooltip="Support · 54 handoffs · 12 from engineering, 42 to engineering" d="M363.9,56.1 A150 150 0 0 1 504.8,166.8 L493.2,169.9 A138 138 0 0 0 363.6,68 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Engineering: 85 handoffs, 42 from support, 12 to support, 31 to product" data-tooltip="Engineering · 85 handoffs · 42 from support, 12 to support, 31 to product" d="M506.6,174.4 A150 150 0 0 1 325.5,352 L328.3,340.3 A138 138 0 0 0 494.9,176.9 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Product: 73 handoffs, 31 from engineering, 18 from legal, 24 from sales" data-tooltip="Product · 73 handoffs · 31 from engineering, 18 from legal, 24 from sales" d="M317.9,350 A150 150 0 0 1 224.6,141.5 L235.4,146.7 A138 138 0 0 0 321.3,338.5 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Sales: 24 handoffs, 24 to product" data-tooltip="Sales · 24 handoffs · 24 to product" d="M228.1,134.5 A150 150 0 0 1 287.4,74.7 L293.2,85.2 A138 138 0 0 0 238.7,140.3 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Legal: 18 handoffs, 18 to product" data-tooltip="Legal · 18 handoffs · 18 to product" d="M294.4,71.1 A150 150 0 0 1 356.1,56.1 L356.4,68 A138 138 0 0 0 299.6,81.9 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Engineering to Support: 12 handoffs" data-tooltip="Engineering → Support · 12 handoffs" d="M363.6,68 A138 138 0 0 1 402.2,74.6 Q360,206 457.8,303.4 A138 138 0 0 1 426.5,326.9 Q360,206 363.6,68 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Engineering to Product: 31 handoffs" data-tooltip="Engineering → Product · 31 handoffs" d="M426.5,326.9 A138 138 0 0 1 328.3,340.3 Q360,206 321.3,338.5 A138 138 0 0 1 242.5,278.3 Q360,206 426.5,326.9 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="Sales to Product: 24 handoffs" data-tooltip="Sales → Product · 24 handoffs" d="M223.1,223.2 A138 138 0 0 1 235.4,146.7 Q360,206 238.7,140.3 A138 138 0 0 1 293.2,85.2 Q360,206 223.1,223.2 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point aria-label="Legal to Product: 18 handoffs" data-tooltip="Legal → Product · 18 handoffs" d="M242.5,278.3 A138 138 0 0 1 223.1,223.2 Q360,206 299.6,81.9 A138 138 0 0 1 356.4,68 Q360,206 242.5,278.3 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point aria-label="Support to Engineering: 42 handoffs" data-tooltip="Support → Engineering · 42 handoffs" d="M402.2,74.6 A138 138 0 0 1 493.2,169.9 Q360,206 494.9,176.9 A138 138 0 0 1 457.8,303.4 Q360,206 402.2,74.6 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="flow"/>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" aria-hidden="true">
+          <text x="461.4" y="81.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Support</text>
+          <text x="474.8" y="327.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Engineering</text>
+          <text x="210.3" y="277" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Product</text>
+          <text x="243.5" y="94.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Sales</text>
+          <text x="321.1" y="48.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Legal</text>
+          <text x="380.1" y="91.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">12</text>
+          <text x="287.2" y="305.4" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
+          <text x="241.5" y="190.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
+          <text x="246.8" y="249.8" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">18</text>
+          <text x="475.1" y="243.8" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="flow">42</text>
+        </g>
+      </svg>
+      <figcaption><strong>Support passed 42 tickets to engineering, a third of all 127 handoffs.</strong> Each ribbon joins two teams and its width is the number of tickets passed between them; each team’s arc is all its handoffs in and out.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample ticket handoff log, 127 handoffs.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>

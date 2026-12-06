@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2397,102 +2401,75 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">annotated line · vpk-html diagram</p>
-    <h1>Checkout recovery held above 90% after assisted prompts shipped.</h1>
+    <h1>Checkout recovery reached 91% in December, five months after assisted prompts shipped.</h1>
 
     <!-- ============================================================
          DATA START
-         Worked scaffold for Phase E chart templates.
-         Static SVG is complete without JavaScript; classes add optional
-         draw/reveal motion, and data-* hooks add progressive interaction.
+         Monthly checkout completion, 50–100%, for two queues; dashed rules mark the April pilot and the July launch.
+         One accent: the assisted-recovery line and its points, labelled with its December value.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="annotated-line-chart" class="vpk-chart" data-vpk-chart aria-label="Annotated line chart showing checkout recovery passing 90 percent after assisted prompts shipped" viewBox="0 0 820 460" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
-        <g aria-hidden="true">
-          <line x1="70" y1="320" x2="642" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="250" x2="642" y2="250" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="180" x2="642" y2="180" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="110" x2="642" y2="110" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="40" x2="642" y2="40" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="40" x2="70" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="62" y="324" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">50%</text>
-          <text x="62" y="254" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">60</text>
-          <text x="62" y="184" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">70</text>
-          <text x="62" y="114" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">80</text>
-          <text x="62" y="44" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">90</text>
-          <text x="18" y="178" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 18 178)" text-anchor="middle">CHECKOUT COMPLETION</text>
-          <line x1="70" y1="320" x2="642" y2="320" stroke="var(--ill-line)" stroke-width="0.9"/>
-        </g>
-
-        <g class="vpk-chart-series" data-series="legacy" aria-label="Legacy queue">
-          <polyline points="70,278 122,271 174,264 226,264 278,257 330,250 382,243 434,236 486,236 538,229 590,222 642,222" fill="none" stroke="var(--ill-ink50)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 2;" x="67" y="275" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Jan 56 percent" data-tooltip="Legacy queue · Jan · 56%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 3;" x="119" y="268" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Feb 57 percent" data-tooltip="Legacy queue · Feb · 57%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 4;" x="171" y="261" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Mar 58 percent" data-tooltip="Legacy queue · Mar · 58%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 5;" x="223" y="261" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Apr 58 percent" data-tooltip="Legacy queue · Apr · 58%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 6;" x="275" y="254" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue May 59 percent" data-tooltip="Legacy queue · May · 59%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 7;" x="327" y="247" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Jun 60 percent" data-tooltip="Legacy queue · Jun · 60%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 8;" x="379" y="240" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Jul 61 percent" data-tooltip="Legacy queue · Jul · 61%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 9;" x="431" y="233" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Aug 62 percent" data-tooltip="Legacy queue · Aug · 62%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 10;" x="483" y="233" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Sep 62 percent" data-tooltip="Legacy queue · Sep · 62%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 11;" x="535" y="226" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Oct 63 percent" data-tooltip="Legacy queue · Oct · 63%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 12;" x="587" y="219" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Nov 64 percent" data-tooltip="Legacy queue · Nov · 64%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 13;" x="639" y="219" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Dec 64 percent" data-tooltip="Legacy queue · Dec · 64%"/>
-          <text class="vpk-chart-reveal" x="650" y="225" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 14;">Legacy queue 64%</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="assisted" aria-label="Assisted recovery">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 710; --vpk-stagger-index: 1;" points="70,292 122,285 174,271 226,250 278,229 330,201 382,152 434,124 486,96 538,75 590,54 642,33" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 2;" cx="70" cy="292" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Jan 54 percent" data-tooltip="Assisted recovery · Jan · 54%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 3;" cx="122" cy="285" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Feb 55 percent" data-tooltip="Assisted recovery · Feb · 55%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 4;" cx="174" cy="271" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Mar 57 percent" data-tooltip="Assisted recovery · Mar · 57%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 5;" cx="226" cy="250" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Apr 60 percent" data-tooltip="Assisted recovery · Apr · 60%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 6;" cx="278" cy="229" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery May 63 percent" data-tooltip="Assisted recovery · May · 63%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 7;" cx="330" cy="201" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Jun 67 percent" data-tooltip="Assisted recovery · Jun · 67%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 8;" cx="382" cy="152" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Jul 74 percent" data-tooltip="Assisted recovery · Jul · 74%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 9;" cx="434" cy="124" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Aug 78 percent" data-tooltip="Assisted recovery · Aug · 78%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 10;" cx="486" cy="96" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Sep 82 percent" data-tooltip="Assisted recovery · Sep · 82%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 11;" cx="538" cy="75" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Oct 85 percent" data-tooltip="Assisted recovery · Oct · 85%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 12;" cx="590" cy="54" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Nov 88 percent" data-tooltip="Assisted recovery · Nov · 88%"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 13;" cx="642" cy="33" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Dec 91 percent focal value" data-tooltip="Assisted recovery · Dec · 91% · focal value"/>
-          <text class="vpk-chart-reveal" x="650" y="37" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 14;">Assisted recovery 91%</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="70" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
-          <text x="226" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Apr</text>
-          <text x="382" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
-          <text x="538" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Oct</text>
-          <text x="642" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Dec</text>
-        </g>
-
-        <g aria-label="chart annotations">
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 15;">
-            <path d="M250 236 L226 250" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-            <text x="254" y="228" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">pilot removes</text>
-            <text x="254" y="242" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">handoff delay</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 16;">
-            <path d="M402 128 L382 152" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-            <text x="406" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">assisted prompts</text>
-            <text x="406" y="124" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">lift recovery</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 17;">
-            <path d="M610 76 L642 33" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-            <text x="504" y="76" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">holds above 90%</text>
-          </g>
-        </g>
+      <svg id="annotated-line-chart" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Annotated line chart of monthly checkout completion for assisted recovery and the legacy queue, January to December 2026, with the April handoff pilot and the July assisted-prompt launch marked" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g aria-hidden="true">
+        <line x1="64" y1="316" x2="556" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+        <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+        <line x1="64" y1="268" x2="556" y2="268" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="272" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">60</text>
+        <line x1="64" y1="220" x2="556" y2="220" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="224" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">70</text>
+        <line x1="64" y1="172" x2="556" y2="172" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="176" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">80</text>
+        <line x1="64" y1="124" x2="556" y2="124" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="128" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">90</text>
+        <line x1="64" y1="76" x2="556" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="80" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+        <text x="54" y="56" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Checkout completion, %</text>
+        <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
+        <text x="196" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Apr</text>
+        <text x="328" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
+        <text x="460" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Oct</text>
+        <text x="548" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Dec</text>
+        <line x1="196" y1="70" x2="196" y2="316" stroke="var(--ill-guide)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="328" y1="70" x2="328" y2="316" stroke="var(--ill-guide)" stroke-width="1" stroke-dasharray="3 3"/>
+      </g>
+      <g data-series="legacy" data-vpk-point aria-label="Legacy queue: 56% in January to 64% in December" data-tooltip="Legacy queue · Jan 56% → Dec 64% (+8 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 2;" data-vpk-line points="64,287.2 108,282.4 152,277.6 196,277.6 240,272.8 284,268 328,263.2 372,258.4 416,258.4 460,253.6 504,248.8 548,248.8" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="64" cy="287.2" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, January: 56%" data-tooltip="Legacy queue · Jan · 56%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="108" cy="282.4" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, February: 57%" data-tooltip="Legacy queue · Feb · 57%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="152" cy="277.6" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, March: 58%" data-tooltip="Legacy queue · Mar · 58%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="196" cy="277.6" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, April: 58%" data-tooltip="Legacy queue · Apr · 58%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="240" cy="272.8" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, May: 59%" data-tooltip="Legacy queue · May · 59%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="284" cy="268" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, June: 60%" data-tooltip="Legacy queue · Jun · 60%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="328" cy="263.2" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, July: 61%" data-tooltip="Legacy queue · Jul · 61%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="372" cy="258.4" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, August: 62%" data-tooltip="Legacy queue · Aug · 62%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="416" cy="258.4" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, September: 62%" data-tooltip="Legacy queue · Sep · 62%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="460" cy="253.6" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, October: 63%" data-tooltip="Legacy queue · Oct · 63%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="504" cy="248.8" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, November: 64%" data-tooltip="Legacy queue · Nov · 64%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="548" cy="248.8" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, December: 64%" data-tooltip="Legacy queue · Dec · 64%"/>
+      <g data-series="assisted" data-vpk-point aria-label="Assisted recovery: 54% in January to 91% in December" data-tooltip="Assisted recovery · Jan 54% → Dec 91% (+37 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 1;" data-vpk-line points="64,296.8 108,292 152,282.4 196,268 240,253.6 284,234.4 328,200.8 372,181.6 416,162.4 460,148 504,133.6 548,119.2" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="assisted"/>
+      </g>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="64" cy="296.8" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, January: 54%" data-tooltip="Assisted recovery · Jan · 54%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="108" cy="292" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, February: 55%" data-tooltip="Assisted recovery · Feb · 55%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="152" cy="282.4" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, March: 57%" data-tooltip="Assisted recovery · Mar · 57%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="196" cy="268" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, April: 60%" data-tooltip="Assisted recovery · Apr · 60%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="240" cy="253.6" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, May: 63%" data-tooltip="Assisted recovery · May · 63%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="284" cy="234.4" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, June: 67%" data-tooltip="Assisted recovery · Jun · 67%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="328" cy="200.8" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, July: 74%" data-tooltip="Assisted recovery · Jul · 74%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="372" cy="181.6" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, August: 78%" data-tooltip="Assisted recovery · Aug · 78%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="416" cy="162.4" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, September: 82%" data-tooltip="Assisted recovery · Sep · 82%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="460" cy="148" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, October: 85%" data-tooltip="Assisted recovery · Oct · 85%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="504" cy="133.6" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, November: 88%" data-tooltip="Assisted recovery · Nov · 88%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="548" cy="119.2" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, December: 91%" data-tooltip="Assisted recovery · Dec · 91%"/>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" aria-hidden="true">
+        <text x="560" y="123.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Assisted recovery 91%</text>
+        <text x="560" y="252.8" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Legacy queue 64%</text>
+        <text x="202" y="74" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Handoff pilot</text>
+        <text x="334" y="74" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Assisted prompts ship</text>
+      </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Annotated line series controls">
-        <button type="button" data-vpk-legend-toggle data-series="assisted" aria-controls="annotated-line-chart" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>Assisted recovery</button>
-        <button type="button" data-vpk-legend-toggle data-series="legacy" aria-controls="annotated-line-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Legacy queue</button>
-      </div>
-      <figcaption>Source: VPK sample product analytics, Jan-Dec 2026. Note: completion is the share of started checkout sessions that reached receipt.</figcaption>
+      <figcaption><strong>Assisted recovery climbed from 74% in July to 91% in December, while the legacy queue reached 64%.</strong> Each line is one queue’s monthly share of started checkout sessions that reached receipt, and the dashed rules mark the two changes that preceded the climb.<span class="source-label" style="display:block; margin-top:6px;">Source: VPK sample product analytics, January–December 2026.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

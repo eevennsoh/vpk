@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2232,229 +2236,139 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">matrix heatmap · vpk-html diagram</p>
-    <h1>Escalations concentrate where permissions meet launch risk.</h1>
+    <h1>Risk peaks where Deploy meets Launch, at 92.</h1>
 
     <!-- ============================================================
          DATA START
-         Phase E4 chart primitive. Static SVG is complete without
-         JavaScript; classes add optional shared motion, and data-*
-         hooks add progressive chart interaction.
+         Risk score 0–100 by system (rows) and delivery stage (columns), on the five-step heat ramp in steps of 20 (data-vpk-chart-ramp="heat").
+         One accent: the outline around Deploy at Launch, labelled with its score; the cell keeps its tone.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="matrix-heatmap-scaffold" class="vpk-chart" data-vpk-chart aria-label="matrix heatmap diagram primitive" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="matrix-heatmap-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" data-vpk-chart-ramp="heat" role="group" aria-label="Matrix heatmap of risk score by system and delivery stage" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <text x="172" y="58" fill="var(--ink)" font-size="12" font-family="Geist Mono, monospace" font-weight="500">Risk score, 0-100</text>
-          <text x="172" y="76" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">Rows are systems; columns are delivery stages.</text>
-          <line x1="172" y1="98" x2="602" y2="98" stroke="var(--rule)" stroke-width="0.8"/>
-          <text x="200" y="92" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">Intake</text>
-          <text x="262" y="92" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">Triage</text>
-          <text x="324" y="92" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">Design</text>
-          <text x="386" y="92" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">Build</text>
-          <text x="448" y="92" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">Review</text>
-          <text x="510" y="92" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">Launch</text>
-          <text x="572" y="92" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">Operate</text>
-          <text x="154" y="129" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Auth</text>
-          <text x="154" y="167" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Billing</text>
-          <text x="154" y="205" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Search</text>
-          <text x="154" y="243" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Editor</text>
-          <text x="154" y="281" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Deploy</text>
-          <text x="154" y="319" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">Audit</text>
+          <text x="140" y="60" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Intake</text>
+          <text x="202" y="60" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Triage</text>
+          <text x="264" y="60" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Design</text>
+          <text x="326" y="60" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Build</text>
+          <text x="388" y="60" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Review</text>
+          <text x="450" y="60" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Launch</text>
+          <text x="512" y="60" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Operate</text>
+          <text x="100" y="92" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Auth</text>
+          <text x="100" y="130" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Billing</text>
+          <text x="100" y="168" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Search</text>
+          <text x="100" y="206" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Editor</text>
+          <text x="100" y="244" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Deploy</text>
+          <text x="100" y="282" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Audit</text>
         </g>
-
-        <g aria-label="System by stage risk matrix">
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 0;" x="172" y="108" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Auth by Intake scored 18" data-tooltip="Auth · Intake · 18 risk score"/>
-            <text x="200" y="128" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">18</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 1;" x="234" y="108" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Auth by Triage scored 24" data-tooltip="Auth · Triage · 24 risk score"/>
-            <text x="262" y="128" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 2;" x="296" y="108" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Auth by Design scored 31" data-tooltip="Auth · Design · 31 risk score"/>
-            <text x="324" y="128" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 3;" x="358" y="108" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Auth by Build scored 36" data-tooltip="Auth · Build · 36 risk score"/>
-            <text x="386" y="128" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">36</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 4;" x="420" y="108" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Auth by Review scored 42" data-tooltip="Auth · Review · 42 risk score"/>
-            <text x="448" y="128" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">42</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 5;" x="482" y="108" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Auth by Launch scored 49" data-tooltip="Auth · Launch · 49 risk score"/>
-            <text x="510" y="128" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">49</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 6;" x="544" y="108" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Auth by Operate scored 28" data-tooltip="Auth · Operate · 28 risk score"/>
-            <text x="572" y="128" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">28</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 7;" x="172" y="146" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Billing by Intake scored 14" data-tooltip="Billing · Intake · 14 risk score"/>
-            <text x="200" y="166" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">14</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 8;" x="234" y="146" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Billing by Triage scored 22" data-tooltip="Billing · Triage · 22 risk score"/>
-            <text x="262" y="166" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">22</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 9;" x="296" y="146" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Billing by Design scored 27" data-tooltip="Billing · Design · 27 risk score"/>
-            <text x="324" y="166" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">27</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 10;" x="358" y="146" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Billing by Build scored 33" data-tooltip="Billing · Build · 33 risk score"/>
-            <text x="386" y="166" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">33</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 11;" x="420" y="146" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Billing by Review scored 39" data-tooltip="Billing · Review · 39 risk score"/>
-            <text x="448" y="166" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">39</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 12;" x="482" y="146" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Billing by Launch scored 46" data-tooltip="Billing · Launch · 46 risk score"/>
-            <text x="510" y="166" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">46</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 13;" x="544" y="146" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Billing by Operate scored 35" data-tooltip="Billing · Operate · 35 risk score"/>
-            <text x="572" y="166" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">35</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 14;" x="172" y="184" width="56" height="32" rx="4" fill="var(--heat0)" aria-label="Search by Intake scored 12" data-tooltip="Search · Intake · 12 risk score"/>
-            <text x="200" y="204" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">12</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 15;" x="234" y="184" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Search by Triage scored 20" data-tooltip="Search · Triage · 20 risk score"/>
-            <text x="262" y="204" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">20</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 16;" x="296" y="184" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Search by Design scored 24" data-tooltip="Search · Design · 24 risk score"/>
-            <text x="324" y="204" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 17;" x="358" y="184" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Search by Build scored 29" data-tooltip="Search · Build · 29 risk score"/>
-            <text x="386" y="204" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">29</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 18;" x="420" y="184" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Search by Review scored 34" data-tooltip="Search · Review · 34 risk score"/>
-            <text x="448" y="204" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">34</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 19;" x="482" y="184" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Search by Launch scored 41" data-tooltip="Search · Launch · 41 risk score"/>
-            <text x="510" y="204" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">41</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 20;" x="544" y="184" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Search by Operate scored 30" data-tooltip="Search · Operate · 30 risk score"/>
-            <text x="572" y="204" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">30</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 21;" x="172" y="222" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Editor by Intake scored 16" data-tooltip="Editor · Intake · 16 risk score"/>
-            <text x="200" y="242" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">16</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 22;" x="234" y="222" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Editor by Triage scored 26" data-tooltip="Editor · Triage · 26 risk score"/>
-            <text x="262" y="242" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">26</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 23;" x="296" y="222" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Editor by Design scored 32" data-tooltip="Editor · Design · 32 risk score"/>
-            <text x="324" y="242" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">32</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 24;" x="358" y="222" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Editor by Build scored 44" data-tooltip="Editor · Build · 44 risk score"/>
-            <text x="386" y="242" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">44</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 25;" x="420" y="222" width="56" height="32" rx="4" fill="var(--heat3)" aria-label="Editor by Review scored 58" data-tooltip="Editor · Review · 58 risk score"/>
-            <text x="448" y="242" fill="var(--inverse-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">58</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 26;" x="482" y="222" width="56" height="32" rx="4" fill="var(--heat3)" aria-label="Editor by Launch scored 63" data-tooltip="Editor · Launch · 63 risk score"/>
-            <text x="510" y="242" fill="var(--inverse-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">63</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 27;" x="544" y="222" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Editor by Operate scored 38" data-tooltip="Editor · Operate · 38 risk score"/>
-            <text x="572" y="242" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">38</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 28;" x="172" y="260" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Deploy by Intake scored 22" data-tooltip="Deploy · Intake · 22 risk score"/>
-            <text x="200" y="280" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">22</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 29;" x="234" y="260" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Deploy by Triage scored 35" data-tooltip="Deploy · Triage · 35 risk score"/>
-            <text x="262" y="280" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">35</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 30;" x="296" y="260" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Deploy by Design scored 43" data-tooltip="Deploy · Design · 43 risk score"/>
-            <text x="324" y="280" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">43</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 31;" x="358" y="260" width="56" height="32" rx="4" fill="var(--heat3)" aria-label="Deploy by Build scored 61" data-tooltip="Deploy · Build · 61 risk score"/>
-            <text x="386" y="280" fill="var(--inverse-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">61</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 32;" x="420" y="260" width="56" height="32" rx="4" fill="var(--heat3)" aria-label="Deploy by Review scored 74" data-tooltip="Deploy · Review · 74 risk score"/>
-            <text x="448" y="280" fill="var(--inverse-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">74</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 33;" x="482" y="260" width="56" height="32" rx="4" fill="var(--heat4)" aria-label="Deploy by Launch scored 92" data-tooltip="Deploy · Launch · 92 risk score"/>
-            <text x="510" y="280" fill="var(--inverse-text)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">92</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 34;" x="544" y="260" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Deploy by Operate scored 54" data-tooltip="Deploy · Operate · 54 risk score"/>
-            <text x="572" y="280" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">54</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 35;" x="172" y="298" width="56" height="32" rx="4" fill="var(--heat0)" aria-label="Audit by Intake scored 9" data-tooltip="Audit · Intake · 9 risk score"/>
-            <text x="200" y="318" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">9</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 36;" x="234" y="298" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Audit by Triage scored 15" data-tooltip="Audit · Triage · 15 risk score"/>
-            <text x="262" y="318" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">15</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 37;" x="296" y="298" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Audit by Design scored 19" data-tooltip="Audit · Design · 19 risk score"/>
-            <text x="324" y="318" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">19</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 38;" x="358" y="298" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Audit by Build scored 25" data-tooltip="Audit · Build · 25 risk score"/>
-            <text x="386" y="318" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 39;" x="420" y="298" width="56" height="32" rx="4" fill="var(--heat1)" aria-label="Audit by Review scored 31" data-tooltip="Audit · Review · 31 risk score"/>
-            <text x="448" y="318" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 40;" x="482" y="298" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Audit by Launch scored 37" data-tooltip="Audit · Launch · 37 risk score"/>
-            <text x="510" y="318" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">37</text>
-          </g>
-          <g data-series="risk">
-            <rect class="vpk-chart-reveal" data-vpk-point data-series="risk" style="--vpk-stagger-index: 41;" x="544" y="298" width="56" height="32" rx="4" fill="var(--heat2)" aria-label="Audit by Operate scored 44" data-tooltip="Audit · Operate · 44 risk score"/>
-            <text x="572" y="318" fill="var(--ink)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">44</text>
-          </g>
+        <g data-series="risk" aria-label="Risk score by system and stage">
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 0;" data-vpk-point data-vpk-cell x="112" y="72" width="56" height="32" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Auth at Intake: risk score 18" data-tooltip="Auth · Intake · risk 18"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point data-vpk-cell x="174" y="72" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Auth at Triage: risk score 24" data-tooltip="Auth · Triage · risk 24"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point data-vpk-cell x="236" y="72" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Auth at Design: risk score 31" data-tooltip="Auth · Design · risk 31"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-cell x="298" y="72" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Auth at Build: risk score 36" data-tooltip="Auth · Build · risk 36"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="360" y="72" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Auth at Review: risk score 42" data-tooltip="Auth · Review · risk 42"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="422" y="72" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Auth at Launch: risk score 49" data-tooltip="Auth · Launch · risk 49"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="484" y="72" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Auth at Operate: risk score 28" data-tooltip="Auth · Operate · risk 28"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point data-vpk-cell x="112" y="110" width="56" height="32" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Billing at Intake: risk score 14" data-tooltip="Billing · Intake · risk 14"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point data-vpk-cell x="174" y="110" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Billing at Triage: risk score 22" data-tooltip="Billing · Triage · risk 22"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-cell x="236" y="110" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Billing at Design: risk score 27" data-tooltip="Billing · Design · risk 27"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="298" y="110" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Billing at Build: risk score 33" data-tooltip="Billing · Build · risk 33"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="360" y="110" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Billing at Review: risk score 39" data-tooltip="Billing · Review · risk 39"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="422" y="110" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Billing at Launch: risk score 46" data-tooltip="Billing · Launch · risk 46"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="484" y="110" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Billing at Operate: risk score 35" data-tooltip="Billing · Operate · risk 35"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point data-vpk-cell x="112" y="148" width="56" height="32" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Search at Intake: risk score 12" data-tooltip="Search · Intake · risk 12"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-cell x="174" y="148" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Search at Triage: risk score 20" data-tooltip="Search · Triage · risk 20"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="236" y="148" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Search at Design: risk score 24" data-tooltip="Search · Design · risk 24"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="298" y="148" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Search at Build: risk score 29" data-tooltip="Search · Build · risk 29"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="360" y="148" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Search at Review: risk score 34" data-tooltip="Search · Review · risk 34"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="422" y="148" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Search at Launch: risk score 41" data-tooltip="Search · Launch · risk 41"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="484" y="148" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Search at Operate: risk score 30" data-tooltip="Search · Operate · risk 30"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-cell x="112" y="186" width="56" height="32" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Editor at Intake: risk score 16" data-tooltip="Editor · Intake · risk 16"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="174" y="186" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Editor at Triage: risk score 26" data-tooltip="Editor · Triage · risk 26"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="236" y="186" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Editor at Design: risk score 32" data-tooltip="Editor · Design · risk 32"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="298" y="186" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Editor at Build: risk score 44" data-tooltip="Editor · Build · risk 44"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="360" y="186" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Editor at Review: risk score 58" data-tooltip="Editor · Review · risk 58"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="422" y="186" width="56" height="32" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Editor at Launch: risk score 63" data-tooltip="Editor · Launch · risk 63"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="484" y="186" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Editor at Operate: risk score 38" data-tooltip="Editor · Operate · risk 38"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point data-vpk-cell x="112" y="224" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Deploy at Intake: risk score 22" data-tooltip="Deploy · Intake · risk 22"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="174" y="224" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Deploy at Triage: risk score 35" data-tooltip="Deploy · Triage · risk 35"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="236" y="224" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Deploy at Design: risk score 43" data-tooltip="Deploy · Design · risk 43"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="298" y="224" width="56" height="32" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Deploy at Build: risk score 61" data-tooltip="Deploy · Build · risk 61"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="360" y="224" width="56" height="32" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Deploy at Review: risk score 74" data-tooltip="Deploy · Review · risk 74"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="422" y="224" width="56" height="32" rx="2" fill="var(--heat4)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Deploy at Launch: risk score 92" data-tooltip="Deploy · Launch · risk 92"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="484" y="224" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Deploy at Operate: risk score 54" data-tooltip="Deploy · Operate · risk 54"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point data-vpk-cell x="112" y="262" width="56" height="32" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Audit at Intake: risk score 9" data-tooltip="Audit · Intake · risk 9"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point data-vpk-cell x="174" y="262" width="56" height="32" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Audit at Triage: risk score 15" data-tooltip="Audit · Triage · risk 15"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point data-vpk-cell x="236" y="262" width="56" height="32" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Audit at Design: risk score 19" data-tooltip="Audit · Design · risk 19"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point data-vpk-cell x="298" y="262" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Audit at Build: risk score 25" data-tooltip="Audit · Build · risk 25"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point data-vpk-cell x="360" y="262" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Audit at Review: risk score 31" data-tooltip="Audit · Review · risk 31"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" data-vpk-point data-vpk-cell x="422" y="262" width="56" height="32" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Audit at Launch: risk score 37" data-tooltip="Audit · Launch · risk 37"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" data-vpk-point data-vpk-cell x="484" y="262" width="56" height="32" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5" aria-label="Audit at Operate: risk score 44" data-tooltip="Audit · Operate · risk 44"/>
         </g>
-
-        <g aria-label="Deploy launch focal cell">
-          <rect class="vpk-chart-focal-pulse" x="481" y="259" width="58" height="34" rx="5" fill="none" stroke="var(--focal)" stroke-width="2"/>
-          <path d="M546 274 H 624" fill="none" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="628" y="268" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">Launch risk</text>
-          <text x="628" y="283" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">92 score</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 11;" aria-hidden="true" pointer-events="none">
+          <text x="140" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">18</text>
+          <text x="202" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
+          <text x="264" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
+          <text x="326" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">36</text>
+          <text x="388" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">42</text>
+          <text x="450" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">49</text>
+          <text x="512" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">28</text>
+          <text x="140" y="130" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">14</text>
+          <text x="202" y="130" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">22</text>
+          <text x="264" y="130" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">27</text>
+          <text x="326" y="130" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">33</text>
+          <text x="388" y="130" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">39</text>
+          <text x="450" y="130" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">46</text>
+          <text x="512" y="130" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">35</text>
+          <text x="140" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">12</text>
+          <text x="202" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">20</text>
+          <text x="264" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
+          <text x="326" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">29</text>
+          <text x="388" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">34</text>
+          <text x="450" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">41</text>
+          <text x="512" y="168" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">30</text>
+          <text x="140" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">16</text>
+          <text x="202" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">26</text>
+          <text x="264" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">32</text>
+          <text x="326" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">44</text>
+          <text x="388" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">58</text>
+          <text x="450" y="206" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">63</text>
+          <text x="512" y="206" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">38</text>
+          <text x="140" y="244" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">22</text>
+          <text x="202" y="244" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">35</text>
+          <text x="264" y="244" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">43</text>
+          <text x="326" y="244" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">61</text>
+          <text x="388" y="244" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">74</text>
+          <text x="450" y="244" fill="var(--inverse-text)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">92</text>
+          <text x="512" y="244" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">54</text>
+          <text x="140" y="282" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">9</text>
+          <text x="202" y="282" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">15</text>
+          <text x="264" y="282" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">19</text>
+          <text x="326" y="282" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">25</text>
+          <text x="388" y="282" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
+          <text x="450" y="282" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">37</text>
+          <text x="512" y="282" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">44</text>
         </g>
-
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 12;" aria-hidden="true" pointer-events="none">
+          <rect x="419" y="221" width="62" height="38" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="deploy-launch"/>
+          <text x="554" y="244" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Deploy · Launch 92</text>
+        </g>
         <g aria-hidden="true">
-          <line x1="172" y1="354" x2="602" y2="354" stroke="var(--rule)" stroke-width="0.8"/>
-          <rect x="172" y="372" width="12" height="12" rx="3" fill="var(--heat0)"/>
-          <rect x="190" y="372" width="12" height="12" rx="3" fill="var(--heat1)"/>
-          <rect x="208" y="372" width="12" height="12" rx="3" fill="var(--heat2)"/>
-          <rect x="226" y="372" width="12" height="12" rx="3" fill="var(--heat3)"/>
-          <rect x="244" y="372" width="12" height="12" rx="3" fill="var(--heat4)"/>
-          <text x="172" y="398" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">Low</text>
-          <text x="250" y="398" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">High</text>
+          <text x="112" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Risk score</text>
+          <rect x="200" y="321" width="10" height="10" rx="2" fill="var(--heat0)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="215" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">0–19</text>
+          <rect x="270" y="321" width="10" height="10" rx="2" fill="var(--heat1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="285" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">20–39</text>
+          <rect x="340" y="321" width="10" height="10" rx="2" fill="var(--heat2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="355" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">40–59</text>
+          <rect x="410" y="321" width="10" height="10" rx="2" fill="var(--heat3)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="425" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">60–79</text>
+          <rect x="480" y="321" width="10" height="10" rx="2" fill="var(--heat4)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
+          <text x="495" y="330" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">80–100</text>
         </g>
       </svg>
-      <figcaption>Source: synthetic incident review sample. Note: score blends escalation count, severity, and delivery-stage proximity.</figcaption>
+      <figcaption><strong>Deploy at Launch scores 92, the highest risk in the matrix; the next is Deploy at Review, at 74.</strong> Rows are systems and columns are delivery stages, and the stronger a cell’s tone, the higher its risk score.<span class="source-label" style="display:block; margin-top:6px;">Source: Synthetic incident review sample; the score blends escalation count, severity and delivery-stage proximity.</span></figcaption>
     </figure>
-        <script data-vpk-chart-runtime>
+    <script data-vpk-chart-runtime>
 (() => {
 	const charts = document.querySelectorAll("[data-vpk-chart]");
 	if (!charts.length) return;

@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2236,103 +2240,73 @@ section,
 
     <!-- ============================================================
          DATA START
-         Static arc diagram with precomputed semicircular arc geometry.
+         Weekly handoffs between the steps of a model release path, four-week average, ordered upstream to downstream.
+         One accent: the Training to API gateway arc, labelled with its 9 handoffs a week.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="arc-diagram-scaffold" class="vpk-chart" data-vpk-chart aria-label="Arc diagram of model release relationships by weekly handoff count" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-        <style>
-          #arc-diagram-scaffold .arc-node,
-          #arc-diagram-scaffold .arc-link {
-            transition: opacity 180ms var(--ease-out), stroke-opacity 180ms var(--ease-out);
-          }
-          #arc-diagram-scaffold:has(.arc-link:hover) .arc-node,
-          #arc-diagram-scaffold:has(.arc-link:focus) .arc-node {
-            opacity: .22;
-          }
-          #arc-diagram-scaffold:has(.arc-link:hover) .arc-link:not(:hover),
-          #arc-diagram-scaffold:has(.arc-link:focus) .arc-link:not(:focus) {
-            stroke-opacity: .18;
-          }
-          #arc-diagram-scaffold:has(.arc-link[data-series="logs-train"]:hover) .arc-node[data-series~="logs-train"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="logs-train"]:focus) .arc-node[data-series~="logs-train"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="feature-train"]:hover) .arc-node[data-series~="feature-train"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="feature-train"]:focus) .arc-node[data-series~="feature-train"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="train-api"]:hover) .arc-node[data-series~="train-api"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="train-api"]:focus) .arc-node[data-series~="train-api"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="registry-api"]:hover) .arc-node[data-series~="registry-api"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="registry-api"]:focus) .arc-node[data-series~="registry-api"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="gpu-api"]:hover) .arc-node[data-series~="gpu-api"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="gpu-api"]:focus) .arc-node[data-series~="gpu-api"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="api-ui"]:hover) .arc-node[data-series~="api-ui"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="api-ui"]:focus) .arc-node[data-series~="api-ui"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="api-support"]:hover) .arc-node[data-series~="api-support"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="api-support"]:focus) .arc-node[data-series~="api-support"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="registry-support"]:hover) .arc-node[data-series~="registry-support"],
-          #arc-diagram-scaffold:has(.arc-link[data-series="registry-support"]:focus) .arc-node[data-series~="registry-support"] {
-            opacity: 1;
-          }
-        </style>
-
+      <svg id="arc-diagram-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Arc diagram of weekly handoffs between the steps of a model release path" viewBox="0 0 680 300" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="70" y1="300" x2="590" y2="300" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <text x="70" y="336" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Release path ordered left to right; arc width = weekly handoffs</text>
+          <line x1="64" y1="230" x2="596" y2="230" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="64" y="284" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Release path, upstream to downstream · arc width and number = weekly handoffs</text>
         </g>
-
-        <g aria-label="weighted release relationship arcs">
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="logs-train" style="--vpk-draw-length: 230; --vpk-stagger-index: 1;" d="M80 300 A70 70 0 0 1 220 300" fill="none" stroke="var(--ill-ink50)" stroke-width="1.3" stroke-linecap="round" aria-label="Logs to training, 4 handoffs per week" data-tooltip="Logs → Training · 4 weekly handoffs"/>
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="feature-train" style="--vpk-draw-length: 120; --vpk-stagger-index: 2;" d="M150 300 A35 35 0 0 1 220 300" fill="none" stroke="var(--ill-line)" stroke-width="1.5" stroke-linecap="round" aria-label="Feature store to training, 5 handoffs per week" data-tooltip="Feature store → Training · 5 weekly handoffs"/>
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="train-api" style="--vpk-draw-length: 340; --vpk-stagger-index: 3;" d="M220 300 A105 105 0 0 1 430 300" fill="none" stroke="var(--focal)" stroke-width="2.4" stroke-linecap="round" aria-label="Training to API gateway, 9 handoffs per week, focal relationship" data-tooltip="Training → API gateway · 9 weekly handoffs · focal relationship"/>
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="registry-api" style="--vpk-draw-length: 230; --vpk-stagger-index: 4;" d="M290 300 A70 70 0 0 1 430 300" fill="none" stroke="var(--ill-line)" stroke-width="1.7" stroke-linecap="round" aria-label="Registry to API gateway, 6 handoffs per week" data-tooltip="Registry → API gateway · 6 weekly handoffs"/>
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="gpu-api" style="--vpk-draw-length: 120; --vpk-stagger-index: 5;" d="M360 300 A35 35 0 0 1 430 300" fill="none" stroke="var(--ill-ink50)" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 4" aria-label="GPU cluster to API gateway, 4 handoffs per week" data-tooltip="GPU cluster → API gateway · 4 weekly handoffs"/>
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="api-ui" style="--vpk-draw-length: 120; --vpk-stagger-index: 6;" d="M430 300 A35 35 0 0 1 500 300" fill="none" stroke="var(--ill-line)" stroke-width="1.9" stroke-linecap="round" aria-label="API gateway to product UI, 7 handoffs per week" data-tooltip="API gateway → Product UI · 7 weekly handoffs"/>
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="api-support" style="--vpk-draw-length: 230; --vpk-stagger-index: 7;" d="M430 300 A70 70 0 0 1 570 300" fill="none" stroke="var(--ill-ink50)" stroke-width="1.5" stroke-linecap="round" aria-label="API gateway to support ops, 5 handoffs per week" data-tooltip="API gateway → Support ops · 5 weekly handoffs"/>
-          <path class="arc-link vpk-chart-draw" data-vpk-point data-series="registry-support" style="--vpk-draw-length: 460; --vpk-stagger-index: 8;" d="M290 300 A140 140 0 0 1 570 300" fill="none" stroke="var(--ill-guide)" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 5" aria-label="Registry to support ops, 3 handoffs per week" data-tooltip="Registry → Support ops · 3 weekly handoffs"/>
+        <g data-series="handoffs" aria-label="Weekly handoffs">
+          <g data-vpk-point aria-label="Logs to Training: 4 handoffs a week" data-tooltip="Logs → Training · 4 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 220; --vpk-stagger-index: 1;" data-vpk-line d="M80 230 A70 70 0 0 1 220 230" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+          <g data-vpk-point aria-label="Features to Training: 5 handoffs a week" data-tooltip="Features → Training · 5 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 110; --vpk-stagger-index: 2;" data-vpk-line d="M150 230 A35 35 0 0 1 220 230" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+          <g data-vpk-point aria-label="Training to API gateway: 9 handoffs a week, the most of any pair" data-tooltip="Training → API · 9 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 330; --vpk-stagger-index: 3;" data-vpk-line d="M220 230 A105 105 0 0 1 430 230" fill="none" stroke="var(--ill-accent)" stroke-width="2.4" stroke-linecap="round" data-vpk-focal="training-api"/>
+          </g>
+          <g data-vpk-point aria-label="Registry to API gateway: 6 handoffs a week" data-tooltip="Registry → API · 6 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 220; --vpk-stagger-index: 4;" data-vpk-line d="M290 230 A70 70 0 0 1 430 230" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.7" stroke-linecap="round"/>
+          </g>
+          <g data-vpk-point aria-label="GPU cluster to API gateway: 4 handoffs a week" data-tooltip="GPU → API · 4 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 110; --vpk-stagger-index: 5;" data-vpk-line d="M360 230 A35 35 0 0 1 430 230" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+          <g data-vpk-point aria-label="API gateway to Product UI: 7 handoffs a week" data-tooltip="API → Product · 7 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 110; --vpk-stagger-index: 6;" data-vpk-line d="M430 230 A35 35 0 0 1 500 230" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+          <g data-vpk-point aria-label="API gateway to Support ops: 5 handoffs a week" data-tooltip="API → Support · 5 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 220; --vpk-stagger-index: 7;" data-vpk-line d="M430 230 A70 70 0 0 1 570 230" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+          <g data-vpk-point aria-label="Registry to Support ops: 3 handoffs a week" data-tooltip="Registry → Support · 3 a week">
+            <path class="vpk-chart-draw" style="--vpk-draw-length: 440; --vpk-stagger-index: 8;" data-vpk-line d="M290 230 A140 140 0 0 1 570 230" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linecap="round"/>
+          </g>
         </g>
-
+        <g data-series="steps" aria-label="Release path steps">
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point cx="80" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Logs: 4 handoffs a week over 1 link" data-tooltip="Logs · 4 a week · 1 link"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point cx="150" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Features: 5 handoffs a week over 1 link" data-tooltip="Features · 5 a week · 1 link"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point cx="220" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Training: 18 handoffs a week over 3 links" data-tooltip="Training · 18 a week · 3 links"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point cx="290" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Registry: 9 handoffs a week over 2 links" data-tooltip="Registry · 9 a week · 2 links"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point cx="360" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="GPU cluster: 4 handoffs a week over 1 link" data-tooltip="GPU · 4 a week · 1 link"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point cx="430" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="API gateway: 31 handoffs a week over 5 links" data-tooltip="API · 31 a week · 5 links"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point cx="500" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Product UI: 7 handoffs a week over 1 link" data-tooltip="Product · 7 a week · 1 link"/>
+          <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point cx="570" cy="230" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Support ops: 8 handoffs a week over 2 links" data-tooltip="Support · 8 a week · 2 links"/>
+        </g>
         <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true">
-          <path d="M326 192 L352 212" fill="none" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="214" y="164" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">Busiest operational handoff</text>
-          <text x="214" y="179" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">9 weekly review loops</text>
-        </g>
-
-        <g aria-label="release path nodes">
-          <g class="arc-node vpk-chart-reveal" data-series="logs-train" style="--vpk-stagger-index: 1;">
-            <circle cx="80" cy="300" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5"/>
-            <text x="80" y="324" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Logs</text>
-          </g>
-          <g class="arc-node vpk-chart-reveal" data-series="feature-train" style="--vpk-stagger-index: 2;">
-            <rect x="145" y="295" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5"/>
-            <text x="150" y="324" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Features</text>
-          </g>
-          <g class="arc-node vpk-chart-reveal" data-series="logs-train feature-train train-api" style="--vpk-stagger-index: 3;">
-            <circle cx="220" cy="300" r="6" fill="var(--paper)" stroke="var(--focal)" stroke-width="2"/>
-            <text x="220" y="324" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Training</text>
-          </g>
-          <g class="arc-node vpk-chart-reveal" data-series="registry-api registry-support" style="--vpk-stagger-index: 4;">
-            <rect x="285" y="295" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5"/>
-            <text x="290" y="324" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Registry</text>
-          </g>
-          <g class="arc-node vpk-chart-reveal" data-series="gpu-api" style="--vpk-stagger-index: 5;">
-            <path d="M360 294 L366 306 L354 306 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5" stroke-linejoin="round"/>
-            <text x="360" y="324" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">GPU</text>
-          </g>
-          <g class="arc-node vpk-chart-reveal" data-series="train-api registry-api gpu-api api-ui api-support" style="--vpk-stagger-index: 6;">
-            <circle cx="430" cy="300" r="6" fill="var(--paper)" stroke="var(--focal)" stroke-width="2"/>
-            <text x="430" y="324" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">API</text>
-          </g>
-          <g class="arc-node vpk-chart-reveal" data-series="api-ui" style="--vpk-stagger-index: 7;">
-            <rect x="495" y="295" width="10" height="10" rx="2" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5"/>
-            <text x="500" y="324" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Product</text>
-          </g>
-          <g class="arc-node vpk-chart-reveal" data-series="api-support registry-support" style="--vpk-stagger-index: 8;">
-            <circle cx="570" cy="300" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5"/>
-            <text x="570" y="324" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Support</text>
-          </g>
+          <text x="80" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Logs</text>
+          <text x="150" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Features</text>
+          <text x="220" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Training</text>
+          <text x="290" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Registry</text>
+          <text x="360" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">GPU</text>
+          <text x="430" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">API</text>
+          <text x="500" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Product</text>
+          <text x="570" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Support</text>
+          <text x="150" y="154" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">4</text>
+          <text x="185" y="189" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
+          <text x="360" y="154" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">6</text>
+          <text x="395" y="189" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">4</text>
+          <text x="465" y="189" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">7</text>
+          <text x="500" y="154" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
+          <text x="430" y="84" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">3</text>
+          <line x1="262" y1="110" x2="262" y2="144" stroke="var(--ill-line)" stroke-width="0.5"/>
+          <circle cx="262" cy="146" r="2" fill="var(--ill-line)"/>
+          <text x="262" y="102" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Training → API 9 a week</text>
         </g>
       </svg>
-
-      <figcaption>Source: illustrative model-release incident log, four-week average. Note: hover an arc to isolate its connected nodes; stroke width encodes weekly handoff count.</figcaption>
+      <figcaption><strong>Training hands work to the API gateway 9 times a week, more than any other pair of steps.</strong> Each arc joins two steps of the release path, ordered upstream to downstream; its number and its width give the weekly handoffs.<span class="source-label" style="display:block; margin-top:6px;">Source: Illustrative model-release incident log, four-week average.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

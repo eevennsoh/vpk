@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2401,86 +2405,58 @@ section,
 
     <!-- ============================================================
          DATA START
-         Static three-level icicle layout with precomputed rectangles.
+         AI program budget indexed to 100, by workstream and line item; read left to right by depth, height is share.
+         One accent: the Enablement / Evaluation cell, labelled with its 8 points.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="icicle-scaffold" class="vpk-chart" data-vpk-chart aria-label="Three-level icicle chart of AI program budget allocation" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="icicle-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Icicle chart of AI program budget, indexed to 100, by workstream and line item" viewBox="0 0 640 368" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <text x="60" y="52" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">AI PROGRAM BUDGET, INDEXED TO 100</text>
-          <text x="60" y="68" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Levels: total → workstream → leaf spend</text>
+          <text x="64" y="40" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Program</text>
+          <text x="180" y="40" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Workstream</text>
+          <text x="368" y="40" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Line item · budget points of 100</text>
         </g>
-
-        <g class="vpk-chart-series" data-series="budget" aria-label="AI program budget hierarchy">
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;">
-            <rect data-vpk-point data-series="budget" x="60" y="78" width="560" height="54" rx="5" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="1" aria-label="AI program total, 100 indexed budget points" data-tooltip="AI program · 100 indexed budget points"/>
-            <text x="76" y="109" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" font-weight="500" pointer-events="none">AI program · 100</text>
-          </g>
-
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;">
-            <rect data-vpk-point data-series="budget" x="60" y="154" width="235.2" height="54" rx="5" fill="var(--ill-tone2)" stroke="var(--ill-line)" stroke-width="1" aria-label="Platform workstream, 42 indexed budget points" data-tooltip="Platform · 42 budget points"/>
-            <text x="76" y="185" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" pointer-events="none">Platform · 42</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;">
-            <rect data-vpk-point data-series="budget" x="295.2" y="154" width="184.8" height="54" rx="5" fill="var(--ill-tone3)" stroke="var(--ill-line)" stroke-width="1" aria-label="Data workstream, 33 indexed budget points" data-tooltip="Data · 33 budget points"/>
-            <text x="311.2" y="185" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" pointer-events="none">Data · 33</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;">
-            <rect data-vpk-point data-series="budget" x="480" y="154" width="140" height="54" rx="5" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1" aria-label="Enablement workstream, 25 indexed budget points" data-tooltip="Enablement · 25 budget points"/>
-            <text x="496" y="185" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" pointer-events="none">Enable · 25</text>
-          </g>
-
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;">
-            <rect data-vpk-point data-series="budget" x="60" y="230" width="134.4" height="54" rx="5" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1" aria-label="Platform slash inference, 24 indexed budget points" data-tooltip="Platform / Inference · 24 budget points"/>
-            <text x="72" y="252" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" pointer-events="none">Inference</text>
-            <text x="72" y="267" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" pointer-events="none">24</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;">
-            <rect data-vpk-point data-series="budget" x="194.4" y="230" width="100.8" height="54" rx="5" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" aria-label="Platform slash training, 18 indexed budget points" data-tooltip="Platform / Training · 18 budget points"/>
-            <text x="206.4" y="252" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" pointer-events="none">Training</text>
-            <text x="206.4" y="267" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" pointer-events="none">18</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;">
-            <rect data-vpk-point data-series="budget" x="295.2" y="230" width="78.4" height="54" rx="5" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1" aria-label="Data slash ingestion, 14 indexed budget points" data-tooltip="Data / Ingestion · 14 budget points"/>
-            <text x="307.2" y="252" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" pointer-events="none">Ingest</text>
-            <text x="307.2" y="267" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" pointer-events="none">14</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 8;">
-            <rect data-vpk-point data-series="budget" x="373.6" y="230" width="50.4" height="54" rx="5" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" aria-label="Data slash labeling, 9 indexed budget points" data-tooltip="Data / Labeling · 9 budget points"/>
-            <text x="382.6" y="252" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" pointer-events="none">Label</text>
-            <text x="382.6" y="267" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" pointer-events="none">9</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;">
-            <rect data-vpk-point data-series="budget" x="424" y="230" width="56" height="54" rx="5" fill="var(--ill-tone2)" stroke="var(--ill-line)" stroke-width="1" aria-label="Data slash governance, 10 indexed budget points" data-tooltip="Data / Governance · 10 budget points"/>
-            <text x="433" y="252" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" pointer-events="none">Gov</text>
-            <text x="433" y="267" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" pointer-events="none">10</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 10;">
-            <rect data-vpk-point data-series="budget" x="480" y="230" width="61.6" height="54" rx="5" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1" aria-label="Enablement slash support tools, 11 indexed budget points" data-tooltip="Enablement / Support tools · 11 budget points"/>
-            <text x="489" y="252" fill="var(--ill-line)" font-size="9" font-family="Geist Mono, monospace" pointer-events="none">Support</text>
-            <text x="489" y="267" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" pointer-events="none">11</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 11;">
-            <rect data-vpk-point data-series="budget" x="541.6" y="230" width="44.8" height="54" rx="5" fill="var(--paper)" stroke="var(--focal)" stroke-width="2" aria-label="Enablement slash evaluation, 8 indexed budget points, focal leaf" data-tooltip="Enablement / Evaluation · 8 budget points · focal leaf"/>
-            <text x="549.6" y="252" fill="var(--focal)" font-size="9" font-family="Geist Mono, monospace" font-weight="500" pointer-events="none">Eval</text>
-            <text x="549.6" y="267" fill="var(--focal)" font-size="9" font-family="Geist Mono, monospace" font-weight="500" pointer-events="none">8</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 12;">
-            <rect data-vpk-point data-series="budget" x="586.4" y="230" width="33.6" height="54" rx="5" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" aria-label="Enablement slash adoption, 6 indexed budget points" data-tooltip="Enablement / Adoption · 6 budget points"/>
-            <text x="591.4" y="252" fill="var(--ill-line)" font-size="8" font-family="Geist Mono, monospace" pointer-events="none">Adopt</text>
-            <text x="591.4" y="267" fill="var(--ill-ink50)" font-size="8" font-family="Geist Mono, monospace" pointer-events="none">6</text>
-          </g>
+        <g data-series="budget" aria-label="AI program budget hierarchy">
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point x="64" y="52" width="112" height="300" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="AI program: 100 budget points" data-tooltip="AI program · 100 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point x="180" y="52" width="184" height="126" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Platform: 42 of 100 budget points" data-tooltip="Platform · 42 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point x="180" y="178" width="184" height="99" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Data: 33 of 100 budget points" data-tooltip="Data · 33 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point x="180" y="277" width="184" height="75" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Enablement: 25 of 100 budget points" data-tooltip="Enablement · 25 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="52" width="248" height="72" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Platform, Inference: 24 of 100 budget points" data-tooltip="Platform / Inference · 24 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="124" width="248" height="54" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Platform, Training: 18 of 100 budget points" data-tooltip="Platform / Training · 18 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="178" width="248" height="42" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Data, Ingestion: 14 of 100 budget points" data-tooltip="Data / Ingestion · 14 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="220" width="248" height="27" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Data, Labeling: 9 of 100 budget points" data-tooltip="Data / Labeling · 9 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="247" width="248" height="30" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Data, Governance: 10 of 100 budget points" data-tooltip="Data / Governance · 10 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="277" width="248" height="33" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Enablement, Support tools: 11 of 100 budget points" data-tooltip="Enablement / Support tools · 11 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="310" width="248" height="24" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="evaluation" aria-label="Enablement, Evaluation: 8 of 100 budget points" data-tooltip="Enablement / Evaluation · 8 of 100"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="368" y="334" width="248" height="18" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Enablement, Adoption: 6 of 100 budget points" data-tooltip="Enablement / Adoption · 6 of 100"/>
         </g>
-
-        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" aria-hidden="true">
-          <path d="M564 286 L520 318" fill="none" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="350" y="326" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">evaluation is only 8%</text>
-          <text x="350" y="341" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">thin risk-review budget beside larger build work</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" aria-hidden="true" pointer-events="none">
+          <text x="74" y="198" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">AI program</text>
+          <text x="74" y="213" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">100</text>
+          <text x="190" y="111" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Platform</text>
+          <text x="190" y="126" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">42</text>
+          <text x="190" y="223.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Data</text>
+          <text x="190" y="238.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">33</text>
+          <text x="190" y="310.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Enablement</text>
+          <text x="190" y="325.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">25</text>
+          <text x="378" y="92" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Inference</text>
+          <text x="606" y="92" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">24</text>
+          <text x="378" y="155" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Training</text>
+          <text x="606" y="155" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">18</text>
+          <text x="378" y="203" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Ingestion</text>
+          <text x="606" y="203" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">14</text>
+          <text x="378" y="237.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Labeling</text>
+          <text x="606" y="237.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">9</text>
+          <text x="378" y="266" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Governance</text>
+          <text x="606" y="266" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">10</text>
+          <text x="378" y="297.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Support tools</text>
+          <text x="606" y="297.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">11</text>
+          <text x="378" y="326" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" data-vpk-focal="evaluation">Evaluation</text>
+          <text x="606" y="326" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500" data-vpk-focal="evaluation">8</text>
+          <text x="378" y="347" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Adoption</text>
+          <text x="606" y="347" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">6</text>
         </g>
       </svg>
-
-      <figcaption>Source: illustrative AI program budget model. Note: widths are proportional within each row; hover cells for full hierarchy paths.</figcaption>
+      <figcaption><strong>Evaluation gets 8 of every 100 budget points, less than any line item but adoption.</strong> Read left to right from the whole program to its workstreams and line items; each cell’s height is its share of the budget.<span class="source-label" style="display:block; margin-top:6px;">Source: Illustrative AI program budget model.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

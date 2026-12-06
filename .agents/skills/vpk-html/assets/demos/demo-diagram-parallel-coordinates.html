@@ -1402,12 +1402,11 @@ h1 {
 	text-align: center;
 }
 
-.chart-figure svg {
-	display: block;
-	height: auto;
-	max-width: 100%;
-	overflow: visible;
-}
+svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+.chart-figure { overflow-x: auto; }
+
+.chart-figure > svg { align-self: flex-start; }
 
 figcaption {
 	color: var(--muted-text);
@@ -1557,117 +1556,256 @@ figcaption {
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">parallel coordinates · vpk-html diagram</p>
-		<h1>Server health outliers are visible as one high-strain profile across five axes.</h1>
-		<figure class="chart-figure">
-			<svg id="parallel-coordinates-scaffold" class="vpk-chart" aria-label="Parallel coordinates chart of twelve servers across five metrics" viewBox="0 0 720 460" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="Geist Mono, monospace">
-				<rect width="720" height="460" fill="var(--paper)"/>
-				<g aria-hidden="true">
-					<line x1="74" y1="82" x2="626" y2="82" stroke="var(--ill-guide)" stroke-width="0.7" stroke-dasharray="4 5"/>
-					<line x1="74" y1="149" x2="626" y2="149" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 5"/>
-					<line x1="74" y1="216" x2="626" y2="216" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 5"/>
-					<line x1="74" y1="283" x2="626" y2="283" stroke="var(--ill-guide-dashed)" stroke-width="0.7" stroke-dasharray="4 5"/>
-					<line x1="74" y1="350" x2="626" y2="350" stroke="var(--ill-guide)" stroke-width="0.7" stroke-dasharray="4 5"/>
-					<text x="50" y="88" fill="var(--ill-ink50)" font-size="10">high</text>
-					<text x="50" y="354" fill="var(--ill-ink50)" font-size="10">low</text>
-				</g>
-				<g aria-label="metric axes">
-				<g>
-					<line x1="90" y1="82" x2="90" y2="352" stroke="var(--ill-line)" stroke-width="1"/>
-					<line x1="85" y1="82" x2="95" y2="82" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="85" y1="149" x2="95" y2="149" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="85" y1="216" x2="95" y2="216" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="85" y1="283" x2="95" y2="283" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="85" y1="350" x2="95" y2="350" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<text x="90" y="382" fill="var(--ill-line)" font-size="11" text-anchor="middle">CPU</text>
-				</g>
-				<g>
-					<line x1="220" y1="82" x2="220" y2="352" stroke="var(--ill-line)" stroke-width="1"/>
-					<line x1="215" y1="82" x2="225" y2="82" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="215" y1="149" x2="225" y2="149" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="215" y1="216" x2="225" y2="216" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="215" y1="283" x2="225" y2="283" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="215" y1="350" x2="225" y2="350" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<text x="220" y="382" fill="var(--ill-line)" font-size="11" text-anchor="middle">Memory</text>
-				</g>
-				<g>
-					<line x1="350" y1="82" x2="350" y2="352" stroke="var(--ill-line)" stroke-width="1"/>
-					<line x1="345" y1="82" x2="355" y2="82" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="345" y1="149" x2="355" y2="149" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="345" y1="216" x2="355" y2="216" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="345" y1="283" x2="355" y2="283" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="345" y1="350" x2="355" y2="350" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<text x="350" y="382" fill="var(--ill-line)" font-size="11" text-anchor="middle">p95 ms</text>
-				</g>
-				<g>
-					<line x1="480" y1="82" x2="480" y2="352" stroke="var(--ill-line)" stroke-width="1"/>
-					<line x1="475" y1="82" x2="485" y2="82" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="475" y1="149" x2="485" y2="149" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="475" y1="216" x2="485" y2="216" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="475" y1="283" x2="485" y2="283" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="475" y1="350" x2="485" y2="350" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<text x="480" y="382" fill="var(--ill-line)" font-size="11" text-anchor="middle">Deploys</text>
-				</g>
-				<g>
-					<line x1="610" y1="82" x2="610" y2="352" stroke="var(--ill-line)" stroke-width="1"/>
-					<line x1="605" y1="82" x2="615" y2="82" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="605" y1="149" x2="615" y2="149" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="605" y1="216" x2="615" y2="216" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="605" y1="283" x2="615" y2="283" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<line x1="605" y1="350" x2="615" y2="350" stroke="var(--ill-guide)" stroke-width="0.7"/>
-					<text x="610" y="382" fill="var(--ill-line)" font-size="11" text-anchor="middle">Incidents</text>
-				</g>
-				</g>
-				<g aria-label="server profiles drawn from left to right">
-				<polyline points="90,190 220,175 350,245 480,150 610,300" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="760" stroke-dashoffset="0" aria-label="web-01 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="760" to="0" begin="indefinite" data-vpk-begin="0s" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,210 220,185 350,230 480,140 610,318" fill="none" stroke="var(--ill-guide)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="760" stroke-dashoffset="0" aria-label="web-02 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="760" to="0" begin="indefinite" data-vpk-begin="40ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,155 220,130 350,190 480,120 610,250" fill="none" stroke="var(--ill-line)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="780" stroke-dashoffset="0" aria-label="api-01 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="780" to="0" begin="indefinite" data-vpk-begin="80ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,170 220,150 350,205 480,110 610,270" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="780" stroke-dashoffset="0" aria-label="api-02 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="780" to="0" begin="indefinite" data-vpk-begin="120ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,240 220,235 350,255 480,210 610,325" fill="none" stroke="var(--ill-guide)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="760" stroke-dashoffset="0" aria-label="worker-01 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="760" to="0" begin="indefinite" data-vpk-begin="160ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,260 220,250 350,265 480,225 610,335" fill="none" stroke="var(--ill-ink50)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="760" stroke-dashoffset="0" aria-label="worker-02 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="760" to="0" begin="indefinite" data-vpk-begin="200ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,125 220,110 350,160 480,170 610,235" fill="none" stroke="var(--ill-line)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="780" stroke-dashoffset="0" aria-label="search-01 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="780" to="0" begin="indefinite" data-vpk-begin="240ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,140 220,120 350,175 480,185 610,240" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="780" stroke-dashoffset="0" aria-label="search-02 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="780" to="0" begin="indefinite" data-vpk-begin="280ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,285 220,270 350,292 480,260 610,342" fill="none" stroke="var(--ill-guide)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="760" stroke-dashoffset="0" aria-label="batch-01 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="760" to="0" begin="indefinite" data-vpk-begin="320ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,185 220,95 350,130 480,245 610,260" fill="none" stroke="var(--ill-line)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="780" stroke-dashoffset="0" aria-label="cache-01 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="780" to="0" begin="indefinite" data-vpk-begin="360ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,225 220,210 350,220 480,165 610,310" fill="none" stroke="var(--ill-ink50)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="760" stroke-dashoffset="0" aria-label="edge-01 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="760" to="0" begin="indefinite" data-vpk-begin="400ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				<polyline points="90,98 220,112 350,88 480,92 610,128" fill="none" stroke="var(--focal)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="820" stroke-dashoffset="0" aria-label="api-07 server metric profile">
-					<animate attributeName="stroke-dashoffset" from="820" to="0" begin="indefinite" data-vpk-begin="440ms" dur="900ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</polyline>
-				</g>
-				<g aria-hidden="true">
-					<circle cx="610" cy="128" r="5" fill="var(--paper)" stroke="var(--focal)" stroke-width="2">
-						<animate attributeName="opacity" from="0" to="1" begin="indefinite" data-vpk-begin="1.12s" dur="180ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-					</circle>
-					<text x="468" y="61" fill="var(--focal)" font-size="11">api-07 stays high across load and incidents</text>
-					<line x1="577" y1="68" x2="612" y2="119" stroke="var(--ill-guide)" stroke-width="1"/>
-				</g>
-			</svg>
-			<figcaption>FIG_012 - Illustrative fleet snapshot, twelve servers across CPU, memory, p95 latency, deploy count, and incident count. The focal api-07 line draws last and stays darkest.</figcaption>
-		</figure>
-	</div>
+  <div class="frame">
+    <p class="eyebrow">parallel coordinates · vpk-html diagram</p>
+    <h1>api-07 is the only server in the top quarter of all five health measures.</h1>
+
+    <!-- ============================================================
+         DATA START
+         Twelve servers across five measures, each axis from 0 (bottom) to its maximum (top).
+         One accent: the api-07 profile, labelled with its incident count.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="parallel-coordinates-fleet" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Parallel coordinates chart of twelve servers across CPU, memory, p95 latency, deploys and incidents" viewBox="0 0 720 390" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-hidden="true">
+          <line x1="70" y1="283" x2="630" y2="283" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="70" y1="216" x2="630" y2="216" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="70" y1="149" x2="630" y2="149" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="70" y1="82" x2="630" y2="82" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="70" y1="350" x2="630" y2="350" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="62" y="111" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Top</text>
+          <text x="62" y="126" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">quarter</text>
+          <line x1="90" y1="82" x2="90" y2="350" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="90" y="50" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">CPU %</text>
+          <text x="90" y="72" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">100</text>
+          <text x="90" y="368" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <line x1="220" y1="82" x2="220" y2="350" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="220" y="50" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Memory %</text>
+          <text x="220" y="72" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">100</text>
+          <text x="220" y="368" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <line x1="350" y1="82" x2="350" y2="350" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="350" y="50" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">p95 ms</text>
+          <text x="350" y="72" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">800</text>
+          <text x="350" y="368" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <line x1="480" y1="82" x2="480" y2="350" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="480" y="50" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Deploys / wk</text>
+          <text x="480" y="72" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">20</text>
+          <text x="480" y="368" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <line x1="610" y1="82" x2="610" y2="350" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="610" y="50" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Incidents / mo</text>
+          <text x="610" y="72" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">8</text>
+          <text x="610" y="368" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+        </g>
+        <g data-series="web-01" data-vpk-point aria-label="web-01: CPU 60%, memory 65%, p95 latency 310 ms, 15 deploys a week, 1 incident a month" data-tooltip="web-01 · CPU 60% · memory 65% · p95 310 ms · 15 deploys/wk · 1 incident/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 660; --vpk-stagger-index: 1;" data-vpk-line points="90,189.2 220,175.8 350,246.2 480,149 610,316.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="316.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="web-02" data-vpk-point aria-label="web-02: CPU 52%, memory 62%, p95 latency 360 ms, 16 deploys a week, 1 incident a month" data-tooltip="web-02 · CPU 52% · memory 62% · p95 360 ms · 16 deploys/wk · 1 incident/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 660; --vpk-stagger-index: 2;" data-vpk-line points="90,210.6 220,183.8 350,229.4 480,135.6 610,316.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="316.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="api-01" data-vpk-point aria-label="api-01: CPU 73%, memory 82%, p95 latency 480 ms, 17 deploys a week, 3 incidents a month" data-tooltip="api-01 · CPU 73% · memory 82% · p95 480 ms · 17 deploys/wk · 3 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 610; --vpk-stagger-index: 3;" data-vpk-line points="90,154.4 220,130.2 350,189.2 480,122.2 610,249.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="249.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="api-02" data-vpk-point aria-label="api-02: CPU 67%, memory 75%, p95 latency 430 ms, 18 deploys a week, 2 incidents a month" data-tooltip="api-02 · CPU 67% · memory 75% · p95 430 ms · 18 deploys/wk · 2 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 660; --vpk-stagger-index: 4;" data-vpk-line points="90,170.4 220,149 350,206 480,108.8 610,283" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="283" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="worker-01" data-vpk-point aria-label="worker-01: CPU 41%, memory 43%, p95 latency 280 ms, 10 deploys a week, 1 incident a month" data-tooltip="worker-01 · CPU 41% · memory 43% · p95 280 ms · 10 deploys/wk · 1 incident/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 570; --vpk-stagger-index: 5;" data-vpk-line points="90,240.1 220,234.8 350,256.2 480,216 610,316.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="316.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="worker-02" data-vpk-point aria-label="worker-02: CPU 34%, memory 37%, p95 latency 250 ms, 9 deploys a week, 0 incidents a month" data-tooltip="worker-02 · CPU 34% · memory 37% · p95 250 ms · 9 deploys/wk · 0 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 580; --vpk-stagger-index: 6;" data-vpk-line points="90,258.9 220,250.8 350,266.3 480,229.4 610,350" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="350" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="search-01" data-vpk-point aria-label="search-01: CPU 84%, memory 90%, p95 latency 570 ms, 13 deploys a week, 3 incidents a month" data-tooltip="search-01 · CPU 84% · memory 90% · p95 570 ms · 13 deploys/wk · 3 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 7;" data-vpk-line points="90,124.9 220,108.8 350,159 480,175.8 610,249.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="249.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="search-02" data-vpk-point aria-label="search-02: CPU 78%, memory 86%, p95 latency 520 ms, 12 deploys a week, 3 incidents a month" data-tooltip="search-02 · CPU 78% · memory 86% · p95 520 ms · 12 deploys/wk · 3 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 550; --vpk-stagger-index: 8;" data-vpk-line points="90,141 220,119.5 350,175.8 480,189.2 610,249.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="249.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="batch-01" data-vpk-point aria-label="batch-01: CPU 24%, memory 30%, p95 latency 170 ms, 7 deploys a week, 0 incidents a month" data-tooltip="batch-01 · CPU 24% · memory 30% · p95 170 ms · 7 deploys/wk · 0 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 9;" data-vpk-line points="90,285.7 220,269.6 350,293.1 480,256.2 610,350" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="350" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="cache-01" data-vpk-point aria-label="cache-01: CPU 62%, memory 95%, p95 latency 660 ms, 8 deploys a week, 3 incidents a month" data-tooltip="cache-01 · CPU 62% · memory 95% · p95 660 ms · 8 deploys/wk · 3 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 600; --vpk-stagger-index: 10;" data-vpk-line points="90,183.8 220,95.4 350,128.9 480,242.8 610,249.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="249.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="edge-01" data-vpk-point aria-label="edge-01: CPU 47%, memory 52%, p95 latency 390 ms, 14 deploys a week, 1 incident a month" data-tooltip="edge-01 · CPU 47% · memory 52% · p95 390 ms · 14 deploys/wk · 1 incident/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 610; --vpk-stagger-index: 11;" data-vpk-line points="90,224 220,210.6 350,219.4 480,162.4 610,316.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="610" cy="316.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+        </g>
+        <g data-series="api-07" data-vpk-point aria-label="api-07: CPU 94%, memory 89%, p95 latency 780 ms, 19 deploys a week, 7 incidents a month" data-tooltip="api-07 · CPU 94% · memory 89% · p95 780 ms · 19 deploys/wk · 7 incidents/mo">
+          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 530; --vpk-stagger-index: 12;" data-vpk-line points="90,98.1 220,111.5 350,88.7 480,95.4 610,115.5" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="server"/>
+          <circle cx="610" cy="115.5" r="2.5" fill="var(--ill-accent)" data-vpk-focal="server"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" aria-hidden="true">
+          <text x="620" y="119.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">api-07</text>
+          <text x="620" y="134.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">7 incidents</text>
+        </g>
+      </svg>
+      <figcaption><strong>api-07 runs at 94% CPU and 780 ms p95 with 7 incidents this month, in the top quarter of every axis.</strong> Each line is one server, and where it crosses an axis is its value on that measure, from 0 at the bottom to the axis maximum at the top.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample fleet snapshot, 12 servers.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>

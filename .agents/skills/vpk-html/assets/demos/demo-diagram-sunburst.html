@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <!-- ==================================================================
-     DIAGRAM - sunburst (vpk-html palette)
-     SVG primitive for the vpk-html Algebrica diagram library.
-     Hand-authored deterministic SVG, token-only figure grammar,
-     and SMIL entrance choreography started by the shared contract.
+     DIAGRAM · sunburst (vpk-html palette)
+     Flat-look chart (references/charts.md § The chart look): token-only
+     faces and hairlines, one focal accent, and the shared chart runtime
+     for the hover and focus highlight.
      ================================================================== -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Platform owns the largest department and initiative ring. - sunburst diagram</title>
+<title>Platform takes 43% of the budget, more than any other department. - sunburst diagram</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -1384,7 +1384,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2394,60 +2398,209 @@ section,
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">sunburst &middot; vpk-html diagram</p>
-		<h1>Platform owns the largest department and initiative ring.</h1>
+  <div class="frame">
+    <p class="eyebrow">sunburst · vpk-html diagram</p>
+    <h1>Platform takes 43% of the budget, more than any other department.</h1>
 
-		<!-- ============================================================
-		     DATA START
-		     Two-depth budget hierarchy encoded as radial rings with depth-ordered SMIL sweep paths.
-		     ============================================================ -->
-		<figure class="chart-figure">
-			<svg data-vpk-chart role="img" aria-label="Sunburst chart of budget allocation by department and initiative" viewBox="0 0 760 430" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<rect width="100%" height="100%" fill="var(--paper)"/>
-				<g aria-label="budget hierarchy sunburst">
-					
-				<path d="M380.0 109.0 A105 105 0 0 1 426.0 308.4 L403.7 262.5 A54 54 0 0 0 380.0 160.0 Z" fill="var(--ill-tone3)" stroke="var(--focal)" stroke-width="1.3" aria-label="Platform budget segment">
-					<animate attributeName="d" begin="indefinite" dur="420ms" values="M380.0 109.0 A105 105 0 0 1 381.8 109.0 L380.9 160.0 A54 54 0 0 0 380.0 160.0 Z;M380.0 109.0 A105 105 0 0 1 426.0 308.4 L403.7 262.5 A54 54 0 0 0 380.0 160.0 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M422.7 309.9 A105 105 0 0 1 277.3 235.8 L327.2 225.2 A54 54 0 0 0 402.0 263.3 Z" fill="var(--ill-tone2)" stroke="var(--ill-line)" stroke-width="1" aria-label="Growth budget segment">
-					<animate attributeName="d" begin="indefinite" dur="420ms" values="M422.7 309.9 A105 105 0 0 1 421.0 310.7 L401.1 263.7 A54 54 0 0 0 402.0 263.3 Z;M422.7 309.9 A105 105 0 0 1 277.3 235.8 L327.2 225.2 A54 54 0 0 0 402.0 263.3 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M276.6 232.2 A105 105 0 0 1 376.3 109.1 L378.1 160.0 A54 54 0 0 0 326.8 223.4 Z" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="1" aria-label="Operations budget segment">
-					<animate attributeName="d" begin="indefinite" dur="420ms" values="M276.6 232.2 A105 105 0 0 1 276.3 230.4 L326.7 222.4 A54 54 0 0 0 326.8 223.4 Z;M276.6 232.2 A105 105 0 0 1 376.3 109.1 L378.1 160.0 A54 54 0 0 0 326.8 223.4 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M380.0 56.0 A158 158 0 0 1 536.5 192.0 L496.9 197.6 A118 118 0 0 0 380.0 96.0 Z" fill="var(--ill-tone3)" stroke="var(--focal)" stroke-width="1.3" aria-label="Core systems budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M380.0 56.0 A158 158 0 0 1 382.8 56.0 L382.1 96.0 A118 118 0 0 0 380.0 96.0 Z;M380.0 56.0 A158 158 0 0 1 536.5 192.0 L496.9 197.6 A118 118 0 0 0 380.0 96.0 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M537.1 197.5 A158 158 0 0 1 449.3 356.0 L431.7 320.1 A118 118 0 0 0 497.4 201.7 Z" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1" aria-label="Security budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M537.1 197.5 A158 158 0 0 1 537.4 200.2 L497.6 203.7 A118 118 0 0 0 497.4 201.7 Z;M537.1 197.5 A158 158 0 0 1 449.3 356.0 L431.7 320.1 A118 118 0 0 0 497.4 201.7 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M444.3 358.3 A158 158 0 0 1 296.3 348.0 L317.5 314.1 A118 118 0 0 0 428.0 321.8 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" aria-label="Campaigns budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M444.3 358.3 A158 158 0 0 1 441.7 359.4 L426.1 322.6 A118 118 0 0 0 428.0 321.8 Z;M444.3 358.3 A158 158 0 0 1 296.3 348.0 L317.5 314.1 A118 118 0 0 0 428.0 321.8 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M291.6 345.0 A158 158 0 0 1 225.5 246.9 L264.6 238.5 A118 118 0 0 0 314.0 311.8 Z" fill="var(--ill-tone2)" stroke="var(--ill-line)" stroke-width="1" aria-label="Sales ops budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M291.6 345.0 A158 158 0 0 1 289.4 343.4 L312.3 310.7 A118 118 0 0 0 314.0 311.8 Z;M291.6 345.0 A158 158 0 0 1 225.5 246.9 L264.6 238.5 A118 118 0 0 0 314.0 311.8 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M224.4 241.4 A158 158 0 0 1 270.2 100.3 L298.0 129.1 A118 118 0 0 0 263.8 234.5 Z" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="1" aria-label="Support budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M224.4 241.4 A158 158 0 0 1 223.9 238.7 L263.5 232.5 A118 118 0 0 0 263.8 234.5 Z;M224.4 241.4 A158 158 0 0 1 270.2 100.3 L298.0 129.1 A118 118 0 0 0 263.8 234.5 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M274.3 96.6 A158 158 0 0 1 374.5 56.1 L375.9 96.1 A118 118 0 0 0 301.0 126.3 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" aria-label="Facilities budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M274.3 96.6 A158 158 0 0 1 276.3 94.8 L302.6 124.9 A118 118 0 0 0 301.0 126.3 Z;M274.3 96.6 A158 158 0 0 1 374.5 56.1 L375.9 96.1 A118 118 0 0 0 301.0 126.3 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-					<circle cx="380" cy="214" r="46" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="380" y="210" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">TOTAL</text>
-					<text x="380" y="226" fill="var(--focal)" font-size="12" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle">$42M</text>
-					<animateTransform attributeName="transform" type="rotate" begin="indefinite" dur="420ms" values="-1 380 214;0 380 214" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<g aria-hidden="true">
-					<text x="484" y="92" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">Platform 43%</text>
-					<text x="528" y="258" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Operations 27%</text>
-					<text x="210" y="260" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Growth 30%</text>
-				</g>
-			</svg>
-			<figcaption>FIG_001 - Platform is the largest department allocation, with core systems carrying the largest child initiative.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample budget model by department and initiative.</span></figcaption>
-		</figure>
-	</div>
+    <!-- ============================================================
+         DATA START
+         A $42M budget: three departments (inner ring) split into two initiatives each (outer ring); each arc's angle is its share.
+         Platform $18.0M (Core systems 9.6, Security 8.4), Growth $12.6M (Campaigns 7.0, Sales ops 5.6), Operations $11.4M (Support 6.8, Facilities 4.6).
+         One accent: the Platform arc, labelled with its share.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="sunburst-budget" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Sunburst of a $42M budget by department and initiative" viewBox="0 0 640 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-label="Budget by department and initiative">
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point data-vpk-focal="platform" aria-label="Platform: $18.0M, 43% of the budget" data-tooltip="Platform · $18.0M · 43% of budget" d="M320 80 A120 120 0 0 1 372.07 308.12 L344.3 250.45 A56 56 0 0 0 320 144 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Growth: $12.6M, 30% of the budget" data-tooltip="Growth · $12.6M · 30% of budget" d="M372.07 308.12 A120 120 0 0 1 201.09 216.11 L264.51 207.52 A56 56 0 0 0 344.3 250.45 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Operations: $11.4M, 27% of the budget" data-tooltip="Operations · $11.4M · 27% of budget" d="M201.09 216.11 A120 120 0 0 1 320 80 L320 144 A56 56 0 0 0 264.51 207.52 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Core systems, part of Platform: $9.6M, 23% of the budget" data-tooltip="Core systems · $9.6M · 23% of budget, 53% of Platform" d="M320 16 A184 184 0 0 1 502.33 175.3 L438.91 183.89 A120 120 0 0 0 320 80 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Security, part of Platform: $8.4M, 20% of the budget" data-tooltip="Security · $8.4M · 20% of budget, 47% of Platform" d="M502.33 175.3 A184 184 0 0 1 399.83 365.78 L372.07 308.12 A120 120 0 0 0 438.91 183.89 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Campaigns, part of Growth: $7.0M, 17% of the budget" data-tooltip="Campaigns · $7.0M · 17% of budget, 56% of Growth" d="M399.83 365.78 A184 184 0 0 1 216.35 352.03 L252.4 299.15 A120 120 0 0 0 372.07 308.12 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Sales ops, part of Growth: $5.6M, 13% of the budget" data-tooltip="Sales ops · $5.6M · 13% of budget, 44% of Growth" d="M216.35 352.03 A184 184 0 0 1 137.67 224.7 L201.09 216.11 A120 120 0 0 0 252.4 299.15 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="Support, part of Operations: $6.8M, 16% of the budget" data-tooltip="Support · $6.8M · 16% of budget, 60% of Operations" d="M137.67 224.7 A184 184 0 0 1 203.14 57.88 L243.79 107.31 A120 120 0 0 0 201.09 216.11 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point aria-label="Facilities, part of Operations: $4.6M, 11% of the budget" data-tooltip="Facilities · $4.6M · 11% of budget, 40% of Operations" d="M203.14 57.88 A184 184 0 0 1 320 16 L320 80 A120 120 0 0 0 243.79 107.31 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        </g>
+        <g aria-hidden="true" pointer-events="none">
+          <text x="320" y="197" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">$42M</text>
+          <text x="320" y="212" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">budget</text>
+          <text x="278.3" y="274.49" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Growth</text>
+          <text x="278.3" y="288.49" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">30%</text>
+          <text x="253.73" y="139.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Operations</text>
+          <text x="253.73" y="153.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">27%</text>
+          <text x="420.01" y="82.53" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Core systems</text>
+          <text x="420.01" y="96.53" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">23%</text>
+          <text x="453.85" y="269.03" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Security</text>
+          <text x="453.85" y="283.03" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">20%</text>
+          <text x="308.64" y="348.57" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Campaigns</text>
+          <text x="308.64" y="362.57" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">17%</text>
+          <text x="190.7" y="276.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Sales ops</text>
+          <text x="190.7" y="290.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">13%</text>
+          <text x="178.51" y="141.47" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Support</text>
+          <text x="178.51" y="155.47" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">16%</text>
+          <text x="268.73" y="53.91" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Facilities</text>
+          <text x="268.73" y="67.91" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">11%</text>
+          <text x="405.79" y="177.42" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="platform">Platform</text>
+          <text x="405.79" y="191.42" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="platform">43%</text>
+        </g>
+      </svg>
+      <figcaption><strong>Platform takes $18.0M of the $42M budget, 43%; Growth has 30% and Operations 27%.</strong> The inner ring splits the budget by department, the outer ring splits each department into its initiatives, and each arc’s angle is its share of the total.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample budget model by department and initiative.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-theme-runtime:start -->
 <script data-vpk-theme-runtime>
@@ -2635,92 +2788,6 @@ section,
 	setActive(currentIndex());
 })();
 </script>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
-(() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
-	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
-		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
-})();
-</script>
-<!-- vpk-smil-starter:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 /*

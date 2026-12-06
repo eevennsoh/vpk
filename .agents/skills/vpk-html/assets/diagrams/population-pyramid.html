@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2232,79 +2236,65 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">population pyramid · vpk-html diagram</p>
-    <h1>Mill City is widest in the 30-39 age band.</h1>
+    <h1>Mill City is widest in the 30–39 age band.</h1>
 
     <!-- ============================================================
          DATA START
-         Population pyramid: mirrored horizontal bars with two toggleable
-         series, direct axis labels, and one focal age-band annotation.
+         Share of total population by age band and sex, 0–10% each side. One accent: the 30–39 band, both sides labelled with their shares.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="population-pyramid-scaffold" class="vpk-chart" data-vpk-chart aria-label="population pyramid showing Mill City population share by age and sex" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="population-pyramid-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Population pyramid of Mill City’s population share by age band, men left and women right" viewBox="0 0 680 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="340" y1="58" x2="340" y2="324" stroke="var(--ill-line)" stroke-width="0.9"/>
-          <line x1="130" y1="324" x2="550" y2="324" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="235" y1="58" x2="235" y2="324" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="445" y1="58" x2="445" y2="324" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="130" y1="58" x2="130" y2="324" stroke="var(--ill-guide)" stroke-width="0.5"/>
-          <line x1="550" y1="58" x2="550" y2="324" stroke="var(--ill-guide)" stroke-width="0.5"/>
-          <text x="130" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
-          <text x="235" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
-          <text x="340" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
-          <text x="445" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
-          <text x="550" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
-          <text x="214" y="40" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Men</text>
-          <text x="466" y="40" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Women</text>
-          <text x="340" y="374" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">SHARE OF TOTAL POPULATION</text>
+          <line x1="196" y1="66" x2="196" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="484" y1="66" x2="484" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="196" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
+          <text x="484" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
+          <line x1="76" y1="66" x2="76" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="604" y1="66" x2="604" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="76" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
+          <text x="604" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
+          <line x1="316" y1="66" x2="316" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <line x1="364" y1="66" x2="364" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="316" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="364" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="340" y="358" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Share of total population</text>
+          <text x="196" y="52" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Men</text>
+          <text x="484" y="52" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Women</text>
+          <text x="340" y="87" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">70+</text>
+          <text x="340" y="117" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">60–69</text>
+          <text x="340" y="147" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50–59</text>
+          <text x="340" y="177" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">40–49</text>
+          <text x="340" y="207" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">30–39</text>
+          <text x="340" y="237" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">20–29</text>
+          <text x="340" y="267" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10–19</text>
+          <text x="340" y="297" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0–9</text>
         </g>
-
-        <g aria-hidden="true">
-          <text x="340" y="76" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">70+</text>
-          <text x="340" y="110" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">60-69</text>
-          <text x="340" y="144" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">50-59</text>
-          <text x="340" y="178" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">40-49</text>
-          <text x="340" y="212" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">30-39</text>
-          <text x="340" y="246" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">20-29</text>
-          <text x="340" y="280" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">10-19</text>
-          <text x="340" y="314" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0-9</text>
+        <g data-series="men" aria-label="Men by age band">
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-series="men" data-vpk-point aria-label="Men aged 70 plus: 3.2% of the population" data-tooltip="Men · 70+ · 3.2%" x="239.2" y="72" width="76.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-series="men" data-vpk-point aria-label="Men aged 60 to 69: 4.2% of the population" data-tooltip="Men · 60–69 · 4.2%" x="215.2" y="102" width="100.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-series="men" data-vpk-point aria-label="Men aged 50 to 59: 5.4% of the population" data-tooltip="Men · 50–59 · 5.4%" x="186.4" y="132" width="129.6" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-series="men" data-vpk-point aria-label="Men aged 40 to 49: 6.6% of the population" data-tooltip="Men · 40–49 · 6.6%" x="157.6" y="162" width="158.4" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" data-series="men" data-vpk-point aria-label="Men aged 30 to 39: 7.8% of the population" data-tooltip="Men · 30–39 · 7.8%" x="128.8" y="192" width="187.2" height="22" rx="3" fill="var(--ill-accent)" data-vpk-focal="band-30-39" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 6;" data-series="men" data-vpk-point aria-label="Men aged 20 to 29: 7.0% of the population" data-tooltip="Men · 20–29 · 7.0%" x="148" y="222" width="168" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 7;" data-series="men" data-vpk-point aria-label="Men aged 10 to 19: 5.5% of the population" data-tooltip="Men · 10–19 · 5.5%" x="184" y="252" width="132" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 8;" data-series="men" data-vpk-point aria-label="Men aged 0 to 9: 5.2% of the population" data-tooltip="Men · 0–9 · 5.2%" x="191.2" y="282" width="124.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="men" aria-label="Men population share">
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 1;" x="273" y="64" width="67" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 70 plus 3.2 percent" data-tooltip="Men · 70+ · 3.2%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 2;" x="252" y="98" width="88" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 60 to 69 4.2 percent" data-tooltip="Men · 60-69 · 4.2%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 3;" x="227" y="132" width="113" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 50 to 59 5.4 percent" data-tooltip="Men · 50-59 · 5.4%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 4;" x="202" y="166" width="138" height="16" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 40 to 49 6.6 percent" data-tooltip="Men · 40-49 · 6.6%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 5;" x="176" y="200" width="164" height="16" fill="var(--focal)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 30 to 39 7.8 percent" data-tooltip="Men · 30-39 · 7.8%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 6;" x="193" y="234" width="147" height="16" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 20 to 29 7.0 percent" data-tooltip="Men · 20-29 · 7.0%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 7;" x="225" y="268" width="115" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 10 to 19 5.5 percent" data-tooltip="Men · 10-19 · 5.5%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 8;" x="231" y="302" width="109" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 0 to 9 5.2 percent" data-tooltip="Men · 0-9 · 5.2%"/>
+        <g data-series="women" aria-label="Women by age band">
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-series="women" data-vpk-point aria-label="Women aged 70 plus: 3.7% of the population" data-tooltip="Women · 70+ · 3.7%" x="364" y="72" width="88.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-series="women" data-vpk-point aria-label="Women aged 60 to 69: 4.4% of the population" data-tooltip="Women · 60–69 · 4.4%" x="364" y="102" width="105.6" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-series="women" data-vpk-point aria-label="Women aged 50 to 59: 5.6% of the population" data-tooltip="Women · 50–59 · 5.6%" x="364" y="132" width="134.4" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-series="women" data-vpk-point aria-label="Women aged 40 to 49: 6.8% of the population" data-tooltip="Women · 40–49 · 6.8%" x="364" y="162" width="163.2" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" data-series="women" data-vpk-point aria-label="Women aged 30 to 39: 8.1% of the population" data-tooltip="Women · 30–39 · 8.1%" x="364" y="192" width="194.4" height="22" rx="3" fill="var(--ill-accent)" data-vpk-focal="band-30-39" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 6;" data-series="women" data-vpk-point aria-label="Women aged 20 to 29: 7.2% of the population" data-tooltip="Women · 20–29 · 7.2%" x="364" y="222" width="172.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 7;" data-series="women" data-vpk-point aria-label="Women aged 10 to 19: 5.4% of the population" data-tooltip="Women · 10–19 · 5.4%" x="364" y="252" width="129.6" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 8;" data-series="women" data-vpk-point aria-label="Women aged 0 to 9: 5.1% of the population" data-tooltip="Women · 0–9 · 5.1%" x="364" y="282" width="122.4" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="women" aria-label="Women population share">
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 1;" x="340" y="64" width="78" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 70 plus 3.7 percent" data-tooltip="Women · 70+ · 3.7%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 2;" x="340" y="98" width="92" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 60 to 69 4.4 percent" data-tooltip="Women · 60-69 · 4.4%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 3;" x="340" y="132" width="118" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 50 to 59 5.6 percent" data-tooltip="Women · 50-59 · 5.6%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 4;" x="340" y="166" width="143" height="16" fill="var(--ill-ink50)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 40 to 49 6.8 percent" data-tooltip="Women · 40-49 · 6.8%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 5;" x="340" y="200" width="170" height="16" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 30 to 39 8.1 percent" data-tooltip="Women · 30-39 · 8.1%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 6;" x="340" y="234" width="151" height="16" fill="var(--ill-ink50)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 20 to 29 7.2 percent" data-tooltip="Women · 20-29 · 7.2%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 7;" x="340" y="268" width="113" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 10 to 19 5.4 percent" data-tooltip="Women · 10-19 · 5.4%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 8;" x="340" y="302" width="107" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 0 to 9 5.1 percent" data-tooltip="Women · 0-9 · 5.1%"/>
-        </g>
-
-        <g aria-hidden="true">
-          <line x1="510" y1="208" x2="590" y2="176" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="594" y="171" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">30-39 is the</text>
-          <text x="594" y="186" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">widest band</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true">
+          <text x="120.8" y="207" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">7.8%</text>
+          <text x="566.4" y="207" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">8.1%</text>
         </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Population pyramid series controls">
-        <button type="button" data-vpk-legend-toggle data-series="men" aria-controls="population-pyramid-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>Men</button>
-        <button type="button" data-vpk-legend-toggle data-series="women" aria-controls="population-pyramid-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Women</button>
-      </div>
-      <figcaption>Mill City's largest age cohort is 30-39, with women at 8.1% and men at 7.8% of total population.<br>Source: Sample municipal population estimate. Note: bars show each age-sex group as a share of total population.</figcaption>
+      <figcaption><strong>The 30–39 band is the largest on both sides: 7.8% of residents are men and 8.1% women of that age.</strong> Each bar is one age-and-sex group’s share of the whole population, men to the left of the age labels and women to the right.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample municipal population estimate.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

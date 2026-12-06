@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2401,67 +2405,59 @@ section,
 
     <!-- ============================================================
          DATA START
-         Static two-stage alluvial layout with precomputed ribbon bands.
+         Planned AI data center capacity, GW, from operator base to facility region; 120 GW in all.
+         One accent: the U.S. to U.S. Southwest ribbon, labelled with its 46 GW.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="sankey-scaffold" class="vpk-chart" data-vpk-chart aria-label="Two-stage alluvial chart of planned AI data center capacity by operator base and facility region" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="sankey-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Sankey diagram of planned AI data center capacity in gigawatts, from operator base to facility region" viewBox="0 0 720 364" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <text x="84" y="58" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" font-weight="500">OPERATOR BASE</text>
-          <text x="548" y="58" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" font-weight="500" text-anchor="end">FACILITY REGION</text>
-          <line x1="116" y1="72" x2="548" y2="72" stroke="var(--ill-guide)" stroke-width="0.8" stroke-dasharray="4 6"/>
-          <text x="116" y="350" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Width scaled to planned power capacity, GW</text>
+          <text x="104" y="66" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Operator base</text>
+          <text x="560" y="66" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Facility region</text>
+          <text x="104" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Ribbon width = planned capacity, GW</text>
         </g>
-
-        <g transform="translate(0 18)">
-        <g class="vpk-chart-series" data-series="flow" aria-label="planned AI capacity flows">
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 1;" d="M116 88 C250 88 414 96 548 96 L548 169.6 C414 169.6 250 161.6 116 161.6 Z" fill="var(--ill-line)" fill-opacity="0.32" stroke="var(--focal)" stroke-opacity="0.55" stroke-width="1.2" aria-label="U.S. operators to U.S. Southwest, 46 GW" data-tooltip="U.S. operators → U.S. Southwest · 46 GW · focal flow"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 2;" d="M116 161.6 C250 161.6 414 241.2 548 241.2 L548 260.4 C414 260.4 250 180.8 116 180.8 Z" fill="var(--ill-tone2)" stroke="var(--paper)" stroke-width="1" aria-label="U.S. operators to Europe, 12 GW" data-tooltip="U.S. operators → Europe · 12 GW"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 3;" d="M116 180.8 C250 180.8 414 292.8 548 292.8 L548 308.8 C414 308.8 250 196.8 116 196.8 Z" fill="var(--ill-tone1)" stroke="var(--paper)" stroke-width="1" aria-label="U.S. operators to Nordics, 10 GW" data-tooltip="U.S. operators → Nordics · 10 GW"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 4;" d="M116 206.8 C250 206.8 414 180 548 180 L548 218.4 C414 218.4 250 245.2 116 245.2 Z" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="China operators to East Asia, 24 GW" data-tooltip="China operators → East Asia · 24 GW"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 5;" d="M116 255.2 C250 255.2 414 218.4 548 218.4 L548 231.2 C414 231.2 250 268 116 268 Z" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="1" aria-label="Korea operators to East Asia, 8 GW" data-tooltip="Korea operators → East Asia · 8 GW"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 6;" d="M116 268 C250 268 414 260.4 548 260.4 L548 270 C414 270 250 277.6 116 277.6 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" stroke-dasharray="4 4" aria-label="Korea operators to Europe, 6 GW secondary outlined path" data-tooltip="Korea operators → Europe · 6 GW · secondary path"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 7;" d="M116 287.6 C250 287.6 414 270 548 270 L548 282.8 C414 282.8 250 300.4 116 300.4 Z" fill="var(--ill-tone2)" stroke="var(--paper)" stroke-width="1" aria-label="European operators to Europe, 8 GW" data-tooltip="European operators → Europe · 8 GW"/>
-          <path class="vpk-chart-reveal" data-vpk-point data-series="flow" style="--vpk-stagger-index: 8;" d="M116 300.4 C250 300.4 414 308.8 548 308.8 L548 318.4 C414 318.4 250 310 116 310 Z" fill="var(--ill-tone1)" stroke="var(--paper)" stroke-width="1" aria-label="European operators to Nordics, 6 GW" data-tooltip="European operators → Nordics · 6 GW"/>
-          <path class="vpk-chart-draw" style="--vpk-draw-length: 440; --vpk-stagger-index: 9;" d="M116 272.8 C250 272.8 414 265.2 548 265.2" fill="none" stroke="var(--ill-line)" stroke-width="1" stroke-dasharray="5 5" stroke-linecap="round" aria-hidden="true"/>
+        <g data-series="flow" aria-label="Planned capacity flows">
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point d="M116 88 C250 88 414 88 548 88 L548 161.6 C414 161.6 250 161.6 116 161.6 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="us-southwest" aria-label="U.S. operators to U.S. Southwest: 46 GW" data-tooltip="U.S. → U.S. Southwest · 46 GW"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point d="M116 161.6 C250 161.6 414 173.6 548 173.6 L548 189.6 C414 189.6 250 177.6 116 177.6 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="U.S. operators to Nordics: 10 GW" data-tooltip="U.S. → Nordics · 10 GW"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point d="M116 177.6 C250 177.6 414 211.2 548 211.2 L548 230.4 C414 230.4 250 196.8 116 196.8 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="U.S. operators to Europe: 12 GW" data-tooltip="U.S. → Europe · 12 GW"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point d="M116 208.8 C250 208.8 414 189.6 548 189.6 L548 199.2 C414 199.2 250 218.4 116 218.4 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="European operators to Nordics: 6 GW" data-tooltip="EU → Nordics · 6 GW"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point d="M116 218.4 C250 218.4 414 230.4 548 230.4 L548 243.2 C414 243.2 250 231.2 116 231.2 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="European operators to Europe: 8 GW" data-tooltip="EU → Europe · 8 GW"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point d="M116 243.2 C250 243.2 414 243.2 548 243.2 L548 252.8 C414 252.8 250 252.8 116 252.8 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Korea operators to Europe: 6 GW" data-tooltip="Korea → Europe · 6 GW"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point d="M116 252.8 C250 252.8 414 264.8 548 264.8 L548 277.6 C414 277.6 250 265.6 116 265.6 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Korea operators to East Asia: 8 GW" data-tooltip="Korea → East Asia · 8 GW"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point d="M116 277.6 C250 277.6 414 277.6 548 277.6 L548 316 C414 316 250 316 116 316 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="China operators to East Asia: 24 GW" data-tooltip="China → East Asia · 24 GW"/>
         </g>
-
-        <g aria-label="operator base nodes">
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" x="84" y="88" width="32" height="108.8" rx="3" fill="var(--ill-line)" stroke="var(--ill-line)" stroke-width="1"/>
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" x="84" y="206.8" width="32" height="38.4" rx="3" fill="var(--ill-tone3)" stroke="var(--ill-line)" stroke-width="1"/>
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" x="84" y="255.2" width="32" height="22.4" rx="3" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1"/>
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" x="84" y="287.6" width="32" height="22.4" rx="3" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1"/>
-          <text x="76" y="116" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">U.S.</text>
-          <text x="76" y="130" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">68 GW</text>
-          <text x="76" y="226" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">China</text>
-          <text x="76" y="240" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">24</text>
-          <text x="76" y="268" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Korea</text>
-          <text x="76" y="296" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">EU</text>
+        <g data-series="operator" aria-label="Operator base nodes">
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point x="104" y="88" width="12" height="108.8" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="U.S. operators: 68 GW planned" data-tooltip="U.S. operators · 68 GW"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point x="104" y="208.8" width="12" height="22.4" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="European operators: 14 GW planned" data-tooltip="EU operators · 14 GW"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="104" y="243.2" width="12" height="22.4" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Korea operators: 14 GW planned" data-tooltip="Korea operators · 14 GW"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point x="104" y="277.6" width="12" height="38.4" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="China operators: 24 GW planned" data-tooltip="China operators · 24 GW"/>
         </g>
-
-        <g aria-label="facility region nodes">
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" x="548" y="96" width="32" height="73.6" rx="3" fill="var(--ill-line)" stroke="var(--ill-line)" stroke-width="1"/>
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" x="548" y="180" width="32" height="51.2" rx="3" fill="var(--ill-tone3)" stroke="var(--ill-line)" stroke-width="1"/>
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" x="548" y="241.2" width="32" height="41.6" rx="3" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1"/>
-          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" x="548" y="292.8" width="32" height="25.6" rx="3" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1"/>
-          <text x="588" y="123" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">U.S. Southwest</text>
-          <text x="588" y="137" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500">46 GW</text>
-          <text x="588" y="208" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">East Asia</text>
-          <text x="588" y="222" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">32</text>
-          <text x="588" y="265" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Europe</text>
-          <text x="588" y="309" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Nordics</text>
+        <g data-series="region" aria-label="Facility region nodes">
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point x="548" y="88" width="12" height="73.6" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="U.S. Southwest: 46 GW planned" data-tooltip="U.S. Southwest · 46 GW"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point x="548" y="173.6" width="12" height="25.6" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Nordics: 16 GW planned" data-tooltip="Nordics · 16 GW"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="548" y="211.2" width="12" height="41.6" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Europe: 26 GW planned" data-tooltip="Europe · 26 GW"/>
+          <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point x="548" y="264.8" width="12" height="51.2" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="East Asia: 32 GW planned" data-tooltip="East Asia · 32 GW"/>
         </g>
-        </g>
-
-        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 10;" aria-hidden="true">
-          <path d="M428 100 L438 106" fill="none" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <text x="252" y="86" fill="var(--ink)" font-size="11" font-family="Geist Mono, monospace">The single largest band stays domestic</text>
-          <text x="252" y="101" fill="var(--ink)" font-size="10" font-family="Geist Mono, monospace">46 of 120 GW in the sample</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true" pointer-events="none">
+          <text x="96" y="140" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">U.S.</text>
+          <text x="96" y="154" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">68 GW</text>
+          <text x="96" y="218" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">EU</text>
+          <text x="96" y="232" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">14 GW</text>
+          <text x="96" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Korea</text>
+          <text x="96" y="266" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">14 GW</text>
+          <text x="96" y="295" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">China</text>
+          <text x="96" y="309" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">24 GW</text>
+          <text x="568" y="123" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">U.S. Southwest</text>
+          <text x="568" y="137" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">46 GW</text>
+          <text x="568" y="184" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Nordics</text>
+          <text x="568" y="198" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">16 GW</text>
+          <text x="568" y="230" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Europe</text>
+          <text x="568" y="244" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">26 GW</text>
+          <text x="568" y="288" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">East Asia</text>
+          <text x="568" y="302" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">32 GW</text>
+          <text x="332" y="129" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="us-southwest">U.S. → U.S. Southwest 46 GW</text>
         </g>
       </svg>
-
-      <figcaption>Source: illustrative 2026 AI infrastructure plan sample. Note: ribbon widths encode planned GW; the dashed outline marks a smaller Korea-to-Europe path.</figcaption>
+      <figcaption><strong>46 of the 120 planned GW run from U.S. operators to U.S. Southwest sites, the largest single flow.</strong> Each ribbon runs from an operator’s home base on the left to the region where the capacity is built on the right, and its width is the planned gigawatts.<span class="source-label" style="display:block; margin-top:6px;">Source: Illustrative 2026 AI infrastructure plan sample.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

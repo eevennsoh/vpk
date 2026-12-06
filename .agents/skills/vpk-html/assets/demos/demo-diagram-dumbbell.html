@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2401,75 +2405,60 @@ section,
 
     <!-- ============================================================
          DATA START
-         Dumbbell/range comparison with endpoint labels and a focal delta
-         annotation. Rules and dots use shared chart animation utilities.
+         Current against target two-day delivery share by region, 50–90%. One accent: the Northeast gap, labelled with its size.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="dumbbell-chart-scaffold" class="vpk-chart" data-vpk-chart aria-label="dumbbell chart comparing current and target delivery coverage by region" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="dumbbell-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Dumbbell chart of current and target two-day delivery share by region" viewBox="0 0 680 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="168" y1="320" x2="600" y2="320" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="168" y1="80" x2="600" y2="80" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="168" y1="140" x2="600" y2="140" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="168" y1="200" x2="600" y2="200" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="168" y1="260" x2="600" y2="260" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="168" y1="320" x2="168" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="254" y1="320" x2="254" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="341" y1="320" x2="341" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="427" y1="320" x2="427" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="514" y1="320" x2="514" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="600" y1="320" x2="600" y2="326" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <text x="168" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">40%</text>
-          <text x="341" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">60</text>
-          <text x="514" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">80</text>
-          <text x="384" y="374" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">ORDERS DELIVERED WITHIN TWO DAYS</text>
+          <line x1="170" y1="66" x2="170" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="170" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <line x1="280" y1="66" x2="280" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="280" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">60</text>
+          <line x1="390" y1="66" x2="390" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="390" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">70</text>
+          <line x1="500" y1="66" x2="500" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="500" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">80</text>
+          <line x1="610" y1="66" x2="610" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="610" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">90%</text>
+          <text x="170" y="358" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Orders delivered within two days</text>
+          <text x="150" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">Northeast</text>
+          <text x="150" y="170" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Midwest</text>
+          <text x="150" y="230" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">South</text>
+          <text x="150" y="290" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">West</text>
         </g>
-
-        <g class="vpk-chart-series" data-series="northeast" aria-label="Northeast current and target coverage">
-          <text x="124" y="84" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Northeast</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" x="341" y="78" width="190" height="4" rx="2" fill="var(--focal)"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="northeast" style="--vpk-stagger-index: 2;" cx="341" cy="80" r="5" fill="var(--paper)" stroke="var(--focal)" stroke-width="2" aria-label="Northeast current coverage 60 percent" data-tooltip="Northeast · current · 60%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="northeast" style="--vpk-stagger-index: 3;" cx="531" cy="80" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="Northeast target coverage 82 percent" data-tooltip="Northeast · target · 82%"/>
-          <text x="328" y="69" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">60%</text>
-          <text x="544" y="84" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace">82%</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-series="northeast" data-vpk-point aria-label="Northeast: 60% now, target 82%, 22 points short" data-tooltip="Northeast · now 60% · target 82% · gap 22 pts">
+          <line data-vpk-line x1="280" y1="106" x2="522" y2="106" fill="none" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="northeast" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="280" cy="106" r="4.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" data-vpk-focal="northeast" stroke-width="1"/>
+          <line x1="522" y1="99" x2="522" y2="113" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="midwest" aria-label="Midwest current and target coverage">
-          <text x="124" y="144" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Midwest</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" x="410" y="138" width="86" height="4" rx="2" fill="var(--ill-guide)"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="midwest" style="--vpk-stagger-index: 3;" cx="410" cy="140" r="4.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="Midwest current coverage 68 percent" data-tooltip="Midwest · current · 68%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="midwest" style="--vpk-stagger-index: 4;" cx="496" cy="140" r="4.5" fill="var(--ill-ink50)" stroke="var(--paper)" stroke-width="1.2" aria-label="Midwest target coverage 78 percent" data-tooltip="Midwest · target · 78%"/>
-          <text x="398" y="129" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">68%</text>
-          <text x="508" y="144" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">78%</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="midwest" data-vpk-point aria-label="Midwest: 68% now, target 78%, 10 points short" data-tooltip="Midwest · now 68% · target 78% · gap 10 pts">
+          <line data-vpk-line x1="368" y1="166" x2="478" y2="166" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="368" cy="166" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <line x1="478" y1="159" x2="478" y2="173" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="south" aria-label="South current and target coverage">
-          <text x="124" y="204" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">South</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" x="453" y="198" width="78" height="4" rx="2" fill="var(--ill-guide)"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="south" style="--vpk-stagger-index: 4;" cx="453" cy="200" r="4.5" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.5" aria-label="South current coverage 73 percent" data-tooltip="South · current · 73%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="south" style="--vpk-stagger-index: 5;" cx="531" cy="200" r="4.5" fill="var(--ill-ink50)" stroke="var(--paper)" stroke-width="1.2" aria-label="South target coverage 82 percent" data-tooltip="South · target · 82%"/>
-          <text x="441" y="189" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">73%</text>
-          <text x="543" y="204" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">82%</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="south" data-vpk-point aria-label="South: 73% now, target 82%, 9 points short" data-tooltip="South · now 73% · target 82% · gap 9 pts">
+          <line data-vpk-line x1="423" y1="226" x2="522" y2="226" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="423" cy="226" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <line x1="522" y1="219" x2="522" y2="233" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="west" aria-label="West current and target coverage">
-          <text x="124" y="264" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">West</text>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" x="488" y="258" width="52" height="4" rx="2" fill="var(--ill-guide)"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="west" style="--vpk-stagger-index: 5;" x="484" y="256" width="8" height="8" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.4" aria-label="West current coverage 77 percent" data-tooltip="West · current · 77%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="west" style="--vpk-stagger-index: 6;" x="536" y="256" width="8" height="8" fill="var(--ill-ink50)" stroke="var(--paper)" stroke-width="1.2" aria-label="West target coverage 83 percent" data-tooltip="West · target · 83%"/>
-          <text x="476" y="249" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">77%</text>
-          <text x="552" y="264" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">83%</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-series="west" data-vpk-point aria-label="West: 77% now, target 83%, 6 points short" data-tooltip="West · now 77% · target 83% · gap 6 pts">
+          <line data-vpk-line x1="467" y1="286" x2="533" y2="286" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="467" cy="286" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <line x1="533" y1="279" x2="533" y2="293" stroke="var(--ill-line)" stroke-width="2" stroke-linecap="round"/>
         </g>
-
-        <g aria-hidden="true">
-          <line x1="440" y1="66" x2="448" y2="38" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="452" y="36" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">22-point gap</text>
-          <text x="452" y="51" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">drives the plan</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" aria-hidden="true">
+          <text x="268" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">now 60%</text>
+          <text x="534" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">target 82%</text>
+          <text x="401" y="94" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">22-point gap</text>
+          <text x="356" y="170" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">68%</text>
+          <text x="490" y="170" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">78%</text>
+          <text x="411" y="230" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">73%</text>
+          <text x="534" y="230" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">82%</text>
+          <text x="455" y="290" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">77%</text>
+          <text x="545" y="290" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">83%</text>
         </g>
       </svg>
-
-      <figcaption>The Northeast is the only region more than 20 points below its service target, making it the obvious first capacity bet.<br>Source: Sample logistics operating review. Note: dots show current and target two-day delivery coverage.</figcaption>
+      <figcaption><strong>The Northeast sits 22 points below its 82% target; no other region is more than 10 short.</strong> Each row runs from a region’s current share (dot) to its target (tick), so the longer the line, the wider the gap.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample logistics operating review.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

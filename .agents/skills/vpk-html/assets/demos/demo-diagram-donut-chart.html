@@ -1385,7 +1385,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2397,110 +2401,202 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">donut chart · vpk-html diagram</p>
-    <h1>Landing catalog makeup</h1>
+    <h1>Documents make up a third of the landing catalog.</h1>
 
     <!-- ============================================================
          DATA START
-         viewBox: 0 0 680 420
-         Donut center: cx=300 cy=200  R=136 (outer)  r=76 (inner)
-         6 segments, clockwise from top (-90°):
-           S1: 32%  -90° to  25.2°  fill=var(--focal)  (focal/largest)
-           S2: 24%  25.2° to 111.6° fill=var(--muted-text)
-           S3: 18% 111.6° to 176.4° fill=var(--subtlest-text)
-           S4: 12% 176.4° to 219.6° fill=var(--rule-strong)
-           S5:  8% 219.6° to 248.4° fill=var(--rule)
-           S6:  6% 248.4° to 270°   fill=var(--ill-tone1) stroke=var(--rule)
-         Center text: primary label + secondary label at (300,200)
-         Legend: x=476 from y=144 to y=296 step=24
+         Six shares of one total, clockwise from 12 o’clock, largest first. One accent: the Documents slice, labelled with its share.
+         Faces alternate tone1, paper and tone2 so no two neighbours share a tone; the centre names the total.
          ============================================================ -->
-    <svg aria-label="donut chart diagram primitive" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
+    <figure class="chart-figure">
+      <svg id="donut-chart-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Donut chart of six shares of 50 mocks" viewBox="0 0 640 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g data-series="share" aria-label="Share of the total by category">
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point d="M320 60 A124 124 0 0 1 432.2 236.8 L388.8 216.4 A76 76 0 0 0 320 108 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" data-vpk-focal="a" aria-label="Documents: 32% of the total" data-tooltip="Documents · 32%"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point d="M432.2 236.8 A124 124 0 0 1 274.4 299.3 L292 254.7 A76 76 0 0 0 388.8 216.4 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Diagrams: 24% of the total" data-tooltip="Diagrams · 24%"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point d="M274.4 299.3 A124 124 0 0 1 196.2 191.8 L244.1 188.8 A76 76 0 0 0 292 254.7 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Reviews: 18% of the total" data-tooltip="Reviews · 18%"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point d="M196.2 191.8 A124 124 0 0 1 224.5 105 L261.4 135.6 A76 76 0 0 0 244.1 188.8 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Reports: 12% of the total" data-tooltip="Reports · 12%"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point d="M224.5 105 A124 124 0 0 1 274.4 68.7 L292 113.3 A76 76 0 0 0 261.4 135.6 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Editors: 8% of the total" data-tooltip="Editors · 8%"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point d="M274.4 68.7 A124 124 0 0 1 320 60 L320 108 A76 76 0 0 0 292 113.3 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round" aria-label="Decks: 6% of the total" data-tooltip="Decks · 6%"/>
+        </g>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" aria-hidden="true">
+          <circle cx="416.3" cy="122.9" r="2" fill="var(--ill-accent-ink)" data-vpk-focal="a"/>
+          <polyline points="416.3,122.9 438.2,109 448.2,109" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="454.2" y="113" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start" font-weight="500">Documents 32%</text>
+          <circle cx="362" cy="290" r="2" fill="var(--ill-line)"/>
+          <polyline points="362,290 371.5,314.2 381.5,314.2" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="387.5" y="318.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Diagrams 24%</text>
+          <circle cx="227.8" cy="251" r="2" fill="var(--ill-line)"/>
+          <polyline points="227.8,251 206.7,266.3 196.7,266.3" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="190.7" y="270.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Reviews 18%</text>
+          <circle cx="211.6" cy="148.8" r="2" fill="var(--ill-line)"/>
+          <polyline points="211.6,148.8 186.9,140.7 176.9,140.7" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="170.9" y="144.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Reports 12%</text>
+          <circle cx="253" cy="91.8" r="2" fill="var(--ill-line)"/>
+          <polyline points="253,91.8 237.7,70.7 227.7,70.7" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="221.7" y="74.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Editors 8%</text>
+          <circle cx="298.6" cy="72" r="2" fill="var(--ill-line)"/>
+          <polyline points="298.6,72 293.8,46.5 283.8,46.5" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="277.8" y="50.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Decks 6%</text>
+          <text x="320" y="178" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Total</text>
+          <text x="320" y="197" fill="var(--ill-line)" font-size="13" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">50 mocks</text>
+        </g>
+      </svg>
+      <figcaption><strong>Documents are 32% of the landing catalog, 16 of 50 mocks; diagrams follow at 24%.</strong> Each slice’s arc is its share of the total, read clockwise from 12 o’clock, and the labels give each share.<span class="source-label" style="display:block; margin-top:6px;">Source: vpk-html landing mock set.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
 
-      <!-- Canvas -->
-      <rect width="100%" height="100%" fill="var(--paper)"/>
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
 
-      <!-- ==================================================
-           DONUT SEGMENTS · replace between DATA START / DATA END
-           Arc coordinates pre-computed for cx=300 cy=200 R=136 r=76
-           ================================================== -->
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
 
-      <!-- S1: 32% · -90° to 25.2° · span 115.2° · large-arc=0 -->
-      <path d="M 300 64 A 136 136 0 0 1 423.1 257.9 L 368.8 232.4 A 76 76 0 0 0 300 124 Z"
-            fill="var(--focal)"/>
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
 
-      <!-- S2: 24% · 25.2° to 111.6° · span 86.4° · large-arc=0 -->
-      <path d="M 423.1 257.9 A 136 136 0 0 1 249.1 326.1 L 271.5 270.5 A 76 76 0 0 0 368.8 232.4 Z"
-            fill="var(--muted-text)"/>
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
-      <!-- S3: 18% · 111.6° to 176.4° · span 64.8° · large-arc=0 -->
-      <path d="M 249.1 326.1 A 136 136 0 0 1 164.3 208.6 L 224.2 204.8 A 76 76 0 0 0 271.5 270.5 Z"
-            fill="var(--subtlest-text)"/>
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
 
-      <!-- S4: 12% · 176.4° to 219.6° · span 43.2° · large-arc=0 -->
-      <path d="M 164.3 208.6 A 136 136 0 0 1 195.2 113.3 L 241.4 151.6 A 76 76 0 0 0 224.2 204.8 Z"
-            fill="var(--rule-strong)"/>
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
 
-      <!-- S5: 8% · 219.6° to 248.4° · span 28.8° · large-arc=0 -->
-      <path d="M 195.2 113.3 A 136 136 0 0 1 249.8 73.6 L 271.9 129.4 A 76 76 0 0 0 241.4 151.6 Z"
-            fill="var(--rule)"/>
-
-      <!-- S6: 6% · 248.4° to 270° · span 21.6° · large-arc=0 -->
-      <path d="M 249.8 73.6 A 136 136 0 0 1 300 64 L 300 124 A 76 76 0 0 0 271.9 129.4 Z"
-            fill="var(--ill-tone1)" stroke="var(--rule)" stroke-width="0.8"/>
-
-      <!-- Thin separator ring over segment joins (visual polish) -->
-      <circle cx="300" cy="200" r="136" fill="none" stroke="var(--paper)" stroke-width="1.5"/>
-      <circle cx="300" cy="200" r="76"  fill="none" stroke="var(--paper)" stroke-width="1.5"/>
-
-      <!-- Donut hole background -->
-      <circle cx="300" cy="200" r="75" fill="var(--paper)"/>
-
-      <!-- Center label (primary value + secondary text) -->
-      <text x="300" y="193" fill="var(--focal)" font-size="26" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle">32%</text>
-      <text x="300" y="214" fill="var(--subtlest-text)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle" letter-spacing="0">19 mocks</text>
-
-      <!-- ================================================== DATA END -->
-
-      <!-- Legend (right of donut) -->
-      <line x1="460" y1="120" x2="460" y2="300" stroke="var(--rule)" stroke-width="0.8"/>
-
-      <!-- S1 -->
-      <rect x="472" y="136" width="12" height="12" fill="var(--focal)" rx="2"/>
-      <text x="492" y="147" fill="var(--ink)" font-size="9.5" font-family="Geist Mono, monospace" font-weight="500">32%</text>
-      <text x="532" y="147" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace">documents</text>
-
-      <!-- S2 -->
-      <rect x="472" y="160" width="12" height="12" fill="var(--muted-text)" rx="2"/>
-      <text x="492" y="171" fill="var(--ink)" font-size="9.5" font-family="Geist Mono, monospace">24%</text>
-      <text x="532" y="171" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace">diagrams</text>
-
-      <!-- S3 -->
-      <rect x="472" y="184" width="12" height="12" fill="var(--subtlest-text)" rx="2"/>
-      <text x="492" y="195" fill="var(--ink)" font-size="9.5" font-family="Geist Mono, monospace">18%</text>
-      <text x="532" y="195" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace">reviews</text>
-
-      <!-- S4 -->
-      <rect x="472" y="208" width="12" height="12" fill="var(--rule-strong)" rx="2"/>
-      <text x="492" y="219" fill="var(--ink)" font-size="9.5" font-family="Geist Mono, monospace">12%</text>
-      <text x="532" y="219" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace">reports</text>
-
-      <!-- S5 -->
-      <rect x="472" y="232" width="12" height="12" fill="var(--rule)" rx="2"/>
-      <text x="492" y="243" fill="var(--ink)" font-size="9.5" font-family="Geist Mono, monospace">8%</text>
-      <text x="532" y="243" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace">editors</text>
-
-      <!-- S6 -->
-      <rect x="472" y="256" width="12" height="12" fill="var(--ill-tone1)" stroke="var(--rule)" stroke-width="0.8" rx="2"/>
-      <text x="492" y="267" fill="var(--ink)" font-size="9.5" font-family="Geist Mono, monospace">6%</text>
-      <text x="532" y="267" fill="var(--muted-text)" font-size="9" font-family="Geist Mono, monospace">decks</text>
-
-      <!-- Bottom rule -->
-      <line x1="60" y1="380" x2="620" y2="380" stroke="var(--rule)" stroke-width="0.8"/>
-      <text x="60" y="397" fill="var(--subtlest-text)" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0">TOTAL · 100%</text>
-      <text x="460" y="397" fill="var(--subtlest-text)" font-size="9" font-family="Geist Mono, monospace">vpk-html landing mock set</text>
-
-    </svg>
-
-    <p class="caption">The darkest-ink mock segment covers all previously raw landing targets.</p>
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
   </div>
 </main>
 

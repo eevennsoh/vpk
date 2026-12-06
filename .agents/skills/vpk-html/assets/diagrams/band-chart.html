@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2232,71 +2236,78 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">band chart · vpk-html diagram</p>
-    <h1>Response time fell as the expected range narrowed.</h1>
+    <h1>P95 response time fell to 1.36 s and stayed inside its expected range every month.</h1>
 
     <!-- ============================================================
          DATA START
-         Worked scaffold for Phase E chart templates.
-         Static SVG is complete without JavaScript; classes add optional
-         draw/reveal motion, and data-* hooks add progressive interaction.
+         Observed p95 response time by month, 1.2–2.0 s, against a precomputed four-week rolling expected range.
+         One accent: the observed line, labelled with its August value; each month point reveals that month’s range.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="band-chart" class="vpk-chart" data-vpk-chart aria-label="Band chart showing response time falling while uncertainty narrows" viewBox="0 0 780 450" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
-        <g aria-hidden="true">
-          <line x1="70" y1="320" x2="644" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="250" x2="644" y2="250" stroke="var(--ill-line)" stroke-width="1"/>
-          <line x1="70" y1="180" x2="644" y2="180" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="110" x2="644" y2="110" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="40" x2="644" y2="40" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="40" x2="70" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="62" y="324" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">1.2s</text>
-          <text x="62" y="254" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">1.4</text>
-          <text x="62" y="184" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">1.6</text>
-          <text x="62" y="114" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">1.8</text>
-          <text x="62" y="44" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">2.0</text>
-          <text x="18" y="180" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 18 180)" text-anchor="middle">P95 RESPONSE TIME</text>
-          <text x="650" y="246" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">1.4s target</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="trend" aria-label="Expected response time range">
-          <path class="vpk-chart-grow" data-series="trend" style="--vpk-stagger-index: 1;" d="M70 54 L152 75 L234 96 L316 142 L398 177 L480 201 L562 222 L644 233 L644 292 L562 285 L480 271 L398 261 L316 233 L234 194 L152 173 L70 152 Z" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="0.8"/>
-          <path d="M70 54 L152 75 L234 96 L316 142 L398 177 L480 201 L562 222 L644 233" fill="none" stroke="var(--ill-guide)" stroke-width="0.7" stroke-dasharray="4 4"/>
-          <path d="M70 152 L152 173 L234 194 L316 233 L398 261 L480 271 L562 285 L644 292" fill="none" stroke="var(--ill-guide)" stroke-width="0.7" stroke-dasharray="4 4"/>
-        </g>
-
-        <g class="vpk-chart-series" data-series="trend" aria-label="Observed p95 response time">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 650; --vpk-stagger-index: 2;" points="70,103 152,131 234,148 316,187 398,218 480,236 562,253 644,264" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="trend" style="--vpk-stagger-index: 3;" cx="70" cy="103" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 Jan 1.82 seconds" data-tooltip="Observed p95 · Jan · 1.82s"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="trend" style="--vpk-stagger-index: 4;" cx="152" cy="131" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 Feb 1.74 seconds" data-tooltip="Observed p95 · Feb · 1.74s"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="trend" style="--vpk-stagger-index: 5;" cx="234" cy="148" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 Mar 1.69 seconds" data-tooltip="Observed p95 · Mar · 1.69s"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="trend" style="--vpk-stagger-index: 6;" cx="316" cy="187" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 Apr 1.58 seconds" data-tooltip="Observed p95 · Apr · 1.58s"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="trend" style="--vpk-stagger-index: 7;" cx="398" cy="218" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 May 1.49 seconds" data-tooltip="Observed p95 · May · 1.49s"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="trend" style="--vpk-stagger-index: 8;" cx="480" cy="236" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 Jun 1.44 seconds" data-tooltip="Observed p95 · Jun · 1.44s"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="trend" style="--vpk-stagger-index: 9;" cx="562" cy="253" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 Jul 1.39 seconds" data-tooltip="Observed p95 · Jul · 1.39s"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="trend" style="--vpk-stagger-index: 10;" cx="644" cy="264" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Observed p95 Aug 1.36 seconds focal value" data-tooltip="Observed p95 · Aug · 1.36s · focal value"/>
-          <text class="vpk-chart-reveal" x="652" y="268" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 11;">1.36s observed</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="70" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
-          <text x="234" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
-          <text x="398" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
-          <text x="562" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
-          <text x="644" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Aug</text>
-        </g>
-
-        <g class="vpk-chart-reveal" aria-label="narrowing band annotation" style="--vpk-stagger-index: 12;">
-          <path d="M534 205 L562 222" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-          <text x="424" y="196" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">range narrows as</text>
-          <text x="424" y="210" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">queue variance drops</text>
-        </g>
+      <svg id="band-chart" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Band chart of observed p95 response time against its expected range, January to August 2026" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g aria-hidden="true">
+        <line x1="64" y1="316" x2="548" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+        <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">1.2</text>
+        <line x1="64" y1="253.5" x2="548" y2="253.5" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="257.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">1.4</text>
+        <line x1="64" y1="191" x2="548" y2="191" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="195" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">1.6</text>
+        <line x1="64" y1="128.5" x2="548" y2="128.5" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="132.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">1.8</text>
+        <line x1="64" y1="66" x2="548" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">2.0</text>
+        <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">P95 response time, s</text>
+        <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
+        <text x="132" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Feb</text>
+        <text x="200" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Mar</text>
+        <text x="268" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Apr</text>
+        <text x="336" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">May</text>
+        <text x="404" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jun</text>
+        <text x="472" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
+        <text x="540" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Aug</text>
+      </g>
+      <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" aria-hidden="true" d="M64 78.5 L132 97.3 L200 116 L268 156.6 L336 187.9 L404 209.7 L472 228.5 L540 237.9 L540 291 L472 284.8 L404 272.2 L336 262.9 L268 237.9 L200 203.5 L132 184.7 L64 166 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+      <g data-series="observed" data-vpk-point aria-label="Observed p95 response time: 1.82 seconds in January to 1.36 seconds in August, inside the expected range every month" data-tooltip="Observed p95 · Jan 1.82 s → Aug 1.36 s">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 520; --vpk-stagger-index: 2;" data-vpk-line points="64,122.2 132,147.3 200,162.9 268,197.2 336,225.4 404,241 472,256.6 540,266" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="observed"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="January: observed 1.82 seconds, expected 1.68 to 1.96 seconds" data-tooltip="Jan · observed 1.82 s · expected 1.68–1.96 s">
+        <line data-vpk-line x1="64" y1="78.5" x2="64" y2="166" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="64" cy="122.2" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="February: observed 1.74 seconds, expected 1.62 to 1.90 seconds" data-tooltip="Feb · observed 1.74 s · expected 1.62–1.90 s">
+        <line data-vpk-line x1="132" y1="97.3" x2="132" y2="184.7" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="132" cy="147.3" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="March: observed 1.69 seconds, expected 1.56 to 1.84 seconds" data-tooltip="Mar · observed 1.69 s · expected 1.56–1.84 s">
+        <line data-vpk-line x1="200" y1="116" x2="200" y2="203.5" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="200" cy="162.9" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="April: observed 1.58 seconds, expected 1.45 to 1.71 seconds" data-tooltip="Apr · observed 1.58 s · expected 1.45–1.71 s">
+        <line data-vpk-line x1="268" y1="156.6" x2="268" y2="237.9" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="268" cy="197.2" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="May: observed 1.49 seconds, expected 1.37 to 1.61 seconds" data-tooltip="May · observed 1.49 s · expected 1.37–1.61 s">
+        <line data-vpk-line x1="336" y1="187.9" x2="336" y2="262.9" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="336" cy="225.4" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="June: observed 1.44 seconds, expected 1.34 to 1.54 seconds" data-tooltip="Jun · observed 1.44 s · expected 1.34–1.54 s">
+        <line data-vpk-line x1="404" y1="209.7" x2="404" y2="272.2" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="404" cy="241" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="July: observed 1.39 seconds, expected 1.30 to 1.48 seconds" data-tooltip="Jul · observed 1.39 s · expected 1.30–1.48 s">
+        <line data-vpk-line x1="472" y1="228.5" x2="472" y2="284.8" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="472" cy="256.6" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="month" data-vpk-point aria-label="August: observed 1.36 seconds, expected 1.28 to 1.45 seconds" data-tooltip="Aug · observed 1.36 s · expected 1.28–1.45 s">
+        <line data-vpk-line x1="540" y1="237.9" x2="540" y2="291" fill="none" stroke="transparent" stroke-width="1.5" stroke-linecap="round"/>
+        <circle data-vpk-face cx="540" cy="266" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" aria-hidden="true">
+        <text x="552" y="270" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Observed 1.36 s</text>
+        <text x="552" y="286" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Expected 1.28–1.45 s</text>
+      </g>
       </svg>
-      <figcaption>Source: VPK sample reliability telemetry, Jan-Aug 2026. Note: the band shows a precomputed four-week rolling expected range around observed p95 latency.</figcaption>
+      <figcaption><strong>August’s p95 was 1.36 s, inside an expected range of 1.28–1.45 s.</strong> The shaded band is the expected range for each month and the line is the observed p95; a line outside the band would mean an unexpected month.<span class="source-label" style="display:block; margin-top:6px;">Source: VPK sample reliability telemetry, January–August 2026.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

@@ -1373,12 +1373,11 @@ h1 {
 	text-align: center;
 }
 
-.chart-figure svg {
-	display: block;
-	height: auto;
-	max-width: 100%;
-	overflow: visible;
-}
+svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+.chart-figure { overflow-x: auto; }
+
+.chart-figure > svg { align-self: flex-start; }
 
 figcaption {
 	color: var(--muted-text);
@@ -1392,102 +1391,235 @@ figcaption {
 </head>
 <body data-vpk-motion="document">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">hierarchical edge bundling · vpk-html diagram</p>
-		<h1>Cross-module imports share a central bundle before fanning to radial leaves.</h1>
-		<figure class="chart-figure">
-			<svg id="edge-bundling-scaffold" class="vpk-chart" aria-label="Radial hierarchical edge bundling of cross module imports" viewBox="0 0 720 460" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="Geist Mono, monospace">
-				<rect width="720" height="460" fill="var(--paper)"/>
-				<circle cx="360" cy="230" r="174" fill="none" stroke="var(--ill-guide-dashed)" stroke-width="0.8" stroke-dasharray="4 5"/>
-				<g aria-label="bundled import curves drawn tightest first">
-				<path d="M360 58 C350 130 350 178 360 230 C374 286 430 326 500 342" fill="none" stroke="var(--ill-guide)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 1">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="0s" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M452 86 C402 154 392 198 360 230 C316 268 258 300 220 340" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 2">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="60ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M526 160 C442 180 402 206 360 230 C318 254 244 252 170 250" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 3">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="120ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M550 260 C468 258 414 244 360 230 C300 214 244 182 194 150" fill="none" stroke="var(--ill-line)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 4">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="180ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M500 342 C428 318 392 272 360 230 C332 172 312 120 268 86" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 5">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="240ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M410 390 C392 326 380 278 360 230 C338 176 324 110 360 58" fill="none" stroke="var(--ill-guide)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 6">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="300ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M310 388 C330 330 342 280 360 230 C378 176 420 120 452 86" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 7">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="360ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M220 340 C284 302 324 266 360 230 C404 194 476 172 526 160" fill="none" stroke="var(--ill-line)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 8">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="420ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M170 250 C246 244 306 236 360 230 C420 224 502 236 550 260" fill="none" stroke="var(--ill-guide)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 9">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="480ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M194 150 C260 176 306 206 360 230 C420 254 470 300 500 342" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 10">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="540ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M268 86 C304 142 332 188 360 230 C398 286 414 342 410 390" fill="none" stroke="var(--ill-line)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 11">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="600ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				<path d="M526 160 C438 150 392 190 360 230 C324 282 304 334 310 388" fill="none" stroke="var(--ill-ink50)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="620" stroke-dashoffset="0" aria-label="Bundled dependency edge 12">
-					<animate attributeName="stroke-dashoffset" from="620" to="0" begin="indefinite" data-vpk-begin="660ms" dur="760ms" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>
-				</path>
-				</g>
-				<g aria-label="radial module leaves">
-				<g>
-					<circle cx="360" cy="58" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="360" y="42" fill="var(--ill-line)" font-size="10" text-anchor="middle">UI</text>
-				</g>
-				<g>
-					<circle cx="452" cy="86" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="452" y="70" fill="var(--ill-line)" font-size="10" text-anchor="middle">Auth</text>
-				</g>
-				<g>
-					<circle cx="526" cy="160" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="526" y="182" fill="var(--ill-line)" font-size="10" text-anchor="middle">Billing</text>
-				</g>
-				<g>
-					<circle cx="550" cy="260" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="550" y="282" fill="var(--ill-line)" font-size="10" text-anchor="middle">Search</text>
-				</g>
-				<g>
-					<circle cx="500" cy="342" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="500" y="364" fill="var(--ill-line)" font-size="10" text-anchor="middle">Media</text>
-				</g>
-				<g>
-					<circle cx="410" cy="390" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="410" y="412" fill="var(--ill-line)" font-size="10" text-anchor="middle">Rovo</text>
-				</g>
-				<g>
-					<circle cx="310" cy="388" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="310" y="410" fill="var(--ill-line)" font-size="10" text-anchor="middle">Agents</text>
-				</g>
-				<g>
-					<circle cx="220" cy="340" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="220" y="362" fill="var(--ill-line)" font-size="10" text-anchor="middle">Skills</text>
-				</g>
-				<g>
-					<circle cx="170" cy="250" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="170" y="272" fill="var(--ill-line)" font-size="10" text-anchor="middle">Backend</text>
-				</g>
-				<g>
-					<circle cx="194" cy="150" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="194" y="172" fill="var(--ill-line)" font-size="10" text-anchor="middle">Data</text>
-				</g>
-				<g>
-					<circle cx="268" cy="86" r="5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.3"/>
-					<text x="268" y="70" fill="var(--ill-line)" font-size="10" text-anchor="middle">Tests</text>
-				</g>
-				</g>
-				<text x="74" y="424" fill="var(--ill-ink50)" font-size="10">Curves share the center trunk before fanning back to module leaves.</text>
-			</svg>
-			<figcaption>FIG_019 - Illustrative import dependencies across VPK-like modules. Twelve Bezier edges draw tightest-first, making the bundled trunk visible before the outer leaf labels compete for attention.</figcaption>
-		</figure>
-	</div>
+  <div class="frame">
+    <p class="eyebrow">hierarchical edge bundling · vpk-html diagram</p>
+    <h1>Billing reaches three modules through the bundle: Backend, Skills and Agents.</h1>
+
+    <!-- ============================================================
+         DATA START
+         12 import links between 11 modules, each routed through the shared centre.
+         One accent: Billing and its three links, labelled with its link count.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="edge-bundling-imports" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Radial edge bundling of import links between eleven modules" viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g data-vpk-point aria-label="Import link between UI and Media, 1 of 12" data-tooltip="UI – Media · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 1;" data-vpk-line d="M360,42 C360,200.2 371.2,223 500,326" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Auth and Skills, 1 of 12" data-tooltip="Auth – Skills · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 2;" data-vpk-line d="M452,70 C367.4,202.5 348.8,222.8 220,324" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Search and Data, 1 of 12" data-tooltip="Search – Data · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 3;" data-vpk-line d="M550,244 C375.2,216.4 346.7,207.6 194,134" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Media and Tests, 1 of 12" data-tooltip="Media – Tests · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 4;" data-vpk-line d="M500,326 C371.2,223 352.6,202.5 268,70" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Rovo and UI, 1 of 12" data-tooltip="Rovo – UI · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 5;" data-vpk-line d="M410,374 C364,226.8 360,200.2 360,42" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Agents and Auth, 1 of 12" data-tooltip="Agents – Auth · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 6;" data-vpk-line d="M310,372 C356,226.6 367.4,202.5 452,70" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Backend and Search, 1 of 12" data-tooltip="Backend – Search · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 7;" data-vpk-line d="M170,234 C344.8,215.6 375.2,216.4 550,244" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Data and Media, 1 of 12" data-tooltip="Data – Media · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 8;" data-vpk-line d="M194,134 C346.7,207.6 371.2,223 500,326" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Tests and Rovo, 1 of 12" data-tooltip="Tests – Rovo · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 9;" data-vpk-line d="M268,70 C352.6,202.5 364,226.8 410,374" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Billing and Backend, 1 of 12" data-tooltip="Billing – Backend · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 10;" data-vpk-line d="M526,144 C373.3,208.4 344.8,215.6 170,234" fill="none" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="billing" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Skills and Billing, 1 of 12" data-tooltip="Skills – Billing · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 11;" data-vpk-line d="M220,324 C348.8,222.8 373.3,208.4 526,144" fill="none" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="billing" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g data-vpk-point aria-label="Import link between Billing and Agents, 1 of 12" data-tooltip="Billing – Agents · 1 import link">
+          <path class="vpk-chart-draw" style="--vpk-draw-length: 420; --vpk-stagger-index: 12;" data-vpk-line d="M526,144 C373.3,208.4 356,226.6 310,372" fill="none" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="billing" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="UI: 2 import links, to Media and Rovo" data-tooltip="UI · 2 links · Media, Rovo" cx="360" cy="42" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Auth: 2 import links, to Skills and Agents" data-tooltip="Auth · 2 links · Skills, Agents" cx="452" cy="70" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Search: 2 import links, to Data and Backend" data-tooltip="Search · 2 links · Data, Backend" cx="550" cy="244" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Media: 3 import links, to UI, Tests and Data" data-tooltip="Media · 3 links · UI, Tests, Data" cx="500" cy="326" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Rovo: 2 import links, to UI and Tests" data-tooltip="Rovo · 2 links · UI, Tests" cx="410" cy="374" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Agents: 2 import links, to Auth and Billing" data-tooltip="Agents · 2 links · Auth, Billing" cx="310" cy="372" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Skills: 2 import links, to Auth and Billing" data-tooltip="Skills · 2 links · Auth, Billing" cx="220" cy="324" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Backend: 2 import links, to Billing and Search" data-tooltip="Backend · 2 links · Billing, Search" cx="170" cy="234" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Data: 2 import links, to Search and Media" data-tooltip="Data · 2 links · Search, Media" cx="194" cy="134" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Tests: 2 import links, to Media and Rovo" data-tooltip="Tests · 2 links · Media, Rovo" cx="268" cy="70" r="4.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 13;" data-vpk-point aria-label="Billing: 3 import links, to Backend, Skills and Agents" data-tooltip="Billing · 3 links · Backend, Skills, Agents" cx="526" cy="144" r="4.5" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="billing"/>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 14;" aria-hidden="true">
+          <text x="360" y="32" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">UI</text>
+          <text x="458.5" y="61.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Auth</text>
+          <text x="537.1" y="143.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start" font-weight="500">Billing · 3 links</text>
+          <text x="561.9" y="249.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Search</text>
+          <text x="509.4" y="337.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Media</text>
+          <text x="413.6" y="395.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Rovo</text>
+          <text x="306.4" y="393.4" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Agents</text>
+          <text x="210.6" y="335.4" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Skills</text>
+          <text x="158.1" y="239.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Backend</text>
+          <text x="183.2" y="132.8" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Data</text>
+          <text x="261.5" y="61.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Tests</text>
+        </g>
+      </svg>
+      <figcaption><strong>Billing links to 3 of the 10 other modules; only Media matches it, and every other module links to 2.</strong> Each curve is one import link between two modules, routed through the centre so links heading the same way bundle together.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample import graph, 12 links.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
+(() => {
+	const charts = document.querySelectorAll("[data-vpk-chart]");
+	if (!charts.length) return;
+
+	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
+	}
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	charts.forEach((chart, index) => {
+		const tooltip = ensureTooltip(chart, index);
+		addHitStrokes(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		function show(point, at) {
+			if (active && active !== point) active.classList.remove("is-active");
+			active = point;
+			point.classList.add("is-active");
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			point.classList.remove("is-active");
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !active.contains(event.target)) hide(active);
+		});
+
+		points.forEach((point, pointIndex) => {
+			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => {
+				hovered = point;
+				show(point, pointerAt(event));
+			});
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => {
+				if (hovered === point) hovered = null;
+				if (event.pointerType !== "touch") hide(point);
+			});
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (hovered === point && active === point) return;
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+	});
+})();
+</script>
+  </div>
 </main>
 <!-- vpk-smil-starter:start -->
 <script data-vpk-smil-starter>

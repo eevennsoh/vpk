@@ -1356,7 +1356,11 @@ body {
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2232,123 +2236,106 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">small multiples · vpk-html diagram</p>
-    <h1>Activation improved while adjacent onboarding steps moved unevenly.</h1>
+    <h1>Trial activation gained the most of six onboarding steps in 2026.</h1>
 
     <!-- ============================================================
          DATA START
-         Worked scaffold for Phase E chart templates.
-         Static SVG is complete without JavaScript; classes add optional
-         draw/reveal motion, and data-* hooks add progressive interaction.
+         Six onboarding steps by quarter, Q1–Q4 2026, one panel each on a shared 20–80% scale.
+         One accent: the trial activation line, labelled with its Q4 value and its gain.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="small-multiples-chart" class="vpk-chart" data-vpk-chart aria-label="Small multiples chart comparing six onboarding metrics over four quarters" viewBox="0 0 760 580" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
-        <g aria-hidden="true">
-          <text x="46" y="66" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">80%</text>
-          <text x="46" y="111" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">50</text>
-          <text x="46" y="156" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">20</text>
-          <text x="46" y="231" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">80%</text>
-          <text x="46" y="276" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">50</text>
-          <text x="46" y="321" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">20</text>
-          <text x="46" y="396" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">80%</text>
-          <text x="46" y="441" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">50</text>
-          <text x="46" y="486" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="end">20</text>
-        </g>
-
-        <g aria-hidden="true">
-          <line x1="80" y1="65" x2="320" y2="65" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="80" y1="110" x2="320" y2="110" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="80" y1="155" x2="320" y2="155" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="420" y1="65" x2="660" y2="65" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="420" y1="110" x2="660" y2="110" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="420" y1="155" x2="660" y2="155" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="80" y1="230" x2="320" y2="230" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="80" y1="275" x2="320" y2="275" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="80" y1="320" x2="320" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="420" y1="230" x2="660" y2="230" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="420" y1="275" x2="660" y2="275" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="420" y1="320" x2="660" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="80" y1="395" x2="320" y2="395" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="80" y1="440" x2="320" y2="440" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="80" y1="485" x2="320" y2="485" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="420" y1="395" x2="660" y2="395" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="420" y1="440" x2="660" y2="440" stroke="var(--ill-guide-dashed)" stroke-width="0.5"/>
-          <line x1="420" y1="485" x2="660" y2="485" stroke="var(--ill-guide)" stroke-width="0.8"/>
-        </g>
-
-        <g class="vpk-chart-series" data-series="activation" aria-label="Trial activation">
-          <text x="80" y="48" fill="var(--focal)" font-size="12" font-family="Geist Mono, monospace" font-weight="500">Trial activation</text>
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 270; --vpk-stagger-index: 1;" points="80,107 160,101 240,92 320,78.5" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="activation" style="--vpk-stagger-index: 2;" cx="80" cy="107" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.2" aria-label="Trial activation Q1 52 percent" data-tooltip="Trial activation · Q1 · 52%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="activation" style="--vpk-stagger-index: 3;" cx="160" cy="101" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.2" aria-label="Trial activation Q2 56 percent" data-tooltip="Trial activation · Q2 · 56%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="activation" style="--vpk-stagger-index: 4;" cx="240" cy="92" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.2" aria-label="Trial activation Q3 62 percent" data-tooltip="Trial activation · Q3 · 62%"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="activation" style="--vpk-stagger-index: 5;" cx="320" cy="78.5" r="5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.2" aria-label="Trial activation Q4 71 percent focal value" data-tooltip="Trial activation · Q4 · 71% · focal value"/>
-          <text class="vpk-chart-reveal" x="328" y="82" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 6;">71%</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="invites" aria-label="Invite completion">
-          <text x="420" y="48" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Invite completion</text>
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 260; --vpk-stagger-index: 2;" points="420,83 500,89 580,92 660,87.5" fill="none" stroke="var(--ill-ink50)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="invites" style="--vpk-stagger-index: 3;" cx="420" cy="83" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Invite completion Q1 68 percent" data-tooltip="Invite completion · Q1 · 68%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="invites" style="--vpk-stagger-index: 4;" cx="500" cy="89" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Invite completion Q2 64 percent" data-tooltip="Invite completion · Q2 · 64%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="invites" style="--vpk-stagger-index: 5;" cx="580" cy="92" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Invite completion Q3 62 percent" data-tooltip="Invite completion · Q3 · 62%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="invites" style="--vpk-stagger-index: 6;" cx="660" cy="87.5" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Invite completion Q4 65 percent" data-tooltip="Invite completion · Q4 · 65%"/>
-          <text class="vpk-chart-reveal" x="668" y="91" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 7;">65%</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="first-run" aria-label="First run success">
-          <text x="80" y="213" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">First run success</text>
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 260; --vpk-stagger-index: 3;" points="80,284 160,276.5 240,267.5 320,263" fill="none" stroke="var(--ill-line)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="first-run" style="--vpk-stagger-index: 4;" cx="80" cy="284" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="First run success Q1 44 percent" data-tooltip="First run success · Q1 · 44%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="first-run" style="--vpk-stagger-index: 5;" cx="160" cy="276.5" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="First run success Q2 49 percent" data-tooltip="First run success · Q2 · 49%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="first-run" style="--vpk-stagger-index: 6;" cx="240" cy="267.5" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="First run success Q3 55 percent" data-tooltip="First run success · Q3 · 55%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="first-run" style="--vpk-stagger-index: 7;" cx="320" cy="263" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="First run success Q4 58 percent" data-tooltip="First run success · Q4 · 58%"/>
-          <text class="vpk-chart-reveal" x="328" y="267" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 8;">58%</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="search-reuse" aria-label="Search reuse">
-          <text x="420" y="213" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Search reuse</text>
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 260; --vpk-stagger-index: 4;" points="420,303.5 500,300.5 580,293 660,287" fill="none" stroke="var(--ill-ink50)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="search-reuse" style="--vpk-stagger-index: 5;" cx="420" cy="303.5" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Search reuse Q1 31 percent" data-tooltip="Search reuse · Q1 · 31%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="search-reuse" style="--vpk-stagger-index: 6;" cx="500" cy="300.5" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Search reuse Q2 33 percent" data-tooltip="Search reuse · Q2 · 33%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="search-reuse" style="--vpk-stagger-index: 7;" cx="580" cy="293" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Search reuse Q3 38 percent" data-tooltip="Search reuse · Q3 · 38%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="search-reuse" style="--vpk-stagger-index: 8;" cx="660" cy="287" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Search reuse Q4 42 percent" data-tooltip="Search reuse · Q4 · 42%"/>
-          <text class="vpk-chart-reveal" x="668" y="291" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 9;">42%</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="exports" aria-label="Export attempts">
-          <text x="80" y="378" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Export attempts</text>
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 260; --vpk-stagger-index: 5;" points="80,482 160,479 240,471.5 320,461" fill="none" stroke="var(--ill-ink50)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="exports" style="--vpk-stagger-index: 6;" cx="80" cy="482" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Export attempts Q1 22 percent" data-tooltip="Export attempts · Q1 · 22%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="exports" style="--vpk-stagger-index: 7;" cx="160" cy="479" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Export attempts Q2 24 percent" data-tooltip="Export attempts · Q2 · 24%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="exports" style="--vpk-stagger-index: 8;" cx="240" cy="471.5" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Export attempts Q3 29 percent" data-tooltip="Export attempts · Q3 · 29%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="exports" style="--vpk-stagger-index: 9;" cx="320" cy="461" r="3.4" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Export attempts Q4 36 percent" data-tooltip="Export attempts · Q4 · 36%"/>
-          <text class="vpk-chart-reveal" x="328" y="465" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 10;">36%</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="saves" aria-label="Content saves">
-          <text x="420" y="378" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Content saves</text>
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 260; --vpk-stagger-index: 6;" points="420,479 500,471.5 580,462.5 660,452" fill="none" stroke="var(--ill-line)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="saves" style="--vpk-stagger-index: 7;" cx="420" cy="479" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="Content saves Q1 24 percent" data-tooltip="Content saves · Q1 · 24%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="saves" style="--vpk-stagger-index: 8;" cx="500" cy="471.5" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="Content saves Q2 29 percent" data-tooltip="Content saves · Q2 · 29%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="saves" style="--vpk-stagger-index: 9;" cx="580" cy="462.5" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="Content saves Q3 35 percent" data-tooltip="Content saves · Q3 · 35%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="saves" style="--vpk-stagger-index: 10;" cx="660" cy="452" r="3.4" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.2" aria-label="Content saves Q4 42 percent" data-tooltip="Content saves · Q4 · 42%"/>
-          <text class="vpk-chart-reveal" x="668" y="456" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 11;">42%</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="80" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
-          <text x="160" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
-          <text x="240" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
-          <text x="320" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
-          <text x="420" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
-          <text x="500" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
-          <text x="580" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
-          <text x="660" y="508" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
-        </g>
+      <svg id="small-multiples-chart" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Small multiples of six onboarding steps, Q1 to Q4 2026, each on the same 20 to 80 percent scale" viewBox="0 0 720 436" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g aria-hidden="true">
+        <text x="54" y="28" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Completion rate, %</text>
+        <line x1="64" y1="196" x2="226" y2="196" stroke="var(--ill-guide)" stroke-width="1"/>
+        <text x="54" y="200" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">20</text>
+        <line x1="64" y1="136" x2="226" y2="136" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="140" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+        <line x1="64" y1="76" x2="226" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="80" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">80</text>
+        <text x="64" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="116" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="168" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="220" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+        <line x1="288" y1="196" x2="450" y2="196" stroke="var(--ill-guide)" stroke-width="1"/>
+        <line x1="288" y1="136" x2="450" y2="136" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <line x1="288" y1="76" x2="450" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="288" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="340" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="392" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="444" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+        <line x1="512" y1="196" x2="674" y2="196" stroke="var(--ill-guide)" stroke-width="1"/>
+        <line x1="512" y1="136" x2="674" y2="136" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <line x1="512" y1="76" x2="674" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="512" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="564" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="616" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="668" y="216" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+        <line x1="64" y1="390" x2="226" y2="390" stroke="var(--ill-guide)" stroke-width="1"/>
+        <text x="54" y="394" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">20</text>
+        <line x1="64" y1="330" x2="226" y2="330" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="334" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+        <line x1="64" y1="270" x2="226" y2="270" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="274" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">80</text>
+        <text x="64" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="116" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="168" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="220" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+        <line x1="288" y1="390" x2="450" y2="390" stroke="var(--ill-guide)" stroke-width="1"/>
+        <line x1="288" y1="330" x2="450" y2="330" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <line x1="288" y1="270" x2="450" y2="270" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="288" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="340" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="392" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="444" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+        <line x1="512" y1="390" x2="674" y2="390" stroke="var(--ill-guide)" stroke-width="1"/>
+        <line x1="512" y1="330" x2="674" y2="330" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <line x1="512" y1="270" x2="674" y2="270" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="512" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="564" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="616" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="668" y="410" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+      </g>
+      <g data-series="activation" data-vpk-point aria-label="Trial activation: Q1 52%, Q2 56%, Q3 62%, Q4 71%; up 19 points" data-tooltip="Trial activation · Q1 52% → Q4 71% (+19 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 200; --vpk-stagger-index: 1;" data-vpk-line points="64,132 116,124 168,112 220,94" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="activation"/>
+        <circle cx="220" cy="94" r="2.5" fill="var(--ill-accent)" data-vpk-focal="activation"/>
+      </g>
+      <g data-series="invites" data-vpk-point aria-label="Invite completion: Q1 68%, Q2 64%, Q3 62%, Q4 65%; down 3 points" data-tooltip="Invite completion · Q1 68% → Q4 65% (−3 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 200; --vpk-stagger-index: 2;" data-vpk-line points="288,100 340,108 392,112 444,106" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="444" cy="106" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="first-run" data-vpk-point aria-label="First run success: Q1 44%, Q2 49%, Q3 55%, Q4 58%; up 14 points" data-tooltip="First run success · Q1 44% → Q4 58% (+14 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 200; --vpk-stagger-index: 3;" data-vpk-line points="512,148 564,138 616,126 668,120" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="668" cy="120" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="search-reuse" data-vpk-point aria-label="Search reuse: Q1 31%, Q2 33%, Q3 38%, Q4 42%; up 11 points" data-tooltip="Search reuse · Q1 31% → Q4 42% (+11 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 200; --vpk-stagger-index: 4;" data-vpk-line points="64,368 116,364 168,354 220,346" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="220" cy="346" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="exports" data-vpk-point aria-label="Export attempts: Q1 22%, Q2 24%, Q3 29%, Q4 36%; up 14 points" data-tooltip="Export attempts · Q1 22% → Q4 36% (+14 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 200; --vpk-stagger-index: 5;" data-vpk-line points="288,386 340,382 392,372 444,358" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="444" cy="358" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="saves" data-vpk-point aria-label="Content saves: Q1 24%, Q2 29%, Q3 35%, Q4 42%; up 18 points" data-tooltip="Content saves · Q1 24% → Q4 42% (+18 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 200; --vpk-stagger-index: 6;" data-vpk-line points="512,382 564,372 616,360 668,346" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="668" cy="346" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" aria-hidden="true">
+        <text x="64" y="58" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Trial activation +19 pts</text>
+        <text x="230" y="98" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">71%</text>
+        <text x="288" y="58" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Invite completion −3 pts</text>
+        <text x="454" y="110" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">65%</text>
+        <text x="512" y="58" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">First run success +14 pts</text>
+        <text x="678" y="124" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">58%</text>
+        <text x="64" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Search reuse +11 pts</text>
+        <text x="230" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">42%</text>
+        <text x="288" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Export attempts +14 pts</text>
+        <text x="454" y="362" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">36%</text>
+        <text x="512" y="252" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Content saves +18 pts</text>
+        <text x="678" y="350" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">42%</text>
+      </g>
       </svg>
-      <figcaption>Source: VPK sample onboarding funnel, quarterly cohorts in 2026. Note: panels share a 20-80 percent vertical scale for synchronized comparison.</figcaption>
+      <figcaption><strong>Trial activation rose 19 points, from 52% in Q1 to 71% in Q4.</strong> Every panel uses the same scale, so slopes compare directly; each title gives the step’s change from Q1 to Q4 and the end label its Q4 rate.<span class="source-label" style="display:block; margin-top:6px;">Source: VPK sample onboarding funnel, quarterly cohorts in 2026.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
