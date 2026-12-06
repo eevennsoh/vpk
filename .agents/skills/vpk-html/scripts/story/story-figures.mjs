@@ -34,24 +34,38 @@ const ATTRIBUTES_SOURCE = `(?:${ATTRIBUTE_SOURCE.replace(/\((?!\?)/g, '(?:')})*`
 const ATTRIBUTE = new RegExp(ATTRIBUTE_SOURCE, 'g');
 const OPEN_TAG = new RegExp(String.raw`<([a-zA-Z][\w:.-]*)(${ATTRIBUTES_SOURCE})(\s*\/?)>`, 'y');
 const CLOSE_TAG = /<\/([a-zA-Z][\w:.-]*)\s*>/y;
-// Elements whose content is text, not tags: CSS like `a > b` or a script's '<svg' string is never read as a tag.
-const RAW_TEXT = new Set(['script', 'style']);
+// Elements whose content is text, not tags: CSS like `a > b`, a script's '<svg' string or a textarea's '<script>' is
+// never read as a tag. Each ends at its real close tag, `</name` then whitespace, `/` or `>`, in any case.
+const RAW_TEXT = new Map(['script', 'style', 'textarea', 'title'].map(name => [name, new RegExp(String.raw`</${name}[\t\n\f\r />]`, 'gi')]));
+// A declaration (`<!DOCTYPE …>`, quoted values and an internal subset may hold `>`) is skipped whole, as is a
+// processing instruction (`<?…?>`), so a tag-like string inside either never starts raw-text mode.
+const DECLARATION = /<!(?:[^>"'[]|"[^"]*"|'[^']*'|\[(?:[^\]"']|"[^"]*"|'[^']*')*\])*>/y;
+const DELIMITED = [['<!--', '-->'], ['<![CDATA[', ']]>'], ['<?', '?>']];
 const quoted = value => `"${value.replaceAll('"', '&quot;')}"`;
 
+// The end of the markup that starts at `at` and is not a tag (a comment, CDATA, declaration or processing
+// instruction), or -1 when a tag may start there. Unclosed markup runs to the end of the source.
+function skipMarkup(source, at) {
+	const fixed = DELIMITED.find(([open]) => source.startsWith(open, at));
+	if (fixed) {
+		const end = source.indexOf(fixed[1], at + fixed[0].length);
+		return end < 0 ? source.length : end + fixed[1].length;
+	}
+	if (!source.startsWith('<!', at)) return -1;
+	DECLARATION.lastIndex = at;
+	return DECLARATION.test(source) ? DECLARATION.lastIndex : source.length;
+}
+
 /**
- * The tags of an HTML or SVG source in order, skipping comments, CDATA and raw-text content.
+ * The tags of an HTML or SVG source in order, skipping comments, CDATA, declarations, processing instructions and
+ * raw-text content.
  * @returns {{ name: string, close: boolean, selfClosing: boolean, start: number, end: number, attributes: string, tail: string }[]}
  */
 export function scanTags(source) {
 	const tags = [];
-	let lower = null;
 	for (let at = source.indexOf('<'); at !== -1; at = source.indexOf('<', at)) {
-		const skip = source.startsWith('<!--', at) ? ['-->', 4] : source.startsWith('<![CDATA[', at) ? [']]>', 9] : null;
-		if (skip) {
-			const end = source.indexOf(skip[0], at + skip[1]);
-			at = end < 0 ? source.length : end + skip[0].length;
-			continue;
-		}
+		const skipped = skipMarkup(source, at);
+		if (skipped >= 0) { at = skipped; continue; }
 		const close = source[at + 1] === '/';
 		const pattern = close ? CLOSE_TAG : OPEN_TAG;
 		pattern.lastIndex = at;
@@ -60,10 +74,10 @@ export function scanTags(source) {
 		const tag = { name: match[1], close, selfClosing: !close && match[3].includes('/'), start: at, end: pattern.lastIndex, attributes: close ? '' : match[2], tail: close ? '' : match[3] };
 		tags.push(tag);
 		at = tag.end;
-		if (!close && !tag.selfClosing && RAW_TEXT.has(tag.name.toLowerCase())) {
-			lower ??= source.toLowerCase();
-			const end = lower.indexOf(`</${tag.name.toLowerCase()}`, at);
-			at = end < 0 ? source.length : end;
+		const rawEnd = close || tag.selfClosing ? undefined : RAW_TEXT.get(tag.name.toLowerCase());
+		if (rawEnd) {
+			rawEnd.lastIndex = at;
+			at = rawEnd.exec(source)?.index ?? source.length;
 		}
 	}
 	return tags;
@@ -93,7 +107,7 @@ function rewriteTags(source, replace) {
 
 // The end of the element an opening tag starts: its own end when self-closing, else the end of its matching close tag
 // (null when it never closes).
-function elementEnd(tags, index) {
+export function elementEnd(tags, index) {
 	const open = tags[index];
 	if (open.selfClosing) return open.end;
 	let depth = 0;

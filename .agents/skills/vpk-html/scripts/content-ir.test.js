@@ -158,6 +158,18 @@ test("brief rules B2–B9 each fire", async t => {
 	assert.match(messages(schemaErrors), /^brief\.figures\[0\]\.engine: must be one of: static, iso-kit, anatomy-hero$/m);
 });
 
+test("B9's step-figure exception needs the stage inside the kit's container and sees past textarea text", async () => {
+	const { briefContractIssues } = await load();
+	const run = (html) => briefContractIssues({ formats: ["html"], figure_engine: "iso-kit", figures: [{ id: "flow", kind: "illustration", engine: "iso-kit", job: "Show the request path." }] }, { html }).map(issue => issue.message).join("\n");
+	const page = (body) => `<!doctype html><html><head><title>T</title></head><body>${body}</body></html>`;
+	const stage = '<div class="iso-stage story-figures-stage"><svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 800 500" role="img" aria-label="Figure"><g data-story-figure="0"></g></svg></div>';
+	const real = page(`<div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0">${stage}</div>`);
+	assert.equal(run(real), "", "a real step-figure story passes");
+	assert.match(run(page(`<div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0"></div>${stage}`)), /B9: the brief plans engine figures/, "a sibling stage after the container is refused");
+	const hidden = real.replace("</body>", '<textarea><script></textarea><div class="vpk-iso-plate" data-vpk-engine="iso-kit" data-vpk-figure="flow"></div></body>');
+	assert.match(run(hidden), /B9: the brief plans engine figures/, "an engine root after <textarea><script></textarea> is seen");
+});
+
 test("visible text drops head, scripts, styles, templates, noscript, comments, speaker notes and hidden elements", async () => {
 	const { visibleText } = await load();
 	const html = `<html><head><title>Head only</title></head><body><main>

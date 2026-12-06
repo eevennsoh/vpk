@@ -6,7 +6,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { collectStoryExplainerIssues } from '../check-html-story.mjs';
 import { buildStory } from './build-story.mjs';
-import { buildStepFigures, extractSvg, resolveStepFigure, scopeSvgIds, stepFiguresPlayer, stillSvg, STORY_FIGURE_VIEWBOX } from './story-figures.mjs';
+import { buildStepFigures, extractSvg, resolveStepFigure, scanTags, scopeSvgIds, stepFiguresPlayer, stillSvg, STORY_FIGURE_VIEWBOX } from './story-figures.mjs';
 
 const KIT = path.dirname(new URL(import.meta.url).pathname);
 const square = '<svg viewBox="0 0 120 80" role="img" aria-label="A square"><rect x="40" y="20" width="40" height="40" fill="var(--ink)"/></svg>';
@@ -73,6 +73,31 @@ test('an iso drawing gets the iso CSS when a `>` in a value or a <style> comes b
 test('a bare id on a self-closing tag is collected and rewritten as the same id', () => {
 	const { hero } = builtFigure('<svg viewBox="0 0 10 10" aria-label="Bare"><defs><path id=a/></defs><use href="#a"/><rect fill="url(#a)" width=2 height=2/></svg>');
 	assert.ok(hero.includes('<defs><path id="sf0-a"/></defs><use href="#sf0-a"/><rect fill="url(#sf0-a)" width=2 height=2/>'), hero);
+});
+
+// scanTags boundaries: what ends a skipped construct, and which elements hold text rather than tags.
+const tagNames = source => scanTags(source).map(tag => `${tag.close ? '/' : ''}${tag.name}`);
+test('a processing instruction or doctype that contains <script> is skipped whole', () => {
+	assert.deepEqual(tagNames('<?xml-stylesheet href="<script>" ?><svg aria-label="After PI"></svg>'), ['svg', '/svg']);
+	assert.deepEqual(tagNames('<!DOCTYPE svg PUBLIC "-//x//<script>//EN" \'a > b\'><svg></svg>'), ['svg', '/svg']);
+	assert.equal(extractSvg('<!DOCTYPE html "<script>"><body><svg aria-label="Kept"></svg></body>'), '<svg aria-label="Kept"></svg>');
+});
+
+test('a script ends at its real close tag, not at </scripture> inside a string', () => {
+	assert.deepEqual(tagNames('<script>const a = "</scripture><svg>";</script><p></p>'), ['script', '/script', 'p', '/p']);
+	assert.deepEqual(tagNames('<SCRIPT>x</Script\n><b></b>'), ['SCRIPT', '/Script', 'b', '/b']);
+});
+
+test('offsets stay on the source when lowercasing changes a character’s length', () => {
+	const source = `${'İ'.repeat(15)}<script>x</script><svg></svg>`;
+	const tags = scanTags(source);
+	assert.deepEqual(tags.map(tag => tag.name), ['script', 'script', 'svg', 'svg']);
+	assert.equal(source.slice(tags[2].start, tags[2].end), '<svg>');
+});
+
+test('textarea and title content is text: <textarea><script></textarea> does not swallow the document', () => {
+	assert.deepEqual(tagNames('<textarea><script></textarea><svg></svg>'), ['textarea', '/textarea', 'svg', '/svg']);
+	assert.deepEqual(tagNames('<title><script></title><svg></svg>'), ['title', '/title', 'svg', '/svg']);
 });
 
 test('an iso-kit brief becomes a step figure through buildFigure({ fragment: true }), as references/illustrations.md says', async () => {

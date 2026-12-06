@@ -4294,60 +4294,87 @@ getFrameLoop(self);
 		const mine = panel?.querySelector('[data-story-notes-mine]');
 		const notesStatus = panel?.querySelector('[data-story-notes-status]');
 		const storageKey = `vpk-html:notes:${hostPage ?? location.pathname}`;
-		// The reader's text lives in localStorage as { text, revision, synced }. Each edit takes the next revision, which
-		// only increases for this document in this browser (it survives reloads), and every PUT carries it: the host keeps
-		// the highest revision, so a save still in flight when the page unloaded cannot replace the keepalive save sent
-		// after it. Saves within a page also run one at a time. `synced` is set only when the host answered that it holds
-		// exactly the text in the box.
-		let host = false, saveTimer = null, saving = null, editedSinceLoad = false, stepIndex = 0;
+		// The reader's text is a draft { text, revision, synced }, mirrored to localStorage, which every tab of this
+		// document in this browser shares. The host keeps the highest revision it is sent and answers what it holds;
+		// hostRevision is the highest it has reported on this page. The rules (README, Document actions):
+		// R1 an edit takes a revision above the draft's, storage's and the host's; R2 a PUT sends the draft as it is, and
+		// only a draft above hostRevision is sent, so a draft is never renumbered without an edit (R5a excepted);
+		// R3 an answer holding exactly the save marks the draft synced if it is still that save, without overwriting a
+		// newer entry in storage; R4 any other answer leaves the draft unsynced and unsent until the next edit;
+		// R5 the GET answer decides from the load-time snapshot; R6 pagehide sends an unsynced draft as a keepalive PUT;
+		// R7 a page restored from the back/forward cache sends it again; R8 a status claims only saves that happened;
+		// R9 a flush with nothing to send shows where the draft is saved.
+		let host = false, saveTimer = null, saving = null, editedSinceLoad = false, stepIndex = 0, hostRevision = 0;
 		let draft = { text: '', revision: 0, synced: false };
-		const readLocal = () => {
+		const positive = value => (Number.isSafeInteger(value) && value > 0 ? value : 0);
+		const readStored = () => {
 			try {
 				const value = JSON.parse(localStorage.getItem(storageKey) || 'null');
 				if (!value || typeof value.text !== 'string') return null;
-				return { text: value.text, revision: Number.isSafeInteger(value.revision) && value.revision > 0 ? value.revision : 0, synced: value.synced === true };
+				return { text: value.text, revision: positive(value.revision), synced: value.synced === true };
 			} catch { return null; }
 		};
-		const keep = next => {
+		const snapshot = readStored();
+		const write = next => {
 			draft = next;
 			try { localStorage.setItem(storageKey, JSON.stringify(draft)); return true; }
 			catch { return false; }
 		};
-		// Another tab of the same document may have taken revisions since this one last read them.
-		const nextRevision = (floor = 0) => Math.max(draft.revision, readLocal()?.revision ?? 0, floor) + 1;
+		// R3: synced at the host's revision, unless another tab has stored a newer edit since.
+		const acknowledge = held => {
+			const next = { text: held.text, revision: held.revision, synced: true };
+			if ((readStored()?.revision ?? 0) > next.revision) draft = next;
+			else write(next);
+		};
+		const nextRevision = () => Math.max(draft.revision, readStored()?.revision ?? 0, hostRevision) + 1;
+		const sendable = () => !draft.synced && draft.revision > hostRevision;
+		const keptHere = () => { const stored = readStored(); return stored?.text === draft.text && stored.revision === draft.revision; };
+		const heldNotes = payload => (typeof payload.notes === 'string' ? { text: payload.notes, revision: positive(payload.revision) } : null);
 		const setNotesStatus = message => { if (notesStatus) notesStatus.textContent = message; };
+		const savedStatus = () => (!draft.text && !draft.revision ? '' : keptHere() ? 'Saved to VPK and this browser' : 'Saved to VPK');
+		const settledStatus = () => setNotesStatus(draft.synced ? savedStatus() : `The host has newer notes. ${keptHere() ? 'Yours are kept in this browser only.' : 'Yours are only in this box.'}`);
+		const unsavedStatus = message => setNotesStatus(keptHere() ? `Saved in this browser only. ${message}` : `Not saved: this browser cannot keep notes. ${message}`);
 		const notesUrl = () => `${API}/notes?page=${encodeURIComponent(hostPage)}`;
 		const putNotes = (save, init = {}) => fetch(notesUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notes: save.text, revision: save.revision }), ...init });
+		// R3 and R4: one PUT answer.
+		function settle(save, payload) {
+			const held = heldNotes(payload);
+			if (!held) throw new Error('The host answered without its notes.');
+			hostRevision = Math.max(hostRevision, held.revision);
+			if (draft === save && held.text === save.text && held.revision === save.revision) acknowledge(save);
+		}
+		// Saves run one at a time; each draft goes once, and a newer one follows unless its debounce will send it.
+		async function sendDrafts() {
+			while (saveTimer === null && sendable()) {
+				const save = draft;
+				try { settle(save, await readJson(await putNotes(save), 'The notes could not be saved.')); }
+				catch (error) { if (draft === save) { unsavedStatus(error.message); return; } }
+				if (draft === save) break;
+			}
+			if (saveTimer === null) settledStatus();
+		}
 		function pushNotes() {
+			clearTimeout(saveTimer);
 			saveTimer = null;
-			if (!host || !mine) return saving;
+			if (!host) return saving;
+			if (!sendable()) { if (!saving) settledStatus(); return saving; }
 			setNotesStatus('Saving…');
-			if (saving) return saving;
-			saving = (async () => {
-				let resends = 0;
-				while (!draft.synced) {
-					const save = draft;
-					try {
-						const answer = await readJson(await putNotes(save), 'The notes could not be saved.');
-						const stored = answer.notes === save.text && answer.revision === save.revision;
-						// The reader typed since: a pending debounce sends the newer text, otherwise it goes now.
-						if (draft !== save) { if (saveTimer !== null) break; continue; }
-						if (stored) {
-							keep({ ...save, synced: true });
-							if (saveTimer === null) setNotesStatus('Saved to VPK and this browser');
-						} else if (Number.isSafeInteger(answer.revision) && resends < 2) {
-							// Another browser or tab saved a higher revision; the text in this box is the reader's latest, so it
-							// goes again above it.
-							resends += 1;
-							keep({ text: save.text, revision: nextRevision(answer.revision), synced: false });
-						} else throw new Error('The host kept a newer save.');
-					} catch (error) {
-						if (draft === save) { setNotesStatus(`Saved in this browser only. ${error.message}`); break; }
-						if (saveTimer !== null) break;
-					}
-				}
-			})().finally(() => { saving = null; });
+			saving ??= sendDrafts().finally(() => { saving = null; });
 			return saving;
+		}
+		// R5: the GET answer, decided from the load-time snapshot.
+		function settleLoad(held) {
+			hostRevision = Math.max(hostRevision, held.revision);
+			if (editedSinceLoad) {
+				if (draft.revision <= held.revision) write({ ...draft, revision: nextRevision() });
+				pushNotes();
+			} else if (snapshot && !snapshot.synced && snapshot.revision > held.revision) pushNotes();
+			else {
+				const fromHost = !snapshot || snapshot.synced;
+				if (fromHost) mine.value = held.text;
+				if (fromHost || snapshot.text === held.text) acknowledge(held);
+				settledStatus();
+			}
 		}
 		function renderStep(index) {
 			stepIndex = index;
@@ -4365,34 +4392,32 @@ getFrameLoop(self);
 			show(panel, open);
 			buttons.notes.setAttribute('aria-expanded', String(open));
 			if (open) renderStep(root.story?.getState().index ?? stepIndex);
-			else if (saveTimer !== null) { clearTimeout(saveTimer); pushNotes(); }
+			else pushNotes();
 		}
 		if (panel && mine) {
-			const local = readLocal();
-			if (local) draft = local;
+			if (snapshot) draft = snapshot;
 			mine.value = draft.text;
-			setNotesStatus(local ? 'Saved in this browser' : '');
+			setNotesStatus(snapshot ? 'Saved in this browser' : '');
 			buttons.notes.addEventListener('click', () => setNotesOpen(panel.hidden));
 			panel.querySelector('[data-story-notes-close]')?.addEventListener('click', () => setNotesOpen(false, { restoreFocus: true }));
 			mine.addEventListener('input', () => {
 				editedSinceLoad = true;
-				const kept = keep({ text: mine.value, revision: nextRevision(), synced: false });
+				const kept = write({ text: mine.value, revision: nextRevision(), synced: false });
 				if (host) {
-					if (saveTimer !== null) clearTimeout(saveTimer);
+					clearTimeout(saveTimer);
 					saveTimer = setTimeout(pushNotes, SAVE_DELAY);
 					setNotesStatus('Saving…');
 				} else setNotesStatus(kept ? 'Saved in this browser' : 'This browser cannot keep notes.');
 			});
-			mine.addEventListener('blur', () => { if (saveTimer !== null) { clearTimeout(saveTimer); pushNotes(); } });
+			mine.addEventListener('blur', pushNotes);
 			// The page cannot wait for a save in flight, so the keepalive PUT may reach the host before it; its higher
-			// revision keeps the late save from replacing it. The text stays unsynced in localStorage until the host
-			// confirms it, and the next load pushes it again if needed.
+			// revision keeps the late save from replacing it. The draft stays unsynced until a host answer says otherwise.
 			window.addEventListener('pagehide', () => {
-				if (!host) return;
-				if (saveTimer !== null) { clearTimeout(saveTimer); saveTimer = null; }
-				if (draft.synced) return;
-				putNotes(draft, { keepalive: true }).catch(() => {});
+				clearTimeout(saveTimer);
+				saveTimer = null;
+				if (host && sendable()) putNotes(draft, { keepalive: true }).catch(() => {});
 			});
+			window.addEventListener('pageshow', event => { if (event.persisted) pushNotes(); });
 			root.addEventListener('vpk:story-step', event => { if (Number.isInteger(event.detail?.index)) renderStep(event.detail.index); });
 			document.addEventListener('keydown', event => {
 				if (event.key !== 'Escape' || panel.hidden) return;
@@ -4473,26 +4498,11 @@ getFrameLoop(self);
 			fetch(notesUrl(), { cache: 'no-store', headers: { Accept: 'application/json' } })
 				.then(response => readJson(response, 'No VPK host.'))
 				.then(payload => {
-					if (typeof payload.notes !== 'string') return;
+					const held = heldNotes(payload);
+					if (!held) return;
 					host = true;
 					show(buttons.publish, Boolean(publish));
-					if (!mine) return;
-					const held = { text: payload.notes, revision: Number.isSafeInteger(payload.revision) && payload.revision > 0 ? payload.revision : 0 };
-					if (editedSinceLoad || (readLocal() && !draft.synced)) {
-						// Text typed in this browser that the host has not confirmed: it is the reader's latest, so it is sent
-						// (above the host's revision if another browser saved since), unless the host already holds it.
-						if (draft.text === held.text) {
-							keep({ text: held.text, revision: Math.max(draft.revision, held.revision), synced: true });
-							if (saveTimer === null) setNotesStatus(held.text ? 'Saved to VPK and this browser' : '');
-							return;
-						}
-						if (draft.revision <= held.revision) keep({ ...draft, revision: nextRevision(held.revision) });
-						pushNotes();
-						return;
-					}
-					mine.value = held.text;
-					keep({ ...held, synced: true });
-					setNotesStatus(held.text ? 'Saved to VPK and this browser' : '');
+					if (mine) settleLoad(held);
 				})
 				.catch(() => {});
 		}

@@ -13,7 +13,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findJsonIslands, parseJsonIsland } from "./json-island.mjs";
-import { parseAttributes, scanTags, STORY_FIGURES_ID } from "./story/story-figures.mjs";
+import { elementEnd, parseAttributes, scanTags, STORY_FIGURES_ID } from "./story/story-figures.mjs";
 
 const SKILL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -155,18 +155,19 @@ export function readFigureEngineMeta(html) {
 }
 
 // A step-figure story as buildStory() writes it: the kit's story-figures container holding its stage SVG, and no engine
-// root (no element carries data-vpk-engine) anywhere in the document.
+// root (no element carries data-vpk-engine) anywhere in the document. A stage outside the container does not count.
 export function isStepFigureStory(html) {
-	let container = false, stage = false;
-	for (const tag of scanTags(String(html))) {
+	const tags = scanTags(String(html));
+	let containerEnd = -1, stage = false;
+	for (const [index, tag] of tags.entries()) {
 		if (tag.close) continue;
 		const attributes = new Map(parseAttributes(tag).map(({ name, value }) => [name.toLowerCase(), value]));
 		if (attributes.has("data-vpk-engine")) return false;
 		const classes = (attributes.get("class") ?? "").split(/\s+/);
-		if (tag.name === "div" && attributes.get("data-vpk-figure") === STORY_FIGURES_ID && classes.includes("story-figures")) container = true;
-		else if (container && tag.name === "svg" && attributes.has("data-story-figures") && classes.includes("story-figures-svg")) stage = true;
+		if (tag.name === "div" && attributes.get("data-vpk-figure") === STORY_FIGURES_ID && classes.includes("story-figures")) containerEnd = Math.max(containerEnd, elementEnd(tags, index) ?? -1);
+		else if (tag.start < containerEnd && tag.name === "svg" && attributes.has("data-story-figures") && classes.includes("story-figures-svg")) stage = true;
 	}
-	return container && stage;
+	return stage;
 }
 
 export function briefContractIssues(brief, { html = null } = {}) {

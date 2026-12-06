@@ -23,8 +23,10 @@ async function withBrowser(run) {
 	try { await run(browser); } finally { await browser.close(); }
 }
 
-async function open(browser, url, setup) {
-	const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+const PAGE_OPTIONS = { viewport: { width: 1440, height: 900 }, colorScheme: 'light' };
+// `target` is a browser (a page in its own context) or a context, whose pages share localStorage like tabs.
+async function open(target, url, setup) {
+	const page = await (target.newContext ? target.newPage(PAGE_OPTIONS) : target.newPage());
 	const errors = [];
 	page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 	page.on('pageerror', error => errors.push(String(error)));
@@ -71,24 +73,41 @@ test('the Notes panel follows the player’s seek() and play() across chapters i
 
 // A stub VPK host for the reader-note tests. Its notes route follows the backend's rule (backend/routes/vpk-html.js):
 // it keeps the highest revision, refuses a PUT without a positive integer revision, and answers what it holds. Every
-// PUT is recorded; `hold(n)` keeps the nth PUT from landing until its release is called.
-function stubHost(html) {
-	const host = { notes: '', revision: 0, puts: [], holds: new Map(), landed: [] };
-	host.hold = order => { let release; const held = new Promise(resolve => { release = resolve; }); host.holds.set(order, held); return release; };
+// PUT is recorded. `hold(n)` keeps the nth PUT from landing until its release is called; `{ answer: true }` lets it
+// land and holds only its answer; `{ method: 'GET' }` holds the nth GET's answer. `fail(n)` aborts the nth PUT unlanded;
+// `downUntilGet()` aborts every PUT until the next GET (a keepalive PUT sent at unload may bypass the page's routing,
+// so a test cannot count on its order).
+function stubHost(html, { notes = '', revision = 0 } = {}) {
+	const host = { notes, revision, puts: [], gets: 0, holds: new Map(), failures: new Set(), landed: [] };
+	host.hold = (order, { method = 'PUT', answer = false } = {}) => {
+		let release;
+		host.holds.set(`${method}:${order}`, { answer, held: new Promise(resolve => { release = resolve; }) });
+		return release;
+	};
+	host.fail = order => host.failures.add(order);
+	host.downUntilGet = () => { host.down = true; };
 	host.route = async route => {
 		const request = route.request();
 		const url = new URL(request.url());
 		if (url.pathname === `/api/vpk-html/${HOST_PAGE}`) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
 		if (url.pathname === '/api/vpk-html/notes' && url.searchParams.get('page') === HOST_PAGE) {
-			if (request.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ notes: host.notes, revision: host.revision }) });
+			if (request.method() === 'GET') {
+				host.gets += 1;
+				host.down = false;
+				await host.holds.get(`GET:${host.gets}`)?.held;
+				return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ notes: host.notes, revision: host.revision }) }).catch(() => {});
+			}
 			const { notes, revision } = JSON.parse(request.postData());
 			const order = host.puts.push({ notes, revision });
-			if (host.holds.has(order)) await host.holds.get(order);
+			if (host.down || host.failures.has(order)) return route.abort().catch(() => {});
+			const hold = host.holds.get(`PUT:${order}`);
+			if (hold && !hold.answer) await hold.held;
 			let status = 200, answer;
 			if (!Number.isSafeInteger(revision) || revision < 1) { status = 400; answer = { error: 'revision must be a positive integer' }; }
 			else if (revision < host.revision || (revision === host.revision && notes !== host.notes)) answer = { stored: false, notes: host.notes, revision: host.revision };
 			else { host.notes = notes; host.revision = revision; answer = { stored: true, notes, revision }; }
 			host.landed.push(order);
+			if (hold?.answer) await hold.held;
 			// The page that sent a held PUT may be gone by now; its answer then goes nowhere.
 			return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(answer) }).catch(() => {});
 		}
@@ -101,12 +120,20 @@ const until = (check, what, timeout = 10000) => new Promise((resolve, reject) =>
 	const poll = () => (check() ? resolve() : Date.now() - started > timeout ? reject(new Error(`timed out waiting for ${what}`)) : setTimeout(poll, 10));
 	poll();
 });
-const openHosted = async (browser, host) => {
-	const opened = await open(browser, `${ORIGIN}/api/vpk-html/${HOST_PAGE}`, page => page.route(`${ORIGIN}/**`, host.route));
-	await opened.page.waitForFunction(() => !document.querySelector('button[data-story-doc="publish"]').hidden);
+const hostAnswered = page => page.waitForFunction(() => !document.querySelector('button[data-story-doc="publish"]').hidden);
+const openHosted = async (target, host, { setup, answered = true } = {}) => {
+	const opened = await open(target, `${ORIGIN}/api/vpk-html/${HOST_PAGE}`, async page => { await setup?.(page); await page.route(`${ORIGIN}/**`, host.route); });
+	if (answered) await hostAnswered(opened.page);
 	await opened.page.evaluate(() => document.querySelector('button[data-story-doc="notes"]').click());
 	return opened;
 };
+const reloadHosted = async page => {
+	await page.reload();
+	await page.waitForFunction(() => window.__vpkStory && document.querySelector('[data-vpk-story]')?.dataset.storyActionsMounted);
+	await hostAnswered(page);
+};
+const boxText = page => page.evaluate(() => document.querySelector('[data-story-notes-mine]').value);
+const settleFor = ms => new Promise(resolve => setTimeout(resolve, ms));
 const typeNotes = (page, text, { blur = true } = {}) => page.evaluate(({ text, blur }) => {
 	const mine = document.querySelector('[data-story-notes-mine]');
 	mine.value = text;
@@ -188,6 +215,165 @@ test('the notes status never reads Saved while the box holds text the host has n
 		releaseB();
 		await page.waitForFunction(() => document.querySelector('[data-story-notes-status]').textContent === 'Saved to VPK and this browser');
 		assert.deepEqual(await localNotes(page), { text: 'Draft B', revision: host.revision, synced: true });
+		assert.deepEqual(errors, []);
+	});
+});
+
+const statusIs = (page, text) => page.waitForFunction(text => document.querySelector('[data-story-notes-status]').textContent === text, text);
+const SAVED = 'Saved to VPK and this browser';
+const SUPERSEDED = 'The host has newer notes. Yours are kept in this browser only.';
+
+test('R5d: two tabs that load with empty storage show the host’s notes and upload nothing', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'), { notes: 'O', revision: 1 });
+		const context = await browser.newContext(PAGE_OPTIONS);
+		// Tab A loads first with empty storage; its GET answers only after tab B's GET has written the cache.
+		const releaseA = host.hold(1, { method: 'GET' });
+		const a = await openHosted(context, host, { answered: false });
+		const b = await openHosted(context, host);
+		assert.deepEqual(await localNotes(b.page), { text: 'O', revision: 1, synced: true });
+		releaseA();
+		await hostAnswered(a.page);
+		await settleFor(900);
+		assert.deepEqual(host.puts, [], 'neither tab uploads anything');
+		assert.deepEqual([host.notes, host.revision], ['O', 1]);
+		assert.deepEqual([await boxText(a.page), await boxText(b.page)], ['O', 'O']);
+		assert.deepEqual([...a.errors, ...b.errors], []);
+	});
+});
+
+test('R3: an acknowledgement never overwrites another tab’s newer entry in storage', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const context = await browser.newContext(PAGE_OPTIONS);
+		const a = await openHosted(context, host);
+		const b = await openHosted(context, host);
+		await typeNotes(a.page, 'A1');
+		await statusIs(a.page, SAVED);
+		const releaseAnswer = host.hold(2, { answer: true });
+		await typeNotes(a.page, 'A');
+		await until(() => host.landed.includes(2), 'A at 2 to land');
+		await typeNotes(b.page, 'B');
+		await statusIs(b.page, SAVED);
+		assert.deepEqual(host.puts.at(-1), { notes: 'B', revision: 3 }, 'tab B takes the revision above storage');
+		releaseAnswer();
+		await statusIs(a.page, 'Saved to VPK');
+		assert.deepEqual(await localNotes(a.page), { text: 'B', revision: 3, synced: true }, 'storage still holds B at 3');
+		assert.deepEqual([...a.errors, ...b.errors], []);
+	});
+});
+
+test('R4: a save another tab superseded stays in its box and is not resent', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const context = await browser.newContext(PAGE_OPTIONS);
+		const a = await openHosted(context, host);
+		const b = await openHosted(context, host);
+		await typeNotes(a.page, 'A1');
+		await statusIs(a.page, SAVED);
+		const releaseA = host.hold(2);
+		await typeNotes(a.page, 'A');
+		await until(() => host.puts.length === 2, 'PUT A at 2');
+		await typeNotes(b.page, 'B');
+		await until(() => host.notes === 'B', 'B at 3 to be stored');
+		releaseA();
+		await statusIs(a.page, 'The host has newer notes. Yours are only in this box.');
+		await settleFor(900);
+		assert.deepEqual(host.puts.map(put => `${put.notes}@${put.revision}`), ['A1@1', 'A@2', 'B@3'], 'A is refused and not resent');
+		assert.deepEqual([host.notes, host.revision], ['B', 3]);
+		assert.deepEqual(await localNotes(a.page), { text: 'B', revision: 3, synced: true });
+		assert.equal(await boxText(a.page), 'A', 'the superseded text stays in its box');
+		assert.deepEqual([...a.errors, ...b.errors], []);
+	});
+});
+
+test('R4: a superseded draft sends exactly one PUT, and the reader’s next edit is stored above the host', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const { page, errors } = await openHosted(browser, host);
+		// Another browser saves after this page loaded.
+		Object.assign(host, { notes: 'Other', revision: 5 });
+		await typeNotes(page, 'Mine');
+		await statusIs(page, SUPERSEDED);
+		await page.evaluate(() => document.querySelector('[data-story-notes-mine]').dispatchEvent(new Event('blur')));
+		await page.evaluate(() => document.querySelector('[data-story-notes-close]').click());
+		await settleFor(900);
+		assert.deepEqual(host.puts, [{ notes: 'Mine', revision: 1 }], 'one PUT, never resent');
+		assert.equal(await notesStatusText(page), SUPERSEDED);
+		assert.deepEqual(await localNotes(page), { text: 'Mine', revision: 1, synced: false });
+		await page.evaluate(() => document.querySelector('button[data-story-doc="notes"]').click());
+		await typeNotes(page, 'Mine, again');
+		await statusIs(page, SAVED);
+		assert.deepEqual([host.notes, host.revision], ['Mine, again', 6]);
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('R5b: an unsynced draft above the host goes as it is, even with the host’s text, so a late lower save is refused', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'), { notes: 'O', revision: 1 });
+		const { page } = await openHosted(browser, host);
+		const releaseA = host.hold(1);
+		await typeNotes(page, 'A');
+		await until(() => host.puts.length === 1, 'PUT A at 2');
+		await typeNotes(page, 'O');
+		// The keepalive PUT of O at 3 fails as the page unloads; A at 2 is still held.
+		host.downUntilGet();
+		await reloadHosted(page);
+		await until(() => host.revision === 3, 'O at 3 to be stored');
+		await page.waitForFunction(key => JSON.parse(localStorage.getItem(key))?.synced === true, `vpk-html:notes:${HOST_PAGE}`);
+		releaseA();
+		await until(() => host.landed.includes(1), 'A at 2 to land');
+		assert.deepEqual([host.notes, host.revision], ['O', 3], `A is refused (PUTs: ${JSON.stringify(host.puts)})`);
+		assert.deepEqual(host.puts.filter(put => put.notes === 'A'), [{ notes: 'A', revision: 2 }], 'A is never resent');
+		assert.deepEqual(host.puts.at(-1), { notes: 'O', revision: 3 }, 'the load sends O at its own revision');
+		await reloadHosted(page);
+		assert.equal(await boxText(page), 'O');
+	});
+});
+
+test('R7: a page restored from the back/forward cache sends a draft whose keepalive PUT failed', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const { page } = await openHosted(browser, host);
+		host.fail(1);
+		await typeNotes(page, 'Draft', { blur: false });
+		await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+		await until(() => host.puts.length === 1, 'the keepalive PUT');
+		await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+		await statusIs(page, SAVED);
+		assert.deepEqual(host.puts, [{ notes: 'Draft', revision: 1 }, { notes: 'Draft', revision: 1 }], 'sent again as it is');
+		assert.deepEqual([host.notes, host.revision], ['Draft', 1]);
+	});
+});
+
+test('R8: when storage and the PUT both fail the status claims no save in this browser', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const { page } = await openHosted(browser, host, { setup: page => page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); }; }) });
+		host.fail(1);
+		await typeNotes(page, 'Lost');
+		await until(() => host.puts.length === 1, 'the PUT');
+		await page.waitForFunction(() => document.querySelector('[data-story-notes-status]').textContent.startsWith('Not saved'));
+		const status = await notesStatusText(page);
+		assert.match(status, /^Not saved: this browser cannot keep notes\./);
+		assert.doesNotMatch(status, /Saved in this browser|and this browser/);
+	});
+});
+
+test('R9: a flush with nothing to send shows the saved status', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const { page, errors } = await openHosted(browser, host);
+		await typeNotes(page, 'Kept');
+		await statusIs(page, SAVED);
+		// A stale status line, then a blur with the draft already synced: the flush says where the notes are.
+		await page.evaluate(() => {
+			document.querySelector('[data-story-notes-status]').textContent = 'Saving…';
+			document.querySelector('[data-story-notes-mine]').dispatchEvent(new Event('blur'));
+		});
+		assert.equal(await notesStatusText(page), SAVED);
+		assert.equal(host.puts.length, 1, 'nothing is sent');
 		assert.deepEqual(errors, []);
 	});
 });
