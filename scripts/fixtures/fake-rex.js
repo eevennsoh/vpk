@@ -106,7 +106,8 @@ function handle() {
 			return ok({ columns: config.columns ?? 200, rows: config.rows ?? 40 });
 		case "block inspect": {
 			const [block] = positional();
-			const live = sessions.flatMap((session) => session.windows).some((window) => window.blocks.includes(block));
+			// -s limits the search to that session, as the real CLI does.
+			const live = (sessionFor(flag("-s"), sessions)?.windows ?? []).some((window) => window.blocks.includes(block));
 			return live ? ok({ block: { block_id: block } }) : fail(`block target "${block}" not found`, 3);
 		}
 		case "send": {

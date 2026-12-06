@@ -35,6 +35,12 @@ function taskStatusFileFor(script) {
 	return path.join(path.dirname(script), "live-runs.status");
 }
 
+// The task's Rex session ID, written when a run creates or first finds the session, so
+// later runs (and vpk-git-clean) address that session and no other with its label.
+function taskSessionFileFor(script) {
+	return path.join(path.dirname(script), "rex-session");
+}
+
 function windowsIn(rex, session) {
 	return rex(["window", "ls", "-s", session, "--json"]);
 }
@@ -67,14 +73,23 @@ function blockInWindow(rex, session, label, cwd) {
 // session's ID, or the caller's block, which names the caller's session.
 function placeBlock(rex, options, env = process.env) {
 	if (options.worktree) {
+		// The task's session is the one its directory recorded, while that one lives. Labels
+		// are not unique in Rex, so a label only finds the session of a task that has no
+		// record yet; a recorded session that is gone is replaced, never guessed by label.
+		const sessionFile = taskSessionFileFor(options.script);
+		const recorded = fs.existsSync(sessionFile) ? fs.readFileSync(sessionFile, "utf8").trim() : "";
 		const { sessions = [] } = rex(["ls", "--json"]);
-		const existing = sessions.find((session) => session.label === options.label);
+		const existing = recorded
+			? sessions.find((session) => session.session_id === recorded)
+			: sessions.find((session) => session.label === options.label);
 		if (!existing) {
 			const created = rex(["new", options.label, "-c", options.worktree, "--window", options.label, "--json"]);
+			fs.writeFileSync(sessionFile, `${created.session_id}\n`);
 			const [first] = created.initial_windows;
 			const pane = { session: created.session_id, session_id: created.session_id, window_id: first.window_id, block_id: first.block_ids[0] };
 			return { pane, closeOnExit: false, task: { sessionId: created.session_id } };
 		}
+		if (!recorded) fs.writeFileSync(sessionFile, `${existing.session_id}\n`);
 		const pane = blockInWindow(rex, existing.session_id, options.group ?? options.label, options.worktree);
 		return { pane, closeOnExit: true, task: { sessionId: existing.session_id } };
 	}
@@ -85,10 +100,11 @@ function placeBlock(rex, options, env = process.env) {
 	return { pane: { session: caller, session_id: null, ...newWindow(rex, caller, options.label, options.cwd) }, closeOnExit: true };
 }
 
-// A Rex that timed out says nothing about the block, so the wait goes on.
+// A Rex that timed out says nothing about the block, so the wait goes on. The block names
+// its own session (-s limits the search), so a tab moved to another session is still found.
 function blockAlive(rex, pane) {
 	try {
-		rex(["block", "inspect", "-s", pane.session, pane.block_id, "--json"]);
+		rex(["block", "inspect", "-s", pane.block_id, pane.block_id, "--json"]);
 		return true;
 	} catch (error) {
 		return error.code === "ETIMEDOUT";
@@ -143,6 +159,9 @@ const surface = {
 	reportTaskState,
 	taskStateRequires: ["label"],
 	paneEnv: "REX_BLOCK",
+	// Finding or creating the task session is look-then-create, so two first runs of one
+	// task take turns (see run in scripts/agent-surface.js).
+	serializeTaskPlacement: true,
 };
 
 module.exports = {
@@ -150,5 +169,6 @@ module.exports = {
 	placeBlock,
 	statusReport,
 	surface,
+	taskSessionFileFor,
 	taskStatusFileFor,
 };

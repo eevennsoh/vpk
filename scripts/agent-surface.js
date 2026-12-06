@@ -359,7 +359,10 @@ async function run(options, { env = process.env, herdr, rex, log = console.log, 
 	// it, and a hung terminal there fails the launch instead of hanging it.
 	const terminal = SURFACES[surface];
 	const client = (surface === "rex" ? rex : herdr) ?? terminal.createClient(env);
-	const { pane, closeOnExit, task = null } = terminal.place(client, options, env);
+	const place = () => terminal.place(client, options, env);
+	const { pane, closeOnExit, task = null } = options.worktree && terminal.serializeTaskPlacement
+		? withLock(`${liveRunsDirFor(options.script)}.place.lock`, place)
+		: place();
 	const runner = runnerFileFor(options.script);
 	fs.writeFileSync(runner, `${buildPaneCommand({ script: options.script, exitFile, label: options.label, startedAt, closeOnExit, task, worktree: options.worktree ?? null, surface })}\n`);
 	recordStart(options.script, startedAt);

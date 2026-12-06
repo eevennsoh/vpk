@@ -220,11 +220,17 @@ exists, retry read-only GitHub commands with
    read `open_workspace_id` for that path from `herdr worktree list --cwd <repo>`
    and close it with `herdr workspace close <id>` (never `--group`); skip if the
    workspace hosts a live agent and report it instead. Inside Rex (`REX_BLOCK`
-   set, not herdr), find the task session labelled with the worktree's
-   directory name in `rex ls --json`, confirm with `rex block call -s <session>
-   -b <block> process` that its blocks' cwd is in that worktree and each
-   foreground is a shell (else report it as live and skip), then
-   `rex kill <session>`; never the session holding `$REX_BLOCK`. A registered worktree
+   set, not herdr), take the task's session ID from
+   `output/remote-<lane>/<worktree directory name>/rex-session`; without that
+   file, use the one session in `rex ls --json` labelled with the worktree's
+   directory name, and skip and report when several share the label. Skip and
+   report it as live when that artifact directory's `live-runs/` holds any
+   `.json` entry, or when `rex block call -s <session_id> -b <block> process`
+   shows a block whose cwd is outside that worktree or whose foreground is
+   neither a shell nor a `bash …pane.sh` runner (a runner with no `live-runs`
+   entry is the finished hold). Otherwise `rex kill <session_id>`, by ID and
+   never by label, and never the caller's session (`.session_id` of
+   `rex window ls -s "$REX_BLOCK" --json`). A registered worktree
    whose directory is gone is in the report's `missingWorktrees`: remove that
    entry alone with `git worktree remove <path>`, and only when it says
    `removeSafe: true` and it is not locked. Never run `git worktree prune`,

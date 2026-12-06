@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -150,6 +150,46 @@ test("rex: a writing task reuses its session: a split in the same-label window, 
 	const other = rexServer({ sessions: [task] });
 	await runRex(other, ["--script", tempScript("exit 0"), "--label", "vpk-fix-x", "--group", "vpk-fix-y", "--worktree", tree]);
 	assert.deepEqual(other.call("window new").args, ["-s", "session:task", "vpk-fix-y", "-c", tree, "--focus=false", "--json"]);
+});
+
+test("rex: a task records its session ID and later runs use it, never another session with the same label", async () => {
+	const tree = fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-tree-"));
+	// Listed first, so a lookup by label alone would pick it.
+	const stranger = { session_id: "session:stranger", label: "vpk-fix-x", windows: [{ window_id: "window:s1", label: "vpk-fix-x", blocks: ["block:theirs"] }] };
+	const task = { session_id: "session:task", label: "vpk-fix-x", windows: [{ window_id: "window:t1", label: "vpk-fix-x", blocks: ["block:root"] }] };
+	const server = rexServer({ sessions: [stranger, task] });
+	const script = tempScript("exit 0");
+	fs.writeFileSync(rexAdapter.taskSessionFileFor(script), "session:task\n");
+	await runRex(server, ["--script", script, "--label", "vpk-fix-x", "--worktree", tree]);
+	assert.deepEqual(server.call("split").args.slice(0, 4), ["-s", "session:task", "-b", "block:root"]);
+
+	// A recorded session that is gone is replaced by a new one, not by the stranger's.
+	const gone = rexServer({ sessions: [stranger] });
+	const next = tempScript("exit 0");
+	fs.writeFileSync(rexAdapter.taskSessionFileFor(next), "session:task\n");
+	const { lines } = await runRex(gone, ["--script", next, "--label", "vpk-fix-x", "--worktree", tree]);
+	assert.equal(lines[0].session_id, "session:s100");
+	assert.equal(gone.call("split"), undefined);
+	assert.equal(fs.readFileSync(rexAdapter.taskSessionFileFor(next), "utf8"), "session:s100\n");
+});
+
+test("rex: two first runs of one task started together share one session", async () => {
+	const tree = fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-tree-"));
+	const server = rexServer({ delayMs: { ls: 150, new: 150 } });
+	const first = tempScript("exit 0");
+	const second = tempScript("exit 0", path.dirname(first), "run-2.sh");
+	const launch = (script) => new Promise((resolve) => {
+		spawn(process.execPath, [SURFACE, "run", "--script", script, "--label", "vpk-fix-x", "--worktree", tree, "--surface", "rex", "--no-wait"], { env: server.env, stdio: "ignore" }).on("exit", resolve);
+	});
+	assert.deepEqual(await Promise.all([launch(first), launch(second)]), [0, 0]);
+	assert.equal(server.calls().filter(({ key, caller }) => key === "new" && caller === "block:planner").length, 1);
+});
+
+test("rex: a run whose tab moved to another session is still alive", () => {
+	const calls = [];
+	const rex = (args) => { calls.push(args); return {}; };
+	assert.equal(rexAdapter.surface.isAlive(rex, { session: "block:planner", block_id: "block:b1" }), true);
+	assert.deepEqual(calls, [["block", "inspect", "-s", "block:b1", "block:b1", "--json"]]);
 });
 
 test("rex surface outside a Rex pane fails loudly", async () => {

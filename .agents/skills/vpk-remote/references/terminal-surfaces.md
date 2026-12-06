@@ -33,7 +33,8 @@ rather than falling back to a tab. Report that error; do not relaunch the
 writing worker without `--worktree`. When the workspace is already open,
 the run never takes its root pane: it splits into the workspace's tab with the
 same label (`--group`, else `--label`) when there is one, otherwise it gets a
-new tab with that label. In Rex the task session is found by its label and
+new tab with that label. In Rex the task session is found by the ID its first run recorded
+(`rex-session` in the worker directory; by label only before that) and
 reused the same way (a split in the same-label window, else a new window);
 `rex new` needs no main checkout, so there is no linked-worktree refusal.
 
