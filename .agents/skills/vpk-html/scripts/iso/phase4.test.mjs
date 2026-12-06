@@ -4,14 +4,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { collectColorTokenIssues, collectSvgGrammarIssues } from "../check-html.mjs";
 import { auditSvg } from "./audit.mjs";
-import { hatchSegments, shellOf, windowOf } from "./cutaway.mjs";
+import { hatchSegments, openEndOf, shellOf, unionConvex, windowOf } from "./cutaway.mjs";
 import { renderRegion, renderSvg } from "./emit.mjs";
 import { frameFor } from "./geometry.mjs";
 import { nearPolygon } from "./layout.mjs";
 import { GLOW_STOPS, isAllowedIsoPaint } from "./palette.mjs";
+import { selfIntersects, signedArea } from "./polygon.mjs";
 import { ISO_CSS } from "./runtime-css.mjs";
 import { buildScene, validateBrief } from "./scene.mjs";
 import * as core from "./core.mjs";
+import { iso } from "../anatomy/vendor/kit/iso-kit.mjs";
+import { dot3, viewOf } from "../anatomy/vendor/kit/lathe.mjs";
 
 const brief = (parts, extra = {}) => ({ schema: "vpk-iso-brief/1", id: "p4", figId: "FIG_401", title: "Phase 4", label: "Phase 4 test figure.", emphasis: "none", parts, ...extra });
 const errorsOf = (parts, extra) => validateBrief(brief(parts, extra)).join("\n");
@@ -144,6 +147,66 @@ test("C dark theme: the cut tone has a dark override", () => {
 	assert.match(ISO_CSS, /\[data-vpk-iso-tone="cut"\]\) \{ fill: color-mix/);
 });
 
+// An open sheath cut along its top, its near (+x) end towards the reader, with a core inside that ends flush with that end.
+const SHEATH = { id: "sheath", kind: "lathe", axis: "x", up: [0, 0, 1], at: [0, 0, 10], profile: [[0, 9], [60, 9]], closed: false, cutaway: { from: -120, to: 30, wall: 1.5 } };
+const coreOf = length => ({ id: "core", kind: "cylinder", axis: "x", up: [0, 0, 1], at: [0, 0, 10], size: [3, 3, length] });
+const CABLE = brief([SHEATH, coreOf(60)], { emphasis: "accent", focal: "core" });
+const frontOf = b => {
+	const scene = buildScene(b);
+	return { scene, front: scene.pieces.find(piece => piece.id === "sheath:front") };
+};
+// The near end's centre and a point on its bore, a little inside the rim, on screen.
+const nearEnd = (scene, r = 0) => iso([60, 0, 10 - r], scene.P);
+
+test("C open end: an open shell's near end is its bore; closed, edge-on or a part through it keeps the face", () => {
+	const P = { origin: [0, 0], scale: 4, azimuth: 45, elevation: 30 };
+	const F = frameFor([0, 0, 0], "x", [0, 0, 1]);
+	const profile = [[0, 9], [60, 9]];
+	const towards = dot3(F.a, viewOf(P)) > 0 ? 60 : 0;
+	assert.deepEqual(openEndOf(F, profile, false, 1.5, P), [towards, 7.5], "the end facing the reader, its radius less the wall");
+	assert.equal(openEndOf(F, profile, true, 1.5, P), null, "a capped shell has no opening");
+	assert.equal(openEndOf(frameFor([0, 0, 0], "z"), profile, false, 1.5, { ...P, elevation: 0 }), null, "an end seen edge-on");
+	const through = { id: "rod", kind: "cylinder", axis: "x", up: [0, 0, 1], at: [-10, 0, 0], size: [2, 2, 90] };
+	assert.equal(openEndOf(F, profile, false, 1.5, P, [through]), null, "a rod through the mouth keeps the face");
+	const flush = { ...through, at: [0, 0, 0], size: [2, 2, 60] };
+	assert.deepEqual(openEndOf(F, profile, false, 1.5, P, [flush]), [towards, 7.5], "a part ending flush with the mouth does not");
+	const outside = { ...through, at: [-10, 0, 20] };
+	assert.deepEqual(openEndOf(F, profile, false, 1.5, P, [outside]), [towards, 7.5], "a part beside the shell does not");
+	// An upright vessel open at the top, a plain (box-sampled) column through its mouth: the an-tokamak shape.
+	const vessel = frameFor([0, 0, 0], "z");
+	const column = { id: "column", kind: "cylinder", at: [0, 0, 30], size: [9, 9, 20] };
+	assert.notEqual(openEndOf(vessel, [[0, 13], [40, 13]], false, 2, P), null);
+	assert.equal(openEndOf(vessel, [[0, 13], [40, 13]], false, 2, P, [column]), null, "a column whose box corners lie outside the bore");
+});
+
+test("C open end: unionConvex joins overlapping convex polygons into one simple outline, null when apart", () => {
+	const a = [[0, 0], [4, 0], [4, 4], [0, 4]];
+	const b = [[2, 2], [6, 2], [6, 6], [2, 6]];
+	const union = unionConvex(a, b);
+	assert.equal(Math.abs(signedArea(union)), 28);
+	assert.ok(!selfIntersects(union));
+	for (const point of [[1, 1], [5, 5], [3, 3]]) assert.ok(core.pointInPolygon(point, union), String(point));
+	assert.ok(!core.pointInPolygon([5, 1], union), "the notch between them stays out");
+	assert.equal(unionConvex(a, b.map(([x, y]) => [x + 10, y])), null);
+});
+
+test("C open end: the cable's near end opens (window, hit and audit) with a rim crease; a core through it keeps it shut", () => {
+	const { scene, front } = frontOf(CABLE);
+	assert.ok(core.pointInPolygon(nearEnd(scene), front.window), "the bore's centre is in the front's window");
+	assert.ok(core.pointInPolygon(nearEnd(scene, 6), front.window), "so is the bore near its lower rim, below the cut");
+	assert.ok(!core.pointInPolygon(nearEnd(scene, 8.6), front.window), "the wall's ring is not");
+	assert.ok(!selfIntersects(front.window));
+	assert.equal(front.solids.filter(solid => solid.crease && !solid.fill && !solid.cut).length, 1, "one rim crease, unclipped");
+	// Painter order: the core, then the front shell over it; the bore leaves the core's end to the core.
+	const [coreHit, frontHit] = ["core", "sheath:front"].map(id => scene.pieces.find(piece => piece.id === id)).map(piece => Object.assign(piece.hit.slice(), { window: piece.window }));
+	assert.equal(core.topmostHit([coreHit, frontHit], nearEnd(scene, 1)), 0, "the core's end is hit through the bore, not the sheath");
+	const svg = renderSvg(scene);
+	assert.deepEqual(audit(svg), [], "A5, A7 and A18 see the core through the bore");
+	assert.ok(!auditSvg(svg, { figure: "p4" }).some(f => f.rule === "A5"), "no painter warning either");
+	const shut = frontOf(brief([SHEATH, { ...coreOf(80), at: [-10, 0, 10] }], { emphasis: "accent", focal: "core" })).front;
+	assert.ok(!core.pointInPolygon(nearEnd(scene), shut.window), "a core running out through the mouth: the end stays a face");
+	assert.equal(shut.solids.filter(solid => solid.crease && !solid.fill && !solid.cut).length, 0);
+});
 test("X schema: line takes via, dash, spectrum and ends; text and of do not apply", () => {
 	assert.deepEqual(validateBrief(RAYS), []);
 	assert.match(errorsOf(RAYS.parts, { annotations: [{ kind: "line", from: [0, 0, 0], to: [1, 0, 0], spectrum: "y" }] }), /spectrum must be one of r, g, b/);

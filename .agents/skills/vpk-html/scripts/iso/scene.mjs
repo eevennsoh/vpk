@@ -338,7 +338,8 @@ function buildSceneAt(source, style, gutterOverride, viewBoxOverride = null) {
 	for (const part of brief.parts) {
 		const drawn = drawOf.get(part.id);
 		for (const entry of drawEntries(drawn)) {
-			for (const built of solidFor(entry.geom, P, preset)) {
+			// A cutaway reads the other parts at rest: one passing through its open end keeps that end drawn (cutaway.mjs).
+			for (const built of solidFor(entry.geom, P, preset, brief.parts.filter(other => other.id !== part.id))) {
 				const piece = entry.variant === null ? built : { ...built, id: `${built.id}@${entry.variant}`, of: part.id, variant: entry.variant };
 				// The hit polygon comes from the fills, else the line work, else a glow's halo or a section face's polygon.
 				const points = piece.solids.flatMap(solid => parsePolyPath(solid.fill ?? solid.edge ?? solid.glow ?? solid.cut) ?? []);

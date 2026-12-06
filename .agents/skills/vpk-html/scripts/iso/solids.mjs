@@ -106,9 +106,9 @@ function legacyShapes(part, half) {
 	return [boxShape(x + w - t, y, z, t, d, h), boxShape(x, y + d - t, z, w, t, h)];
 }
 
-// One brief part → one or more pieces; its detail rides on the first.
-export function solidFor(part, P, style) {
-	const pieces = isLegacy(part) ? legacyPieces(part, P, style) : newKindPieces(part, P, style);
+// One brief part → one or more pieces; its detail rides on the first. `others` are the figure's other parts (newKindPieces).
+export function solidFor(part, P, style, others = []) {
+	const pieces = isLegacy(part) ? legacyPieces(part, P, style) : newKindPieces(part, P, style, others);
 	const detail = detailFor(part, P);
 	// Detail rides on the first piece, or on a cutaway's front shell (it is cut with the shell).
 	if (detail) (pieces.find(piece => piece.detailHost) ?? pieces[0]).detail = detail;

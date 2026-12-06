@@ -6,6 +6,8 @@
 //   <id>:front    the outer lathe again, clipped by the complement of the visible window (`window`; the emitter's even-odd clipPath),
 //                 then the section faces at `from` and `to` that face the reader (role "cut", optional hatch), painted after the
 //                 contents. Its detail rides here, so it is cut with the shell, and the runtime hits it outside the window only.
+//                 An open profile's end that faces the reader is an opening: its bore joins the window (boreOpening), unless
+//                 another part passes through it (openEndOf).
 // Painter shapes: the front is the solid body (it stands in front of everything inside it), the back is the shell with the window
 // and its near half removed (vendored sdf `cut`). Built on the vendored anatomy kit (MIT © 2026 Ryan,
 // scripts/anatomy/vendor/LICENSE); the kit is imported, never edited.
@@ -13,8 +15,9 @@
 import { iso, pathOf } from "../anatomy/vendor/kit/iso-kit.mjs";
 import { add3, dot3, lathe, mul3, pointOf, tangentOf, viewOf } from "../anatomy/vendor/kit/lathe.mjs";
 import * as A from "../anatomy/vendor/kit/audit.mjs";
-import { hull } from "./core.mjs";
+import { hull, pointInPolygon } from "./core.mjs";
 import { boundsOf, radiusAt } from "./geometry.mjs";
+import { clipConvex } from "./layout.mjs";
 
 const RAD = Math.PI / 180;
 // Window arcs are sampled at least every ARC_STEP degrees (the chord's sagitta stays far below a pixel).
@@ -115,11 +118,78 @@ export function hatchSegments(poly, spacing, angle = 45) {
 	return out;
 }
 
+// An open profile has no caps, so its end that faces the reader is an opening: the bore [s, r] at that end (the outer radius less
+// the wall). null when the profile is closed, the end is edge-on, the wall fills it, or another part passes through it (its
+// bounds reach both sides of the end's plane and its centre or a sample lies inside the bore, like a column through a vessel's
+// mouth): that end keeps its face, which reads as the shell closing round what passes through.
+export function openEndOf(F, profile, closed, wall, P, others = []) {
+	if (closed) return null;
+	const aV = dot3(F.a, viewOf(P));
+	if (Math.abs(aV) < 1e-6) return null;
+	const out = aV > 0 ? 1 : -1;
+	const [s, r] = out > 0 ? profile.at(-1) : profile[0];
+	if (!(r - wall > 1e-6)) return null;
+	const bore = r - wall;
+	const across = other => {
+		const { samples3, centre } = boundsOf(other);
+		const local = point => {
+			const d = [0, 1, 2].map(i => point[i] - F.o[i]);
+			return { side: (dot3(d, F.a) - s) * out, radial: Math.hypot(dot3(d, F.u), dot3(d, F.v)) };
+		};
+		const points = samples3.map(local);
+		return points.some(p => p.side > 1e-3) && points.some(p => p.side < -1e-3) && Math.min(local(centre).radial, ...points.map(p => p.radial)) < bore;
+	};
+	return others.some(across) ? null : [s, bore];
+}
+
+// The union of two overlapping convex polygons as one simple polygon, or null when they do not overlap. The union is star-shaped
+// about any point both share, so its outline is the vertices of each outside the other plus the edge crossings, in angle order.
+export function unionConvex(a, b) {
+	const both = clipConvex(a, b);
+	if (both.length < 3) return null;
+	const c = [0, 1].map(k => both.reduce((sum, point) => sum + point[k], 0) / both.length);
+	const points = [...a.filter(point => !pointInPolygon(point, b)), ...b.filter(point => !pointInPolygon(point, a))];
+	a.forEach((p, i) => {
+		const q = a[(i + 1) % a.length];
+		b.forEach((r, j) => {
+			const s = b[(j + 1) % b.length];
+			const d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0]);
+			if (Math.abs(d) < 1e-12) return;
+			const t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d;
+			const u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d;
+			if (t >= 0 && t <= 1 && u >= 0 && u <= 1) points.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+		});
+	});
+	return points.sort((p, q) => Math.atan2(p[1] - c[1], p[0] - c[0]) - Math.atan2(q[1] - c[1], q[0] - c[0]));
+}
+
+// The front's window grown by an open shell's near bore ([s, r] from openEndOf): { window, rim }, the rim being the bore's
+// outline outside the window (null when there is no bore or it does not meet the window; the window then stays as it was).
+export function boreOpening(F, bore, P, window) {
+	if (!bore) return { window, rim: null };
+	const ring = arc(0, 360).slice(0, -1).map(angle => iso(pointOf(F, bore[0], bore[1], angle), P));
+	const union = unionConvex(window, ring);
+	if (!union) return { window, rim: null };
+	const outside = ring.map(point => !pointInPolygon(point, window));
+	const start = outside.indexOf(false);
+	if (start < 0) return { window: union, rim: pathOf([...ring, ring[0]]) };
+	// Runs of the ring outside the window, walked once around from a point inside it; each run reaches one step past either end
+	// so it meets the window's edge.
+	const runs = [];
+	let run = null;
+	for (let k = 1; k <= ring.length; k++) {
+		const i = (start + k) % ring.length;
+		if (outside[i]) (run ??= [ring[(i + ring.length - 1) % ring.length]]).push(ring[i]);
+		else if (run) runs.push([...run, ring[i]]), (run = null);
+	}
+	return { window: union, rim: runs.map(points => pathOf(points)).join("") || null };
+}
+
 // A sector of the frame's (u, v) plane from a0 to a1 degrees, radius R: the polygon of a vendored prism that cuts the shell.
 const sector = (a0, a1, R) => [[0, 0], ...arc(a0, a1).map(a => [R * Math.cos(a), R * Math.sin(a)])];
 
 // One cutaway part → its pieces (kinds.mjs calls it with the part's lathe body, its solid shape and latheSolid()).
-export function cutawayPieces(part, body, P, style, { shape, solidOf }) {
+export function cutawayPieces(part, body, P, style, { shape, solidOf, others = [] }) {
 	const { F } = body;
 	const { from, to, wall, hatch } = part.cutaway;
 	const { profile, closed } = profileOf(part);
@@ -145,7 +215,11 @@ export function cutawayPieces(part, body, P, style, { shape, solidOf }) {
 	// The front: the outer lathe clipped to everything but the window (the emitter's clip group, with the part's detail), then the
 	// section faces that face the reader, unclipped, last. The face at `from` bounds the material below it, so its outward normal is
 	// +tangent; the face at `to`, −tangent. One piece, so its painter shape is the solid body: it stands in front of all it holds.
+	// An open shell's near end is its bore, not a face: the bore joins the window (clip, hit test and audit alike), so the end
+	// keeps only the wall's ring and the back's cavity and the contents show through it. Its rim outside the window is a crease.
 	const solids = [{ ...outer, clipped: true }];
+	const opening = boreOpening(F, openEndOf(F, profile, closed, wall, P, others), P, window);
+	if (opening.rim) solids.push({ fill: null, top: null, shade: null, edge: null, crease: opening.rim });
 	[[from, 1], [to, -1]].forEach(([deg, sign]) => {
 		const angle = deg * RAD;
 		if (dot3(mul3(tangentOf(F, angle), sign), V) <= 1e-6) return;
@@ -154,6 +228,6 @@ export function cutawayPieces(part, body, P, style, { shape, solidOf }) {
 		const hatched = hatch ? hatchSegments(shell.section, hatch).map(([a, b]) => pathOf([iso(at(a), P), iso(at(b), P)])).join("") : "";
 		solids.push({ fill: null, top: null, shade: null, edge: null, cut: pathOf(poly, true), crease: pathOf([...poly, poly[0]]), hatch: hatched || null });
 	});
-	pieces.push({ ...base, id: `${part.id}:front`, of: part.id, solids, depthPoint: add3(bounds.centre, mul3(V, reach)), shapes: [shape], cutaway: "front", window, detailHost: true });
+	pieces.push({ ...base, id: `${part.id}:front`, of: part.id, solids, depthPoint: add3(bounds.centre, mul3(V, reach)), shapes: [shape], cutaway: "front", window: opening.window, detailHost: true });
 	return pieces;
 }

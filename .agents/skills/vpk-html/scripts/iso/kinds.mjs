@@ -65,11 +65,11 @@ function shapeOfBody(body) {
 }
 
 // One new-kind part → its pieces (same shape as solids.mjs pieces: { id, of, kind, solids, plan, depthPoint, bottom, top,
-// shapes, chunk?, chunks?, loop? }).
-export function newKindPieces(part, P, style) {
+// shapes, chunk?, chunks?, loop? }). `others`: the figure's other parts, which a cutaway checks its open end against.
+export function newKindPieces(part, P, style, others = []) {
 	const bodies = bodiesOf(part);
 	if (bodies.length === 1 && bodies[0].type === "prism") return prismPieces(part, bodies[0], P, style);
-	if (part.cutaway && bodies.length === 1 && bodies[0].type === "lathe") return cutawayPieces(part, bodies[0], P, style, { shape: shapeOfBody(bodies[0]), solidOf: latheSolid });
+	if (part.cutaway && bodies.length === 1 && bodies[0].type === "lathe") return cutawayPieces(part, bodies[0], P, style, { shape: shapeOfBody(bodies[0]), solidOf: latheSolid, others });
 	const bounds = boundsOf(part);
 	const base = { kind: part.kind, plan: [bounds.plan], bottom: bounds.bottom, top: bounds.top };
 	const shading = style.shading;
