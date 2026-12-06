@@ -3,7 +3,9 @@
 import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { GUI, type GUIControlProps, type GUISelectOption } from "@/components/utils/gui";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { GUI, useGUIValueKeys, type GUIControlProps, type GUISelectOption } from "@/components/utils/gui";
 import { clampGUIValue } from "@/components/utils/gui-color";
 import { useTheme } from "@/components/utils/theme-wrapper";
 import { GlassenStage } from "./glassen/stage";
@@ -63,6 +65,18 @@ const defaultTypography: GlassenTypography = {
 	opacity: typeRanges.opacity.defaultValue,
 };
 
+function GlassenTextField({ value, onChange }: Readonly<{ value: string; onChange: (value: string) => void }>) {
+	const id = useId();
+	useGUIValueKeys("text");
+
+	return (
+		<div className="space-y-1.5">
+			<Label htmlFor={id} className="text-xs font-medium text-text">Text</Label>
+			<Textarea id={id} isCompact rows={2} maxLength={240} value={value} onChange={(event) => onChange(event.currentTarget.value)} />
+		</div>
+	);
+}
+
 export default function GlassenDemo() {
 	const id = useId();
 	const { actualTheme } = useTheme();
@@ -98,7 +112,7 @@ export default function GlassenDemo() {
 						<GUI.Toggle id={`${id}-interactive`} valueKeys="interactive" label="Interactive" checked={glass.interactive} onChange={(interactive) => setGlass((current) => ({ ...current, interactive }))} />
 					</GUI.Section>
 					<GUI.Section title="Type" borderTop={false}>
-						<GUI.TextInput id={`${id}-text`} valueKeys="text" label="Text" multiline maxLength={240} value={typography.text} onChange={(text) => setTypography((current) => ({ ...current, text }))} />
+						<GlassenTextField value={typography.text} onChange={(text) => setTypography((current) => ({ ...current, text }))} />
 						<GUI.Select id={`${id}-font`} valueKeys="font" label="Font" options={fontOptions} value={typography.font} defaultValue="sans" onChange={(font) => setTypography((current) => ({ ...current, font }))} />
 						{renderRange("fontSize", typography.fontSize, typeRanges.fontSize, (fontSize) => setTypography((current) => ({ ...current, fontSize })))}
 						{renderRange("weight", typography.weight, typeRanges.weight, (weight) => setTypography((current) => ({ ...current, weight })))}

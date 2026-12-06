@@ -12,7 +12,6 @@ import {
 	useMemo,
 	useRef,
 	useState,
-	type ChangeEvent,
 	type CSSProperties,
 	type ElementType,
 	type ReactElement,
@@ -49,7 +48,6 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
 	areGUIColorListsEqual,
@@ -700,34 +698,28 @@ export type GUITextInputProps = Readonly<{
 	label: string;
 	description?: string;
 	placeholder?: string;
-	multiline?: boolean;
-	maxLength?: number;
 	value: string;
 	onChange: (next: string) => void;
 	valueKeys?: string | readonly string[];
 }>;
 
-export function GUITextInput({ id, label, description, placeholder, multiline, maxLength, value, onChange, valueKeys }: GUITextInputProps) {
+export function GUITextInput({ id, label, description, placeholder, value, onChange, valueKeys }: GUITextInputProps) {
 	useGUIValueKeys(valueKeys);
 	const inputId = `${id}-text`;
-	const inputProps = {
-		id: inputId,
-		placeholder,
-		maxLength,
-		value,
-		onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(event.currentTarget.value),
-	};
 
 	return (
 		<div className="space-y-1.5">
 			<Label htmlFor={inputId} className="text-xs font-medium text-text">
 				{label}
 			</Label>
-			{multiline ? (
-				<Textarea {...inputProps} isCompact rows={2} />
-			) : (
-				<Input {...inputProps} type="text" className="h-8 text-xs" />
-			)}
+			<Input
+				id={inputId}
+				type="text"
+				placeholder={placeholder}
+				value={value}
+				onChange={(event) => onChange(event.currentTarget.value)}
+				className="h-8 text-xs"
+			/>
 			{description ? (
 				<p className="text-[12px] leading-4 text-text-subtlest">
 					{description}
