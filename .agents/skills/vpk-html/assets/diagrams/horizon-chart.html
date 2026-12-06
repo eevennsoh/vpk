@@ -400,7 +400,8 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
    the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
    children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
+   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -424,6 +425,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+	stroke-width: 2;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
@@ -433,7 +435,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
-	stroke-width: 1.5;
+	stroke-width: 2.5;
+}
+
+/* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
+.vpk-chart[data-vpk-chart-look="flat"] :is(g[aria-hidden="true"], [data-vpk-focal]):not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point])) {
+	pointer-events: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
@@ -1341,7 +1348,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1351,7 +1357,7 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
@@ -2290,7 +2296,7 @@ section,
             <rect data-vpk-cell x="136" y="256" width="480" height="36" rx="2" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="0.5"/>
           </g>
         </g>
-        <rect x="133" y="153" width="486" height="42" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" pointer-events="none" data-vpk-focal="peak"/>
+        <rect x="133" y="153" width="486" height="42" rx="3" fill="none" stroke="var(--ill-accent)" stroke-width="1.5" data-vpk-focal="peak"/>
         <g class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" aria-hidden="true">
           <text x="124" y="78" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">{{Service A}}</text>
           <text x="624" y="78" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">270 ms</text>

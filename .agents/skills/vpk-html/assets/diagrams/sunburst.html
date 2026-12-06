@@ -400,7 +400,8 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
    the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
    children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
+   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -424,6 +425,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+	stroke-width: 2;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
@@ -433,7 +435,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
-	stroke-width: 1.5;
+	stroke-width: 2.5;
+}
+
+/* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
+.vpk-chart[data-vpk-chart-look="flat"] :is(g[aria-hidden="true"], [data-vpk-focal]):not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point])) {
+	pointer-events: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
@@ -1341,7 +1348,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1351,11 +1357,11 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
 
   .chart-figure { overflow-x: auto; }
 
@@ -2256,7 +2262,7 @@ section,
           <path class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="{{Support}}, part of {{Operations}}: $6.8M, 16% of the budget" data-tooltip="{{Support}} · $6.8M · 16% of budget, 60% of {{Operations}}" d="M137.67 224.7 A184 184 0 0 1 203.14 57.88 L243.79 107.31 A120 120 0 0 0 201.09 216.11 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
           <path class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point aria-label="{{Facilities}}, part of {{Operations}}: $4.6M, 11% of the budget" data-tooltip="{{Facilities}} · $4.6M · 11% of budget, 40% of {{Operations}}" d="M203.14 57.88 A184 184 0 0 1 320 16 L320 80 A120 120 0 0 0 243.79 107.31 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
         </g>
-        <g aria-hidden="true" pointer-events="none">
+        <g aria-hidden="true">
           <text x="320" y="197" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">$42M</text>
           <text x="320" y="212" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">budget</text>
           <text x="278.3" y="274.49" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Growth}}</text>
@@ -2271,8 +2277,8 @@ section,
           <text x="308.64" y="362.57" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">17%</text>
           <text x="190.7" y="276.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Sales ops}}</text>
           <text x="190.7" y="290.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">13%</text>
-          <text x="178.51" y="141.47" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Support}}</text>
-          <text x="178.51" y="155.47" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">16%</text>
+          <text x="178.51" y="127.47" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Support}}</text>
+          <text x="178.51" y="141.47" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">16%</text>
           <text x="268.73" y="53.91" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Facilities}}</text>
           <text x="268.73" y="67.91" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">11%</text>
           <text x="405.79" y="177.42" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="platform">{{Platform}}</text>
@@ -2286,7 +2292,7 @@ section,
 	const charts = document.querySelectorAll("[data-vpk-chart]");
 	if (!charts.length) return;
 
-	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
 	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
 	function ensureTooltip(chart, index) {
 		const tooltip = document.createElement("div");

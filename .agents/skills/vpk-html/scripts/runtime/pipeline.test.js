@@ -178,6 +178,26 @@ test("T-P9 marker helpers: function replacers, last-body insertion, head upsert"
 	assert.equal(insertBeforeBodyEnd("<BODY></BODY>", "x"), "<BODY>x\n</BODY>");
 });
 
+test("T-P10 the retrofit gives a chart page the current runtime, adding it when missing, and leaves <body> text in a script alone", async () => {
+	const { retrofitHtml, hasChartRoot } = await load("retrofit.mjs");
+	const { buildChartInteractionScriptBlock } = await load("chart-runtime.mjs");
+	const runtime = buildChartInteractionScriptBlock();
+	const diagram = path.join(SKILL_ROOT, "assets/diagrams/__fixture.html");
+	const chart = `<figure class="chart-figure">\n      <svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" aria-label="x"><rect data-vpk-point aria-label="a" data-tooltip="a · 1" width="1" height="1"/></svg>\n    </figure>`;
+	const page = `<!doctype html><html><head><style>.vpk-chart[data-vpk-chart] { overflow: visible; }</style></head><body data-vpk-motion="document"><main>\n  <div class="frame">\n    ${chart}\n  </div>\n</main></body></html>`;
+	const once = retrofitHtml(page, diagram);
+	assert.equal(count(once, "<script data-vpk-chart-runtime>"), 1, "a missing runtime is added");
+	assert.ok(once.includes(`</figure>\n    ${runtime}\n`), "after the chart's figure, at the figure's indent");
+	assert.ok(once.includes(runtime), "the current runtime, byte for byte, including its comment about <body>");
+	assert.equal(retrofitHtml(once, diagram), once, "idempotent");
+	const stale = page.replace("</figure>", `</figure>\n<script data-vpk-chart-runtime>/* old */</script>`);
+	assert.equal(count(retrofitHtml(stale, diagram), runtime), 1, "an old runtime is replaced in place");
+	const cssOnly = `<!doctype html><html><head><style>[data-vpk-chart] { x: 1; }</style></head><body><main><p>no chart</p><script>const q = "<svg data-vpk-chart>";</script></main></body></html>`;
+	assert.equal(hasChartRoot(cssOnly), false, "CSS and script text are not chart roots");
+	assert.ok(!retrofitHtml(cssOnly, diagram).includes("data-vpk-chart-runtime"), "no runtime without a chart root");
+	assert.match(retrofitHtml(cssOnly, diagram), /<body data-vpk-motion="document">/, "the page's own body still gets the motion attribute");
+});
+
 test("T-X2 PDF export renders with reduced motion", async () => {
 	const { PDF_PAGE_OPTIONS } = await load("pdf.mjs");
 	assert.equal(PDF_PAGE_OPTIONS.reducedMotion, "reduce");

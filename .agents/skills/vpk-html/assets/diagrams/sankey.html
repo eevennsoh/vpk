@@ -9,7 +9,7 @@
 <html lang="en" data-vpk-literal-double-braces="true">
 <head>
 <meta charset="UTF-8">
-<title>U.S.-based operators keep the largest AI capacity flow at home · sankey diagram</title>
+<title>U.S.-based operators keep the largest planned AI capacity flow at home. · sankey diagram</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -401,7 +401,8 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
    the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
    children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
+   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -425,6 +426,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+	stroke-width: 2;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
@@ -434,7 +436,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
-	stroke-width: 1.5;
+	stroke-width: 2.5;
+}
+
+/* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
+.vpk-chart[data-vpk-chart-look="flat"] :is(g[aria-hidden="true"], [data-vpk-focal]):not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point])) {
+	pointer-events: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
@@ -1342,7 +1349,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1352,11 +1358,11 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
 
   .chart-figure { overflow-x: auto; }
 
@@ -2272,7 +2278,7 @@ section,
           <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point x="548" y="211.2" width="12" height="41.6" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Europe: 26 GW planned" data-tooltip="Europe · 26 GW"/>
           <rect class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point x="548" y="264.8" width="12" height="51.2" rx="3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="East Asia: 32 GW planned" data-tooltip="East Asia · 32 GW"/>
         </g>
-        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true" pointer-events="none">
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true">
           <text x="96" y="140" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">U.S.</text>
           <text x="96" y="154" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">68 GW</text>
           <text x="96" y="218" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">EU</text>
@@ -2299,7 +2305,7 @@ section,
 	const charts = document.querySelectorAll("[data-vpk-chart]");
 	if (!charts.length) return;
 
-	// The tooltip lives on <body data-vpk-motion="document">: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
 	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
 	function ensureTooltip(chart, index) {
 		const tooltip = document.createElement("div");

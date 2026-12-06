@@ -135,8 +135,8 @@ test('buildStepFigures nests one drawing per distinct figure in an 8:5 stage and
 	const figures = buildStepFigures(steps);
 	assert.deepEqual(figures.model.times, [0, 3, 6]);
 	assert.deepEqual(figures.model.figures, [0, 0, 1], 'a step without a figure keeps the previous drawing');
-	assert.deepEqual(figures.model.labels, ['Index chart comparing percent change from launch baseline', 'A square']);
-	assert.match(figures.hero, new RegExp(`<svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 ${STORY_FIGURE_VIEWBOX.join(' ')}"[^>]* role="img" aria-label="Index chart comparing percent change from launch baseline">`));
+	assert.deepEqual(figures.model.labels, ['Index chart of four support channels from launch to Q6, each indexed to 100 at launch', 'A square']);
+	assert.match(figures.hero, new RegExp(`<svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 ${STORY_FIGURE_VIEWBOX.join(' ')}"[^>]* role="img" aria-label="Index chart of four support channels from launch to Q6, each indexed to 100 at launch">`));
 	assert.equal((figures.hero.match(/<g data-story-figure="\d+"/g) || []).length, 2);
 	assert.match(figures.hero, /<g data-story-figure="1" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" viewBox="0 0 120 80">/, 'the nested drawing drops its own name and keeps its viewBox');
 	assert.doesNotMatch(figures.css, /data-vpk-iso/, 'no iso CSS without an iso figure');

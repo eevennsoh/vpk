@@ -4,7 +4,7 @@ Owner of the diagram and chart asset grammar for [SKILL.md](../SKILL.md): focal 
 
 Contents: [Use a diagram as a step figure](#use-a-diagram-as-a-step-figure) · [One focal element per diagram](#one-focal-element-per-diagram) · [Token map and series encoding](#token-map-and-series-encoding) · [Anti-patterns](#anti-patterns) · [Regenerate through the library refresh](#regenerate-through-the-library-refresh)
 
-vpk-html ships 61 standalone SVG diagram and chart primitives at `assets/diagrams/*.html`. They are data-shape diagrams in one figure language: grayscale, token-only, flat, precise and typography-led. For object, assembly and mechanism drawings, use [illustrations](illustrations.md) and `assets/illustrations/`. Read [SVG style](svg-style.md) before drawing or modifying any SVG.
+vpk-html ships 61 standalone SVG diagram and chart primitives at `assets/diagrams/*.html`. They are data-shape diagrams in one figure language: grayscale, token-only, flat, precise and typography-led. The 52 charts (gallery sections 5 to 9) carry the flat chart look with one amber focal mark, owned by [charts](charts.md); the rules below are for the nine diagrams of section 4. For object, assembly and mechanism drawings, use [illustrations](illustrations.md) and `assets/illustrations/`. Read [SVG style](svg-style.md) before drawing or modifying any SVG.
 
 ## Use a diagram as a step figure
 
@@ -42,7 +42,7 @@ If more than one node feels important, the diagram is doing too much. Split it o
 
 Labels, chart numbers, figure identifiers, and technical callouts inside SVGs use Geist Mono at 11-13px when possible. Smaller labels are allowed only when the diagram geometry demands it.
 
-Do not use color to distinguish series: the encodings are in [svg style § Separate series by tone, dash and marker](svg-style.md#separate-series-by-tone-dash-and-marker-never-hue). Put the focal series on top and draw it with stroke-width 2. For bars, combine fill tone and a small marker or direct label. For lines, combine stroke tone, dash pattern, and point marker. For heatmap-like intensity charts, use the warm mauve ramp `--heat0` through `--heat4`.
+Do not use color to distinguish series: the encodings are in [svg style § Separate series by tone, dash and marker](svg-style.md#separate-series-by-tone-dash-and-marker-never-hue). Put the focal series on top and draw it with stroke-width 2. For bars, combine fill tone and a small marker or direct label. For lines, combine stroke tone, dash pattern, and point marker. For heatmap-like intensity charts, use the warm mauve ramp `--heat0` through `--heat4`. A chart instead follows [charts § The chart look](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent): no dash or marker codes.
 
 ## Anti-patterns
 

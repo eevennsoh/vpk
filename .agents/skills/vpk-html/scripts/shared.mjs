@@ -370,7 +370,8 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
    the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
    children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
+   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 \t--ill-accent: ${ACCENT.light.accent};
 \t--ill-accent-ink: ${ACCENT.light.ink};
@@ -394,6 +395,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 \tfill: var(--ill-accent);
+\tstroke-width: 2;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
@@ -403,7 +405,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
-\tstroke-width: 1.5;
+\tstroke-width: 2.5;
+}
+
+/* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
+.vpk-chart[data-vpk-chart-look="flat"] :is(g[aria-hidden="true"], [data-vpk-focal]):not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point])) {
+\tpointer-events: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {

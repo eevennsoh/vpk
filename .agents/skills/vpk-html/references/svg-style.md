@@ -49,6 +49,8 @@ One element may be the darkest-ink focal element:
 
 Everything else should use `--ill-line`, `--ill-ink50`, `--ill-tone*`, or rule tokens. Use `--ill-guide`, `--ill-guide-dashed`, `--ill-frame`, `--ill-fill`, and `--ill-fill-alt` when the sampled Algebrica figure roles are more precise. If the figure needs multiple focal elements, split the figure.
 
+A chart (a `data-vpk-chart` root with `data-vpk-chart-look="flat"`, every chart in gallery sections 5 to 9) marks its one focal role in `--ill-accent` with `data-vpk-focal` instead, and never uses `--focal`: [charts § The chart look](charts.md#the-chart-look-readable-first-grey-tones-and-one-accent). The `--focal` rule here is for diagrams and illustrations.
+
 ## Separate series by tone, dash and marker, never hue
 
 | Series role | Encoding |
@@ -60,7 +62,7 @@ Everything else should use `--ill-line`, `--ill-ink50`, `--ill-tone*`, or rule t
 | Identification | Direct labels beside each line or bar when possible |
 | Heatmap or intensity | `--heat0` through `--heat4` (in a flat chart only with `data-vpk-chart-ramp="heat"` on the root) |
 
-For animated or interactive charts, follow `references/charts.md`. Keyframe classes, transforms, CSS custom properties such as `--vpk-draw-length`, `data-*` hooks, ARIA attributes, and inline `data-vpk-chart-runtime` scripts are allowed when the SVG still renders complete without JavaScript and every paint value remains token-safe.
+This table is the earlier look, kept by the section 4 diagrams. A flat chart tells series apart by part-edge hairlines, one accent and direct labels, never by a dash or marker code ([charts](charts.md)). For animated or interactive charts, follow `references/charts.md`. Keyframe classes, transforms, CSS custom properties such as `--vpk-draw-length`, `data-*` hooks, ARIA attributes, and inline `data-vpk-chart-runtime` scripts are allowed when the SVG still renders complete without JavaScript and every paint value remains token-safe.
 
 ## SMIL motion
 
@@ -98,7 +100,7 @@ One contract for every SVG that uses `<animate>`, `<animateTransform>`, `<animat
 | Focal stroke | 2px |
 | Line caps and joins | Round when the geometry benefits from it |
 | Frames | Rounded rects allowed, `rx <= 9` |
-| Arrowheads | Filled triangles, not open chevrons |
+| Arrowheads | Filled triangles, not open chevrons; a flat chart has none (a filled head fails as a dark face): a directed link ends in a 2 px leader dot, or labels give the order |
 | Construction lines | `stroke-dasharray="4"` or similar short dashes |
 
 ## Figure text is Geist Mono, 11 to 13px

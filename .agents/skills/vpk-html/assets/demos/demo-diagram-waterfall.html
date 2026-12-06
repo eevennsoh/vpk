@@ -430,7 +430,8 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
    the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
    children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
+   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -454,6 +455,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+	stroke-width: 2;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
@@ -463,7 +465,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
-	stroke-width: 1.5;
+	stroke-width: 2.5;
+}
+
+/* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
+.vpk-chart[data-vpk-chart-look="flat"] :is(g[aria-hidden="true"], [data-vpk-focal]):not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point])) {
+	pointer-events: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
@@ -1371,7 +1378,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1381,11 +1387,11 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 560px; width: 100%; height: auto; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
 
   .chart-figure { overflow-x: auto; }
 
@@ -2456,7 +2462,7 @@ section,
         <text x="584" y="158" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">120</text>
       </g>
       </svg>
-      <figcaption><strong>Existing demos removed 40 raw landing links; the run ended at 120, where it started.</strong> Each floating bar is one change from the previous running total, labelled with its sign, and the bars at both ends are totals measured from zero.<span class="source-label" style="display:block; margin-top:6px;">Source: Waterfall preview of the landing cleanup.</span></figcaption>
+      <figcaption><strong>Existing demos removed 40 raw landing links; the run ended at 120, where it started.</strong> Each floating bar is one change from the previous running total, labelled with its sign, and the bars at both ends are totals measured from zero.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample values.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {

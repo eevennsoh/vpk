@@ -36,7 +36,12 @@ const NEAR = 16;
 test("the flat charts are discovered from their chart roots", () => {
 	const names = discoverFlatCharts();
 	for (const name of ["box-plot", "histogram", "line-chart", "stacked-area", "calendar-heatmap"]) assert.ok(names.includes(name), name);
-	assert.ok(!names.includes("bar-chart"), "an unmigrated chart is not tested as flat");
+	// flowchart is a gallery section 4 diagram that keeps the earlier look; the fixture is a chart root without the flat opt-in.
+	assert.ok(!names.includes("flowchart"), "a diagram with the earlier look is not tested as flat");
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "vpk-flat-discovery-"));
+	fs.writeFileSync(path.join(fixture, "earlier.html"), `<style>.vpk-chart[data-vpk-chart-look="flat"] {}</style><svg class="vpk-chart" data-vpk-chart aria-label="x"></svg>`);
+	fs.writeFileSync(path.join(fixture, "flat.html"), `<svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" aria-label="x"></svg>`);
+	assert.deepEqual(discoverFlatCharts(fixture), ["flat"], "only a chart root that opts in is discovered, not a page whose CSS names the look");
 });
 
 let browser;
@@ -122,6 +127,8 @@ const readState = async frame => (await settled(frame), frame.evaluate(() => {
 	const active = points.filter(point => point.classList.contains("is-active"));
 	const kind = element => (element.matches("[data-vpk-line]") ? "line" : element.matches("[data-vpk-cell]") ? "cell" : "face");
 	const targets = active[0] ? (active[0].matches("g") ? [...active[0].querySelectorAll("[data-vpk-face], [data-vpk-line], [data-vpk-cell]")] : [active[0]]) : [];
+	// Each target's place in its point's entry of marks, so a target can be compared with its own resting paint.
+	const slot = element => [active[0], ...active[0].querySelectorAll("*:not([data-vpk-hit])")].indexOf(element);
 	const box = tooltip && !tooltip.hidden ? tooltip.getBoundingClientRect() : null;
 	return {
 		tooltip: box ? tooltip.textContent : null,
@@ -130,7 +137,7 @@ const readState = async frame => (await settled(frame), frame.evaluate(() => {
 		activeCount: active.length,
 		activeTip: active[0]?.getAttribute("data-tooltip") ?? null,
 		activeBox: active[0] ? (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(active[0].getBoundingClientRect()) : null,
-		targets: targets.map(element => ({ kind: kind(element), fill: getComputedStyle(element).fill, stroke: getComputedStyle(element).stroke })),
+		targets: targets.map(element => ({ kind: kind(element), slot: slot(element), fill: getComputedStyle(element).fill, stroke: getComputedStyle(element).stroke })),
 		accent,
 		accentResolved: accent !== "" && accent !== "none" && accent !== "rgb(0, 0, 0)",
 		marks,
@@ -147,9 +154,9 @@ function assertHighlighted(state, rest, name) {
 		else assert.equal(target.stroke, state.accent, `${name}: a ${target.kind} takes the accent stroke`);
 		if (target.kind === "line") assert.equal(target.fill, "none", `${name}: a line is never filled`);
 	}
-	if (state.targets.some(target => target.kind === "cell")) {
-		const before = rest.marks[state.activeIndex].split(";")[0].split("|")[0];
-		assert.equal(state.targets.find(target => target.kind === "cell").fill, before, `${name}: a ramp cell keeps its tone`);
+	for (const cell of state.targets.filter(target => target.kind === "cell")) {
+		const before = rest.marks[state.activeIndex].split(";")[cell.slot].split("|")[0];
+		assert.equal(cell.fill, before, `${name}: a ramp cell keeps its tone`);
 	}
 }
 
@@ -190,6 +197,15 @@ for (const name of FLAT_CHARTS) {
 			assert.match(hovered.tooltip, /\d/, "the tooltip shows a number");
 			assertHighlighted(hovered, rest, name);
 			assertOthersUnchanged(hovered, rest, name);
+			// The shared rule passes the pointer through labels and focal outlines, and never through a mark.
+			const pointerEvents = await frame.evaluate(() => {
+				const chart = document.querySelector("[data-vpk-chart]");
+				const value = element => getComputedStyle(element).pointerEvents;
+				const marks = [...chart.querySelectorAll("[data-vpk-point], [data-vpk-point] *:not([data-vpk-hit])")];
+				const decor = [...chart.querySelectorAll('g[aria-hidden="true"], [data-vpk-focal]')].filter(element => !element.closest("[data-vpk-point]") && !element.querySelector("[data-vpk-point]"));
+				return { disabledMarks: marks.filter(element => value(element) === "none").length, liveDecor: decor.filter(element => value(element) !== "none").length };
+			});
+			assert.deepEqual(pointerEvents, { disabledMarks: 0, liveDecor: 0 }, `${name}: marks take the pointer; label groups and focal outlines do not`);
 			await page.mouse.move(1, 1);
 			await frame.waitForFunction(() => !document.querySelector("[data-vpk-chart] .is-active"));
 			const left = await readState(frame);

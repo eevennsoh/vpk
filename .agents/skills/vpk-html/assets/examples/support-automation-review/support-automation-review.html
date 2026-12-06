@@ -425,7 +425,8 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
    (the iso kit's pair, declared here because chart pages do not inline iso/accent.mjs), and one highlight. The runtime marks
    the pointed, focused or tapped point .is-active and only that point changes: a face (the point, or its data-vpk-face
    children) takes the accent fill, a line (data-vpk-line) the accent stroke and never a fill, and a ramp cell (data-vpk-cell)
-   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. */
+   an accent outline over its unchanged tone, because the tone is the data. Nothing else on the chart changes. Weight, not
+   colour, tells the pointed mark from the resting focal: a 2 px face edge (focal 1), a 2.5 px cell outline (focal 1.5). */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -449,6 +450,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-face] {
 	fill: var(--ill-accent);
+	stroke-width: 2;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
@@ -458,7 +460,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
-	stroke-width: 1.5;
+	stroke-width: 2.5;
+}
+
+/* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
+.vpk-chart[data-vpk-chart-look="flat"] :is(g[aria-hidden="true"], [data-vpk-focal]):not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point])) {
+	pointer-events: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
@@ -3243,145 +3250,107 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 				<section id="story-hero" class="story-hero" aria-label="Chart for the current step">
 <div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0" data-story-figure-index="0">
 <div class="iso-stage story-figures-stage">
-<svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Connected scatter plot of support assistant resolution rate and cost per resolved contact from 2021 to 2026">
-<g data-story-figure="0"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" viewBox="0 0 680 420">
-        
-        <defs>
-          <marker id="sf0-connected-arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0 L8 4 L0 8 Z" fill="var(--ill-line)"/>
-          </marker>
-          <marker id="sf0-connected-arrow-focal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0 L8 4 L0 8 Z" fill="var(--focal)"/>
-          </marker>
-        </defs>
-
+<svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Connected scatter plot of support assistant resolution rate and cost per resolved contact, 2021 to 2026">
+<g data-story-figure="0"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 640 372" fill="none">
         <g aria-hidden="true">
-          <line x1="70" y1="320" x2="610" y2="320" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="70" y1="60" x2="70" y2="320" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="70" y1="276.7" x2="610" y2="276.7" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="70" y1="233.3" x2="610" y2="233.3" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="70" y1="190" x2="610" y2="190" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="70" y1="146.7" x2="610" y2="146.7" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="70" y1="103.3" x2="610" y2="103.3" stroke="var(--ill-guide)" stroke-width="0.7"/>
-          <line x1="178" y1="60" x2="178" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 5"/>
-          <line x1="286" y1="60" x2="286" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 5"/>
-          <line x1="394" y1="60" x2="394" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 5"/>
-          <line x1="502" y1="60" x2="502" y2="320" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 5"/>
-          <text x="70" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">40%</text>
-          <text x="178" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
-          <text x="286" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">60</text>
-          <text x="394" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">70</text>
-          <text x="502" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">80</text>
-          <text x="610" y="340" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">90</text>
-          <text x="62" y="324" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">$0</text>
-          <text x="62" y="237" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">2</text>
-          <text x="62" y="151" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">4</text>
-          <text x="62" y="64" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">6</text>
-          <text x="340" y="376" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Resolved contacts handled by assistant</text>
-          <text x="20" y="190" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" transform="rotate(-90 20 190)" text-anchor="middle">Cost per resolved contact</text>
+          <line x1="64" y1="316" x2="616" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">0</text>
+          <line x1="64" y1="232.7" x2="616" y2="232.7" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="236.7" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">2</text>
+          <line x1="64" y1="149.3" x2="616" y2="149.3" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="153.3" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">4</text>
+          <line x1="64" y1="66" x2="616" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">6</text>
+          <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Cost per resolved contact, $</text>
+          <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">40</text>
+          <text x="174.4" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50</text>
+          <text x="284.8" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">60</text>
+          <text x="395.2" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">70</text>
+          <text x="505.6" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">80</text>
+          <text x="616" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">90</text>
+          <text x="340" y="358" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Contacts resolved by the assistant, %</text>
         </g>
-
-        <g class="vpk-chart-series" data-series="assistant-path" aria-label="support assistant yearly path">
-          <line style="--vpk-draw-length: 72; --vpk-stagger-index: 1;" x1="91.6" y1="94.7" x2="156.4" y2="112" stroke="var(--ill-ink50)" stroke-width="1.4" stroke-linecap="round" marker-end="url(#sf0-connected-arrow-muted)"/>
-          <line style="--vpk-draw-length: 82; --vpk-stagger-index: 2;" x1="156.4" y1="112" x2="232" y2="138" stroke="var(--ill-ink50)" stroke-width="1.4" stroke-linecap="round" marker-end="url(#sf0-connected-arrow-muted)"/>
-          <line style="--vpk-draw-length: 91; --vpk-stagger-index: 3;" x1="232" y1="138" x2="318.4" y2="164" stroke="var(--ill-line)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#sf0-connected-arrow-muted)"/>
-          <line style="--vpk-draw-length: 141; --vpk-stagger-index: 4;" x1="318.4" y1="164" x2="448" y2="216" stroke="var(--focal)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#sf0-connected-arrow-focal)"/>
-          <line style="--vpk-draw-length: 78; --vpk-stagger-index: 5;" x1="448" y1="216" x2="523.6" y2="229" stroke="var(--ill-line)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#sf0-connected-arrow-muted)"/>
-
-          <circle data-series="assistant-path" style="--vpk-stagger-index: 1;" cx="91.6" cy="94.7" r="4.5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5" aria-label="2021, 42 percent resolved by assistant, 5.2 dollars per resolved contact" data-tooltip="2021 · 42% resolved · $5.20 per resolved contact"/>
-          <circle data-series="assistant-path" style="--vpk-stagger-index: 2;" cx="156.4" cy="112" r="4.5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5" aria-label="2022, 48 percent resolved by assistant, 4.8 dollars per resolved contact" data-tooltip="2022 · 48% resolved · $4.80 per resolved contact"/>
-          <circle data-series="assistant-path" style="--vpk-stagger-index: 3;" cx="232" cy="138" r="4.5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5" aria-label="2023, 55 percent resolved by assistant, 4.2 dollars per resolved contact" data-tooltip="2023 · 55% resolved · $4.20 per resolved contact"/>
-          <circle data-series="assistant-path" style="--vpk-stagger-index: 4;" cx="318.4" cy="164" r="5" fill="var(--paper)" stroke="var(--focal)" stroke-width="2" aria-label="2024, 63 percent resolved by assistant, 3.6 dollars per resolved contact" data-tooltip="2024 · 63% resolved · $3.60 per resolved contact"/>
-          <circle data-series="assistant-path" style="--vpk-stagger-index: 5;" cx="448" cy="216" r="5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.5" aria-label="2025, 75 percent resolved by assistant, 2.4 dollars per resolved contact, focal segment endpoint" data-tooltip="2025 · 75% resolved · $2.40 per resolved contact"/>
-          <circle data-series="assistant-path" style="--vpk-stagger-index: 6;" cx="523.6" cy="229" r="4.5" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.5" aria-label="2026, 82 percent resolved by assistant, 2.1 dollars per resolved contact" data-tooltip="2026 · 82% resolved · $2.10 per resolved contact"/>
-
-          <text x="80" y="84" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 2;">2021</text>
-          <text x="286" y="155" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 5;">2024</text>
-          <text x="456" y="209" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 6;">2025</text>
-          <text x="532" y="225" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 7;">2026</text>
+        <g data-series="assistant-path" aria-label="Year-on-year steps">
+          <g aria-label="2021 to 2022: 6 points more resolved, 40 cents less per contact" data-tooltip="2021 → 2022 · +6 pts · −$0.40">
+            <path style="--vpk-draw-length: 69; --vpk-stagger-index: 1;" data-vpk-line d="M86.1 99.3 L152.3 116" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+          <g aria-label="2022 to 2023: 7 points more resolved, 60 cents less per contact" data-tooltip="2022 → 2023 · +7 pts · −$0.60">
+            <path style="--vpk-draw-length: 82; --vpk-stagger-index: 2;" data-vpk-line d="M152.3 116 L229.6 141" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+          <g aria-label="2023 to 2024: 8 points more resolved, 60 cents less per contact" data-tooltip="2023 → 2024 · +8 pts · −$0.60">
+            <path style="--vpk-draw-length: 92; --vpk-stagger-index: 3;" data-vpk-line d="M229.6 141 L317.9 166" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+          <g aria-label="2024 to 2025: 12 points more resolved, 1 dollar 20 less per contact, the biggest step" data-tooltip="2024 → 2025 · +12 pts · −$1.20">
+            <path style="--vpk-draw-length: 142; --vpk-stagger-index: 4;" data-vpk-line d="M317.9 166 L450.4 216" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="step-2025"/>
+          </g>
+          <g aria-label="2025 to 2026: 7 points more resolved, 30 cents less per contact" data-tooltip="2025 → 2026 · +7 pts · −$0.30">
+            <path style="--vpk-draw-length: 79; --vpk-stagger-index: 5;" data-vpk-line d="M450.4 216 L527.7 228.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
         </g>
-
-        <g style="--vpk-stagger-index: 8;" aria-hidden="true">
-          <path d="M370 178 L414 199" fill="none" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="365" y="140" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">step-change year</text>
-          <text x="365" y="155" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">+12 pts resolved, -$1.20/contact</text>
+        <g data-series="years" aria-label="Years">
+          <circle style="--vpk-stagger-index: 1;" cx="86.1" cy="99.3" r="4" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="2021: 42 percent resolved by the assistant, 5 dollars 20 per resolved contact" data-tooltip="2021 · 42% resolved · $5.20 per contact"/>
+          <circle style="--vpk-stagger-index: 2;" cx="152.3" cy="116" r="4" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="2022: 48 percent resolved by the assistant, 4 dollars 80 per resolved contact" data-tooltip="2022 · 48% resolved · $4.80 per contact"/>
+          <circle style="--vpk-stagger-index: 3;" cx="229.6" cy="141" r="4" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="2023: 55 percent resolved by the assistant, 4 dollars 20 per resolved contact" data-tooltip="2023 · 55% resolved · $4.20 per contact"/>
+          <circle style="--vpk-stagger-index: 4;" cx="317.9" cy="166" r="4" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="2024: 63 percent resolved by the assistant, 3 dollars 60 per resolved contact" data-tooltip="2024 · 63% resolved · $3.60 per contact"/>
+          <circle style="--vpk-stagger-index: 5;" cx="450.4" cy="216" r="4" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="2025: 75 percent resolved by the assistant, 2 dollars 40 per resolved contact" data-tooltip="2025 · 75% resolved · $2.40 per contact"/>
+          <circle style="--vpk-stagger-index: 6;" cx="527.7" cy="228.5" r="4" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="2026: 82 percent resolved by the assistant, 2 dollars 10 per resolved contact" data-tooltip="2026 · 82% resolved · $2.10 per contact"/>
+        </g>
+        <g style="--vpk-stagger-index: 7;" aria-hidden="true">
+          <text x="94" y="91" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">2021</text>
+          <text x="160" y="108" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">2022</text>
+          <text x="237" y="133" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">2023</text>
+          <text x="326" y="158" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">2024</text>
+          <text x="458" y="208" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">2025</text>
+          <text x="536" y="220" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">2026</text>
+          <text x="384" y="166" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">2024 → 2025: +12 pts resolved</text>
+          <text x="384" y="181" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">and −$1.20 per contact</text>
         </g>
       </svg></g>
-<g data-story-figure="1" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" viewBox="0 0 800 450">
-        
-
-        <g aria-hidden="true">
-          <line x1="70" y1="285" x2="640" y2="285" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="215" x2="640" y2="215" stroke="var(--ill-line)" stroke-width="1.1"/>
-          <line x1="70" y1="145" x2="640" y2="145" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="75" x2="640" y2="75" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="320" x2="640" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="40" x2="70" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="62" y="289" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">80</text>
-          <text x="62" y="219" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">100</text>
-          <text x="62" y="149" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">120</text>
-          <text x="62" y="79" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">140</text>
-          <text x="18" y="182" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 18 182)" text-anchor="middle">INDEX, LAUNCH=100</text>
-          <text x="646" y="211" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace">launch baseline</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="email" aria-label="Email queue">
-          <polyline style="--vpk-draw-length: 640; --vpk-stagger-index: 4;" points="70,215 165,229 260,243 355,257 450,271 545,281.5 640,292" fill="none" stroke="var(--ill-ink50)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5"/>
-          <path data-series="email" style="--vpk-stagger-index: 5;" d="M70 210 L75 215 L70 220 L65 215 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Launch 100 index" data-tooltip="Email queue · Launch · 100"/>
-          <path data-series="email" style="--vpk-stagger-index: 6;" d="M165 224 L170 229 L165 234 L160 229 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q1 96 index" data-tooltip="Email queue · Q1 · 96"/>
-          <path data-series="email" style="--vpk-stagger-index: 7;" d="M260 238 L265 243 L260 248 L255 243 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q2 92 index" data-tooltip="Email queue · Q2 · 92"/>
-          <path data-series="email" style="--vpk-stagger-index: 8;" d="M355 252 L360 257 L355 262 L350 257 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q3 88 index" data-tooltip="Email queue · Q3 · 88"/>
-          <path data-series="email" style="--vpk-stagger-index: 9;" d="M450 266 L455 271 L450 276 L445 271 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q4 84 index" data-tooltip="Email queue · Q4 · 84"/>
-          <path data-series="email" style="--vpk-stagger-index: 10;" d="M545 276.5 L550 281.5 L545 286.5 L540 281.5 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q5 81 index" data-tooltip="Email queue · Q5 · 81"/>
-          <path data-series="email" style="--vpk-stagger-index: 11;" d="M640 287 L645 292 L640 297 L635 292 Z" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.1" aria-label="Email queue Q6 78 index" data-tooltip="Email queue · Q6 · 78"/>
-          <text x="650" y="296" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 12;">Email queue 78</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="search" aria-label="Search traffic">
-          <polyline style="--vpk-draw-length: 640; --vpk-stagger-index: 3;" points="70,215 165,211.5 260,218.5 355,201 450,180 545,159 640,141.5" fill="none" stroke="var(--ill-line)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/>
-          <path data-series="search" style="--vpk-stagger-index: 4;" d="M70 209 L76 221 L64 221 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Launch 100 index" data-tooltip="Search traffic · Launch · 100"/>
-          <path data-series="search" style="--vpk-stagger-index: 5;" d="M165 205.5 L171 217.5 L159 217.5 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q1 101 index" data-tooltip="Search traffic · Q1 · 101"/>
-          <path data-series="search" style="--vpk-stagger-index: 6;" d="M260 212.5 L266 224.5 L254 224.5 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q2 99 index" data-tooltip="Search traffic · Q2 · 99"/>
-          <path data-series="search" style="--vpk-stagger-index: 7;" d="M355 195 L361 207 L349 207 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q3 104 index" data-tooltip="Search traffic · Q3 · 104"/>
-          <path data-series="search" style="--vpk-stagger-index: 8;" d="M450 174 L456 186 L444 186 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q4 110 index" data-tooltip="Search traffic · Q4 · 110"/>
-          <path data-series="search" style="--vpk-stagger-index: 9;" d="M545 153 L551 165 L539 165 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q5 116 index" data-tooltip="Search traffic · Q5 · 116"/>
-          <path data-series="search" style="--vpk-stagger-index: 10;" d="M640 135.5 L646 147.5 L634 147.5 Z" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1.1" aria-label="Search traffic Q6 121 index" data-tooltip="Search traffic · Q6 · 121"/>
-          <text x="650" y="146" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 11;">Search traffic 121</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="docs" aria-label="Self-serve docs">
-          <polyline style="--vpk-draw-length: 620; --vpk-stagger-index: 2;" points="70,215 165,204.5 260,187 355,173 450,162.5 545,155.5 640,148.5" fill="none" stroke="var(--muted-text)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3"/>
-          <rect data-series="docs" style="--vpk-stagger-index: 3;" x="66" y="211" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Launch 100 index" data-tooltip="Self-serve docs · Launch · 100"/>
-          <rect data-series="docs" style="--vpk-stagger-index: 4;" x="161" y="200.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q1 103 index" data-tooltip="Self-serve docs · Q1 · 103"/>
-          <rect data-series="docs" style="--vpk-stagger-index: 5;" x="256" y="183" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q2 108 index" data-tooltip="Self-serve docs · Q2 · 108"/>
-          <rect data-series="docs" style="--vpk-stagger-index: 6;" x="351" y="169" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q3 112 index" data-tooltip="Self-serve docs · Q3 · 112"/>
-          <rect data-series="docs" style="--vpk-stagger-index: 7;" x="446" y="158.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q4 115 index" data-tooltip="Self-serve docs · Q4 · 115"/>
-          <rect data-series="docs" style="--vpk-stagger-index: 8;" x="541" y="151.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q5 117 index" data-tooltip="Self-serve docs · Q5 · 117"/>
-          <rect data-series="docs" style="--vpk-stagger-index: 9;" x="636" y="144.5" width="8" height="8" fill="var(--paper)" stroke="var(--muted-text)" stroke-width="1.1" aria-label="Self-serve docs Q6 119 index" data-tooltip="Self-serve docs · Q6 · 119"/>
-          <text x="650" y="156" fill="var(--muted-text)" font-size="10" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 10;">Docs 119</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="ai" aria-label="AI support">
-          <polyline style="--vpk-draw-length: 660; --vpk-stagger-index: 1;" points="70,215 165,187 260,159 355,131 450,103 545,71.5 640,47" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle data-series="ai" style="--vpk-stagger-index: 2;" cx="70" cy="215" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Launch 100 index" data-tooltip="AI support · Launch · 100"/>
-          <circle data-series="ai" style="--vpk-stagger-index: 3;" cx="165" cy="187" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q1 108 index" data-tooltip="AI support · Q1 · 108"/>
-          <circle data-series="ai" style="--vpk-stagger-index: 4;" cx="260" cy="159" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q2 116 index" data-tooltip="AI support · Q2 · 116"/>
-          <circle data-series="ai" style="--vpk-stagger-index: 5;" cx="355" cy="131" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q3 124 index" data-tooltip="AI support · Q3 · 124"/>
-          <circle data-series="ai" style="--vpk-stagger-index: 6;" cx="450" cy="103" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q4 132 index" data-tooltip="AI support · Q4 · 132"/>
-          <circle data-series="ai" style="--vpk-stagger-index: 7;" cx="545" cy="71.5" r="4" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q5 141 index" data-tooltip="AI support · Q5 · 141"/>
-          <circle data-series="ai" style="--vpk-stagger-index: 8;" cx="640" cy="47" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="AI support Q6 148 index focal value" data-tooltip="AI support · Q6 · 148 · focal value"/>
-          <text x="650" y="51" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 9;">AI support 148</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="70" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Launch</text>
-          <text x="260" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
-          <text x="450" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
-          <text x="640" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Q6</text>
-        </g>
+<g data-story-figure="1" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 720 372" fill="none">
+      <g aria-hidden="true">
+        <line x1="64" y1="316" x2="552" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+        <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">60</text>
+        <line x1="64" y1="266" x2="552" y2="266" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="270" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">80</text>
+        <line x1="64" y1="166" x2="552" y2="166" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="170" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">120</text>
+        <line x1="64" y1="116" x2="552" y2="116" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="120" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">140</text>
+        <line x1="64" y1="66" x2="552" y2="66" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="70" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">160</text>
+        <text x="54" y="46" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Index, launch = 100</text>
+        <line x1="64" y1="216" x2="552" y2="216" stroke="var(--ill-line)" stroke-width="1"/>
+        <text x="54" y="220" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+        <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Launch</text>
+        <text x="144" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q1</text>
+        <text x="224" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q2</text>
+        <text x="304" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q3</text>
+        <text x="384" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q4</text>
+        <text x="464" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q5</text>
+        <text x="544" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Q6</text>
+      </g>
+      <g data-series="email" aria-label="Email queue: index 78 in Q6, down 22% since launch; quarters 96, 92, 88, 84, 81, 78" data-tooltip="Email queue · Q6 78 (−22% since launch)">
+        <polyline style="--vpk-draw-length: 520; --vpk-stagger-index: 2;" data-vpk-line points="64,216 144,226 224,236 304,246 384,256 464,263.5 544,271" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="544" cy="271" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="docs" aria-label="Self-serve docs: index 119 in Q6, up 19% since launch; quarters 103, 108, 112, 115, 117, 119" data-tooltip="Self-serve docs · Q6 119 (+19% since launch)">
+        <polyline style="--vpk-draw-length: 520; --vpk-stagger-index: 3;" data-vpk-line points="64,216 144,208.5 224,196 304,186 384,178.5 464,173.5 544,168.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="544" cy="168.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="search" aria-label="Search traffic: index 121 in Q6, up 21% since launch; quarters 101, 99, 104, 110, 116, 121" data-tooltip="Search traffic · Q6 121 (+21% since launch)">
+        <polyline style="--vpk-draw-length: 520; --vpk-stagger-index: 4;" data-vpk-line points="64,216 144,213.5 224,218.5 304,206 384,191 464,176 544,163.5" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="544" cy="163.5" r="2.5" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+      </g>
+      <g data-series="ai" aria-label="AI support: index 148 in Q6, up 48% since launch; quarters 108, 116, 124, 132, 141, 148" data-tooltip="AI support · Q6 148 (+48% since launch)">
+        <polyline style="--vpk-draw-length: 520; --vpk-stagger-index: 1;" data-vpk-line points="64,216 144,196 224,176 304,156 384,136 464,113.5 544,96" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="ai-support"/>
+        <circle cx="544" cy="96" r="2.5" fill="var(--ill-accent)" data-vpk-focal="ai-support"/>
+      </g>
+      <g style="--vpk-stagger-index: 6;" aria-hidden="true">
+        <text x="556" y="275" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Email queue 78</text>
+        <text x="556" y="179.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Self-serve docs 119</text>
+        <text x="556" y="160.5" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Search traffic 121</text>
+        <text x="556" y="100" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">AI support 148</text>
+      </g>
       </svg></g>
 <g data-story-figure="2" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 720 372" fill="none">
         <g aria-hidden="true">
@@ -3414,191 +3383,145 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
           <text x="352" y="137.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Reporting</text>
         </g>
       </svg></g>
-<g data-story-figure="3" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" viewBox="0 0 680 420">
-        
-
-        <g aria-hidden="true">
-          <text x="92" y="58" fill="var(--ink)" font-size="12" font-family="Geist Mono, monospace" font-weight="500">100 closed alert units</text>
-          <text x="92" y="74" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace">Each square represents one percent of resolved alerts.</text>
+<g data-story-figure="3" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 640 312" fill="none">
+        <g aria-label="Resolved alerts by closure type">
+          <g style="--vpk-stagger-index: 1;" data-series="automated" aria-label="Automated: 62 of 100 resolved alerts">
+            <rect x="164" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 1 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="188" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 2 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="212" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 3 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="236" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 4 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="260" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 5 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="284" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 6 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="308" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 7 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="332" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 8 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="356" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 9 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="380" y="36" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 10 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="164" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 11 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="188" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 12 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="212" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 13 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="236" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 14 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="260" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 15 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="284" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 16 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="308" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 17 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="332" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 18 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="356" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 19 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="380" y="60" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 20 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="164" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 21 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="188" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 22 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="212" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 23 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="236" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 24 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="260" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 25 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="284" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 26 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="308" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 27 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="332" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 28 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="356" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 29 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="380" y="84" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 30 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="164" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 31 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="188" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 32 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="212" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 33 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="236" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 34 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="260" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 35 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="284" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 36 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="308" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 37 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="332" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 38 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="356" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 39 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="380" y="108" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 40 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="164" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 41 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="188" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 42 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="212" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 43 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="236" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 44 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="260" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 45 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="284" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 46 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="308" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 47 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="332" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 48 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="356" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 49 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="380" y="132" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 50 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="164" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 51 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="188" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 52 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="212" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 53 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="236" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 54 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="260" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 55 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="284" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 56 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="308" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 57 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="332" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 58 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="356" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 59 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="380" y="156" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 60 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="164" y="180" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 61 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+            <rect x="188" y="180" width="20" height="20" rx="3" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="automated" aria-label="Automated: alert 62 of 62; 62 of 100 resolved alerts" data-tooltip="Automated · 62 of 100 alerts · 62%"/>
+          </g>
+          <g style="--vpk-stagger-index: 2;" data-series="guided" aria-label="Guided: 23 of 100 resolved alerts">
+            <rect x="212" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 1 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="236" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 2 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="260" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 3 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="284" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 4 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="308" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 5 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="332" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 6 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="356" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 7 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="380" y="180" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 8 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="164" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 9 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="188" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 10 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="212" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 11 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="236" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 12 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="260" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 13 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="284" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 14 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="308" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 15 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="332" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 16 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="356" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 17 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="380" y="204" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 18 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="164" y="228" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 19 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="188" y="228" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 20 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="212" y="228" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 21 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="236" y="228" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 22 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+            <rect x="260" y="228" width="20" height="20" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Guided: alert 23 of 23; 23 of 100 resolved alerts" data-tooltip="Guided · 23 of 100 alerts · 23%"/>
+          </g>
+          <g style="--vpk-stagger-index: 3;" data-series="manual" aria-label="Manual: 15 of 100 resolved alerts">
+            <rect x="284" y="228" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 1 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="308" y="228" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 2 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="332" y="228" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 3 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="356" y="228" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 4 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="380" y="228" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 5 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="164" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 6 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="188" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 7 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="212" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 8 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="236" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 9 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="260" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 10 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="284" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 11 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="308" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 12 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="332" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 13 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="356" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 14 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+            <rect x="380" y="252" width="20" height="20" rx="3" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Manual: alert 15 of 15; 15 of 100 resolved alerts" data-tooltip="Manual · 15 of 100 alerts · 15%"/>
+          </g>
         </g>
-
-        <g data-series="automated" aria-label="Automated alert closures">
-          <rect data-series="automated" style="--vpk-stagger-index: 0;" x="92" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 1 of 62" data-tooltip="Automated · unit 1 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 1;" x="114" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 2 of 62" data-tooltip="Automated · unit 2 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 2;" x="136" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 3 of 62" data-tooltip="Automated · unit 3 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 3;" x="158" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 4 of 62" data-tooltip="Automated · unit 4 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 4;" x="180" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 5 of 62" data-tooltip="Automated · unit 5 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 5;" x="202" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 6 of 62" data-tooltip="Automated · unit 6 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 6;" x="224" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 7 of 62" data-tooltip="Automated · unit 7 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 7;" x="246" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 8 of 62" data-tooltip="Automated · unit 8 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 8;" x="268" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 9 of 62" data-tooltip="Automated · unit 9 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 9;" x="290" y="282" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 10 of 62" data-tooltip="Automated · unit 10 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 10;" x="92" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 11 of 62" data-tooltip="Automated · unit 11 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 11;" x="114" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 12 of 62" data-tooltip="Automated · unit 12 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 12;" x="136" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 13 of 62" data-tooltip="Automated · unit 13 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 13;" x="158" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 14 of 62" data-tooltip="Automated · unit 14 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 14;" x="180" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 15 of 62" data-tooltip="Automated · unit 15 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 15;" x="202" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 16 of 62" data-tooltip="Automated · unit 16 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 16;" x="224" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 17 of 62" data-tooltip="Automated · unit 17 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 17;" x="246" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 18 of 62" data-tooltip="Automated · unit 18 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 18;" x="268" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 19 of 62" data-tooltip="Automated · unit 19 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 19;" x="290" y="260" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 20 of 62" data-tooltip="Automated · unit 20 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 20;" x="92" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 21 of 62" data-tooltip="Automated · unit 21 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 21;" x="114" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 22 of 62" data-tooltip="Automated · unit 22 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 22;" x="136" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 23 of 62" data-tooltip="Automated · unit 23 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 23;" x="158" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 24 of 62" data-tooltip="Automated · unit 24 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 24;" x="180" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 25 of 62" data-tooltip="Automated · unit 25 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 25;" x="202" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 26 of 62" data-tooltip="Automated · unit 26 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 26;" x="224" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 27 of 62" data-tooltip="Automated · unit 27 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 27;" x="246" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 28 of 62" data-tooltip="Automated · unit 28 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 28;" x="268" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 29 of 62" data-tooltip="Automated · unit 29 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 29;" x="290" y="238" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 30 of 62" data-tooltip="Automated · unit 30 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 30;" x="92" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 31 of 62" data-tooltip="Automated · unit 31 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 31;" x="114" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 32 of 62" data-tooltip="Automated · unit 32 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 32;" x="136" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 33 of 62" data-tooltip="Automated · unit 33 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 33;" x="158" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 34 of 62" data-tooltip="Automated · unit 34 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 34;" x="180" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 35 of 62" data-tooltip="Automated · unit 35 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 35;" x="202" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 36 of 62" data-tooltip="Automated · unit 36 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 36;" x="224" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 37 of 62" data-tooltip="Automated · unit 37 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 37;" x="246" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 38 of 62" data-tooltip="Automated · unit 38 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 38;" x="268" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 39 of 62" data-tooltip="Automated · unit 39 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 39;" x="290" y="216" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 40 of 62" data-tooltip="Automated · unit 40 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 40;" x="92" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 41 of 62" data-tooltip="Automated · unit 41 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 41;" x="114" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 42 of 62" data-tooltip="Automated · unit 42 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 42;" x="136" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 43 of 62" data-tooltip="Automated · unit 43 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 43;" x="158" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 44 of 62" data-tooltip="Automated · unit 44 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 44;" x="180" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 45 of 62" data-tooltip="Automated · unit 45 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 45;" x="202" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 46 of 62" data-tooltip="Automated · unit 46 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 46;" x="224" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 47 of 62" data-tooltip="Automated · unit 47 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 47;" x="246" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 48 of 62" data-tooltip="Automated · unit 48 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 48;" x="268" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 49 of 62" data-tooltip="Automated · unit 49 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 49;" x="290" y="194" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 50 of 62" data-tooltip="Automated · unit 50 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 50;" x="92" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 51 of 62" data-tooltip="Automated · unit 51 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 51;" x="114" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 52 of 62" data-tooltip="Automated · unit 52 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 52;" x="136" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 53 of 62" data-tooltip="Automated · unit 53 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 53;" x="158" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 54 of 62" data-tooltip="Automated · unit 54 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 54;" x="180" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 55 of 62" data-tooltip="Automated · unit 55 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 55;" x="202" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 56 of 62" data-tooltip="Automated · unit 56 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 56;" x="224" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 57 of 62" data-tooltip="Automated · unit 57 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 57;" x="246" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 58 of 62" data-tooltip="Automated · unit 58 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 58;" x="268" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 59 of 62" data-tooltip="Automated · unit 59 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 59;" x="290" y="172" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 60 of 62" data-tooltip="Automated · unit 60 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 60;" x="92" y="150" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 61 of 62" data-tooltip="Automated · unit 61 of 62 · 62%"/>
-          <rect data-series="automated" style="--vpk-stagger-index: 61;" x="114" y="150" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1" aria-label="Automated unit 62 of 62" data-tooltip="Automated · unit 62 of 62 · 62%"/>
-        </g>
-
-        <g data-series="guided" aria-label="Guided alert closures">
-          <rect data-series="guided" style="--vpk-stagger-index: 62;" x="136" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 1 of 23" data-tooltip="Guided · unit 1 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 63;" x="158" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 2 of 23" data-tooltip="Guided · unit 2 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 64;" x="180" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 3 of 23" data-tooltip="Guided · unit 3 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 65;" x="202" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 4 of 23" data-tooltip="Guided · unit 4 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 66;" x="224" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 5 of 23" data-tooltip="Guided · unit 5 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 67;" x="246" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 6 of 23" data-tooltip="Guided · unit 6 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 68;" x="268" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 7 of 23" data-tooltip="Guided · unit 7 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 69;" x="290" y="150" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 8 of 23" data-tooltip="Guided · unit 8 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 70;" x="92" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 9 of 23" data-tooltip="Guided · unit 9 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 71;" x="114" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 10 of 23" data-tooltip="Guided · unit 10 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 72;" x="136" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 11 of 23" data-tooltip="Guided · unit 11 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 73;" x="158" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 12 of 23" data-tooltip="Guided · unit 12 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 74;" x="180" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 13 of 23" data-tooltip="Guided · unit 13 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 75;" x="202" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 14 of 23" data-tooltip="Guided · unit 14 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 76;" x="224" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 15 of 23" data-tooltip="Guided · unit 15 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 77;" x="246" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 16 of 23" data-tooltip="Guided · unit 16 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 78;" x="268" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 17 of 23" data-tooltip="Guided · unit 17 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 79;" x="290" y="128" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 18 of 23" data-tooltip="Guided · unit 18 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 80;" x="92" y="106" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 19 of 23" data-tooltip="Guided · unit 19 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 81;" x="114" y="106" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 20 of 23" data-tooltip="Guided · unit 20 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 82;" x="136" y="106" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 21 of 23" data-tooltip="Guided · unit 21 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 83;" x="158" y="106" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 22 of 23" data-tooltip="Guided · unit 22 of 23 · 23%"/>
-          <rect data-series="guided" style="--vpk-stagger-index: 84;" x="180" y="106" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1" aria-label="Guided unit 23 of 23" data-tooltip="Guided · unit 23 of 23 · 23%"/>
-        </g>
-
-        <g data-series="manual" aria-label="Manual alert closures">
-          <rect data-series="manual" style="--vpk-stagger-index: 85;" x="202" y="106" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 1 of 15" data-tooltip="Manual · unit 1 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 86;" x="224" y="106" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 2 of 15" data-tooltip="Manual · unit 2 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 87;" x="246" y="106" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 3 of 15" data-tooltip="Manual · unit 3 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 88;" x="268" y="106" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 4 of 15" data-tooltip="Manual · unit 4 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 89;" x="290" y="106" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 5 of 15" data-tooltip="Manual · unit 5 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 90;" x="92" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 6 of 15" data-tooltip="Manual · unit 6 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 91;" x="114" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 7 of 15" data-tooltip="Manual · unit 7 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 92;" x="136" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 8 of 15" data-tooltip="Manual · unit 8 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 93;" x="158" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 9 of 15" data-tooltip="Manual · unit 9 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 94;" x="180" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 10 of 15" data-tooltip="Manual · unit 10 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 95;" x="202" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 11 of 15" data-tooltip="Manual · unit 11 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 96;" x="224" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 12 of 15" data-tooltip="Manual · unit 12 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 97;" x="246" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 13 of 15" data-tooltip="Manual · unit 13 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 98;" x="268" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 14 of 15" data-tooltip="Manual · unit 14 of 15 · 15%"/>
-          <rect data-series="manual" style="--vpk-stagger-index: 99;" x="290" y="84" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1" aria-label="Manual unit 15 of 15" data-tooltip="Manual · unit 15 of 15 · 15%"/>
-        </g>
-
-        <g aria-label="Direct percentage labels">
-        <g data-series="automated" style="--vpk-stagger-index: 108;">
-          <rect x="360" y="108" width="18" height="18" rx="3" fill="var(--ill-line)" fill-opacity="0.58" stroke="var(--paper)" stroke-width="1"/>
-          <text x="392" y="126" fill="var(--focal)" font-size="20" font-family="Geist Mono, monospace" font-weight="500">62%</text>
-          <text x="392" y="144" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Automated</text>
-        </g>
-        <g data-series="guided" style="--vpk-stagger-index: 109;">
-          <rect x="360" y="180" width="18" height="18" rx="3" fill="var(--ill-tone3)" stroke="var(--paper)" stroke-width="1"/>
-          <text x="392" y="198" fill="var(--ink)" font-size="20" font-family="Geist Mono, monospace">23%</text>
-          <text x="392" y="216" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Guided</text>
-        </g>
-        <g data-series="manual" style="--vpk-stagger-index: 110;">
-          <rect x="360" y="252" width="18" height="18" rx="3" fill="var(--ill-fill)" stroke="var(--ill-frame)" stroke-width="1"/>
-          <text x="392" y="270" fill="var(--ink)" font-size="20" font-family="Geist Mono, monospace">15%</text>
-          <text x="392" y="288" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Manual</text>
-        </g>
-        </g>
-
-        <g aria-hidden="true">
-          <line x1="92" y1="330" x2="580" y2="330" stroke="var(--rule)" stroke-width="0.8"/>
-          <text x="92" y="356" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace"></text>
+        <g style="--vpk-stagger-index: 4;" aria-hidden="true">
+          <text x="416" y="122" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace" font-weight="500">Automated 62%</text>
+          <text x="416" y="218" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Guided 23%</text>
+          <text x="416" y="254" fill="var(--ill-line)" font-size="12" font-family="Geist Mono, monospace">Manual 15%</text>
         </g>
       </svg></g>
-<g data-story-figure="4" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" viewBox="0 0 720 460" fill="none" font-family="Geist Mono, monospace">
-				<rect width="720" height="460" fill="var(--paper)"/>
-				<g aria-label="department outer arcs">
-				<path d="M360 78 A152 152 0 0 1 485 144" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="210" stroke-dashoffset="0">
-					
-				</path>
-				<text x="448" y="96" fill="var(--ill-line)" font-size="11" text-anchor="middle">Support</text>
-				<path d="M505 169 A152 152 0 0 1 482 322" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="255" stroke-dashoffset="0">
-					
-				</path>
-				<text x="570" y="250" fill="var(--ill-line)" font-size="11" text-anchor="middle">Engineering</text>
-				<path d="M452 349 A152 152 0 0 1 292 370" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="250" stroke-dashoffset="0">
-					
-				</path>
-				<text x="354" y="397" fill="var(--ill-line)" font-size="11" text-anchor="middle">Product</text>
-				<path d="M250 350 A152 152 0 0 1 208 184" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="260" stroke-dashoffset="0">
-					
-				</path>
-				<text x="166" y="276" fill="var(--ill-line)" font-size="11" text-anchor="middle">Sales</text>
-				<path d="M232 146 A152 152 0 0 1 330 82" fill="none" stroke="var(--ill-line)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="0">
-					
-				</path>
-				<text x="252" y="103" fill="var(--ill-line)" font-size="11" text-anchor="middle">Legal</text>
-				</g>
-				<g aria-label="handoff ribbons faded largest first">
-					<path d="M483 146 C438 174 417 210 407 260 C360 236 319 215 250 181 C294 151 339 132 360 80 Z" fill="var(--ill-tone3)" fill-opacity="0.74" stroke="var(--focal)" stroke-width="1.2" aria-label="Support to engineering, forty two handoffs">
-						
-					</path>
-					<path d="M480 318 C432 296 385 282 315 290 C307 326 299 350 292 370 C370 365 430 347 452 349 Z" fill="var(--ill-tone2)" fill-opacity="0.72" stroke="var(--ill-line)" stroke-width="1" aria-label="Engineering to product, thirty one handoffs">
-						
-					</path>
-					<path d="M211 184 C260 198 303 214 340 246 C310 270 277 306 250 350 C220 312 198 245 211 184 Z" fill="var(--ill-fill)" fill-opacity="0.78" stroke="var(--ill-ink50)" stroke-width="1" aria-label="Sales to product, twenty four handoffs">
-						
-					</path>
-					<path d="M330 82 C344 138 363 188 407 260 C385 282 361 310 292 370 C302 290 300 183 232 146 Z" fill="var(--ill-fill-alt)" fill-opacity="0.9" stroke="var(--ill-ink50)" stroke-width="1" aria-label="Legal to product, eighteen handoffs">
-						
-					</path>
-					<path d="M505 169 C457 198 419 230 407 260 C435 268 463 291 482 322 C512 275 521 220 505 169 Z" fill="var(--ill-tone1)" fill-opacity="0.92" stroke="var(--ill-guide)" stroke-width="1" aria-label="Engineering support loop, twelve handoffs">
-						
-					</path>
-				</g>
-				<g aria-hidden="true">
-					<text x="78" y="410" fill="var(--ill-ink50)" font-size="10">Ribbons are ordered by handoff volume; the largest support to engineering loop is the focal path.</text>
-				</g>
-			</svg></g>
+<g data-story-figure="4" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 720 412" fill="none">
+        <path style="--vpk-stagger-index: 1;" aria-label="Support: 54 handoffs, 12 from engineering, 42 to engineering" data-tooltip="Support · 54 handoffs · 12 from engineering, 42 to engineering" d="M363.9,56.1 A150 150 0 0 1 504.8,166.8 L493.2,169.9 A138 138 0 0 0 363.6,68 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 2;" aria-label="Engineering: 85 handoffs, 42 from support, 12 to support, 31 to product" data-tooltip="Engineering · 85 handoffs · 42 from support, 12 to support, 31 to product" d="M506.6,174.4 A150 150 0 0 1 325.5,352 L328.3,340.3 A138 138 0 0 0 494.9,176.9 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 3;" aria-label="Product: 73 handoffs, 31 from engineering, 18 from legal, 24 from sales" data-tooltip="Product · 73 handoffs · 31 from engineering, 18 from legal, 24 from sales" d="M317.9,350 A150 150 0 0 1 224.6,141.5 L235.4,146.7 A138 138 0 0 0 321.3,338.5 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 4;" aria-label="Sales: 24 handoffs, 24 to product" data-tooltip="Sales · 24 handoffs · 24 to product" d="M228.1,134.5 A150 150 0 0 1 287.4,74.7 L293.2,85.2 A138 138 0 0 0 238.7,140.3 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 5;" aria-label="Legal: 18 handoffs, 18 to product" data-tooltip="Legal · 18 handoffs · 18 to product" d="M294.4,71.1 A150 150 0 0 1 356.1,56.1 L356.4,68 A138 138 0 0 0 299.6,81.9 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 6;" aria-label="Engineering to Support: 12 handoffs" data-tooltip="Engineering → Support · 12 handoffs" d="M363.6,68 A138 138 0 0 1 402.2,74.6 Q360,206 457.8,303.4 A138 138 0 0 1 426.5,326.9 Q360,206 363.6,68 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 7;" aria-label="Engineering to Product: 31 handoffs" data-tooltip="Engineering → Product · 31 handoffs" d="M426.5,326.9 A138 138 0 0 1 328.3,340.3 Q360,206 321.3,338.5 A138 138 0 0 1 242.5,278.3 Q360,206 426.5,326.9 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 8;" aria-label="Sales to Product: 24 handoffs" data-tooltip="Sales → Product · 24 handoffs" d="M223.1,223.2 A138 138 0 0 1 235.4,146.7 Q360,206 238.7,140.3 A138 138 0 0 1 293.2,85.2 Q360,206 223.1,223.2 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 9;" aria-label="Legal to Product: 18 handoffs" data-tooltip="Legal → Product · 18 handoffs" d="M242.5,278.3 A138 138 0 0 1 223.1,223.2 Q360,206 299.6,81.9 A138 138 0 0 1 356.4,68 Q360,206 242.5,278.3 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        <path style="--vpk-stagger-index: 10;" aria-label="Support to Engineering: 42 handoffs" data-tooltip="Support → Engineering · 42 handoffs" d="M402.2,74.6 A138 138 0 0 1 493.2,169.9 Q360,206 494.9,176.9 A138 138 0 0 1 457.8,303.4 Q360,206 402.2,74.6 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" data-vpk-focal="flow"/>
+        <g style="--vpk-stagger-index: 11;" aria-hidden="true">
+          <text x="461.4" y="81.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Support</text>
+          <text x="474.8" y="327.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Engineering</text>
+          <text x="210.3" y="277" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Product</text>
+          <text x="243.5" y="94.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Sales</text>
+          <text x="321.1" y="48.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Legal</text>
+          <text x="380.1" y="91.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">12</text>
+          <text x="287.2" y="305.4" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
+          <text x="241.5" y="190.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
+          <text x="246.8" y="249.8" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">18</text>
+          <text x="475.1" y="243.8" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="flow">42</text>
+        </g>
+      </svg></g>
 </svg>
 </div>
 </div>
@@ -3629,13 +3552,13 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 			</article><article id="volume" class="story-step" data-story-step data-story-index="2" aria-labelledby="volume-heading">
 				<p class="story-step-kicker"><span class="story-step-index">03</span> / 05 <span class="story-step-time">8.0s</span></p>
 				<h2 id="volume-heading">Automations grew more than any other layer of assisted work</h2><p class="story-step-summary">Weekly automation runs went from 12k in January to 46k in November, a gain of 34k against 10k for the next layer.</p>
-				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>The layers stack, so each band’s thickness is its own volume. Core workflow is still the largest layer at 52k weekly runs. The annotation marks where automation growth passes core growth.</p></div></details>
+				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>The layers stack, so each band’s thickness is its own volume. Core workflow is still the largest layer at 52k weekly runs. The label on the automations band gives its gain, +34k.</p></div></details>
 				<a class="story-step-play" href="#volume" data-story-jump="2">View this moment <span aria-hidden="true">↗</span></a>
 				<aside class="speaker-notes" aria-hidden="true" hidden>Core workflow is still the biggest band. The claim is about growth, not size.</aside>
 			</article><article id="alerts" class="story-step" data-story-step data-story-index="3" aria-labelledby="alerts-heading">
 				<p class="story-step-kicker"><span class="story-step-index">04</span> / 05 <span class="story-step-time">12.0s</span></p>
 				<h2 id="alerts-heading">Automated remediation closes 62 of every 100 alerts</h2><p class="story-step-summary">Of resolved alerts, 62% closed automatically, 23% were guided and 15% were manual.</p>
-				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Each square is one percent of resolved alerts. The automated block reads first because it is the only category in ink. Guided and manual alerts use tone only.</p></div></details>
+				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Each square is one percent of resolved alerts. The automated block reads first because it is the only category in amber. Guided alerts are light grey and manual alerts white.</p></div></details>
 				<a class="story-step-play" href="#alerts" data-story-jump="3">View this moment <span aria-hidden="true">↗</span></a>
 			</article><article id="handoffs" class="story-step" data-story-step data-story-index="4" aria-labelledby="handoffs-heading">
 				<p class="story-step-kicker"><span class="story-step-index">05</span> / 05 <span class="story-step-time">16.0s</span></p>
@@ -3878,7 +3801,7 @@ return (win.vpkFrameLoop ??= createFrameLoop({ global: win }));
 }
 getFrameLoop(self);
 })();</script>
-<script type="application/json" data-story-figures-model>{"times":[0,4,8,12,16],"figures":[0,1,2,3,4],"labels":["Connected scatter plot of support assistant resolution rate and cost per resolved contact from 2021 to 2026","Index chart comparing percent change from launch baseline","Stacked area chart of weekly assisted runs by layer, January to November 2026","waffle chart diagram primitive","Chord diagram of ticket handoffs between departments"]}</script>
+<script type="application/json" data-story-figures-model>{"times":[0,4,8,12,16],"figures":[0,1,2,3,4],"labels":["Connected scatter plot of support assistant resolution rate and cost per resolved contact, 2021 to 2026","Index chart of four support channels from launch to Q6, each indexed to 100 at launch","Stacked area chart of weekly assisted runs by layer, January to November 2026","Waffle chart of 100 resolved alerts by how they closed","Chord diagram of ticket handoffs between support, engineering, product, sales and legal"]}</script>
 <script data-story-figures-runtime>(() => {
 	// Step figures (story-figures.mjs): one drawing per step inside #story-hero. The player seeks by time and the
 	// drawing whose step starts at or before that time shows; a chapter jump cross-fades the two drawings by the
