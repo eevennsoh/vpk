@@ -22,8 +22,9 @@ folder holds only what is Jira’s:
 - `_figures/playback.js`, `_figures/build-playback.mjs` and the six `*.iso.json`
   briefs: the earlier per-chapter iso figures. The story page does not use
   them; the script and the briefs are kept for their timings and captions.
-  `build-playback.mjs` no longer runs: its last step calls
-  `build-figure.mjs --inject`, and `--inject` is gone. To show one of these
+  Do not run `build-playback.mjs`: it rewrites the six `*.iso.json` briefs
+  first and only then fails, because it calls `build-figure.mjs --inject`
+  and `--inject` is gone. To show one of these
   drawings today, build it in `build-explorer.mjs` with
   `buildFigure({ brief, fragment: true })` and pass its `.region` to
   `buildStory()` as a step figure (`figure: { svg: region, label }`).

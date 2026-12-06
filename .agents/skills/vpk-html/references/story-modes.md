@@ -13,7 +13,7 @@ Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#the-kit)
 | X Threads | `lifeline` | Lifeline vertical timeline of every step; figure pinned right from 1024px, stacked above the timeline below (the kit does not hide it) | vertical rail |
 | Video | `theater` | one viewport, no scrollbars; Page’s columns from 1024px, figure and timeline only below | horizontal ruler centred at the bottom |
 
-From 1024px every mode shares the columns of [paper system](paper-system.md) § 3; all share its rail and tooltips (§ 5). Switching modes keeps the exact player time. Slides, X Threads and wide Video hide the intro header.
+From 1024px every mode shares the columns of [paper system](paper-system.md) § 3; all share its rail and tooltips (§ 5). Switching modes keeps the exact player time, with one exception: entering Video when the time has run past the player’s `duration` (a hero’s `loop` keeps the clock going after it) seeks to 0, so Video always starts inside its timeline (`video-view.js`). Slides, X Threads and wide Video hide the intro header.
 
 Every mode also carries the document actions in the rail’s tools group, after Sources and before the theme (`story-actions.js`, `story-actions.css`):
 

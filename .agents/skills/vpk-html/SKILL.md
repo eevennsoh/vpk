@@ -14,7 +14,7 @@ The kit imports VPK app code (`components/ui-custom/hooks/magnetic-proximity-mod
 
 A story is a list of **steps** read beside one **figure**. From 1024px the steps sit in a reading column on the left and the figure is pinned on the right; below 1024px the figure sits above the text. Each step has a `time`, and one player clock drives the figure, the chapter rail and the text: scrolling a step into view seeks the figure to that step’s time.
 
-The reader picks one of four **modes** inside the document, and switching keeps the player time:
+The reader picks one of four **modes** inside the document. Switching keeps the player time, except that entering Video after the time has run past the player’s `duration` (a hero’s `loop` runs on after it) starts Video at 0:
 
 | Label | Id | What the reader gets |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ Completion criterion:
 
 ## Phase D: Figure
 
-Step figures: give each step its `figure`, an asset (`{ asset: 'diagrams/<name>.html', label }`, with `replace` for its `{{placeholders}}` and generic sublabels) or inline SVG redrawn from the material when the asset’s numbers are not yours. Asset `aria-label`s are generic, so always pass `label`. A hero: write `_figures/<id>.hero.mjs` per [figure engines](references/figure-engines.md) and pass it as `hero` with a `player`; draw per [figure fidelity](references/figure-fidelity.md) and move per [figure motion](references/figure-motion.md), never inventing a state the reference never shows.
+Step figures: give each step its `figure`, an asset (`{ asset: 'diagrams/<name>.html', label }`, with `replace` for its `{{placeholders}}` and generic sublabels) or inline SVG redrawn from the material when the asset’s numbers are not yours. Asset `aria-label`s are generic, so always pass `label`. A hero: write `_figures/<id>.hero.mjs` per [figure engines](references/figure-engines.md), pass `hero` as the empty region that names it (`<!-- vpk-anatomy-hero:start id="<id>" src="_figures/<id>.hero.mjs" -->` then `<!-- vpk-anatomy-hero:end id="<id>" -->`; the kit fills it) and pass a `player` with the hero’s states; draw per [figure fidelity](references/figure-fidelity.md) and move per [figure motion](references/figure-motion.md), never inventing a state the reference never shows.
 
 Run `node artifacts/vpk-html/<slug>/_figures/build.mjs` from the repository root after every edit, to the steps, the figures or the kit. It writes the whole document from nothing, so there is no HTML to patch.
 
@@ -146,7 +146,7 @@ Follow [verification](references/verification.md) in order.
 2. Capture every mode at three steps, light and dark, 1440 and 390 wide, plus print and reduced motion, with the script in [verification § 3](references/verification.md#3-capture-every-mode-at-three-steps), and look at every frame at full size.
 3. A hero also gets the wheel-scroll and time-sweep tests of [verification § 6–7](references/verification.md#6-scroll-to-the-end-with-the-wheel-not-seek).
 
-Download, Publish and synced notes appear only when a VPK host serves the file; from disk they are correctly hidden. When the user needs them, check them at `/html?page=local/artifacts/vpk-html/<slug>/<slug>.html` on this worktree’s dev origin.
+Download appears wherever the file is served over http(s), GitHub Pages included; Publish and synced notes need a VPK host. From disk all three are correctly hidden. When the user needs the host actions, check them at `/html?page=local/artifacts/vpk-html/<slug>/<slug>.html` on this worktree’s dev origin.
 
 **Stop.** Show the contact sheets and wait for the user’s call. With nobody to ask, list the sheet paths under Frames shown, report NOT VERIFIED with “no user review” under Not verified, and continue to Phase F.
 

@@ -215,6 +215,19 @@ function readNotesStore(fsModule, notesPath) {
 	}
 }
 
+// A page's entry is { notes, revision }. Entries written before revisions existed are plain strings and read as the
+// lowest revision, so the first revisioned save replaces them.
+function readNotesEntry(store, pagePath) {
+	const entry = store[pagePath];
+	if (typeof entry === "string") {
+		return { notes: entry, revision: 0 };
+	}
+	if (isPlainObject(entry) && typeof entry.notes === "string" && Number.isSafeInteger(entry.revision) && entry.revision >= 0) {
+		return { notes: entry.notes, revision: entry.revision };
+	}
+	return { notes: "", revision: 0 };
+}
+
 function writeNotesStore(fsModule, pathModule, notesPath, store) {
 	fsModule.mkdirSync(pathModule.dirname(notesPath), { recursive: true });
 	fsModule.writeFileSync(notesPath, `${JSON.stringify(store, null, 2)}\n`, "utf8");
@@ -374,9 +387,7 @@ function createVpkHtmlRouter({
 		}
 
 		try {
-			const store = readNotesStore(fsModule, notesPath);
-			const notes = typeof store[reference.pagePath] === "string" ? store[reference.pagePath] : "";
-			return res.json({ notes });
+			return res.json(readNotesEntry(readNotesStore(fsModule, notesPath), reference.pagePath));
 		} catch (error) {
 			return res.status(500).json({
 				error: error instanceof Error ? error.message : String(error),
@@ -394,12 +405,26 @@ function createVpkHtmlRouter({
 		if (notes === null || Buffer.byteLength(notes, "utf8") > MAX_NOTES_BYTES) {
 			return res.status(400).json({ error: "notes must be a string up to 32KB" });
 		}
+		// The revision orders a browser's saves across reloads: a save that arrives late (a PUT still in flight when the
+		// page unloaded) carries a lower revision than the keepalive save sent after it, and must not replace it.
+		const revision = req.body.revision;
+		if (!Number.isSafeInteger(revision) || revision < 1) {
+			return res.status(400).json({ error: "revision must be a positive integer" });
+		}
 
 		try {
 			const store = readNotesStore(fsModule, notesPath);
-			store[reference.pagePath] = notes;
-			writeNotesStore(fsModule, pathModule, notesPath, store);
-			return res.json({ ok: true });
+			const held = readNotesEntry(store, reference.pagePath);
+			// A repeat of the held save (same revision, same text) is acknowledged; any other save at or below the held
+			// revision is superseded, and the answer says what the server holds.
+			if (revision < held.revision || (revision === held.revision && notes !== held.notes)) {
+				return res.json({ stored: false, ...held });
+			}
+			if (revision > held.revision) {
+				store[reference.pagePath] = { notes, revision };
+				writeNotesStore(fsModule, pathModule, notesPath, store);
+			}
+			return res.json({ stored: true, notes, revision });
 		} catch (error) {
 			return res.status(500).json({
 				error: error instanceof Error ? error.message : String(error),

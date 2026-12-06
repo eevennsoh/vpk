@@ -366,7 +366,7 @@ export function mountStates(x) {
 		wake();
 	});
 	if (step) {
-		stage.addEventListener("click", e => {
+		stage.addEventListener("click", () => {
 			st.block = st.hover;
 			commitStep(stepReducer({ at: st.at }, { type: "click" }, model));
 		});

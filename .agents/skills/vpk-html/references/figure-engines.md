@@ -108,7 +108,7 @@ The tell: B2 mixed counts two rAF callbacks, or check-figures A2 warns on the ca
 
 ## 6. Files and commands
 
-Pass an empty region as `buildStory({ hero })`; `src` is relative to the document’s folder.
+Pass the hero to `buildStory()` as region markup, never the module itself: `hero` is an empty region whose `src` names the module (relative to the document’s folder), and `player` carries the hero’s `states`, `duration` and optional `loop`. The kit fills the region at build time.
 
 ```html
 <!-- vpk-anatomy-hero:start id="dial" src="_figures/dial.hero.mjs" -->

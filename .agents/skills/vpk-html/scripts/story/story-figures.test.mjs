@@ -48,6 +48,33 @@ test('single-quoted and bare attributes are read, scoped and survive into the bu
 	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+// Every tag scan reads `>` inside a quoted value, single quotes, bare values and self-closing tags the same way.
+const builtFigure = svg => buildStepFigures([{ ...steps[2], figure: svg }]);
+test('a self-closing SMIL element with `>` in a quoted value comes off the still', () => {
+	const { hero } = builtFigure('<svg viewBox="0 0 10 10" aria-label="Set"><rect x="1" y="1" width="2" height="2"><set attributeName="x" to="5" data-note="a > b"/></rect></svg>');
+	assert.ok(hero.includes('<rect x="1" y="1" width="2" height="2"></rect></svg>'), hero);
+	assert.doesNotMatch(hero, /<set\b|a > b/);
+});
+
+test('a self-closing root with `>` in a quoted value is read and nested closed', () => {
+	const { hero, model } = builtFigure('<svg viewBox="0 0 10 10" aria-label="Empty" data-note="a > b"/>');
+	assert.deepEqual(model.labels, ['Empty']);
+	assert.ok(hero.includes('<svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" viewBox="0 0 10 10" data-note="a > b"></svg></g>'), hero);
+});
+
+test('an iso drawing gets the iso CSS when a `>` in a value or a <style> comes before data-vpk-iso', () => {
+	for (const svg of [
+		'<svg viewBox="0 0 10 10" aria-label="Iso" data-note="front > back" data-vpk-iso><rect width="2" height="2"/></svg>',
+		'<svg viewBox="0 0 10 10" aria-label="Iso"><style>g > path { fill: red }</style><svg data-note=\'up > down\' data-vpk-iso=""><rect width="2" height="2"/></svg></svg>',
+	]) assert.match(builtFigure(svg).css, /svg\[data-vpk-iso\]/, svg);
+	assert.doesNotMatch(builtFigure('<svg viewBox="0 0 10 10" aria-label="Flat"><style>/* <svg data-vpk-iso> */</style><rect width="2" height="2"/></svg>').css, /svg\[data-vpk-iso\]/, 'text inside <style> is not a tag');
+});
+
+test('a bare id on a self-closing tag is collected and rewritten as the same id', () => {
+	const { hero } = builtFigure('<svg viewBox="0 0 10 10" aria-label="Bare"><defs><path id=a/></defs><use href="#a"/><rect fill="url(#a)" width=2 height=2/></svg>');
+	assert.ok(hero.includes('<defs><path id="sf0-a"/></defs><use href="#sf0-a"/><rect fill="url(#sf0-a)" width=2 height=2/>'), hero);
+});
+
 test('an iso-kit brief becomes a step figure through buildFigure({ fragment: true }), as references/illustrations.md says', async () => {
 	const { buildFigure } = await import('../iso/build-figure.mjs');
 	const built = await buildFigure({ brief: path.join(KIT, '../iso/briefs/exploded-stack.json'), fragment: true });

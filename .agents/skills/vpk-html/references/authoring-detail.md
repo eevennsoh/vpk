@@ -68,7 +68,7 @@ Every step has a finite `time`; the player clock runs from 0 to the last step’
 | Step figures | each step shows something different: a chart per finding, a diagram per part of a system, an illustration per object | minutes; no motion to author |
 | A hero | the reader must scrub one thing changing over time: a mechanism, an animation port, a product scene | hours: a hero module whose pure `model({ time })` draws any second ([figure engines](figure-engines.md)) |
 
-Pass `hero` or give steps `figure`, never both; `buildStory()` throws on the mix. A hero story passes `player` with the hero’s `states`, `duration` and optional `loop`; a step-figure story gets its player from the steps. A hero that ports product UI needs its reference frames first ([verification § 2](verification.md#2-extract-reference-frames-before-you-draw)).
+Pass `hero` or give steps `figure`, never both; `buildStory()` throws on the mix. A hero story passes `hero` as region markup, not the module: an empty `<!-- vpk-anatomy-hero:start id="<id>" src="_figures/<id>.hero.mjs" -->` … `<!-- vpk-anatomy-hero:end id="<id>" -->` region that the kit fills from the module ([figure engines § 6](figure-engines.md#6-files-and-commands)), plus `player` with the hero’s `states`, `duration` and optional `loop`; a step-figure story gets its player from the steps. A hero that ports product UI needs its reference frames first ([verification § 2](verification.md#2-extract-reference-frames-before-you-draw)).
 
 ## Step figures: assets or inline SVG
 

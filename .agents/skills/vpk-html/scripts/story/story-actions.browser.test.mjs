@@ -69,46 +69,125 @@ test('the Notes panel follows the player’s seek() and play() across chapters i
 	});
 });
 
+// A stub VPK host for the reader-note tests. Its notes route follows the backend's rule (backend/routes/vpk-html.js):
+// it keeps the highest revision, refuses a PUT without a positive integer revision, and answers what it holds. Every
+// PUT is recorded; `hold(n)` keeps the nth PUT from landing until its release is called.
+function stubHost(html) {
+	const host = { notes: '', revision: 0, puts: [], holds: new Map(), landed: [] };
+	host.hold = order => { let release; const held = new Promise(resolve => { release = resolve; }); host.holds.set(order, held); return release; };
+	host.route = async route => {
+		const request = route.request();
+		const url = new URL(request.url());
+		if (url.pathname === `/api/vpk-html/${HOST_PAGE}`) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+		if (url.pathname === '/api/vpk-html/notes' && url.searchParams.get('page') === HOST_PAGE) {
+			if (request.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ notes: host.notes, revision: host.revision }) });
+			const { notes, revision } = JSON.parse(request.postData());
+			const order = host.puts.push({ notes, revision });
+			if (host.holds.has(order)) await host.holds.get(order);
+			let status = 200, answer;
+			if (!Number.isSafeInteger(revision) || revision < 1) { status = 400; answer = { error: 'revision must be a positive integer' }; }
+			else if (revision < host.revision || (revision === host.revision && notes !== host.notes)) answer = { stored: false, notes: host.notes, revision: host.revision };
+			else { host.notes = notes; host.revision = revision; answer = { stored: true, notes, revision }; }
+			host.landed.push(order);
+			// The page that sent a held PUT may be gone by now; its answer then goes nowhere.
+			return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(answer) }).catch(() => {});
+		}
+		return route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"Not found"}' });
+	};
+	return host;
+}
+const until = (check, what, timeout = 10000) => new Promise((resolve, reject) => {
+	const started = Date.now();
+	const poll = () => (check() ? resolve() : Date.now() - started > timeout ? reject(new Error(`timed out waiting for ${what}`)) : setTimeout(poll, 10));
+	poll();
+});
+const openHosted = async (browser, host) => {
+	const opened = await open(browser, `${ORIGIN}/api/vpk-html/${HOST_PAGE}`, page => page.route(`${ORIGIN}/**`, host.route));
+	await opened.page.waitForFunction(() => !document.querySelector('button[data-story-doc="publish"]').hidden);
+	await opened.page.evaluate(() => document.querySelector('button[data-story-doc="notes"]').click());
+	return opened;
+};
+const typeNotes = (page, text, { blur = true } = {}) => page.evaluate(({ text, blur }) => {
+	const mine = document.querySelector('[data-story-notes-mine]');
+	mine.value = text;
+	mine.dispatchEvent(new Event('input', { bubbles: true }));
+	if (blur) mine.dispatchEvent(new Event('blur'));
+}, { text, blur });
+const localNotes = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), `vpk-html:notes:${HOST_PAGE}`);
+const notesStatusText = page => page.evaluate(() => document.querySelector('[data-story-notes-status]').textContent);
+
 test('reader-note saves reach the host in order, so the server ends with the latest text', { skip, timeout: 60000 }, async () => {
 	await withBrowser(async browser => {
-		const html = fs.readFileSync(FILE, 'utf8');
-		const server = { notes: '', puts: [] };
-		let releaseFirst;
-		const firstHeld = new Promise(resolve => { releaseFirst = resolve; });
-		const { page, errors } = await open(browser, `${ORIGIN}/api/vpk-html/${HOST_PAGE}`, page => page.route(`${ORIGIN}/**`, async route => {
-			const request = route.request();
-			const url = new URL(request.url());
-			if (url.pathname === `/api/vpk-html/${HOST_PAGE}`) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
-			if (url.pathname === '/api/vpk-html/notes' && url.searchParams.get('page') === HOST_PAGE) {
-				if (request.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ notes: server.notes }) });
-				const text = JSON.parse(request.postData()).notes;
-				const order = server.puts.push(text);
-				// The first save is slow: a later save must not overtake it.
-				if (order === 1) await firstHeld;
-				server.notes = text;
-				return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
-			}
-			return route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"Not found"}' });
-		}));
-		await page.waitForFunction(() => !document.querySelector('button[data-story-doc="publish"]').hidden);
-		const type = text => page.evaluate(text => {
-			const mine = document.querySelector('[data-story-notes-mine]');
-			mine.value = text;
-			mine.dispatchEvent(new Event('input', { bubbles: true }));
-			mine.dispatchEvent(new Event('blur'));
-		}, text);
-		await page.evaluate(() => document.querySelector('button[data-story-doc="notes"]').click());
-		await type('First draft');
-		await new Promise(resolve => { const check = () => (server.puts.length ? resolve() : setTimeout(check, 10)); check(); });
-		await type('Second draft');
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const releaseFirst = host.hold(1);
+		const { page, errors } = await openHosted(browser, host);
+		await typeNotes(page, 'First draft');
+		await until(() => host.puts.length === 1, 'the first PUT');
+		await typeNotes(page, 'Second draft');
 		// Give an unserialized second PUT time to overtake the held first one before releasing it.
 		await new Promise(resolve => setTimeout(resolve, 300));
 		releaseFirst();
 		await page.waitForFunction(() => document.querySelector('[data-story-notes-status]').textContent === 'Saved to VPK and this browser');
-		const local = await page.evaluate(page => JSON.parse(localStorage.getItem(`vpk-html:notes:${page}`)), HOST_PAGE);
-		assert.equal(server.notes, 'Second draft', `the server ends with the latest text (PUTs: ${JSON.stringify(server.puts)})`);
-		assert.deepEqual(server.puts, ['First draft', 'Second draft'], 'one PUT at a time, in typing order');
-		assert.deepEqual(local, { text: 'Second draft', synced: true }, 'synced only for the text the server stored');
+		assert.equal(host.notes, 'Second draft', `the server ends with the latest text (PUTs: ${JSON.stringify(host.puts)})`);
+		assert.deepEqual(host.puts.map(put => put.notes), ['First draft', 'Second draft'], 'one PUT at a time, in typing order');
+		assert.ok(host.puts[1].revision > host.puts[0].revision, 'each edit takes a higher revision');
+		assert.deepEqual(await localNotes(page), { text: 'Second draft', revision: host.puts[1].revision, synced: true }, 'synced only for the text the server stored');
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('a save still in flight at reload cannot replace the text typed after it', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const releaseA = host.hold(1);
+		const { page, errors } = await openHosted(browser, host);
+		await typeNotes(page, 'Draft A');
+		await until(() => host.puts.length === 1, 'PUT A');
+		// B waits behind A within the page, so the reload's keepalive PUT is the only way it leaves.
+		await typeNotes(page, 'Draft B');
+		await page.reload();
+		await page.waitForFunction(() => window.__vpkStory && document.querySelector('[data-vpk-story]')?.dataset.storyActionsMounted && !document.querySelector('button[data-story-doc="publish"]').hidden);
+		await until(() => host.notes === 'Draft B', 'the keepalive PUT to store B');
+		await page.waitForFunction(key => JSON.parse(localStorage.getItem(key))?.synced === true, `vpk-html:notes:${HOST_PAGE}`);
+		releaseA();
+		await until(() => host.landed.includes(1), 'PUT A to land');
+		assert.equal(host.notes, 'Draft B', `the late save does not replace the newer one (PUTs: ${JSON.stringify(host.puts)})`);
+		await page.reload();
+		await page.waitForFunction(() => window.__vpkStory && document.querySelector('[data-vpk-story]')?.dataset.storyActionsMounted && !document.querySelector('button[data-story-doc="publish"]').hidden);
+		assert.equal(await page.evaluate(() => document.querySelector('[data-story-notes-mine]').value), 'Draft B', 'after another reload the box shows B');
+		assert.equal(host.notes, 'Draft B', 'the host holds B');
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('the notes status never reads Saved while the box holds text the host has not acknowledged', { skip, timeout: 60000 }, async () => {
+	await withBrowser(async browser => {
+		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
+		const releaseA = host.hold(1);
+		const releaseB = host.hold(2);
+		const { page, errors } = await openHosted(browser, host);
+		// Record the box's text every time the status changes.
+		await page.evaluate(() => {
+			const status = document.querySelector('[data-story-notes-status]');
+			const mine = document.querySelector('[data-story-notes-mine]');
+			window.__notesLog = [];
+			new MutationObserver(() => window.__notesLog.push({ status: status.textContent, box: mine.value })).observe(status, { childList: true, characterData: true, subtree: true });
+		});
+		await typeNotes(page, 'Draft A');
+		await until(() => host.puts.length === 1, 'PUT A');
+		// B is typed while A is in flight and still waits on its debounce when A is acknowledged.
+		await typeNotes(page, 'Draft B', { blur: false });
+		releaseA();
+		await until(() => host.landed.includes(1), 'PUT A to land');
+		await until(() => host.puts.length === 2, 'PUT B after its debounce');
+		await new Promise(resolve => setTimeout(resolve, 100));
+		assert.notEqual(await notesStatusText(page), 'Saved to VPK and this browser', 'B is not acknowledged yet');
+		const beforeB = await page.evaluate(() => window.__notesLog.slice());
+		assert.deepEqual(beforeB.filter(entry => entry.status === 'Saved to VPK and this browser'), [], `no Saved while the box held unacknowledged text (${JSON.stringify(beforeB)})`);
+		assert.equal((await localNotes(page)).synced, false);
+		releaseB();
+		await page.waitForFunction(() => document.querySelector('[data-story-notes-status]').textContent === 'Saved to VPK and this browser');
+		assert.deepEqual(await localNotes(page), { text: 'Draft B', revision: host.revision, synced: true });
 		assert.deepEqual(errors, []);
 	});
 });

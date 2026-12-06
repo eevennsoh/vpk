@@ -150,7 +150,7 @@ export function mountTour(x) {
 		}
 		return next;
 	};
-	for (const b of buttons) b.addEventListener("click", e => {
+	for (const b of buttons) b.addEventListener("click", () => {
 		go({ type: "go", by: Number(b.getAttribute("data-vpk-iso-tour-go")) });
 	});
 	const onKey = e => {

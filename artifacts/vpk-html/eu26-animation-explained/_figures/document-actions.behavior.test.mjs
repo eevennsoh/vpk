@@ -39,7 +39,7 @@ const ready = () => run('wait', '--fn', 'Boolean(window.__vpkStory && window.__v
 const SERVER = `
 const http = require('node:http'), fs = require('node:fs');
 const [artifact, hostPage] = process.argv.slice(1);
-let notes = 'Rehearse the drop twice.', mode = 'ok';
+let notes = 'Rehearse the drop twice.', revision = 0, mode = 'ok';
 const log = [];
 const send = (res, status, body, type = 'application/json') => { res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
 http.createServer((req, res) => {
@@ -56,8 +56,15 @@ http.createServer((req, res) => {
 		if (url.pathname.startsWith('/api/')) log.push({ method: req.method, path: url.pathname, page: url.searchParams.get('page'), body });
 		if (url.pathname === '/api/vpk-html/notes') {
 			if (url.searchParams.get('page') !== hostPage) return send(res, 400, { error: 'Invalid vpk-html asset path' });
-			if (req.method === 'GET') return send(res, 200, { notes });
-			if (req.method === 'PUT') { notes = JSON.parse(body).notes; return send(res, 200, { ok: true }); }
+			if (req.method === 'GET') return send(res, 200, { notes, revision });
+			if (req.method === 'PUT') {
+				// The backend's rule: keep the highest revision and answer what is held.
+				const save = JSON.parse(body);
+				if (!Number.isSafeInteger(save.revision) || save.revision < 1) return send(res, 400, { error: 'revision must be a positive integer' });
+				if (save.revision < revision || (save.revision === revision && save.notes !== notes)) return send(res, 200, { stored: false, notes, revision });
+				notes = save.notes; revision = save.revision;
+				return send(res, 200, { stored: true, notes, revision });
+			}
 		}
 		if (url.pathname === '/api/vpk-html/publish-gist' && req.method === 'POST') {
 			if (mode === 'refuse') return send(res, 422, { error: 'Publish preflight failed for ' + hostPage + ': P1 secret: OpenAI API Key at offset 42' });

@@ -13,6 +13,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findJsonIslands, parseJsonIsland } from "./json-island.mjs";
+import { parseAttributes, scanTags, STORY_FIGURES_ID } from "./story/story-figures.mjs";
 
 const SKILL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -153,6 +154,21 @@ export function readFigureEngineMeta(html) {
 	return tag === undefined ? null : (/\bcontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1].trim() ?? "");
 }
 
+// A step-figure story as buildStory() writes it: the kit's story-figures container holding its stage SVG, and no engine
+// root (no element carries data-vpk-engine) anywhere in the document.
+export function isStepFigureStory(html) {
+	let container = false, stage = false;
+	for (const tag of scanTags(String(html))) {
+		if (tag.close) continue;
+		const attributes = new Map(parseAttributes(tag).map(({ name, value }) => [name.toLowerCase(), value]));
+		if (attributes.has("data-vpk-engine")) return false;
+		const classes = (attributes.get("class") ?? "").split(/\s+/);
+		if (tag.name === "div" && attributes.get("data-vpk-figure") === STORY_FIGURES_ID && classes.includes("story-figures")) container = true;
+		else if (container && tag.name === "svg" && attributes.has("data-story-figures") && classes.includes("story-figures-svg")) stage = true;
+	}
+	return container && stage;
+}
+
 export function briefContractIssues(brief, { html = null } = {}) {
 	const issues = [];
 	const error = (at, message) => issues.push(finding("content.brief", "error", at, message));
@@ -180,10 +196,9 @@ export function briefContractIssues(brief, { html = null } = {}) {
 	if (typeof html === "string") {
 		const meta = readFigureEngineMeta(html);
 		if (meta !== null && (engine ?? "none") !== meta) error("brief.figure_engine", `B9: brief.figure_engine is "${engine ?? "none"}" but the HTML records <meta name="vpk-figure-engine" content="${meta}">`);
-		// Step figures are stills in the one story-figures root, with no engine root and so no meta; an iso brief drawn
-		// as a step figure needs none.
-		const stepFigures = /\bdata-vpk-figure\s*=\s*["']story-figures["']/.test(html);
-		if (meta === null && hasEngineFigures && !(stepFigures && engine === "iso-kit")) error("brief.figure_engine", "B9: the brief plans engine figures; record the engine: <meta name=\"vpk-figure-engine\" content=\"…\">");
+		// Step figures are stills in the kit's story-figures container, with no engine root and so no meta; an iso brief
+		// drawn as a step figure needs none.
+		if (meta === null && hasEngineFigures && !(engine === "iso-kit" && isStepFigureStory(html))) error("brief.figure_engine", "B9: the brief plans engine figures; record the engine: <meta name=\"vpk-figure-engine\" content=\"…\">");
 	}
 	return issues;
 }

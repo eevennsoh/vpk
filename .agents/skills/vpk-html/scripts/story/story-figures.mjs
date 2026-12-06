@@ -17,94 +17,173 @@ export const STORY_FIGURE_VIEWBOX = Object.freeze([800, 500]);
 export const STORY_FIGURE_ASSET = /^(?:diagrams|illustrations)\/[a-z0-9][a-z0-9-]*\.html$/;
 
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const SMIL = /<(animate|animateTransform|animateMotion|set)\b[^>]*?(?:\/>|>[\s\S]*?<\/\1\s*>)/g;
+const SMIL = new Set(['animate', 'animateTransform', 'animateMotion', 'set']);
 // CSS-clock reveals from the shared chart CSS: removing them leaves each mark at its settled pose.
 const CLOCK_CLASSES = new Set(['vpk-chart-draw', 'vpk-chart-grow', 'vpk-chart-reveal', 'vpk-chart-focal-pulse', 'vpk-iso-assembling']);
 // Opening-tag attributes the nested drawing drops: its name moves to the stage, its size to the stage box, and the
 // iso id, SMIL arming and blink belong to the interactive runtime a still figure does not load.
 const DROPPED_ROOT_ATTRIBUTES = /^(?:xmlns(?::\w+)?|role|aria-label|aria-labelledby|aria-describedby|width|height|x|y|id|tabindex|data-vpk-iso-id|data-vpk-iso-blink|data-vpk-smil-[\w-]+|data-vpk-chart)$/;
 
+// Every tag scan in this file goes through scanTags, so a value is read the same way everywhere: double-quoted,
+// single-quoted or bare, with `>` allowed inside quotes. A bare value ends before `/>`, so `<path id=a/>` is a
+// self-closing path whose id is `a`. ATTRIBUTE reads one attribute with its leading whitespace; an edited attribute
+// is written back double-quoted.
+const BARE_VALUE = String.raw`(?:[^\s"'=<>\x60/]|\/(?!>))+`;
+const ATTRIBUTE_SOURCE = String.raw`(\s+)([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|(${BARE_VALUE})))?`;
+const ATTRIBUTES_SOURCE = `(?:${ATTRIBUTE_SOURCE.replace(/\((?!\?)/g, '(?:')})*`;
+const ATTRIBUTE = new RegExp(ATTRIBUTE_SOURCE, 'g');
+const OPEN_TAG = new RegExp(String.raw`<([a-zA-Z][\w:.-]*)(${ATTRIBUTES_SOURCE})(\s*\/?)>`, 'y');
+const CLOSE_TAG = /<\/([a-zA-Z][\w:.-]*)\s*>/y;
+// Elements whose content is text, not tags: CSS like `a > b` or a script's '<svg' string is never read as a tag.
+const RAW_TEXT = new Set(['script', 'style']);
+const quoted = value => `"${value.replaceAll('"', '&quot;')}"`;
+
+/**
+ * The tags of an HTML or SVG source in order, skipping comments, CDATA and raw-text content.
+ * @returns {{ name: string, close: boolean, selfClosing: boolean, start: number, end: number, attributes: string, tail: string }[]}
+ */
+export function scanTags(source) {
+	const tags = [];
+	let lower = null;
+	for (let at = source.indexOf('<'); at !== -1; at = source.indexOf('<', at)) {
+		const skip = source.startsWith('<!--', at) ? ['-->', 4] : source.startsWith('<![CDATA[', at) ? [']]>', 9] : null;
+		if (skip) {
+			const end = source.indexOf(skip[0], at + skip[1]);
+			at = end < 0 ? source.length : end + skip[0].length;
+			continue;
+		}
+		const close = source[at + 1] === '/';
+		const pattern = close ? CLOSE_TAG : OPEN_TAG;
+		pattern.lastIndex = at;
+		const match = pattern.exec(source);
+		if (!match) { at += 1; continue; }
+		const tag = { name: match[1], close, selfClosing: !close && match[3].includes('/'), start: at, end: pattern.lastIndex, attributes: close ? '' : match[2], tail: close ? '' : match[3] };
+		tags.push(tag);
+		at = tag.end;
+		if (!close && !tag.selfClosing && RAW_TEXT.has(tag.name.toLowerCase())) {
+			lower ??= source.toLowerCase();
+			const end = lower.indexOf(`</${tag.name.toLowerCase()}`, at);
+			at = end < 0 ? source.length : end;
+		}
+	}
+	return tags;
+}
+
+// The attributes of one opening tag, in order: [{ space, name, value }], value null for a bare attribute.
+export function parseAttributes(tag) {
+	return [...tag.attributes.matchAll(ATTRIBUTE)].map(([, space, name, double, single, bare]) => ({ space, name, value: double ?? single ?? bare ?? null }));
+}
+const attributeValue = (tag, name) => parseAttributes(tag).find(attribute => attribute.name === name)?.value ?? null;
+const isOpen = (tag, name) => !tag.close && tag.name.toLowerCase() === name;
+
+// Replaces tags: replace(tag, index, tags) returns undefined to keep a tag's exact bytes, or [text, end] to put text
+// in place of the source from the tag's start to `end` (the tag's own end, or a later tag's for a whole element).
+function rewriteTags(source, replace) {
+	const tags = scanTags(source);
+	let out = '', last = 0;
+	tags.forEach((tag, index) => {
+		if (tag.start < last) return;
+		const result = replace(tag, index, tags);
+		if (result === undefined) return;
+		out += source.slice(last, tag.start) + result[0];
+		last = result[1];
+	});
+	return out + source.slice(last);
+}
+
+// The end of the element an opening tag starts: its own end when self-closing, else the end of its matching close tag
+// (null when it never closes).
+function elementEnd(tags, index) {
+	const open = tags[index];
+	if (open.selfClosing) return open.end;
+	let depth = 0;
+	for (const tag of tags.slice(index)) {
+		if (tag.name !== open.name) continue;
+		if (tag.close) depth -= 1;
+		else if (!tag.selfClosing) depth += 1;
+		if (depth === 0) return tag.end;
+	}
+	return null;
+}
+
+// Rewrites attributes in every opening tag: edit(tag, name, value) returns undefined to keep one as written, null to
+// drop it, or a new value. A tag nobody edits keeps its exact bytes.
+function editedTag(tag, edit) {
+	let changed = false;
+	const next = tag.attributes.replace(ATTRIBUTE, (match, space, name, double, single, bare) => {
+		const result = edit(tag.name, name, double ?? single ?? bare ?? null);
+		if (result === undefined) return match;
+		changed = true;
+		return result === null ? '' : `${space}${name}=${quoted(result)}`;
+	});
+	return changed ? `<${tag.name}${next}${tag.tail}>` : undefined;
+}
+const editAttributes = (svg, edit) => rewriteTags(svg, tag => {
+	if (tag.close) return undefined;
+	const next = editedTag(tag, edit);
+	return next === undefined ? undefined : [next, tag.end];
+});
+
 // The first <svg> after <body> with its balanced end tag.
 export function extractSvg(html, label = 'figure') {
-	const from = Math.max(0, html.search(/<body\b/i));
-	const start = html.slice(from).search(/<svg\b/i);
+	const tags = scanTags(html);
+	const body = tags.findIndex(tag => isOpen(tag, 'body'));
+	const start = tags.findIndex((tag, index) => index > body && isOpen(tag, 'svg'));
 	if (start < 0) throw new Error(`buildStory: ${label} has no <svg>`);
-	const tags = /<(\/?)svg\b[^>]*?(\/?)>/gi;
-	tags.lastIndex = from + start;
 	let depth = 0;
-	for (let match; (match = tags.exec(html));) {
-		if (match[1]) depth -= 1;
-		else if (!match[2]) depth += 1;
-		if (depth === 0) return html.slice(from + start, match.index + match[0].length);
+	for (const tag of tags.slice(start)) {
+		if (tag.name.toLowerCase() !== 'svg') continue;
+		if (tag.close) depth -= 1;
+		else if (!tag.selfClosing) depth += 1;
+		if (depth === 0) return html.slice(tags[start].start, tag.end);
 	}
 	throw new Error(`buildStory: ${label} has an unclosed <svg>`);
 }
 
-// SVG attributes come double-quoted, single-quoted or bare. TAG matches an opening tag whose attribute values may hold
-// `>`; ATTRIBUTE reads one attribute with its leading whitespace. An edited attribute is written back double-quoted.
-const ATTRIBUTE_SOURCE = String.raw`(\s+)([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+)))?`;
-const ATTRIBUTES_SOURCE = `(?:${ATTRIBUTE_SOURCE.replace(/\((?!\?)/g, '(?:')})*`;
-const ATTRIBUTE = new RegExp(ATTRIBUTE_SOURCE, 'g');
-const TAG = new RegExp(String.raw`<([a-zA-Z][\w:.-]*)(${ATTRIBUTES_SOURCE})(\s*\/?)>`, 'g');
-const firstTag = svg => new RegExp(`^${TAG.source}`).exec(svg)[0];
-const quoted = value => `"${value.replaceAll('"', '&quot;')}"`;
-
-// The attributes of one opening tag, in order: [{ space, name, value }], value null for a bare attribute.
-export function parseAttributes(openTag) {
-	const inner = openTag.replace(/^<[a-zA-Z][\w:.-]*/, '').replace(/\/?>$/, '');
-	return [...inner.matchAll(ATTRIBUTE)].map(([, space, name, double, single, bare]) => ({ space, name, value: double ?? single ?? bare ?? null }));
-}
-
-// Rewrites attributes in every tag: edit(tag, name, value) returns undefined to keep one as written, null to drop it,
-// or a new value. A tag nobody edits keeps its exact bytes.
-function editAttributes(svg, edit) {
-	return svg.replace(TAG, (whole, tag, attributes, tail) => {
-		let changed = false;
-		const next = attributes.replace(ATTRIBUTE, (match, space, name, double, single, bare) => {
-			const result = edit(tag, name, double ?? single ?? bare ?? null);
-			if (result === undefined) return match;
-			changed = true;
-			return result === null ? '' : `${space}${name}=${quoted(result)}`;
-		});
-		return changed ? `<${tag}${next}${tail}>` : whole;
-	});
-}
-
-const attributeValue = (openTag, name) => parseAttributes(openTag).find(attribute => attribute.name === name)?.value ?? null;
-
 // A still drawing: no SMIL, no CSS-clock reveal classes, no focus stops or tooltip points, no full-canvas fill.
 export function stillSvg(svg) {
-	const canvas = new RegExp(String.raw`<rect(${ATTRIBUTES_SOURCE})\s*\/>`, 'g');
-	return editAttributes(svg.replace(SMIL, ''), (_tag, name, value) => {
-		if (name === 'class') {
-			const classes = (value ?? '').split(/\s+/).filter(Boolean);
-			const kept = classes.filter(className => !CLOCK_CLASSES.has(className));
-			return kept.length === classes.length ? undefined : kept.length ? kept.join(' ') : null;
-		}
-		if (name === 'tabindex' || name === 'data-vpk-point' || (name === 'role' && value === 'button')) return null;
-		return undefined;
-	}).replace(canvas, (rect, attributes) => {
-		const read = name => attributeValue(`<rect${attributes}>`, name);
-		return read('width') === '100%' && read('height') === '100%' ? '' : rect;
+	const withoutSmil = rewriteTags(svg, (tag, index, tags) => {
+		if (tag.close || !SMIL.has(tag.name)) return undefined;
+		const end = elementEnd(tags, index);
+		return end === null ? undefined : ['', end];
+	});
+	return rewriteTags(withoutSmil, tag => {
+		if (tag.close) return undefined;
+		if (tag.name === 'rect' && tag.selfClosing && attributeValue(tag, 'width') === '100%' && attributeValue(tag, 'height') === '100%') return ['', tag.end];
+		const next = editedTag(tag, (_tag, name, value) => {
+			if (name === 'class') {
+				const classes = (value ?? '').split(/\s+/).filter(Boolean);
+				const kept = classes.filter(className => !CLOCK_CLASSES.has(className));
+				return kept.length === classes.length ? undefined : kept.length ? kept.join(' ') : null;
+			}
+			if (name === 'tabindex' || name === 'data-vpk-point' || (name === 'role' && value === 'button')) return null;
+			return undefined;
+		});
+		return next === undefined ? undefined : [next, tag.end];
 	});
 }
 
 // Prefixes every id, and every reference to it, so several drawings can share one document.
 export function scopeSvgIds(svg, prefix) {
 	const ids = new Set();
-	for (const [openTag] of svg.matchAll(TAG)) {
-		const id = attributeValue(openTag, 'id');
+	for (const tag of scanTags(svg)) {
+		const id = tag.close ? null : attributeValue(tag, 'id');
 		if (id) ids.add(id);
 	}
 	if (!ids.size) return svg;
 	const scoped = id => (ids.has(id) ? `${prefix}${id}` : id);
-	return editAttributes(svg, (_tag, name, value) => {
+	const edited = editAttributes(svg, (_tag, name, value) => {
 		if (name === 'id' && value) return scoped(value);
 		if ((name === 'href' || name === 'xlink:href') && value?.startsWith('#') && ids.has(value.slice(1))) return `#${scoped(value.slice(1))}`;
 		return undefined;
-	})
-		.replace(/url\(\s*(['"]?)#([^\s)'"]+)\1\s*\)/g, (_match, _quote, id) => `url(#${scoped(id)})`)
-		.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (_match, open, css, close) => `${open}${css.replace(/#([A-Za-z][\w-]*)/g, (hit, id) => (ids.has(id) ? `#${scoped(id)}` : hit))}${close}`);
+	}).replace(/url\(\s*(['"]?)#([^\s)'"]+)\1\s*\)/g, (_match, _quote, id) => `url(#${scoped(id)})`);
+	return rewriteTags(edited, (tag, index, tags) => {
+		if (!isOpen(tag, 'style') || tag.selfClosing) return undefined;
+		const close = tags[index + 1];
+		if (!close?.close || close.name.toLowerCase() !== 'style') return undefined;
+		const css = edited.slice(tag.end, close.start).replace(/#([A-Za-z][\w-]*)/g, (hit, id) => (ids.has(id) ? `#${scoped(id)}` : hit));
+		return [`${edited.slice(tag.start, tag.end)}${css}`, close.start];
+	});
 }
 
 // One step figure → { svg, label, key }: the drawing as a still, its accessible name and a dedupe key.
@@ -122,7 +201,7 @@ export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' }
 		svg = svg.replaceAll(from, to);
 	}
 	if (/\{\{[^}]*\}\}/.test(svg)) throw new Error(`buildStory: figure ${spec.asset ?? 'inline'} still has a {{placeholder}}; fill it with replace`);
-	const label = spec.label ?? attributeValue(firstTag(svg), 'aria-label') ?? fallback;
+	const label = spec.label ?? attributeValue(scanTags(svg)[0], 'aria-label') ?? fallback;
 	if (!label) throw new Error(`buildStory: figure ${spec.asset ?? 'inline'} needs a label (its accessible name)`);
 	return { svg: stillSvg(svg), label, key: spec.asset ? JSON.stringify([spec.asset, spec.replace ?? {}, spec.label ?? '']) : svg };
 }
@@ -131,12 +210,12 @@ export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' }
 function nestedSvg(svg, prefix) {
 	const [width, height] = STORY_FIGURE_VIEWBOX;
 	const scopedSvg = scopeSvgIds(svg, prefix);
-	const open = firstTag(scopedSvg);
+	const open = scanTags(scopedSvg)[0];
 	const kept = parseAttributes(open)
 		.filter(({ name }) => !DROPPED_ROOT_ATTRIBUTES.test(name))
 		.map(({ name, value }) => (value === null ? ` ${name}` : ` ${name}=${quoted(value)}`))
 		.join('');
-	return `<svg x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"${kept}>${scopedSvg.slice(open.length)}`;
+	return `<svg x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"${kept}>${open.selfClosing ? '</svg>' : scopedSvg.slice(open.end)}`;
 }
 
 /**
@@ -165,7 +244,7 @@ ${layers}
 </svg>
 </div>
 </div>`;
-	const iso = figures.some(({ svg }) => /<svg\b[^>]*\sdata-vpk-iso[\s>=]/.test(svg));
+	const iso = figures.some(({ svg }) => scanTags(svg).some(tag => isOpen(tag, 'svg') && parseAttributes(tag).some(({ name }) => name === 'data-vpk-iso')));
 	const css = `${fs.readFileSync(path.join(KIT, 'story-figures.css'), 'utf8')}${iso ? `\n${RAY_TOKENS_CSS}\n${ISO_CSS}` : ''}`;
 	return { hero, label: heroLabel || 'Figure for the current step', model: { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label) }, css };
 }

@@ -227,19 +227,19 @@ test("vpk-html notes persist by validated artifact page", async (t) => {
 	await withServer(rootDir, async (baseUrl) => {
 		const empty = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
 		assert.equal(empty.status, 200);
-		assert.deepEqual(await empty.json(), { notes: "" });
+		assert.deepEqual(await empty.json(), { notes: "", revision: 0 });
 
 		const saved = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`, {
-			body: JSON.stringify({ notes: "Presenter reminder" }),
+			body: JSON.stringify({ notes: "Presenter reminder", revision: 1 }),
 			headers: { "Content-Type": "application/json" },
 			method: "PUT",
 		});
 		assert.equal(saved.status, 200);
-		assert.deepEqual(await saved.json(), { ok: true });
+		assert.deepEqual(await saved.json(), { stored: true, notes: "Presenter reminder", revision: 1 });
 
 		const loaded = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
 		assert.equal(loaded.status, 200);
-		assert.deepEqual(await loaded.json(), { notes: "Presenter reminder" });
+		assert.deepEqual(await loaded.json(), { notes: "Presenter reminder", revision: 1 });
 
 		const invalidPath = await fetch(`${baseUrl}/api/vpk-html/notes?page=scripts/build.mjs`);
 		assert.equal(invalidPath.status, 400);
@@ -247,7 +247,7 @@ test("vpk-html notes persist by validated artifact page", async (t) => {
 	}, { notesPath });
 
 	assert.deepEqual(JSON.parse(fs.readFileSync(notesPath, "utf8")), {
-		[page]: "Presenter reminder",
+		[page]: { notes: "Presenter reminder", revision: 1 },
 	});
 });
 
@@ -275,7 +275,7 @@ test("vpk-html notes validate payloads and are dev-only", async (t) => {
 	await withServer(rootDir, async (baseUrl) => {
 		const getResponse = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`);
 		const putResponse = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`, {
-			body: JSON.stringify({ notes: "hidden" }),
+			body: JSON.stringify({ notes: "hidden", revision: 1 }),
 			headers: { "Content-Type": "application/json" },
 			method: "PUT",
 		});
@@ -285,6 +285,43 @@ test("vpk-html notes validate payloads and are dev-only", async (t) => {
 		assert.equal(putResponse.status, 404);
 		assert.deepEqual(await putResponse.json(), { error: "Not available" });
 	}, { env: { NODE_ENV: "production" } });
+});
+
+test("vpk-html notes keep the highest revision, so a late older save cannot replace a newer one", async (t) => {
+	const rootDir = createFixtureRoot(t);
+	const notesPath = path.join(rootDir, "notes-output", "notes.json");
+	const page = "assets/demos/demo.html";
+	fs.mkdirSync(path.dirname(notesPath), { recursive: true });
+	// An entry written before revisions existed: a plain string.
+	fs.writeFileSync(notesPath, JSON.stringify({ [page]: "Legacy reminder" }));
+
+	await withServer(rootDir, async (baseUrl) => {
+		const url = `${baseUrl}/api/vpk-html/notes?page=${page}`;
+		const put = async (body) => {
+			const response = await fetch(url, { body: JSON.stringify(body), headers: { "Content-Type": "application/json" }, method: "PUT" });
+			return { status: response.status, body: await response.json() };
+		};
+		const get = async () => (await fetch(url)).json();
+
+		assert.deepEqual(await get(), { notes: "Legacy reminder", revision: 0 }, "a legacy string entry loads as the lowest revision");
+		assert.deepEqual(await put({ notes: "First save", revision: 1 }), { status: 200, body: { stored: true, notes: "First save", revision: 1 } }, "the first revisioned save replaces the legacy entry");
+
+		// The keepalive save (revision 3) lands before the save still in flight (revision 2).
+		assert.deepEqual(await put({ notes: "Typed before reload", revision: 3 }), { status: 200, body: { stored: true, notes: "Typed before reload", revision: 3 } });
+		assert.deepEqual(await put({ notes: "Held save", revision: 2 }), { status: 200, body: { stored: false, notes: "Typed before reload", revision: 3 } }, "a lower revision is superseded and the answer names what the server holds");
+		assert.deepEqual(await put({ notes: "Same revision, other text", revision: 3 }), { status: 200, body: { stored: false, notes: "Typed before reload", revision: 3 } });
+		assert.deepEqual(await put({ notes: "Typed before reload", revision: 3 }), { status: 200, body: { stored: true, notes: "Typed before reload", revision: 3 } }, "a repeat of the held save is acknowledged");
+		assert.deepEqual(await get(), { notes: "Typed before reload", revision: 3 });
+
+		assert.deepEqual(await put({ notes: "Later edit", revision: 4 }), { status: 200, body: { stored: true, notes: "Later edit", revision: 4 } }, "a higher revision replaces the stored text");
+
+		for (const revision of [undefined, 0, -1, 1.5, "5", null, Number.MAX_SAFE_INTEGER + 1]) {
+			assert.deepEqual(await put({ notes: "Malformed", revision }), { status: 400, body: { error: "revision must be a positive integer" } }, `revision ${String(revision)} is refused`);
+		}
+		assert.deepEqual(await get(), { notes: "Later edit", revision: 4 });
+	}, { notesPath });
+
+	assert.deepEqual(JSON.parse(fs.readFileSync(notesPath, "utf8")), { [page]: { notes: "Later edit", revision: 4 } });
 });
 
 test("vpk-html publish-gist publishes the scanned bytes after a rebuild and removes the snapshot", async (t) => {
@@ -595,11 +632,11 @@ test("T-BE4 speaker notes round-trip for local pages", async (t) => {
 	const notesPath = path.join(repoRoot, "output", "vpk-html", "notes.json");
 	await withServer(rootDir, async (baseUrl) => {
 		const page = encodeURIComponent("local/output/vpk-html-v2/spike/copy.html");
-		const put = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`, { body: JSON.stringify({ notes: "Narrate the spike." }), headers: { "Content-Type": "application/json" }, method: "PUT" });
+		const put = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`, { body: JSON.stringify({ notes: "Narrate the spike.", revision: 1 }), headers: { "Content-Type": "application/json" }, method: "PUT" });
 		assert.equal(put.status, 200);
 		const get = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
-		assert.deepEqual(await get.json(), { notes: "Narrate the spike." });
-		assert.equal(JSON.parse(fs.readFileSync(notesPath, "utf8"))["local/output/vpk-html-v2/spike/copy.html"], "Narrate the spike.");
+		assert.deepEqual(await get.json(), { notes: "Narrate the spike.", revision: 1 });
+		assert.deepEqual(JSON.parse(fs.readFileSync(notesPath, "utf8"))["local/output/vpk-html-v2/spike/copy.html"], { notes: "Narrate the spike.", revision: 1 });
 		const bad = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent("local/elsewhere/secret.html")}`);
 		assert.equal(bad.status, 400);
 	}, { env: { NODE_ENV: "development" }, notesPath, repoRoot });

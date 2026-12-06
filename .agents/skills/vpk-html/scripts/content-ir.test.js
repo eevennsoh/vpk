@@ -139,8 +139,17 @@ test("brief rules B2–B9 each fire", async t => {
 	assert.deepEqual(run(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: withMeta }), []);
 	assert.deepEqual(run(brief(), { html: page("") }), [], "absent meta means none");
 	// Iso-kit step figures are stills in the story-figures root: no engine root, so no meta to record.
-	const stepFigures = page('<div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0"></div>');
-	assert.deepEqual(run(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: stepFigures }), []);
+	const stepFigures = page('<div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0"><div class="iso-stage story-figures-stage"><svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 800 500" role="img" aria-label="Figure"><g data-story-figure="0"></g></svg></div></div><script>document.querySelector("[data-vpk-engine]")</script>');
+	assert.deepEqual(run(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: stepFigures }), [], "a real step-figure story passes without the meta");
+	// The exception is for the kit's step-figure container only: an iso engine root that names its figure story-figures,
+	// or a step-figure story that also carries an engine root, still needs the meta.
+	const isoRoot = page('<div class="vpk-iso-plate" id="story-figures-root" data-vpk-engine="iso-kit" data-vpk-figure="story-figures" data-vpk-camera="45 30" data-vpk-block><svg class="iso-svg" data-vpk-iso></svg></div>');
+	assert.match(text(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: isoRoot }), /B9: the brief plans engine figures/, "an iso root named story-figures is refused");
+	const containerOnly = page('<div class="story-figures" data-vpk-figure="story-figures"></div>');
+	assert.match(text(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: containerOnly }), /B9: the brief plans engine figures/, "the container without the kit's stage SVG is refused");
+	const mixed = stepFigures.replace("</body>", '<div class="vpk-iso-plate" data-vpk-engine="iso-kit" data-vpk-figure="flow"></div></body>');
+	assert.notEqual(mixed, stepFigures);
+	assert.match(text(brief({ figure_engine: "iso-kit", figures: [iso] }), { html: mixed }), /B9: the brief plans engine figures/, "a step-figure story with an engine root is refused");
 	assert.match(text(brief({ figure_engine: "anatomy-hero", figures: [hero] }), { html: stepFigures }), /B9: the brief plans engine figures/, "a hero still needs its meta");
 	assert.match(messages(validateEnvelope({ type: "document", lang: "en", brief: brief({ figure_engine: "both", figures: [iso, hero] }) }, { skillRoot }).findings), /^brief\.figure_engine: must be one of: none, iso-kit, anatomy-hero$/m, "a story never mixes a hero with step figures");
 	const schemaErrors = validateEnvelope({ type: "document", lang: "en", brief: brief({ figure_engine: "iso", figures: [{ id: "Bad_Id", kind: "chart", engine: "iso", job: "x" }] }) }, { skillRoot }).findings;
