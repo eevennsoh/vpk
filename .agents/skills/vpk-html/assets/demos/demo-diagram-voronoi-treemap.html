@@ -2411,38 +2411,40 @@ section,
 
     <!-- ============================================================
          DATA START
-         Share of a plot's species count, eight species; each cell's area is its share (the polygons tile the plot).
-         Oak 17.3%, Maple 8.5%, Cedar 18.9%, Fern 7.7%, Moss 16.1%, Reed 11.0%, Birch 10.6%, Sedge 9.8%.
+         Share of a plot's species count, eight species; each cell's area is its share of the rounded rectangle they tile.
+         Cedar 19%, Oak 17%, Moss 16%, Reed 11%, Birch 11%, Sedge 10%, Maple 8%, Fern 8% (total 100).
+         The cells are a power (weighted voronoi) diagram fitted until every area matches its share; each is convex.
          One accent: the Cedar cell, labelled with its share.
          ============================================================ -->
     <figure class="chart-figure">
       <svg id="voronoi-treemap-species" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Voronoi treemap of eight species’ shares of a plot count" viewBox="0 0 640 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-label="Share of the count by species">
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Oak: 17.3% of the count" data-tooltip="Oak · 17.3% of the count" points="40,34 218,20 242,134 162,204 46,174" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Maple: 8.5% of the count" data-tooltip="Maple · 8.5% of the count" points="218,20 372,47 342,158 242,134" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point data-vpk-focal="cedar" aria-label="Cedar: 18.9% of the count" data-tooltip="Cedar · 18.9% of the count" points="372,47 570,34 600,166 462,196 342,158" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Fern: 7.7% of the count" data-tooltip="Fern · 7.7% of the count" points="46,174 162,204 156,320 54,298" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Moss: 16.1% of the count" data-tooltip="Moss · 16.1% of the count" points="162,204 242,134 342,158 312,320 156,320" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Reed: 11.0% of the count" data-tooltip="Reed · 11.0% of the count" points="342,158 462,196 446,320 312,320" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Birch: 10.6% of the count" data-tooltip="Birch · 10.6% of the count" points="462,196 600,166 584,308 446,320" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="Sedge: 9.8% of the count" data-tooltip="Sedge · 9.8% of the count" points="54,298 156,320 312,320 446,320 584,308 548,350 88,352" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point data-vpk-focal="cedar" aria-label="Cedar: 19% of the count" data-tooltip="Cedar · 19% of the count" points="340.9,170.7 239.6,227.5 139.8,166.5 159.3,20 319,20" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="Oak: 17% of the count" data-tooltip="Oak · 17% of the count" points="237.4,352 80,352 77.4,351.8 74.8,351.3 72.3,350.5 70,349.3 67.8,347.9 65.9,346.1 64.1,344.2 62.7,342 61.5,339.7 60.7,337.2 60.2,334.6 60,332 60,185.5 139.8,166.5 239.6,227.5" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="Moss: 16% of the count" data-tooltip="Moss · 16% of the count" points="404.9,352 237.4,352 239.6,227.5 340.9,170.7 391.8,186.9 420.8,240.6" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="Reed: 11% of the count" data-tooltip="Reed · 11% of the count" points="580,138.7 580,235.3 420.8,240.6 391.8,186.9 454.7,112.3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="Birch: 11% of the count" data-tooltip="Birch · 11% of the count" points="580,235.3 580,332 579.8,334.6 579.3,337.2 578.5,339.7 577.3,342 575.9,344.2 574.1,346.1 572.2,347.9 570,349.3 567.7,350.5 565.2,351.3 562.6,351.8 560,352 404.9,352 420.8,240.6" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="Sedge: 10% of the count" data-tooltip="Sedge · 10% of the count" points="391.8,186.9 340.9,170.7 319,20 440.5,20 454.7,112.3" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="Maple: 8% of the count" data-tooltip="Maple · 8% of the count" points="60,185.5 60,40 60.2,37.4 60.7,34.8 61.5,32.3 62.7,30 64.1,27.8 65.9,25.9 67.8,24.1 70,22.7 72.3,21.5 74.8,20.7 77.4,20.2 80,20 159.3,20 139.8,166.5" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="Fern: 8% of the count" data-tooltip="Fern · 8% of the count" points="560,20 562.6,20.2 565.2,20.7 567.7,21.5 570,22.7 572.2,24.1 574.1,25.9 575.9,27.8 577.3,30 578.5,32.3 579.3,34.8 579.8,37.4 580,40 580,138.7 454.7,112.3 440.5,20" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
         </g>
         <g aria-hidden="true">
-          <text x="136.71" y="103.13" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Oak</text>
-          <text x="136.71" y="117.13" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">17%</text>
-          <text x="294.34" y="82.93" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Maple</text>
-          <text x="294.34" y="96.93" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">8%</text>
-          <text x="104.14" y="244.63" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Fern</text>
-          <text x="104.14" y="258.63" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">8%</text>
-          <text x="247.73" y="232.07" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Moss</text>
-          <text x="247.73" y="246.07" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">16%</text>
-          <text x="387.49" y="245.79" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Reed</text>
-          <text x="387.49" y="259.79" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">11%</text>
-          <text x="524.56" y="244.44" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Birch</text>
-          <text x="524.56" y="258.44" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">11%</text>
-          <text x="313.68" y="337.06" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Sedge 10%</text>
-          <text x="473.51" y="110.44" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="cedar">Cedar</text>
-          <text x="473.51" y="124.44" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="cedar">19%</text>
+          <text x="240.1" y="110.6" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="cedar">Cedar</text>
+          <text x="240.1" y="124.6" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="cedar">19%</text>
+          <text x="145.4" y="265.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Oak</text>
+          <text x="145.4" y="279.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">17%</text>
+          <text x="328.7" y="268.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Moss</text>
+          <text x="328.7" y="282.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">16%</text>
+          <text x="492.9" y="179.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Reed</text>
+          <text x="492.9" y="193.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">11%</text>
+          <text x="496.7" y="292.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Birch</text>
+          <text x="496.7" y="306.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">11%</text>
+          <text x="385.7" y="89.4" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Sedge</text>
+          <text x="385.7" y="103.4" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
+          <text x="104.2" y="92.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Maple</text>
+          <text x="104.2" y="106.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">8%</text>
+          <text x="516.3" y="69.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Fern</text>
+          <text x="516.3" y="83.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">8%</text>
         </g>
       </svg>
       <figcaption><strong>Cedar makes up 19% of the count; oak follows at 17% and moss at 16%.</strong> Each cell’s area is its species’ share of the count, and the cells together fill the plot.<span class="source-label" style="display:block; margin-top:6px;">Source: Illustrative species survey sample.</span></figcaption>
