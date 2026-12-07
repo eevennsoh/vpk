@@ -70,7 +70,6 @@ function SlotColumn({
 	const startValue = animateIn ? digit - spinIn * (direction || 1) : digit;
 	const current = useMotionValue(startValue);
 	const [digitState, setDigitState] = useState({ cumulative: digit, digit });
-	const initialRef = useRef(true);
 
 	if (digit !== digitState.digit) {
 		const old = digitState.digit;
@@ -87,20 +86,20 @@ function SlotColumn({
 		setDigitState({ cumulative: digitState.cumulative + diff, digit });
 	}
 
+	const target = isPresent ? digitState.cumulative : digitState.cumulative + spinIn * (direction || 1);
+	const animationDelay = isPresent ? delay : 0;
+
 	useEffect(() => {
-		if (!isPresent) {
-			const spinOut = Math.max(digit, 1);
-			animate(current, digitState.cumulative + spinOut * (direction || 1), { ...transition });
-			return;
-		}
-
-		if (initialRef.current) {
-			initialRef.current = false;
-			if (!animateIn) return;
-		}
-
-		animate(current, digitState.cumulative, { ...transition, delay });
-	});
+		if (current.get() === target) return;
+		// Let the surrounding render finish before Motion starts the roll's clock.
+		const frame = window.requestAnimationFrame(() => {
+			animate(current, target, { ...transition, delay: animationDelay });
+		});
+		return () => {
+			window.cancelAnimationFrame(frame);
+			current.stop();
+		};
+	}, [animationDelay, current, target, transition]);
 
 	return (
 		<span style={{ display: "inline-block", position: "relative", verticalAlign: "top" }}>

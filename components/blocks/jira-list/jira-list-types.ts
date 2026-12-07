@@ -131,6 +131,7 @@ export interface JiraListProps {
 	groupHeaders?: ReadonlyMap<string, readonly import("./jira-list-grouping").JiraListGroupHeading[]>;
 	trailingGroupHeaders?: readonly import("./jira-list-grouping").JiraListGroupHeading[];
 	showPullRequests?: boolean;
+	showColumnInsertion?: boolean;
 	addAgentLabel?: string;
 	activeIssueKey?: string;
 	ariaLabel?: string;

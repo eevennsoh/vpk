@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import CheckMarkIcon from "@atlaskit/icon/core/check-mark";
 import ChevronLeftIcon from "@atlaskit/icon/core/chevron-left";
@@ -19,12 +19,10 @@ import { motionDuration } from "@/lib/motion";
 import { CardWhy } from "./card-why";
 import type { SwipeDirection } from "./use-deck";
 
-/** How many frames to look for the previewed field before giving up (it renders a commit or two after the preview is set). */
-const ANCHOR_SEARCH_FRAMES = 30;
-
 type ToolbarAnchor = HTMLElement | { getBoundingClientRect: () => DOMRect; contextElement?: Element };
 
-function holdAnchor(anchor: HTMLElement): ToolbarAnchor {
+function holdAnchor(anchor: ToolbarAnchor | null): ToolbarAnchor | null {
+	if (!(anchor instanceof HTMLElement) || !anchor.isConnected) return anchor;
 	const bounds = anchor.getBoundingClientRect();
 	const context = anchor.closest<HTMLElement>('[aria-label="Description editor"]') ?? anchor.parentElement;
 	const origin = context?.getBoundingClientRect();
@@ -36,18 +34,6 @@ function holdAnchor(anchor: HTMLElement): ToolbarAnchor {
 			return new DOMRect(bounds.x + current.x - origin.x, bounds.y + current.y - origin.y, bounds.width, bounds.height);
 		},
 	};
-}
-
-/**
- * Where a suggestion lands on the work item: a detail's value row (steadier than its sliding highlight), or the
- * field's own dashed preview box (the description).
- */
-function findPreviewAnchor(field: SuggestionFieldId): HTMLElement | null {
-	const found = document.querySelector<HTMLElement>(`[data-field-id="${field}"] [data-project-butter-detail-value-row]`)
-		?? document.querySelector<HTMLElement>(`[data-suggestion-preview="${field}"]`);
-	// A field still folded away (zero size) is not a place to sit yet; keep looking until it has room on screen.
-	const bounds = found?.getBoundingClientRect();
-	return found && bounds && bounds.width > 0 && bounds.height > 0 ? found : null;
 }
 
 function ToolbarButton({ label, hint = label, disabled = false, onClick, children }: Readonly<{ label: string; hint?: string; disabled?: boolean; onClick: () => void; children: React.ReactNode }>) {
@@ -91,44 +77,30 @@ export function JiraInlineSuggestions({ feed, onComplete, onDecide }: Readonly<{
 	const previewId = done ? undefined : current?.id;
 	const previewText = current?.valueText;
 	const onPreview = feed.onPreviewCard;
+	const onAnchorReady = useCallback((element: HTMLElement) => {
+		setAnchor(element);
+		if (travelTimer.current) clearTimeout(travelTimer.current);
+		travelTimer.current = setTimeout(() => { setTravelling(false); travelTimer.current = null; }, motionDuration.medium * 1000);
+	}, []);
 	useEffect(() => {
-		onPreview?.(previewId && previewText !== undefined ? { id: previewId, valueText: previewText } : null);
-	}, [onPreview, previewId, previewText]);
+		onPreview?.(previewId && previewText !== undefined ? { id: previewId, valueText: previewText, onAnchorReady } : null);
+	}, [onAnchorReady, onPreview, previewId, previewText]);
 	useEffect(() => () => onPreview?.(null), [onPreview]);
 	useEffect(() => () => { if (settleTimer.current) clearTimeout(settleTimer.current); }, []);
 	useEffect(() => () => { if (travelTimer.current) clearTimeout(travelTimer.current); }, []);
 	useEffect(() => { if (done) onComplete(); }, [done, onComplete]);
-	// Follow the preview to its field once it has rendered there.
-	useEffect(() => {
-		if (!previewId) return undefined;
-		let frames = 0;
-		let raf = 0;
-		const look = () => {
-			const found = findPreviewAnchor(previewId);
-			if (found || frames >= ANCHOR_SEARCH_FRAMES) {
-				setAnchor(found);
-				if (travelTimer.current) clearTimeout(travelTimer.current);
-				travelTimer.current = setTimeout(() => { setTravelling(false); travelTimer.current = null; }, motionDuration.medium * 1000);
-			}
-			else {
-				frames += 1;
-				raf = requestAnimationFrame(look);
-			}
-		};
-		raf = requestAnimationFrame(look);
-		return () => cancelAnimationFrame(raf);
-	}, [previewId]);
 	if (!current || done) return null;
 
 	const page = (step: 1 | -1) => {
 		setWhyOpen(false);
+		setAnchor(holdAnchor(anchor));
 		setTravelling(true);
 		setPosition(index + step);
 	};
 	const decide = (accept: boolean) => {
 		if (settling) return;
 		setWhyOpen(false);
-		if (anchor instanceof HTMLElement) setAnchor(holdAnchor(anchor));
+		setAnchor(holdAnchor(anchor));
 		if (pending.length === 1) setCompleted(current);
 		else setTravelling(true);
 		if (!reducedMotion) {

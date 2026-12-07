@@ -357,7 +357,11 @@ function JiraDropzoneWell({
 			}}>
 				<div
 					aria-label={renderControl ? undefined : `${label} in ${title}${selected ? ", selected drop target" : ""}`}
-					className="relative w-full overflow-visible"
+					className={cn(
+						"relative w-full overflow-visible",
+						// The selected tint can be translucent where the control overlaps cards.
+						renderControl && active ? "rounded-lg bg-surface" : null,
+					)}
 					{...dropTargetAttributes}
 					data-board-agent-session-column-title={title}
 					data-exclusive-winner={exclusiveWinner || undefined}

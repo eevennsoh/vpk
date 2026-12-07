@@ -24,5 +24,5 @@ export function AgentReplyProgress({ startedAtMs }: Readonly<{ startedAtMs: numb
 
 export function ProjectButterAgentReplyAction({ onPublish, reply }: Readonly<{ onPublish: (id: string) => void; reply: JiraActivityReply }>) {
 	if (reply.visibility !== "private" || reply.generationStartedAtMs !== undefined) return null;
-	return <Button onClick={() => onPublish(reply.id)} size="compact" type="button" variant="outline">Add reply</Button>;
+	return <Button onClick={() => onPublish(reply.id)} size="compact" type="button" variant="outline">Make visible</Button>;
 }

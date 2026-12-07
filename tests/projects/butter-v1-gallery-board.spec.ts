@@ -210,6 +210,59 @@ test("selecting a gallery item animates its highlight", { tag: "@smoke" }, async
 	expect(painted.y + painted.height).toBeGreaterThanOrEqual(item.y + item.height - 1);
 });
 
+test("Inline suggestion controls follow the active field after visiting the Work item gallery", { tag: "@smoke" }, async ({ page }) => {
+	await page.setViewportSize({ width: 1800, height: 1100 });
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-motion"));
+	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Change assignee", exact: true })).toBeVisible();
+
+	await page.getByRole("button", { name: "Select AI suggestions", exact: true }).click();
+	await page.getByRole("button", { name: "Inline", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Accept description", exact: true })).toBeInViewport();
+	const next = page.getByRole("button", { name: "Next suggestion", exact: true });
+	await next.click();
+
+	const assignee = page.getByRole("group", { name: "Assignee field", exact: true });
+	await expect(assignee.getByText("Robi Lopez", { exact: true })).toBeVisible();
+	const toolbar = page.getByLabel("AI suggestion for assignee, 5 left to review");
+	await expect.poll(async () => {
+		const [row, controls] = await Promise.all([
+			assignee.locator("[data-project-butter-detail-value-row]").boundingBox(),
+			toolbar.boundingBox({ timeout: 500 }).catch(() => null),
+		]);
+		if (!row || !controls) return null;
+		return [Math.round(controls.x + controls.width - row.x - row.width), Math.round(controls.y - row.y - row.height)];
+	}).toEqual([0, 4]);
+	await expect(next).toBeFocused();
+
+	await next.press("Enter");
+	await expect(page.getByRole("button", { name: "Show less details", exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Accept due date", exact: true })).toBeInViewport();
+	await page.getByRole("button", { name: "Previous suggestion", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Accept assignee", exact: true })).toBeInViewport();
+});
+
+test("the Butter Motion board opens Rovo chat from the corner launcher", { tag: "@smoke" }, async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(appUrl("/butter-motion"));
+	await expect(page.getByRole("button", { name: "Select Board", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await expect(page.getByRole("button", { name: "Close gallery", exact: true })).toBeVisible();
+
+	const launcher = page.getByRole("button", { name: "Open Rovo chat", exact: true });
+	await launcher.click();
+	const chat = page.locator('[data-rovo-chat-placement="floating"]');
+	await expect(chat.getByRole("textbox", { name: "Chat message input", exact: true })).toBeVisible();
+	await chat.getByRole("button", { name: "Close", exact: true }).click();
+	await expect(launcher).toBeVisible();
+
+	await page.getByRole("button", { name: "Select Card", exact: true }).click();
+	await expect(launcher).toBeHidden();
+	await page.getByRole("button", { name: "Select Board", exact: true }).click();
+	await expect(launcher).toBeVisible();
+});
+
 test("the standalone board hides an open sidebar chat and restores its draft", { tag: "@smoke" }, async ({ page }) => {
 	await page.setViewportSize({ width: 1600, height: 1000 });
 	await page.emulateMedia({ reducedMotion: "reduce" });

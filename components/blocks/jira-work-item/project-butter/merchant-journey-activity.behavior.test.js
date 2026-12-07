@@ -41,7 +41,7 @@ function renderJourney(extra = {}) {
 	return renderComponent({ entry: "components/blocks/jira-work-item/project-butter/project-butter-jira-work-item.tsx", exportName: "ProjectButterJiraWorkItem", props: { ...props, ...extra }, mocks });
 }
 
-test("adding the generated acknowledgment publishes it and keeps it published", async () => {
+test("making the generated acknowledgment visible keeps it published", async () => {
 	const view = await renderComponent({
 		entry: "components/blocks/jira-work-item/project-butter/project-butter-jira-work-item.tsx",
 		exportName: "ProjectButterJiraWorkItem",
@@ -51,13 +51,13 @@ test("adding the generated acknowledgment publishes it and keeps it published", 
 	});
 	const reply = () => document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"] [aria-label="Replies"]');
 	assert.match(reply().textContent, /Only visible to you/u);
-	await view.click(view.getByRole("button", { name: "Add reply" }));
-	assert.doesNotMatch(reply().textContent, /Only visible to you/u);
-	assert.equal(view.queryByRole("button", { name: "Add reply" }) === null, true);
+	await view.click(view.getByRole("button", { name: "Make visible" }));
+	assert.equal(reply().querySelector('[data-visibility-metadata] [role="status"]')?.textContent, "Visible to everyone");
+	assert.equal(view.queryByRole("button", { name: "Make visible" }) === null, true);
 	await view.rerender({ ...props, journeyPhase: "pr" });
 	const acknowledgment = [...reply().children].find((item) => item.textContent.includes("I'm looking into this issue now"));
 	assert.ok(acknowledgment, "the published acknowledgment stays in the thread");
-	assert.doesNotMatch(acknowledgment.textContent, /Only visible to you/u);
+	assert.equal(acknowledgment.querySelector('[data-visibility-metadata] [role="status"]')?.textContent, "Visible to everyone");
 	const update = [...reply().children].find((item) => item.textContent.includes("I added the guided SDK v2 quickstart"));
 	assert.match(update?.textContent ?? "", /Only visible to you/u, "the next agent update starts private until it is added");
 	await view.unmount();

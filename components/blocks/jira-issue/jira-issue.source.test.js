@@ -976,12 +976,12 @@ test("Jira issue agent activity chin splits into one row per agent only when ask
 	assert.match(SOURCE, /agentActivityLayout = "merged",/);
 	assert.match(SOURCE, /<JiraIssueAgentActivityRows[\s\S]*layout=\{agentActivityLayout\}/);
 	assert.match(AGENT_ACTIVITY_SOURCE, /layout\?: JiraIssueAgentActivityLayout;/u);
-	assert.match(AGENT_ACTIVITY_SOURCE, /const rowGroups = groupJiraIssueAgentActivityRows\(activities, layout\);/u);
+	assert.match(AGENT_ACTIVITY_SOURCE, /const rowGroups = groupJiraIssueAgentActivityRows\(activities, layout, instantSessionTransfer\);/u);
 	// Split rows reuse the single-agent row verbatim, which is what makes each
 	// row show its own avatar and cycling status.
 	assert.match(AGENT_ACTIVITY_SOURCE, /<JiraIssueAgentActivityRow\s*\n\s*activities=\{rowGroup\.activities\}/u);
 	assert.match(MODEL_SOURCE, /export type JiraIssueAgentActivityLayout = "merged" \| "split";/u);
-	assert.match(MODEL_SOURCE, /if \(layout === "split"\) \{[\s\S]*activeActivities\.map\(\(activity\) => \(\{ activities: \[activity\], key: activity\.id \}\)\)/u);
+	assert.match(MODEL_SOURCE, /if \(layout === "split"\) \{[\s\S]*rowActivities\.map\(\(activity\) => \(\{ activities: \[activity\], key: activity\.id \}\)\)/u);
 });
 
 test("agent session chins never open Rovo chat directly", () => {

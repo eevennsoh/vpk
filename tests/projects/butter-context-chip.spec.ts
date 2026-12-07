@@ -81,9 +81,8 @@ for (const view of ["Timeline", "Agent sessions"] as const) {
 		await page.getByRole("button", { name: "Select Work item", exact: true }).click();
 		await page.getByRole("button", { name: "Close gallery", exact: true }).click();
 		const activity = page.getByRole("region", { name: "Activity", exact: true });
-		await activity.getByRole("tab", { name: view, exact: true }).click();
+		await activity.getByRole("button", { name: view, exact: true }).click();
 		const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
-		await thread.getByRole("button", { name: view === "Timeline" ? /Show 4 more/u : "Show replies" }).click();
 		const form = page.getByRole("form", { name: "Comment editor" });
 		const editor = form.getByRole("textbox", { name: "Comment editor" });
 		const chip = form.getByTestId("reply-target-chip");
@@ -96,8 +95,8 @@ for (const view of ["Timeline", "Agent sessions"] as const) {
 		const longMessage = "The step controls are reachable by keyboard, but the error summary needs focus.";
 		const truncatedExcerpt = "The step controls are reachable by keyboard, but the error summary needs…";
 		for (const [message, excerpt] of [
-			["Did you check the account setup step?", "Did you check the account setup step?"],
-			["Yes. The validation messages need to explain how to recover from an error.", "Yes."],
+			["Venn, did you check whether the form keeps what people entered?", "Venn, did you check whether the form keeps what people entered?"],
+			["Yes. The values stay in the form after a failed submission. The error messages still need to tell people what to change before they retry.", "Yes."],
 			[longMessage, truncatedExcerpt],
 		]) {
 			const row = replies.locator(":scope > div").filter({ hasText: message });
@@ -114,7 +113,6 @@ for (const view of ["Timeline", "Agent sessions"] as const) {
 		await expect(context.getByText(longMessage, { exact: true })).toBeVisible();
 		await page.keyboard.press("Escape");
 		await form.getByRole("button", { name: "Submit", exact: true }).click();
-		await expect(thread.getByRole("button", { name: /Show 5 more/u })).toHaveAttribute("aria-expanded", "false");
 		const sentReply = replies.locator(":scope > div").filter({ has: page.getByText("Keep this draft", { exact: true }) });
 		const quote = sentReply.locator("blockquote");
 		await expect(quote).toHaveText(truncatedExcerpt);

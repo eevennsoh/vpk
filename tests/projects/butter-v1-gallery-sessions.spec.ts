@@ -28,6 +28,38 @@ test("Butter Motion keeps agent sessions usable without a single permission tab"
 	expect(renderErrors).toEqual([]);
 });
 
+test("Butter Motion rolls the visible session total when a sync batch arrives", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-motion"), { waitUntil: "domcontentloaded" });
+	const column = page.getByRole("region", { name: /^Unlink sessions,/u });
+	const ticker = column.locator("[data-agent-session-column-header] span[aria-label]");
+	await expect(ticker).toBeVisible();
+
+	const result = await ticker.evaluate(async (element) => {
+		const before = Number(element.getAttribute("aria-label"));
+		let after = before;
+		let syncedAt = 0;
+		let movingFrames = 0;
+		const began = performance.now();
+		while (performance.now() - began < 10_000) {
+			const frame = await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+			after = Number(element.getAttribute("aria-label"));
+			if (after <= before) continue;
+			syncedAt ||= frame;
+			const glyphs = [...element.querySelectorAll<HTMLElement>('span[aria-hidden="true"]')];
+			if (glyphs.some((glyph) => {
+				const y = Math.abs(new DOMMatrix(getComputedStyle(glyph).transform).m42);
+				return y >= 3 && y < glyph.offsetHeight;
+			})) movingFrames++;
+			if (frame - syncedAt > 600) break;
+		}
+		return { before, after, movingFrames };
+	});
+
+	expect(result.after).toBeGreaterThan(result.before);
+	expect(result.movingFrames).toBeGreaterThan(1);
+});
+
 test("Butter v1 can compare team sessions and switch back to the other permissions", async ({ page }) => {
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();

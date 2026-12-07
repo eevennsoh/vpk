@@ -3,6 +3,26 @@ import { appUrl } from "@/tests/helpers/origin";
 
 test.use({ actionTimeout: 7000, ignoreHTTPSErrors: true });
 
+test("Butter Motion does not offer column insertion", async ({ page }) => {
+	await page.setViewportSize({ width: 1800, height: 1100 });
+	await page.goto(appUrl("/butter-motion"));
+	await page.getByRole("button", { name: "Select List", exact: true }).click();
+	await page.getByRole("button", { name: "Close gallery" }).click();
+	const list = page.getByTestId("jira-list");
+	const header = list.getByRole("columnheader", { name: /^Agent sessions/ });
+	const bounds = await header.boundingBox();
+	if (!bounds) throw new Error("Expected a measurable Agent sessions header");
+	await page.mouse.move(bounds.x + bounds.width - 1, bounds.y + bounds.height / 2);
+	await expect(list.getByRole("button", { name: /^Add column/ })).toHaveCount(0);
+	await expect(list.locator("[data-boundary-line]")).toHaveCount(0);
+	await expect(page.getByRole("tooltip", { name: "Add column" })).toHaveCount(0);
+	const createRow = list.getByRole("button", { name: "Create work item after PAY-118", exact: true });
+	await createRow.focus();
+	await expect(createRow).toBeFocused();
+	await createRow.press("Enter");
+	await expect(page.getByRole("textbox", { name: "New work item summary" })).toBeFocused();
+});
+
 for (const height of [900, 1800]) test(`the column line reaches the bottom of the gallery list at ${height}px`, async ({ page }) => {
 	await page.setViewportSize({ width: 1800, height });
 	await page.goto(appUrl("/butter-v1"));

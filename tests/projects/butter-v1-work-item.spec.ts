@@ -771,11 +771,12 @@ test("gallery session cards open the selected agent in floating Rovo chat", asyn
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Work item" }).click();
 	const workItem = page.getByRole("region", { name: "Work item full screen view" });
-	await workItem.getByRole("button", { name: /^Review the onboarding flow Cursor, used by Venn/ }).click();
+	await workItem.getByRole("button", { name: "Review the onboarding flow", exact: true }).click();
 	const chat = page.locator('[data-rovo-chat-placement="floating"]');
 	await expect(chat).toBeVisible();
 	await expect(chat).toContainText("Cursor");
-	await expect(chat).toContainText("I reviewed the onboarding flow and identified the main account setup issues.");
+	await expect(chat).toContainText("I reviewed onboarding from sign-up through the first in-product action.");
+	await expect(chat).toContainText("Verification plan.");
 	await expect(page.getByRole("textbox", { name: "Reply to Cursor" })).toHaveCount(0);
 	await chat.getByRole("button", { name: "Close", exact: true }).click();
 

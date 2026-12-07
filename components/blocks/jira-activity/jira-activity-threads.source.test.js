@@ -203,7 +203,7 @@ test("parent comments keep Reply and reactions while resolved threads label the 
 	assert.match(COMMENT_ACTIONS_SOURCE, /aria-controls=\{replyComposerId\}/u);
 	assert.match(COMMENT_ACTIONS_SOURCE, /className="rounded-sm"/u);
 	assert.doesNotMatch(COMMENT_ACTIONS_SOURCE, /shape="circle"/u);
-	assert.match(COMMENT_ACTIONS_SOURCE, /<ReplyLeftIcon color="currentColor" label="" \/>/u);
+	assert.match(COMMENT_ACTIONS_SOURCE, /<ReplyLeftIcon color="currentColor" label=""[^>]*\/>/u);
 	// Always visible — never a hover-reveal.
 	assert.doesNotMatch(COMMENT_ACTIONS_SOURCE, /opacity-0|group-hover/u);
 	// Omitting `onReply` is how `allowReply: false` drops the button.

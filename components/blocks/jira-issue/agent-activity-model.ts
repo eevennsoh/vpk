@@ -44,7 +44,6 @@ interface JiraIssueAgentActivitySummaryInput {
 }
 
 interface JiraIssueAgentActivityRowInput extends JiraIssueAgentActivitySummaryInput {
-	stateTransition?: "agent-session";
 	id: string;
 	role?: string;
 }
@@ -122,33 +121,23 @@ export function summarizeJiraIssueAgentActivities(
 
 /**
  * Resolves the chin rows to render. Completed activities never join an active
- * row. When nothing is still running, `merged` gathers the finished agents into
- * one row whose flyout lists every session, the same way it gathers working
- * agents; `split` keeps one session row per agent. A lone finished agent keeps
- * its own id so a session that completes in place does not remount.
+ * row. A merged chin keeps its row as the displayed status changes. Board
+ * transfers key it by session IDs so a moved row clears at the source.
  */
 export function groupJiraIssueAgentActivityRows<TActivity extends JiraIssueAgentActivityRowInput>(
 	activities: readonly TActivity[],
 	layout: JiraIssueAgentActivityLayout,
+	keyMergedBySession = false,
 ): readonly JiraIssueAgentActivityRowGroup<TActivity>[] {
 	const activeActivities = activities.filter((activity) => activity.state !== "completed");
-
-	if (activeActivities.length > 0) {
-		if (layout === "split") {
-			return activeActivities.map((activity) => ({ activities: [activity], key: activity.id }));
-		}
-
-		const visibleActivities = getJiraIssueVisibleActivities(activeActivities);
-		const summary = summarizeJiraIssueAgentActivities(visibleActivities);
-
-		const key = visibleActivities.length === 1 && visibleActivities[0].stateTransition === "agent-session"
-			? visibleActivities[0].id : `${summary.priorityState}-${summary.activityCount}`;
-		return [{ activities: activeActivities, key }];
+	const rowActivities = activeActivities.length > 0 ? activeActivities : activities;
+	if (layout === "split") {
+		return rowActivities.map((activity) => ({ activities: [activity], key: activity.id }));
 	}
+	if (rowActivities.length === 0) return [];
 
-	const completedActivities = activities.filter((activity) => activity.state === "completed");
-	if (layout === "merged" && completedActivities.length > 1) {
-		return [{ activities: completedActivities, key: `completed-${completedActivities.length}` }];
-	}
-	return completedActivities.map((activity) => ({ activities: [activity], key: activity.id }));
+	const key = keyMergedBySession
+		? getJiraIssueVisibleActivities(rowActivities).map((activity) => activity.id).join("|")
+		: "merged";
+	return [{ activities: rowActivities, key }];
 }

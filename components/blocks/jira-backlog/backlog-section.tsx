@@ -4,7 +4,7 @@ import { AnimatePresence } from "motion/react";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 
 import { JIRA_LIST_AGENT_SESSIONS_COLUMN_WIDTH } from "@/components/blocks/jira-list/jira-list-appearance";
-import { getInsertionLineTarget, getRowAnchorName, getRowZone, type JiraListInsertionTarget } from "@/components/blocks/jira-list/jira-list-dnd";
+import { getInsertionLineTarget, getRowAnchorName, type JiraListInsertionTarget } from "@/components/blocks/jira-list/jira-list-dnd";
 import { useJiraListRowHover } from "@/components/blocks/jira-list/use-jira-list-row-hover";
 import { arrangeListHierarchy, useGroupedJiraRows } from "@/components/blocks/jira-list/jira-list-grouping";
 import { JiraListDragOverlay, RowBoundaryCreateControls } from "@/components/blocks/jira-list/jira-list-rows";
@@ -54,7 +54,7 @@ export function BacklogSection({
 }: Readonly<BacklogSectionProps>) {
 	const headingId = useId();
 	const editing = useBacklogRowEditing(section.id, onDraftChange, actions.onCreate);
-	const { bodyRef, overlay, setOverlay, hovered, gripHover, setHovered, setInsertionHover, leave, leaveRow } = useJiraListRowHover();
+	const { bodyRef, overlay, setOverlay, hovered, gripHover, setHovered, setInsertionHover, leave, leaveRow, handleRowPointerMove } = useJiraListRowHover();
 	const [focusedGap, setFocusedGap] = useState<JiraListInsertionTarget | null>(null);
 	const [emptyHierarchyExpanded, setEmptyHierarchyExpanded] = useState(false);
 	const hierarchy = useMemo(() => arrangeListHierarchy(visibleItems, editing.expandedKeys), [visibleItems, editing.expandedKeys]);
@@ -200,9 +200,7 @@ export function BacklogSection({
 												onPointerLeave: leaveRow,
 												onPointerMove: (event) => {
 													if (isDragging) return;
-													const { top, height } = event.currentTarget.getBoundingClientRect();
-													const zone = getRowZone(event.clientY - top, height);
-													setHovered((current) => current?.issueKey === item.issueKey && current.zone === zone ? current : { issueKey: item.issueKey, zone });
+													handleRowPointerMove(event, item.issueKey);
 												},
 												rowCount: rows.length,
 												rowIndex,

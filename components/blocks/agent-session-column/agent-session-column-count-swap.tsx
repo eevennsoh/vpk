@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { motion, type Transition } from "motion/react";
 
 import { MonitorIcon } from "@/components/ui/vpk-icons";
@@ -28,28 +28,43 @@ const HEAD_COUNT_MORPH: TextMorphConfig = {
 	autoSize: true,
 };
 
-export function AgentSessionColumnCountMorph({ count }: Readonly<{ count: number }>) {
-	return <TextMorphing config={HEAD_COUNT_MORPH} text={String(count)} />;
+export function AgentSessionColumnCountMorph({
+	count,
+	initialCount = count,
+}: Readonly<{ count: number; initialCount?: number }>) {
+	const [startCount, setStartCount] = useState(initialCount === count ? null : initialCount);
+
+	useEffect(() => {
+		if (startCount === null) return;
+		// A rebuilt header mounts at the previous value so the same slots can roll to the new one.
+		const frame = window.requestAnimationFrame(() => setStartCount(null));
+		return () => window.cancelAnimationFrame(frame);
+	}, [startCount]);
+
+	return <TextMorphing className="tabular-nums" config={HEAD_COUNT_MORPH} text={String(startCount ?? count)} />;
 }
 
-export function useRisingSessionCount(count: number): boolean {
-	const previousCount = useRef(count);
-	const [risingCount, setRisingCount] = useState<number | null>(null);
+export function useSessionCountMotion(count: number, presentation: string) {
+	const [change, setChange] = useState({ count, presentation, initialCount: count, risingCount: false });
+	if (count !== change.count || presentation !== change.presentation) {
+		setChange({
+			count,
+			presentation,
+			initialCount: presentation === change.presentation ? count : change.count,
+			risingCount: count === change.count ? change.risingCount : count > change.count,
+		});
+	}
+	const { initialCount, risingCount } = change;
 
-	useLayoutEffect(() => {
-		const increased = count > previousCount.current;
-		previousCount.current = count;
-		if (!increased) {
-			setRisingCount(null);
-			return undefined;
-		}
-
-		setRisingCount(count);
-		const timeoutId = window.setTimeout(() => setRisingCount(null), COUNT_SETTLE_MS);
+	useEffect(() => {
+		if (!risingCount) return;
+		const timeoutId = window.setTimeout(() => {
+			setChange((current) => current.count === count ? { ...current, risingCount: false } : current);
+		}, COUNT_SETTLE_MS);
 		return () => window.clearTimeout(timeoutId);
-	}, [count]);
+	}, [count, risingCount]);
 
-	return risingCount === count;
+	return { initialCount, risingCount };
 }
 
 export function AgentSessionColumnCountSwap({
