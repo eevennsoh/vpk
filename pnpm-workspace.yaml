@@ -23,6 +23,12 @@ minimumReleaseAgeExclude:
   - glimm@0.5.0
   # First stable release of the requested Glassen visual. Remove after it matures.
   - glassen@0.1.0
+  # Requested Motion 15 upgrade. Remove once these December 4 releases mature.
+  - motion@15.0.1
+  - framer-motion@15.0.1
+  - motion-dom@15.0.1
+  - motion-utils@15.0.0
+  - '@motionplus/core@6.0.0'
   # ADS source-of-truth tokens; allow same-day design-system updates by request.
   - "@atlaskit/tokens"
   # Transitive runtime gate for current @atlaskit/tokens.
@@ -64,22 +70,22 @@ trustPolicyExclude:
 # and every member updates in lockstep.
 catalog:
   # tiptap - all @tiptap/* must share one version
-  '@tiptap/core': 3.33.1
-  '@tiptap/extension-code-block': 3.33.1
-  '@tiptap/extension-color': 3.33.1
-  '@tiptap/extension-highlight': 3.33.1
-  '@tiptap/extension-link': 3.33.1
-  '@tiptap/extension-list': 3.33.1
-  '@tiptap/extension-mention': 3.33.1
-  '@tiptap/extension-table': 3.33.1
-  '@tiptap/extension-text-align': 3.33.1
-  '@tiptap/extension-text-style': 3.33.1
-  '@tiptap/extension-underline': 3.33.1
-  '@tiptap/markdown': 3.33.1
-  '@tiptap/pm': 3.33.1
-  '@tiptap/react': 3.33.1
-  '@tiptap/starter-kit': 3.33.1
-  '@tiptap/suggestion': 3.33.1
+  '@tiptap/core': 3.35.1
+  '@tiptap/extension-code-block': 3.35.1
+  '@tiptap/extension-color': 3.35.1
+  '@tiptap/extension-highlight': 3.35.1
+  '@tiptap/extension-link': 3.35.1
+  '@tiptap/extension-list': 3.35.1
+  '@tiptap/extension-mention': 3.35.1
+  '@tiptap/extension-table': 3.35.1
+  '@tiptap/extension-text-align': 3.35.1
+  '@tiptap/extension-text-style': 3.35.1
+  '@tiptap/extension-underline': 3.35.1
+  '@tiptap/markdown': 3.35.1
+  '@tiptap/pm': 3.35.1
+  '@tiptap/react': 3.35.1
+  '@tiptap/starter-kit': 3.35.1
+  '@tiptap/suggestion': 3.35.1
   # json-render - published from one monorepo at a single version
   '@json-render/codegen': 0.22.0
   '@json-render/core': 0.22.0
@@ -102,7 +108,8 @@ overrides:
   'brace-expansion@^5.0.0': 5.0.12
   body-parser: ^2.4.0
   browserslist: ^4.28.7
-  dompurify: ^3.4.17
+  'cross-spawn@^7.0.0': 7.1.1
+  dompurify: ^3.5.0
   express-rate-limit: ^8.2.2
   fast-uri: 3.1.9
   'fflate@^0.6.0': 0.6.11
@@ -125,10 +132,10 @@ overrides:
   qs: 6.16.1
   sanitize-html: ^2.18.1
   source-map-js: ^1.2.2
-  tar: 7.5.21
+  tar: 8.0.3
   undici@^7.0.0: 7.30.1
   undici@^8.0.0: 8.12.2
-  ws: ^8.22.0
+  ws: ^8.23.1
   'zod@^4.0.0': ^4.6.7
 allowBuilds:
   '@google/genai': false
@@ -164,3 +171,6 @@ peerDependencyRules:
     eslint: ^10.0.0
     typescript: ^6.0.0
     three: '>=0.183.0'
+patchedDependencies:
+  # Remove once CMake.js supports the tar 8 extraction API.
+  cmake-js@8.0.0: patches/cmake-js@8.0.0.patch

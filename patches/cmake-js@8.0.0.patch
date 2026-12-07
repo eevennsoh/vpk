@@ -1,0 +1,21 @@
+diff --git a/lib/downloader.js b/lib/downloader.js
+index 6f14b209c04c13fec3b191a11c04e7eb7b97dd07..45438dd1b7edb536991d8df63289ee2ef334e801 100644
+--- a/lib/downloader.js
++++ b/lib/downloader.js
+@@ -83,9 +83,13 @@ class Downloader {
+ 			options.cwd = options
+ 		}
+ 		const gunzip = zlib.createGunzip()
+-		const extractor = tar.extract(options)
+-		gunzip.pipe(extractor)
+-		const sum = await this.downloadToStream(url, gunzip, options.hash)
++		const [sum] = await Promise.all([
++			this.downloadToStream(url, gunzip, options.hash),
++			tar.extract({ ...options, input: gunzip }),
++		]).catch((error) => {
++			gunzip.destroy(error)
++			throw error
++		})
+ 		this.testSum(url, sum, options)
+ 		return sum
+ 	}
