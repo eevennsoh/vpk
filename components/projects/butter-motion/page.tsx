@@ -10,16 +10,16 @@ import type { ProjectButterSessionItem } from "@/components/blocks/jira-work-ite
 import { nextProjectButterDevelopmentPhase } from "@/components/blocks/jira-work-item/project-butter/development-journey-model";
 import { RetainedView } from "@/components/projects/shared/components/mount-on-first-use";
 import { ButterGalleryPlaceholder } from "@/components/projects/shared/components/butter-gallery-placeholder";
+import type { SessionShowcaseSize } from "@/components/projects/shared/components/agent-session-showcase";
 
 import { ButterScriptedCreationProvider } from "./components/butter-scripted-creation";
 
 import { MERCHANT_PROGRESS_DELAY_MS } from "@/components/blocks/jira-work-item/project-butter/merchant-journey-activity";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { FOCUS_RING_CLIP_GUTTER } from "@/components/ui/focus-ring";
 import { token } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 import { ButterAiSuggestionsControls, ButterAiSuggestionsGallery, type ButterAiSuggestionsView } from "./components/butter-ai-suggestions-gallery";
 import { ButterBoardCardControls, type ButterBoardCardState } from "./components/butter-board-card-controls";
-import type { ButterPullRequestStatus } from "./components/butter-gallery-pull-request";
 import { MerchantJourneyCompactControls, MerchantJourneyControls } from "./components/merchant-journey-controls";
 import { BUTTER_DEFAULT_REPORTER } from "./data/current-user";
 import { BUTTER_GALLERY_ITEMS } from "./data/gallery-items";
@@ -33,7 +33,7 @@ const ButterGalleryPullRequest = dynamic(() => import("./components/butter-galle
 const ProjectButterDevelopmentGallery = dynamic(() => import("@/components/blocks/jira-work-item/project-butter/project-butter-development-journey").then((module) => module.ProjectButterDevelopmentGallery));
 const ButterGalleryAgentSessions = dynamic(() => import("./components/butter-gallery-showcases").then((module) => module.ButterGalleryAgentSessions));
 const ButterGalleryBoardCard = dynamic(() => import("./components/butter-gallery-showcases").then((module) => module.ButterGalleryBoardCard));
-const ButterSessionPermissionControls = dynamic(() => import("./components/butter-gallery-showcases").then((module) => module.ButterSessionPermissionControls));
+const AgentSessionSizeControls = dynamic(() => import("@/components/projects/shared/components/agent-session-showcase").then((module) => module.AgentSessionSizeControls));
 
 export default function ButterPage(): React.ReactElement {
 	return <ButterScriptedCreationProvider><ButterPageContent /></ButterScriptedCreationProvider>;
@@ -47,6 +47,7 @@ function ButterPageContent(): React.ReactElement {
 	const [collapsedBoardColumns, setCollapsedBoardColumns] = useState<ReadonlySet<string>>(() => new Set());
 	const [agentSelectorResetKey, setAgentSelectorResetKey] = useState(0);
 	const [agentSessionsResetKey, setAgentSessionsResetKey] = useState(0);
+	const [agentSessionsSize, setAgentSessionsSize] = useState<SessionShowcaseSize>("large");
 	const [boardCardResetKey, setBoardCardResetKey] = useState(0);
 	const [boardCardState, setBoardCardState] = useState<ButterBoardCardState>("default");
 	const [galleryOpen, setGalleryOpen] = useState(true);
@@ -67,7 +68,6 @@ function ButterPageContent(): React.ReactElement {
 	const [workItemResetKey, setWorkItemResetKey] = useState(0);
 	const [suggestionsResetKey, setSuggestionsResetKey] = useState(0);
 	const [suggestionsView, setSuggestionsView] = useState<ButterAiSuggestionsView>("global");
-	const [pullRequestStatus, setPullRequestStatus] = useState<ButterPullRequestStatus>("open");
 	const dragDropActive = selectedId === "drag-n-drop";
 	const suggestionsActive = selectedId === "ai-suggestions";
 	const standaloneView = dragDropActive ? "drag-drop" : selectedId === "list" ? "list" : undefined;
@@ -131,13 +131,7 @@ function ButterPageContent(): React.ReactElement {
 	}, []);
 	const reset = useCallback(() => { resetStep.current = activeStep; pendingJourneyStep.current = null; journeyRef.current?.cancelReplay(); setPhase("invoke"); setActiveStep(0); setJourneySession(undefined); setJumpRevision(0); setAutoFixEnabled(true); setAutoMergeEnabled(true); setPullRequestVisible(false); setChecksStarted(false); setJourneyResetKey((current) => current + 1); }, [activeStep]); /* Reset remounts the journey, then replays the step that was showing. */ useEffect(() => { const step = resetStep.current; resetStep.current = 0; if (!journeyResetKey || step === 0) return; const frame = window.requestAnimationFrame(() => selectStep(step)); /* Outside the commit, so the step jump may flushSync. */ return () => window.cancelAnimationFrame(frame); }, [journeyResetKey, selectStep]);
 	const controls = { onSelectStep: selectStep, activeStep };
-	const galleryControls = selectedId === "pull-request"
-		? <ToggleGroup aria-label="Pull request status" onValueChange={(values) => { if (values[0] === "open" || values[0] === "merged" || values[0] === "multiple") setPullRequestStatus(values[0]); }} size="sm" value={[pullRequestStatus]} variant="outline">
-			<ToggleGroupItem value="open">Open PR</ToggleGroupItem>
-			<ToggleGroupItem value="merged">Merged PR</ToggleGroupItem>
-			<ToggleGroupItem value="multiple">Multiple PRs</ToggleGroupItem>
-		</ToggleGroup>
-		: selectedId === "agent-sessions" ? <ButterSessionPermissionControls availablePermissions={["mine"]} permission="mine" />
+	const galleryControls = selectedId === "agent-sessions" ? <div className={cn("scrollbar-none max-w-[calc(100cqw-12rem)] overflow-x-auto", FOCUS_RING_CLIP_GUTTER)}><AgentSessionSizeControls value={agentSessionsSize} onChange={setAgentSessionsSize} /></div>
 		: selectedId === "board-card" ? <ButterBoardCardControls value={boardCardState} onChange={setBoardCardState} />
 		: suggestionsActive ? <ButterAiSuggestionsControls onViewChange={setSuggestionsView} view={suggestionsView} /> : null;
 	return (
@@ -153,7 +147,7 @@ function ButterPageContent(): React.ReactElement {
 				title="Project Butter Motion"
 				showTopBarBorder
 				stagePosition="center"
-				onReset={(item) => { if (item.id === "drag-n-drop" || item.id === "list") { setCollapsedBoardColumns(new Set()); reset(); } else if (item.id === "agent-selector") { setAgentSelectorResetKey((current) => current + 1); } else if (item.id === "agent-sessions") { setAgentSessionsResetKey((current) => current + 1); } else if (item.id === "board-card") { setBoardCardResetKey((current) => current + 1); } else if (item.id === "work-item") { setWorkItemResetKey((current) => current + 1); } else if (item.id === "ai-suggestions") { setSuggestionsResetKey((current) => current + 1); } else if (item.id === "pull-request") { setPullRequestResetKey((current) => current + 1); } else if (item.id === "development-panel") { setDevelopmentResetKey((current) => current + 1); } }}
+				onReset={(item) => { if (item.id === "drag-n-drop" || item.id === "list") { setCollapsedBoardColumns(new Set()); reset(); } else if (item.id === "agent-selector") { setAgentSelectorResetKey((current) => current + 1); } else if (item.id === "agent-sessions") { setAgentSessionsSize("large"); setAgentSessionsResetKey((current) => current + 1); } else if (item.id === "board-card") { setBoardCardResetKey((current) => current + 1); } else if (item.id === "work-item") { setWorkItemResetKey((current) => current + 1); } else if (item.id === "ai-suggestions") { setSuggestionsResetKey((current) => current + 1); } else if (item.id === "pull-request") { setPullRequestResetKey((current) => current + 1); } else if (item.id === "development-panel") { setDevelopmentResetKey((current) => current + 1); } }}
 				topBarCenter={galleryControls}
 				topBarCenterCompact={galleryControls}
 				renderSelectedItem={(item) => item.id === "development-panel" ? (
@@ -174,7 +168,7 @@ function ButterPageContent(): React.ReactElement {
 				</div>
 			</RetainedView>
 			<RetainedView active={selectedId === "agent-sessions"} retain>
-				<ButterGalleryAgentSessions key={agentSessionsResetKey} active={selectedId === "agent-sessions"} />
+				<ButterGalleryAgentSessions key={agentSessionsResetKey} active={selectedId === "agent-sessions"} size={agentSessionsSize} />
 			</RetainedView>
 			<RetainedView active={selectedId === "board-card"} retain>
 				<ButterGalleryBoardCard key={boardCardResetKey} galleryOpen={galleryOpen} state={boardCardState} />
@@ -187,7 +181,7 @@ function ButterPageContent(): React.ReactElement {
 			</RetainedView>
 			<RetainedView active={selectedId === "pull-request"} retain>
 				<div key={pullRequestResetKey} className="absolute inset-x-0 top-12 bottom-0 transform-gpu overflow-hidden">
-					<ButterGalleryPullRequest status={pullRequestStatus} />
+					<ButterGalleryPullRequest status="multiple" />
 				</div>
 			</RetainedView>
 			<RetainedView active={Boolean(standaloneView)} retain>

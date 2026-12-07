@@ -66,16 +66,28 @@ const SESSION_SIZES = [
 	{ value: "medium", label: "Medium", density: "long", width: "w-[420px]", showLifecycleLabel: false },
 	{ value: "small", label: "Small", density: "short", width: "w-[280px]", showLifecycleLabel: false },
 ] as const satisfies readonly Readonly<{ value: string; label: string; density: AgentSessionDensity; width: string; showLifecycleLabel: boolean }>[];
-type SessionSize = (typeof SESSION_SIZES)[number];
+export type SessionShowcaseSize = (typeof SESSION_SIZES)[number]["value"];
 
-
-export function AgentSessionShowcase({ active, className, localItems = AGENT_SESSION_ITEMS, onSessionOpen, permission, profiles }: Readonly<{ active: boolean; className?: string; localItems?: readonly AgentSessionItem[]; onSessionOpen?: () => void; permission: ButterSessionPermission; profiles: readonly RovoAgentProfile[] }>) {
-	const chatProfiles = agentSessionDemoProfiles(profiles, AGENT_SESSION_CLOUD_ITEMS);
-	return <RovoChatProvider agentProfiles={chatProfiles}><HeaderLanyards positionerClassName="z-[600]" menuPositionerClassName="z-[700]"><AgentSessionShowcaseContent active={active} className={className} localItems={localItems} onSessionOpen={onSessionOpen} permission={permission} profiles={chatProfiles} /></HeaderLanyards></RovoChatProvider>;
+export function AgentSessionSizeControls({ value, onChange, className }: Readonly<{
+	value: SessionShowcaseSize;
+	onChange: (value: SessionShowcaseSize) => void;
+	className?: string;
+}>) {
+	return (
+		<ToggleGroup aria-label="Session card size" className={className} onValueChange={(values) => { const next = SESSION_SIZES.find((option) => option.value === values[0]); if (next) onChange(next.value); }} size="sm" value={[value]} variant="outline">
+			{SESSION_SIZES.map((option) => <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>)}
+		</ToggleGroup>
+	);
 }
 
-function AgentSessionShowcaseContent({ active, className, localItems, onSessionOpen, permission, profiles }: Readonly<{ active: boolean; className?: string; localItems: readonly AgentSessionItem[]; onSessionOpen?: () => void; permission: ButterSessionPermission; profiles: readonly RovoAgentProfile[] }>) {
-	const [size, setSize] = useState<SessionSize>(SESSION_SIZES[0]);
+export function AgentSessionShowcase({ active, className, localItems = AGENT_SESSION_ITEMS, onSessionOpen, permission, profiles, size }: Readonly<{ active: boolean; className?: string; localItems?: readonly AgentSessionItem[]; onSessionOpen?: () => void; permission: ButterSessionPermission; profiles: readonly RovoAgentProfile[]; size?: SessionShowcaseSize }>) {
+	const chatProfiles = agentSessionDemoProfiles(profiles, AGENT_SESSION_CLOUD_ITEMS);
+	return <RovoChatProvider agentProfiles={chatProfiles}><HeaderLanyards positionerClassName="z-[600]" menuPositionerClassName="z-[700]"><AgentSessionShowcaseContent active={active} className={className} localItems={localItems} onSessionOpen={onSessionOpen} permission={permission} profiles={chatProfiles} size={size} /></HeaderLanyards></RovoChatProvider>;
+}
+
+function AgentSessionShowcaseContent({ active, className, localItems, onSessionOpen, permission, profiles, size: controlledSize }: Readonly<{ active: boolean; className?: string; localItems: readonly AgentSessionItem[]; onSessionOpen?: () => void; permission: ButterSessionPermission; profiles: readonly RovoAgentProfile[]; size?: SessionShowcaseSize }>) {
+	const [internalSize, setInternalSize] = useState<SessionShowcaseSize>("large");
+	const size = SESSION_SIZES.find((option) => option.value === (controlledSize ?? internalSize)) ?? SESSION_SIZES[0];
 	const [answeredSessions, setAnsweredSessions] = useState<ReadonlySet<string>>(new Set());
 	const [dismissedLocalSessions, setDismissedLocalSessions] = useState<ReadonlySet<string>>(new Set());
 	const [viewerChatOwner, setViewerChatOwner] = useState<NonNullable<AgentSessionItem["invokedBy"]> | null>(null);
@@ -90,9 +102,7 @@ function AgentSessionShowcaseContent({ active, className, localItems, onSessionO
 		<div className={cn("flex flex-col overflow-auto px-6", className)}>
 			<div className={cn("m-auto grid min-w-0 max-w-full gap-x-4 gap-y-6 py-6", permission === "team" ? "grid-cols-[6rem_minmax(0,auto)]" : "grid-cols-[3rem_minmax(0,auto)]")}>
 				<h1 className="sr-only">Agent sessions</h1>
-				<ToggleGroup aria-label="Session card size" className="col-start-2 justify-self-center" onValueChange={(values) => { const next = SESSION_SIZES.find((option) => option.value === values[0]); if (next) setSize(next); }} size="sm" value={[size.value]} variant="outline">
-					{SESSION_SIZES.map((option) => <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>)}
-				</ToggleGroup>
+				{controlledSize === undefined ? <AgentSessionSizeControls className="col-start-2 justify-self-center" value={internalSize} onChange={setInternalSize} /> : null}
 				{rows.map((row) => (
 					<section aria-label={`${row.title} sessions`} className="col-span-2 grid grid-cols-subgrid items-start" key={row.title}>
 						<h2 className="pt-3 text-xs font-semibold text-text-subtle">{row.title}</h2>

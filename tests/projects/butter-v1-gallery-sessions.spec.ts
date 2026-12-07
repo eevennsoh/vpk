@@ -8,6 +8,26 @@ async function openTeamSessionComparison(page: Page) {
 	await page.locator("#session-sizes-and-permissions").getByRole("button", { name: "Team session", exact: true }).click();
 }
 
+test("Butter Motion keeps agent sessions usable without a single permission tab", async ({ page }) => {
+	const renderErrors: string[] = [];
+	page.on("pageerror", (error) => renderErrors.push(error.message));
+	page.on("console", (message) => {
+		if (message.type() === "error" && message.text().includes("Too many re-renders")) renderErrors.push(message.text());
+	});
+	await page.goto(appUrl("/butter-motion"));
+	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
+	await expect(page.getByRole("button", { name: "My session", exact: true })).toHaveCount(0);
+	await expect(page.getByRole("region", { name: "Local sessions", exact: true }).locator("article")).toHaveCount(4);
+	await expect(page.getByRole("region", { name: "Cloud sessions", exact: true }).locator("article")).toHaveCount(4);
+	await page.getByRole("button", { name: "Medium", exact: true }).click();
+	await page.getByRole("button", { name: "Select Board", exact: true }).click();
+	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Medium", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await page.getByRole("button", { name: "Reset", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Large", exact: true })).toHaveAttribute("aria-pressed", "true");
+	expect(renderErrors).toEqual([]);
+});
+
 test("Butter v1 can compare team sessions and switch back to the other permissions", async ({ page }) => {
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();

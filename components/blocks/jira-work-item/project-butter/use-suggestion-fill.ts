@@ -18,6 +18,7 @@ import {
 import type { ProjectButterContent } from "@/components/blocks/jira-work-item/project-butter/use-project-butter-content";
 import { FILL_LANDING, FILL_LIFT, fillCursorTravel, SUGGESTION_REVEAL_DURATION, SUGGESTION_REVEAL_SPREAD, type FillCursorPosition } from "@/components/blocks/jira-work-item/project-butter/details-rail";
 import type { ProjectButterDetailFieldId } from "@/components/blocks/jira-work-item/project-butter/details-model";
+import { suggestionRevealDuration } from "@/components/blocks/jira-work-item/project-butter/suggestion-rainbow-text";
 
 function wait(ms: number): Promise<void> {
 	return new Promise((resolve) => {
@@ -40,6 +41,7 @@ function isMainSuggestionField(field: ProjectButterSuggestionField): field is "d
 export interface DetailSuggestionReveal {
 	key: number;
 	text: string;
+	delay?: number;
 	finish: () => void;
 }
 
@@ -71,7 +73,7 @@ export function useProjectButterSuggestionFill(
 	enabled: boolean,
 	onRevealMore: () => boolean,
 	profile: ProjectButterSuggestionProfile = "default",
-	onDescriptionSuggested?: (text: string) => void,
+	onDescriptionSuggested?: (text: string, delay?: number) => void,
 	traverseBatch = true,
 ): ProjectButterSuggestionFill {
 	const shouldReduceMotion = useReducedMotion() ?? false;
@@ -140,7 +142,7 @@ export function useProjectButterSuggestionFill(
 		});
 	}
 
-	function shimmerField(suggestion: ProjectButterSuggestion) {
+	function shimmerField(suggestion: ProjectButterSuggestion, delay = 0) {
 		const { field, preview } = suggestion;
 		if (isMainSuggestionField(field)) return;
 		const previous = shimmerTimers.current.get(field);
@@ -149,17 +151,17 @@ export function useProjectButterSuggestionFill(
 			if (shimmerTimers.current.get(field) === timer) settleField(field);
 		};
 		// A collapsed or unmounted row cannot report animation completion.
-		const fallbackMs = (getShimmerWaveEndTime(preview, SUGGESTION_REVEAL_DURATION, SUGGESTION_REVEAL_SPREAD) + motionDuration.slower) * 1000;
+		const fallbackMs = (delay + getShimmerWaveEndTime(preview, SUGGESTION_REVEAL_DURATION, SUGGESTION_REVEAL_SPREAD) + motionDuration.slower) * 1000;
 		const timer = window.setTimeout(finish, fallbackMs);
 		shimmerTimers.current.set(field, timer);
-		setFieldReveals((current) => ({ ...current, [field]: { key: timer, text: preview, finish } }));
+		setFieldReveals((current) => ({ ...current, [field]: { key: timer, text: preview, delay, finish } }));
 	}
 
-	function applyInline(suggestion: ProjectButterSuggestion, target: ProjectButterContent) {
+	function applyInline(suggestion: ProjectButterSuggestion, target: ProjectButterContent, delay = 0) {
 		if (suggestion.field === "description" && (contentRef.current.description.trim() || contentRef.current.descriptionDraft.trim())) return false;
 		applyProjectButterSuggestion(suggestion, target);
-		if (suggestion.field === "description" && !reducedRef.current) descriptionRevealRef.current?.(suggestion.text);
-		if (!reducedRef.current) shimmerField(suggestion);
+		if (suggestion.field === "description" && !reducedRef.current) descriptionRevealRef.current?.(suggestion.text, delay);
+		if (!reducedRef.current) shimmerField(suggestion, delay);
 		return true;
 	}
 
@@ -220,8 +222,19 @@ export function useProjectButterSuggestionFill(
 		undoneFields.current.clear();
 		const expanding = batch.some((item) => !isMainSuggestionField(item.field)) && revealRef.current();
 		if (!traverseBatch || reducedRef.current) {
+			let nextStart = 0;
+			let previousDetailEnd = 0;
 			for (const suggestion of batch) {
-				if (applyInline(suggestion, target)) applied.push(suggestion);
+				const duration = isMainSuggestionField(suggestion.field) ? 0 : suggestionRevealDuration(suggestion.preview);
+				const delay = reducedRef.current ? 0 : duration > 0 && previousDetailEnd > 0
+					? Math.max(nextStart, previousDetailEnd + motionDuration.fast - duration)
+					: nextStart;
+				if (!applyInline(suggestion, target, delay)) continue;
+				applied.push(suggestion);
+				if (!reducedRef.current) {
+					nextStart = delay + motionDuration.normal;
+					if (duration) previousDetailEnd = delay + duration;
+				}
 			}
 			if (applied.length) rememberAccepted(applied, target);
 			activeBatch.current = [];
@@ -245,10 +258,10 @@ export function useProjectButterSuggestionFill(
 			applied.push(criteria);
 		}
 		const { order, hidden } = contentRef.current.detailFields;
-		const steps = order.flatMap((field) => {
-			if (field === "agents" || hidden.includes(field)) return [];
-			const suggestion = batch.find((item) => item.field === field && !undoneFields.current.has(item.field));
-			return suggestion ? [{ field, suggestion }] : [];
+		const steps = batch.flatMap((suggestion) => {
+			const { field } = suggestion;
+			if (isMainSuggestionField(field) || !order.includes(field) || hidden.includes(field) || undoneFields.current.has(field)) return [];
+			return [{ field, suggestion }];
 		});
 		const first = steps.at(0);
 		if (first) {

@@ -2,20 +2,18 @@
 
 import dynamic from "next/dynamic";
 import { AGENT_SESSION_ITEMS } from "@/components/blocks/agent-session";
-import { AgentSessionShowcase } from "@/components/projects/shared/components/agent-session-showcase";
+import { AgentSessionShowcase, type SessionShowcaseSize } from "@/components/projects/shared/components/agent-session-showcase";
 import { BUTTER_CHAT_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter-motion/data/chat-agent-profiles";
 import { BUTTER_PAY_113_RELATED_PULL_REQUESTS } from "@/components/projects/butter-motion/data/presentation-pull-requests";
 import { cn } from "@/lib/utils";
 import type { ButterBoardCardState } from "./butter-board-card-controls";
 
-export { ButterSessionPermissionControls } from "@/components/projects/shared/components/agent-session-showcase";
-
 const JiraIssuePage = dynamic(() => import("@/components/blocks/jira-issue/page"));
 const BOARD_CARD_CHAT_AGENTS = { profiles: BUTTER_CHAT_AGENT_PROFILES, resolveId: resolveButterChatAgentId };
 
 const LOCAL_SESSIONS = AGENT_SESSION_ITEMS.map((item) => item.id === "lw-night-suite-session" ? { ...item, pullRequests: BUTTER_PAY_113_RELATED_PULL_REQUESTS } : item);
-export function ButterGalleryAgentSessions({ active }: Readonly<{ active: boolean }>) {
-	return <AgentSessionShowcase active={active} className="pointer-events-none absolute inset-x-0 top-12 bottom-56 [&>div]:pointer-events-auto" localItems={LOCAL_SESSIONS} permission="mine" profiles={BUTTER_CHAT_AGENT_PROFILES} />;
+export function ButterGalleryAgentSessions({ active, size }: Readonly<{ active: boolean; size: SessionShowcaseSize }>) {
+	return <AgentSessionShowcase active={active} className="pointer-events-none absolute inset-x-0 top-12 bottom-56 [&>div]:pointer-events-auto" localItems={LOCAL_SESSIONS} permission="mine" profiles={BUTTER_CHAT_AGENT_PROFILES} size={size} />;
 }
 
 export function ButterGalleryBoardCard({ galleryOpen, state }: Readonly<{ galleryOpen: boolean; state: ButterBoardCardState }>) {

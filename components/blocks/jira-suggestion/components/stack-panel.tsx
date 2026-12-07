@@ -207,7 +207,7 @@ export function StackPanel({ id, className, title, listStage, introHeight, focus
 			</LayoutGroup> : null}
 			<AnimatePresence initial={false}>
 				{/* The footer folds away with the cards while a check runs and comes back as the panel reopens. */}
-				{mode === "caught-up" || checking ? null : <StackFooter animateEntrance deck={deck} key="footer" />}
+				{mode === "caught-up" || checking ? null : <StackFooter animateEntrance deck={deck} key="footer" orderedIds={view.listed ? view.listIds : undefined} />}
 			</AnimatePresence>
 			<p aria-live="polite" className="sr-only">{deck.announcement}</p>
 		</div>

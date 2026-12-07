@@ -146,7 +146,7 @@ export function ProjectButterJiraWorkItem({
 		}
 	}, []);
 	const [suggestion, setSuggestion] = useState(initialSuggestion);
-	const [descriptionReveal, setDescriptionReveal] = useState<{ id: number; text: string } | null>(null);
+	const [descriptionReveal, setDescriptionReveal] = useState<{ id: number; text: string; delay?: number } | null>(null);
 	const [revealOpen, setRevealOpen] = useState(open);
 	if (revealOpen !== open) {
 		setRevealOpen(open);
@@ -430,7 +430,7 @@ export function ProjectButterJiraWorkItem({
 			content={content}
 			developmentJourney={developmentJourney}
 			empty={sparse}
-			onDescriptionSuggested={(text) => setDescriptionReveal((current) => ({ id: (current?.id ?? 0) + 1, text }))}
+			onDescriptionSuggested={(text, delay) => setDescriptionReveal((current) => ({ id: (current?.id ?? 0) + 1, text, delay }))}
 			onPanelOrderChange={setPanelOrder}
 			panelOrder={panelOrder}
 			renderSuggestions={renderSuggestions}

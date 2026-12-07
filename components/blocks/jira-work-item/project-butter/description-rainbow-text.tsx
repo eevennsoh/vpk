@@ -29,7 +29,7 @@ function visibleParagraphs(text: string): { paragraphs: RevealPart[][]; count: n
 	return { paragraphs, count: Math.max(offset - 2, 1) };
 }
 
-export function DescriptionRainbowText({ onComplete, text }: Readonly<{ onComplete?: () => void; text: string }>) {
+export function DescriptionRainbowText({ delay = 0, onComplete, text }: Readonly<{ delay?: number; onComplete?: () => void; text: string }>) {
 	const rootRef = useRef<HTMLSpanElement>(null);
 	const reduced = useReducedMotion();
 	const { paragraphs } = visibleParagraphs(text);
@@ -48,9 +48,9 @@ export function DescriptionRainbowText({ onComplete, text }: Readonly<{ onComple
 		const animations: { finished: Promise<unknown>; stop: () => void }[] = [];
 		let active = true;
 		for (const word of words) {
-			const delay = lineOf(word) * SUGGESTION_REVEAL_LINE_STAGGER;
+			const lineDelay = delay + lineOf(word) * SUGGESTION_REVEAL_LINE_STAGGER;
 			// A transform string rather than `y`, so Motion hands all three properties to the browser's animation engine.
-			animations.push(animate(word, { opacity: [SUGGESTION_REVEAL_FROM.opacity, SUGGESTION_REVEAL_TO.opacity], transform: [`translateY(${SUGGESTION_REVEAL_FROM.y})`, `translateY(${SUGGESTION_REVEAL_TO.y})`], filter: [SUGGESTION_REVEAL_FROM.filter, SUGGESTION_REVEAL_TO.filter] }, { delay, duration: SUGGESTION_REVEAL_SECONDS, ease: SUGGESTION_REVEAL_EASE }));
+			animations.push(animate(word, { opacity: [SUGGESTION_REVEAL_FROM.opacity, SUGGESTION_REVEAL_TO.opacity], transform: [`translateY(${SUGGESTION_REVEAL_FROM.y})`, `translateY(${SUGGESTION_REVEAL_TO.y})`], filter: [SUGGESTION_REVEAL_FROM.filter, SUGGESTION_REVEAL_TO.filter] }, { delay: lineDelay, duration: SUGGESTION_REVEAL_SECONDS, ease: SUGGESTION_REVEAL_EASE }));
 		}
 		const finish = () => { if (active) onComplete?.(); };
 		void Promise.all(animations.map((animation) => animation.finished)).then(finish, finish);
@@ -58,7 +58,7 @@ export function DescriptionRainbowText({ onComplete, text }: Readonly<{ onComple
 			active = false;
 			for (const animation of animations) animation.stop();
 		};
-	}, [onComplete, reduced, text]);
+	}, [delay, onComplete, reduced, text]);
 	if (reduced) return <span>{text}</span>;
 
 	return <span className="whitespace-break-spaces" data-suggestion-text-reveal="" ref={rootRef}>

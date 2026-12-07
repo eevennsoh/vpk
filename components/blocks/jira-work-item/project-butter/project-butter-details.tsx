@@ -34,7 +34,7 @@ export function ProjectButterDetails({ agentField, agentFieldHasSessions = false
 	content: ProjectButterContent;
 	developmentJourney?: ProjectButterDevelopmentJourneyProps;
 	empty: boolean;
-	onDescriptionSuggested?: (text: string) => void;
+	onDescriptionSuggested?: (text: string, delay?: number) => void;
 	onPanelOrderChange: (order: ProjectButterPanelId[]) => void;
 	panelOrder: ProjectButterPanelId[];
 	renderSuggestions?: React.ComponentProps<typeof ProjectButterSuggestionPanel>["renderSuggestions"];
