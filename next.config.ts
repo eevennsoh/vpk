@@ -17,6 +17,19 @@ const motionFallbackAliases: Record<string, string> = motionPlusAvailable ? {} :
 	"@/components/visual/scrolling/scrolling-viewport": "./components/visual/scrolling/scrolling-viewport-fallback.tsx",
 };
 
+function shareClientEntryModules(name: string, entries: readonly string[], test: RegExp) {
+	return {
+		chunks: (chunk: { name?: string }) => chunk.name !== undefined && entries.includes(chunk.name),
+		enforce: true,
+		minChunks: 2,
+		name,
+		priority: 29,
+		test,
+	};
+}
+
+const visualDocEntry = "app/visual/[slug]/page";
+
 const nextConfig: NextConfig = {
 	...(process.env.VPK_DISABLE_MOTION_PLUS === "1" && { distDir: "output/next-motion-fallback" }),
 	devIndicators: false,
@@ -71,9 +84,8 @@ const nextConfig: NextConfig = {
 	...(process.env.NEXT_OUTPUT === "export" && {
 		output: "export",
 	}),
-	// Button, Spinner, Select and Tag are imported by the global UI. The default split can copy
-	// them into app/layout and shared chunks when other demos use the same dependencies. One
-	// named chunk keeps a single copy that every route shares. The logo registry and per-logo
+	// App layouts and error boundaries load the same primitives and helpers. One named
+	// chunk avoids repeating them in the entry files that load together. The logo registry and per-logo
 	// loaders also share one named chunk to avoid duplication across route layouts.
 	webpack: (config, { isServer }) => {
 		if (!motionPlusAvailable) {
@@ -87,8 +99,25 @@ const nextConfig: NextConfig = {
 			const splitChunks = config.optimization.splitChunks as { cacheGroups?: Record<string, unknown> };
 			splitChunks.cacheGroups = {
 				...splitChunks.cacheGroups,
-				uiPrimitives: { chunks: "all", enforce: true, name: "ui-primitives", priority: 30, test: /[\\/]components[\\/]ui[\\/](button|empty|spinner|select|select-tags|tag)\.tsx$/ },
+				uiPrimitives: {
+					chunks: "all",
+					enforce: true,
+					name: "ui-primitives",
+					priority: 30,
+					test: /[\\/](?:components[\\/](?:ui[\\/](?:button|empty|spinner(?:-bloom)?|select(?:-tags)?|tag|tooltip)|utils[\\/]theme-wrapper)\.tsx|node_modules[\\/](?:class-variance-authority[\\/]dist[\\/]index|clsx[\\/]dist[\\/]clsx)\.mjs)$/,
+				},
 				logoMaps: { chunks: "all", enforce: true, name: "logo-maps", priority: 30, test: /[\\/]components[\\/]ui[\\/](data[\\/]logo-data\.ts|data[\\/]logo-third-party-(?:data|icons)\.ts|lazy-glyph\.tsx)$/ },
+				// Share modules only across the entries that already use them.
+				componentDocs: shareClientEntryModules(
+					"component-docs",
+					["app/components/[category]/[slug]/page", visualDocEntry],
+					/[\\/](?:components[\\/](?:website[\\/]component-doc[\\/]components[\\/][^\\/]+|ui[\\/]code-block)|lib[\\/]highlighter)\.tsx?$/,
+				),
+				visualStatus: shareClientEntryModules(
+					"visual-status",
+					[visualDocEntry, "app/preview/blocks/code-review/page"],
+					/[\\/]components[\\/]ui[\\/](?:badge|lozenge)\.tsx$/,
+				),
 			};
 		}
 		return config;

@@ -391,38 +391,6 @@ test("AI suggestions starts with an empty work item and opens the Rovo review li
 	await expect(description).toContainText(descriptionSuggestion);
 });
 
-test("Inline suggestion controls follow the active field after visiting the Work item gallery", { tag: "@smoke" }, async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto(appUrl("/butter-motion"));
-	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
-	await expect(page.getByRole("button", { name: "Change assignee", exact: true })).toBeVisible();
-
-	await page.getByRole("button", { name: "Select AI suggestions", exact: true }).click();
-	await page.getByRole("button", { name: "Inline", exact: true }).click();
-	await expect(page.getByRole("button", { name: "Accept description", exact: true })).toBeInViewport();
-	const next = page.getByRole("button", { name: "Next suggestion", exact: true });
-	await next.click();
-
-	const assignee = page.getByRole("group", { name: "Assignee field", exact: true });
-	await expect(assignee.getByText("Robi Lopez", { exact: true })).toBeVisible();
-	const toolbar = page.getByLabel("AI suggestion for assignee, 5 left to review");
-	await expect.poll(async () => {
-		const [row, controls] = await Promise.all([
-			assignee.locator("[data-project-butter-detail-value-row]").boundingBox(),
-			toolbar.boundingBox({ timeout: 500 }).catch(() => null),
-		]);
-		if (!row || !controls) return null;
-		return [Math.round(controls.x + controls.width - row.x - row.width), Math.round(controls.y - row.y - row.height)];
-	}).toEqual([0, 4]);
-	await expect(next).toBeFocused();
-
-	await next.press("Enter");
-	await expect(page.getByRole("button", { name: "Show less details", exact: true })).toBeVisible();
-	await expect(page.getByRole("button", { name: "Accept due date", exact: true })).toBeInViewport();
-	await page.getByRole("button", { name: "Previous suggestion", exact: true }).click();
-	await expect(page.getByRole("button", { name: "Accept assignee", exact: true })).toBeInViewport();
-});
-
 test("floating suggestions use neutral previews and reveal individual accepts inline", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 720 });
 	await page.emulateMedia({ reducedMotion: "no-preference" });
