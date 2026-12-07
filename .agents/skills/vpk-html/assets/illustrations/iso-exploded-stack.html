@@ -1159,8 +1159,8 @@ svg[data-vpk-illustration] {
 								<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1240ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
 							</g>
 							<g data-vpk-iso-part="module" data-vpk-iso-depth="96.2" data-vpk-iso-explode="0 -80.7" data-vpk-iso-label="module" data-vpk-iso-focal>
-								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent" d="M301.8 236.7L301.9 236.2L302.2 235.8L302.6 235.4L303.2 235L342.7 215.2L343.4 214.9L344.3 214.7L345.1 214.6L346 214.5L346.9 214.6L347.8 214.7L348.6 214.9L349.3 215.2L408.7 244.9L409.2 245.2L409.7 245.6L409.9 246.1L410 246.5L410 266.7L409.9 267.2L409.7 267.6L409.2 268L408.7 268.4L369.1 288.1L368.4 288.4L367.6 288.7L366.7 288.8L365.8 288.8L364.9 288.8L364 288.7L363.2 288.4L362.5 288.1L303.2 258.5L302.6 258.1L302.2 257.7L301.9 257.3L301.8 256.8Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
-								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent" d="M410 266.7L409.9 267.2L409.9 247L410 246.5ZM409.9 267.2L409.7 267.6L409.7 247.4L409.9 247ZM409.7 267.6L409.2 268L409.2 247.8L409.7 247.4ZM409.2 268L408.7 268.4L408.7 248.2L409.2 247.8ZM408.7 268.4L369.1 288.1L369.1 268L408.7 248.2ZM369.1 288.1L368.4 288.4L368.4 268.3L369.1 268ZM368.4 288.4L367.6 288.7L367.6 268.5L368.4 268.3ZM367.6 288.7L366.7 288.8L366.7 268.6L367.6 268.5ZM366.7 288.8L365.8 288.8L365.8 268.6L366.7 268.6Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent-face" d="M301.8 236.7L301.9 236.2L302.2 235.8L302.6 235.4L303.2 235L342.7 215.2L343.4 214.9L344.3 214.7L345.1 214.6L346 214.5L346.9 214.6L347.8 214.7L348.6 214.9L349.3 215.2L408.7 244.9L409.2 245.2L409.7 245.6L409.9 246.1L410 246.5L410 266.7L409.9 267.2L409.7 267.6L409.2 268L408.7 268.4L369.1 288.1L368.4 288.4L367.6 288.7L366.7 288.8L365.8 288.8L364.9 288.8L364 288.7L363.2 288.4L362.5 288.1L303.2 258.5L302.6 258.1L302.2 257.7L301.9 257.3L301.8 256.8Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent-shade" d="M410 266.7L409.9 267.2L409.9 247L410 246.5ZM409.9 267.2L409.7 267.6L409.7 247.4L409.9 247ZM409.7 267.6L409.2 268L409.2 247.8L409.7 247.4ZM409.2 268L408.7 268.4L408.7 248.2L409.2 247.8ZM408.7 268.4L369.1 288.1L369.1 268L408.7 248.2ZM369.1 288.1L368.4 288.4L368.4 268.3L369.1 268ZM368.4 288.4L367.6 288.7L367.6 268.5L368.4 268.3ZM367.6 288.7L366.7 288.8L366.7 268.6L367.6 268.5ZM366.7 288.8L365.8 288.8L365.8 268.6L366.7 268.6Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
 								<path data-vpk-iso-role="top" data-vpk-iso-tone="accent" d="M408.7 244.9L409.2 245.2L409.7 245.6L409.9 246.1L410 246.5L409.9 247L409.7 247.4L409.2 247.8L408.7 248.2L369.1 268L368.4 268.3L367.6 268.5L366.7 268.6L365.8 268.6L364.9 268.6L364 268.5L363.2 268.3L362.5 268L303.2 238.3L302.6 237.9L302.2 237.5L301.9 237.1L301.8 236.7L301.9 236.2L302.2 235.8L302.6 235.4L303.2 235L342.7 215.2L343.4 214.9L344.3 214.7L345.1 214.6L346 214.5L346.9 214.6L347.8 214.7L348.6 214.9L349.3 215.2Z" fill="var(--ill-accent)"/>
 								<g data-vpk-iso-received clip-path="url(#vpk-iso-exploded-stack-recv-module)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
 									<g data-vpk-iso-shadow-enter="3">
@@ -1350,14 +1350,22 @@ svg[data-vpk-illustration] {
 :where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
 [data-vpk-iso-weight="2"] path { stroke-width: 2; }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
-[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
 [data-theme="dark"] [data-vpk-iso-shadows] { fill: var(--surface-sunken); }
 [data-theme="dark"] :where([data-vpk-iso-received]) { fill: var(--ill-tone1); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-top"]) { fill: color-mix(in srgb, var(--ill-line) 90%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-dark"]) { fill: color-mix(in srgb, var(--ill-line) 62%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="recess"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="deep"]) { fill: var(--surface-sunken); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="cut"]) { fill: color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="shine"]) { fill: var(--ill-tone2); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="end"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-shine"]) { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--focal)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-top"]) { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--focal)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-end"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-face"]) { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-shade"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
 svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
 :where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
 :where([data-vpk-engine="iso-kit"]) .is-active:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
@@ -1410,6 +1418,14 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour) > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour) > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="fill"]:not([data-vpk-iso-tone$=face]) { fill: var(--ill-accent); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"] { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--surface-raised)); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"] { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--focal)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--focal)); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
 [data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
@@ -1418,7 +1434,7 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="fill"] { fill: var(--ill-tone1); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--ill-tone2); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--ill-tone2); }
-[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--surface-sunken); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised)); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-tone1); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); stroke-width: 1; }

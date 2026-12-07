@@ -12,6 +12,7 @@
 //   Solid = { fill, top?, shade?, edge, crease? }   (path strings; fill uses only M/L/Z)
 
 import {
+	circleRing,
 	cylinder,
 	depthOf,
 	iso,
@@ -24,7 +25,7 @@ import {
 import { hull } from "./core.mjs";
 import { SHADOW } from "./accent.mjs";
 import { detailFor } from "./detail.mjs";
-import { bodyShadows, boundsOf, castsShadow, flatPrism, footprint, isLegacy, legacyShapes, trayWall } from "./geometry.mjs";
+import { bodyShadows, boundsOf, castsShadow, flatPrism, footprint, isLegacy, legacyShapes, shadowSteps, trayWall } from "./geometry.mjs";
 import { newKindPieces } from "./kinds.mjs";
 import { isOpenTray, openTrayPieces, openTrayTop, trayOpening, wallOf } from "./tray.mjs";
 
@@ -220,7 +221,8 @@ export function supportZs(part) {
 export function castShadow(part, P, { ground = 0, r = 0, step = shadowStep() } = {}) {
 	if (!isLegacy(part)) return hull(castShadows(part, P, { ground, r, step }).flat());
 	const [z0, z1] = [part.at[2], part.at[2] + part.size[2]];
-	const ring = footprint(part, r);
+	// A cylinder's outline is resampled finely (shadowSteps), so its shadow's round end draws as a curve, not the footprint's 32 chords.
+	const ring = part.kind === "cylinder" ? circleRing(part.at[0], part.at[1], part.size[0], shadowSteps(part.size[0], P)) : footprint(part, r);
 	const points = [z0, z1].flatMap(z => ring.map(([x, y]) => iso([x + (z - ground) * step[0], y + (z - ground) * step[1], ground], P)));
 	return hull(points);
 }

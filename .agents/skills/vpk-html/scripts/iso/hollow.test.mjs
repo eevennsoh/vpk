@@ -4,10 +4,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cutawayAnchors, endRing, shellOf, windowOf } from "./cutaway.mjs";
-import { convexMeridian, hollowOf, hollowStep, materialAngles } from "./hollow.mjs";
+import { convexMeridian, fillSlivers, hollowOf, hollowStep, materialAngles } from "./hollow.mjs";
 import { renderSvg } from "./emit.mjs";
 import { bodiesOf, bodyShape, frameFor } from "./geometry.mjs";
-import { CAVITY_STEPS, CUT_TONE, rolesFor } from "./palette.mjs";
+import { CAVITY_STEPS, CUT_TONE, DARK_RECESS_OVERRIDES, rolesFor } from "./palette.mjs";
 import { ISO_CSS } from "./runtime-css.mjs";
 import { buildScene } from "./scene.mjs";
 import { pointInPolygon } from "./core.mjs";
@@ -57,11 +57,15 @@ test("hollow: the inner wall is darker than the outside, in three flat steps tha
 	for (const step of Object.values(CAVITY_STEPS)) {
 		assert.ok(![outside.top.fill, outside.fill.fill, outside.shade.fill].includes(step.fill), `${step.fill} is not an outside face`);
 		assert.doesNotMatch(step.fill, /gradient|url\(|opacity/);
-		// Each step rides a tone name the dark theme already overrides, so the inlined CSS is unchanged.
-		assert.match(ISO_CSS, new RegExp(`\\[data-theme="dark"\\][^\\n]*\\[data-vpk-iso-tone="${step.tone}"\\]`), step.tone);
 	}
+	// mid rides the recess override and deep its own (the inside of a hollow stays below the page in dark, under the far side that
+	// rose above it), and lit carries a tone name none matches, so its own mix resolves against the dark tokens (palette.test.mjs
+	// resolves the three in each theme).
+	for (const tone of [CAVITY_STEPS.mid.tone, CAVITY_STEPS.deep.tone]) assert.match(ISO_CSS, new RegExp(`\\[data-theme="dark"\\][^\\n]*\\[data-vpk-iso-tone="${tone}"\\]`), tone);
+	assert.doesNotMatch(ISO_CSS, new RegExp(`\\[data-vpk-iso-tone="${CAVITY_STEPS.lit.tone}"\\]`), "lit has no override");
 	assert.notEqual(CAVITY_STEPS.deep.fill, CUT_TONE, "the deep wall is not the cut tone");
-	assert.equal(CAVITY_STEPS.deep.tone, "dark", "deep takes the darkest dark-theme face");
+	assert.equal(CAVITY_STEPS.deep.tone, "deep");
+	assert.equal(DARK_RECESS_OVERRIDES.deep, "var(--surface-sunken)", "deep takes the darkest dark-theme tone, below the page: the inside of a hollow");
 });
 
 test("hollow: the wall tucked under the upper cut edge is the deep step, the wall the window lights is the lit step", () => {
@@ -90,6 +94,25 @@ test("hollow: where a part inside stands near the wall, the wall is occluded and
 	assert.notEqual(stepAt(bare, point), "deep", "without the core the wall there is lit or mid");
 	assert.equal(stepAt(near, point), "deep", "beside the core it is occluded");
 	assert.notEqual(stepAt(near, wallAt(deg + 60)), "deep", "away from the core it is not");
+});
+
+test("hollow: a strip of one step narrower than SLIVER_DEG between two of another takes theirs; wider strips and edges stay", () => {
+	assert.deepEqual(fillSlivers(["deep", "deep", "mid", "mid", "deep", "lit"], 4), ["deep", "deep", "deep", "deep", "deep", "lit"]);
+	assert.deepEqual(fillSlivers(["deep", "mid", "mid", "mid", "mid", "deep"], 4), ["deep", "mid", "mid", "mid", "mid", "deep"], "a strip as wide as the limit is a step");
+	assert.deepEqual(fillSlivers(["mid", "deep", "lit"], 4), ["mid", "deep", "lit"], "a run between two different steps is a turn");
+	assert.deepEqual(fillSlivers([null, "mid", null], 4), [null, "mid", null], "the wall's own edge is not a neighbour");
+});
+
+test("hollow: the wall a part inside nearly touches steps down through mid before it is occluded", () => {
+	const options = { from: CUT.from, to: CUT.to, closed: false, wall: CUT.wall, P };
+	const deg = 150;
+	const centre = pointOf(F, 0, shell.inner[0][1] - 6, deg * RAD);
+	const inside = [bodyShape(bodiesOf({ ...coreAt("core", 0), at: centre })[0])];
+	const bare = hollowOf(F, shell, options).cavity;
+	const near = hollowOf(F, shell, { ...options, inside }).cavity;
+	const ring = [-40, -30, -20, -10, 0, 10, 20, 30, 40].map(d => [stepAt(bare, wallAt(deg + d)), stepAt(near, wallAt(deg + d))]);
+	assert.ok(ring.some(([was, now]) => was === "lit" && now === "mid"), `a lit band beside the core turns mid (${JSON.stringify(ring)})`);
+	assert.equal(stepAt(near, wallAt(deg)), "deep");
 });
 
 test("cutaway: the open end's ring and the long section faces are one cut treatment, joined at the four corners", () => {

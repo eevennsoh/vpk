@@ -5,6 +5,7 @@ import { collectColorTokenIssues, collectSvgGrammarIssues } from "../check-html.
 import { renderFigure, renderRegion } from "./emit.mjs";
 import { buildScene, validateBrief } from "./scene.mjs";
 import { ISO_PRESET } from "./palette.mjs";
+import { ACCENT_FACES } from "./accent.mjs";
 
 const EXEMPLAR = JSON.parse(fs.readFileSync(new URL("./briefs/exploded-stack.json", import.meta.url), "utf8"));
 const KINDS = {
@@ -238,8 +239,11 @@ test("focal faces take the accent with the neutral line work at rest (the accent
 	// The part group closes at its own indent (a received-shadow group nests inside it); its line work is outside that group.
 	const focalGroup = /(\t*)<g data-vpk-iso-part="module"[^>]*data-vpk-iso-focal>([\s\S]*?)\n\1<\/g>/.exec(MANUAL_EXEMPLAR);
 	const focal = focalGroup[2];
-	assert.equal(tags(focal, /data-vpk-iso-tone="accent"/g).length, 3, "left, right and top faces take the accent");
+	// Each accent face carries the tone name of its paint, which its dark rule keys on (palette DARK_ACCENT_OVERRIDES).
+	assert.equal(tags(focal, /data-vpk-iso-tone="accent(?:-face|-shade)?"/g).length, 3, "left, right and top faces take the accent");
 	assert.match(focal, /data-vpk-iso-role="top" data-vpk-iso-tone="accent" d="[^"]+" fill="var\(--ill-accent\)"/, "the top is the accent itself");
+	assert.ok(focal.includes(`data-vpk-iso-role="fill" data-vpk-iso-tone="accent-face"`) && focal.includes(`fill="${ACCENT_FACES.light}"`), "the near side");
+	assert.ok(focal.includes(`data-vpk-iso-role="shade" data-vpk-iso-tone="accent-shade"`) && focal.includes(`fill="${ACCENT_FACES.dark}"`), "the far side");
 	assert.doesNotMatch(focal, /data-vpk-iso-tone="(?:light|dark|top)"/);
 	// Every line on the focal at rest (edge, crease, mark) is the neutral line work of every part: no accent stroke, no 2 px.
 	const lines = tags(focal, /<path data-vpk-iso-role="(?:edge|crease|mark)"[^>]*>/g);

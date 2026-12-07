@@ -29,6 +29,10 @@ export { FOCAL_MIN_VISIBLE, parseMarkup };
 const PAINT_ATTRS = ["fill", "stroke", "stop-color", "color", "flood-color", "lighting-color"];
 const SMIL = new Set(["animate", "animateTransform", "animateMotion", "set"]);
 const FACE_ROLES = new Set(["fill", "shade", "top"]);
+// A turned focal piece's faces (palette rolesFor().turned), keyed "<role>:<tone>": the lit flat face is drawn in the fill role, the
+// end in the shade role, the stripe in the top role.
+const TURNED_ROLE = { fill: "fill", face: "fill", shade: "shade", end: "shade", top: "top", shine: "top" };
+const TURNED_FOCAL = new Map(Object.entries(rolesFor({ focal: true }).turned).map(([name, face]) => [`${TURNED_ROLE[name]}:${face.tone}`, face.fill]));
 // Detail fills a focal part paints in the accent family: its recesses (the darker accent face).
 const FOCAL_DETAIL_FILLS = new Set(["recess"]);
 // The one transform the kit emits: face text projected onto its face (detail.mjs faceMatrix).
@@ -174,7 +178,11 @@ export function auditSvg(svgSource, context = {}) {
 		const isFocal = part && has(part, "data-vpk-iso-focal") && accented;
 		const role = attr(face, "data-vpk-iso-role");
 		const fill = norm(attr(face, "fill") ?? "");
-		if (isFocal && fill !== preset.accent[accentRole[role]]) push("A3", `focal part "${unitName(part)}" face ${role} is ${fill}, not the accent face ${preset.accent[accentRole[role]]}`);
+		// A turned piece (data-vpk-iso-turned) takes the turned accent faces (palette rolesFor().turned), told apart by tone name: the
+		// stripe, the flank, the shade and the end each their own paint, a flat top the accent top.
+		const turned = isFocal && has(part, "data-vpk-iso-turned");
+		const want = turned ? TURNED_FOCAL.get(`${role}:${attr(face, "data-vpk-iso-tone")}`) : preset.accent[accentRole[role]];
+		if (isFocal && fill !== want) push("A3", `focal part "${unitName(part)}" face ${role} is ${fill}, not the ${turned ? "turned " : ""}accent face ${want ?? `for tone ${attr(face, "data-vpk-iso-tone")}`}`);
 		else if (!isFocal && part && has(part, "data-vpk-iso-state") && fill !== preset.tones.pale && !/^url\(/.test(fill)) push("A3", `new or active part "${unitName(part)}" face ${role} is ${fill}, not ${preset.tones.pale}`);
 	}
 	const accentMarker = el => el.name === "circle" && ancestor(el, item => item.name === "marker");

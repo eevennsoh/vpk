@@ -51,9 +51,15 @@ export const GLOW_STOPS = Object.freeze({
 
 // CSS-only overrides under [data-theme="dark"], keyed by data-vpk-iso-tone. Light values are the
 // presentation attributes; author CSS beats them, so dark tops stay the lightest face.
+// The dark far side (the away side of a box, a prism or a turned part, and a turned part's end) is tone 1 pulled half into the
+// raised surface (#2a2b2e): above the page (#1f1f21, 1.16:1), one step below the near side (tone 1, #303134), so a solid standing on
+// the page reads as a solid in dark, with its three faces in the light order (top > near > far). It was the sunken surface
+// (#18191a), below the page, which read as a hole cut in it. Below the page stay only what is below the surface: cast shadows
+// (SHADOW.DARK_TONE) and a hollow's deep inner wall (CAVITY_STEPS.deep). Anatomy's dark sideFar is the same string (K13).
+export const DARK_SIDE_FAR = "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))";
 export const DARK_TONE_OVERRIDES = Object.freeze({
 	top: "var(--ill-tone2)",
-	dark: "var(--surface-sunken)",
+	dark: DARK_SIDE_FAR,
 });
 
 // The pale fill of a part in state "new" or "active" is a light step, not a grey one (rule 4). Tone 3 pulled towards the
@@ -71,9 +77,10 @@ export const INK_TONE_NAMES = Object.freeze({ top: "ink-top", light: "ink-light"
 export const DARK_INK_OVERRIDES = Object.freeze({ "ink-top": INK_TONES.dark, "ink-dark": INK_TONES.top });
 // A recess (a well, slot or vent: detail type "recess") is one tone darker than the face it is cut into, never the shade: tone 3
 // pulled 55% into the raised surface. In dark the same mix lands near the tops, so DARK_RECESS_OVERRIDES takes tone 1 pulled into
-// the sunken surface (runtime-css, keyed on data-vpk-iso-tone="recess"). It counts as one fill for A2 ("recess").
+// the sunken surface (runtime-css, keyed on data-vpk-iso-tone="recess"). It counts as one fill for A2 ("recess"). A hollow's deep
+// inner wall (CAVITY_STEPS.deep, tone `deep`) is the sunken surface in dark: the inside of a hollow, below the page.
 export const RECESS_TONE = "color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))";
-export const DARK_RECESS_OVERRIDES = Object.freeze({ recess: "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken))" });
+export const DARK_RECESS_OVERRIDES = Object.freeze({ recess: "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken))", deep: "var(--surface-sunken)" });
 // Detail on an ink part is drawn lighter than its faces; face text on an ink part is the raised surface.
 const INK_MARK = "color-mix(in srgb, var(--ill-line) 35%, var(--surface-raised))";
 export const isInkFace = value => Object.values(INK_TONES).includes(String(value).trim().replace(/\s+/g, " "));
@@ -83,17 +90,57 @@ export const isInkFace = value => Object.values(INK_TONES).includes(String(value
 export const CUT_TONE = "color-mix(in srgb, var(--ill-tone3) 80%, var(--ill-line))";
 export const DARK_CUT_OVERRIDES = Object.freeze({ cut: "color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken))" });
 
-// A cutaway's inner wall (hollow.mjs), seen from inside: three flat steps, all darker than the shell's outside. `lit` faces the light
-// (the recess tone), `mid` turns from it, `deep` faces away from it or is occluded by a part inside. The dark theme has no
-// tone below the sunken surface to spare, so the steps ride the existing overrides by tone name: lit and mid the recess's (tone 1
-// into the sunken surface), deep the far side's (the sunken surface), and the CSS stays as it was. They count as one fill for A2
-// ("recess").
+// A cutaway's inner wall (hollow.mjs), seen from inside: three flat steps, all darker than the shell's outside in light. `lit` faces
+// the light, `mid` turns from it, `deep` faces away from it or is occluded by a part inside. The dark theme shows three steps too,
+// with no CSS of its own: `lit` carries a tone name no override matches ("lit"), so its own mix resolves against the dark tokens
+// (tone 3 55% into the paper: #d7d9db in light, the recess tone's value; #37393c in dark, between the dark tone 1 and tone 2), `mid`
+// rides the recess override (tone 1 into the sunken surface, #242527) and `deep` its own (`deep`: the sunken surface, #18191a, the
+// inside of a hollow, below the page; it rode the far side's until that rose above the page). They count as one fill for A2 ("recess").
 export const CAVITY_STEPS = Object.freeze({
-	lit: Object.freeze({ fill: RECESS_TONE, tone: "recess" }),
+	lit: Object.freeze({ fill: "color-mix(in srgb, var(--ill-tone3) 55%, var(--paper))", tone: "lit" }),
 	mid: Object.freeze({ fill: "color-mix(in srgb, var(--ill-tone3) 80%, var(--surface-raised))", tone: "recess" }),
-	deep: Object.freeze({ fill: "var(--ill-tone3)", tone: "dark" }),
+	deep: Object.freeze({ fill: "var(--ill-tone3)", tone: "deep" }),
 });
 export const isCavityFill = value => Object.values(CAVITY_STEPS).some(step => step.fill === String(value).trim().replace(/\s+/g, " "));
+
+// A turned part's faces (light.mjs; kinds.mjs latheSolid, tubes, balls, a cutaway's outside): beside the box faces it has a `shine`
+// (the highlight stripe of a surface that turns along its axis, role top), an `end` (a flat face turned from the light, role shade)
+// and a `face` (a flat face in the light, role fill). A neutral part paints them as its top, its away side and its near side, so the
+// light theme does not change; their own tone names carry the dark values (DARK_TURNED_OVERRIDES). A dark end is the dark far side
+// (DARK_SIDE_FAR, #2a2b2e): above the page, one step below the light flank, as in light, and the same tone as a box's far side and a
+// turned part's shade turned the same way.
+// The accent part's box faces put the saturated accent on top and a paler tint on the near side, and in dark its far side (pulled
+// towards the light ink) is paler than its top too; so on a turned accent part the stripe was the darkest band on the lit side.
+// TURNED_ACCENT orders them as a white part's are: the stripe a paler tint (the near side's mix in light, the accent pulled towards
+// --focal in dark), the flanks the saturated accent (the tone that covers most of what shows, so it reads as the accent at a glance),
+// the shade and the end the deeper accent (the far side's mix in light, the accent pulled towards the raised surface in dark). A flat
+// top (a top-facing row's band 4: an upright part's cap, a shallow cone) is lit above the flank and below the stripe, as a white
+// part's top is the lightest of its three faces: the accent 80% into the raised surface (#fdb933; dark 80% into --focal, #f7b32e),
+// one step off the lit side under it (1.14:1; a white part's top is 1.13:1 off tone 1), so its rim is carried by tone as well as by
+// the hairline, and a large top (a platter) still reads as amber. A lit flat face keeps the box's near side tint, so a key's turned
+// bow and its box blade agree.
+export const TURNED_ACCENT = Object.freeze({ shine: ACCENT_FACES.light, top: "color-mix(in srgb, var(--ill-accent) 80%, var(--surface-raised))", flank: ACCENT_FACES.top, shade: ACCENT_FACES.dark });
+export const DARK_TURNED_OVERRIDES = Object.freeze({
+	shine: "var(--ill-tone2)",
+	end: DARK_SIDE_FAR,
+	"accent-shine": "color-mix(in srgb, var(--ill-accent) 55%, var(--focal))",
+	"accent-top": "color-mix(in srgb, var(--ill-accent) 80%, var(--focal))",
+	"accent-end": "color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised))",
+});
+
+// The accent box faces in dark. ACCENT_FACES pulls the near side towards the raised surface and the far side towards the ink; in dark
+// the raised surface is near black and the ink light, so the near side came out deep (#aa760f) and the far side pale (#eeb33f), the
+// palest face of the box: lit from the right, against every neutral box beside it and against the same box in light. The near side
+// (tone `accent-face`, also a turned part's lit flat face) is the accent 85% into the raised surface (#dc9406) and the far side
+// (`accent-shade`: a box's far side, a turned part's shade, and an accent recess, cut or inner wall) 70% (#bb800c, the turned end's
+// value), so in dark too the top is the saturated accent and the far side the darkest face: top 8.36:1 on the page, near 6.49:1,
+// far 4.86:1. The drop and the tour step paint the same two (runtime-css).
+export const DARK_ACCENT_OVERRIDES = Object.freeze({
+	"accent-face": "color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised))",
+	"accent-shade": "color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised))",
+});
+// The tone name of each accent face (rolesFor): the dark rules above key on it, so it names the paint, as a turned part's do.
+const ACCENT_TONE_NAMES = Object.freeze({ top: "accent", light: "accent-face", dark: "accent-shade" });
 
 // How a figure emphasises its focal parts (brief.emphasis, rule 4): "accent" (default) paints them with the three accent faces
 // and the same neutral line work as every other part (the darker-accent outline is hover only, runtime-css); "ink" keeps their faces and draws a 2 px ink outline, with no accent anywhere in the figure
@@ -158,25 +205,44 @@ export function rolesFor({ focal = false, active = false, tone: partTone = null,
 	const ink = partTone === "ink";
 	const glowing = partTone === "glow" && Boolean(glow) && !accent;
 	const face = tone => (accent ? p.accent[tone] : glowing ? glow : active ? p.tones.pale : ink ? INK_TONES[tone] : p.tones[tone]);
-	// Accent, pale, ink and glow faces carry their own tone name, so the dark-theme overrides (keyed top/dark/pale) never repaint them.
-	const tone = name => (accent ? "accent" : glowing ? "glow" : active ? "pale" : ink ? INK_TONE_NAMES[name] : name);
+	// Accent, pale, ink and glow faces carry their own tone name, so the dark-theme overrides (keyed top/dark/pale) never repaint them;
+	// the accent near and far sides have their own dark rules (DARK_ACCENT_OVERRIDES).
+	const tone = name => (accent ? ACCENT_TONE_NAMES[name] : glowing ? "glow" : active ? "pale" : ink ? INK_TONE_NAMES[name] : name);
 	const edge = inkFocal || ink ? p.ink : p.edge;
+	const fill = { fill: face("light"), tone: tone("light") };
+	const top = { fill: face("top"), tone: tone("top") };
+	const shade = { fill: face("dark"), tone: tone("dark") };
+	const plain = !accent && !glowing && !active && !ink;
 	return Object.freeze({
-		fill: { fill: face("light"), tone: tone("light") },
-		top: { fill: face("top"), tone: tone("top") },
-		shade: { fill: face("dark"), tone: tone("dark") },
+		fill,
+		top,
+		shade,
+		// The end face of a solid turned from the light (a prism's cap; a turned part's flat end, below): the away side's paint, with its
+		// own tone name on a plain part so the dark theme lifts it off the page (DARK_TURNED_OVERRIDES).
+		end: plain ? { fill: p.tones.dark, tone: "end" } : shade,
+		// A turned solid's faces (TURNED_ACCENT): emit paints a solid marked `turned` with these instead of the three above.
+		turned: accent
+			? {
+				fill: { fill: TURNED_ACCENT.flank, tone: "accent" },
+				face: { fill: ACCENT_FACES.light, tone: "accent-face" },
+				shade: { fill: TURNED_ACCENT.shade, tone: "accent-shade" },
+				end: { fill: TURNED_ACCENT.shade, tone: "accent-end" },
+				top: { fill: TURNED_ACCENT.top, tone: "accent-top" },
+				shine: { fill: TURNED_ACCENT.shine, tone: "accent-shine" },
+			}
+			: { fill, face: plain ? { fill: p.tones.light, tone: "face" } : fill, shade, end: plain ? { fill: p.tones.dark, tone: "end" } : shade, top, shine: plain ? { fill: p.tones.top, tone: "shine" } : top },
 		edge: { stroke: edge, width: inkFocal ? p.focalStroke : p.stroke },
 		crease: { stroke: p.crease, width: p.stroke },
 		mark: { stroke: ink ? INK_MARK : p.mark, width: p.stroke },
 		// Detail (detail.mjs): dots take the mark's paint as a fill; a recess the recess tone (the darker accent face on an accent
 		// focal, the ink far side on an ink part); face text the leader ink (the ink on an accent focal, the raised surface on ink).
 		dot: { fill: ink ? INK_MARK : p.mark },
-		recess: accent ? { fill: p.accent.dark, tone: "accent" } : ink ? { fill: INK_TONES.dark, tone: INK_TONE_NAMES.dark } : { fill: RECESS_TONE, tone: "recess" },
+		recess: accent ? { fill: p.accent.dark, tone: ACCENT_TONE_NAMES.dark } : ink ? { fill: INK_TONES.dark, tone: INK_TONE_NAMES.dark } : { fill: RECESS_TONE, tone: "recess" },
 		// A cutaway's inner wall: the three hollow steps, or the one recess paint of an accent or ink shell on every step.
-		cavity: accent || ink ? Object.fromEntries(Object.keys(CAVITY_STEPS).map(step => [step, accent ? { fill: p.accent.dark, tone: "accent" } : { fill: INK_TONES.dark, tone: INK_TONE_NAMES.dark }])) : CAVITY_STEPS,
+		cavity: accent || ink ? Object.fromEntries(Object.keys(CAVITY_STEPS).map(step => [step, accent ? { fill: p.accent.dark, tone: ACCENT_TONE_NAMES.dark } : { fill: INK_TONES.dark, tone: INK_TONE_NAMES.dark }])) : CAVITY_STEPS,
 		text: { fill: accent ? p.ink : ink ? "var(--surface-raised)" : p.leader },
 		// A cutaway's section faces (role "cut"): one flat tone a step below the far side (the accent's far side on an accent focal).
-		cut: accent ? { fill: p.accent.dark, tone: "accent" } : { fill: CUT_TONE, tone: "cut" },
+		cut: accent ? { fill: p.accent.dark, tone: ACCENT_TONE_NAMES.dark } : { fill: CUT_TONE, tone: "cut" },
 		guide: { stroke: p.guide.stroke, width: p.stroke, dash: p.guide.dash },
 		leader: { stroke: p.leader, width: p.stroke },
 	});

@@ -83,7 +83,7 @@ The slider tour starts `delay` after load, visits `stops` every `dwell`, pauses 
 | Upstream | vpk |
 |---|---|
 | colour tones | grayscale: the 29 `--anatomy-*` properties map to vpk tokens (`scripts/anatomy/tokens.mjs`); red, green and blue fall back to the base grey |
-| face tones | the iso kit’s map, tops lightest. Light: top `--surface-raised`, near `--ill-tone1`, far `--ill-tone2`, deeper far `--ill-tone3`. Dark: top `--ill-tone2`, near `--ill-tone1`, far and deeper `--surface-sunken`. B8 compares top and near fills in both themes and checks the order top, near, far, deeper |
+| face tones | the iso kit’s map, tops lightest. Light: top `--surface-raised`, near `--ill-tone1`, far `--ill-tone2`, deeper far `--ill-tone3`. Dark: top `--ill-tone2`, near `--ill-tone1`, far `color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))` (`#2a2b2e`, the iso kit’s dark far side), deeper `--surface-raised`, all above the `#1f1f21` page (they were `--surface-sunken`, below it: T2c). B8 compares top and near fills in both themes and checks the order top, near, far, deeper |
 | halos, blur, gradients, WebGL, 3D turn | none (`fadeLineSvg` throws) |
 | transforms at rest | none: no `transform` or `opacity` attribute at rest; engraved face text and the hint corner hide in print |
 | plate | `1px solid var(--rule)`, 6 px radius, Geist Mono corners on a grid, 0.6 px hairlines (`--vpk-figure-stroke`). The hint wraps beside a long readout and stacks above it at ≤ 560 px (B14 at 320, 390, 600 px). Corner, legend and caption text clears 4.5:1 (B16). The plate’s figure is `display:block !important` so a page’s `figure{display:flex !important}` cannot collapse it (B18) |

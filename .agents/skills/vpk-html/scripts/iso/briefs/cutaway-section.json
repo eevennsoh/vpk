@@ -116,11 +116,21 @@
 		{
 			"text": "Live core",
 			"target": "live",
+			"anchor": [
+				4,
+				-1,
+				24.8
+			],
 			"side": "left"
 		},
 		{
 			"text": "Neutral core",
 			"target": "neutral",
+			"anchor": [
+				4,
+				-12,
+				24.8
+			],
 			"side": "left"
 		},
 		{

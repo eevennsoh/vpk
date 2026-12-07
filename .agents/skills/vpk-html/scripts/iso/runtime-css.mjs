@@ -59,7 +59,7 @@
 // never gains one, and a landed or printed figure is the neutral art.
 
 import { ACCENT_FACES, ENTRY, NEUTRAL_LINES, REST_MOTION as R, SHADOW } from "./accent.mjs";
-import { DARK_CUT_OVERRIDES, DARK_INK_OVERRIDES, DARK_RECESS_OVERRIDES, DARK_TONE_OVERRIDES, ISO_PRESET } from "./palette.mjs";
+import { DARK_ACCENT_OVERRIDES, DARK_CUT_OVERRIDES, DARK_INK_OVERRIDES, DARK_RECESS_OVERRIDES, DARK_TONE_OVERRIDES, DARK_TURNED_OVERRIDES, ISO_PRESET, TURNED_ACCENT } from "./palette.mjs";
 
 // The sine in-out curve, so the drift and the bob read as a slow pendulum (the 3D sway is a sine too).
 const SINE = "cubic-bezier(0.37, 0, 0.63, 1)";
@@ -90,9 +90,11 @@ const accentCss = [
 
 // Ink parts in dark (palette DARK_INK_OVERRIDES): the top and the far side swap, so the top stays the lightest face. Recesses in
 // dark (DARK_RECESS_OVERRIDES) take tone 1 pulled into the sunken surface, so a well still reads darker than its face; a cutaway's
-// section faces (DARK_CUT_OVERRIDES) the sunken surface pulled towards tone 3. Glow gradients and spectrum rays need no override:
-// their stops and strokes are tokens that the theme switch already repaints.
-const inkCss = Object.entries({ ...DARK_INK_OVERRIDES, ...DARK_RECESS_OVERRIDES, ...DARK_CUT_OVERRIDES }).map(([tone, fill]) => `[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="${tone}"]) { fill: ${fill}; }`).join("\n");
+// section faces (DARK_CUT_OVERRIDES) the sunken surface pulled towards tone 3; a turned part's shine, end and turned accent faces
+// (DARK_TURNED_OVERRIDES) their own dark values; an accent part's near and far sides (DARK_ACCENT_OVERRIDES) a step and two below
+// its top. Glow gradients and spectrum rays need no override: their stops and strokes are
+// tokens that the theme switch already repaints.
+const inkCss = Object.entries({ ...DARK_INK_OVERRIDES, ...DARK_RECESS_OVERRIDES, ...DARK_CUT_OVERRIDES, ...DARK_TURNED_OVERRIDES, ...DARK_ACCENT_OVERRIDES }).map(([tone, fill]) => `[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="${tone}"]) { fill: ${fill}; }`).join("\n");
 
 // A figure with emphasis "ink" or "none" (data-vpk-iso-emphasis on the root) paints no accent: the hovered or selected part and
 // an owned arrow take the ink instead. (0,4,1) and later, so they beat the accent rules above and the blink rule.
@@ -101,6 +103,19 @@ const emphasisCss = [
 	'[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }',
 ].join("\n");
 
+// A turned piece (data-vpk-iso-turned) painted in the accent while it drops or is the tour's step takes the turned accent
+// (palette TURNED_ACCENT), as its focal rest art does: the stripe the paler tint, a flat top a step below it, the flank the accent,
+// the shade and the end the deeper accent, each with its dark value. One set serves the drop and the tour step (an :is() of the
+// two, in tourCss); its turned attribute out-ranks the three face rules wherever it sits. A stripe (tone `shine` or
+// `accent-shine`) out-ranks the flat top rule by its tone; a lit flat face (`face`, `accent-face`) is left to the box rule.
+const turnedAccentCss = on => [
+	`${on} > [data-vpk-iso-role="fill"]:not([data-vpk-iso-tone$=face]) { fill: ${TURNED_ACCENT.flank}; }`,
+	`${on} > [data-vpk-iso-role="shade"] { fill: ${TURNED_ACCENT.shade}; }`,
+	`${on} > [data-vpk-iso-role="top"] { fill: ${TURNED_ACCENT.top}; }`,
+	`${on} > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: ${TURNED_ACCENT.shine}; }`,
+	`[data-theme="dark"] ${on} > [data-vpk-iso-role="top"] { fill: ${DARK_TURNED_OVERRIDES["accent-top"]}; }`,
+	`[data-theme="dark"] ${on} > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: ${DARK_TURNED_OVERRIDES["accent-shine"]}; }`,
+];
 const DROP = ".vpk-iso-drop[data-vpk-iso-enter] > *";
 const entryCss = [
 	// A layer that has not started dropping is hidden, with its shadows.
@@ -129,6 +144,10 @@ const OFF = `${TOUR}:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-t
 const FACES = [["top", "top"], ["fill", "light"], ["shade", "dark"]];
 const tourCss = [
 	...FACES.map(([role, face]) => `${ON} > [data-vpk-iso-role="${role}"] { fill: ${ACCENT_FACES[face]}; }`),
+	// In dark the accent's near side and far side take their dark values (DARK_ACCENT_OVERRIDES), boxes and turned parts alike: a
+	// turned flank out-ranks the near side rule by its turned attribute and tone.
+	...[["fill", "accent-face"], ["shade", "accent-shade"]].map(([role, tone]) => `[data-theme="dark"] :is(${DROP}, ${ON}) > [data-vpk-iso-role="${role}"] { fill: ${DARK_ACCENT_OVERRIDES[tone]}; }`),
+	...turnedAccentCss(`:is(${DROP}, ${ON})[data-vpk-iso-turned]`),
 	`${ON} > [data-vpk-iso-received] { fill: ${SHADOW.RECEIVED_ACCENT}; }`,
 	`${ON}${FACELESS} > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }`,
 	`${TOUR} [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }`,
@@ -158,7 +177,7 @@ export const ISO_CSS = `:where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso
 :where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
 [data-vpk-iso-weight="2"] path { stroke-width: 2; }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
-[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: ${DARK_TONE_OVERRIDES.dark}; }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
 [data-theme="dark"] [data-vpk-iso-shadows] { fill: ${SHADOW.DARK_TONE}; }
 [data-theme="dark"] :where([data-vpk-iso-received]) { fill: ${SHADOW.DARK_RECEIVED}; }

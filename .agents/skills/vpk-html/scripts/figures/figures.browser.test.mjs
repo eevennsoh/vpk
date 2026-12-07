@@ -218,7 +218,9 @@ test("B8 isolation and one look across engines (Tier B)", { skip: skipTierB }, a
 		};
 	}, theme);
 	const luminance = fill => {
-		const [r, g, b] = fill.match(/[\d.]+/g).slice(0, 3).map(Number);
+		// A color-mix() face computes to color(srgb r g b) with 0–1 channels; rgb() gives 0–255.
+		const scale = fill.startsWith("color(srgb") ? 255 : 1;
+		const [r, g, b] = fill.replace(/^color\(srgb/, "").match(/[\d.]+/g).slice(0, 3).map(n => Number(n) * scale);
 		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 	};
 	await withPage(ENGINES, { reducedMotion: "reduce" }, async (page, errors) => {

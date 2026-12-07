@@ -14,6 +14,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { ACCENT_FACES, ACCENT_TOKENS_CSS } from "../iso/accent.mjs";
+import { DARK_ACCENT_OVERRIDES } from "../iso/palette.mjs";
 import { ANATOMY_GL_FIGURES, anatomyGlFigure } from "./figures.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -26,7 +27,8 @@ export const ANATOMY_GL_NOTICE = "/* vpk anatomy-gl runtime · WebGL figures fro
 
 const line = pct => `color-mix(in srgb, var(--ill-line) ${pct}%, var(--paper))`;
 // upstream token → vpk token, per theme. Upstream's shade-0…3 run darkest to lightest below the face; the iso kit's sides
-// are tone 1 (near) and tone 2 (far) in light, and tone 1 / the sunken surface under a tone-2 top in dark (illustrations.md § 4).
+// are tone 1 (near) and tone 2 (far) in light; in dark they step from tone 1 down to the raised surface under a tone-2 top, all
+// above the page, as the anatomy hero's dark sides do (anatomy/tokens.mjs; illustrations.md § 4).
 const SHARED = {
 	"--anatomy-card": "var(--paper)",
 	"--anatomy-paper": "var(--paper)",
@@ -57,10 +59,12 @@ export const ANATOMY_GL_TOKENS = Object.freeze({
 		...SHARED,
 		"--anatomy-face": "var(--ill-tone1)",
 		"--anatomy-top": "var(--ill-tone2)",
-		"--anatomy-shade-0": "var(--surface-sunken)",
-		"--anatomy-shade-1": "color-mix(in srgb, var(--surface-sunken) 60%, var(--ill-tone1))",
-		"--anatomy-shade-2": "color-mix(in srgb, var(--surface-sunken) 30%, var(--ill-tone1))",
+		"--anatomy-shade-0": "var(--surface-raised)",
+		"--anatomy-shade-1": "color-mix(in srgb, var(--ill-tone1) 25%, var(--surface-raised))",
+		"--anatomy-shade-2": "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))",
 		"--anatomy-shade-3": "var(--ill-tone1)",
+		// The lit part's shaded side takes the iso accent's dark near side, a step below the accent top (iso/palette.mjs).
+		"--anatomy-lit-shade": DARK_ACCENT_OVERRIDES["accent-face"],
 	}),
 });
 

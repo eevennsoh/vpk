@@ -4,7 +4,8 @@
 //               light the outside of every turned part is banded by), so the wall facing away from it (tucked under the cut edge
 //               the light comes over) is the deep step, the rest the mid or lit step; a cell within reach of a part standing inside
 //               the shell (vendored signed distance: the wall's thickness, or an eighth of the bore on a thin shell) is occluded by
-//               it and takes the deep step too.
+//               it and takes the deep step too, and a lit cell within twice that reach drops to mid, so the wall steps down to an
+//               occlusion as it does to its own shade. A strip narrower than SLIVER_DEG between two runs of another step takes theirs.
 //   rims        the inner wall's edges: an open end's rim (an edge: the shell ends there) and its profile's corners (creases).
 //   outer       the outer surface beside the window that faces the reader on its near side, for where the front's window hull
 //               reaches past the window (a stepped or ribbed profile); never the outside of the far wall, which the wall hides.
@@ -15,6 +16,7 @@
 import { iso, pathOf } from "../anatomy/vendor/kit/iso-kit.mjs";
 import { bandOf, dot3, lightOf, pointOf, viewOf } from "../anatomy/vendor/kit/lathe.mjs";
 import * as A from "../anatomy/vendor/kit/audit.mjs";
+import { isHighlight, rowLight } from "./light.mjs";
 
 const RAD = Math.PI / 180;
 // Degrees per cell round the axis.
@@ -24,6 +26,22 @@ const SLICE = 2;
 
 // The tone step of an inner-wall cell from its inward normal's light score (vendored bands 0–4).
 export const hollowStep = band => (band === 0 ? "deep" : band >= 3 ? "lit" : "mid");
+
+// A run of one step narrower than SLIVER_DEG with the same other step on both sides (a strip of mid wall between the deep wall tucked
+// under the cut edge and the deep wall a core occludes) read as a streak of light, not as a turn of the wall: it takes its neighbours'
+// step. In place on one row of cell steps (null where the wall does not show).
+export const SLIVER_DEG = 10;
+export function fillSlivers(row, cells = Math.ceil(SLIVER_DEG / CELL_DEG)) {
+	let j = 0;
+	while (j < row.length) {
+		let end = j;
+		while (end + 1 < row.length && row[end + 1] === row[j]) end++;
+		const [before, after] = [row[j - 1], row[end + 1]];
+		if (row[j] && before && before === after && end - j + 1 < cells) row.fill(before, j, end + 1);
+		j = end + 1;
+	}
+	return row;
+}
 
 // The angles the window leaves standing, from `to` round to `from` + 360, as cell edges in radians.
 export function materialAngles(from, to, step = CELL_DEG) {
@@ -94,8 +112,10 @@ function arcsPath(F, s, r, angles, on, P) {
 // a thin shell. `inner` is shellOf()'s inner wall meridian.
 const reachOf = (inner, wall) => Math.max(wall, 0.12 * Math.max(...inner.map(([, r]) => r)));
 
-// Is the wall at `p` within `reach` of a part standing inside the shell (vendored signed distance)? Then that part occludes it.
-const occluded = (p, shapes, reach) => shapes.some(shape => A.sdf(shape, p) < reach);
+// How near the wall at `p` comes to the parts standing inside the shell (vendored signed distance), in reaches: under 1 a part
+// occludes it (the deep step), under 2 it is in that part's penumbra (the lit step drops to mid), so an occlusion turns from deep
+// through mid into lit like the wall's own turn from the light.
+const nearness = (p, shapes, reach) => Math.min(Infinity, ...shapes.map(shape => A.sdf(shape, p))) / reach;
 
 // The back piece's paint for one cutaway shell: { cavity: [{ d, tone }], edge, crease, outer: { fill, shade, top } | null }.
 // `shell` is shellOf()'s, `inside` the vendored shapes of the parts that may stand in the cavity.
@@ -123,9 +143,11 @@ export function hollowOf(F, shell, { from, to, closed, wall, P, shading = true, 
 		const step = (k, j) => {
 			if (!seen[j]) return null;
 			const tone = hollowStep(band[j]);
-			return tone !== "deep" && occluded(point((k + 0.5) / slices, mid[j]), inside, reach) ? "deep" : tone;
+			if (tone === "deep" || !inside.length) return tone;
+			const near = nearness(point((k + 0.5) / slices, mid[j]), inside, reach);
+			return near < 1 ? "deep" : near < 2 && tone === "lit" ? "mid" : tone;
 		};
-		const grid = Array.from({ length: slices }, (_, k) => mid.map((_, j) => step(k, j)));
+		const grid = Array.from({ length: slices }, (_, k) => fillSlivers(mid.map((_, j) => step(k, j))));
 		const all = cellPolygons(1, angles, (_, j) => (seen[j] ? "all" : null), at).get("all") ?? [];
 		const steps = cellPolygons(slices, angles, (k, j) => (grid[k][j] === "mid" ? null : grid[k][j]), at);
 		// Far rows first, so on a stepped bore the nearer wall covers what it hides.
@@ -163,30 +185,33 @@ export function hollowOf(F, shell, { from, to, closed, wall, P, shading = true, 
 }
 
 // The outer surface on the material side that faces the reader on its near side (and a closed shell's end caps, which stand in
-// front of the cavity), banded like the vendored lathe: band 4 the top, 2–3 the light fill, 0–1 the shade.
+// front of the cavity), banded like a turned part's outside (kinds.mjs): the highlight its shine (or, on a row that faces up, its
+// top; light.mjs), 0–1 the shade, the rest the light fill; a closed shell's end caps are lit as box faces (its end, or its face).
 function outerBeside(F, outer, closed, angles, mid, P, shading) {
 	const V = viewOf(P);
 	const L = lightOf(P);
 	const R = angle => [0, 1, 2].map(i => Math.cos(angle) * F.u[i] + Math.sin(angle) * F.v[i]);
-	const polys = { all: [], shade: [], top: [] };
+	const polys = { all: [], shade: [], end: [], face: [], top: [], shine: [] };
 	for (let i = 0; i + 1 < outer.length; i++) {
 		const [[s0, r0], [s1, r1]] = [outer[i], outer[i + 1]];
 		const length = Math.hypot(s1 - s0, r1 - r0);
 		if (length < 1e-9) continue;
 		const cap = closed && (i === 0 || i === outer.length - 2);
 		const normal = angle => R(angle).map((c, k) => ((s1 - s0) * c - (r1 - r0) * F.a[k]) / length);
+		const row = rowLight(F, outer[i], outer[i + 1], L);
 		const key = mid.map(angle => {
 			if (!(dot3(normal(angle), V) > 1e-6) || !(cap || dot3(R(angle), V) > 0)) return null;
-			const band = bandOf(dot3(normal(angle), L));
-			return band >= 4 ? "top" : band <= 1 && shading ? "shade" : "light";
+			const lit = dot3(normal(angle), L);
+			if (isHighlight(lit, row)) return row.along ? "shine" : "top";
+			const flat = Math.abs(s1 - s0) < 1e-9;
+			return bandOf(lit) <= 1 && shading ? (flat ? "end" : "shade") : flat ? "face" : "light";
 		});
 		if (!key.some(Boolean)) continue;
 		const at = (t, angle) => iso(pointOf(F, s0 + (s1 - s0) * t, r0 + (r1 - r0) * t, angle), P);
 		polys.all.push(...(cellPolygons(1, angles, (_, j) => (key[j] ? "all" : null), at).get("all") ?? []));
 		const tones = cellPolygons(1, angles, (_, j) => (key[j] === "light" ? null : key[j]), at);
-		polys.shade.push(...(tones.get("shade") ?? []));
-		polys.top.push(...(tones.get("top") ?? []));
+		for (const tone of ["shade", "end", "face", "top", "shine"]) polys[tone].push(...(tones.get(tone) ?? []));
 	}
 	if (!polys.all.length) return null;
-	return { fill: polygonsPath(polys.all), shade: polygonsPath(polys.shade), top: polygonsPath(polys.top), edge: null, crease: null };
+	return { turned: true, fill: polygonsPath(polys.all), shade: polygonsPath(polys.shade), end: polygonsPath(polys.end), face: polygonsPath(polys.face), top: polygonsPath(polys.top), shine: polygonsPath(polys.shine), edge: null, crease: null };
 }

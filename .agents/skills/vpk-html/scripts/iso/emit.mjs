@@ -101,6 +101,8 @@ export function renderPart(piece, scene, indent = "") {
 	if (piece.grow) attrs.push("data-vpk-iso-grow");
 	if (piece.label) attrs.push(`data-vpk-iso-label="${escapeAttr(piece.label)}"`);
 	if (piece.focal) attrs.push("data-vpk-iso-focal");
+	// A turned piece: the entry drop and the camera tour paint its faces in the turned accent (runtime-css), the audit checks them so.
+	if (piece.solids.some(solid => solid.turned)) attrs.push("data-vpk-iso-turned");
 	if (piece.clipTo) attrs.push(`clip-path="url(#${id.clip(piece.partId)})"`);
 	// A step or scrub figure's variant or turn sample, and any piece the rest state does not show (state-runtime.mjs swaps them).
 	if (piece.variant) attrs.push(`data-vpk-iso-variant="${escapeAttr(piece.variant)}"`);
@@ -119,9 +121,17 @@ export function renderPart(piece, scene, indent = "") {
 		const rule = solid.evenodd ? ' fill-rule="evenodd"' : "";
 		// A glow part (kind "glow") is one halo path in the shared halo gradient; it has no faces or line work.
 		if (solid.glow) add(`<path data-vpk-iso-role="glow" d="${solid.glow}" fill="url(#${id.glow("halo")})"/>`);
-		if (solid.fill && !glass) add(`<path data-vpk-iso-role="fill" data-vpk-iso-tone="${roles.fill.tone}" d="${solid.fill}" fill="${roles.fill.fill}"${rule}/>`);
-		if (solid.shade && roles.shade && !glass) add(`<path data-vpk-iso-role="shade" data-vpk-iso-tone="${roles.shade.tone}" d="${solid.shade}" fill="${roles.shade.fill}"/>`);
-		if (solid.top && !glass) add(`<path data-vpk-iso-role="top" data-vpk-iso-tone="${roles.top.tone}" d="${solid.top}" fill="${roles.top.fill}"/>`);
+		// A turned solid (kinds.mjs, hollow.mjs) takes the turned faces (palette rolesFor): its lit flat face is drawn in the fill role
+		// over the flank and its stripe in the top role after any top. Any solid's end turned from the light (a prism's cap, a turned
+		// part's flat end) is drawn in the shade role after the away side.
+		const faces = solid.turned ? roles.turned : roles;
+		const face = (role, d, paint, extra = "") => d && paint && !glass && add(`<path data-vpk-iso-role="${role}" data-vpk-iso-tone="${paint.tone}" d="${d}" fill="${paint.fill}"${extra}/>`);
+		face("fill", solid.fill, faces.fill, rule);
+		face("fill", solid.face, faces.face);
+		face("shade", solid.shade, faces.shade);
+		face("shade", solid.end, faces.end);
+		face("top", solid.top, faces.top);
+		face("top", solid.shine, faces.shine);
 		// A cutaway's inner wall (hollow.mjs) is drawn in the recess role, one path per tone step; its cut faces take the cut tone.
 		for (const step of solid.cavity ?? []) add(`<path data-vpk-iso-role="recess" data-vpk-iso-tone="${roles.cavity[step.tone].tone}" d="${step.d}" fill="${roles.cavity[step.tone].fill}"/>`);
 		if (solid.recess) add(`<path data-vpk-iso-role="recess" data-vpk-iso-tone="${roles.recess.tone}" d="${solid.recess}" fill="${roles.recess.fill}"/>`);

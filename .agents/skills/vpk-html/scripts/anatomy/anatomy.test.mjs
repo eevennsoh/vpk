@@ -156,6 +156,15 @@ function themeColor(token, theme) {
 	return hex;
 }
 
+// A token value (var(--x), or a srgb color-mix of two tokens) as #rrggbb in a theme: a mix of opaque colours is a per-channel lerp.
+function themeValue(value, theme) {
+	const mix = /^color-mix\(in srgb, var\((--[\w-]+)\) ([\d.]+)%, var\((--[\w-]+)\)\)$/.exec(value);
+	if (!mix) return themeColor(/^var\((--[\w-]+)\)$/.exec(value)[1], theme);
+	const [a, b, p] = [themeColor(mix[1], theme), themeColor(mix[3], theme), Number(mix[2]) / 100];
+	const channel = (hex, k) => Number.parseInt(hex.slice(1 + k * 2, 3 + k * 2), 16);
+	return `#${[0, 1, 2].map(k => Math.round(channel(a, k) * p + channel(b, k) * (1 - p)).toString(16).padStart(2, "0")).join("")}`;
+}
+
 function luminance(hex) {
 	const [r, g, b] = [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -189,7 +198,7 @@ test("T2 tokens: the map covers the 29 vendored properties with existing graysca
 		assert.equal(map["shade-2"], roles.sideFar, `${theme} far side`);
 		assert.equal(map["shade-0"], roles.sideDeep, `${theme} deepest side`);
 		// K13: tops lightest in both themes, then the near side, then the far side.
-		const [top, near, far] = [roles.top, roles.sideNear, roles.sideFar].map(value => luminance(themeColor(value.match(/var\((--[\w-]+)\)/)[1], theme)));
+		const [top, near, far] = [roles.top, roles.sideNear, roles.sideFar].map(value => luminance(themeValue(value, theme)));
 		assert.ok(top > near && near > far, `${theme}: luminance top ${top.toFixed(3)} > near ${near.toFixed(3)} > far ${far.toFixed(3)}`);
 	}
 });
@@ -751,4 +760,20 @@ test("T11 runtime step: in place, idempotent, removed with the last hero, and wi
 	assert.equal(count(gone, "vpk-anatomy-css"), 0);
 	assert.equal(count(gone, "vpk-anatomy-runtime"), 0);
 	assert.equal(refreshAnatomyRuntime(page("")), page(""), "inert without heroes");
+});
+
+// K13 in dark: a hero solid stands on the page, so every side it shows is at or above the page tone (it was the sunken surface,
+// below the page, which read as a hole), in the light order: top > near (shade-3) > far (shade-2) > shade-1 > deepest (shade-0).
+test("T2c dark sides: every anatomy side is at or above the page in dark, stepping down from the top in the light order", async () => {
+	const { ANATOMY_TOKEN_MAP, ANATOMY_DARK_TOKEN_MAP, FIGURE_FACE_ROLES } = await load("tokens.mjs");
+	for (const theme of ["light", "dark"]) {
+		const map = theme === "dark" ? { ...ANATOMY_TOKEN_MAP, ...ANATOMY_DARK_TOKEN_MAP } : ANATOMY_TOKEN_MAP;
+		const steps = ["top", "shade-3", "shade-2", "shade-1", "shade-0"].map(name => [name, themeValue(map[name], theme)]);
+		for (let i = 1; i < steps.length; i++) assert.ok(luminance(steps[i - 1][1]) > luminance(steps[i][1]), `${theme}: ${steps[i - 1][0]} ${steps[i - 1][1]} > ${steps[i][0]} ${steps[i][1]}`);
+		if (theme === "dark") {
+			const page = themeColor("--paper", "dark");
+			for (const [name, hex] of steps) assert.ok(luminance(hex) >= luminance(page), `dark: ${name} ${hex} is at or above the page ${page}`);
+			for (const role of ["sideFar", "sideDeep"]) assert.ok(luminance(themeValue(FIGURE_FACE_ROLES.dark[role], "dark")) >= luminance(page), `dark ${role} is at or above the page`);
+		}
+	}
 });

@@ -4,7 +4,7 @@
 // their exact old corners, so an old brief fits, sorts and shadows as before. Built on the vendored anatomy kit (MIT © 2026 Ryan,
 // scripts/anatomy/vendor/LICENSE); nothing here projects except through the vendored iso().
 
-import { circleRing, iso, ringOf, roundedPlan } from "../anatomy/vendor/kit/iso-kit.mjs";
+import { cameraOf, circleRing, iso, ringOf, roundedPlan } from "../anatomy/vendor/kit/iso-kit.mjs";
 import { add3, cross3, cut as cutPath, dot3, fillet, frameAlong, len3, mul3, pathLength, pointOf, sub3, unit3 } from "../anatomy/vendor/kit/lathe.mjs";
 import { hull, pointInPolygon } from "./core.mjs";
 import { ISO_PRESET } from "./palette.mjs";
@@ -325,10 +325,41 @@ export function castsShadow(part) {
 	return true;
 }
 
+// A shadow's outline is sampled finer than samples3 (16 per ring, which drew a large ring's shadow as visible straight segments): a
+// circle of `radius` world units gets enough samples that each chord stays within SHADOW_SAG screen units of its arc, at least 24.
+// At the largest size the gallery draws a figure (1.5× its viewBox, on a 3× screen) that is under a quarter of a device pixel.
+export const SHADOW_SAG = 0.05;
+export function shadowSteps(radius, P, sag = SHADOW_SAG) {
+	const r = radius * cameraOf(P).k;
+	if (!(r > sag)) return 24;
+	return Math.min(720, Math.max(24, Math.ceil(Math.PI / Math.acos(1 - sag / r))));
+}
+
+// The circle of `r` round `centre` perpendicular to `normal`, in `n` samples.
+const circle3 = (centre, normal, r, n) => {
+	const F = frameAlong(centre, normal);
+	return Array.from({ length: n }, (_, j) => pointOf(F, 0, r, (j / n) * TAU));
+};
+
+// What a body's shadow is the hull of, sampled for a smooth outline: every profile circle of a lathe; a tube's cross-section circle at
+// each centreline point (its caps are flat, so this is its exact outline); a ball's great circle across the light (`ray`, the direction
+// a shadow falls), whose shadow is the ball's.
+function shadowSamples(body, P, ray) {
+	if (body.type === "lathe") return body.meridian.flatMap(([s, r]) => (r > 1e-9 ? circle3(pointOf(body.F, s, 0, 0), body.F.a, r, shadowSteps(r, P)) : [pointOf(body.F, s, 0, 0)]));
+	if (body.type === "ball") return circle3(body.centre, ray, body.r, shadowSteps(body.r, P));
+	if (body.type === "tube") {
+		const n = shadowSteps(body.radius, P);
+		const last = body.points.length - 1;
+		return body.points.flatMap((p, i) => circle3(p, sub3(body.points[Math.min(last, i + 1)], body.points[Math.max(0, i - 1)]), body.radius, n));
+	}
+	return bodySamples(body);
+}
+
 // The shadow polygons of a new-kind part on the plane z = ground: the convex hull of its samples pushed along the light. A long
 // tube casts one hull per run of at most 30 units, so a bent pipe's shadow follows the bend.
 export function bodyShadows(part, P, { ground = 0, step }) {
 	const push = ([x, y, z]) => iso([x + (z - ground) * step[0], y + (z - ground) * step[1], ground], P);
+	const ray = [step[0], step[1], -1];
 	const out = [];
 	const loose = [];
 	for (const body of bodiesOf(part)) {
@@ -338,14 +369,14 @@ export function bodyShadows(part, P, { ground = 0, step }) {
 			continue;
 		}
 		if (body.type !== "tube") {
-			loose.push(...bodySamples(body));
+			loose.push(...shadowSamples(body, P, ray));
 			continue;
 		}
 		const total = pathLength(body.points);
 		const runs = Math.max(1, Math.ceil(total / 30));
 		for (let k = 0; k < runs; k++) {
 			const points = cutPath(body.points, (total * k) / runs, (total * (k + 1)) / runs);
-			if (points.length >= 2) out.push(hull(bodySamples({ ...body, points }).map(push)));
+			if (points.length >= 2) out.push(hull(shadowSamples({ ...body, points }, P, ray).map(push)));
 		}
 	}
 	if (loose.length) out.unshift(hull(loose.map(push)));
