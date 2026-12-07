@@ -112,13 +112,17 @@ function harness({ recorded, lock = false, occupied = [], loopbackOccupied = [],
 		assert.equal(name in dependencies, true, `Unexpected dependency ${name}`);
 		return dependencies[name];
 	};
-	requireDependency.resolve = () => "/next/bin/next";
-	const loadedModule = { exports: {} };
-	vm.runInNewContext(fs.readFileSync(path.join(__dirname, "dev-service-launcher.js"), "utf8"), {
-		module: loadedModule, require: requireDependency, process: signalTarget,
-		console: Object.fromEntries(["log", "warn", "error"].map((level) => [level, (...values) => logs.push({ level, message: values.join(" ") })])),
-	});
-	return { launch: loadedModule.exports.launchDevService, files, stackRecords, busyPorts, children, spawns, probes, exits, killed, logs, signalTarget };
+	requireDependency.resolve = (name) => name === "react-grab/package.json" ? "/node_modules/react-grab/package.json" : "/next/bin/next";
+	const loadModule = (name) => {
+		const loadedModule = { exports: {} };
+		vm.runInNewContext(fs.readFileSync(path.join(__dirname, name), "utf8"), {
+			module: loadedModule, require: requireDependency, process: signalTarget, URL,
+			console: Object.fromEntries(["log", "warn", "error"].map((level) => [level, (...values) => logs.push({ level, message: values.join(" ") })])),
+		});
+		return loadedModule.exports;
+	};
+	dependencies["./vpk-grab-listener"] = loadModule("vpk-grab-listener.js");
+	return { launch: loadModule("dev-service-launcher.js").launchDevService, files, stackRecords, busyPorts, children, spawns, probes, exits, killed, logs, signalTarget };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -129,6 +133,7 @@ for (const service of ["frontend", "backend"]) {
 		const h = harness({ occupied: [base], recorded: { ".dev-backend-port": "8002" } });
 		await h.launch(service);
 		assert.equal(h.files.get(`/worktree/.dev-${service}-port`), String(base + 1));
+		h.children[0].emit("spawn");
 		assert.equal(h.spawns.length, 1);
 		assert.equal(h.spawns[0].options.env.PORT, String(base + 1));
 		if (service === "frontend") assert.equal(h.spawns[0].options.env.NEXT_PUBLIC_BACKEND_PORT, "8002");
@@ -162,6 +167,29 @@ for (const service of ["frontend", "backend"]) {
 		assert.deepEqual(h.exits, [7]);
 		assert.deepEqual(h.stackRecords.at(-1), { service, cleared: true, exit: { code: 7 } }, "the record keeps how the launcher left");
 		assert.equal(h.files.has(`/worktree/.dev-${service}-port`), false);
+	});
+}
+
+for (const portless of [false, true]) {
+	const origin = portless ? "https://fixture.localhost" : "http://localhost:4000";
+	const desktopCodex = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex";
+	test(`Codex frontend registers ${origin} and stops its listener on exit`, async () => {
+		const h = harness({ portless });
+		if (portless) h.files.set(desktopCodex, "desktop codex");
+		h.signalTarget.env.CODEX_THREAD_ID = "11223344-2233-4455-6677-8899aabbccdd";
+		await h.launch("frontend");
+		assert.equal(h.spawns.length, 1);
+		h.children[0].emit("spawn");
+		assert.deepEqual([...h.spawns[1].args], [
+			"/node_modules/react-grab/bin/listen.js",
+			"--origin", origin,
+			"--name", "Codex",
+			"--codex-bin", portless ? desktopCodex : "codex",
+		]);
+		h.children[0].emit("exit", 0, null);
+		await settle();
+		assert.equal(h.killed.at(-1).child, 1);
+		assert.deepEqual(h.exits, [0]);
 	});
 }
 

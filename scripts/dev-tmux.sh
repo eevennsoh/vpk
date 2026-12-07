@@ -298,7 +298,7 @@ start_session() {
 	echo "[tmux] Backend port: ${backend_port}"
 	echo "[tmux] Rovo ports: ${rovo_ports[*]}"
 
-	tmux new-session -d -s "$SESSION_NAME" -n "$WINDOW_NAME"
+	tmux new-session -d -s "$SESSION_NAME" -n "$WINDOW_NAME" -e "CODEX_THREAD_ID=${CODEX_THREAD_ID:-}"
 	CREATED_SESSION="$SESSION_NAME"
 	trap stop_session_created_by_failed_start EXIT
 	# A tmux server started by an earlier launch can still carry an OPENAI_MODEL in its global
