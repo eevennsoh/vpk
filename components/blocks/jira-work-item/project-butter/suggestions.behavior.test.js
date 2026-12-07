@@ -45,6 +45,8 @@ async function onFakeTime(t, view, body) {
 		const animation = animate.call(this, keyframes, options);
 		// Pausing drops happy-dom's real-time finish timer.
 		animation.pause();
+		// Motion synchronizes start times after creation. Keep completion on the fake clock.
+		Object.defineProperty(animation, "startTime", { configurable: true, value: null, writable: true });
 		const { endTime } = animation.effect.getComputedTiming();
 		if (!Number.isFinite(endTime)) return animation;
 		const timer = setTimeout(() => animation.finish(), endTime);

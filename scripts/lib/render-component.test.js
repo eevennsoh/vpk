@@ -258,6 +258,29 @@ test("unmount runs effect cleanup and cleanup() empties the document, including 
 	assert.equal(document.body.childNodes.length, 0);
 });
 
+test("animation finish handlers receive the animation as their receiver", () => {
+	const animation = document.createElement("div").animate([{ opacity: 0 }, { opacity: 1 }], 1_000);
+	let receivedAnimation = false;
+	animation.onfinish = function (event) {
+		receivedAnimation = this === animation && event.currentTarget === animation;
+	};
+
+	animation.finish();
+
+	assert.equal(receivedAnimation, true);
+});
+
+test("assigning a start time plays a newly constructed animation", { timeout: 2_000 }, async () => {
+	const element = document.createElement("div");
+	const animation = new Animation(new KeyframeEffect(element, [{ opacity: 0 }, { opacity: 1 }], 20));
+	assert.equal(animation.playState, "idle");
+
+	animation.startTime = document.timeline.currentTime;
+	assert.equal(animation.playState, "running");
+	await animation.finished;
+	assert.equal(animation.playState, "finished");
+});
+
 test("Motion components mount, exit through AnimatePresence and re-enter without failing the test", async () => {
 	const view = await renderComponent({
 		source: `
