@@ -765,13 +765,22 @@ test("thread connectors branch only inside discussions while the spine continues
 	assert.equal(replyToggleIcon.classList.contains("bg-surface"), true);
 	assert.equal(replyToggleIcon.closest("button") === view.getByRole("button", { name: "Show more replies" }), true);
 	await view.click(replyToggleIcon);
-	assert.equal(visibleBranches().length, 2);
+	assert.equal(visibleBranches().length, 1, "only the last reply has a curved branch when the thread is expanded");
+	assert.equal(visibleBranches()[0].closest("[data-jira-activity-card]").textContent.includes("Latest reply"), true);
 	await view.click(view.getByRole("button", { name: "Hide earlier replies" }));
 	assert.equal(visibleBranches().length, 1);
 	assert.equal(view.isFocused(view.getByRole("button", { name: "Show more replies" })), true);
 	await view.click(view.getAllByRole("button", { name: "Reply" }).at(-1));
 	assert.equal(standalone.querySelector("[data-jira-activity-thread-stem]") !== null, true);
 	assert.equal(standalone.querySelectorAll("[data-jira-activity-thread-branch]").length, 1, "reply composer joins its parent thread");
+});
+
+test("the last rendered reply retains the curve when a later reply is hidden", async () => {
+	await renderThreadConnectors("thread", false, { renderReply: (reply) => reply.id === "last" ? null : undefined });
+	const thread = document.querySelector('[data-jira-activity-entry-id="thread"]');
+	const branches = [...thread.querySelectorAll('[aria-label="Replies"] [data-jira-activity-thread-branch]')].filter((node) => !node.closest("[hidden]"));
+	assert.equal(branches.length, 1);
+	assert.equal(branches[0].closest("[data-jira-activity-card]").textContent.includes("Earlier reply"), true);
 });
 
 test("a forced thread stem stops at the final expanded reply unless content follows", async () => {
@@ -790,6 +799,7 @@ test("the final reply retains its connector when host content follows", async ()
 	const thread = document.querySelector('[data-jira-activity-entry-id="thread"]');
 	const replies = [...thread.querySelectorAll('[aria-label="Replies"] > div:not([hidden])')];
 	assert.equal(replies.at(-1).querySelector("[data-jira-activity-thread-continuation]") !== null, true);
+	assert.equal(replies.at(-1).querySelector("[data-jira-activity-thread-branch]") !== null, true);
 });
 
 test("the default activity connector remains a continuous timeline", async () => {
