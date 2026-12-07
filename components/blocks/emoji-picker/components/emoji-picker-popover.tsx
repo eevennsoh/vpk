@@ -87,7 +87,7 @@ export function EmojiPickerPopover({
 			type="button"
 			variant="ghost"
 		>
-			{trigger ?? <EmojiAddIcon color="currentColor" label="" />}
+			{trigger ?? <EmojiAddIcon color="currentColor" label="" size="small" />}
 		</Button>
 	);
 

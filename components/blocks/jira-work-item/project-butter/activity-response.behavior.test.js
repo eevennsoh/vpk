@@ -166,7 +166,7 @@ test("a seeded session thread opens with every reply, and Show less folds it to 
 	assert.equal(toggle.getAttribute("aria-expanded"), "false");
 });
 
-test("the Work item fixture's teammate replies are public comments", async () => {
+test("the Work item fixture starts with Cursor's public review and Annie's questions for Venn", async () => {
 	const view = await renderComponent({
 		source: `import React from "react";
 			import { ThemeWrapper } from "@/components/utils/theme-wrapper";
@@ -181,11 +181,22 @@ test("the Work item fixture's teammate replies are public comments", async () =>
 	});
 	const thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]');
 	const replies = [...thread.querySelectorAll('[aria-label="Replies"] > div')];
-	assert.equal(replies.length, 5);
+	assert.match(replies[0].textContent, /Validation and recovery\./u);
+	assert.match(replies[0].textContent, /Keyboard and screen reader flow\./u);
+	assert.match(replies[0].textContent, /Verification plan\./u);
+	assert.equal(replies[0].querySelectorAll("ul li").length, 2);
+	assert.equal(replies[0].querySelector('[data-slot="human-agent-avatar"]')?.getAttribute("aria-label"), "Cursor, used by Venn");
+	assert.equal(replies.length, 6);
 	assert.equal(replies.every((reply) => !reply.closest("[hidden]")), true, "every reply is shown by default");
 	assert.equal(replies.every((reply) => !reply.textContent.includes("Only visible to you") && !reply.textContent.includes("Add reply")), true);
-	assert.equal(replies.some((reply) => reply.textContent.includes("Did you check the account setup step?")), true);
+	assert.match(replies[1].textContent, /Annie Cook.*Venn, did you check whether the form keeps what people entered\?/u);
+	assert.match(replies[3].textContent, /Annie Cook.*Have you considered where focus goes/u);
+	for (const index of [2, 4]) {
+		assert.match(replies[index].querySelector("[data-jira-activity-reply-header]").textContent, /Venn/u);
+	}
 	assert.equal(replies.some((reply) => reply.textContent.includes("Thanks. Let's include both fixes in the next pass.")), true);
+	await view.click(thread.querySelector('button[aria-label="Summarize thread"]'));
+	assert.match(thread.textContent, /Annie asked Venn about retaining entered values and keyboard focus/u);
 });
 
 test("shared Activity still renders ordinary reply cards when no reply replacement is provided", async () => {

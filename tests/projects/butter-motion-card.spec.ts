@@ -126,3 +126,34 @@ test("Card exposes five presets and respects reduced motion", async ({ page }) =
 	await expect(chin).toHaveCSS("height", "0px");
 	await expect(chin.locator('[data-slot="jira-issue-agent-invocation-actual"]')).toHaveAttribute("inert", "");
 });
+
+test("the column drop zone covers work items underneath it", async ({ page }) => {
+	await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+	await page.setViewportSize({ width: 1440, height: 760 });
+	await page.goto(appUrl("/butter-motion"));
+	await page.getByRole("button", { name: "Close gallery" }).click();
+	const source = page.locator('[data-agent-session-column] [data-testid^="agent-session-row-"]').first();
+	const column = page.locator('[data-jira-kanban-column="To do"]');
+	const footer = await column.getByRole("button", { name: "Create in To do" }).boundingBox();
+	const session = await source.boundingBox();
+	if (!footer || !session) throw new Error("Expected a visible session and column footer");
+	const x = session.x + session.width / 2;
+	const y = session.y + session.height / 2;
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x + 20, y + 20, { steps: 5 });
+	await page.mouse.move(footer.x + footer.width / 2, footer.y + footer.height / 2, { steps: 8 });
+	const dropZone = column.getByRole("button", { name: "Drop to create work item in To do, selected drop target" });
+	await expect.poll(async () => (await dropZone.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(64);
+
+	const list = column.getByRole("region", { name: "To do work items" });
+	const zone = await dropZone.boundingBox();
+	const listBox = await list.boundingBox();
+	if (!zone || !listBox) throw new Error("Expected to measure the drop zone and the work item list");
+	const clip = { x: Math.ceil(zone.x + 12), y: Math.ceil(zone.y + 10), width: 60, height: 4 };
+	expect(listBox.y + listBox.height).toBeGreaterThan(clip.y + clip.height);
+	const overWorkItems = await page.screenshot({ clip });
+	await list.evaluate((element) => { element.style.visibility = "hidden"; });
+	const overEmptyColumn = await page.screenshot({ clip });
+	expect(overWorkItems.equals(overEmptyColumn)).toBe(true);
+});

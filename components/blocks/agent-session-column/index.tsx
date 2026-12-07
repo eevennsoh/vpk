@@ -25,7 +25,7 @@ import { token } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 import { AgentSessionColumnFilterMenu } from "./agent-session-column-filter-menu";
-import { AgentSessionColumnCountMorph, AgentSessionColumnCountSwap, useRisingSessionCount } from "./agent-session-column-count-swap";
+import { AgentSessionColumnCountMorph, AgentSessionColumnCountSwap, useSessionCountMotion } from "./agent-session-column-count-swap";
 import { AgentSessionColumnCollapsedExpandControl, AgentSessionColumnHeader } from "./agent-session-column-header";
 import { AgentSessionColumnEndState } from "./agent-session-column-end-state";
 import { AgentSessionColumnHiddenFooter } from "./agent-session-column-hidden-footer";
@@ -540,9 +540,6 @@ export function AgentSessionColumn({
 		deckListRef(node);
 		endSpaceRef(node);
 	}, [deckListRef, endSpaceRef, overflowListRef]);
-	const risingCount = useRisingSessionCount(sessionCount);
-	const allLocalSessions = displayedItems.length > 0 && viewItems.every(isLocalAgentListItem);
-	const showRisingCount = !allLocalSessions || risingCount;
 	// Coding sessions are always activatable; person rows only when `canViewItem`
 	// allows it. Selection, notches, and board spotlight share this gate.
 	const canActivateItem = useCallback((item: AgentSessionItem) => (
@@ -670,6 +667,11 @@ export function AgentSessionColumn({
 	const layout = resolveAgentSessionColumnLayout(headerSurface, columnFrame);
 	const isEmptyCollapsed = collapsed && displayedItems.length === 0 && !showWellFooter && layout !== "panel";
 	const isGutterCollapsed = collapsed && collapsedPresentation === "gutter";
+	const headerPresentation = isEmptyCollapsed ? "empty" : isGutterCollapsed ? "gutter" : collapsed ? "rail" : untrackedSelection.header.kind;
+	const { initialCount: previousCount, risingCount } = useSessionCountMotion(sessionCount, `${layout}/${headerPresentation}`);
+	const initialCount = shouldReduceMotion ? sessionCount : previousCount;
+	const allLocalSessions = displayedItems.length > 0 && viewItems.every(isLocalAgentListItem);
+	const showRisingCount = !allLocalSessions || risingCount;
 	const wearEnclosedWell = layout === "enclosed" && !isGutterCollapsed;
 	const elevatePlane = showTrailingShadow && !isGutterCollapsed;
 	// Expanded rest uses the 1px disabled stroke. Underlap swaps that stroke
@@ -751,7 +753,7 @@ export function AgentSessionColumn({
 					data-agent-session-column-counter-state={showRisingCount ? "count" : "local"}
 				>
 					<AgentSessionColumnCountSwap reducedMotion={shouldReduceMotion} rising={showRisingCount}>
-							<AgentSessionColumnCountMorph count={sessionCount} />
+						<AgentSessionColumnCountMorph count={sessionCount} initialCount={initialCount} />
 					</AgentSessionColumnCountSwap>
 				</span>
 				<span className="sr-only">{collapsedCountLabel}</span>
@@ -767,6 +769,7 @@ export function AgentSessionColumn({
 			filter={filterMenu}
 			frame={columnFrame}
 			hasActiveFilters={hasActiveFilters}
+			initialCount={initialCount}
 			model={untrackedSelection.header}
 			onAction={untrackedSelection.onHeaderAction}
 			onCollapse={handleToggleCollapsed}

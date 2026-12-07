@@ -66,7 +66,15 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 		await page.mouse.move(sensorBox.x + sensorBox.width / 2, sensorBox.y + sensorBox.height / 2, { steps: 8 });
 		await expect.poll(async () => (await target.boundingBox())!.height).toBeCloseTo(sensorBox.height, 0);
 		expect(await sensor.boundingBox()).toEqual(sensorBox);
-		await expect(target).toHaveCSS("background-color", "rgb(233, 242, 254)");
+		const selectedTint = await target.evaluate((element) => {
+			const swatch = document.createElement("span");
+			swatch.style.backgroundColor = "var(--ds-background-selected)";
+			element.append(swatch);
+			const color = getComputedStyle(swatch).backgroundColor;
+			swatch.remove();
+			return color;
+		});
+		await expect(target).toHaveCSS("background-color", selectedTint);
 		await page.mouse.move(900, 100, { steps: 8 });
 		await expect(target).toHaveCSS("height", "32px");
 

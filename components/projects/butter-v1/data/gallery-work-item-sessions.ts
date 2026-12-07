@@ -15,6 +15,15 @@ export const BUTTER_GALLERY_SINGLE_SESSIONS: readonly ProjectButterSessionItem[]
 	return !continuable.includes(session) || continuable[0] === session;
 });
 
+const ONBOARDING_REVIEW_MESSAGE = [
+	"I reviewed onboarding from sign-up through the first in-product action. Account setup is where I’d focus the next pass, especially what happens after a failed submission.",
+	"",
+	"- **Validation and recovery.** Each error should tell people how to fix the field, for example, ‘Enter a work email address.’ Keep the values they already entered so they can correct the error and retry.",
+	"- **Keyboard and screen reader flow.** The step controls are reachable with Tab. When submission fails, move focus to the error summary and link each error to the field that needs attention.",
+	"",
+	"**Verification plan.** Submit an empty form, correct an invalid field using only the keyboard, then retry. Check that the error summary is announced, entered values are preserved, and the progress indicator still shows the account setup step.",
+].join("\n");
+
 export const BUTTER_WORK_ITEM_SESSIONS: readonly ProjectButterSessionItem[] = [...BUTTER_GALLERY_SESSIONS
 	.filter((session) => session.id === "butter-coding" || session.id === "butter-cursor-forecast")
 	.map<ProjectButterSessionItem>((session) => session.id === "butter-coding" ? {
@@ -26,12 +35,13 @@ export const BUTTER_WORK_ITEM_SESSIONS: readonly ProjectButterSessionItem[] = [.
 	} : {
 		...session,
 		title: "Review the onboarding flow",
-		message: "I reviewed the onboarding flow and identified the main account setup issues.",
+		message: ONBOARDING_REVIEW_MESSAGE,
 		activityReplies: [
-			{ id: "onboarding-cursor-reply-1", author: "Annie Cook", minutesAfter: 5, visibility: "public", body: "Did you check the account setup step?" },
-			{ id: "onboarding-cursor-reply-2", author: "Marcus Kim", minutesAfter: 6, visibility: "public", body: "Yes. The validation messages need to explain how to recover from an error." },
-			{ id: "onboarding-cursor-reply-3", author: "Annie Cook", minutesAfter: 7, visibility: "public", body: "Please check keyboard navigation too." },
-			{ id: "onboarding-cursor-reply-4", author: "Marcus Kim", minutesAfter: 9, visibility: "public", body: "The step controls are reachable by keyboard, but the error summary needs focus." },
+			{ id: "onboarding-cursor-review", author: session.agent.name, minutesAfter: 1, visibility: "public", body: ONBOARDING_REVIEW_MESSAGE },
+			{ id: "onboarding-cursor-reply-1", author: "Annie Cook", minutesAfter: 5, visibility: "public", body: "Venn, did you check whether the form keeps what people entered?" },
+			{ id: "onboarding-cursor-reply-2", author: BUTTER_PAY_CURRENT_USER.name, minutesAfter: 6, visibility: "public", body: "Yes. The values stay in the form after a failed submission. The error messages still need to tell people what to change before they retry." },
+			{ id: "onboarding-cursor-reply-3", author: "Annie Cook", minutesAfter: 7, visibility: "public", body: "Have you considered where focus goes after a failed submission?" },
+			{ id: "onboarding-cursor-reply-4", author: BUTTER_PAY_CURRENT_USER.name, minutesAfter: 9, visibility: "public", body: "The step controls are reachable by keyboard, but the error summary needs focus." },
 			{ id: "onboarding-cursor-reply-5", author: "Annie Cook", minutesAfter: 10, visibility: "public", body: "Thanks. Let's include both fixes in the next pass." },
 		],
 	}),

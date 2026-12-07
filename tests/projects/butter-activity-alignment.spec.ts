@@ -65,6 +65,20 @@ test("comment and reply action icons share the same right-hand columns", async (
 	expect(Math.abs(centers[1] - centers[3])).toBeLessThanOrEqual(1);
 });
 
+test("work item activity uses compact Reply and Add reaction icons", async ({ page }) => {
+	await page.goto(appUrl("/butter-v1"));
+	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
+	const actions = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]')
+		.locator('[data-slot="jira-activity-comment-header"]').first()
+		.getByRole("group", { name: "Comment actions" });
+
+	for (const name of ["Reply", "Add reaction"]) {
+		const icon = actions.getByRole("button", { name, exact: true }).locator("svg");
+		await expect(icon, `${name} icon`).toHaveCSS("width", "12px");
+		await expect(icon, `${name} icon`).toHaveCSS("height", "12px");
+	}
+});
+
 for (const motion of ["no-preference", "reduce"] as const) test(`adding a private agent reply changes its visibility label with ${motion} motion`, async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: motion });
 	await page.goto(appUrl("/butter-v1"));
