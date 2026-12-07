@@ -1,6 +1,59 @@
 import { expect, test } from "@playwright/test";
 import { appUrl } from "@/tests/helpers/origin";
 
+for (const { route, cardButton, agentStates } of [
+	{
+		route: "/butter-v1",
+		cardButton: "Select Board (Card)",
+		agentStates: [
+			{ label: "1 agent (Owner)", glowColor: "217, 119, 87" },
+			{ label: "1-n agents (Owner)", glowColor: "var(--color-icon)" },
+			{ label: "1-n agent (Viewer)", glowColor: "var(--color-icon)" },
+			{ label: "1-n agents (Owner + Viewer)", glowColor: "var(--color-icon)" },
+		],
+	},
+	{
+		route: "/butter-motion",
+		cardButton: "Select Card",
+		agentStates: [
+			{ label: "1 agent", glowColor: "217, 119, 87" },
+			{ label: "1-n agents", glowColor: "var(--color-icon)" },
+		],
+	},
+] as const) {
+	test(`${route} card presets play the agent assignment glow`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.goto(appUrl(route));
+		await page.getByRole("button", { name: cardButton, exact: true }).click();
+		const playground = page.getByRole("region", { name: "Project butter playground" });
+		const halo = playground.locator('[data-jira-linking-glow-halo]');
+		const backdrop = playground.locator('[data-jira-linking-glow-backdrop]');
+		await expect(halo).toHaveCount(0);
+		for (const { label, glowColor } of agentStates) {
+			await page.getByRole("button", { name: label, exact: true }).click();
+			await expect(halo).toHaveCount(1);
+			await expect(backdrop).toHaveAttribute("data-jira-linking-glow-direction", "bottom-to-top");
+			expect(await halo.evaluate((element) => (element as HTMLElement).style.boxShadow)).toContain(glowColor);
+			await expect(halo).toHaveCount(0);
+			await expect(backdrop).toHaveCount(0);
+		}
+		await page.getByRole("button", { name: "Idle", exact: true }).click();
+		await expect(halo).toHaveCount(0);
+	});
+
+	test(`${route} card presets skip the glow for reduced motion`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto(appUrl(route));
+		await page.getByRole("button", { name: cardButton, exact: true }).click();
+		const playground = page.getByRole("region", { name: "Project butter playground" });
+		for (const { label } of agentStates) {
+			await page.getByRole("button", { name: label, exact: true }).click();
+			await expect(playground.locator('[data-slot="jira-issue-agent-row"]')).toBeVisible();
+			await expect(playground.locator('[data-jira-linking-glow-halo], [data-jira-linking-glow-backdrop]')).toHaveCount(0);
+		}
+	});
+}
+
 test("Card smoothly closes its agent row when returning to Idle", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(appUrl("/butter-motion"));
