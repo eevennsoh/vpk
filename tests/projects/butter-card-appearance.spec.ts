@@ -36,7 +36,8 @@ test("viewer session chins show agent and human pairs with a persistent label", 
 	await page.getByRole("button", { name: "1 agent (Owner)", exact: true }).click();
 	await expect(playground.locator('[data-slot="jira-issue-agent-row"]')).toHaveCount(1);
 	await expect(playground.locator('[data-slot="jira-issue-agent-row"] [data-slot="avatar-group"]')).toHaveCount(0);
-	await expect(playground.locator('[data-slot="jira-issue-agent-row"] [data-slot="avatar"]')).toHaveCount(1);
+	await expect(playground.locator('[data-slot="jira-issue-agent-row"] [data-avatar-role="agent"] [data-slot="avatar"]')).toHaveCount(1);
+	await expect(playground.locator('[data-slot="jira-issue-agent-row"] [data-avatar-role="human"] [data-slot="avatar"]')).toHaveCount(1);
 	await page.goto(appUrl("/components/blocks/jira-issue#project-butter"));
 	const original = page.getByRole("region", { name: "Project butter playground" });
 	await original.getByRole("button", { name: "1-n agents, not owner", exact: true }).click();

@@ -798,11 +798,6 @@
       "count": 12
     }
   },
-  "components/blocks/development-panel/development-panel.tsx": {
-    "shadcn/require-static-classes": {
-      "count": 1
-    }
-  },
   "components/blocks/editor-toolbar/editor-toolbar.source.test.js": {
     "no-restricted-syntax": {
       "count": 2
@@ -2218,7 +2213,7 @@
       "count": 1
     }
   },
-  "components/projects/butter-v1/page.tsx": {
+  "components/projects/shared/components/butter-gallery-placeholder.tsx": {
     "vpk-tokens/no-tailwind-heading-type": {
       "count": 1
     }

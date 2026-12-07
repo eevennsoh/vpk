@@ -132,11 +132,11 @@ test("session metadata previews its timestamp and pull request", async ({ page }
 	const timestamp = row.locator("[data-last-update]");
 	await timestamp.hover();
 	await expect(timestamp).toHaveCSS("text-decoration-line", "underline");
-	await expect(page.getByRole("tooltip", { name: "Last week", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: /^Last run .+ · Nov 10, 2026, 10:00 AM$/u })).toBeVisible();
 	const cursorTimestamp = page.getByRole("region", { name: "Local sessions" }).locator("article").filter({ hasText: "Kill switch as a prerequisite" }).locator("[data-last-update]");
 	await expect(cursorTimestamp).toHaveText("18m");
 	await cursorTimestamp.hover();
-	await expect(page.getByRole("tooltip", { name: "18 minutes ago", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: "Last run 18 minutes ago · Nov 17, 2026, 9:42 AM", exact: true })).toBeVisible();
 	await page.mouse.move(0, 0);
 	const pr = row.getByRole("group", { name: /Pull request #1306/ });
 	const icon = pr.getByRole("img", { name: "PR created" });
@@ -152,7 +152,7 @@ test("session metadata previews its timestamp and pull request", async ({ page }
 	await page.mouse.move(0, 0);
 	await page.keyboard.press("Tab");
 	await timestamp.focus();
-	await expect(page.getByRole("tooltip", { name: "Last week", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: /^Last run .+ · Nov 10, 2026, 10:00 AM$/u })).toBeVisible();
 	await pr.focus();
 	await expect(page.getByRole("region", { name: "Pull request #1306 details" })).toBeVisible();
 });
@@ -655,7 +655,7 @@ test("board session flyout reveals more actions when hovering the status", async
 	const timestamp = row.locator("[data-last-update]");
 	await expect(timestamp).toHaveText("12m");
 	await timestamp.hover();
-	await expect(page.getByRole("tooltip", { name: "12 minutes ago", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: /^Last run 12 minutes ago(?: · .+)?$/u })).toBeVisible();
 	await page.mouse.move(0, 0);
 	const status = row.getByRole("img", { name: "Working" });
 	await expect(status).toBeVisible();

@@ -7,18 +7,15 @@ import CheckMarkIcon from "@atlaskit/icon/core/check-mark";
 import CommitIcon from "@atlaskit/icon/core/commit";
 import DataNumberIcon from "@atlaskit/icon/core/data-number";
 import ListBulletedIcon from "@atlaskit/icon/core/list-bulleted";
-import MergeFailureIcon from "@atlaskit/icon/core/merge-failure";
-import MergeSuccessIcon from "@atlaskit/icon/core/merge-success";
-import PullRequestIcon from "@atlaskit/icon/core/pull-request";
 import SettingsIcon from "@atlaskit/icon/core/settings";
 
 import { TeamEuRailPanel } from "@/components/blocks/jira-work-item/team-eu26/components/team-eu-rail-panel";
 import { JiraLocalAgent } from "@/components/blocks/jira-local-agent";
-import { getPullRequestStatusPresentation, type PullRequestStatusIconKind } from "@/components/blocks/jira-work-item/team-eu26/lib/pull-request-status-presentation";
 import { ProjectButterDevelopmentActions } from "@/components/blocks/jira-work-item/project-butter/project-butter-development-actions";
 import { BranchNameSettings } from "@/components/blocks/development-panel/branch-name-settings";
 import { DevelopmentSettings, type DevelopmentSettingsOptions } from "@/components/blocks/development-panel/development-settings";
-import { PullRequest, type PullRequestProps, type PullRequestStatus } from "@/components/blocks/pull-request";
+import { PullRequest, type PullRequestProps } from "@/components/blocks/pull-request";
+import { PullRequestStatusLozenge } from "@/components/blocks/pull-request/components/pull-request";
 import { PullRequestChecksSummary } from "@/components/blocks/pull-request/components/pull-request-flyout-parts";
 import { AgentAvatarVisual } from "@/components/ui-custom/agent-avatar-visual";
 import { Button } from "@/components/ui/button";
@@ -41,18 +38,6 @@ export interface DevelopmentPanelProps {
 }
 
 const DEVELOPMENT_ROW_CLASS = "flex w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-sm text-text-subtle outline-none hover:bg-bg-neutral-subtle-hovered focus-visible:ring-2 focus-visible:ring-ring";
-const STATUS_ICONS: Record<PullRequestStatusIconKind, typeof PullRequestIcon> = {
-	"pull-request": PullRequestIcon,
-	"merge-success": MergeSuccessIcon,
-	"merge-failure": MergeFailureIcon,
-};
-const STATUS_COLORS: Record<PullRequestStatus, string> = {
-	Draft: "text-icon-accent-gray",
-	Open: "text-icon-accent-lime",
-	Merged: "text-icon-accent-purple",
-	Failed: "text-icon-danger",
-};
-
 function StartCodingMenu({ trigger }: Readonly<{ trigger?: ReactElement }>) {
 	return (
 		<DropdownMenu>
@@ -121,17 +106,22 @@ export function DevelopmentPanel({ pullRequests = [], workItem, pullRequestSetti
 			headerActions={<div className="flex items-center gap-1 opacity-0 group-hover/rail-panel:opacity-100 group-focus-within/rail-panel:opacity-100 has-[[aria-expanded=true]]:opacity-100">{hasPullRequests ? <StartCodingMenu /> : null}<DevelopmentSettings {...pullRequestSettings} connections={<DevelopmentConnections />} />{headerExtra}</div>}
 			surface={surface}
 			title="Development"
-			footer={hasPullRequests ? <div className="border-t border-border-disabled px-2 py-2"><button className={`${DEVELOPMENT_ROW_CLASS} h-8`} type="button"><Icon aria-hidden className="size-4 shrink-0" render={<ListBulletedIcon label="" size="small" />} /><span>View development activity</span></button>{openIn}</div> : null}
+			footer={hasPullRequests ? <div className="border-t border-border-disabled px-2 py-2"><button className={`${DEVELOPMENT_ROW_CLASS} h-8`} type="button"><IconTile aria-hidden as="span" className="text-icon-subtle" icon={<ListBulletedIcon label="" size="medium" />} iconSize="medium" label="" size="small" variant="transparent" /><span>View development activity</span></button>{openIn}</div> : null}
 		>
 			<div className={hasPullRequests ? "px-2 pb-2" : "px-4 pb-4"}>
 				{hasPullRequests ? pullRequests.map((request) => {
-					const StatusIcon = STATUS_ICONS[getPullRequestStatusPresentation(request.status).iconKind];
 					const showChecks = request.status !== "Merged" && Boolean(request.checks?.length);
 					return (
 					<Popover key={request.number} onOpenChange={(open) => { if (open) onPullRequestOpen?.(request.number); }}>
 						<PopoverTrigger render={<button className={`${DEVELOPMENT_ROW_CLASS} min-h-10 ${showChecks ? "py-2" : ""}`} type="button" />}>
-							<Icon aria-hidden className={`size-4 shrink-0 ${STATUS_COLORS[request.status]}`} render={<StatusIcon label="" size="small" />} />
-							<span className="min-w-0 flex-1"><span className="block truncate"><span className="text-text-subtlest">#{request.number} </span><span className="text-text">{request.title}</span><span className="sr-only"> {request.status}</span></span>{showChecks && request.checks ? <PullRequestChecksSummary checks={request.checks} /> : null}</span>
+							<span className="min-w-0 flex-1">
+								<span className="flex min-w-0 items-center gap-3">
+									<span className="min-w-0 flex-1 truncate"><span className="text-text-subtlest">#{request.number} </span><span className="text-text">{request.title}</span>{" "}</span>
+									<PullRequestStatusLozenge status={request.status} />
+									<span className="sr-only"> </span>
+								</span>
+								{showChecks && request.checks ? <PullRequestChecksSummary checks={request.checks} /> : null}
+							</span>
 						</PopoverTrigger>
 						<PopoverContent align="start" aria-label={`Pull request #${request.number}: ${request.title}`} className="w-[344px] max-w-[calc(100vw-2rem)] p-0 shadow-none" side="left">
 							<PullRequest {...request} onActivate={undefined} selected={false} variant="flyout" />

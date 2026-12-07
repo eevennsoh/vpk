@@ -773,6 +773,7 @@ export function JiraIssueAgentActivityRows({
 	instantSessionTransfer = false,
 	completedTransferKey,
 	retainCompletedGutter = false,
+	retainExitLayout = false,
 	linkFlash,
 	layout = "merged",
 	onOpenChange,
@@ -806,6 +807,8 @@ export function JiraIssueAgentActivityRows({
 	completedTransferKey?: string;
 	/** Keep the exiting row's inset until its containing chin has closed. */
 	retainCompletedGutter?: boolean;
+	/** Keep a disappearing row in flow while its parent closes around it. */
+	retainExitLayout?: boolean;
 	/** One-shot brand sweep across the row a session was just linked into. */
 	linkFlash?: JiraIssueAgentLinkFlash;
 	/** `split` gives every active agent its own chin row instead of one merged row. */
@@ -857,7 +860,7 @@ export function JiraIssueAgentActivityRows({
 				// the card hugs what remains instead of trailing an empty band. The
 				// dragged row flags itself with `data-session-chip-out`, so this
 				// resolves in the same commit rather than through a state round-trip.
-				(hasActivities || hasAttachPreview || retainCompletedGutter) && cn(
+				(hasActivities || hasAttachPreview || retainCompletedGutter || (retainExitLayout && !instantSessionTransfer)) && cn(
 					flushContent ? "px-0" : "px-1",
 					flushBottom ? "pt-1 pb-0" : "py-1",
 					"has-[[data-session-chip-out]]:py-0",
@@ -867,7 +870,7 @@ export function JiraIssueAgentActivityRows({
 			data-session-attach-growth={!hasActivities && hasAttachPreview ? "" : undefined}
 			transition={layoutTransition}
 		>
-			<AnimatePresence key={rowPresenceKey} initial={false} mode={completedTransferKey === undefined ? "popLayout" : "sync"}>
+			<AnimatePresence key={rowPresenceKey} initial={false} mode={completedTransferKey === undefined && !(retainExitLayout && !instantSessionTransfer && !hasActivities) ? "popLayout" : "sync"}>
 				{rowGroups.map((rowGroup, index) => {
 					// A grouped chin is many agents, not one session. Drag uses
 					// the single-row gate: transferring `activities[0]`

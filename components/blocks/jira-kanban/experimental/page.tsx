@@ -176,7 +176,7 @@ export default function ExperimentalJiraKanbanPage({
 
 function ExperimentalJiraKanbanPageContent({
 	activeView = "board", addAgentLabel,
-	boardOnly = false,
+	boardOnly = false, showBoardHeader = true,
 	inlineCreateComponent,
 	collapsedColumns: controlledCollapsedColumns,
 	onCollapsedColumnsChange,
@@ -858,7 +858,7 @@ function ExperimentalJiraKanbanPageContent({
 			ref={boardSessionDrag.boardRootRef}
 			style={{ [UNTRACKED_PANEL_WIDTH_CSS_VAR]: `${untrackedPanelFabInsetPx}px` } as CSSProperties}
 		>
-			{boardOnly ? null : <ExperimentalJiraKanbanBoardHeader muted={boardCreateActive} avatar={boardAvatar} title={boardTitle} showUnassignedAvatar={showUnassignedHeaderAvatar}
+			{boardOnly || !showBoardHeader ? null : <ExperimentalJiraKanbanBoardHeader muted={boardCreateActive} avatar={boardAvatar} title={boardTitle} showUnassignedAvatar={showUnassignedHeaderAvatar}
 				activeView={activeView} renderHeaderAssignee={renderHeaderAssignee}
 				assignees={assignees}
 				avatarLimit={headerAvatarLimit}

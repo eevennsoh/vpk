@@ -13,11 +13,10 @@ import {
 import { AgentListAttributionAvatarGroup } from "@/components/blocks/agent-list/agent-list-identity";
 import { PullRequest } from "@/components/blocks/pull-request/components/pull-request";
 import { PullRequestList } from "@/components/blocks/jira-issue/pull-request-cluster";
-import { RelativeTime } from "@/components/ui/elapsed-time";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AgentAvatarVisual } from "@/components/ui-custom/agent-avatar-visual";
-import { describeRelativeTimeLabel } from "@/lib/elapsed-time";
+import { RelativeTimestampTooltip } from "@/components/ui-custom/relative-timestamp-tooltip";
 import { cn } from "@/lib/utils";
 
 import {
@@ -106,18 +105,12 @@ function toPullRequestNumberLabel(item: AgentSessionItem): string | undefined {
 
 function SessionTimestamp({ item }: Readonly<{ item: AgentSessionItem }>) {
 	const timestamp = item.updatedAtMs ?? item.completedAtMs ?? item.startedAtMs;
-	const relativeLabel = describeRelativeTimeLabel(item.timeLabel ?? "", timestamp);
-	const relativeTime = relativeLabel ?? (Number.isFinite(timestamp) ? <RelativeTime format="long" timestampMs={timestamp} /> : undefined);
-	if (relativeTime === undefined) return <span data-last-update=""><AgentListTime item={item} /></span>;
+	const hasExactTime = typeof timestamp === "number" && Number.isFinite(timestamp);
+	if (!item.timeLabel && !hasExactTime) return <span data-last-update=""><AgentListTime item={item} /></span>;
 	return (
-		<Tooltip>
-			<TooltipTrigger render={<span className="rounded-sm text-text-subtle underline-offset-2 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring" data-last-update="" data-session-drag-ignore="" tabIndex={0} />}>
-				<AgentListTime item={item} />
-			</TooltipTrigger>
-			<TooltipContent positionerClassName="z-[650]" role="tooltip" side="bottom">
-				{relativeTime}
-			</TooltipContent>
-		</Tooltip>
+		<RelativeTimestampTooltip className="rounded-sm text-text-subtle underline-offset-2 outline-none hover:text-text hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring" data-last-update="" data-session-drag-ignore="" label={item.timeLabel} timestampMs={hasExactTime ? timestamp : undefined}>
+			{item.timeLabel === undefined ? <AgentListTime item={item} /> : <time dateTime={hasExactTime ? new Date(timestamp).toISOString() : undefined}><AgentListTime item={item} /></time>}
+		</RelativeTimestampTooltip>
 	);
 }
 

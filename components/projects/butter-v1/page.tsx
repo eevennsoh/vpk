@@ -11,6 +11,7 @@ import { RovoChatProvider } from "@/app/contexts/context-rovo-chat";
 import { DEFAULT_SKILLS } from "@/app/data/directory";
 import { useDesignVariants } from "@/components/hooks/use-design-variants";
 import { MountOnFirstUse, RetainedView } from "@/components/projects/shared/components/mount-on-first-use";
+import { ButterGalleryPlaceholder } from "@/components/projects/shared/components/butter-gallery-placeholder";
 import type { AgentSessionItem } from "@/components/blocks/agent-session";
 import { Gallery } from "@/components/blocks/gallery";
 import { JiraLocalAgentMenu } from "@/components/blocks/jira-local-agent";
@@ -46,7 +47,6 @@ import {
 	type JiraListAssignedAgent,
 	type JiraListInsertion,
 } from "@/components/blocks/jira-list";
-
 import { HeaderLanyards } from "./components/header-lanyards";
 import { ButterWorkItemSurface, type ButterWorkItemHandle } from "./components/butter-work-item-surface";
 import { ButterSessionPromptObserver } from "./components/butter-session-prompt-observer";
@@ -263,7 +263,7 @@ function ButterPageContent(): React.ReactElement {
 						<ProjectButterDevelopmentGallery author={{ ...BUTTER_DEFAULT_REPORTER, assistedBy: { name: "Claude", brandName: "claude" } }} key={developmentResetKey} />
 					</div>
 				) : item.id === "e2e-journey" || item.id === "board" || item.id === "list" || item.id === "agent-selector" || item.id === "duplicative-sessions" || item.id === "agent-sessions" || item.id === "board-card" || item.id === "work-item" || item.id === "ai-suggestions" || item.id === "pull-request" ? null : (
-					<h2 className="text-center font-semibold text-4xl tracking-tight text-text sm:text-6xl">{item.title}</h2>
+					<ButterGalleryPlaceholder title={item.title} />
 				)}
 			/>
 			{selectedId === "jira-for-you" ? (

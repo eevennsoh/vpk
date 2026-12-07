@@ -20,13 +20,14 @@ const SESSION_PERMISSIONS: readonly Readonly<{ value: ButterSessionPermission; l
 	{ value: "team", label: "Team session" },
 ];
 
-export function ButterSessionPermissionControls({ permission, onPermissionChange }: Readonly<{
+export function ButterSessionPermissionControls({ permission, onPermissionChange, availablePermissions }: Readonly<{
 	permission: ButterSessionPermission;
-	onPermissionChange: (permission: ButterSessionPermission) => void;
+	onPermissionChange?: (permission: ButterSessionPermission) => void;
+	availablePermissions?: readonly ButterSessionPermission[];
 }>) {
 	return (
-		<ToggleGroup aria-label="Session permission" onValueChange={(values) => { const next = SESSION_PERMISSIONS.find((option) => option.value === values[0]); if (next) onPermissionChange(next.value); }} size="sm" value={[permission]} variant="outline">
-			{SESSION_PERMISSIONS.map((option) => <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>)}
+		<ToggleGroup aria-label="Session permission" onValueChange={onPermissionChange ? (values) => { const next = SESSION_PERMISSIONS.find((option) => option.value === values[0]); if (next) onPermissionChange(next.value); } : undefined} size="sm" value={[permission]} variant="outline">
+			{SESSION_PERMISSIONS.filter((option) => !availablePermissions || availablePermissions.includes(option.value)).map((option) => <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>)}
 		</ToggleGroup>
 	);
 }

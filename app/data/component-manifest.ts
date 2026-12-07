@@ -78,6 +78,11 @@ export const CATALOG_LIFECYCLE: Readonly<Partial<Record<CatalogKey, ComponentLif
 		basedOn: "butter",
 		note: "Project Butter v1, forked from v0 with its own project and work-item code.",
 	},
+	"projects/butter-motion": {
+		status: "live",
+		basedOn: "butter-v1",
+		note: "Project Butter Motion, forked from v1 with its own project code and shared Jira components.",
+	},
 	"projects/jira-team-eu26": {
 		status: "live",
 		basedOn: "jira-golden-journey-v4",
@@ -685,6 +690,7 @@ export const PROJECT_COMPONENTS: ComponentManifestEntry[] = catalogEntries([
 	projectComponent("jira-queue", "Jira Queue"),
 	projectComponent("butter", "Project Butter v0"),
 	projectComponent("butter-v1", "Project Butter v1"),
+	projectComponent("butter-motion", "Project Butter Motion"),
 	projectComponent("jira-team-eu26", "Jira Team EU26"),
 	projectComponent("jira-team-eu26-end", "Jira Team EU26 End"),
 	projectComponent("rovo", "Rovo"),

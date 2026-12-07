@@ -6,6 +6,7 @@ const { getFrontendBasePort, getBackendBasePort, getPortsClaimedByOtherWorktrees
 const { findAvailableWorktreePort } = require("./dev-port-selection");
 const { isPortAvailable: probePortAvailable } = require("./rovo-utils");
 const { subscribeProcessSignals } = require("./rovo-supervisor");
+const { startVpkGrabListener } = require("./vpk-grab-listener");
 const { clearService, listenerInWorktree, readProcessIdentity, recordService } = require("./dev-stack-state");
 
 // One launch operation owns port records and child lifetime. The backend's health
@@ -266,7 +267,13 @@ async function launchDevService(service) {
 			process.stderr.write(chunk);
 		});
 
+		let grabListener;
+		child.once("spawn", () => {
+			grabListener = startVpkGrabListener(port);
+		});
+
 		onExit(port, async (code, signal) => {
+			grabListener?.kill();
 			if (signal) {
 				cleanupPortFile({ signal });
 				process.kill(process.pid, signal);

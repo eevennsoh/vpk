@@ -2585,10 +2585,10 @@
 	},
 	"appPages": {
 		"summary": {
-			"ownerImportCount": 72,
-			"pageCount": 61,
+			"ownerImportCount": 73,
+			"pageCount": 62,
 			"primaryOwnerKinds": {
-				"catalog": 20,
+				"catalog": 21,
 				"dynamic": 8,
 				"inline": 4,
 				"redirect": 3,
@@ -2920,6 +2920,33 @@
 				"shellOwnerCount": 0,
 				"shellOwners": [],
 				"source": "app/butter/page.tsx"
+			},
+			{
+				"ownerCount": 1,
+				"owners": [
+					{
+						"importPath": "@/components/website/demo-registry-loader",
+						"source": "components/website/demo-registry-loader",
+						"symbols": [
+							"loadDemoComponent"
+						]
+					}
+				],
+				"primaryOwner": {
+					"kind": "catalog",
+					"category": "projects",
+					"slug": "butter-motion",
+					"status": "live",
+					"basedOn": "butter-v1",
+					"loader": "loadDemoComponent",
+					"source": "components/projects/butter-motion",
+					"entry": "components/projects/butter-motion/page.tsx",
+					"demo": "components/website/demos/projects/butter-motion-demo.tsx"
+				},
+				"routePath": "/butter-motion",
+				"shellOwnerCount": 0,
+				"shellOwners": [],
+				"source": "app/butter-motion/page.tsx"
 			},
 			{
 				"ownerCount": 1,
@@ -4409,10 +4436,10 @@
 	},
 	"components": {
 		"summary": {
-			"manifestEntryCount": 455,
+			"manifestEntryCount": 456,
 			"categoryCount": 8,
 			"statusCounts": {
-				"live": 449,
+				"live": 450,
 				"frozen": 5,
 				"superseded": 1
 			}
@@ -5336,7 +5363,7 @@
 			},
 			{
 				"category": "projects",
-				"entryCount": 20,
+				"entryCount": 21,
 				"entries": [
 					{
 						"category": "projects",
@@ -5353,6 +5380,15 @@
 						"status": "frozen",
 						"basedOn": "jira-team-eu26",
 						"note": "Project Butter v0; its v1 fork has its own project and work-item code."
+					},
+					{
+						"category": "projects",
+						"slug": "butter-motion",
+						"name": "Project Butter Motion",
+						"importPath": "@/components/projects/butter-motion",
+						"status": "live",
+						"basedOn": "butter-v1",
+						"note": "Project Butter Motion, forked from v1 with its own project code and shared Jira components."
 					},
 					{
 						"category": "projects",

@@ -48,7 +48,7 @@ test("activity timestamp underlines when its detailed tooltip is shown", async (
 	const row = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]');
 	const header = row.locator('[data-slot="jira-activity-comment-header"]').first();
 	const metadata = header.locator(ACTIVITY_TIMESTAMP);
-	const timestamp = metadata.getByRole("button", { name: /18 mins? ago\. Show full timestamp/ });
+	const timestamp = metadata.locator('[data-slot="tooltip-trigger"]');
 	await expect(metadata).toHaveCSS("opacity", "0");
 	await page.keyboard.press("Tab");
 	await timestamp.focus();
@@ -58,14 +58,15 @@ test("activity timestamp underlines when its detailed tooltip is shown", async (
 	await expect(metadata).toHaveCSS("font-size", "12px");
 	await timestamp.hover();
 	await expect(timestamp).toHaveCSS("text-decoration-line", "underline");
-	await expect(page.getByRole("tooltip", { name: "18 minutes ago", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: "Last run 18 minutes ago · Nov 1, 2026, 11:27 PM", exact: true })).toBeVisible();
 	await timestamp.click();
-	await expect(metadata.getByRole("button", { name: /Show relative timestamp/ })).toHaveText(/Nov 1, 2026/);
-	await expect(page.getByRole("tooltip", { name: "18 minutes ago", exact: true })).toHaveCount(0);
+	await expect(timestamp).toHaveText("18m");
+	await timestamp.blur();
 	const sessionTimestamp = page.locator("article").filter({ hasText: "Review the onboarding flow" }).locator("[data-last-update]");
 	await sessionTimestamp.hover();
 	await expect(sessionTimestamp).toHaveCSS("text-decoration-line", "underline");
-	await expect(page.getByRole("tooltip", { name: "18 minutes ago", exact: true })).toBeVisible();
+	await expect(sessionTimestamp.locator("time")).toHaveAttribute("datetime", "2026-11-01T15:27:00.000Z");
+	await expect(page.getByRole("tooltip", { name: "Last run 18 minutes ago · Nov 1, 2026, 11:27 PM", exact: true })).toBeVisible();
 });
 
 test("a new comment reveals elapsed seconds while its timestamp reads Just now", async ({ page }) => {
