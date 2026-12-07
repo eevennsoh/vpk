@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
+import { createButterV2RuntimeRewrites, resolveButterV2RuntimeOrigin } from "./lib/butter-v2-runtime";
 import packageMetadata from "./package.json";
 import { DEV_STALE_OUTPUT_MAX_AGE_MS } from "./scripts/lib/next-dev-output.js";
 import { assertStaticExportThroughWrapper } from "./scripts/lib/static-export-guard.js";
@@ -10,6 +11,9 @@ assertStaticExportThroughWrapper();
 
 const projectRoot = process.cwd();
 const projectName = packageMetadata.name.replace(/^@[^/]+\//, "");
+const butterV2RuntimeOrigin = process.env.NODE_ENV === "development" && process.env.NEXT_OUTPUT !== "export"
+	? resolveButterV2RuntimeOrigin(process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN)
+	: undefined;
 const motionPlusAvailable = process.env.VPK_DISABLE_MOTION_PLUS !== "1"
 	&& existsSync(join(projectRoot, "node_modules/motion-plus/dist/react-entry.d.ts"));
 const motionFallbackAliases: Record<string, string> = motionPlusAvailable ? {} : {
@@ -32,6 +36,9 @@ const visualDocEntry = "app/visual/[slug]/page";
 
 const nextConfig: NextConfig = {
 	...(process.env.VPK_DISABLE_MOTION_PLUS === "1" && { distDir: "output/next-motion-fallback" }),
+	...(butterV2RuntimeOrigin && {
+		rewrites: () => Promise.resolve(createButterV2RuntimeRewrites(butterV2RuntimeOrigin)),
+	}),
 	devIndicators: false,
 	allowedDevOrigins: [
 		// control-vpk and Playwright fall back to the IPv4 loopback when Portless is off;

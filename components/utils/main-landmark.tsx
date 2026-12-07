@@ -34,5 +34,5 @@ export function MainLandmark({ children }: Readonly<{ children: React.ReactNode 
 	const pathname = usePathname();
 	const isEmbedded = useIsEmbeddedDocument(pathname?.startsWith(PREVIEW_ROUTE_PREFIX) ?? false);
 
-	return isEmbedded ? <div id="main-content">{children}</div> : <main id="main-content">{children}</main>;
+	return isEmbedded ? <div id="main-content">{children}</div> : <main aria-label="VPK" id="main-content">{children}</main>;
 }
