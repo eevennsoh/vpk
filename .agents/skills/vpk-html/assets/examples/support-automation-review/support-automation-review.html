@@ -424,7 +424,10 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 /* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
    pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
    the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
-   outline over its tone (the data). A heavier edge tells it from the resting focal: face 2 px (focal 1), cell 2.5 (focal 1.5). */
+   outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
+   hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
+   leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
+   drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
 .vpk-chart[data-vpk-chart-look="flat"] {
 	--ill-accent: #fca700;
 	--ill-accent-ink: #292a2e;
@@ -448,31 +451,91 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
 	fill: var(--ill-accent);
-	stroke-width: 2;
+	pointer-events: visibleFill;
+	stroke: var(--ill-line);
+	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
+	stroke-width: 1;
+	stroke-linejoin: round;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
 	stroke: var(--ill-accent);
+	stroke-width: 2.5;
 }
 
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active[data-vpk-cell],
-.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-cell] {
-	stroke-width: 2.5;
+/* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
+.vpk-chart [data-vpk-casing] {
+	fill: none;
+	pointer-events: none;
+	stroke: transparent;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
+	stroke: var(--ill-line);
+	stroke-width: 4.5;
+}
+
+/* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
+   neighbours leave, without ever covering a mark. */
+.vpk-chart [data-vpk-hit-area] {
+	fill: transparent;
+	pointer-events: all;
+	stroke: none;
+}
+
+/* The pressed-button scale is for HTML buttons; a chart point is an SVG mark and never moves when pressed. */
+.vpk-chart [data-vpk-point]:active {
+	transform: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
 	fill: var(--ill-accent-ink);
 }
 
-/* Label groups (aria-hidden) and focal outlines that hold no point and sit in none pass the pointer to the marks below. */
-.vpk-chart[data-vpk-chart-look="flat"] :is(g[aria-hidden="true"], [data-vpk-focal]):not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point])) {
+/* Everything drawn outside the points (labels, axes, grid, bands, focal outlines) passes the pointer to the marks and hit areas
+   below, so only a point or its hit area ever answers it: a decoration painted over the hit layer would cut a point's target.
+   The hit layer itself passes it too; its areas take it back (pointer-events: all above). */
+.vpk-chart[data-vpk-chart-look="flat"] :not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point]), [data-vpk-hit-area]) {
 	pointer-events: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 3px;
+}
+
+/* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
+   (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
+   drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
+.chart-figure[data-vpk-scroll]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+.chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
+	align-self: stretch;
+	left: 0;
+	max-width: none;
+	position: sticky;
+}
+
+.vpk-chart-scroll-hint {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 0 0 8px;
+	text-align: left;
+}
+
+.vpk-chart-scroll-hint[hidden],
+.chart-figure[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back,
+.chart-figure[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on {
+	display: none;
 }
 
 .vpk-chart-draw {
@@ -557,9 +620,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 a,
 button,
 summary,
-[role="button"],
-.toc a,
-.demo-row {
+[role="button"] {
 	transition:
 		background-color var(--vpk-dur-fast) var(--ease-out),
 		border-color var(--vpk-dur-fast) var(--ease-out),
@@ -571,8 +632,7 @@ summary,
 }
 
 button:active,
-[role="button"]:active,
-.demo-row:active {
+[role="button"]:active {
 	transform: scale(0.97);
 }
 
@@ -626,17 +686,7 @@ button:active,
 }
 
 /* algebrica component vocabulary */
-/* Prose rhythm scale: base 8px. Eyebrow gap 40, heading after content 48/40/32,
-   heading bottom 32/24/16, paragraph gap 24, section gap 56. */
-.post-header {
-	margin-bottom: 56px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
+.eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
 	font-size: 12px;
@@ -645,117 +695,6 @@ button:active,
 	line-height: 1.4;
 	margin-bottom: 40px;
 	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 28px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 56px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 56px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 26px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 32px;
-	text-align: left;
-}
-
-.post-section h3 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 19px;
-	font-weight: 500;
-	line-height: 1.35;
-	margin: 0 0 24px;
-	text-align: left;
-}
-
-.post-section h4,
-.post-section h5,
-.post-section h6 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 16px;
-	text-align: left;
-}
-
-.post-section > * + h2 {
-	margin-top: 48px;
-}
-
-.post-section > * + h3 {
-	margin-top: 40px;
-}
-
-.post-section > * + h4,
-.post-section > * + h5,
-.post-section > * + h6 {
-	margin-top: 32px;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 24px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
 }
 
 a,
@@ -771,15 +710,8 @@ a:hover {
 	color: var(--ink);
 }
 
-.post-content a,
-.post-section a,
-.prose a,
 article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
+.module-index-post__title a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
@@ -787,62 +719,32 @@ article a,
 	text-underline-offset: 4px;
 }
 
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
 article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
+.module-index-post__title a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
 article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
+.module-index-post__title a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
 .eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
 .sidebar-list a,
 .sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
+footer a {
 	text-decoration-line: none;
 }
 
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
 .eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
 .sidebar-list a:hover,
 .sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
+footer a:hover {
 	color: var(--muted-text);
 }
 
@@ -854,8 +756,7 @@ button:focus-visible,
 	outline: 0;
 }
 
-table,
-.kami-table {
+table {
 	border: 1px solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
@@ -867,9 +768,7 @@ table,
 }
 
 th,
-td,
-.kami-table th,
-.kami-table td {
+td {
 	border: 1px solid var(--rule);
 	padding: 8px 12px;
 	text-align: center;
@@ -877,27 +776,21 @@ td,
 	white-space: nowrap;
 }
 
-th,
-.kami-table th {
+th {
 	background: var(--table-header);
 	font-weight: 500;
 }
 
-figure,
-.pb-svg {
+figure {
+	align-items: center;
 	display: flex;
+	flex-direction: column;
 	justify-content: center;
 	margin: 0 0 30px;
 	text-align: center;
 }
 
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
+figure > svg {
 	display: block;
 	height: auto;
 	max-width: 100%;
@@ -910,20 +803,6 @@ figcaption {
 	margin-top: 12px;
 	max-width: 62ch;
 	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
 }
 
 .module-index__title {
@@ -1000,134 +879,6 @@ blockquote .MathJax {
 	white-space: nowrap;
 }
 
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
 button {
 	align-items: center;
 	background: transparent;
@@ -1144,113 +895,6 @@ button {
 	transition:
 		background-color var(--vpk-dur-fast) var(--ease-out),
 		opacity var(--vpk-dur-fast) var(--ease-out);
-}
-
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 40px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
 }
 
 /* vpk compact page tier */
@@ -1297,11 +941,6 @@ button {
 	pre,
 	code {
 		overflow-wrap: anywhere;
-	}
-
-	.post-section,
-	.post-paragraph-content {
-		text-align: left;
 	}
 }
 
@@ -3382,7 +3021,7 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
           <text x="352" y="281.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Core workflow</text>
           <text x="352" y="218.4" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="automations">Automations +34k</text>
           <text x="352" y="173.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Integrations</text>
-          <text x="352" y="137.6" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Reporting</text>
+          <text x="352" y="137.6" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Reporting</text>
         </g>
       </svg></g>
 <g data-story-figure="3" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 640 312" fill="none">
@@ -3502,30 +3141,40 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
       </svg></g>
 <g data-story-figure="4" style="display: none"><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" viewBox="0 0 720 412" fill="none">
         <g aria-label="Teams, each arc sized by its handoffs in and out and shaded like the ribbons it sends">
-          <path style="--vpk-stagger-index: 1;" aria-label="Support: 54 handoffs, 12 from engineering, 42 to engineering" data-tooltip="Support · 54 handoffs · 12 from engineering, 42 to engineering" d="M304.6 53.8 A162 162 0 0 1 488.1 106.9 L478.7 114.2 A150 150 0 0 0 308.7 65 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 2;" aria-label="Engineering: 85 handoffs, 42 from support, 12 to support, 31 to product" data-tooltip="Engineering · 85 handoffs · 42 from support, 12 to support, 31 to product" d="M494.8 116.1 A162 162 0 0 1 388 365.6 L385.9 353.7 A150 150 0 0 0 484.8 122.7 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 3;" aria-label="Sales: 24 handoffs, 24 to product" data-tooltip="Sales · 24 handoffs · 24 to product" d="M376.8 367.1 A162 162 0 0 1 288.5 351.4 L293.8 340.6 A150 150 0 0 0 375.5 355.2 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 4;" aria-label="Product: 73 handoffs, 24 from sales, 31 from engineering, 18 from legal" data-tooltip="Product · 73 handoffs · 24 from sales, 31 from engineering, 18 from legal" d="M278.5 346 A162 162 0 0 1 232.2 106.5 L241.6 113.8 A150 150 0 0 0 284.6 335.7 Z" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 5;" aria-label="Legal: 18 handoffs, 18 to product" data-tooltip="Legal · 18 handoffs · 18 to product" d="M239.4 97.8 A162 162 0 0 1 294.1 58 L299 69 A150 150 0 0 0 248.4 105.8 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <path style="--vpk-stagger-index: 1;" aria-label="Support: 54 handoffs, 12 from engineering, 42 to engineering" data-tooltip="Support · 54 handoffs · 12 from engineering, 42 to engineering" d="M304.6 53.8 A162 162 0 0 1 495.1 116.7 L485.1 123.3 A150 150 0 0 0 308.7 65 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <path style="--vpk-stagger-index: 2;" aria-label="Engineering: 85 handoffs, 42 from support, 12 to support, 31 to product" data-tooltip="Engineering · 85 handoffs · 42 from support, 12 to support, 31 to product" d="M495.1 116.7 A162 162 0 0 1 368.5 367.8 L367.8 355.8 A150 150 0 0 0 485.1 123.3 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <path style="--vpk-stagger-index: 3;" aria-label="Sales: 24 handoffs, 24 to product" data-tooltip="Sales · 24 handoffs · 24 to product" d="M368.5 367.8 A162 162 0 0 1 276.5 344.8 L282.7 334.5 A150 150 0 0 0 367.8 355.8 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <path style="--vpk-stagger-index: 4;" aria-label="Product: 73 handoffs, 24 from sales, 31 from engineering, 18 from legal" data-tooltip="Product · 73 handoffs · 24 from sales, 31 from engineering, 18 from legal" d="M276.5 344.8 A162 162 0 0 1 244.4 92.5 L253 100.9 A150 150 0 0 0 282.7 334.5 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <path style="--vpk-stagger-index: 5;" aria-label="Legal: 18 handoffs, 18 to product" data-tooltip="Legal · 18 handoffs · 18 to product" d="M244.4 92.5 A162 162 0 0 1 304.6 53.8 L308.7 65 A150 150 0 0 0 253 100.9 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
         </g>
         <g aria-label="Handoffs, each ribbon in the shade of the team that sent them, as wide as its count at both ends">
-          <path style="--vpk-stagger-index: 6;" aria-label="Support to Engineering: 42 handoffs" data-tooltip="Support → Engineering · 42 handoffs" d="M349.7 56.4 A150 150 0 0 1 478.7 114.2 C480.8 117 482.8 119.8 484.8 122.7 A150 150 0 0 1 498.6 263.4 C400.2 212.4 366.7 165.8 349.7 56.4 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 7;" aria-label="Engineering to Product: 31 handoffs" data-tooltip="Engineering → Product · 31 handoffs" d="M477.3 299.5 A150 150 0 0 1 385.9 353.7 C382.4 354.4 379 354.8 375.5 355.2 C356.9 261.5 315.5 239.3 227.2 275.7 A150 150 0 0 1 214.3 170.2 C328.9 203.3 381.2 229 477.3 299.5 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 8;" aria-label="Sales to Product: 24 handoffs" data-tooltip="Sales → Product · 24 handoffs" d="M375.5 355.2 A150 150 0 0 1 293.8 340.6 C290.7 339.1 287.6 337.4 284.6 335.7 A150 150 0 0 1 227.2 275.7 C315.5 239.3 356.9 261.5 375.5 355.2 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 9;" aria-label="Legal to Product: 18 handoffs" data-tooltip="Legal → Product · 18 handoffs" d="M248.4 105.8 A150 150 0 0 1 299 69 C329.5 155.3 304.7 184.9 214.3 170.2 A150 150 0 0 1 241.6 113.8 C243.8 111.1 246 108.4 248.4 105.8 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
-          <path style="--vpk-stagger-index: 10;" aria-label="Engineering to Support: 12 handoffs" data-tooltip="Engineering → Support · 12 handoffs" d="M498.6 263.4 A150 150 0 0 1 477.3 299.5 C388.6 221.2 354.6 174.1 308.7 65 A150 150 0 0 1 349.7 56.4 C366.7 165.8 400.2 212.4 498.6 263.4 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+          <g style="--vpk-stagger-index: 6;" aria-label="Support to Engineering: 42 handoffs" data-tooltip="Support → Engineering · 42 handoffs">
+            <path data-vpk-face d="M352.2 56.2 A150 150 0 0 1 485.1 123.3 A150 150 0 0 1 494.7 271.9 C399 214.7 367.3 166.7 352.2 56.2 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <text data-vpk-label x="438" y="152" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">42</text>
+          </g>
+          <g style="--vpk-stagger-index: 7;" aria-label="Engineering to Product: 31 handoffs" data-tooltip="Engineering → Product · 31 handoffs">
+            <path data-vpk-face d="M469.6 308.4 A150 150 0 0 1 367.8 355.8 C354.1 261.3 313.9 237.2 224 269.3 A150 150 0 0 1 218.2 157.2 C329.3 200.4 379.3 230.5 469.6 308.4 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <text data-vpk-label x="268" y="221" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
+          </g>
+          <g style="--vpk-stagger-index: 8;" aria-label="Sales to Product: 24 handoffs" data-tooltip="Sales → Product · 24 handoffs">
+            <path data-vpk-face d="M367.8 355.8 A150 150 0 0 1 282.7 334.5 A150 150 0 0 1 224 269.3 C313.9 237.2 354.1 261.3 367.8 355.8 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <text data-vpk-label x="293" y="291" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
+          </g>
+          <g style="--vpk-stagger-index: 9;" aria-label="Legal to Product: 18 handoffs" data-tooltip="Legal → Product · 18 handoffs">
+            <path data-vpk-face d="M253 100.9 A150 150 0 0 1 308.7 65 C333.2 153 306.5 180.1 218.2 157.2 A150 150 0 0 1 253 100.9 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <text data-vpk-label x="272" y="136" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">18</text>
+          </g>
+          <g style="--vpk-stagger-index: 10;" aria-label="Engineering to Support: 12 handoffs" data-tooltip="Engineering → Support · 12 handoffs">
+            <path data-vpk-face d="M494.7 271.9 A150 150 0 0 1 469.6 308.4 C386.3 223.5 354.2 174.9 308.7 65 A150 150 0 0 1 352.2 56.2 C367.3 166.7 399 214.7 494.7 271.9 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" stroke-linejoin="round"/>
+            <text data-vpk-label x="467" y="276" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">12</text>
+          </g>
         </g>
         <g style="--vpk-stagger-index: 11;" aria-hidden="true">
-          <text x="408.4" y="38.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Support</text>
-          <text x="520" y="282.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Engineering</text>
-          <text x="329.4" y="385.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Sales</text>
-          <text x="189.2" y="243.1" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Product</text>
-          <text x="257.6" y="65.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Legal</text>
-          <text x="438" y="151" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">42</text>
-          <text x="267" y="226" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">31</text>
-          <text x="298" y="295" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">24</text>
-          <text x="267" y="143" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">18</text>
-          <text x="471" y="268" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">12</text>
+          <text x="414.5" y="40.8" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Support</text>
+          <text x="515.3" y="292.4" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">Engineering</text>
+          <text x="317.9" y="382.8" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Sales</text>
+          <text x="187.4" y="231.9" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Product</text>
+          <text x="265.9" y="59.7" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">Legal</text>
         </g>
       </svg></g>
 </svg>

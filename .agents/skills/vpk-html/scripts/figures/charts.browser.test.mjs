@@ -34,6 +34,20 @@ const ONLY = process.env.VPK_HTML_CHART;
 const FLAT_CHARTS = discoverFlatCharts().filter(name => !ONLY || name === ONLY);
 const skip = process.env.VPK_HTML_BROWSER === "1" ? false : "set VPK_HTML_BROWSER=1 to run the browser suite";
 const NEAR = 16;
+// The one named exception to the 7:1 label check (references/quality-gates.md § Flat chart AAA): on the middle steps of the
+// heat ramp no ink reaches 7:1, not even pure black or white (light --heat2 #8c8f97: black 6.49, white 3.24; light --heat3
+// #6b6e76: white 5.10, black 4.12; dark --heat2 #63666b: white 5.76, black 3.64), and the ramp is the data, so it stays. A
+// label on one of these steps in the named charts must instead reach what the palette's best ink for that step gives:
+// --focal on light heat2 (5.10), --inverse-text on light heat3 (5.10), --focal on dark heat1 (6.59, as white is not a dark
+// token), --focal on dark heat2 (4.48) and --inverse-text on dark heat3 (5.75). Every other label in these charts, and every
+// label in every other chart, holds 7:1.
+const RAMP_LABEL_FLOORS = {
+	charts: new Set(["matrix-heatmap", "grid-choropleth"]),
+	light: { "--heat2": 5.09, "--heat3": 5.1 },
+	dark: { "--heat1": 6.59, "--heat2": 4.48, "--heat3": 5.75 },
+};
+// Narrow screens: the smallest label in a scrolling drawing renders at this size or more.
+const MIN_LABEL_PX = 11;
 
 test("the flat charts are discovered from their chart roots", () => {
 	const names = discoverFlatCharts();
@@ -130,6 +144,8 @@ const readState = async frame => (await settled(frame), frame.evaluate(() => {
 	probe.style.fill = "var(--ill-accent-ink)";
 	chart.appendChild(probe);
 	const accentInk = getComputedStyle(probe).fill;
+	probe.style.fill = "var(--ill-line)";
+	const ink = getComputedStyle(probe).fill;
 	probe.remove();
 	const kind = element => (element.matches("[data-vpk-line]") ? "line" : element.matches("[data-vpk-cell]") ? "cell" : "face");
 	const targets = active[0] ? (active[0].matches("g") ? [...active[0].querySelectorAll("[data-vpk-face], [data-vpk-line], [data-vpk-cell]")] : [active[0]]) : [];
@@ -143,9 +159,15 @@ const readState = async frame => (await settled(frame), frame.evaluate(() => {
 		activeCount: active.length,
 		activeTip: active[0]?.getAttribute("data-tooltip") ?? null,
 		activeBox: active[0] ? (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(active[0].getBoundingClientRect()) : null,
-		targets: targets.map(element => ({ kind: kind(element), slot: slot(element), fill: getComputedStyle(element).fill, stroke: getComputedStyle(element).stroke })),
+		targets: targets.map(element => {
+			const casing = element.previousElementSibling?.matches("[data-vpk-casing]") ? getComputedStyle(element.previousElementSibling) : null;
+			const own = getComputedStyle(element);
+			return { kind: kind(element), slot: slot(element), fill: own.fill, stroke: own.stroke, strokeWidth: parseFloat(own.strokeWidth), casing: casing && { stroke: casing.stroke, width: parseFloat(casing.strokeWidth) } };
+		}),
+		headEdges: active[0] ? [...active[0].querySelectorAll("[data-vpk-arrowhead]")].map(head => getComputedStyle(head).stroke) : [],
 		accent,
 		accentInk,
+		ink,
 		diagram: chart.hasAttribute("data-vpk-diagram"),
 		activeText: active[0] ? [...active[0].querySelectorAll("text")].map(text => text.textContent.trim()) : [],
 		heads: active[0] ? [...active[0].querySelectorAll("[data-vpk-arrowhead]")].map(fillOf) : [],
@@ -169,6 +191,20 @@ function assertHighlighted(state, rest, name) {
 	// readable on amber in both themes.
 	for (const head of state.heads) assert.equal(head, state.accent, `${name}: an arrowhead takes the accent fill with its connector`);
 	for (const label of state.labels) assert.equal(label, state.accentInk, `${name}: a label on the pointed face takes the accent ink`);
+	// The pointed cue (references/charts.md § Highlight): beside the accent, the pointed mark takes the ink (--ill-line), which
+	// the resting focal never has, so it is told from the focal without colour alone and without fading anything. A face or
+	// arrowhead takes an ink edge; a line or ramp cell an ink casing drawn just under it, wider than its accent stroke.
+	for (const target of state.targets) {
+		if (target.kind === "face") {
+			assert.equal(target.stroke, state.ink, `${name}: a pointed face takes the ink edge`);
+			assert.ok(target.strokeWidth >= 2, `${name}: the ink edge is at least 2 px (${target.strokeWidth})`);
+		} else {
+			assert.ok(target.casing, `${name}: a pointed ${target.kind} has an ink casing under it`);
+			assert.equal(target.casing.stroke, state.ink, `${name}: the casing under a pointed ${target.kind} is ink`);
+			assert.ok(target.casing.width >= target.strokeWidth + 2, `${name}: the casing shows at least 1 px of ink either side (${target.casing.width} over ${target.strokeWidth})`);
+		}
+	}
+	for (const edge of state.headEdges) assert.equal(edge, state.ink, `${name}: a pointed arrowhead takes the ink edge`);
 	for (const cell of state.targets.filter(target => target.kind === "cell")) {
 		const before = rest.marks[state.activeIndex].split(";")[cell.slot].split("|")[0];
 		assert.equal(cell.fill, before, `${name}: a ramp cell keeps its tone`);
@@ -217,15 +253,16 @@ for (const name of FLAT_CHARTS) {
 			}
 			assertHighlighted(hovered, rest, name);
 			assertOthersUnchanged(hovered, rest, name);
-			// The shared rule passes the pointer through labels and focal outlines, and never through a mark.
+			// The shared rule passes the pointer through everything that is not a point (labels, axes, bands, focal outlines, the
+			// runtime’s casings and its hit layer, whose areas take it back), and never through a mark.
 			const pointerEvents = await frame.evaluate(() => {
 				const chart = document.querySelector("[data-vpk-chart]");
 				const value = element => getComputedStyle(element).pointerEvents;
-				const marks = [...chart.querySelectorAll("[data-vpk-point], [data-vpk-point] *:not([data-vpk-hit])")];
-				const decor = [...chart.querySelectorAll('g[aria-hidden="true"], [data-vpk-focal]')].filter(element => !element.closest("[data-vpk-point]") && !element.querySelector("[data-vpk-point]"));
+				const marks = [...chart.querySelectorAll("[data-vpk-point], [data-vpk-point] *:not([data-vpk-hit], [data-vpk-casing])")];
+				const decor = [...chart.querySelectorAll("*")].filter(element => !element.closest("[data-vpk-point]") && !element.querySelector("[data-vpk-point]") && !element.matches("[data-vpk-hit-area]"));
 				return { disabledMarks: marks.filter(element => value(element) === "none").length, liveDecor: decor.filter(element => value(element) !== "none").length };
 			});
-			assert.deepEqual(pointerEvents, { disabledMarks: 0, liveDecor: 0 }, `${name}: marks take the pointer; label groups and focal outlines do not`);
+			assert.deepEqual(pointerEvents, { disabledMarks: 0, liveDecor: 0 }, `${name}: marks take the pointer; nothing drawn outside the points does`);
 			await page.mouse.move(1, 1);
 			await frame.waitForFunction(() => !document.querySelector("[data-vpk-chart] .is-active"));
 			const left = await readState(frame);
@@ -288,6 +325,244 @@ for (const name of FLAT_CHARTS) {
 			await page.close();
 		}
 	});
+
+	// The AAA checks below hold every flat chart (references/charts.md § The chart look, quality-gates.md § Flat chart AAA).
+	// WCAG 2.2 1.4.6 (AAA): every label drawn in the chart reads at 7:1 against what is painted under it (4.5:1 from 24 px),
+	// in both themes, read once the theme's colour transitions have settled. The background is found geometrically from
+	// the shapes painted before the text; a text with a halo (a stroke of 2 or more painted first) is read against its halo.
+	for (const theme of ["light", "dark"]) {
+		test(`${name}: in ${theme}, every label in the drawing reads at 7:1 (AAA)`, { skip }, async () => {
+			const { page, frame } = await openChart(name);
+			try {
+				if (theme === "dark") {
+					await frame.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+					await frame.waitForFunction(() => !document.getAnimations().some(animation => animation instanceof CSSTransition && animation.playState === "running"));
+				}
+				const floors = RAMP_LABEL_FLOORS.charts.has(name) ? RAMP_LABEL_FLOORS[theme] : {};
+				const failures = await frame.evaluate(measureTextContrast, floors);
+				assert.deepEqual(failures, [], `${name} ${theme}: labels under 7:1`);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	// WCAG 2.5.5 (AAA): every point can be pointed at through a square of 44 CSS px, or the largest square its neighbours
+	// leave it: a point whose own square is under 44 px fails if a 44 px square touching its mark would cover no other
+	// point, only empty drawing, since then empty space, not a neighbour, is what cut it. Measured at 1280 px and at 390 px,
+	// with each point scrolled into view.
+	for (const width of [1280, 390]) {
+		test(`${name}: at ${width} px every point has a 44 px target or as much as its neighbours leave`, { skip }, async () => {
+			const { page, frame } = await openChart(name, { width, height: width < 500 ? 844 : 900 });
+			try {
+				await frame.waitForFunction(() => document.querySelector("[data-vpk-chart] [data-vpk-hit-area]"), null, { timeout: 5000 }).catch(() => {});
+				const short = await frame.evaluate(measureTargets);
+				assert.deepEqual(short, [], `${name} ${width} px: points whose target stops short of 44 px in open space`);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	// Narrow screens (references/charts.md § Narrow screens): at 390 and 320 px a figure wider than the screen scrolls
+	// sideways inside itself, never the page; it is a region named after the chart that takes focus with a visible 2 px ring,
+	// a hint says there is more to the side, the focal mark is in view on load, and the smallest label renders at 11 px.
+	for (const width of [390, 320]) {
+		test(`${name}: at ${width} px the figure is a named, focusable scroll region and the page never scrolls sideways`, { skip }, async () => {
+			const { page, frame } = await openChart(name, { width, height: 844 });
+			try {
+				const state = await frame.evaluate(() => {
+					const figure = document.querySelector("[data-vpk-chart]").closest(".chart-figure");
+					const chart = figure.querySelector("[data-vpk-chart]");
+					const focal = chart.querySelector("[data-vpk-focal]");
+					const view = figure.getBoundingClientRect();
+					const mark = focal?.getBoundingClientRect();
+					const hint = figure.querySelector(".vpk-chart-scroll-hint");
+					return {
+						pageSideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+						scrolls: figure.scrollWidth > figure.clientWidth + 1,
+						role: figure.getAttribute("role"),
+						tabindex: figure.getAttribute("tabindex"),
+						name: figure.getAttribute("aria-label") ?? "",
+						chartName: chart.getAttribute("aria-label") ?? "",
+						hintShown: !!hint && !hint.hidden && hint.getBoundingClientRect().width > 0,
+						focalInView: !mark || (mark.left >= view.left - 1 && mark.right <= view.right + 1) || mark.width > view.width,
+						smallestLabel: Math.min(...[...chart.querySelectorAll("text, tspan")].filter(text => text.getClientRects().length && text.textContent.trim()).map(text => {
+							const ctm = text.getScreenCTM();
+							return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(ctm.a, ctm.b);
+						})),
+					};
+				});
+				assert.equal(state.pageSideways, false, `${name} ${width} px: the page does not scroll sideways`);
+				assert.ok(state.smallestLabel >= MIN_LABEL_PX - 0.01, `${name} ${width} px: the smallest label renders at ${MIN_LABEL_PX} px or more (${state.smallestLabel.toFixed(2)} px)`);
+				if (state.scrolls) {
+					assert.equal(state.role, "region", `${name} ${width} px: the scrolling figure is a region`);
+					assert.equal(state.tabindex, "0", `${name} ${width} px: the scrolling figure takes focus`);
+					assert.ok(state.name.startsWith(state.chartName) && state.name.length > state.chartName.length, `${name} ${width} px: the region is named after the chart and says it scrolls (${state.name})`);
+					assert.ok(state.hintShown, `${name} ${width} px: a hint says there is more to the side`);
+					assert.ok(state.focalInView, `${name} ${width} px: the focal mark is in view on load`);
+					await frame.locator("[data-vpk-chart]").evaluate(chart => chart.closest(".chart-figure").scrollLeft = 0);
+					await page.keyboard.press("Tab");
+					const ring = await frame.evaluate(() => {
+						const figure = document.activeElement;
+						const s = getComputedStyle(figure);
+						return { isFigure: figure.classList.contains("chart-figure"), style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+					});
+					assert.deepEqual(ring, { isFigure: true, style: "solid", width: 2 }, `${name} ${width} px: Tab reaches the region first and shows a 2 px ring`);
+					await page.keyboard.press("ArrowRight");
+					await frame.waitForFunction(() => document.activeElement.scrollLeft > 0, null, { timeout: 2000 }).catch(() => {});
+					assert.ok(await frame.evaluate(() => document.activeElement.scrollLeft > 0), `${name} ${width} px: arrow keys scroll the focused region`);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	}
+}
+
+// In the page: labels in the drawing under 7:1 (4.5:1 from 24 px) against the shapes painted before them. floors maps a
+// colour token to the ratio a label on a face of exactly that colour must reach instead (RAMP_LABEL_FLOORS).
+function measureTextContrast(floors = {}) {
+	const parse = value => {
+		let m = value?.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
+		if (m) return { r: +m[1] / 255, g: +m[2] / 255, b: +m[3] / 255, a: m[4] === undefined ? 1 : +m[4] };
+		m = value?.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/);
+		return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
+	};
+	const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+	const lum = c => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+	const over = (top, bottom) => (top.a >= 1 ? top : { r: top.r * top.a + bottom.r * (1 - top.a), g: top.g * top.a + bottom.g * (1 - top.a), b: top.b * top.a + bottom.b * (1 - top.a), a: 1 });
+	const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+	const solid = c => c && c.a > 0;
+	const bodyBg = parse(getComputedStyle(document.body).backgroundColor);
+	const pageBg = solid(bodyBg) ? bodyBg : parse(getComputedStyle(document.documentElement).backgroundColor);
+	const chart = document.querySelector("[data-vpk-chart]");
+	const shapes = [...chart.querySelectorAll("rect, circle, ellipse, polygon, path")].filter(el => !el.matches("[data-vpk-hit], [data-vpk-hit-area], [data-vpk-casing]"));
+	const backgroundAt = (x, y, text) => {
+		let bg = pageBg;
+		for (const shape of shapes) {
+			if (shape.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_PRECEDING) break;
+			const s = getComputedStyle(shape);
+			const fill = parse(s.fill);
+			const ctm = shape.getScreenCTM();
+			if (s.display === "none" || s.visibility === "hidden" || !solid(fill) || !ctm) continue;
+			if (shape.isPointInFill(new DOMPoint(x, y).matrixTransform(ctm.inverse()))) bg = over({ ...fill, a: fill.a * parseFloat(s.fillOpacity) }, bg);
+		}
+		return bg;
+	};
+	const probe = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+	chart.appendChild(probe);
+	const floorAt = Object.entries(floors).map(([token, need]) => {
+		probe.style.fill = `var(${token})`;
+		return { colour: parse(getComputedStyle(probe).fill), need };
+	});
+	probe.remove();
+	const same = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.01;
+	const failures = [];
+	for (const text of chart.querySelectorAll("text")) {
+		const box = text.getBoundingClientRect();
+		const s = getComputedStyle(text);
+		const fill = parse(s.fill);
+		if (!box.width || !solid(fill) || s.visibility === "hidden") continue;
+		const size = parseFloat(s.fontSize) * Math.hypot(text.getScreenCTM().a, text.getScreenCTM().b);
+		const halo = s.paintOrder.startsWith("stroke") && parseFloat(s.strokeWidth) >= 2 ? parse(s.stroke) : null;
+		const backgrounds = solid(halo) ? [over(halo, pageBg)] : [0.15, 0.5, 0.85].map(fx => backgroundAt(box.left + box.width * fx, box.top + box.height / 2, text));
+		const base = size >= 24 ? 4.5 : 7;
+		const short = backgrounds.map(bg => {
+			const need = Math.min(base, floorAt.find(floor => same(floor.colour, bg))?.need ?? base);
+			const value = ratio(fill, bg);
+			return value < need - 0.005 ? value : null;
+		}).filter(value => value !== null);
+		if (short.length) failures.push(`"${text.textContent.trim().slice(0, 24)}" ${Math.min(...short).toFixed(2)}:1`);
+	}
+	return failures;
+}
+
+// In the page: points whose largest pointer square is under 44 px though a 44 px square there would reach no other point.
+function measureTargets() {
+	const TARGET = 44;
+	const chart = document.querySelector("[data-vpk-chart]");
+	const figure = chart.closest(".chart-figure");
+	const points = [...chart.querySelectorAll("[data-vpk-point]")];
+	const ownerAt = (x, y) => {
+		const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+		if (x < 0 || y < 0 || x >= vw || y >= vh) return undefined;
+		const element = document.elementFromPoint(x, y);
+		if (!element || !chart.contains(element)) return undefined;
+		return element.vpkPoint ?? element.closest("[data-vpk-point]") ?? null;
+	};
+	const short = [];
+	for (const point of points) {
+		point.scrollIntoView({ block: "center", inline: "center" });
+		if (figure) {
+			const view = figure.getBoundingClientRect(), box = point.getBoundingClientRect();
+			figure.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2);
+		}
+		const box = point.getBoundingClientRect();
+		const reach = [box.left - TARGET, box.top - TARGET, box.right + TARGET, box.bottom + TARGET];
+		const grid = [];
+		for (let i = 0; i <= 20; i += 1) for (let j = 0; j <= 20; j += 1) {
+			const x = reach[0] + ((reach[2] - reach[0]) * i) / 20, y = reach[1] + ((reach[3] - reach[1]) * j) / 20;
+			if (ownerAt(x, y) === point) grid.push([x, y]);
+		}
+		const samples = ([cx, cy], size) => {
+			const out = [];
+			for (let i = 0; i <= 6; i += 1) for (let j = 0; j <= 6; j += 1) out.push(ownerAt(cx - size / 2 + (size * i) / 6, cy - size / 2 + (size * j) / 6));
+			return out;
+		};
+		let best = 0, at = null;
+		for (const centre of grid) {
+			let lo = best, hi = TARGET;
+			if (!samples(centre, lo + 0.5).every(owner => owner === point)) continue;
+			while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (samples(centre, mid).every(owner => owner === point)) lo = mid; else hi = mid; }
+			if (lo > best || !at) { best = lo; at = centre; }
+		}
+		// The coarse grid can sit a few px off the best place: climb to it in 1 px steps.
+		const fits = (centre, size) => samples(centre, size).every(owner => owner === point);
+		const largest = centre => {
+			let lo = 0, hi = TARGET;
+			if (!fits(centre, 0.5)) return 0;
+			while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (fits(centre, mid)) lo = mid; else hi = mid; }
+			return lo;
+		};
+		for (let moved = true, steps = 0; at && best < TARGET - 0.5 && moved && steps < 40; steps += 1) {
+			moved = false;
+			for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+				const next = [at[0] + dx, at[1] + dy], size = largest(next);
+				if (size > best) { best = size; at = next; moved = true; }
+			}
+		}
+		if (best >= TARGET - 0.5) continue;
+		// Short of 44: every 44 px square that holds part of the drawn mark must reach another point (or the drawing's edge or
+		// the screen's), so neighbours are what limit it. One that covers only this point and empty drawing means empty space
+		// cut it. Squares are tried round each place the mark itself takes the pointer.
+		const onMark = [];
+		for (let i = 0; i <= 24; i += 1) for (let j = 0; j <= 24; j += 1) {
+			const x = box.left + (box.width * i) / 24, y = box.top + (box.height * j) / 24;
+			const element = document.elementFromPoint(x, y);
+			if (element && !element.matches("[data-vpk-hit-area]") && element.closest("[data-vpk-point]") === point) onMark.push([x, y]);
+		}
+		// A square found free on the 7 by 7 samples is checked on a 2 px grid, so a thin neighbour between samples counts.
+		const dense = ([cx, cy]) => {
+			const out = [];
+			for (let i = 0; i <= 22; i += 1) for (let j = 0; j <= 22; j += 1) out.push(ownerAt(cx - TARGET / 2 + (TARGET * i) / 22, cy - TARGET / 2 + (TARGET * j) / 22));
+			return out;
+		};
+		// A square there that is the point's own all through is a full target the search above missed: it passes.
+		let open = null, full = false;
+		for (const [mx, my] of onMark.filter((_, index) => index % Math.max(1, Math.floor(onMark.length / 24)) === 0)) {
+			for (let i = 0; i <= 4 && !full; i += 1) for (let j = 0; j <= 4 && !full; j += 1) {
+				const centre = [mx - TARGET / 2 + (TARGET * i) / 4, my - TARGET / 2 + (TARGET * j) / 4];
+				if (!samples(centre, TARGET).every(owner => owner === point || owner === null)) continue;
+				const owners = dense(centre);
+				if (owners.every(owner => owner === point)) full = true;
+				else if (owners.every(owner => owner === point || owner === null)) open = open ?? centre;
+			}
+			if (full) break;
+		}
+		if (open && !full) short.push(`${(point.getAttribute("aria-label") ?? "").slice(0, 32)} ${best.toFixed(1)} px`);
+	}
+	return short;
 }
 
 test("a touch tap shows the value and holds it until a tap elsewhere", { skip }, async () => {

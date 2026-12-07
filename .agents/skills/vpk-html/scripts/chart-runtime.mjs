@@ -5,6 +5,11 @@ export function buildChartInteractionScriptBlock() {
 (() => {
 \tconst charts = document.querySelectorAll("[data-vpk-chart]");
 \tif (!charts.length) return;
+\tconst SVG_NS = "http://www.w3.org/2000/svg";
+\t// WCAG 2.5.5: each point gets at least a TARGET px square to point at, where its neighbours leave the room.
+\tconst TARGET = 44;
+\t// Narrow screens: a scrolling figure's drawing is never so small that its smallest label renders under MIN_LABEL px.
+\tconst MIN_LABEL = 11;
 
 \t// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
 \t// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
@@ -61,9 +66,291 @@ export function buildChartInteractionScriptBlock() {
 \t\t});
 \t}
 
+\t// The pointed mark's ink edge (references/charts.md): a line or ramp cell gets a copy drawn just under it (data-vpk-casing),
+\t// invisible until its point is active, when it shows as ink either side of the accent stroke. A copy of a point that is
+\t// itself the line or cell is returned so the highlight can switch it with its point.
+\tfunction addCasings(chart) {
+\t\tconst strip = ["class", "style", "id", "tabindex", "role", "aria-label", "aria-describedby", "data-tooltip", "data-series", "data-vpk-point", "data-vpk-line", "data-vpk-cell", "data-vpk-face", "data-vpk-focal"];
+\t\tconst make = mark => {
+\t\t\tconst casing = mark.cloneNode(false);
+\t\t\tfor (const name of strip) casing.removeAttribute(name);
+\t\t\tcasing.setAttribute("data-vpk-casing", "");
+\t\t\tcasing.setAttribute("aria-hidden", "true");
+\t\t\tmark.before(casing);
+\t\t\treturn casing;
+\t\t};
+\t\tchart.querySelectorAll("[data-vpk-point] :is([data-vpk-line], [data-vpk-cell])").forEach(make);
+\t\tconst own = new Map();
+\t\tchart.querySelectorAll("[data-vpk-point]:is([data-vpk-line], [data-vpk-cell]):not(g)").forEach(point => own.set(point, make(point)));
+\t\treturn own;
+\t}
+
+\t// Hit areas (WCAG 2.5.5), drawn in a layer under every mark so a mark always keeps the pointer: on a grid of cells a
+\t// twelfth of TARGET wide, each cell goes to the point whose marks are nearest, out to TARGET from them across and down
+\t// (a square reach, not a radius: a round reach leaves a mark boxed in on two sides a quarter disc that cannot hold the
+\t// square), so a TARGET square fits beside a mark even where neighbours close in on its other sides. Neighbours split the
+\t// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
+\tfunction buildHitAreas(chart, points, layer, wire) {
+\t\tconst box = chart.viewBox && chart.viewBox.baseVal;
+\t\tconst screen = chart.getScreenCTM();
+\t\tif (!box || !box.width || !screen) return 0;
+\t\tconst scale = Math.hypot(screen.a, screen.b);
+\t\tif (!scale) return 0;
+\t\tconst target = TARGET / scale;
+\t\tconst reach = target;
+\t\tconst cell = target / 12;
+\t\tconst cols = Math.ceil(box.width / cell);
+\t\tconst rows = Math.ceil(box.height / cell);
+\t\tconst owner = new Int32Array(cols * rows).fill(-1);
+\t\tconst dist = new Float32Array(cols * rows).fill(Infinity);
+\t\tconst seedCol = new Int32Array(cols * rows);
+\t\tconst seedRow = new Int32Array(cols * rows);
+\t\tconst toRoot = screen.inverse();
+\t\tconst seed = (index, x, y) => {
+\t\t\tconst c = Math.floor((x - box.x) / cell);
+\t\t\tconst r = Math.floor((y - box.y) / cell);
+\t\t\tif (c < 0 || r < 0 || c >= cols || r >= rows) return;
+\t\t\towner[r * cols + c] = index;
+\t\t\tdist[r * cols + c] = 0;
+\t\t\tseedCol[r * cols + c] = c;
+\t\t\tseedRow[r * cols + c] = r;
+\t\t};
+\t\tconst skip = "[data-vpk-hit], [data-vpk-casing], g, title, desc, tspan, animate, animateTransform, animateMotion, set";
+\t\tpoints.forEach((point, index) => {
+\t\t\tconst marks = point.matches("g") ? [...point.querySelectorAll("*")].filter(mark => !mark.matches(skip)) : [point];
+\t\t\tfor (const mark of marks) {
+\t\t\t\tconst ctm = mark.getScreenCTM && mark.getScreenCTM();
+\t\t\t\tif (!ctm || getComputedStyle(mark).display === "none") continue;
+\t\t\t\tlet own;
+\t\t\t\ttry {
+\t\t\t\t\town = mark.getBBox();
+\t\t\t\t} catch {
+\t\t\t\t\tcontinue;
+\t\t\t\t}
+\t\t\t\tif (!own.width && !own.height) continue;
+\t\t\t\tconst toMark = ctm.inverse().multiply(screen);
+\t\t\t\tconst fromMark = toRoot.multiply(ctm);
+\t\t\t\tconst corners = [[own.x, own.y], [own.x + own.width, own.y], [own.x, own.y + own.height], [own.x + own.width, own.y + own.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(fromMark));
+\t\t\t\tconst c0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.x)) - box.x) / cell));
+\t\t\t\tconst c1 = Math.min(cols - 1, Math.floor((Math.max(...corners.map(p => p.x)) - box.x) / cell));
+\t\t\t\tconst r0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.y)) - box.y) / cell));
+\t\t\t\tconst r1 = Math.min(rows - 1, Math.floor((Math.max(...corners.map(p => p.y)) - box.y) / cell));
+\t\t\t\tconst geometry = typeof mark.isPointInFill === "function";
+\t\t\t\tconst stroked = geometry && (mark.matches("[data-vpk-line], polyline, line") || getComputedStyle(mark).fill === "none");
+\t\t\t\tfor (let r = r0; r <= r1; r += 1) {
+\t\t\t\t\tfor (let c = c0; c <= c1; c += 1) {
+\t\t\t\t\t\tconst x = box.x + (c + 0.5) * cell;
+\t\t\t\t\t\tconst y = box.y + (r + 0.5) * cell;
+\t\t\t\t\t\tif (!geometry || (!stroked && mark.isPointInFill(new DOMPoint(x, y).matrixTransform(toMark)))) seed(index, x, y);
+\t\t\t\t\t}
+\t\t\t\t}
+\t\t\t\tif (!geometry) continue;
+\t\t\t\tconst length = mark.getTotalLength();
+\t\t\t\tconst step = Math.max(cell / 2, length / 4000);
+\t\t\t\tfor (let at = 0; at <= length; at += step) {
+\t\t\t\t\tconst p = mark.getPointAtLength(at).matrixTransform(fromMark);
+\t\t\t\t\tseed(index, p.x, p.y);
+\t\t\t\t}
+\t\t\t}
+\t\t});
+\t\t// Two sweeps carry each cell's nearest seed from its neighbours (a vector distance transform): the owner is the point
+\t\t// of the nearest seed, and the reach is measured to that seed across and down.
+\t\tconst relax = (i, j, c, r) => {
+\t\t\tif (owner[j] < 0) return;
+\t\t\tconst d = Math.hypot(c - seedCol[j], r - seedRow[j]);
+\t\t\tif (d < dist[i]) {
+\t\t\t\tdist[i] = d;
+\t\t\t\towner[i] = owner[j];
+\t\t\t\tseedCol[i] = seedCol[j];
+\t\t\t\tseedRow[i] = seedRow[j];
+\t\t\t}
+\t\t};
+\t\tfor (let r = 0; r < rows; r += 1) {
+\t\t\tfor (let c = 0; c < cols; c += 1) {
+\t\t\t\tconst i = r * cols + c;
+\t\t\t\tif (c > 0) relax(i, i - 1, c, r);
+\t\t\t\tif (r > 0) {
+\t\t\t\t\trelax(i, i - cols, c, r);
+\t\t\t\t\tif (c > 0) relax(i, i - cols - 1, c, r);
+\t\t\t\t\tif (c < cols - 1) relax(i, i - cols + 1, c, r);
+\t\t\t\t}
+\t\t\t}
+\t\t\tfor (let c = cols - 2; c >= 0; c -= 1) relax(r * cols + c, r * cols + c + 1, c, r);
+\t\t}
+\t\tfor (let r = rows - 1; r >= 0; r -= 1) {
+\t\t\tfor (let c = cols - 1; c >= 0; c -= 1) {
+\t\t\t\tconst i = r * cols + c;
+\t\t\t\tif (c < cols - 1) relax(i, i + 1, c, r);
+\t\t\t\tif (r < rows - 1) {
+\t\t\t\t\trelax(i, i + cols, c, r);
+\t\t\t\t\tif (c < cols - 1) relax(i, i + cols + 1, c, r);
+\t\t\t\t\tif (c > 0) relax(i, i + cols - 1, c, r);
+\t\t\t\t}
+\t\t\t}
+\t\t\tfor (let c = 1; c < cols; c += 1) relax(r * cols + c, r * cols + c - 1, c, r);
+\t\t}
+\t\t// Runs of one owner on a row, merged down the rows into rectangles, become each point's path. Corners are rounded as
+\t\t// absolute grid lines, so rectangles that meet share an edge exactly and leave no seam between them.
+\t\tconst paths = points.map(() => []);
+\t\t// The reach is the distance across or down to the nearest seed of the cell's own point (not of the nearest seed, which
+\t\t// on a slanted mark is not the one nearest across and down): two more sweeps carry it between cells of one owner.
+\t\tconst reachTo = new Float32Array(cols * rows);
+\t\tfor (let i = 0; i < cols * rows; i += 1) reachTo[i] = owner[i] < 0 ? Infinity : Math.max(Math.abs((i % cols) - seedCol[i]), Math.abs(Math.floor(i / cols) - seedRow[i]));
+\t\tconst carry = (i, j) => {
+\t\t\tif (owner[i] === owner[j] && reachTo[j] + 1 < reachTo[i]) reachTo[i] = reachTo[j] + 1;
+\t\t};
+\t\tfor (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) {
+\t\t\tconst i = r * cols + c;
+\t\t\tif (c > 0) carry(i, i - 1);
+\t\t\tif (r > 0) {
+\t\t\t\tcarry(i, i - cols);
+\t\t\t\tif (c > 0) carry(i, i - cols - 1);
+\t\t\t\tif (c < cols - 1) carry(i, i - cols + 1);
+\t\t\t}
+\t\t}
+\t\tfor (let r = rows - 1; r >= 0; r -= 1) for (let c = cols - 1; c >= 0; c -= 1) {
+\t\t\tconst i = r * cols + c;
+\t\t\tif (c < cols - 1) carry(i, i + 1);
+\t\t\tif (r < rows - 1) {
+\t\t\t\tcarry(i, i + cols);
+\t\t\t\tif (c < cols - 1) carry(i, i + cols + 1);
+\t\t\t\tif (c > 0) carry(i, i + cols - 1);
+\t\t\t}
+\t\t}
+\t\t// One cell over the reach, so a seed cell's partial width never leaves the square a cell short.
+\t\tconst span = Math.ceil(reach / cell) + 1;
+\t\tconst at = i => (owner[i] >= 0 && reachTo[i] <= span ? owner[i] : -1);
+\t\tconst n = value => Math.round(value * 10) / 10;
+\t\tlet open = new Map();
+\t\tfor (let r = 0; r <= rows; r += 1) {
+\t\t\tconst next = new Map();
+\t\t\tfor (let c = 0; r < rows && c < cols; ) {
+\t\t\t\tconst o = at(r * cols + c);
+\t\t\t\tlet e = c + 1;
+\t\t\t\twhile (e < cols && at(r * cols + e) === o) e += 1;
+\t\t\t\tif (o >= 0) {
+\t\t\t\t\tconst key = o + ":" + c + ":" + e;
+\t\t\t\t\tnext.set(key, open.get(key) || { o, c, e, r });
+\t\t\t\t\topen.delete(key);
+\t\t\t\t}
+\t\t\t\tc = e;
+\t\t\t}
+\t\t\tfor (const run of open.values()) {
+\t\t\t\tpaths[run.o].push("M" + n(box.x + run.c * cell) + " " + n(box.y + run.r * cell) + "H" + n(box.x + run.e * cell) + "V" + n(box.y + r * cell) + "H" + n(box.x + run.c * cell) + "z");
+\t\t\t}
+\t\t\topen = next;
+\t\t}
+\t\tlayer.replaceChildren();
+\t\tpaths.forEach((d, index) => {
+\t\t\tif (!d.length) return;
+\t\t\tconst area = document.createElementNS(SVG_NS, "path");
+\t\t\tarea.setAttribute("d", d.join(""));
+\t\t\tarea.setAttribute("data-vpk-hit-area", String(index));
+\t\t\tarea.vpkPoint = points[index];
+\t\t\twire(area, points[index]);
+\t\t\tlayer.appendChild(area);
+\t\t});
+\t\treturn scale;
+\t}
+
+\t// The drawing's least width (references/charts.md § Narrow screens): the page CSS's min-width, raised to what puts the
+\t// chart's smallest label (font size times its own transforms, in viewBox units) at MIN_LABEL px, so a narrow figure
+\t// scrolls a little further instead of shrinking its labels. Worked out per chart from its viewBox and labels; a figure
+\t// that is already wider than this is unchanged.
+\tfunction fitLabels(chart) {
+\t\tconst box = chart.viewBox && chart.viewBox.baseVal;
+\t\tif (!box || !box.width) return;
+\t\tlet smallest = Infinity;
+\t\tfor (const text of chart.querySelectorAll("text, tspan")) {
+\t\t\tif (!text.getClientRects().length || !text.textContent.trim()) continue;
+\t\t\tlet scale = 1;
+\t\t\tfor (let element = text; element && element !== chart; element = element.parentNode) {
+\t\t\t\tconst own = element.transform && element.transform.baseVal.consolidate();
+\t\t\t\tif (own) scale *= Math.hypot(own.matrix.a, own.matrix.b);
+\t\t\t}
+\t\t\tconst size = parseFloat(getComputedStyle(text).fontSize) * scale;
+\t\t\tif (size > 0) smallest = Math.min(smallest, size);
+\t\t}
+\t\tif (smallest === Infinity) return;
+\t\tconst least = Math.ceil((box.width * MIN_LABEL) / smallest);
+\t\tif (least > (parseFloat(getComputedStyle(chart).minWidth) || 0)) chart.style.minWidth = least + "px";
+\t}
+
+\t// A figure narrower than its chart scrolls sideways (references/charts.md § Narrow screens): it becomes a named region that
+\t// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
+\t// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
+\t// rule sets every p to 17 px body type. Returns the update to run on resize.
+\tfunction setupScroll(chart) {
+\t\tconst figure = chart.parentElement;
+\t\tif (!figure || !figure.classList.contains("chart-figure")) return () => {};
+\t\tfitLabels(chart);
+\t\tconst hint = document.createElement("div");
+\t\thint.className = "vpk-chart-scroll-hint";
+\t\thint.setAttribute("aria-hidden", "true");
+\t\thint.hidden = true;
+\t\tconst back = document.createElement("span");
+\t\tback.className = "vpk-chart-scroll-hint__back";
+\t\tback.textContent = "← ";
+\t\tconst on = document.createElement("span");
+\t\ton.className = "vpk-chart-scroll-hint__on";
+\t\ton.textContent = " →";
+\t\thint.append(back, "Scroll sideways for more", on);
+\t\tfigure.insertBefore(hint, chart);
+\t\tconst name = (chart.getAttribute("aria-label") || "Chart") + ", scrolls sideways";
+\t\tlet aimed = false;
+\t\tlet frame = 0;
+\t\tfunction aim() {
+\t\t\tconst visible = figure.getBoundingClientRect();
+\t\t\tconst focal = [...chart.querySelectorAll("[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
+\t\t\tconst boxes = focal.length ? focal : [...chart.querySelectorAll("[data-vpk-point]")].map(point => point.getBoundingClientRect());
+\t\t\tif (!boxes.length) return;
+\t\t\tconst mark = { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) };
+\t\t\tconst room = visible.width - (mark.right - mark.left);
+\t\t\t// With no focal, the whole drawing is aimed at only when it fits; a focal wider than the figure shows its start.
+\t\t\tif (room < 0) {
+\t\t\t\tif (focal.length) figure.scrollLeft += mark.left - visible.left;
+\t\t\t\treturn;
+\t\t\t}
+\t\t\t// The least scroll that brings every focal mark in, with up to 24 px to spare, so as much as possible of the start of
+\t\t\t// the reading order stays.
+\t\t\tconst margin = Math.min(24, room / 2);
+\t\t\tif (mark.right > visible.right - margin) figure.scrollLeft += mark.right - visible.right + margin;
+\t\t\telse if (mark.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - mark.left;
+\t\t}
+
+\t\tfunction update() {
+\t\t\tframe = 0;
+\t\t\tconst room = figure.scrollWidth - figure.clientWidth;
+\t\t\tif (room <= 1) {
+\t\t\t\tif (figure.hasAttribute("data-vpk-scroll")) {
+\t\t\t\t\tfor (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
+\t\t\t\t\thint.hidden = true;
+\t\t\t\t}
+\t\t\t\treturn;
+\t\t\t}
+\t\t\tif (!figure.hasAttribute("data-vpk-scroll")) {
+\t\t\t\tfigure.setAttribute("tabindex", "0");
+\t\t\t\tfigure.setAttribute("role", "region");
+\t\t\t\tfigure.setAttribute("aria-label", name);
+\t\t\t\thint.hidden = false;
+\t\t\t}
+\t\t\tif (!aimed) {
+\t\t\t\taimed = true;
+\t\t\t\taim();
+\t\t\t}
+\t\t\tfigure.setAttribute("data-vpk-scroll", figure.scrollLeft <= 1 ? "start" : figure.scrollLeft >= room - 1 ? "end" : "middle");
+\t\t}
+\t\tfigure.addEventListener("scroll", () => {
+\t\t\tif (!frame) frame = requestAnimationFrame(update);
+\t\t}, { passive: true });
+\t\tupdate();
+\t\treturn update;
+\t}
+
 \tcharts.forEach((chart, index) => {
 \t\tconst tooltip = ensureTooltip(chart, index);
 \t\taddHitStrokes(chart);
+\t\tconst ownCasing = addCasings(chart);
 \t\tconst points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
 \t\tconst toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
@@ -74,10 +361,16 @@ export function buildChartInteractionScriptBlock() {
 \t\tlet pending = null;
 \t\tlet frame = 0;
 \t\tconst pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+\t\t// A point owns its marks and its hit area; moving between them is not leaving the point.
+\t\tconst owns = (point, target) => !!target && (point.contains(target) || target.vpkPoint === point);
+\t\tfunction mark(point, on) {
+\t\t\tpoint.classList.toggle("is-active", on);
+\t\t\townCasing.get(point)?.classList.toggle("is-active", on);
+\t\t}
 \t\tfunction show(point, at) {
-\t\t\tif (active && active !== point) active.classList.remove("is-active");
+\t\t\tif (active && active !== point) mark(active, false);
 \t\t\tactive = point;
-\t\t\tpoint.classList.add("is-active");
+\t\t\tmark(point, true);
 \t\t\tconst text = point.getAttribute("data-tooltip");
 \t\t\tif (!text) return;
 \t\t\ttooltip.textContent = text;
@@ -88,7 +381,7 @@ export function buildChartInteractionScriptBlock() {
 \t\tfunction hide(point) {
 \t\t\tif (point !== active) return;
 \t\t\tactive = null;
-\t\t\tpoint.classList.remove("is-active");
+\t\t\tmark(point, false);
 \t\t\ttooltip.hidden = true;
 \t\t\tpoint.removeAttribute("aria-describedby");
 \t\t}
@@ -102,22 +395,31 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t});
 \t\t}
 \t\tdocument.addEventListener("pointerdown", event => {
-\t\t\tif (active && !active.contains(event.target)) hide(active);
+\t\t\tif (active && !owns(active, event.target)) hide(active);
 \t\t});
+\t\tfunction enter(point, event) {
+\t\t\thovered = point;
+\t\t\tshow(point, pointerAt(event));
+\t\t}
+\t\tfunction leave(point, event) {
+\t\t\tif (owns(point, event.relatedTarget)) return;
+\t\t\tif (hovered === point) hovered = null;
+\t\t\tif (event.pointerType !== "touch") hide(point);
+\t\t}
+\t\tfunction wire(area, point) {
+\t\t\tarea.addEventListener("pointerenter", event => enter(point, event));
+\t\t\tarea.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+\t\t\tarea.addEventListener("pointermove", event => follow(point, event));
+\t\t\tarea.addEventListener("pointerleave", event => leave(point, event));
+\t\t}
 
 \t\tpoints.forEach((point, pointIndex) => {
 \t\t\tif (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 \t\t\tif (!point.hasAttribute("role")) point.setAttribute("role", "button");
-\t\t\tpoint.addEventListener("pointerenter", event => {
-\t\t\t\thovered = point;
-\t\t\t\tshow(point, pointerAt(event));
-\t\t\t});
+\t\t\tpoint.addEventListener("pointerenter", event => enter(point, event));
 \t\t\tpoint.addEventListener("pointerdown", event => show(point, pointerAt(event)));
 \t\t\tpoint.addEventListener("pointermove", event => follow(point, event));
-\t\t\tpoint.addEventListener("pointerleave", event => {
-\t\t\t\tif (hovered === point) hovered = null;
-\t\t\t\tif (event.pointerType !== "touch") hide(point);
-\t\t\t});
+\t\t\tpoint.addEventListener("pointerleave", event => leave(point, event));
 \t\t\t// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
 \t\t\tpoint.addEventListener("focus", () => {
 \t\t\t\tif (hovered === point && active === point) return;
@@ -139,6 +441,32 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\tpoints[nextIndex].focus();
 \t\t\t});
 \t\t});
+
+\t\t// The hit-area layer is built once the entry motion has settled (a mark mid-reveal is not where it rests) and again
+\t\t// whenever the drawing's scale changes by more than a tenth.
+\t\tconst layer = document.createElementNS(SVG_NS, "g");
+\t\tlayer.setAttribute("data-vpk-hit-layer", "");
+\t\tlayer.setAttribute("aria-hidden", "true");
+\t\tchart.insertBefore(layer, chart.firstChild);
+\t\tlet builtAt = 0;
+\t\tlet timer = 0;
+\t\tconst build = () => {
+\t\t\tbuiltAt = buildHitAreas(chart, points, layer, wire) || builtAt;
+\t\t};
+\t\tconst settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
+\t\t(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
+\t\tconst updateScroll = setupScroll(chart);
+\t\tif (typeof ResizeObserver === "function") {
+\t\t\tnew ResizeObserver(() => {
+\t\t\t\tupdateScroll();
+\t\t\t\tclearTimeout(timer);
+\t\t\t\ttimer = setTimeout(() => {
+\t\t\t\t\tconst screen = chart.getScreenCTM();
+\t\t\t\t\tconst scale = screen ? Math.hypot(screen.a, screen.b) : 0;
+\t\t\t\t\tif (builtAt && scale && Math.abs(scale - builtAt) / builtAt > 0.1) build();
+\t\t\t\t}, 150);
+\t\t\t}).observe(chart.parentElement || chart);
+\t\t}
 
 \t\ttoggles.forEach(toggle => {
 \t\t\ttoggle.addEventListener("click", () => {
