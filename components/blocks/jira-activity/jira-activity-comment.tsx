@@ -278,6 +278,7 @@ function ThreadReplyCard({
 	animateHidden = false,
 	threaded = false,
 	continued = false,
+	last = false,
 	actionsPlacement = "footer",
 	actorAvatarSize = 32,
 }: Readonly<{
@@ -308,6 +309,7 @@ function ThreadReplyCard({
 	animateHidden?: boolean;
 	threaded?: boolean;
 	continued?: boolean;
+	last?: boolean;
 	actionsPlacement?: "footer" | "hover";
 	actorAvatarSize?: 24 | 32;
 }>) {
@@ -358,7 +360,7 @@ const reactionSummaries = reactions.map((reaction) => ({
 				className="rounded-none"
 				activityGroup="activity-reply"
 				headerAvatar={<ActivityActorAvatar actor={reply.actor} attributedBy={attributedBy} sizePx={(reply.actor.kind === "agent" || reply.actor.kind === "person") && actorAvatarSize === 24 ? 24 : undefined} />}
-				headerConnector={threaded ? <ThreadConnector centered continued={false} /> : undefined}
+				headerConnector={threaded && last ? <ThreadConnector centered continued={false} /> : undefined}
 				headerLayout={headerLayout}
 				item={reply.sessionItem}
 				onView={onViewSession}
@@ -382,7 +384,7 @@ const reactionSummaries = reactions.map((reaction) => ({
 					</blockquote>
 				) : null}
 				{bodyContent === undefined ? <div className="text-sm leading-5 text-text">{reply.body}</div> : bodyContent}
-			</JiraActivityCard> : <div className="relative">{threaded ? <ThreadConnector centered continued={false} /> : null}{content}</div>}
+			</JiraActivityCard> : <div className="relative">{threaded && last ? <ThreadConnector centered continued={false} /> : null}{content}</div>}
 		</div>
 	);
 }
@@ -832,6 +834,7 @@ export function JiraActivityComment({
 								indented={!nested && !threaded}
 								threaded={threaded}
 								continued={index < replies.length - 1 || composerVisible || continueThreadAfterReplies}
+								last={index === replies.length - 1}
 								actionsPlacement={commentActionsPlacement}
 								showResolvedStatus={resolved && index === replies.length - 1}
 								timestampContent={renderTimestamp?.(reply)}
