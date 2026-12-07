@@ -72,7 +72,7 @@ Pass `hero` or give steps `figure`, never both; `buildStory()` throws on the mix
 
 ## Step figures: assets or inline SVG
 
-`figure` is `{ asset: 'diagrams/<name>.html' }`, `{ asset: 'illustrations/<name>.html' }`, or a string of inline SVG with an `aria-label`. The first step needs one; a step without one keeps the previous drawing. The kit takes the first `<svg>` after `<body>` of the asset, removes its motion and interaction (SMIL, chart reveal classes, tooltips), scopes its ids and draws it as a still with every label ([kit README § Step figures](../scripts/story/README.md#step-figures)).
+`figure` is `{ asset: 'diagrams/<name>.html' }`, `{ asset: 'illustrations/<name>.html' }`, or a string of inline SVG with an `aria-label`. The first step needs one; a step without one keeps the previous drawing. The kit takes the first `<svg>` after `<body>` of the asset, removes its motion (SMIL, chart reveal classes), scopes its ids and draws it with every label; a flat chart or diagram keeps its points and tooltips, which answer on the visible step, and anything else is a still ([kit README § Step figures](../scripts/story/README.md#step-figures)).
 
 **An asset brings its own labels and numbers.** The chart assets carry illustrative data and the diagrams carry generic labels (“CDN”, “API”). The examples write their text to match those drawings; your material will not. For each step, open the asset and choose:
 

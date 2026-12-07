@@ -31,12 +31,28 @@ const RAF_PROBE = () => {
 	};
 };
 
-async function withPage(file, options, run) {
+// Chromium drops a MediaQueryList's change event when .matches is read before the event is dispatched, and whether the frame
+// loop's rAF reads it first is a race: some runs deliver the loop's events and some drop them. Run before the page, this
+// drops every change event on the frame loop's own list (the one createFrameLoop listens to), so a probe always meets the
+// dropped case; every other list, the mount runtime's own included, is untouched.
+const DROP_FRAME_LOOP_MEDIA_EVENTS = () => {
+	const add = MediaQueryList.prototype.addEventListener;
+	MediaQueryList.prototype.addEventListener = function (type, listener, options) {
+		if (type === "change" && /\bcreateFrameLoop\b/.test(new Error().stack)) {
+			window.__vpkDroppedLoopListeners = (window.__vpkDroppedLoopListeners || 0) + 1;
+			return;
+		}
+		return add.call(this, type, listener, options);
+	};
+};
+
+async function withPage(file, { init = [], ...options }, run) {
 	const { chromium } = await import("@playwright/test");
 	const browser = await chromium.launch();
 	try {
 		const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
 		await context.addInitScript(RAF_PROBE);
+		for (const script of init) await context.addInitScript(script);
 		const page = await context.newPage();
 		const errors = [];
 		page.on("pageerror", error => errors.push(error.message));
@@ -76,7 +92,9 @@ test("B14 bites: the vendored absolute, nowrap corners overflow the plate at pho
 test("B15 bites: without the runtime's own reduced-motion listener the tour never comes back", { skip }, async () => {
 	// Chromium drops the frame loop's change event for the switch to reduce while a board ticks (the loop reads
 	// .matches every frame), and the loop's cached calm then swallows the switch back. A copy of the demo without the
-	// mount runtime's own listener is the round-2 page, so the probe must report no resume there.
+	// mount runtime's own listener is the round-2 page, so the probe must report no resume there. Whether Chromium drops
+	// the event is a race with the loop's next frame (a delivered pair resumes the round-2 page through the loop itself, the
+	// mutant's resume in about one full suite run in two), so both pages run with the loop's events dropped every time.
 	const LISTENER = 'win.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener("change", event => resumeAll(event.matches));';
 	const html = fs.readFileSync(DEMO, "utf8");
 	assert.equal(html.split(LISTENER).length - 1, 1, "the demo inlines the listener once");
@@ -85,7 +103,8 @@ test("B15 bites: without the runtime's own reduced-motion listener the tour neve
 	fs.writeFileSync(mutant, html.replace(LISTENER, ""));
 	const { hero } = await import(pathToFileURL(path.join(SCRIPTS, "anatomy", "examples", "dial-indicator.hero.mjs")).href);
 	for (const [file, own] of [[DEMO, true], [mutant, false]]) {
-		await withPage(file, { reducedMotion: "no-preference" }, async (page, errors) => {
+		await withPage(file, { reducedMotion: "no-preference", init: [DROP_FRAME_LOOP_MEDIA_EVENTS] }, async (page, errors) => {
+			assert.equal(await page.evaluate(() => window.__vpkDroppedLoopListeners), 1, "the frame loop's one change listener is the one dropped");
 			await page.mouse.move(1, 1);
 			await page.locator('[data-vpk-figure="dial"] .iso-plate').scrollIntoViewIfNeeded();
 			const toggle = await reducedMotionToggle(page, "dial", islandTour(hero.stage.tour));

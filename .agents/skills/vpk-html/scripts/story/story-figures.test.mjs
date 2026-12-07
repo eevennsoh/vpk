@@ -25,6 +25,32 @@ test('extractSvg returns the first svg after <body> with its balanced end, neste
 test('stillSvg drops SMIL, clock reveal classes, focus stops and the canvas fill, and keeps labels', () => {
 	const svg = '<svg viewBox="0 0 10 10"><rect width="100%" height="100%" fill="var(--paper)"/><g class="vpk-chart-reveal keep"><path class="vpk-chart-draw" d="M0 0"/><circle data-vpk-point tabindex="0" role="button" r="1"><animate attributeName="r" dur="1s"/></circle><animateTransform attributeName="transform" type="translate" values="0 0;1 1"></animateTransform></g><text x="1" y="1">Q4 2026</text></svg>';
 	assert.equal(stillSvg(svg), '<svg viewBox="0 0 10 10"><g class="keep"><path d="M0 0"/><circle r="1"></circle></g><text x="1" y="1">Q4 2026</text></svg>');
+	assert.equal(stillSvg(svg, { points: true }), '<svg viewBox="0 0 10 10"><g class="keep"><path d="M0 0"/><circle data-vpk-point r="1"></circle></g><text x="1" y="1">Q4 2026</text></svg>', 'points: true keeps the tooltip points and still drops the focus stops, SMIL and reveals');
+});
+
+test('a flat chart or diagram keeps its points (name and tooltip) for the chart runtime; an illustration or other drawing does not', () => {
+	const root = path.resolve(KIT, '../..');
+	const flat = resolveStepFigure({ asset: 'diagrams/architecture.html' }, { root });
+	assert.equal(flat.points, true, 'a flat diagram is live');
+	const points = flat.svg.match(/<[^>]*\sdata-vpk-point[\s>][^>]*>/g) ?? [];
+	assert.ok(points.length > 3, 'its points stay');
+	assert.ok(points.every(tag => /\saria-label="[^"]+"/.test(tag) && /\sdata-tooltip="[^"]+"/.test(tag)), 'each with its accessible name and tooltip');
+	assert.doesNotMatch(flat.svg, /\stabindex=|\srole="button"/, 'focus stops and button roles are the runtime’s to add');
+	const iso = resolveStepFigure({ asset: 'illustrations/iso-card-stack-ui.html' }, { root });
+	assert.equal(iso.points, false, 'an illustration stays a still');
+	assert.doesNotMatch(iso.svg, /\sdata-vpk-point[\s=>]/);
+	const inline = '<svg viewBox="0 0 10 10" aria-label="Hand drawn"><circle data-vpk-point data-tooltip="x" r="1"/></svg>';
+	assert.equal(resolveStepFigure(inline).points, false, 'inline SVG without the flat chart root stays a still');
+	assert.doesNotMatch(resolveStepFigure(inline).svg, /data-vpk-point/);
+	const inlineFlat = '<svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" viewBox="0 0 10 10" aria-label="Redrawn"><circle data-vpk-point aria-label="A" data-tooltip="A · 1" r="1"/></svg>';
+	assert.equal(resolveStepFigure(inlineFlat).points, true, 'an inline redraw that keeps the flat chart root is live like its asset');
+	const built = buildStepFigures([{ ...steps[0], figure: { asset: 'diagrams/architecture.html' } }, { ...steps[2], figure: { asset: 'illustrations/iso-card-stack-ui.html' } }], { root });
+	assert.equal(built.points, true);
+	assert.match(built.hero, /<g data-story-figure="0" data-story-points><svg /, 'the live layer is marked for story-figure-points.js');
+	assert.match(built.hero, /<g data-story-figure="1" style="display: none"><svg /, 'the still layer is not');
+	assert.match(built.hero, /<svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true"[^>]* class="vpk-chart"[^>]* data-vpk-chart-look="flat"/, 'the nested drawing keeps the chart look’s class, without data-vpk-chart, and stays aria-hidden until the runtime mounts');
+	assert.doesNotMatch(built.hero, /\sdata-vpk-chart[\s=>]/);
+	assert.equal(buildStepFigures([steps[2]]).points, false, 'a story whose figures are not flat has no live drawing');
 });
 
 test('scopeSvgIds prefixes ids and every url(), href and style reference to them', () => {
@@ -198,5 +224,13 @@ test('buildStory builds a figure story with the player, the frame loop and no he
 		assert.doesNotMatch(html, /\{\{/, 'no placeholder reaches the page');
 		assert.deepEqual(collectStoryExplainerIssues(html), []);
 		await assert.rejects(buildStory({ output, title: 'x', description: 'x', eyebrow: 'x', steps, hero: square, audit: false }), /replace hero/);
+		await buildStory({ output, title: 'Flat', description: 'One flat diagram.', eyebrow: 'Kit / Test', steps: [{ ...steps[0], figure: { asset: 'diagrams/architecture.html' } }], audit: false });
+		const flat = fs.readFileSync(output, 'utf8');
+		const order = ['data-story-figures-runtime', 'data-vpk-chart-runtime', 'data-story-figure-points', 'data-vpk-story-runtime', 'data-story-player-runtime'].map(marker => flat.indexOf(`<script ${marker}>`));
+		assert.ok(order.every(at => at > 0), 'a flat drawing brings the shared chart runtime and the module that mounts it');
+		assert.deepEqual([...order].sort((a, b) => a - b), order, 'after the figure runtime and before the kit and player runtimes, so its seek and print listeners run first');
+		assert.equal(flat.split('<script data-vpk-chart-runtime>').length - 1, 1, 'one copy of the runtime');
+		await buildStory({ output, title: 'Still', description: 'One inline square.', eyebrow: 'Kit / Test', steps: [steps[2]], audit: false });
+		assert.doesNotMatch(fs.readFileSync(output, 'utf8'), /<script data-vpk-chart-runtime>|<script data-story-figure-points>/, 'no flat drawing, no chart runtime');
 	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

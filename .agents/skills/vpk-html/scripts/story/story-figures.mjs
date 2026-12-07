@@ -3,6 +3,8 @@
 // file, so the story never carries a second copy of it. At build time every drawing becomes a still: SMIL, the chart
 // reveal classes, focus stops and the canvas fill come off, ids are scoped per figure, and each drawing is nested in
 // one 8:5 stage SVG (the chapter thumbnail’s shape). story-figures.js shows the step’s drawing for the player’s time.
+// A drawing in the flat chart look keeps its points (data-vpk-point with its name and tooltip), so story-figure-points.js
+// can mount the shared chart runtime on it: the current drawing then answers the pointer, focus and touch like its page.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -154,8 +156,9 @@ export function extractSvg(html, label = 'figure') {
 	throw new Error(`buildStory: ${label} has an unclosed <svg>`);
 }
 
-// A still drawing: no SMIL, no CSS-clock reveal classes, no focus stops or tooltip points, no full-canvas fill.
-export function stillSvg(svg) {
+// A still drawing: no SMIL, no CSS-clock reveal classes, no focus stops, no full-canvas fill, and no tooltip points
+// unless `points` keeps them (a flat chart or diagram, which the chart runtime makes live in the page).
+export function stillSvg(svg, { points = false } = {}) {
 	const withoutSmil = rewriteTags(svg, (tag, index, tags) => {
 		if (tag.close || !SMIL.has(tag.name)) return undefined;
 		const end = elementEnd(tags, index);
@@ -170,7 +173,7 @@ export function stillSvg(svg) {
 				const kept = classes.filter(className => !CLOCK_CLASSES.has(className));
 				return kept.length === classes.length ? undefined : kept.length ? kept.join(' ') : null;
 			}
-			if (name === 'tabindex' || name === 'data-vpk-point' || (name === 'role' && value === 'button')) return null;
+			if (name === 'tabindex' || (name === 'data-vpk-point' && !points) || (name === 'role' && value === 'button')) return null;
 			return undefined;
 		});
 		return next === undefined ? undefined : [next, tag.end];
@@ -200,7 +203,11 @@ export function scopeSvgIds(svg, prefix) {
 	});
 }
 
-// One step figure → { svg, label, key }: the drawing as a still, its accessible name and a dedupe key.
+// The flat chart look (references/charts.md): a root that opts in keeps its points in a story.
+const isFlatRoot = tag => attributeValue(tag, 'data-vpk-chart-look') === 'flat' && parseAttributes(tag).some(({ name }) => name === 'data-vpk-chart');
+
+// One step figure → { svg, label, key, points }: the drawing as a still, its accessible name, a dedupe key and whether it
+// keeps its points (a flat chart or diagram).
 export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' } = {}) {
 	const spec = typeof figure === 'string' ? { svg: figure } : figure;
 	if (!spec || typeof spec !== 'object' || (typeof spec.svg !== 'string' && typeof spec.asset !== 'string')) throw new Error('buildStory: a step figure is SVG markup or { asset } naming a file under assets/diagrams/ or assets/illustrations/');
@@ -215,9 +222,11 @@ export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' }
 		svg = svg.replaceAll(from, to);
 	}
 	if (/\{\{[^}]*\}\}/.test(svg)) throw new Error(`buildStory: figure ${spec.asset ?? 'inline'} still has a {{placeholder}}; fill it with replace`);
-	const label = spec.label ?? attributeValue(scanTags(svg)[0], 'aria-label') ?? fallback;
+	const open = scanTags(svg)[0];
+	const label = spec.label ?? attributeValue(open, 'aria-label') ?? fallback;
 	if (!label) throw new Error(`buildStory: figure ${spec.asset ?? 'inline'} needs a label (its accessible name)`);
-	return { svg: stillSvg(svg), label, key: spec.asset ? JSON.stringify([spec.asset, spec.replace ?? {}, spec.label ?? '']) : svg };
+	const points = isFlatRoot(open) && /\sdata-vpk-point[\s=>/]/.test(svg);
+	return { svg: stillSvg(svg, { points }), label, key: spec.asset ? JSON.stringify([spec.asset, spec.replace ?? {}, spec.label ?? '']) : svg, points };
 }
 
 // The drawing as a nested <svg> filling the stage box, its aspect ratio kept and centred; the stage SVG carries the name.
@@ -234,7 +243,7 @@ function nestedSvg(svg, prefix) {
 
 /**
  * Builds the figure region for a story whose steps carry `figure`.
- * @returns {null | { hero: string, label: string, model: { times: number[], figures: number[], labels: string[] }, css: string }}
+ * @returns {null | { hero: string, label: string, model: { times: number[], figures: number[], labels: string[] }, css: string, points: boolean }}
  */
 export function buildStepFigures(steps, { heroLabel, root = SKILL } = {}) {
 	if (!steps.some(step => step.figure !== undefined)) return null;
@@ -249,7 +258,7 @@ export function buildStepFigures(steps, { heroLabel, root = SKILL } = {}) {
 		stepFigures.push(indexOf.get(resolved.key));
 	}
 	const [width, height] = STORY_FIGURE_VIEWBOX;
-	const layers = figures.map(({ svg }, index) => `<g data-story-figure="${index}"${index === stepFigures[0] ? '' : ' style="display: none"'}>${nestedSvg(svg, `sf${index}-`)}</g>`).join('\n');
+	const layers = figures.map(({ svg, points }, index) => `<g data-story-figure="${index}"${points ? ' data-story-points' : ''}${index === stepFigures[0] ? '' : ' style="display: none"'}>${nestedSvg(svg, `sf${index}-`)}</g>`).join('\n');
 	const label = figures[stepFigures[0]].label;
 	const hero = `<div class="story-figures" data-vpk-figure="${STORY_FIGURES_ID}" data-hero-time="${steps[0].time}" data-story-figure-index="${stepFigures[0]}">
 <div class="iso-stage story-figures-stage">
@@ -260,7 +269,7 @@ ${layers}
 </div>`;
 	const iso = figures.some(({ svg }) => scanTags(svg).some(tag => isOpen(tag, 'svg') && parseAttributes(tag).some(({ name }) => name === 'data-vpk-iso')));
 	const css = `${fs.readFileSync(path.join(KIT, 'story-figures.css'), 'utf8')}${iso ? `\n${RAY_TOKENS_CSS}\n${ISO_CSS}` : ''}`;
-	return { hero, label: heroLabel || 'Figure for the current step', model: { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label) }, css };
+	return { hero, label: heroLabel || 'Figure for the current step', model: { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label) }, css, points: figures.some(figure => figure.points) };
 }
 
 // The player model a figure story gets by default: one state per step, the last held for the step before it.

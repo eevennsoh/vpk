@@ -12,6 +12,7 @@ import { CODE_BLOCK_CSS } from '../code/highlight.mjs';
 import { inlineIcon } from '../icons.mjs';
 import { ACCENT_TOKENS_CSS } from '../iso/accent.mjs';
 import { runRuntimePipeline } from '../runtime/pipeline.mjs';
+import { buildChartInteractionScriptBlock } from '../chart-runtime.mjs';
 import { buildFaviconLinkBlock, buildSharedCssBlock } from '../shared.mjs';
 import { buildStepFigures, stepFiguresPlayer } from './story-figures.mjs';
 import { jsonIsland, renderStoryShell } from './story-shell.mjs';
@@ -95,11 +96,13 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 		...story, steps, hero: figures.hero, heroLabel: figures.label, player: stepFiguresPlayer(steps, player ?? {}),
 		appearance: story.appearance ?? '', css: `${figures.css}\n${story.css ?? ''}`,
 		readingHint: story.readingHint ?? `${steps.length} steps, ${figures.model.labels.length} figures. Scroll to follow the story.`,
-		// The frame loop the player runs on (an anatomy hero would otherwise bring it), then the figure model and runtime.
+		// The frame loop the player runs on (an anatomy hero would otherwise bring it), then the figure model and runtime, and
+		// for a flat chart or diagram the shared chart runtime and the module that mounts it on the shown drawing.
 		prelude: [
 			script('data-story-frame-loop', `(() => {\n${frameLoopSource()}\ngetFrameLoop(self);\n})();`),
 			script('type="application/json" data-story-figures-model', jsonIsland(figures.model)),
 			script('data-story-figures-runtime', kitFile('story-figures.js')),
+			...(figures.points ? [buildChartInteractionScriptBlock(), script('data-story-figure-points', kitFile('story-figure-points.js'))] : []),
 		],
 	});
 }

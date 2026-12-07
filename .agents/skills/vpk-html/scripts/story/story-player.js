@@ -122,6 +122,9 @@
 			for (const element of elements) {
 				if (element.id) element.id = ids.get(element.id);
 				element.removeAttribute('tabindex');
+				// A pointed or focused mark (.is-active) is the reader’s, not the pose’s: thumbnails and stills show the rest state.
+				element.classList.remove('is-active');
+				element.removeAttribute('aria-describedby');
 				for (const attribute of [...element.attributes]) {
 					let value = rewriteUrls(attribute.value);
 					if ((attribute.localName === 'href') && value.startsWith('#') && ids.has(value.slice(1))) value = `#${ids.get(value.slice(1))}`;

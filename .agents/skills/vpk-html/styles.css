@@ -414,6 +414,19 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	stroke-width: 4.5;
 }
 
+/* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
+   of that point's ink edge, or of a line's or cell's casing and accent stroke, so a mark drawn later never covers half of the
+   cue where marks touch. Geometry and stroke width come from the mark; the paint is set here, never a fill or the pointer. */
+.vpk-chart [data-vpk-edge] {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--ill-line);
+}
+
+.vpk-chart [data-vpk-edge="accent"] {
+	stroke: var(--ill-accent);
+}
+
 /* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
    neighbours leave, without ever covering a mark. */
 .vpk-chart [data-vpk-hit-area] {

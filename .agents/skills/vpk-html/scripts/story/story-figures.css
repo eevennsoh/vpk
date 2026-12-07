@@ -1,6 +1,13 @@
 /* Step figures (story-figures.mjs): the 8:5 stage SVG fills the figure page like the anatomy hero’s stage; the drawings
-   inside it are stills, and only the player’s blend changes their opacity. */
+   inside it are stills, and only the player’s blend changes their opacity. The one exception is the shown flat chart or
+   diagram in the live stage (story-figure-points.js marks its layer data-story-live): it takes the pointer, and its marks
+   keep the shared highlight’s colour transition, exactly as on the chart’s own page. Thumbnails and print stills, copies
+   outside #story-hero, stay stills. */
 body[data-vpk-layout="story"] #story-hero .story-figures-svg { overflow: hidden; }
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure],
-body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] * { transition: none !important; animation: none !important; }
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] * { animation: none !important; }
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure],
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] *:not(#story-hero [data-story-live] *) { transition: none !important; }
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] { pointer-events: none; }
+body[data-vpk-layout="story"] #story-hero .story-figures-svg [data-story-figure][data-story-live] { pointer-events: auto; }
+@media print { body[data-vpk-layout="story"] .vpk-chart-tooltip { display: none !important; } }

@@ -2,7 +2,7 @@
 
 Owner of the four modes and the document actions: what each mode shows, what it hides, and the values the kit implements. Load when you change or test a mode, or check a mode’s capture. Writing steps that read well in every mode is [authoring detail](authoring-detail.md#write-steps-that-work-in-every-mode). Back to [SKILL.md](../SKILL.md).
 
-Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#the-kit) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
+Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [live step figures](#live-step-figures-a-flat-chart-answers-like-its-page) · [kit](#the-kit) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
 
 ## One figure, one clock, four ways to read it
 
@@ -30,6 +30,27 @@ The notes panel floats beside the control stack (a bottom sheet at 760px and bel
 | --- | --- |
 | Page, Slides, X Threads, Video (labels); `page`, `carousel`, `lifeline`, `theater` (ids) | Story mode, Deck, Twitter, Thread view, Player; the label as an id; a fifth mode |
 | A mode, when the user asks for slides, a thread or a video to watch | a second document, or a [video-export](video-export.md) MP4 nobody asked for |
+
+## Live step figures: a flat chart answers like its page
+
+A step figure in the flat chart look (a library chart or diagram, or an inline redraw that keeps the flat root) is live on the visible step: the shared chart runtime ([charts § Wire interaction](charts.md#wire-interaction-through-the-inline-chart-runtime)) mounts on it, so pointing at a mark turns it amber with the ink edge and shows its tooltip at the pointer, a tap does the same on touch, and leaving, a tap elsewhere or Escape clears it. Nothing fades and nothing else in the story moves. Iso-kit illustrations and other inline SVG stay stills. Wiring: [kit README § Step figures](../scripts/story/README.md#step-figures).
+
+| Where | The shown flat figure |
+| --- | --- |
+| Page, Slides, X Threads, Video (paused or playing) | live: hover, focus and tap highlight; when the drawing changes (scroll, a slide, the clock) the highlight clears with the drawing it was on |
+| Keyboard | the figure is one Tab stop, the point focused last; Arrow keys walk its points, Home and End jump, Escape clears, Tab leaves. While a point has focus the arrows belong to the figure; anywhere else the story’s arrows change steps as before. A hidden step’s points are `tabindex="-1"` and `aria-hidden`; focus left on a departed drawing moves to the shown one’s point |
+| Assistive technology | the stage is `role="group"` named after the drawing, each point a button named by its `aria-label`, its tooltip its description; a still figure’s stage stays `role="img"` |
+| Slides thumbnails, rail thumbnails, print and PDF, video frames | stills: copies taken without `.is-active`, the hit and edge layers or a focus stop; `beforeprint` clears the highlight and print hides every tooltip; a frame rendered by seeking the paused player has no pointer, so no highlight |
+| Reduced motion | unchanged: the figure snaps to each drawing; the highlight is instant |
+| JavaScript off | nothing is live; the story reads exactly as a set of stills |
+
+The tooltip only adds detail: every label and value a step needs is on the drawing at rest.
+
+| Wrong | Right | The tell |
+| --- | --- | --- |
+| A second highlight or tooltip written for the story | The chart runtime mounted on the step figure | the story’s amber or tooltip differs from the chart page’s |
+| Every point a Tab stop | One Tab stop per shown figure, arrows inside | Tab walks dozens of marks before the next chapter |
+| The highlight caught in a thumbnail or print still | Copies without `.is-active`; print clears first | an amber mark in the Slides strip or the PDF |
 
 ## The kit
 

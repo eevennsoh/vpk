@@ -27,7 +27,7 @@ The rail also carries the **document actions**: Notes (authored speaker notes pl
 
 The figure is one of two kinds, never both:
 
-- **Step figures**: each step names a drawing, usually an **asset** from the library (`assets/diagrams/`, `assets/illustrations/`) or inline SVG. The kit draws each as a still with its labels, and a chapter jump cross-fades from one drawing to the next.
+- **Step figures**: each step names a drawing, usually an **asset** from the library (`assets/diagrams/`, `assets/illustrations/`) or inline SVG. The kit draws each without motion and with its labels (a flat chart or diagram keeps its tooltips on the visible step), and a chapter jump cross-fades from one drawing to the next.
 - **A hero**: one figure that changes continuously with time, an anatomy hero module whose `model({ time })` gives the exact pose at any second. Use it for a mechanism, an animation port or a product scene the reader should scrub through.
 
 You never write or patch the HTML. You write the steps and a short build file that calls `buildStory()` from `scripts/story/build-story.mjs`; it writes the whole document, with fonts, tokens, runtimes and every mode inlined, atomically each time you run it.

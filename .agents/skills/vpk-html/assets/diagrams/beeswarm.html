@@ -455,6 +455,19 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	stroke-width: 4.5;
 }
 
+/* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
+   of that point's ink edge, or of a line's or cell's casing and accent stroke, so a mark drawn later never covers half of the
+   cue where marks touch. Geometry and stroke width come from the mark; the paint is set here, never a fill or the pointer. */
+.vpk-chart [data-vpk-edge] {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--ill-line);
+}
+
+.vpk-chart [data-vpk-edge="accent"] {
+	stroke: var(--ill-accent);
+}
+
 /* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
    neighbours leave, without ever covering a mark. */
 .vpk-chart [data-vpk-hit-area] {
@@ -1946,8 +1959,8 @@ section,
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
-	const charts = document.querySelectorAll("[data-vpk-chart]");
-	if (!charts.length) return;
+	// One copy per page: a page that inlines the runtime twice keeps the first.
+	if (window.vpkChartRuntime) return;
 	const SVG_NS = "http://www.w3.org/2000/svg";
 	// WCAG 2.5.5: each point gets at least a TARGET px square to point at, where its neighbours leave the room.
 	const TARGET = 44;
@@ -2026,6 +2039,39 @@ section,
 		const own = new Map();
 		chart.querySelectorAll("[data-vpk-point]:is([data-vpk-line], [data-vpk-cell]):not(g)").forEach(point => own.set(point, make(point)));
 		return own;
+	}
+
+	// The pointed mark's cue on top (references/charts.md): a mark drawn later paints its hairline over half of the pointed
+	// mark's ink edge where marks touch, so while a point is active its edges are drawn again in a layer after every mark
+	// (data-vpk-edge-layer, empty at rest): a face's or arrowhead's ink edge, a line's or cell's casing and accent stroke.
+	// Copies of the geometry only, placed by the mark's own transform, never filled, never taking the pointer.
+	const EDGE_STROKE = ["strokeWidth", "strokeLinejoin", "strokeLinecap", "strokeMiterlimit", "strokeDasharray", "strokeDashoffset"];
+	function paintEdges(chart, layer, point, ownCasing) {
+		layer.replaceChildren();
+		const toChart = chart.getScreenCTM();
+		if (!toChart) return;
+		const fromChart = toChart.inverse();
+		const targets = point.matches("g") ? [...point.querySelectorAll("[data-vpk-face], [data-vpk-arrowhead], [data-vpk-line], [data-vpk-cell]")] : [point];
+		const copy = (source, kind) => {
+			const ctm = source && source.getScreenCTM && source.getScreenCTM();
+			if (!ctm) return;
+			const edge = source.cloneNode(false);
+			for (const name of edge.getAttributeNames()) if (/^(?:class|style|id|transform|tabindex|role|aria-.*|data-.*)$/.test(name)) edge.removeAttribute(name);
+			const m = fromChart.multiply(ctm);
+			edge.setAttribute("transform", "matrix(" + [m.a, m.b, m.c, m.d, m.e, m.f].join(" ") + ")");
+			const style = getComputedStyle(source);
+			for (const name of EDGE_STROKE) edge.style[name] = style[name];
+			edge.setAttribute("data-vpk-edge", kind);
+			edge.setAttribute("aria-hidden", "true");
+			layer.appendChild(edge);
+		};
+		for (const target of targets) {
+			if (target.matches("[data-vpk-line], [data-vpk-cell]")) {
+				const casing = target === point ? ownCasing.get(point) : target.previousElementSibling;
+				if (casing && casing.matches("[data-vpk-casing]")) copy(casing, "ink");
+				copy(target, "accent");
+			} else copy(target, "ink");
+		}
 	}
 
 	// Hit areas (WCAG 2.5.5), drawn in a layer under every mark so a mark always keeps the pointer: on a grid of cells a
@@ -2290,11 +2336,23 @@ section,
 		return update;
 	}
 
-	charts.forEach((chart, index) => {
-		const tooltip = ensureTooltip(chart, index);
+	// Mounts the runtime on one chart root. A page mounts every [data-vpk-chart] root as it loads; a story mounts each flat
+	// step figure itself (scripts/story/story-figure-points.js) with { roving: true }: then the chart is one Tab stop, the
+	// point focused last, and the arrow keys walk its points. The handle rebuilds the hit areas (refresh, for a drawing that
+	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable).
+	let mounted = 0;
+	function mount(chart, { roving = false } = {}) {
+		const tooltip = ensureTooltip(chart, mounted++);
 		addHitStrokes(chart);
 		const ownCasing = addCasings(chart);
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const edges = document.createElementNS(SVG_NS, "g");
+		edges.setAttribute("data-vpk-edge-layer", "");
+		edges.setAttribute("aria-hidden", "true");
+		chart.appendChild(edges);
+		let stop = points[0];
+		let tabbable = true;
+		const syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
 		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
@@ -2309,6 +2367,8 @@ section,
 		function mark(point, on) {
 			point.classList.toggle("is-active", on);
 			ownCasing.get(point)?.classList.toggle("is-active", on);
+			if (on) paintEdges(chart, edges, point, ownCasing);
+			else edges.replaceChildren();
 		}
 		function show(point, at) {
 			if (active && active !== point) mark(active, false);
@@ -2356,8 +2416,9 @@ section,
 			area.addEventListener("pointerleave", event => leave(point, event));
 		}
 
+		if (roving) syncStops();
 		points.forEach((point, pointIndex) => {
-			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!roving && !point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
 			point.addEventListener("pointerenter", event => enter(point, event));
 			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
@@ -2365,6 +2426,10 @@ section,
 			point.addEventListener("pointerleave", event => leave(point, event));
 			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
 			point.addEventListener("focus", () => {
+				if (roving && stop !== point) {
+					stop = point;
+					syncStops();
+				}
 				if (hovered === point && active === point) return;
 				show(point, null);
 			});
@@ -2423,7 +2488,21 @@ section,
 				});
 			});
 		});
-	});
+		return Object.freeze({
+			refresh: build,
+			clear() {
+				hovered = null;
+				if (active) hide(active);
+			},
+			tabbable(on) {
+				tabbable = !!on;
+				if (roving) syncStops();
+			},
+		});
+	}
+
+	window.vpkChartRuntime = Object.freeze({ mount });
+	document.querySelectorAll("[data-vpk-chart]").forEach(chart => mount(chart));
 })();
 </script>
   </div>

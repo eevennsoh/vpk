@@ -3,8 +3,8 @@
 export function buildChartInteractionScriptBlock() {
 	return `<script data-vpk-chart-runtime>
 (() => {
-\tconst charts = document.querySelectorAll("[data-vpk-chart]");
-\tif (!charts.length) return;
+\t// One copy per page: a page that inlines the runtime twice keeps the first.
+\tif (window.vpkChartRuntime) return;
 \tconst SVG_NS = "http://www.w3.org/2000/svg";
 \t// WCAG 2.5.5: each point gets at least a TARGET px square to point at, where its neighbours leave the room.
 \tconst TARGET = 44;
@@ -83,6 +83,39 @@ export function buildChartInteractionScriptBlock() {
 \t\tconst own = new Map();
 \t\tchart.querySelectorAll("[data-vpk-point]:is([data-vpk-line], [data-vpk-cell]):not(g)").forEach(point => own.set(point, make(point)));
 \t\treturn own;
+\t}
+
+\t// The pointed mark's cue on top (references/charts.md): a mark drawn later paints its hairline over half of the pointed
+\t// mark's ink edge where marks touch, so while a point is active its edges are drawn again in a layer after every mark
+\t// (data-vpk-edge-layer, empty at rest): a face's or arrowhead's ink edge, a line's or cell's casing and accent stroke.
+\t// Copies of the geometry only, placed by the mark's own transform, never filled, never taking the pointer.
+\tconst EDGE_STROKE = ["strokeWidth", "strokeLinejoin", "strokeLinecap", "strokeMiterlimit", "strokeDasharray", "strokeDashoffset"];
+\tfunction paintEdges(chart, layer, point, ownCasing) {
+\t\tlayer.replaceChildren();
+\t\tconst toChart = chart.getScreenCTM();
+\t\tif (!toChart) return;
+\t\tconst fromChart = toChart.inverse();
+\t\tconst targets = point.matches("g") ? [...point.querySelectorAll("[data-vpk-face], [data-vpk-arrowhead], [data-vpk-line], [data-vpk-cell]")] : [point];
+\t\tconst copy = (source, kind) => {
+\t\t\tconst ctm = source && source.getScreenCTM && source.getScreenCTM();
+\t\t\tif (!ctm) return;
+\t\t\tconst edge = source.cloneNode(false);
+\t\t\tfor (const name of edge.getAttributeNames()) if (/^(?:class|style|id|transform|tabindex|role|aria-.*|data-.*)$/.test(name)) edge.removeAttribute(name);
+\t\t\tconst m = fromChart.multiply(ctm);
+\t\t\tedge.setAttribute("transform", "matrix(" + [m.a, m.b, m.c, m.d, m.e, m.f].join(" ") + ")");
+\t\t\tconst style = getComputedStyle(source);
+\t\t\tfor (const name of EDGE_STROKE) edge.style[name] = style[name];
+\t\t\tedge.setAttribute("data-vpk-edge", kind);
+\t\t\tedge.setAttribute("aria-hidden", "true");
+\t\t\tlayer.appendChild(edge);
+\t\t};
+\t\tfor (const target of targets) {
+\t\t\tif (target.matches("[data-vpk-line], [data-vpk-cell]")) {
+\t\t\t\tconst casing = target === point ? ownCasing.get(point) : target.previousElementSibling;
+\t\t\t\tif (casing && casing.matches("[data-vpk-casing]")) copy(casing, "ink");
+\t\t\t\tcopy(target, "accent");
+\t\t\t} else copy(target, "ink");
+\t\t}
 \t}
 
 \t// Hit areas (WCAG 2.5.5), drawn in a layer under every mark so a mark always keeps the pointer: on a grid of cells a
@@ -347,11 +380,23 @@ export function buildChartInteractionScriptBlock() {
 \t\treturn update;
 \t}
 
-\tcharts.forEach((chart, index) => {
-\t\tconst tooltip = ensureTooltip(chart, index);
+\t// Mounts the runtime on one chart root. A page mounts every [data-vpk-chart] root as it loads; a story mounts each flat
+\t// step figure itself (scripts/story/story-figure-points.js) with { roving: true }: then the chart is one Tab stop, the
+\t// point focused last, and the arrow keys walk its points. The handle rebuilds the hit areas (refresh, for a drawing that
+\t// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable).
+\tlet mounted = 0;
+\tfunction mount(chart, { roving = false } = {}) {
+\t\tconst tooltip = ensureTooltip(chart, mounted++);
 \t\taddHitStrokes(chart);
 \t\tconst ownCasing = addCasings(chart);
 \t\tconst points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+\t\tconst edges = document.createElementNS(SVG_NS, "g");
+\t\tedges.setAttribute("data-vpk-edge-layer", "");
+\t\tedges.setAttribute("aria-hidden", "true");
+\t\tchart.appendChild(edges);
+\t\tlet stop = points[0];
+\t\tlet tabbable = true;
+\t\tconst syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));
 \t\tconst toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
 \t\t// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
@@ -366,6 +411,8 @@ export function buildChartInteractionScriptBlock() {
 \t\tfunction mark(point, on) {
 \t\t\tpoint.classList.toggle("is-active", on);
 \t\t\townCasing.get(point)?.classList.toggle("is-active", on);
+\t\t\tif (on) paintEdges(chart, edges, point, ownCasing);
+\t\t\telse edges.replaceChildren();
 \t\t}
 \t\tfunction show(point, at) {
 \t\t\tif (active && active !== point) mark(active, false);
@@ -413,8 +460,9 @@ export function buildChartInteractionScriptBlock() {
 \t\t\tarea.addEventListener("pointerleave", event => leave(point, event));
 \t\t}
 
+\t\tif (roving) syncStops();
 \t\tpoints.forEach((point, pointIndex) => {
-\t\t\tif (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+\t\t\tif (!roving && !point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 \t\t\tif (!point.hasAttribute("role")) point.setAttribute("role", "button");
 \t\t\tpoint.addEventListener("pointerenter", event => enter(point, event));
 \t\t\tpoint.addEventListener("pointerdown", event => show(point, pointerAt(event)));
@@ -422,6 +470,10 @@ export function buildChartInteractionScriptBlock() {
 \t\t\tpoint.addEventListener("pointerleave", event => leave(point, event));
 \t\t\t// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
 \t\t\tpoint.addEventListener("focus", () => {
+\t\t\t\tif (roving && stop !== point) {
+\t\t\t\t\tstop = point;
+\t\t\t\t\tsyncStops();
+\t\t\t\t}
 \t\t\t\tif (hovered === point && active === point) return;
 \t\t\t\tshow(point, null);
 \t\t\t});
@@ -480,7 +532,21 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\t});
 \t\t\t});
 \t\t});
-\t});
+\t\treturn Object.freeze({
+\t\t\trefresh: build,
+\t\t\tclear() {
+\t\t\t\thovered = null;
+\t\t\t\tif (active) hide(active);
+\t\t\t},
+\t\t\ttabbable(on) {
+\t\t\t\ttabbable = !!on;
+\t\t\t\tif (roving) syncStops();
+\t\t\t},
+\t\t});
+\t}
+
+\twindow.vpkChartRuntime = Object.freeze({ mount });
+\tdocument.querySelectorAll("[data-vpk-chart]").forEach(chart => mount(chart));
 })();
 </script>`;
 }

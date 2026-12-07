@@ -141,6 +141,9 @@ const typeNotes = (page, text, { blur = true } = {}) => page.evaluate(({ text, b
 	if (blur) mine.dispatchEvent(new Event('blur'));
 }, { text, blur });
 const localNotes = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), `vpk-html:notes:${HOST_PAGE}`);
+// Another tab's write reaches this tab's renderer asynchronously, queued behind whatever task it is running, and a scripted
+// edit can run before it lands; a test whose second tab edits on top of the first tab's entry waits until it can read it.
+const seesStoredRevision = (page, revision) => page.waitForFunction(({ key, revision }) => JSON.parse(localStorage.getItem(key))?.revision === revision, { key: `vpk-html:notes:${HOST_PAGE}`, revision });
 const notesStatusText = page => page.evaluate(() => document.querySelector('[data-story-notes-status]').textContent);
 
 test('reader-note saves reach the host in order, so the server ends with the latest text', { skip, timeout: 60000 }, async () => {
@@ -253,6 +256,7 @@ test('R3: an acknowledgement never overwrites another tab’s newer entry in sto
 		const releaseAnswer = host.hold(2, { answer: true });
 		await typeNotes(a.page, 'A');
 		await until(() => host.landed.includes(2), 'A at 2 to land');
+		await seesStoredRevision(b.page, 2);
 		await typeNotes(b.page, 'B');
 		await statusIs(b.page, SAVED);
 		assert.deepEqual(host.puts.at(-1), { notes: 'B', revision: 3 }, 'tab B takes the revision above storage');
@@ -274,6 +278,7 @@ test('R4: a save another tab superseded stays in its box and is not resent', { s
 		const releaseA = host.hold(2);
 		await typeNotes(a.page, 'A');
 		await until(() => host.puts.length === 2, 'PUT A at 2');
+		await seesStoredRevision(b.page, 2);
 		await typeNotes(b.page, 'B');
 		await until(() => host.notes === 'B', 'B at 3 to be stored');
 		releaseA();

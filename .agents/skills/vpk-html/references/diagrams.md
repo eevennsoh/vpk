@@ -10,7 +10,7 @@ vpk-html ships 61 standalone SVG diagram and chart primitives at `assets/diagram
 
 Each diagram file is a complete standalone HTML page whose first `<svg>` after `<body>` is the drawing. A step takes it whole with `figure: { asset: 'diagrams/<type>.html' }`, or fills its `{{placeholders}}` with `replace`. When the material’s labels differ from the asset’s, copy that `<svg>…</svg>` into the step as an inline figure and redraw it: rewrite every label, keep the viewBox, tokens, Geist Mono labels and the one focal role, and give the root an `aria-label` that says what the drawing shows ([authoring detail § Step figures](authoring-detail.md#step-figures-assets-or-inline-svg)).
 
-In a story the drawing is a still: its SMIL, reveal classes, tooltip points and focus stops come off, so everything the reader needs must be visible at rest; a tooltip only ever adds detail. Before drawing, ask: would a well-written step body teach the reader less than this diagram? If no, give the step no new figure.
+In a story the drawing has no motion (its SMIL and reveal classes come off) and keeps its points: on the visible step it answers the pointer, a tap and the keyboard as on its page, while thumbnails, print and the other steps stay stills ([story modes § Live step figures](story-modes.md#live-step-figures-a-flat-chart-answers-like-its-page)). Everything the reader needs must still be visible at rest; a tooltip only ever adds detail. Before drawing, ask: would a well-written step body teach the reader less than this diagram? If no, give the step no new figure.
 
 ## The diagram look: nodes, connectors and one accent
 
