@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { appUrl } from "@/tests/helpers/origin";
 
 test.use({ actionTimeout: 10000, ignoreHTTPSErrors: true, viewport: { width: 1600, height: 1000 } });
@@ -58,6 +58,44 @@ test("hovering a Jira card reveals the PR status color", async ({ page }) => {
 	await expect(failedTrigger.locator("svg")).toHaveCSS("color", await expectedColor("text-icon-danger"));
 	await page.keyboard.press("Escape");
 	await expect(failedTrigger).toHaveAttribute("aria-expanded", "false");
+});
+
+test("collapsed pull request rows highlight on hover, while expanded rows do not", async ({ page }) => {
+	await page.goto(appUrl("/butter-motion"));
+	await page.getByRole("button", { name: "Select Pull request" }).click();
+	await page.getByRole("button", { name: "Pull requests for PAY-999" }).click();
+	const list = page.getByRole("list", { name: "Pull requests" });
+	const open = list.getByRole("button", { name: /#284.*Open/ });
+	const merged = list.getByRole("button", { name: /#283.*Merged/ });
+	const rowBackground = (row: Locator) => row.evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
+	const hoveredBackground = await page.evaluate(() => {
+		const probe = document.createElement("span");
+		probe.className = "bg-bg-neutral-subtle-hovered";
+		document.body.append(probe);
+		const color = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return color;
+	});
+
+	await page.mouse.move(0, 0);
+	await expect.poll(() => rowBackground(open)).toBe("rgba(0, 0, 0, 0)");
+	await open.hover();
+	await expect.poll(() => rowBackground(open)).toBe(hoveredBackground);
+	await expect.poll(() => rowBackground(merged)).toBe("rgba(0, 0, 0, 0)");
+
+	await open.click();
+	await expect(open).toHaveAttribute("aria-expanded", "true");
+	await open.hover();
+	await expect.poll(() => rowBackground(open)).toBe("rgba(0, 0, 0, 0)");
+	await merged.hover();
+	await expect.poll(() => rowBackground(merged)).toBe(hoveredBackground);
+
+	await merged.click();
+	await expect(merged).toHaveAttribute("aria-expanded", "true");
+	await merged.hover();
+	await expect.poll(() => rowBackground(merged)).toBe("rgba(0, 0, 0, 0)");
+	await open.hover();
+	await expect.poll(() => rowBackground(open)).toBe(hoveredBackground);
 });
 
 test("multiple pull requests expand inline one at a time", async ({ page }) => {
