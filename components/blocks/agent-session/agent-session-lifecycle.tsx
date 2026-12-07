@@ -28,6 +28,7 @@ const INDICATOR_ENTER = { duration: 0.15, ease: motionEase.outPractical } as con
 const INDICATOR_EXIT = { duration: 0.1, ease: motionEase.in } as const;
 const LABEL_ENTER = { duration: motionDuration.slowest, ease: motionEase.outPractical } as const;
 const LABEL_EXIT = { duration: motionDuration.slower, ease: motionEase.in } as const;
+const LABEL_BLURRED = { filter: "blur(4px)", opacity: 0 } as const;
 /** The long row's glyph re-enters with its label, once the slower label exit has finished. */
 const GLYPH_ENTER_AFTER_LABEL = { ...INDICATOR_ENTER, delay: LABEL_EXIT.duration - INDICATOR_EXIT.duration } as const;
 
@@ -183,6 +184,39 @@ export function AgentSessionLifecycleLabel({ state }: Readonly<{ state: AgentSes
 		: <span>{label}</span>;
 }
 
+export function AgentSessionLifecycleLabelTransition({
+	"aria-hidden": ariaHidden,
+	children,
+	className,
+	labelKey,
+	shouldReduceMotion,
+}: Readonly<{
+	"aria-hidden"?: true;
+	children: ReactNode;
+	className?: string;
+	labelKey: string;
+	shouldReduceMotion: boolean | null;
+}>) {
+	const spanProps = { "aria-hidden": ariaHidden, className, "data-agent-session-lifecycle-label": labelKey };
+	if (shouldReduceMotion) return <span {...spanProps}>{children}</span>;
+
+	return (
+		<AnimatePresence initial={false} mode="wait">
+			<motion.span
+				{...spanProps}
+				animate={{ filter: "blur(0px)", opacity: 1 }}
+				exit={{ ...LABEL_BLURRED, transition: LABEL_EXIT }}
+				initial={LABEL_BLURRED}
+				key={labelKey}
+				style={{ willChange: "filter, opacity" }}
+				transition={LABEL_ENTER}
+			>
+				{children}
+			</motion.span>
+		</AnimatePresence>
+	);
+}
+
 /**
  * Trailing lifecycle indicator for a long-form session row.
  *
@@ -214,19 +248,18 @@ export function AgentSessionLifecycle({
 	useCompleteUnchangedGlyph(state, !shouldReduceMotion && state === accessibleState ? onTransitionComplete : undefined);
 	const content = (
 		<div className="relative flex shrink-0 items-center gap-1 text-xs text-text-subtle [&_svg:not([class*='size-'])]:size-3! [&:has([aria-pressed=true])_[data-agent-session-lifecycle-glyph]_svg]:text-icon-selected!">
-			{shouldReduceMotion ? <div className="flex shrink-0 items-center gap-1" data-agent-session-lifecycle-state={state}>
-				{showLabel ? <span data-agent-session-lifecycle-label={state}><AgentSessionLifecycleLabel state={state} /></span> : null}
-				<div className="pointer-events-none relative z-10 grid size-6 shrink-0 place-items-center" data-agent-session-lifecycle-glyph data-slot="lifecycle-glyph"><IndicatorGlyph compact state={state} /></div>
-			</div> : <div className="flex shrink-0 items-center gap-1" data-agent-session-lifecycle-state={state}>
-				{showLabel ? <AnimatePresence initial={false} mode="wait">
-					<motion.span animate={{ filter: "blur(0px)", opacity: 1 }} data-agent-session-lifecycle-label={state} exit={{ filter: "blur(4px)", opacity: 0, transition: LABEL_EXIT }} initial={{ filter: "blur(4px)", opacity: 0 }} key={state} style={{ willChange: "filter, opacity" }} transition={LABEL_ENTER}><AgentSessionLifecycleLabel state={state} /></motion.span>
-				</AnimatePresence> : null}
-				<div className="pointer-events-none relative z-10 grid size-6 shrink-0 place-items-center" data-slot="lifecycle-glyph">
-					<AnimatePresence initial={false} mode="wait">
+			<div className="flex shrink-0 items-center gap-1" data-agent-session-lifecycle-state={state}>
+				{showLabel ? (
+					<AgentSessionLifecycleLabelTransition labelKey={state} shouldReduceMotion={shouldReduceMotion}>
+						<AgentSessionLifecycleLabel state={state} />
+					</AgentSessionLifecycleLabelTransition>
+				) : null}
+				<div className="pointer-events-none relative z-10 grid size-6 shrink-0 place-items-center" data-agent-session-lifecycle-glyph={shouldReduceMotion ? true : undefined} data-slot="lifecycle-glyph">
+					{shouldReduceMotion ? <IndicatorGlyph compact state={state} /> : <AnimatePresence initial={false} mode="wait">
 						<motion.div animate={{ opacity: 1, scale: 1 }} data-agent-session-lifecycle-glyph exit={{ opacity: 0, scale: 0.6, transition: INDICATOR_EXIT }} initial={{ opacity: 0, scale: 0.6 }} key={lifecycleGlyphKey(state)} onAnimationComplete={state === accessibleState ? onTransitionComplete : undefined} style={{ willChange: "opacity, transform" }} transition={showLabel ? GLYPH_ENTER_AFTER_LABEL : INDICATOR_ENTER}><IndicatorGlyph compact state={state} /></motion.div>
-					</AnimatePresence>
+					</AnimatePresence>}
 				</div>
-			</div>}
+			</div>
 			{readOnly ? null : <Button
 				aria-label={label}
 				aria-pressed={pressed}

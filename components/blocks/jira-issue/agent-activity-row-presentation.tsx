@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, type ReactElement } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import ChevronRightIcon from "@atlaskit/icon/core/chevron-right";
 import StrokeWeightLargeIcon from "@atlaskit/icon/core/stroke-weight-large";
 import StatusErrorIcon from "@atlaskit/icon/core/status-error";
@@ -15,6 +15,7 @@ import {
 import { renderSessionIdentity, TeammateSessionAvatarCycle } from "@/components/blocks/agent-assignment/components/teammate-session-avatar-cycle";
 import type { AgentSelectorAgent } from "@/components/blocks/agent-selector";
 import type { AgentSessionItem } from "@/components/blocks/agent-session";
+import { AgentSessionLifecycleLabelTransition } from "@/components/blocks/agent-session/agent-session-lifecycle";
 import type { JiraIssueAgentSessionDragBinding } from "@/components/blocks/jira-issue/agent-session-drag";
 import { JiraIssueAgentLinkFlashOverlay, type JiraIssueAgentLinkFlash } from "@/components/blocks/jira-issue/agent-link-flash";
 import { useProjectButterInvocationPhase, useProjectButterInvocationPreview } from "@/components/blocks/jira-issue/project-butter-invocation";
@@ -30,7 +31,6 @@ import { AvatarGroup } from "@/components/ui/avatar";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
-import { motionDuration, motionEase } from "@/lib/motion";
 
 import type {
 	JiraIssueAgentActivity,
@@ -268,30 +268,6 @@ export function JiraIssueAgentRowLabel({
 	);
 }
 
-function JiraIssueTransitioningAgentRowLabel({ isAwaitingInput, isWorking, rowLabel }: Readonly<{
-	isAwaitingInput: boolean;
-	isWorking: boolean;
-	rowLabel: string;
-}>) {
-	const reduce = useReducedMotion();
-	return (
-		<span className="grid min-w-0 flex-1 overflow-hidden">
-			<AnimatePresence initial={false}>
-				<motion.span
-					animate={{ opacity: 1 }}
-					className="col-start-1 row-start-1 min-w-0"
-					exit={{ opacity: 0 }}
-					initial={{ opacity: 0 }}
-					key={rowLabel}
-					transition={{ duration: reduce ? 0 : motionDuration.normal, ease: motionEase.outPractical }}
-				>
-					<JiraIssueAgentRowLabel isAwaitingInput={isAwaitingInput} isWorking={isWorking} rowLabel={rowLabel} />
-				</motion.span>
-			</AnimatePresence>
-		</span>
-	);
-}
-
 export function JiraIssueAgentRowContent({
 	activities: incomingActivities,
 	avatarLayout,
@@ -304,7 +280,7 @@ export function JiraIssueAgentRowContent({
 	isViewerRow = false,
 	statusIcon,
 	compactAvatarSlot = false,
-	animateStateTransition = false,
+	animateLabelTransition = false,
 }: Readonly<{
 	activities: readonly JiraIssueAgentActivity[];
 	avatarLayout: JiraIssueAgentActivityAvatarLayout;
@@ -317,7 +293,7 @@ export function JiraIssueAgentRowContent({
 	isViewerRow?: boolean;
 	statusIcon: ReactElement | null;
 	compactAvatarSlot?: boolean;
-	animateStateTransition?: boolean;
+	animateLabelTransition?: boolean;
 }>): ReactElement {
 	const phase = useProjectButterInvocationPhase();
 	const preview = useProjectButterInvocationPreview();
@@ -367,6 +343,8 @@ export function JiraIssueAgentRowContent({
 		);
 	}
 
+	const label = <JiraIssueAgentRowLabel isAwaitingInput={isAwaitingInput} isWorking={isWorking} rowLabel={rowLabel} />;
+
 	return (
 		<>
 			<div className="flex min-w-0 flex-1 items-center gap-2">
@@ -377,11 +355,17 @@ export function JiraIssueAgentRowContent({
 				>
 					{avatar}
 				</span>
-				{isViewerRow ? <span className="min-w-0 flex-1" data-teammate-session-label><JiraIssueAgentRowLabel isAwaitingInput={false} isWorking={false} rowLabel={rowLabel} /></span> : phase === "handoff" && selectedAgent && isWorking && !reduce ? <JiraIssueAgentHandoffLabel name={selectedAgent.name}><JiraIssueAgentRowLabel
-					isAwaitingInput={isAwaitingInput}
-					isWorking={isWorking}
-					rowLabel={rowLabel}
-				/></JiraIssueAgentHandoffLabel> : animateStateTransition ? <JiraIssueTransitioningAgentRowLabel isAwaitingInput={isAwaitingInput} isWorking={isWorking} rowLabel={rowLabel} /> : <JiraIssueAgentRowLabel isAwaitingInput={isAwaitingInput} isWorking={isWorking} rowLabel={rowLabel} />}
+				{isViewerRow ? (
+					<span className="min-w-0 flex-1" data-teammate-session-label>
+						<JiraIssueAgentRowLabel isAwaitingInput={false} isWorking={false} rowLabel={rowLabel} />
+					</span>
+				) : phase === "handoff" && selectedAgent && isWorking && !reduce ? (
+					<JiraIssueAgentHandoffLabel name={selectedAgent.name}>{label}</JiraIssueAgentHandoffLabel>
+				) : animateLabelTransition ? (
+					<AgentSessionLifecycleLabelTransition aria-hidden className="block min-w-0 flex-1" labelKey={rowLabel} shouldReduceMotion={reduce}>
+						{label}
+					</AgentSessionLifecycleLabelTransition>
+				) : label}
 			</div>
 			{showUnlinkControl ? null : statusIcon}
 		</>

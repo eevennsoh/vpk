@@ -1,6 +1,42 @@
 import { expect, test } from "@playwright/test";
 import { appUrl } from "@/tests/helpers/origin";
 
+for (const { route, cardButton, workingButton, nextStatus } of [
+	{ route: "/butter-motion", cardButton: "Select Card", workingButton: "1 agent", nextStatus: "Ready for review" },
+	{ route: "/butter-v1", cardButton: "Select Board (Card)", workingButton: "1 agent (Owner)", nextStatus: "Ready for review" },
+	{ route: "/components/blocks/jira-issue#project-butter", cardButton: undefined, workingButton: "1 agent as owner", nextStatus: "Needs input" },
+] as const) {
+	test(`${route} blurs the outgoing and incoming card status`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.goto(appUrl(route));
+		if (cardButton) {
+			await page.getByRole("button", { name: cardButton, exact: true }).click();
+		}
+		const playground = page.getByRole("region", { name: "Project butter playground" });
+		const controls = cardButton ? page : playground;
+		const row = playground.locator('[data-jira-issue-agent-row-handle]');
+		await controls.getByRole("button", { name: workingButton, exact: true }).click();
+		await expect(row.getByText("Working", { exact: true })).toBeVisible();
+
+		const waitForBlur = (text: string) => page.waitForFunction((label) => {
+			const spans = document.querySelectorAll('[data-project-butter-demo] [data-jira-issue-agent-row-handle] span');
+			return Array.from(spans).some((span) => {
+				if (!span.textContent?.startsWith(label)) return false;
+				const { filter } = getComputedStyle(span);
+				return filter.startsWith("blur(") && Number.parseFloat(filter.slice(5)) > 0.1;
+			});
+		}, text, { timeout: 4000 });
+
+		await Promise.all([
+			waitForBlur("Working"),
+			controls.getByRole("button", { name: nextStatus, exact: true }).click(),
+		]);
+		await waitForBlur(nextStatus);
+		await expect(row.getByText(nextStatus, { exact: true })).toBeVisible();
+		await expect(row.getByText("Working", { exact: true })).toHaveCount(0);
+	});
+}
+
 for (const { route, cardButton, agentStates } of [
 	{
 		route: "/butter-v1",
@@ -122,6 +158,10 @@ test("Card exposes five presets and respects reduced motion", async ({ page }) =
 	const chin = page.getByRole("region", { name: "Project butter playground" }).locator('[data-slot="jira-issue-agent-invocation-chin"]');
 	await controls.getByRole("button", { name: "1 agent", exact: true }).click();
 	await expect(chin).toHaveCSS("height", "40px");
+	await controls.getByRole("button", { name: "Ready for review", exact: true }).click();
+	const label = chin.locator('[data-agent-session-lifecycle-label]');
+	await expect(label).toHaveText(/^Ready for review/);
+	await expect(label).toHaveCSS("filter", "none");
 	await controls.getByRole("button", { name: "Idle", exact: true }).click();
 	await expect(chin).toHaveCSS("height", "0px");
 	await expect(chin.locator('[data-slot="jira-issue-agent-invocation-actual"]')).toHaveAttribute("inert", "");

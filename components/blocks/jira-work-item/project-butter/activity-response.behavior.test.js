@@ -188,7 +188,7 @@ test("the Work item fixture starts with Cursor's public review and Annie's quest
 	assert.equal(replies[0].querySelector('[data-slot="human-agent-avatar"]')?.getAttribute("aria-label"), "Cursor, used by Venn");
 	assert.equal(replies.length, 6);
 	assert.equal(replies.every((reply) => !reply.closest("[hidden]")), true, "every reply is shown by default");
-	assert.equal(replies.every((reply) => !reply.textContent.includes("Only visible to you") && !reply.textContent.includes("Add reply")), true);
+	assert.equal(replies.every((reply) => !reply.textContent.includes("Only visible to you") && !reply.textContent.includes("Make visible")), true);
 	assert.match(replies[1].textContent, /Annie Cook.*Venn, did you check whether the form keeps what people entered\?/u);
 	assert.match(replies[3].textContent, /Annie Cook.*Have you considered where focus goes/u);
 	for (const index of [2, 4]) {
@@ -360,7 +360,7 @@ test("a reply that finishes after another comment appears at the end of the thre
 	assert.equal(response?.closest("[hidden]") === null, true);
 });
 
-test("owned session replies stay private until the agent response is added publicly", async (t) => {
+test("owned session replies stay private until made visible", async (t) => {
 	const view = await renderComponent({
 		source: `import React from "react";
 			import { ThemeWrapper } from "@/components/utils/theme-wrapper";
@@ -403,23 +403,21 @@ test("owned session replies stay private until the agent response is added publi
 	assert.equal(agentReply.closest("[hidden]") === null, true);
 	assert.equal(humanReply.textContent.includes("Only visible to you"), true);
 	assert.equal(humanReply.hidden, false);
-	await view.click([...agentReply.querySelectorAll("button")].find((button) => button.textContent === "Add reply"));
+	await view.click([...agentReply.querySelectorAll("button")].find((button) => button.textContent === "Make visible"));
 	assert.equal(humanReply.hidden, false);
-	assert.equal(agentReply.textContent.includes("Only visible to you"), false);
-	assert.equal(agentReply.textContent.includes("Visible to everyone"), true);
+	assert.equal(agentReply.querySelector('[data-visibility-metadata] [role="status"]')?.textContent, "Visible to everyone");
 	const disclosure = [...thread.querySelectorAll("button")].find((button) => button.textContent.trim() === "Show less");
 	assert.equal(disclosure?.getAttribute("aria-expanded"), "true");
-	await view.click([...humanReply.querySelectorAll("button")].find((button) => button.textContent === "Add reply"));
+	await view.click([...humanReply.querySelectorAll("button")].find((button) => button.textContent === "Make visible"));
 	assert.equal(disclosure.getAttribute("aria-expanded"), "true");
-	assert.equal(humanReply.textContent.includes("Only visible to you"), false);
-	assert.equal(humanReply.textContent.includes("Visible to everyone"), true);
+	assert.equal(humanReply.querySelector('[data-visibility-metadata] [role="status"]')?.textContent, "Visible to everyone");
 	thread = view.container.querySelector('[data-jira-activity-entry-id="invocation-private-test"]');
-	assert.equal([...humanReply.querySelectorAll("button")].some((button) => button.textContent === "Add reply"), false);
+	assert.equal([...humanReply.querySelectorAll("button")].some((button) => button.textContent === "Make visible"), false);
 	assert.equal(thread.textContent.includes("I've received your request"), true);
 	const publicReply = [...thread.querySelectorAll('[aria-label="Replies"] > div')].at(-1);
 	assert.equal(thread.querySelectorAll('[aria-label="Replies"] > div').length, replyCount);
 	assert.equal(publicReply.textContent.includes("Claude"), true);
-	assert.equal(publicReply.textContent.includes("Only visible to you"), false);
+	assert.equal(publicReply.querySelector('[data-visibility-metadata] [role="status"]')?.textContent, "Visible to everyone");
 });
 
 test("starting an agent from the details field immediately highlights its activity card without scrolling", async () => {

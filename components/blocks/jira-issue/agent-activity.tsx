@@ -585,7 +585,7 @@ function JiraIssueAgentActivityRow({
 		rowLinkFlash,
 		startupSequenceKey,
 	} = resolveJiraIssueAgentRowPresentation(activities, linkFlash);
-	const animateStateTransition = activities.length === 1 && featuredActivity?.stateTransition === "agent-session";
+	const animateGlyphTransition = activities.length === 1 && featuredActivity?.stateTransition === "agent-session";
 	const catalogAgents = useMemo(
 		() => mergeJiraIssueAgentCatalog(activities, assignment?.agents),
 		[activities, assignment?.agents],
@@ -658,7 +658,7 @@ function JiraIssueAgentActivityRow({
 		<JiraIssueAgentStatusAffordance
 			interactive={showAssignmentFlyout}
 			statusIcon={
-				isViewerRow ? undefined : animateStateTransition ? <AgentSessionShortLifecycleIcon
+				isViewerRow ? undefined : animateGlyphTransition ? <AgentSessionShortLifecycleIcon
 					accessibleState={lifecycleState}
 					animateTransition
 					showWorkingSpinner
@@ -707,7 +707,7 @@ function JiraIssueAgentActivityRow({
 			{isViewerRow ? <span className="sr-only" id={teammateDescriptionId}>{activities.map((activity) => `${activity.name}, used by ${activity.invokedBy?.name || "Teammate"}`).join("; ")}</span> : null}
 			<JiraIssueAgentRowContent
 				activities={activities}
-				animateStateTransition={animateStateTransition}
+				animateLabelTransition
 				avatarLayout={avatarLayout}
 				avatarSize={avatarSize}
 				featuredActivity={isViewerRow && activities.length > 1 ? undefined : featuredActivity}
@@ -833,7 +833,7 @@ export function JiraIssueAgentActivityRows({
 	const presenceMotion = getJiraIssuePresenceMotion(shouldReduceMotion, completedTransferKey !== undefined);
 	const hasActivities = activities.length > 0;
 	const hasAttachPreview = Boolean(attachPreviewCopy);
-	const rowGroups = groupJiraIssueAgentActivityRows(activities, layout);
+	const rowGroups = groupJiraIssueAgentActivityRows(activities, layout, instantSessionTransfer);
 	const rowPresenceKey = instantSessionTransfer
 		? completedTransferKey ?? rowGroups.map((rowGroup) => rowGroup.key).join("|")
 		: "animated";

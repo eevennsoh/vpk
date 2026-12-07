@@ -2,7 +2,8 @@
 
 import { createContext, use, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from "motion/react";
-import type { SuggestionFieldId, WorkItemSuggestion } from "@/components/blocks/jira-suggestion/data/suggestions";
+import type { SuggestionFieldId } from "@/components/blocks/jira-suggestion/data/suggestions";
+import type { SuggestionPreview } from "@/components/blocks/jira-suggestion/hooks/use-suggestion-feed";
 import { JIRA_DROPZONE_ANTS_STROKE_CLASS } from "@/components/blocks/jira-dropzone/lib/jira-dropzone-ants";
 import { getShimmerWaveEndTime } from "@/components/ui-custom/lib/shimmer-wave-timing";
 import { motionDuration, motionEase } from "@/lib/motion";
@@ -12,20 +13,19 @@ import type { DetailSuggestionReveal } from "@/components/blocks/jira-work-item/
 import { SuggestionValueReveal } from "./suggestion-rainbow-text";
 import { releasedPreviewPadding } from "./suggestion-preview-room";
 
-type Preview = Pick<WorkItemSuggestion, "id" | "valueText">;
-const TargetState = createContext<Preview | null>(null);
+const TargetState = createContext<SuggestionPreview | null>(null);
 export const SuggestionLabelReveal = createContext<DetailSuggestionReveal | undefined>(undefined);
 export const CriteriaReveal = createContext<readonly string[] | null>(null);
 const TargetActions = createContext<{
 	open: (panelId: string) => void;
 	reveal: (element: HTMLElement, reduced: boolean) => void;
-	preview: (card: Preview | null) => void;
+	preview: (card: SuggestionPreview | null) => void;
 	clear: (id?: SuggestionFieldId) => void;
 	revealCriteria: (items: readonly string[] | null) => void;
 } | null>(null);
 
 export function ProjectButterSuggestionTargets({ children }: Readonly<{ children: ReactNode }>) {
-	const [preview, setPreview] = useState<Preview | null>(null);
+	const [preview, setPreview] = useState<SuggestionPreview | null>(null);
 	const [criteria, setCriteria] = useState<readonly string[] | null>(null);
 	const reviewId = useRef("");
 	const padding = useRef<{ port: HTMLElement; original: string; minimum: number; release?: () => void } | null>(null);
@@ -225,12 +225,14 @@ export function SuggestionFieldFeedback({ field, inline = false, enabled = true 
 	const ref = useRef<HTMLSpanElement>(null);
 	const target = enabled && preview?.id === field ? preview : null;
 	const active = Boolean(target);
+	const onAnchorReady = target?.onAnchorReady;
 	useEffect(() => {
 		if (active && ref.current) {
 			const destination = (inline ? ref.current.closest<HTMLElement>("[data-project-butter-detail-value-row]") : null) ?? ref.current;
+			onAnchorReady?.(destination);
 			actions?.reveal(destination, Boolean(reduced));
 		}
-	}, [actions, active, inline, reduced]);
+	}, [actions, active, inline, onAnchorReady, reduced]);
 	if (field === "description") {
 		return (
 			<AnimatePresence initial={false}>
