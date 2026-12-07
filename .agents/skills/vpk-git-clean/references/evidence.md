@@ -30,6 +30,45 @@ Use `git branch -vv` to spot missing upstreams, and `clean-candidates` to decide
 landing. A missing upstream does not prove the local head landed. `git worktree list --porcelain` tells you which branches cannot be
 deleted until their owning worktree is detached or removed.
 
+## Review landed local branches
+
+Save the full report and print the landed branches separately. `candidates`
+covers immediate removals. A branch in `retained` may still be removable after
+reflog recovery or same-commit detachment.
+
+```bash
+cleanup_report=$(mktemp "${TMPDIR:-/tmp}/vpk-git-clean.XXXXXX")
+pnpm run clean-candidates -- --fetch --json > "$cleanup_report" &&
+  jq -e '.fetch == "ok" and .prsRead == true and .processCheck == "ok"' "$cleanup_report" &&
+  jq -c '
+    .defaultBranch as $default
+    | (.candidates[], .retained[])
+    | select(.branch != null and .branch != $default and .evidence.landed == true)
+    | {branch, worktree, head: .evidence.head, proof: .evidence.proof,
+       exactHead: .evidence.exactHead, cleanable, blockers}
+  ' "$cleanup_report"
+```
+
+Review each row in scope, including those with `cleanable: false`:
+
+- **Unused branch (`worktree: null`):** check registration and open PRs by name
+  and head SHA. When the only blocker is a known reflog-only count, use the
+  skill's reflog recovery procedure. Read the complete branch reflog with
+  `git log -g --format=%H refs/heads/<branch>`. A tip with commits outside the
+  kept refs needs an exact recovery tag. `git rev-list --count <tip> --not
+  --branches --tags` checks the local kept refs without relying on stale
+  remote-tracking refs. Re-run the fetched report after preserving the tips
+  and require the blocker to clear before deleting the branch.
+- **Branch in a worktree:** inspect the entry's `staleness.reasons` as well as
+  its blockers. If the directory must stay, use the
+  [retained-worktree checks](retain-worktrees.md). The age cutoff, ignored
+  files and preserved local edits can prevent directory removal while leaving
+  same-commit detachment available for an idle, conclusively owned checkout.
+
+Keep any row whose landing, ownership, or recovery proof is incomplete. In
+the final fetched report, account for every landed local branch through a
+verified deletion or a specific blocker.
+
 ## Prove the working tree is empty
 
 Use porcelain with untracked files enabled:

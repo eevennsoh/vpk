@@ -32,7 +32,11 @@ flow for an explicitly named unlanded branch in the skill.
    base SHA when present. Do not read or print secrets. Check the exact cwd
    and dev listeners after Git commands finish. Recheck short-lived Git and
    shell processes for a bounded interval. Proceed only after they clear.
-   Retain an active shell, editor, agent, dev stack, or unclear owner.
+   Retain an active shell, editor, agent, dev stack, or unclear owner. The
+   report's activity timestamp can come from an index refresh or commit. For
+   recent agent work, check the owning session's last turn and confirm it
+   finished. Use the exact path to identify the session, including worktrees
+   created by a completed turn running from another checkout.
 5. Recheck the branch, expected SHA, status snapshot, and open PR ownership.
    Run `git -C <path> -c core.hooksPath=/dev/null switch --detach
    --no-recurse-submodules <expected-sha>` with the same SHA as the current
