@@ -18,6 +18,7 @@ const SOURCE = [
 	"jira-list-cells.tsx",
 	"jira-list-column-model.tsx",
 	"jira-list-rows.tsx",
+	"use-jira-list-row-hover.ts",
 ].map((file) => readFileSync(join(__dirname, file), "utf8")).join("\n");
 const CELLS_SOURCE = readFileSync(join(__dirname, "jira-list-cells.tsx"), "utf8");
 const TYPES_SOURCE = readFileSync(join(__dirname, "jira-list-types.ts"), "utf8");
@@ -554,7 +555,7 @@ test("JiraList uses equal top, drag, and bottom row interaction zones", () => {
 	assert.match(SOURCE, /return "after"/u);
 	assert.match(SOURCE, /return "drag"/u);
 	assert.match(SOURCE, /getRowZone\(rowOffset, rowBounds\.height\)/u);
-	assert.match(SOURCE, /\{ issueKey: row\.issueKey, zone \}/u);
+	assert.match(SOURCE, /\{ issueKey, zone \}/u);
 	assert.match(SOURCE, /pointer-events-none/u);
 	assert.match(SOURCE, /sticky left-0/u);
 	assert.match(SOURCE, /after:-top-px after:-inset-x-px after:z-30 after:h-0\.5 after:bg-border-selected/u);

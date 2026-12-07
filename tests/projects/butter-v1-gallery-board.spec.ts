@@ -243,6 +243,26 @@ test("Inline suggestion controls follow the active field after visiting the Work
 	await expect(page.getByRole("button", { name: "Accept assignee", exact: true })).toBeInViewport();
 });
 
+test("the Butter Motion board opens Rovo chat from the corner launcher", { tag: "@smoke" }, async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(appUrl("/butter-motion"));
+	await expect(page.getByRole("button", { name: "Select Board", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await expect(page.getByRole("button", { name: "Close gallery", exact: true })).toBeVisible();
+
+	const launcher = page.getByRole("button", { name: "Open Rovo chat", exact: true });
+	await launcher.click();
+	const chat = page.locator('[data-rovo-chat-placement="floating"]');
+	await expect(chat.getByRole("textbox", { name: "Chat message input", exact: true })).toBeVisible();
+	await chat.getByRole("button", { name: "Close", exact: true }).click();
+	await expect(launcher).toBeVisible();
+
+	await page.getByRole("button", { name: "Select Card", exact: true }).click();
+	await expect(launcher).toBeHidden();
+	await page.getByRole("button", { name: "Select Board", exact: true }).click();
+	await expect(launcher).toBeVisible();
+});
+
 test("the standalone board hides an open sidebar chat and restores its draft", { tag: "@smoke" }, async ({ page }) => {
 	await page.setViewportSize({ width: 1600, height: 1000 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
