@@ -174,3 +174,5 @@ peerDependencyRules:
 patchedDependencies:
   # Remove once CMake.js supports the tar 8 extraction API.
   cmake-js@8.0.0: patches/cmake-js@8.0.0.patch
+  # Remove once Happy DOM handles property event receivers and animation start times.
+  happy-dom@21.0.4: patches/happy-dom@21.0.4.patch

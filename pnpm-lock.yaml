@@ -120,6 +120,7 @@ overrides:
 
 patchedDependencies:
   cmake-js@8.0.0: 8095e97853fad92c9594e5e78aba6079d126cbc1c56df8973ce52eb3f699b394
+  happy-dom@21.0.4: b74ee243feb9cc12485cb6190cf429f53f56ac902e3ac5f0ac313de1fd337b36
 
 importers:
 
@@ -9735,7 +9736,7 @@ snapshots:
   '@happy-dom/global-registrator@21.0.4':
     dependencies:
       '@types/node': 26.6.6
-      happy-dom: 21.0.4
+      happy-dom: 21.0.4(patch_hash=b74ee243feb9cc12485cb6190cf429f53f56ac902e3ac5f0ac313de1fd337b36)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -14026,7 +14027,7 @@ snapshots:
 
   hachure-fill@0.5.2: {}
 
-  happy-dom@21.0.4:
+  happy-dom@21.0.4(patch_hash=b74ee243feb9cc12485cb6190cf429f53f56ac902e3ac5f0ac313de1fd337b36):
     dependencies:
       '@types/node': 26.6.6
       '@types/whatwg-mimetype': 3.0.2
