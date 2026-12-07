@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isLocalButterV2Request, resolveButterV2RuntimeOrigin } from "./butter-v2-runtime";
+import { isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2RuntimeOrigin } from "./butter-v2-runtime";
 
 test("the Butter relay uses a loopback runtime", () => {
 	assert.equal(resolveButterV2RuntimeOrigin("http://127.0.0.1:4310/"), "http://127.0.0.1:4310");
@@ -15,4 +15,19 @@ test("the Butter preview rejects requests from a tunnel or a foreign browser ori
 	assert.equal(isLocalButterV2Request(new Headers({ host: "butter.public.atlastunnel.com" })), false);
 	assert.equal(isLocalButterV2Request(new Headers({ host: "localhost", "x-forwarded-host": "butter.public.atlastunnel.com" })), false);
 	assert.equal(isLocalButterV2Request(new Headers({ host: "localhost", origin: "https://example.com" })), false);
+});
+
+test("the Butter frame keeps direct work-item and role queries in its same-origin URL", async (t) => {
+	const probe = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 200 }));
+	assert.equal(
+		await resolveButterV2FrameSrc("http://127.0.0.1:4310", { item: "DEMO-101", role: "member" }),
+		"/prototypes/butter/index.html#/teamwork/jira/full-butter?item=DEMO-101&role=member",
+	);
+	assert.equal(await resolveButterV2FrameSrc("https://example.com", {}), undefined);
+	assert.equal(probe.mock.callCount(), 1);
+});
+
+test("an unavailable Butter runtime leaves the native preview available", async (t) => {
+	t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+	assert.equal(await resolveButterV2FrameSrc("http://127.0.0.1:4310", {}), undefined);
 });

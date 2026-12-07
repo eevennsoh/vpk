@@ -7,12 +7,35 @@ const localOrigin = `https?://${localAuthority}`;
 const authorityPattern = new RegExp(`^${localAuthority}$`, "u");
 const originPattern = new RegExp(`^${localOrigin}$`, "u");
 
-export const BUTTER_V2_RUNTIME_ENTRY = `${runtimeBase}/index.html`;
+const BUTTER_V2_RUNTIME_ENTRY = `${runtimeBase}/index.html`;
+
+export interface ButterV2SearchParams {
+	item?: string | string[];
+	role?: string | string[];
+}
 
 export function resolveButterV2RuntimeOrigin(value: string | undefined): string | undefined {
 	if (!value || !URL.canParse(value)) return undefined;
 	const { origin, protocol } = new URL(value);
 	return (protocol === "http:" || protocol === "https:") && isLoopbackOrigin(origin) ? origin : undefined;
+}
+
+export async function resolveButterV2FrameSrc(setting: string, { item, role }: Readonly<ButterV2SearchParams>): Promise<string | undefined> {
+	const origin = resolveButterV2RuntimeOrigin(setting);
+	if (!origin) return undefined;
+
+	const ready = await fetch(new URL(BUTTER_V2_RUNTIME_ENTRY, origin), {
+		method: "HEAD",
+		cache: "no-store",
+		redirect: "error",
+		signal: AbortSignal.timeout(1500),
+	}).then((response) => response.ok, () => false);
+	if (!ready) return undefined;
+
+	const params = new URLSearchParams();
+	if (typeof item === "string") params.set("item", item);
+	if (typeof role === "string") params.set("role", role);
+	return `${BUTTER_V2_RUNTIME_ENTRY}#/teamwork/jira/full-butter${params.size ? `?${params}` : ""}`;
 }
 
 export function isLocalButterV2Request(headers: Pick<Headers, "get">): boolean {
