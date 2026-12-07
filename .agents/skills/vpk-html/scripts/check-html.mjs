@@ -77,8 +77,14 @@ function normalizeColorDeclarationValue(value) {
 // Token values that earlier releases shipped and later changed. Documents built before the change keep an
 // inline copy of the shared token block, so they stay valid here; new builds always use references/tokens.json.
 // B2 decision 16: light --muted-text moved from #706e6e (4.44:1 on --paper) to a value that clears AA.
+// 2026-12-08: the heat ramp left the mid band so every label on it reaches 7:1 (references/quality-gates.md § Flat chart AAA).
 const LEGACY_TOKEN_DECLARATIONS = {
 	"--muted-text": ["#706e6e"],
+	"--heat0": ["#303134"],
+	"--heat1": ["#dddee1", "#4b4d51"],
+	"--heat2": ["#8c8f97", "#63666b"],
+	"--heat3": ["#6b6e76", "#96999e"],
+	"--heat4": ["#505258", "#a9abaf"],
 };
 
 function buildAllowedTokenDeclarations() {
@@ -249,6 +255,15 @@ function collectSvgColorIssues(svg, baseLine) {
 const ACCENT_PAINT = /var\(--ill-accent(?:-ink)?\)/;
 export const FLAT_CHART_FACES = Object.freeze(["none", "transparent", "var(--paper)", "var(--surface-raised)", "var(--ill-tone1)", "var(--ill-tone2)", "var(--ill-fill-alt)", "var(--ill-accent)"]);
 export const FLAT_CHART_RAMP = Object.freeze(["var(--heat0)", "var(--heat1)", "var(--heat2)", "var(--heat3)", "var(--heat4)"]);
+// The ink a label printed on a ramp cell takes, by the cell's step, the same in both themes: the two quiet steps take the
+// dark-on-light ink, the three strong steps --inverse-text; each pair clears 7:1 (references/charts.md § The chart look).
+export const RAMP_LABEL_INK = Object.freeze({
+	"var(--heat0)": Object.freeze(["var(--ill-line)", "var(--focal)"]),
+	"var(--heat1)": Object.freeze(["var(--focal)"]),
+	"var(--heat2)": Object.freeze(["var(--inverse-text)"]),
+	"var(--heat3)": Object.freeze(["var(--inverse-text)"]),
+	"var(--heat4)": Object.freeze(["var(--inverse-text)"]),
+});
 const PART_EDGE ="color-mix(in srgb, var(--ill-line) 60%, var(--paper))";
 const DARK_LINE_INKS = new Set(["var(--focal)", "var(--ink)", "var(--ill-line)"]);
 const FACE_TAGS = new Set(["rect", "circle", "ellipse", "polygon", "path"]);
@@ -287,6 +302,8 @@ function collectChartLookIssues(svg, baseLine) {
 	const issues = [];
 	const roles = new Set();
 	const dashes = new Set();
+	const number = (attrs, key) => Number(new RegExp(`\\s${key}=["']([-\\d.]+)["']`).exec(attrs)?.[1]);
+	const cells = ramp ? [...svg.matchAll(/<rect\b([^>]*)>/g)].filter(([, attrs]) => hasHook(attrs, "data-vpk-cell")).map(([, attrs]) => ({ box: ["x", "y", "width", "height"].map(key => number(attrs, key)), fill: /\sfill=["']([^"']+)["']/.exec(attrs)?.[1].trim() })).filter(cell => cell.box.every(Number.isFinite)) : [];
 	for (const match of svg.matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
 		const [, name, attrs] = match;
 		if (/^(?:animate|animateTransform|animateMotion|set)$/i.test(name)) continue;
@@ -321,6 +338,13 @@ function collectChartLookIssues(svg, baseLine) {
 			}
 		}
 		if (ramp && /\sdata-vpk-cell(?=[\s=/]|$)/.test(attrs) && (stroke === undefined || stroke === "none")) issues.push(`${at}: <${name} data-vpk-cell> has no outline; a ramp cell carries the hairline stroke`);
+		if (ramp && name.toLowerCase() === "text") {
+			// A label is on a cell when its anchor, lifted to the middle of an 11 px line, falls inside the cell's box.
+			const [x, y] = [number(attrs, "x"), number(attrs, "y") - 4];
+			const cell = cells.findLast(({ box: [left, top, width, height] }) => x >= left && x <= left + width && y >= top && y <= top + height);
+			const inks = cell && RAMP_LABEL_INK[cell.fill];
+			if (inks && !inks.includes(fill)) issues.push(`${at}: <text> on a ${cell.fill} cell has fill="${fill}"; a label on that step takes ${inks.join(" or ")}, the ink that reads at 7:1 on it in both themes`);
+		}
 		if (!FACE_TAGS.has(name.toLowerCase())) continue;
 		if (fill === undefined) continue;
 		if (ramp && ACCENT_PAINT.test(fill)) {

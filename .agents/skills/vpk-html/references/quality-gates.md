@@ -91,19 +91,9 @@ Browser checks run unsandboxed: `scripts/anatomy/check-lines.mjs` and `scripts/f
 
 `scripts/figures/charts.browser.test.mjs` holds all 61 flat charts, with no exception list, to the pointed cue (ink edge or casing) and to three WCAG 2.2 AAA checks: labels at 7:1 in both themes once the theme has settled (1.4.6), a 44 px target at 1280 and 390 px, short only where a neighbour or the drawing’s edge stops it, never empty space (2.5.5), and at 390 and 320 px a named, focusable scroll region with no sideways page scroll and the smallest label at 11 px or more (1.4.10, 2.1.1, 1.4.4). Never loosen a check to admit a chart.
 
-The first named exception, measured on 2026-12-07: in `matrix-heatmap` and `grid-choropleth` a label on a middle heat-ramp step reaches the palette’s best ink for that step instead of 7:1, because no ink can (the ramp is the data and stays):
+A label on a heat-ramp cell holds 7:1 like any other, because the ramp keeps every step out of the luminance band no ink can clear (about 0.10 to 0.40 in light, 0.07 to 0.40 in dark) and a label takes its step’s ink, `--focal` on heat0 and heat1 and `--inverse-text` on heat2 to heat4 in both themes (`check-html` `RAMP_LABEL_INK`).
 
-| Step | Face | Best ink, ratio | Pure black / white |
-| --- | --- | --- | --- |
-| light heat2 | `#8c8f97` | `--focal`, 5.10 | 6.49 / 3.24 |
-| light heat3 | `#6b6e76` | `--inverse-text`, 5.10 | 4.12 / 5.10 |
-| dark heat1 | `#4b4d51` | `--focal`, 6.59 (white, 8.47, is not a dark token) | 2.48 / 8.47 |
-| dark heat2 | `#63666b` | `--focal`, 4.49, 0.01 under AA | 3.64 / 5.76 |
-| dark heat3 | `#96999e` | `--inverse-text`, 5.76 | 7.35 / 2.86 |
-
-The value is also each cell’s tooltip and accessible name. Closing it needs a ramp whose middle steps sit outside the band no ink can clear (relative luminance 0.10 to 0.47 in light), which changes how the heatmaps read; that is the owner’s call.
-
-The second named exception, an owner decision on 2026-12-07: a resting amber line on white (`--ill-accent` `#fca700` on `--paper` `#ffffff`), such as the focal links in `tree` or the focal series in a line chart, measures 1.97:1, under the 3:1 of WCAG 1.4.11 (in dark theme it is 8.36:1). The amber is the look’s one focal colour, and the owner, shown a grey hairline casing as the fix, chose the plain line: “don’t add grey hairline”. Do not add a casing or outline to a resting focal line to close it.
+The one named exception, an owner decision on 2026-12-07: a resting amber line on white (`--ill-accent` `#fca700` on `--paper` `#ffffff`), such as the focal links in `tree` or the focal series in a line chart, measures 1.97:1, under the 3:1 of WCAG 1.4.11 (in dark theme it is 8.36:1). The amber is the look’s one focal colour, and the owner, shown a grey hairline casing as the fix, chose the plain line: “don’t add grey hairline”. Do not add a casing or outline to a resting focal line to close it.
 
 ## Tune thresholds for a document class, never for one page
 

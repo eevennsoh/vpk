@@ -34,18 +34,6 @@ const ONLY = process.env.VPK_HTML_CHART;
 const FLAT_CHARTS = discoverFlatCharts().filter(name => !ONLY || name === ONLY);
 const skip = process.env.VPK_HTML_BROWSER === "1" ? false : "set VPK_HTML_BROWSER=1 to run the browser suite";
 const NEAR = 16;
-// The one named exception to the 7:1 label check (references/quality-gates.md § Flat chart AAA): on the middle steps of the
-// heat ramp no ink reaches 7:1, not even pure black or white (light --heat2 #8c8f97: black 6.49, white 3.24; light --heat3
-// #6b6e76: white 5.10, black 4.12; dark --heat2 #63666b: white 5.76, black 3.64), and the ramp is the data, so it stays. A
-// label on one of these steps in the named charts must instead reach what the palette's best ink for that step gives:
-// --focal on light heat2 (5.10), --inverse-text on light heat3 (5.10), --focal on dark heat1 (6.59, as white is not a dark
-// token), --focal on dark heat2 (4.48) and --inverse-text on dark heat3 (5.75). Every other label in these charts, and every
-// label in every other chart, holds 7:1.
-const RAMP_LABEL_FLOORS = {
-	charts: new Set(["matrix-heatmap", "grid-choropleth"]),
-	light: { "--heat2": 5.09, "--heat3": 5.1 },
-	dark: { "--heat1": 6.59, "--heat2": 4.48, "--heat3": 5.75 },
-};
 // Narrow screens: the smallest label in a scrolling drawing renders at this size or more.
 const MIN_LABEL_PX = 11;
 
@@ -338,8 +326,7 @@ for (const name of FLAT_CHARTS) {
 					await frame.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
 					await frame.waitForFunction(() => !document.getAnimations().some(animation => animation instanceof CSSTransition && animation.playState === "running"));
 				}
-				const floors = RAMP_LABEL_FLOORS.charts.has(name) ? RAMP_LABEL_FLOORS[theme] : {};
-				const failures = await frame.evaluate(measureTextContrast, floors);
+				const failures = await frame.evaluate(measureTextContrast);
 				assert.deepEqual(failures, [], `${name} ${theme}: labels under 7:1`);
 			} finally {
 				await page.close();
@@ -420,9 +407,8 @@ for (const name of FLAT_CHARTS) {
 	}
 }
 
-// In the page: labels in the drawing under 7:1 (4.5:1 from 24 px) against the shapes painted before them. floors maps a
-// colour token to the ratio a label on a face of exactly that colour must reach instead (RAMP_LABEL_FLOORS).
-function measureTextContrast(floors = {}) {
+// In the page: labels in the drawing under 7:1 (4.5:1 from 24 px) against the shapes painted before them.
+function measureTextContrast() {
 	const parse = value => {
 		let m = value?.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
 		if (m) return { r: +m[1] / 255, g: +m[2] / 255, b: +m[3] / 255, a: m[4] === undefined ? 1 : +m[4] };
@@ -450,14 +436,6 @@ function measureTextContrast(floors = {}) {
 		}
 		return bg;
 	};
-	const probe = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-	chart.appendChild(probe);
-	const floorAt = Object.entries(floors).map(([token, need]) => {
-		probe.style.fill = `var(${token})`;
-		return { colour: parse(getComputedStyle(probe).fill), need };
-	});
-	probe.remove();
-	const same = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.01;
 	const failures = [];
 	for (const text of chart.querySelectorAll("text")) {
 		const box = text.getBoundingClientRect();
@@ -467,9 +445,8 @@ function measureTextContrast(floors = {}) {
 		const size = parseFloat(s.fontSize) * Math.hypot(text.getScreenCTM().a, text.getScreenCTM().b);
 		const halo = s.paintOrder.startsWith("stroke") && parseFloat(s.strokeWidth) >= 2 ? parse(s.stroke) : null;
 		const backgrounds = solid(halo) ? [over(halo, pageBg)] : [0.15, 0.5, 0.85].map(fx => backgroundAt(box.left + box.width * fx, box.top + box.height / 2, text));
-		const base = size >= 24 ? 4.5 : 7;
+		const need = size >= 24 ? 4.5 : 7;
 		const short = backgrounds.map(bg => {
-			const need = Math.min(base, floorAt.find(floor => same(floor.colour, bg))?.need ?? base);
 			const value = ratio(fill, bg);
 			return value < need - 0.005 ? value : null;
 		}).filter(value => value !== null);

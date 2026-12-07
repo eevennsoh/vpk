@@ -72,12 +72,15 @@ export const ADS_TOKEN_MAP = Object.freeze({
 	searchFocus: "color.border.focused",
 	metaText: "color.text.subtlest",
 	reviewMeta: "color.text.subtlest",
-	// Heatmap: a neutral ramp that darkens towards the ink in light and lightens towards it in dark.
-	heat0: "color.background.accent.gray.subtlest",
-	heat1: "color.background.accent.gray.subtler",
-	heat2: "color.background.accent.gray.subtle",
-	heat3: "color.background.accent.gray.bolder",
-	heat4: "color.text.subtle",
+	// Heatmap: a neutral ramp that darkens towards the ink in light and lightens towards it in dark. Two quiet steps, then
+	// one jump, then three strong steps, so every step stays out of the mid band where no label ink reaches 7:1: heat0 and
+	// heat1 take --focal at 7:1 or more, heat2 to heat4 take --inverse-text. ADS has no one token for heat1 in both themes
+	// (light #b7b9be, dark #3d3f43), so that role names one per theme.
+	heat0: "color.background.neutral",
+	heat1: Object.freeze({ light: "color.background.accent.gray.subtlest.pressed", dark: "color.background.accent.gray.subtlest.hovered" }),
+	heat2: "color.background.accent.gray.bolder.hovered",
+	heat3: "color.background.accent.gray.bolder.pressed",
+	heat4: "color.text.accent.gray.bolder",
 	// Links stay ink (underlined on hover/focus); the editorial identity keeps chrome grayscale.
 	link: "color.text",
 	linkPressed: "color.text",
@@ -167,7 +170,8 @@ export function resolveAds(themes, map = ADS_TOKEN_MAP) {
 		const t = themes[theme];
 		const surface = t[cssName("elevation.surface")];
 		out[theme] = {};
-		for (const [role, token] of Object.entries(map[theme] ?? map)) {
+		for (const [role, entry] of Object.entries(map[theme] ?? map)) {
+			const token = typeof entry === "string" ? entry : entry[theme];
 			const value = t[cssName(token)];
 			if (!value) throw new Error(`${theme}: ADS token ${token} (${cssName(token)}) not found`);
 			out[theme][role] = flatten(value, surface);

@@ -105,6 +105,19 @@ test("a ramp chart paints cells --heat0 to --heat4 and marks its focal by an acc
 	assert.match(grammar(`<svg class="vpk-chart" data-vpk-chart data-vpk-chart-ramp="heat" viewBox="0 0 10 10" aria-label="x"><rect width="2" height="2" fill="var(--heat2)"/><rect width="2" height="2" fill="none" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="a"/></svg>`), /in a chart paints only a flat chart's focal mark/, "the ramp attribute alone is not the flat look");
 });
 
+// A label printed on a ramp cell takes its step's ink: the two quiet steps the dark-on-light ink, the three strong steps
+// --inverse-text, so it reads at 7:1 in both themes without a per-chart choice.
+test("a label on a ramp cell takes the ink its step needs", () => {
+	const cell = (step, x) => `<rect data-vpk-point data-vpk-cell x="${x}" y="10" width="56" height="32" rx="2" fill="var(--heat${step})" stroke="${EDGE}" stroke-width="0.5"/>`;
+	const label = (ink, x) => `<text x="${x + 28}" y="30" fill="var(${ink})" font-size="11">42</text>`;
+	const row = pairs => ramp(pairs.map(([step], index) => cell(step, index * 62)).join("") + pairs.map(([, ink], index) => label(ink, index * 62)).join(""));
+	assert.equal(grammar(row([[0, "--ill-line"], [0, "--focal"], [1, "--focal"], [2, "--inverse-text"], [3, "--inverse-text"], [4, "--inverse-text"]])), "", "every step with its ink");
+	assert.match(grammar(row([[2, "--focal"]])), /<text> on a var\(--heat2\) cell has fill="var\(--focal\)"; a label on that step takes var\(--inverse-text\)/, "a dark ink on a strong step");
+	assert.match(grammar(row([[1, "--inverse-text"]])), /on a var\(--heat1\) cell has fill="var\(--inverse-text\)"; a label on that step takes var\(--focal\)/, "the light ink on a quiet step");
+	assert.match(grammar(row([[1, "--ill-line"]])), /a label on that step takes var\(--focal\)/, "--ill-line is under 7:1 on heat1 in dark");
+	assert.equal(grammar(ramp(`${cell(2, 0)}<text x="200" y="30" fill="var(--ill-line)" font-size="11">Deploy · Launch 92</text>`)), "", "a label beside the grid is not on a cell");
+});
+
 test("stacked parts alternate white and the two lightest tones; the focal part takes the accent", () => {
 	assert.equal(grammar(flat(`<path d="M0 0H5V2H0Z" fill="var(--ill-tone1)" stroke="${EDGE}" stroke-width="1"/><path d="M0 2H5V4H0Z" fill="var(--ill-accent)" stroke="${EDGE}" stroke-width="1" data-vpk-focal="automations"/><path d="M0 4H5V6H0Z" fill="var(--paper)" stroke="${EDGE}" stroke-width="1"/><path d="M0 6H5V8H0Z" fill="var(--ill-tone2)" stroke="${EDGE}" stroke-width="1"/>`)), "");
 	assert.match(grammar(flat(`<path d="M0 0H5V2H0Z" fill="var(--ill-tone3)" stroke="${EDGE}" stroke-width="1"/>`)), /is a mid or dark face/, "no third grey for a fourth part");
