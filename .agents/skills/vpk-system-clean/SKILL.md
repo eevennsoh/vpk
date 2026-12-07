@@ -96,7 +96,7 @@ manual pass for each candidate:
 1. Keep the primary checkout, attached sessions, stacks under the 30-minute
    grace window, and worktrees with a guarded tool process whose cwd is there.
 2. For a Codex Desktop worktree, read the verdict `scripts/status.sh` prints
-   (or run `node scripts/codex-thread-recency.js --cwd <worktree>`, adding
+   (or run `node ~/.local/bin/codex-thread-recency.js --cwd <worktree>`, adding
    `--pressure` when `status.sh` reports pressure mode). The probe reads
    Codex's local state database read-only and matches threads whose cwd is the
    worktree or a directory under it. Keep the stack unless the verdict is
