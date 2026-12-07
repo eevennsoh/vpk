@@ -86,6 +86,7 @@ export function createJiraListBaseColumns({
 	addAgentLabel,
 	copiedIssueKey,
 	editingSummaryIssueKey,
+	summaryActionLayout,
 	hierarchyExpansion,
 	onAgentAssign,
 	onAssignedAgentIdsChange,
@@ -108,6 +109,7 @@ export function createJiraListBaseColumns({
 	addAgentLabel?: string;
 	copiedIssueKey: string | null;
 	editingSummaryIssueKey?: string;
+	summaryActionLayout?: JiraListProps["summaryActionLayout"];
 	hierarchyExpansion?: JiraListProps["hierarchyExpansion"];
 	onAgentAssign?: JiraListProps["onAgentAssign"];
 	onAssignedAgentIdsChange?: JiraListProps["onAssignedAgentIdsChange"];
@@ -125,6 +127,7 @@ export function createJiraListBaseColumns({
 	setOpenCopyTooltipIssueKey: Dispatch<SetStateAction<string | null>>;
 	statusOptions: readonly JiraListStatusOption[];
 }>): readonly JiraListColumnDefinition[] {
+	const revealSummaryAction = summaryActionLayout === "on-demand";
 	return [
 		{
 			id: "work",
@@ -140,7 +143,7 @@ export function createJiraListBaseColumns({
 				const isEditing = editingSummaryIssueKey === row.issueKey;
 
 				return (
-					<div className="flex min-w-0 items-center gap-2">
+					<div className={cn("flex min-w-0 items-center", !revealSummaryAction && "gap-2")}>
 						<div className="flex min-w-0 flex-1 items-center gap-1.5">
 							{onToggleExpand || hierarchyExpansion ? <span className="inline-flex w-7 shrink-0">{row.hasChildren && onToggleExpand ? <JiraListHierarchyButton expanded={Boolean(row.isExpanded)} label={`${row.isExpanded ? "Collapse" : "Expand"} ${row.issueKey}`} onClick={() => onToggleExpand(row.issueKey)} /> : null}</span> : null}
 							<HierarchyConnector indentLevel={indentLevel} />
@@ -192,7 +195,11 @@ export function createJiraListBaseColumns({
 							</div>
 							{onSummaryEditStart || onIssueClick ? (
 								<button
-									className={cn("min-w-0 flex-1 truncate rounded-sm text-left text-sm font-normal text-text hover:text-link focus-visible:text-link focus-visible:outline-none", isEditing && "invisible")}
+									className={cn(
+										"min-w-0 flex-1 truncate rounded-sm text-left text-sm font-normal text-text hover:text-link focus-visible:text-link",
+										revealSummaryAction ? "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focused" : "focus-visible:outline-none",
+										isEditing && "invisible",
+									)}
 									aria-label={onSummaryEditStart ? `Edit summary for ${row.issueKey}: ${row.summary}` : undefined}
 									data-summary-trigger={row.issueKey}
 									onClick={(event) => onSummaryEditStart ? onSummaryEditStart(row, event) : onIssueClick?.(row)}
@@ -207,7 +214,12 @@ export function createJiraListBaseColumns({
 							)}
 						</div>
 						{onSummaryEditStart && !isEditing ? (
-							<div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+							<div className={cn(
+								"shrink-0 items-center gap-1",
+								revealSummaryAction
+									? "hidden ps-2 group-hover/row:flex group-focus-within/row:flex"
+									: "flex opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100",
+							)}>
 									<Tooltip>
 										<TooltipTrigger
 											render={

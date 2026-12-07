@@ -108,6 +108,14 @@ export const PROJECT_DETAILS: Record<string, ComponentDetail> = {
 			previewContentWidth: "full",
 		},
 	},
+	"butter-v2": {
+		description: "Project Butter v2 opens the locally built Full Butter workspace and includes a native List summary demo.",
+		importStatement: `import ButterV2 from "@/components/projects/butter-v2";`,
+		demoLayout: {
+			previewHeight: "fixed",
+			previewContentWidth: "full",
+		},
+	},
 	"jira-team-eu26": {
 		description: "The Team ’26 EU Payments SDK v2 migration board in Jira chrome, with Board/List views, session filters, an Unlink sessions column and drag-to-link agent sessions.",
 		importStatement: `import JiraTeamEu26Page from "@/components/projects/jira-team-eu26";`,

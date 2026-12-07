@@ -690,6 +690,7 @@ export const PROJECT_COMPONENTS: ComponentManifestEntry[] = catalogEntries([
 	projectComponent("jira-queue", "Jira Queue"),
 	projectComponent("butter", "Project Butter v0"),
 	projectComponent("butter-v1", "Project Butter v1"),
+	projectComponent("butter-v2", "Project Butter v2"),
 	projectComponent("butter-motion", "Project Butter Motion"),
 	projectComponent("jira-team-eu26", "Jira Team EU26"),
 	projectComponent("jira-team-eu26-end", "Jira Team EU26 End"),

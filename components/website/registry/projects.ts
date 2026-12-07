@@ -23,6 +23,7 @@ export const PROJECT_DEMOS: Record<string, ComponentType> = {
 	"butter-motion": dynamic(() => import("../demos/projects/butter-motion-demo"), { ssr: false }),
 	butter: dynamic(() => import("../demos/projects/butter-demo"), { ssr: false }),
 	"butter-v1": dynamic(() => import("../demos/projects/butter-v1-demo"), { ssr: false }),
+	"butter-v2": dynamic(() => import("../demos/projects/butter-v2-demo"), { ssr: false }),
 	rovo: dynamic(() => import("../demos/projects/rovo-demo"), { ssr: false }),
 	search: dynamic(() => import("../demos/projects/search-demo"), { ssr: false }),
 	"sidebar-chat": dynamic(() => import("../demos/projects/sidebar-chat-demo"), { ssr: false }),
