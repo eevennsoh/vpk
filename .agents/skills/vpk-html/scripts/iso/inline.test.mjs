@@ -53,7 +53,7 @@ test("block size: one block within ISO_BUDGET_BYTES, built by the registry step"
 });
 
 test("the block carries the style's CSS and runtime: frame, tags, marks, pale tone and the select blink", () => {
-	for (const piece of ["vpk-iso-plate--manual", "vpk-iso-frame", "data-vpk-iso-blink", "vpk-iso-tag-scale", "vpk-iso-mark-scale", "iso-tone=\"pale\"", "blink"]) assert.ok(BLOCK.includes(piece), piece);
+	for (const piece of ["vpk-iso-plate--manual", "vpk-iso-frame", "data-vpk-iso-blink", "--vpk-iso-ftag", "data-vpk-iso-fit", "iso-tone=\"pale\"", "blink"]) assert.ok(BLOCK.includes(piece), piece);
 	assert.ok(BLOCK.includes(isoStyleTag()));
 	assert.ok(isoStyleTag().includes(ISO_CSS));
 });

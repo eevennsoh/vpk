@@ -157,12 +157,16 @@ test("arrow annotations draw with their own arrowhead; label leaders end in the 
 test("narrow-stage CSS hides labels and dimension notes only, and pins the legend type", async () => {
 	const { ISO_CSS } = await import("./runtime-css.mjs");
 	const rule = selector => ISO_CSS.split("\n").find(line => line.startsWith(selector));
-	const hide = rule(".vpk-iso-stage svg[data-vpk-iso-narrow] :is(");
+	const hide = rule("[data-vpk-iso-fit] :is([data-vpk-iso-label-for]");
 	assert.ok(hide, "a narrow-stage hide rule exists");
 	assert.match(hide, /\[data-vpk-iso-label-for\]/);
 	assert.match(hide, /\[data-vpk-iso-annotation="dimension"\]/);
+	assert.match(hide, /\[data-vpk-iso-annotation="scale"\]/);
 	assert.doesNotMatch(ISO_CSS, /\[data-vpk-iso-labels\]/, "the label group is never hidden as a whole: it also holds the arrows");
-	assert.match(rule(".vpk-iso-legend li"), /font: 11px\/1\.4 var\(--font-mono\) !important;/);
+	assert.match(rule("[data-vpk-iso-fit] + .vpk-iso-legend"), /font: 11px\/1\.4 var\(--font-mono\);/);
+	assert.match(rule(".vpk-iso-legend li"), /font: inherit !important;/);
+	// The digit disc sets no size of its own: it inherits the legend's 11 px, so it can never fall under the floor alone.
+	assert.doesNotMatch(rule(".vpk-iso-legend span"), /font(-size)?:/);
 	assert.match(rule(".vpk-iso-legend span"), /line-height: 1 !important;/);
 	assert.match(rule("[data-vpk-iso-weight=\"2\"] path"), /stroke-width: 2;/);
 });

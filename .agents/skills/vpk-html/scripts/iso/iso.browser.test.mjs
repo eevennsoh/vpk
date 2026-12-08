@@ -85,8 +85,9 @@ test("390 px: callouts hide, flow arrows stay visible and heavier than leaders, 
 					assert.equal(probe.li.size, "11px", `${label}: legend type is 11 px, not the host li rule's 17 px (${JSON.stringify(probe.li)})`);
 					assert.match(probe.li.family, /mono/i, `${label}: legend is set in the mono face (${probe.li.family})`);
 					assert.notEqual(probe.li.line, "23px", `${label}: the host li line-height does not apply`);
-					assert.equal(probe.dot.line, "10px", `${label}: the digit's line box (${probe.dot.line}) fits its 18 px circle`);
-					assert.ok(probe.dotBox <= 20, `${label}: the circle stays 18 px tall (${probe.dotBox})`);
+					assert.equal(probe.dot.size, "11px", `${label}: the legend digit is 11 px, the figure text floor (${probe.dot.size})`);
+					assert.equal(probe.dot.line, "11px", `${label}: the digit's line box (${probe.dot.line}) fits its 20 px circle`);
+					assert.ok(probe.dotBox <= 22, `${label}: the circle stays 20 px tall (${probe.dotBox})`);
 				} else {
 					assert.ok(probe.labels.every(value => value !== "none"), `${label}: label callouts shown`);
 					assert.ok(probe.dimensions.every(value => value !== "none"), `${label}: dimension notes shown`);
@@ -147,4 +148,81 @@ test("focal at rest has no accent outline; .is-active gives it the 2 px accent o
 		await browser.close();
 		fs2.rmSync(dir, { recursive: true, force: true });
 	}
+});
+
+// The figure text floor outside a story (illustrations.md § Narrow stages; quality-gates.md): on every library illustration, at
+// each width and in both themes, every visible piece of figure text (svg callouts and tag numerals, measured as the glyph box's
+// screen height over its user-space height × the font size, so CSS transforms count; html text in the plate: the legend, the
+// readout, controls, the caption) renders at 11 px or more, no two tag discs overlap or leave the stage, and the page never
+// scrolls sideways. 390 px also runs in WebKit and Firefox.
+const FLOOR_PROBE = () => {
+	const shown = el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden";
+	const out = [];
+	for (const fig of document.querySelectorAll("figure.vpk-iso-plate")) {
+		const stage = fig.querySelector("[data-vpk-iso-stage]");
+		const sr = stage.getBoundingClientRect();
+		for (const t of fig.querySelectorAll("svg text")) {
+			if (!t.textContent.trim() || !shown(t)) continue;
+			const r = t.getBoundingClientRect();
+			if (r.right < sr.left || r.left > sr.right || r.bottom < sr.top || r.top > sr.bottom) continue;
+			const box = t.getBBox();
+			if (!box.height) continue;
+			out.push({ kind: "svg", text: t.textContent.trim().slice(0, 20), px: (parseFloat(getComputedStyle(t).fontSize) * r.height) / box.height });
+		}
+		for (const el of fig.querySelectorAll("*")) {
+			if (el.closest("svg") || !shown(el) || ![...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim())) continue;
+			out.push({ kind: "html", text: el.textContent.trim().slice(0, 20), px: parseFloat(getComputedStyle(el).fontSize) });
+		}
+		const discs = [...fig.querySelectorAll("[data-vpk-iso-tag]")].filter(shown).map(g => {
+			const r = g.querySelector("circle").getBoundingClientRect();
+			return { n: g.getAttribute("data-vpk-iso-tag"), x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+		});
+		const clash = [];
+		for (const [i, a] of discs.entries()) {
+			if (a.x - a.r < sr.left - 0.5 || a.x + a.r > sr.right + 0.5 || a.y - a.r < sr.top - 0.5 || a.y + a.r > sr.bottom + 0.5) clash.push(`tag ${a.n} leaves the stage`);
+			for (const b of discs.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r) clash.push(`tags ${a.n} and ${b.n} overlap`);
+		}
+		return { texts: out, clash, tags: discs.length, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+	}
+	return null;
+};
+
+test("every library illustration: figure text at 11 px or more, tags apart, no sideways scroll, at every width and theme", { skip, timeout: 600000 }, async () => {
+	const { ILLUSTRATIONS } = await import("../shared.mjs");
+	const pw = await import("@playwright/test");
+	const files = fs.readdirSync(ILLUSTRATIONS).filter(name => name.endsWith(".html")).sort();
+	assert.equal(files.length, 12, "the twelve library illustrations");
+	const runs = [["chromium", [1280, 768, 721, 720, 390, 320]], ["webkit", [390]], ["firefox", [390]]];
+	const failures = [];
+	for (const [engine, widths] of runs) {
+		const browser = await pw[engine].launch();
+		try {
+			for (const width of widths) for (const theme of ["light", "dark"]) {
+				const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+				try {
+					const page = await context.newPage();
+					for (const name of files) {
+						await page.goto(pathToFileURL(path.join(ILLUSTRATIONS, name)).href, { waitUntil: "load" });
+						await page.evaluate(async theme => {
+							document.documentElement.dataset.theme = theme;
+							try { await document.fonts.ready; } catch { /* noop */ }
+							await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+						}, theme);
+						const probe = await page.evaluate(FLOOR_PROBE);
+						const where = `${engine} ${name} ${width} ${theme}`;
+						if (!probe) { failures.push(`${where}: no iso figure`); continue; }
+						const small = probe.texts.filter(t => t.px < 10.95);
+						if (small.length) failures.push(`${where}: ${small.length} text(s) under 11 px, smallest ${Math.min(...small.map(t => t.px)).toFixed(2)} px ("${small.sort((a, b) => a.px - b.px)[0].text}", ${small[0].kind})`);
+						if (probe.clash.length) failures.push(`${where}: ${probe.clash.join(", ")}`);
+						if (probe.sideways > 0) failures.push(`${where}: the page scrolls ${probe.sideways} px sideways`);
+					}
+				} finally {
+					await context.close();
+				}
+			}
+		} finally {
+			await browser.close();
+		}
+	}
+	assert.deepEqual(failures, [], `${failures.length} failures:\n${failures.join("\n")}`);
 });

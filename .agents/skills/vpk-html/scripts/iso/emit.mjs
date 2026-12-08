@@ -12,28 +12,41 @@ import { enterAnimation, fadeAnimation, fadeStart, layerClassAnimation } from ".
 import { ACCENT_TOKENS } from "./accent.mjs";
 import { GLOW_STOPS, rayPaint, rolesFor } from "./palette.mjs";
 
-// Numbered marks are 20 px ink discs (mono 500, 11 px) inside a paper ring and an ink ring; the narrow-stage tag
-// is the same disc a little larger, because a phone draws the scene at about 0.6 of a desktop's scale.
+// Numbered marks are 20 px ink discs (mono 500, 11 px) inside a paper ring and an ink ring. The narrow-stage tag is an ink disc
+// of MANUAL_TAG_RADIUS around a TAG_FONT numeral, sized on screen by the runtime: an 18 px disc round an 11.5 px numeral, a
+// little tighter than a mark so the gutters it needs on a phone cost the drawing as little as they can.
 export const MARK_RADIUS = 10;
 export const MARK_RING = 12;
 export const MARK_FONT = 11;
-export const MANUAL_TAG_RADIUS = 14;
+export const MANUAL_TAG_RADIUS = 12.5;
 // How far past its viewBox width an svg may grow to fill a wide frame.
 export const MANUAL_MAX_ZOOM = 1.5;
 // The dash of a glass part's hidden edges (its creases): the hidden-line look.
 export const GLASS_DASH = "2 2";
-// Narrow-stage callout numeral (viewBox units): at the cropped scale (about 0.55-0.75 on a 320-390 px phone) the digit
-// renders at 9-12 px.
+// Narrow stages (illustrations.md § Narrow stages): no figure text renders under FLOOR_PX on screen, and a narrow-stage tag or
+// mark numeral renders at TAG_PX. TAG_FONT is the tag numeral in viewBox units; the runtime scales the disc to TAG_PX whatever
+// the stage's width (narrowAttr), and manual-scene lays the tags out for that size at the narrowest stage.
+export const FLOOR_PX = 11;
+export const TAG_PX = 11.5;
 export const TAG_FONT = 16;
-// The stage's width at a 390 px phone (page gutters 2 x 20, the frame's padding and border 2 x 17) and the least size, in
-// rendered px, a narrow-stage numeral may have (illustrations.md § Style, rule 5).
-export const NARROW_STAGE_PX = 316;
-export const NARROW_TEXT_FLOOR_PX = 9;
-// How much the narrow tag and the mark disc grow so that their numerals render at the floor on a 390 px phone (1 when they already do).
-export function narrowScaleVars(scene, width) {
-	const unit = (NARROW_STAGE_PX * (scene.crop ? scene.crop.width / 100 : 1)) / width;
-	const scale = font => Math.max(1, Math.ceil(((NARROW_TEXT_FLOOR_PX * 1.05) / (font * unit)) * 100) / 100);
-	return [...(scene.tags.length ? [`--vpk-iso-tag-scale: ${scale(TAG_FONT)}`] : []), ...(scene.marks.length ? [`--vpk-iso-mark-scale: ${scale(MARK_FONT)}`] : [])];
+// The narrowest stage the tags are laid out for: a 320 px window less the page gutters (2 x 20) and the frame's padding and
+// border (2 x 17), measured 250 px. A narrower stage still draws 11.5 px numerals; its discs may then crowd.
+export const NARROW_MIN_STAGE_PX = 250;
+
+// data-vpk-iso-narrow on a labelled figure's svg: what runtime.mjs fit() needs, derived here so the runtime only multiplies.
+// `at` is the stage width (px) below which the smallest callout font (labels, dimension notes, the scale bar, marks) would
+// render under FLOOR_PX: the svg is drawn at the stage's width (up to 1.5 times its viewBox width), so a font f renders at
+// f × stage / viewBox width. Below it the stage shows tags and draws the svg `crop` times its width (the label gutters cropped),
+// never wider than `at` px, the width at which the labels just fit, so the scene keeps its size across the swap; `mid` is the
+// cropped drawing's centre as a fraction of the svg's width, which the runtime puts at the stage's centre; `tag` over the svg's
+// width in px is the tag disc's scale that draws its numeral at TAG_PX (a mark disc takes TAG_FONT / MARK_FONT times that, CSS).
+export function narrowAttr(scene) {
+	const w = scene.viewBox[0];
+	const fonts = [...(scene.labels.length || scene.dims.length || scene.scaleBar ? [scene.font.size] : []), ...(scene.marks.length ? [MARK_FONT] : [])];
+	const crop = scene.crop ? scene.crop.width / 100 : 1;
+	const mid = scene.crop ? (0.5 - scene.crop.offset / 100) / crop : 0.5;
+	const r = (v, k = 1e3) => Math.round(v * k) / k;
+	return [r((FLOOR_PX * w) / Math.min(...fonts), 10), r(crop), r(mid), r((TAG_PX * w) / TAG_FONT, 10)].join(" ");
 }
 
 const escapeText = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -461,12 +474,12 @@ export function renderSvg(scene, indent = "") {
 	if (scene.timing) attrs.push("data-vpk-smil-arm", 'data-vpk-smil-stagger="0"');
 	// Opts the figure into the narrow-stage callouts (tags, legend, crop). A figure built before they existed has
 	// no attribute, so the CSS never hides its text labels without tags to replace them.
-	if (scene.tags.length) attrs.push("data-vpk-iso-narrow");
+	if (scene.tags.length) attrs.push(`data-vpk-iso-narrow="${narrowAttr(scene)}"`);
 	attrs.push(`viewBox="0 0 ${w} ${h}"`, 'fill="none"', 'xmlns="http://www.w3.org/2000/svg"', 'role="img"', `aria-label="${escapeAttr(scene.brief.label)}"`);
 	// The figure fills its frame, like B: the svg grows to MANUAL_MAX_ZOOM times its viewBox width (a wide page draws the 11-unit
-	// labels at up to 16 px, B's size) and no further, so a small figure is not blown up. A wide viewBox draws the tags and the
-	// mark discs small on a phone, so they scale up to the 9 px floor (rule 5).
-	const vars = [...(scene.crop ? [`--vpk-iso-crop-w: ${num(scene.crop.width)}%`, `--vpk-iso-crop-x: ${num(scene.crop.offset)}%`] : []), `--vpk-iso-w: ${Math.round(w * MANUAL_MAX_ZOOM)}px`, ...narrowScaleVars(scene, w)];
+	// labels at up to 16 px, B's size) and no further, so a small figure is not blown up. On a narrow stage the runtime sizes the
+	// tags and the mark discs in screen pixels (rule 5).
+	const vars = [`--vpk-iso-w: ${Math.round(w * MANUAL_MAX_ZOOM)}px`];
 	if (vars.length) attrs.push(`style="${vars.join("; ")}"`);
 	const body = [renderDefs(scene, `${indent}\t`), renderScene(scene, `${indent}\t`), renderLabels(scene, `${indent}\t`)].filter(Boolean);
 	return [`${indent}<svg ${attrs.join(" ")}>`, ...body, `${indent}</svg>`].join("\n");
@@ -500,10 +513,10 @@ function behaviorLabel(scene, title) {
 	return `${title}. Move the pointer over a part, or focus the figure and use the arrow keys, to lift it and read its name; Escape returns it to rest.`;
 }
 
-// The narrow-stage key to the numbered tags (and the dimension notes, whose text is hidden with the callouts).
+// The narrow-stage key to the numbered tags (and the dimension notes and the scale bar, whose text is hidden with the callouts).
 // `hidden` keeps it out of the page, and the accessibility tree, until the narrow-stage CSS shows it.
 function renderLegend(scene, indent) {
-	const notes = scene.annotations.filter(note => note.kind === "dimension" && note.text);
+	const notes = [...scene.annotations.filter(note => note.kind === "dimension"), ...scene.dims, ...(scene.scaleBar ? [scene.scaleBar] : [])].filter(note => note.text);
 	if (!scene.tags.length && !notes.length) return [];
 	return [
 		`${indent}<ol class="vpk-iso-legend" hidden data-vpk-review-ignore>`,

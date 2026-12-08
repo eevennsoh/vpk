@@ -6,7 +6,7 @@ import fs from "node:fs";
 import test from "node:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as core from "./core.mjs";
-import { renderRegion } from "./emit.mjs";
+import { FLOOR_PX, renderRegion, TAG_FONT, TAG_PX } from "./emit.mjs";
 import { blink, tagLines } from "./manual-runtime.mjs";
 import { REST_MOTION } from "./accent.mjs";
 import { ISO_CSS } from "./runtime-css.mjs";
@@ -118,6 +118,53 @@ test("explodeReducer: hover opens the full gap, leave closes it, a tap toggles; 
 	const input = explodeReducer(s, { type: "input", value: 0.9 }, cfg);
 	assert.deepEqual([input.committed, input.preview, input.live], [0.9, null, null]);
 	assert.equal(explodeReducer(input, { type: "change", value: 0.9 }, cfg).live, "gap 0.90");
+});
+
+// Narrow stages (illustrations.md § Narrow stages): the stage's width, against the label floor the build wrote, picks leaders or
+// tags; tags draw the svg at the crop, capped at the width where the labels just fit and centred on the drawing, with the tag
+// numeral at TAG_PX on screen. The state lives on the stage, so the svg stays the static art; a static figure is fitted too.
+test("narrow stage: below the label floor's width the stage takes tags, the cropped width and screen-sized numerals", async () => {
+	const scene = buildScene(EXEMPLAR);
+	const region = renderRegion(scene);
+	const [at, crop, mid] = /data-vpk-iso-narrow="([^"]+)"/.exec(region)[1].split(" ").map(Number);
+	assert.equal(at, Math.round(((FLOOR_PX * scene.viewBox[0]) / scene.font.size) * 10) / 10, "the floor width is FLOOR_PX × viewBox width / label font");
+	assert.ok(scene.crop && crop > 1 && mid > 0 && mid < 1, "a cropped figure");
+	let width = 1000;
+	const observers = [];
+	const setup = win => {
+		Object.defineProperty(win.HTMLElement.prototype, "clientWidth", { configurable: true, get() { return this.hasAttribute("data-vpk-iso-stage") ? width : 0; } });
+		win.ResizeObserver = class { constructor(fn) { observers.push(fn); } observe() {} };
+	};
+	for (const statics of [false, true]) {
+		const html = statics ? region.replace(/ data-vpk-iso-behavior="[^"]*"/, "") : region;
+		width = 1000;
+		observers.length = 0;
+		await withRuntime(html, async () => {
+			const stage = document.querySelector("[data-vpk-iso-stage]");
+			const svg = stage.querySelector("svg");
+			const art = svg.outerHTML;
+			const resize = w => { width = w; observers.forEach(fn => fn([])); };
+			assert.equal(stage.hasAttribute("data-vpk-iso-fit"), false, "1000 px: leaders");
+			resize(Math.ceil(at));
+			assert.equal(stage.hasAttribute("data-vpk-iso-fit"), false, "at the floor width: leaders (labels at 11 px)");
+			resize(Math.floor(at) - 1);
+			assert.equal(stage.hasAttribute("data-vpk-iso-fit"), true, "just under it: tags");
+			const w = (parseFloat(stage.style.getPropertyValue("--vpk-iso-fw")) * width) / 100;
+			assert.match(stage.style.getPropertyValue("--vpk-iso-fw"), /%$/, "a percentage of the stage, so the svg adds nothing to the plate's min-content width");
+			assert.ok(Math.abs(w - Math.min(crop * width, at)) < 0.01 && w <= at, "capped at the floor width, so the scene keeps its size across the swap");
+			assert.ok(Math.abs((parseFloat(stage.style.getPropertyValue("--vpk-iso-fx")) * width) / 100 - (width / 2 - w * mid)) < 0.01, "centred on the cropped drawing");
+			for (const phone of [390 - 73, 250]) {
+				resize(phone);
+				const sw = (parseFloat(stage.style.getPropertyValue("--vpk-iso-fw")) * phone) / 100;
+				assert.ok(Math.abs(sw - crop * phone) < 0.01, `${phone} px: the crop's width`);
+				const px = TAG_FONT * Number(stage.style.getPropertyValue("--vpk-iso-ftag")) * (sw / scene.viewBox[0]);
+				assert.ok(Math.abs(px - TAG_PX) < 0.01 && px >= FLOOR_PX, `${phone} px: the tag numeral renders at ${px.toFixed(2)} px`);
+			}
+			resize(1000);
+			assert.equal(stage.hasAttribute("data-vpk-iso-fit"), false, "wide again: leaders");
+			assert.equal(svg.outerHTML, art, "the svg is untouched (R9)");
+		}, setup);
+	}
 });
 
 async function withRuntime(region, run, setup = () => {}) {

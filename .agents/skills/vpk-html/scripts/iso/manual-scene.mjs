@@ -6,7 +6,7 @@
 
 import { iso } from "../anatomy/vendor/kit/iso-kit.mjs";
 import { pointInPolygon } from "./core.mjs";
-import { MANUAL_TAG_RADIUS, NARROW_STAGE_PX, NARROW_TEXT_FLOOR_PX, TAG_FONT } from "./emit.mjs";
+import { MANUAL_TAG_RADIUS, NARROW_MIN_STAGE_PX, TAG_FONT, TAG_PX } from "./emit.mjs";
 import { hullExtent, labelBox, spread } from "./layout.mjs";
 import { ISO_THRESHOLDS } from "./thresholds.mjs";
 
@@ -165,32 +165,40 @@ export function fitHeight(scene, rebuild) {
 
 // Narrow stage (r1.7/r1.8): each numbered tag is an ink disc in the free gutter beside the hull, on a straight 1 px
 // leader that ends in a dot on the part; it is drawn in the labels layer (never inside a part group or a clip window) and
-// the runtime drags the leader's last point with the part. The crop and the disc size depend on each other (the disc grows
-// with the zoom the crop gives, and the crop must hold the disc), so they are settled together in a few passes.
-const TAG_GAP = 10;
-const TAG_PASSES = 3;
+// the runtime drags the leader's last point with the part. The runtime draws the disc's numeral at TAG_PX on screen at any
+// stage width (emit.mjs narrowAttr), so in viewBox units the disc is largest on the narrowest stage, NARROW_MIN_STAGE_PX:
+// the rows and the clearance from the hull are laid out for that size, and a wider stage only draws the discs smaller in the
+// same places. The crop holds the drawing (its pad) and every disc where it sits, beside the hull at its own row, so a disc
+// beside a narrow part of the drawing needs no gutter the width of the widest; the crop and the disc size depend on each other
+// (the disc grows with the crop's span), so they are settled together in a few passes. The leader starts at the disc's
+// centre, under the disc, so it meets the disc at any size.
+const TAG_GAP = 8;
+// Between two discs in a column: clear of both discs' 1.5 px paper rings on the narrowest stage (about 3 px there).
+const TAG_SPACING = 8;
+const TAG_PASSES = 8;
 export function narrowTagLayout({ tags, labels, hull, width, height, xs, cropPad, minZoom }) {
 	if (!labels.length) return { tags, crop: null };
-	let pad = cropPad;
-	let box = [0, width];
-	let scale = 1;
+	const [lo, hi] = [Math.min(...xs) - cropPad, Math.max(...xs) + cropPad];
+	let box = [Math.max(0, lo), Math.min(width, hi)];
+	let radius = 0;
+	let rows = [];
 	for (let pass = 0; pass < TAG_PASSES; pass++) {
-		box = [Math.max(0, Math.min(...xs) - pad), Math.min(width, Math.max(...xs) + pad)];
-		scale = Math.max(1, Math.ceil(((NARROW_TEXT_FLOOR_PX * 1.05) / (TAG_FONT * (NARROW_STAGE_PX / (box[1] - box[0])))) * 100) / 100);
-		pad = Math.max(cropPad, 2 * MANUAL_TAG_RADIUS * scale + TAG_GAP + 4);
+		const span = width / (box[1] - box[0]) >= minZoom ? box[1] - box[0] : width;
+		radius = MANUAL_TAG_RADIUS * (TAG_PX / TAG_FONT) * (span / NARROW_MIN_STAGE_PX);
+		rows = labels.map((label, order) => ({ side: label.side, order, y: label.rowY }));
+		for (const side of ["left", "right"]) spread(rows.filter(row => row.side === side), radius + 2, height - radius - 2, 2 * radius + TAG_SPACING);
+		for (const row of rows) {
+			const [minX, maxX] = hullExtent(hull, row.y, radius + 2);
+			row.x = row.side === "left" ? minX - radius - TAG_GAP : maxX + radius + TAG_GAP;
+		}
+		const next = [Math.max(0, Math.min(lo, ...rows.map(row => row.x - radius - 2))), Math.min(width, Math.max(hi, ...rows.map(row => row.x + radius + 2)))];
+		const settled = Math.abs(next[0] - box[0]) + Math.abs(next[1] - box[1]) < 0.1;
+		box = next;
+		if (settled) break;
 	}
-	const radius = MANUAL_TAG_RADIUS * scale;
-	const rows = labels.map((label, order) => ({ side: label.side, order, y: label.rowY }));
-	for (const side of ["left", "right"]) spread(rows.filter(row => row.side === side), radius + 2, height - radius - 2, 2 * radius + 4);
 	const placed = tags.map((tag, index) => {
-		const row = rows[index];
-		const [minX, maxX] = hullExtent(hull, row.y, radius + 2);
-		const cx = row.side === "left" ? minX - radius - TAG_GAP : maxX + radius + TAG_GAP;
-		const disc = [Math.min(box[1] - radius - 2, Math.max(box[0] + radius + 2, cx)), row.y];
-		const [px, py] = tag.point;
-		const length = Math.hypot(px - disc[0], py - disc[1]) || 1;
-		const start = [disc[0] + ((px - disc[0]) / length) * (radius + 1), disc[1] + ((py - disc[1]) / length) * (radius + 1)];
-		return { ...tag, piece: -1, disc, start };
+		const disc = [Math.min(box[1] - radius - 2, Math.max(box[0] + radius + 2, rows[index].x)), rows[index].y];
+		return { ...tag, piece: -1, disc, start: disc };
 	});
 	const crop = width / (box[1] - box[0]) >= minZoom ? { width: Math.round((width / (box[1] - box[0])) * 1e3) / 10, offset: Math.round((-box[0] / (box[1] - box[0])) * 1e3) / 10 } : null;
 	return { tags: placed, crop };

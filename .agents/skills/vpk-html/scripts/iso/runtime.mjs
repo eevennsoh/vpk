@@ -624,10 +624,33 @@ export function createIsoRuntime(win, loop, core) {
 	win.addEventListener("afterprint", posePrint);
 	media?.addEventListener?.("change", posePrint);
 
+	// The narrow-stage callouts (illustrations.md § Narrow stages) of any labelled figure, interactive or static, refitted whenever
+	// the stage resizes. data-vpk-iso-narrow holds what the build derived (emit.mjs narrowAttr): the stage width below which a
+	// label would render under the 11 px floor, the crop (the svg's width per stage width), the cropped drawing's centre (a
+	// fraction of the svg's width) and the tag disc's scale × svg width. Below that width the svg is drawn
+	// at the crop's width but never wider than that width, so the scene keeps its size across the swap, centred on the drawing,
+	// and each numeral renders at 11.5 px. The width and offset are written as percentages of the stage: a percentage width gives the
+// svg (a replaced element) no min-content contribution, so the drawing never widens the plate or the page. The state and sizes go on the stage, never the svg, so its outerHTML stays the static
+	// art (R9); runtime-css applies them on screen only, so print and the lightbox keep the leader labels.
+	function fit(stage, svg) {
+		const [at, crop, mid, tag] = attr(svg, "narrow").split(" ").map(Number);
+		const set = (k, v) => stage.style.setProperty(`--vpk-iso-f${k}`, v);
+		const run = () => {
+			const width = stage.clientWidth;
+			const w = Math.min(crop, at / width);
+			if (stage.toggleAttribute("data-vpk-iso-fit", width > 0 && width < at)) set("w", `${100 * w}%`), set("x", `${50 - 100 * w * mid}%`), set("tag", tag / w / width);
+		};
+		run();
+		if (win.ResizeObserver) new win.ResizeObserver(run).observe(stage);
+	}
+
 	function scan() {
-		for (const stage of doc.querySelectorAll("[data-vpk-engine=\"iso-kit\"] [data-vpk-iso-stage][data-vpk-iso-behavior]")) {
+		for (const stage of doc.querySelectorAll("[data-vpk-engine=\"iso-kit\"] [data-vpk-iso-stage]")) {
 			if (seen.has(stage)) continue;
 			seen.add(stage);
+			const svg = find(stage, "narrow");
+			if (svg) fit(stage, svg);
+			if (!attr(stage, "behavior")) continue;
 			try {
 				mount(stage);
 			} catch (error) {

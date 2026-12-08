@@ -2,7 +2,7 @@
 
 Owner of accessibility for story documents: the baseline, control names and tooltips, hit targets, hidden chrome per mode, focus and reduced motion. The kit implements every rule; load this when you add a control or figure, hide or show chrome, touch motion, or check a capture. Back to [SKILL.md](../SKILL.md).
 
-Every story keeps this baseline, which the kit ships and your figures must not break: `<main>` and `<nav>`; one `<h1>`, then one `<h2>` per chapter; meaningful images and SVG carry alt text or an accessible name, decorative ones `aria-hidden="true"`; text 4.5:1, large text and UI marks 3:1 in both themes; readable down to 320px; print never clips content.
+Every story keeps this baseline, which the kit ships and your figures must not break: `<main>` and `<nav>`; one `<h1>`, then one `<h2>` per chapter; meaningful images and SVG carry alt text or an accessible name, decorative ones `aria-hidden="true"`; text 4.5:1, large text and UI marks 3:1 in both themes; readable down to 320px; print never clips content. Figure text never renders under 11 px on screen: a flat chart or a story stage scrolls the drawing sideways, and an iso-kit figure on its own page or in any other document swaps its leader labels for numbered tags (11.5 px numerals) and an 11 px legend wherever the stage is too narrow for 11 px labels ([illustrations § Narrow stages](illustrations.md#7-using-the-kit)).
 
 ## Name icon buttons with aria-label and show the tooltip from data-tip
 
