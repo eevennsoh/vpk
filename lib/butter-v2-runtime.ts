@@ -7,7 +7,9 @@ const localOrigin = `https?://${localAuthority}`;
 const authorityPattern = new RegExp(`^${localAuthority}$`, "u");
 const originPattern = new RegExp(`^${localOrigin}$`, "u");
 
+const FULL_BUTTER_PATH = "/teamwork/jira/full-butter";
 const BUTTER_V2_RUNTIME_ENTRY = `${runtimeBase}/index.html`;
+const GALLERY_RUNTIME_ENTRY = `${runtimeBase}${FULL_BUTTER_PATH}`;
 
 export interface ButterV2SearchParams {
 	item?: string | string[];
@@ -24,7 +26,9 @@ export async function resolveButterV2FrameSrc(setting: string, { item, role }: R
 	const origin = resolveButterV2RuntimeOrigin(setting);
 	if (!origin) return undefined;
 
-	const ready = await fetch(new URL(BUTTER_V2_RUNTIME_ENTRY, origin), {
+	const usesGalleryRoute = new URL(setting).pathname.replace(/\/$/u, "") === GALLERY_RUNTIME_ENTRY;
+	const entry = usesGalleryRoute ? GALLERY_RUNTIME_ENTRY : BUTTER_V2_RUNTIME_ENTRY;
+	const ready = await fetch(new URL(entry, origin), {
 		method: "HEAD",
 		cache: "no-store",
 		redirect: "error",
@@ -35,7 +39,8 @@ export async function resolveButterV2FrameSrc(setting: string, { item, role }: R
 	const params = new URLSearchParams();
 	if (typeof item === "string") params.set("item", item);
 	if (typeof role === "string") params.set("role", role);
-	return `${BUTTER_V2_RUNTIME_ENTRY}#/teamwork/jira/full-butter${params.size ? `?${params}` : ""}`;
+	const framePath = usesGalleryRoute ? entry : `${entry}#${FULL_BUTTER_PATH}`;
+	return `${framePath}${params.size ? `?${params}` : ""}`;
 }
 
 export function isLocalButterV2Request(headers: Pick<Headers, "get">): boolean {

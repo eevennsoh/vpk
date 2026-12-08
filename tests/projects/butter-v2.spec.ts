@@ -55,6 +55,34 @@ test("Full Butter switches views and opens a work item inside VPK", async ({ pag
 	await expect(page).toHaveURL(itemUrl);
 });
 
+test("the gallery Filter keeps its search divider through theme changes", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(90_000);
+
+	await page.emulateMedia({ colorScheme: "light" });
+	await page.goto(appUrl("/butter-v2"));
+	const iframe = 'iframe[title="Full Butter"]';
+	const frameSource = await page.locator(iframe).getAttribute("src");
+	test.skip(frameSource !== "/prototypes/butter/teamwork/jira/full-butter", "Requires the gallery build.");
+	const workspace = page.frameLocator(iframe);
+	const account = workspace.getByRole("button", { name: "Account", exact: true });
+	const filter = workspace.getByRole("button", { name: "Filter", exact: true });
+	const divider = workspace.locator('[data-component="FilterFieldSearchB4"]').filter({
+		has: workspace.getByPlaceholder("Search filters", { exact: true }),
+	});
+
+	for (const [mode, label] of [["light", "Light theme"], ["dark", "Dark theme"]]) {
+		await account.click({ timeout: 30_000 });
+		await workspace.getByText(label, { exact: true }).click();
+		await expect(workspace.locator("html")).toHaveAttribute("data-color-mode", mode);
+		await filter.click();
+		await expect(divider).toHaveCSS("border-bottom-width", "1px");
+		await expect(divider).toHaveCSS("border-bottom-style", "solid");
+		await workspace.getByPlaceholder("Search filters", { exact: true }).press("Escape");
+		await expect(divider).toBeHidden();
+	}
+});
+
 test("Butter v2 gives the summary back its space and exposes editing on hover or focus", async ({ page }) => {
 	await page.goto(appUrl("/preview/projects/butter-v2"));
 	const row = page.getByRole("row").filter({ hasText: "DEMO-101" });
