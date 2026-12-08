@@ -16,13 +16,20 @@ export interface ButterV2SearchParams {
 	role?: string | string[];
 }
 
+export function getButterV2QueryString({ item, role }: Readonly<ButterV2SearchParams>): string {
+	const params = new URLSearchParams();
+	if (typeof item === "string") params.set("item", item);
+	if (typeof role === "string") params.set("role", role);
+	return params.size ? `?${params}` : "";
+}
+
 export function resolveButterV2RuntimeOrigin(value: string | undefined): string | undefined {
 	if (!value || !URL.canParse(value)) return undefined;
 	const { origin, protocol } = new URL(value);
 	return (protocol === "http:" || protocol === "https:") && isLoopbackOrigin(origin) ? origin : undefined;
 }
 
-export async function resolveButterV2FrameSrc(setting: string, { item, role }: Readonly<ButterV2SearchParams>): Promise<string | undefined> {
+export async function resolveButterV2FrameSrc(setting: string, searchParams: Readonly<ButterV2SearchParams>): Promise<string | undefined> {
 	const origin = resolveButterV2RuntimeOrigin(setting);
 	if (!origin) return undefined;
 
@@ -36,11 +43,8 @@ export async function resolveButterV2FrameSrc(setting: string, { item, role }: R
 	}).then((response) => response.ok, () => false);
 	if (!ready) return undefined;
 
-	const params = new URLSearchParams();
-	if (typeof item === "string") params.set("item", item);
-	if (typeof role === "string") params.set("role", role);
 	const framePath = usesGalleryRoute ? entry : `${entry}#${FULL_BUTTER_PATH}`;
-	return `${framePath}${params.size ? `?${params}` : ""}`;
+	return `${framePath}${getButterV2QueryString(searchParams)}`;
 }
 
 export function isLocalButterV2Request(headers: Pick<Headers, "get">): boolean {
