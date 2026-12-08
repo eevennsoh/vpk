@@ -62,7 +62,6 @@ Next.js 16 (React 19, Tailwind CSS v4) + Express backend with AI SDK (Vercel), A
 | React composition patterns | `~/.agents/skills/vercel-composition-patterns/rules/` |
 | React/Next.js performance rules | `~/.agents/skills/vercel-react-best-practices/rules/` |
 | Motion-effect naming | `~/.agents/skills/animation-vocabulary/SKILL.md` |
-| AGENTS.md best practices | `~/.agents/skills/claude-md-improver/references/` |
 
 **External Documentation** — fetch via tools when needed:
 

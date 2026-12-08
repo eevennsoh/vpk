@@ -165,8 +165,7 @@ the primary checkout, worktrees with a matching tool-process cwd, the
 Portless proxy, other worktrees' routes, `atlassian-otel-collector`, Jamf,
 osquery, Apple `ecosystem*` services, or merely similar process names. The sweep
 resolves the primary checkout from `VPK_REPO_ROOT` or the current Git checkout,
-then enumerates registered worktrees through `git worktree list`. Superset
-worktrees remain an additional discovered cache family.
+then enumerates registered worktrees through `git worktree list`.
 
 The idle-stack pass additionally keeps a Codex Desktop worktree unless the
 thread-recency probe finds every thread for its cwd idle. Other sweep guards,
