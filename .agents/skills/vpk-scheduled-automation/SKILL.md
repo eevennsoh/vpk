@@ -186,9 +186,9 @@ node scripts/automation-merge-eligibility.mjs --pr <number> --repo <owner>/<repo
 base, non-draft, the file allow/deny lists, and the 300-line cap. In short,
 only edits to existing READMEs (outside `public/` and `app/`), a shrinking
 `eslint-suppressions.json`, and the regenerated `repo-map.json` and skills
-`INDEX.md` beside them qualify; tests and all other code always need a human. The policy lives as data at the
-top of that script; do not restate or loosen it here. The separate
-`automation-merge` job decides whether to merge; labelling grants nothing more.
+`INDEX.md` beside them qualify for the deterministic merger. The policy lives
+at the top of that script. The separate `automation-merge` job reviews other
+candidates under its own merge policy and decides whether to merge.
 
 Report the PR URL, branch, commit, validation state, eligibility label, and
 reviewer focus. A producer job stops at review-ready PR handoff. Never merge,
