@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { UI_CHART_COMPONENTS, CUSTOM_COMPONENTS, UI_COMPONENTS, BLOCK_COMPONENTS, PROJECT_COMPONENTS, ART_COMPONENTS, UTILITY_COMPONENTS, VISUAL_COMPONENTS, findComponent } from "@/app/data/components";
 import { ComponentDoc } from "@/components/website/component-doc/page";
-import type { ButterV2SearchParams } from "@/lib/butter-v2-runtime";
+import { getButterV2QueryString, type ButterV2SearchParams } from "@/lib/butter-v2-runtime";
 import { getComponentPageTitle } from "@/lib/project-page-title";
 
 interface PageProps {
@@ -108,7 +108,7 @@ export default async function ComponentDetailPage({ params, searchParams }: Page
 
 	if (process.env.NODE_ENV === "development" && category === "projects" && slug === "butter-v2") {
 		const { ButterV2Workspace } = await import("@/components/projects/butter-v2/workspace");
-		const projectHref = "/butter-v2";
+		const projectHref = `/butter-v2${getButterV2QueryString(await searchParams)}`;
 		return (
 			<ComponentDoc
 				component={component}
