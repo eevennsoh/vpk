@@ -524,6 +524,37 @@ test("collectStatus reads Rex session and window labels when only REX_BLOCK is s
 	assert.deepEqual(calls.map(([command]) => command), ["herdr", "herdr"]);
 });
 
+test("remote status JSON preserves confirmed Rex surfaces when one listing is unavailable", async (t) => {
+	const fixture = fixtureCheckout();
+	t.after(() => fs.rmSync(fixture.root, { recursive: true, force: true }));
+	const { runCommand: base } = fakeRunner(fixture);
+	const unavailable = [
+		["timed-out window listing", { ok: false, code: null, stdout: "", stderr: "" }],
+		["invalid window listing", { ok: true, code: 0, stdout: '{"windows":{}}', stderr: "" }],
+	];
+
+	for (const [name, windowResult] of unavailable) {
+		await t.test(name, async () => {
+			const runCommand = async (command, args) => {
+				if (command !== "rex") return base(command, args);
+				if (args[0] === "window") return windowResult;
+				return { ok: true, code: 0, stdout: '{"sessions":[{"label":"vpk-feat-alpha"}]}', stderr: "" };
+			};
+			let output = "";
+			const status = await main(["--all", "--json"], {
+				cwd: fixture.root,
+				env: { REX_BLOCK: "block:planner" },
+				runCommand,
+				now: NOW,
+				stdout: { write: (chunk) => { output += chunk; } },
+			});
+			assert.equal(status, 0);
+			const open = Object.fromEntries(JSON.parse(output).tasks.map((task) => [task.name, task.surfaceOpen]));
+			assert.deepEqual(open, { "vpk-feat-alpha": true, "vpk-fix-beta": null, "vpk-research-gamma": null });
+		});
+	}
+});
+
 test("a gh failure reads unknown and never throws", async () => {
 	const fixture = fixtureCheckout();
 	const { result, byName } = await statusOf(fixture, { gh: "fail" });
