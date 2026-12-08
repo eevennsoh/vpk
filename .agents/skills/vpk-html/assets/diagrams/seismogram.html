@@ -2023,6 +2023,17 @@ section,
 		return own;
 	}
 
+	// The matrix from a chart's own units to the screen. An outermost svg's getScreenCTM() is that in every engine; a nested
+	// svg's (a story's stage) is not: Chromium and WebKit include the svg's own viewBox, Firefox leaves it out. So a nested
+	// chart is read through an untransformed child, whose matrix includes it everywhere.
+	function chartScreenCTM(chart) {
+		if (!chart.ownerSVGElement) return chart.getScreenCTM();
+		const probe = chart.appendChild(document.createElementNS(SVG_NS, "g"));
+		const matrix = probe.getScreenCTM();
+		probe.remove();
+		return matrix;
+	}
+
 	// The pointed mark's cue on top (references/charts.md): a mark drawn later paints its hairline over half of the pointed
 	// mark's ink edge where marks touch, so while a point is active its edges are drawn again in a layer after every mark
 	// (data-vpk-edge-layer, empty at rest): a face's or arrowhead's ink edge, a line's or cell's casing and accent stroke.
@@ -2030,7 +2041,7 @@ section,
 	const EDGE_STROKE = ["strokeWidth", "strokeLinejoin", "strokeLinecap", "strokeMiterlimit", "strokeDasharray", "strokeDashoffset"];
 	function paintEdges(chart, layer, point, ownCasing) {
 		layer.replaceChildren();
-		const toChart = chart.getScreenCTM();
+		const toChart = chartScreenCTM(chart);
 		if (!toChart) return;
 		const fromChart = toChart.inverse();
 		const targets = point.matches("g") ? [...point.querySelectorAll("[data-vpk-face], [data-vpk-arrowhead], [data-vpk-line], [data-vpk-cell]")] : [point];
@@ -2063,7 +2074,7 @@ section,
 	// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
 	function buildHitAreas(chart, points, layer, wire) {
 		const box = chart.viewBox && chart.viewBox.baseVal;
-		const screen = chart.getScreenCTM();
+		const screen = chartScreenCTM(chart);
 		if (!box || !box.width || !screen) return 0;
 		const scale = Math.hypot(screen.a, screen.b);
 		if (!scale) return 0;
@@ -2227,10 +2238,11 @@ section,
 	// The drawing's least width (references/charts.md § Narrow screens): the page CSS's min-width, raised to what puts the
 	// chart's smallest label (font size times its own transforms, in viewBox units) at MIN_LABEL px, so a narrow figure
 	// scrolls a little further instead of shrinking its labels. Worked out per chart from its viewBox and labels; a figure
-	// that is already wider than this is unchanged.
-	function fitLabels(chart) {
+	// that is already wider than this is unchanged. A chart nested in its frame's own svg (a story's stage) is measured in
+	// that svg's units, so the frame's least width comes out the same whatever size the stage is drawn at now.
+	function leastWidth(chart, frame) {
 		const box = chart.viewBox && chart.viewBox.baseVal;
-		if (!box || !box.width) return;
+		if (!box || !box.width) return 0;
 		let smallest = Infinity;
 		for (const text of chart.querySelectorAll("text, tspan")) {
 			if (!text.getClientRects().length || !text.textContent.trim()) continue;
@@ -2242,34 +2254,51 @@ section,
 			const size = parseFloat(getComputedStyle(text).fontSize) * scale;
 			if (size > 0) smallest = Math.min(smallest, size);
 		}
-		if (smallest === Infinity) return;
-		const least = Math.ceil((box.width * MIN_LABEL) / smallest);
-		if (least > (parseFloat(getComputedStyle(chart).minWidth) || 0)) chart.style.minWidth = least + "px";
+		if (smallest === Infinity) return 0;
+		if (frame === chart) return Math.ceil((box.width * MIN_LABEL) / smallest);
+		const outer = chart.ownerSVGElement;
+		const inner = chartScreenCTM(chart);
+		const at = outer && outer.getScreenCTM();
+		const width = outer && outer.viewBox.baseVal && outer.viewBox.baseVal.width;
+		if (!inner || !at || !width) return 0;
+		return Math.ceil((width * MIN_LABEL) / (smallest * (Math.hypot(inner.a, inner.b) / Math.hypot(at.a, at.b))));
+	}
+	function fitLabels(chart, frame) {
+		const least = leastWidth(chart, frame);
+		if (least > (parseFloat(getComputedStyle(frame).minWidth) || 0)) frame.style.minWidth = least + "px";
 	}
 
 	// A figure narrower than its chart scrolls sideways (references/charts.md § Narrow screens): it becomes a named region that
 	// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
 	// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
-	// rule sets every p to 17 px body type. Returns the update to run on resize.
-	function setupScroll(chart) {
-		const figure = chart.parentElement;
-		if (!figure || !figure.classList.contains("chart-figure")) return () => {};
-		fitLabels(chart);
-		const hint = document.createElement("div");
-		hint.className = "vpk-chart-scroll-hint";
-		hint.setAttribute("aria-hidden", "true");
-		hint.hidden = true;
-		const back = document.createElement("span");
-		back.className = "vpk-chart-scroll-hint__back";
-		back.textContent = "← ";
-		const on = document.createElement("span");
-		on.className = "vpk-chart-scroll-hint__on";
-		on.textContent = " →";
-		hint.append(back, "Scroll sideways for more", on);
-		figure.insertBefore(hint, chart);
-		const name = (chart.getAttribute("aria-label") || "Chart") + ", scrolls sideways";
+	// rule sets every p to 17 px body type. On a chart page the figure is the chart's own .chart-figure and the frame (the
+	// box whose min-width is raised) the chart. A story passes { figure, frame }: its drawings share one figure (the stage)
+	// and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true), as it
+	// shows) widens the frame, names the region and aims; take(false) by that drawing gives the figure back at rest.
+	function setupScroll(chart, shared) {
+		const figure = shared ? shared.figure : chart.parentElement;
+		const frame = shared ? shared.frame : chart;
+		if (!figure || !frame || (!shared && !figure.classList.contains("chart-figure"))) return { update() {}, take() {}, reveal() {} };
+		let active = !shared;
+		if (active) fitLabels(chart, frame);
+		let hint = shared ? figure.querySelector(":scope > .vpk-chart-scroll-hint") : null;
+		if (!hint) {
+			hint = document.createElement("div");
+			hint.className = "vpk-chart-scroll-hint";
+			hint.setAttribute("aria-hidden", "true");
+			hint.hidden = true;
+			const back = document.createElement("span");
+			back.className = "vpk-chart-scroll-hint__back";
+			back.textContent = "← ";
+			const on = document.createElement("span");
+			on.className = "vpk-chart-scroll-hint__on";
+			on.textContent = " →";
+			hint.append(back, "Scroll sideways for more", on);
+			figure.insertBefore(hint, frame);
+		}
+		const named = () => (chart.getAttribute("aria-label") || (chart.ownerSVGElement && chart.ownerSVGElement.getAttribute("aria-label")) || "Chart") + ", scrolls sideways";
 		let aimed = false;
-		let frame = 0;
+		let frameRequest = 0;
 		function aim() {
 			const visible = figure.getBoundingClientRect();
 			const focal = [...chart.querySelectorAll("[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
@@ -2289,20 +2318,33 @@ section,
 			else if (mark.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - mark.left;
 		}
 
+		// A story's point reached by keyboard comes fully into view (the least scroll, with up to 24 px to spare): focus alone
+		// leaves a mark that is partly in view where it is.
+		function reveal(mark) {
+			if (!shared || !active || !figure.hasAttribute("data-vpk-scroll")) return;
+			const visible = figure.getBoundingClientRect();
+			const box = mark.getBoundingClientRect();
+			const margin = Math.max(0, Math.min(24, (visible.width - box.width) / 2));
+			if (box.width > visible.width) figure.scrollLeft += box.left - visible.left;
+			else if (box.right > visible.right - margin) figure.scrollLeft += box.right - visible.right + margin;
+			else if (box.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - box.left;
+		}
+		function rest() {
+			for (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
+			hint.hidden = true;
+		}
 		function update() {
-			frame = 0;
+			frameRequest = 0;
+			if (!active) return;
 			const room = figure.scrollWidth - figure.clientWidth;
 			if (room <= 1) {
-				if (figure.hasAttribute("data-vpk-scroll")) {
-					for (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
-					hint.hidden = true;
-				}
+				if (figure.hasAttribute("data-vpk-scroll")) rest();
 				return;
 			}
 			if (!figure.hasAttribute("data-vpk-scroll")) {
 				figure.setAttribute("tabindex", "0");
 				figure.setAttribute("role", "region");
-				figure.setAttribute("aria-label", name);
+				figure.setAttribute("aria-label", named());
 				hint.hidden = false;
 			}
 			if (!aimed) {
@@ -2312,18 +2354,42 @@ section,
 			figure.setAttribute("data-vpk-scroll", figure.scrollLeft <= 1 ? "start" : figure.scrollLeft >= room - 1 ? "end" : "middle");
 		}
 		figure.addEventListener("scroll", () => {
-			if (!frame) frame = requestAnimationFrame(update);
+			if (active && !frameRequest) frameRequest = requestAnimationFrame(update);
 		}, { passive: true });
 		update();
-		return update;
+		// A drawing that takes the figure starts it from the left, with no offset left from the drawing before, widens the frame
+		// to its own least width and renames the region (focus on the region stays put); giving it back leaves no trace.
+		function take(on) {
+			if (!shared) return;
+			if (on) {
+				active = true;
+				figure.vpkScrollOwner = chart;
+				aimed = false;
+				frame.style.minWidth = "";
+				figure.scrollLeft = 0;
+				fitLabels(chart, frame);
+				if (figure.hasAttribute("data-vpk-scroll")) figure.setAttribute("aria-label", named());
+				update();
+				return;
+			}
+			active = false;
+			if (figure.vpkScrollOwner !== chart) return;
+			figure.vpkScrollOwner = null;
+			frame.style.minWidth = "";
+			figure.scrollLeft = 0;
+			rest();
+		}
+		return { update, take, reveal };
 	}
 
 	// Mounts the runtime on one chart root. A page mounts every [data-vpk-chart] root as it loads; a story mounts each flat
 	// step figure itself (scripts/story/story-figure-points.js) with { roving: true }: then the chart is one Tab stop, the
 	// point focused last, and the arrow keys walk its points. The handle rebuilds the hit areas (refresh, for a drawing that
-	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable).
+	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable). A story
+	// also passes scroll: { figure, frame } (setupScroll): the handle's least() is the frame width that holds the chart's
+	// labels at MIN_LABEL px, and scroll(on) makes the chart the one that owns that figure's scrolling, or gives it back.
 	let mounted = 0;
-	function mount(chart, { roving = false } = {}) {
+	function mount(chart, { roving = false, scroll = null } = {}) {
 		const tooltip = ensureTooltip(chart, mounted++);
 		addHitStrokes(chart);
 		const ownCasing = addCasings(chart);
@@ -2413,6 +2479,7 @@ section,
 					syncStops();
 				}
 				if (hovered === point && active === point) return;
+				scroller.reveal(point);
 				show(point, null);
 			});
 			point.addEventListener("blur", () => hide(point));
@@ -2445,17 +2512,17 @@ section,
 		};
 		const settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
 		(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
-		const updateScroll = setupScroll(chart);
+		const scroller = setupScroll(chart, scroll);
 		if (typeof ResizeObserver === "function") {
 			new ResizeObserver(() => {
-				updateScroll();
+				scroller.update();
 				clearTimeout(timer);
 				timer = setTimeout(() => {
-					const screen = chart.getScreenCTM();
+					const screen = chartScreenCTM(chart);
 					const scale = screen ? Math.hypot(screen.a, screen.b) : 0;
 					if (builtAt && scale && Math.abs(scale - builtAt) / builtAt > 0.1) build();
 				}, 150);
-			}).observe(chart.parentElement || chart);
+			}).observe(scroll ? scroll.figure : chart.parentElement || chart);
 		}
 
 		toggles.forEach(toggle => {
@@ -2480,6 +2547,8 @@ section,
 				tabbable = !!on;
 				if (roving) syncStops();
 			},
+			least: () => leastWidth(chart, scroll ? scroll.frame : chart),
+			scroll: on => scroller.take(!!on),
 		});
 	}
 

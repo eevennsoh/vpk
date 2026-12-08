@@ -262,9 +262,11 @@ export function buildStepFigures(steps, { heroLabel, root = SKILL } = {}) {
 	const label = figures[stepFigures[0]].label;
 	const hero = `<div class="story-figures" data-vpk-figure="${STORY_FIGURES_ID}" data-hero-time="${steps[0].time}" data-story-figure-index="${stepFigures[0]}">
 <div class="iso-stage story-figures-stage">
+<div class="story-figures-frame">
 <svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escape(label)}">
 ${layers}
 </svg>
+</div>
 </div>
 </div>`;
 	const iso = figures.some(({ svg }) => scanTags(svg).some(tag => isOpen(tag, 'svg') && parseAttributes(tag).some(({ name }) => name === 'data-vpk-iso')));

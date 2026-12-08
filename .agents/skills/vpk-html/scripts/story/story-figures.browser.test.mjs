@@ -469,3 +469,183 @@ for (const slug of EXAMPLES) {
 		}
 	});
 }
+
+// Waits until the stage has kept its size, band and scroll state for 400 ms (a mode change resizes the stage, and the
+// band is measured 150 ms after a resize).
+const settleStage = page => page.evaluate(() => new Promise(resolve => {
+	const stage = document.querySelector('#story-hero .story-figures-stage');
+	const read = () => JSON.stringify([stage.clientWidth, stage.clientHeight, stage.scrollWidth, stage.getAttribute('style'), stage.dataset.vpkScroll, document.body.getAttribute('style')]);
+	let last = read(), since = performance.now();
+	const tick = () => {
+		const now = read();
+		if (now !== last) { last = now; since = performance.now(); }
+		if (performance.now() - since >= 400) resolve();
+		else requestAnimationFrame(tick);
+	};
+	requestAnimationFrame(tick);
+}));
+
+// The shown flat drawing as rendered: its smallest label in px (font size × the drawing's scale on screen), whether the
+// stage scrolls sideways and how it names itself, and whether the page scrolls sideways.
+const labelState = page => page.evaluate(() => {
+	const svg = document.querySelector('#story-hero [data-story-live] > svg');
+	const stage = document.querySelector('#story-hero .story-figures-stage');
+	const hint = stage.querySelector(':scope > .vpk-chart-scroll-hint');
+	const sizes = svg ? [...svg.querySelectorAll('text, tspan')].filter(text => text.textContent.trim() && text.getClientRects().length).map(text => {
+		const ctm = text.getScreenCTM();
+		return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(ctm.a, ctm.b);
+	}) : [];
+	return {
+		live: Boolean(svg),
+		smallest: sizes.length ? Math.min(...sizes) : null,
+		pageSideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+		scrolls: stage.scrollWidth > stage.clientWidth + 1,
+		role: stage.getAttribute('role'),
+		tabindex: stage.getAttribute('tabindex'),
+		name: stage.getAttribute('aria-label') ?? '',
+		drawingName: document.querySelector('#story-hero svg[data-story-figures]').getAttribute('aria-label') ?? '',
+		hintShown: Boolean(hint && !hint.hidden && hint.getBoundingClientRect().width > 0),
+		// Space between the hint and the frame that shows the drawing (the hint sits directly above it).
+		hintGap: hint ? document.querySelector('#story-hero .story-figures-frame').getBoundingClientRect().top - hint.getBoundingClientRect().bottom : null,
+		// Whether the stage svg, and so every drawing in it, lies wholly inside the figure card.
+		insideCard: (() => {
+			const card = document.querySelector('.story-figure').getBoundingClientRect();
+			const box = document.querySelector('#story-hero svg[data-story-figures]').getBoundingClientRect();
+			return box.left >= card.left - 0.5 && box.right <= card.right + 0.5 && box.top >= card.top - 0.5 && box.bottom <= card.bottom + 0.5;
+		})(),
+		reading: document.querySelector('.story-reading').getBoundingClientRect().width,
+	};
+});
+
+// A live flat drawing never renders a label under 11 px (story-modes.md § Live step figures, quality-gates.md § Flat chart
+// AAA): at 1280, 390 and 320 px, in both themes and every mode, each step's drawing holds its smallest label at 11 px or
+// more, by a wider figure column where the layout has room and otherwise by the stage scrolling sideways as the chart’s
+// own page does, as a named, focusable region with the hint directly above the drawing; the page itself never scrolls
+// sideways. At 1280 px every mode sets the text beside the figure, and there the drawing fits whole inside the card with
+// no scroll region while the text keeps its 380 px.
+for (const slug of EXAMPLES) {
+	for (const [width, height] of [[1280, 900], [390, 844], [320, 844]]) {
+		test(`${slug}: at ${width} px the live drawing’s smallest label renders at 11 px or more in every mode, step and theme`, { skip, timeout: 240000 }, async t => {
+			const { chromium } = await import('@playwright/test');
+			const browser = await chromium.launch();
+			try {
+				for (const theme of ['light', 'dark']) {
+					await t.test(theme, async () => {
+						const { page, errors, model } = await openExample(browser, slug, { viewport: { width, height }, colorScheme: theme, reducedMotion: 'reduce' });
+						await page.evaluate(theme => document.documentElement.setAttribute('data-theme', theme), theme);
+						let live = 0;
+						for (const mode of MODES) {
+							await page.evaluate(mode => window.__vpkStory.setMode(mode), mode);
+							for (let index = 0; index < model.figures.length; index++) {
+								await selectAndSettle(page, index);
+								await settleStage(page);
+								const state = await labelState(page);
+								const where = `${slug} ${width} px ${theme} ${mode} step ${index + 1}`;
+								assert.equal(state.pageSideways, false, `${where}: the page does not scroll sideways`);
+								if (!state.live) continue;
+								live += 1;
+								assert.ok(state.smallest >= 10.99, `${where}: the smallest label renders at 11 px or more (${state.smallest.toFixed(2)} px)`);
+								if (width === 1280) {
+									assert.equal(state.scrolls, false, `${where}: the drawing fits beside the text without scrolling`);
+									assert.ok(state.insideCard, `${where}: the drawing lies wholly inside the card`);
+									assert.ok(state.reading >= 379.5, `${where}: the text column keeps 380 px (${state.reading.toFixed(1)} px)`);
+								}
+								if (state.scrolls) {
+									assert.ok(state.hintGap >= -0.5 && state.hintGap <= 12, `${where}: the hint sits directly above the drawing (${state.hintGap.toFixed(1)} px)`);
+									assert.equal(state.role, 'region', `${where}: the scrolling stage is a region`);
+									assert.equal(state.tabindex, '0', `${where}: the scrolling stage takes focus`);
+									assert.equal(state.name, `${state.drawingName}, scrolls sideways`, `${where}: the region is named after the drawing and says it scrolls`);
+									assert.ok(state.hintShown, `${where}: a hint says there is more to the side`);
+								} else {
+									assert.equal(state.role, null, `${where}: a stage that fits is no region`);
+								}
+							}
+						}
+						assert.ok(live > 0, `${slug} ${width} px ${theme}: some step shows a live drawing`);
+						// A mark reached by keyboard comes into view in a scrolling stage.
+						await page.evaluate(() => window.__vpkStory.setMode('page'));
+						await selectAndSettle(page, 0);
+						await settleStage(page);
+						await page.evaluate(() => document.querySelector('#story-hero [data-story-live] [data-vpk-point][tabindex="0"]').focus());
+						await page.keyboard.press('End');
+						const reached = await page.evaluate(() => {
+							const stage = document.querySelector('#story-hero .story-figures-stage').getBoundingClientRect();
+							const mark = document.activeElement.getBoundingClientRect();
+							return { point: document.activeElement.matches('[data-vpk-point]'), inView: mark.width > stage.width || (mark.left >= stage.left - 1 && mark.right <= stage.right + 1) };
+						});
+						assert.deepEqual(reached, { point: true, inView: true }, `${slug} ${width} px ${theme}: End reaches the last mark and it is in view`);
+						assert.deepEqual(errors, [], 'no console or page errors');
+						await page.close();
+					});
+				}
+			} finally {
+				await browser.close();
+			}
+		});
+	}
+}
+
+// The same drawing in every engine (chart-runtime.mjs, chartScreenCTM): a story's drawing is an svg nested in the stage's,
+// and engines disagree on whether that svg's own getScreenCTM() includes its viewBox (Firefox leaves it out), so the runtime
+// never reads it. In Chromium, WebKit and Firefox each step's frame comes out the same width within 1 px, at 1280 × 720 every
+// step fits with no scroll region, the smallest label is 11 px or more, and the shown drawing's hit areas sit on their marks;
+// in the card at 1024 px a scrolling stage's hint reads 12 px or more in from the card's edge.
+for (const slug of EXAMPLES) {
+	test(`${slug}: Chromium, WebKit and Firefox give every step the same frame, the 1280 px fit and hit areas on their marks`, { skip, timeout: 300000 }, async t => {
+		const playwright = await import('@playwright/test');
+		const frames = new Map();
+		for (const engine of ['chromium', 'webkit', 'firefox']) {
+			await t.test(engine, async () => {
+				const browser = await playwright[engine].launch();
+				try {
+					for (const [width, height] of [[1280, 720], [1024, 768], [390, 844]]) {
+						const { page, errors, model } = await openExample(browser, slug, { viewport: { width, height }, reducedMotion: 'reduce' });
+						for (let index = 0; index < model.figures.length; index++) {
+							await selectAndSettle(page, index);
+							await settleStage(page);
+							const state = await labelState(page);
+							if (!state.live) continue;
+							const where = `${slug} ${engine} ${width} px step ${index + 1}`;
+							const extra = await page.evaluate(() => {
+								const svg = document.querySelector('#story-hero [data-story-live] > svg');
+								const frame = document.querySelector('#story-hero .story-figures-frame');
+								const card = document.querySelector('.story-figure');
+								const hint = document.querySelector('#story-hero .story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint');
+								const offMarks = [...svg.querySelectorAll('[data-vpk-hit-area]')].filter(area => {
+									const mark = area.vpkPoint.getBoundingClientRect();
+									const hit = area.getBoundingClientRect();
+									const x = mark.left + mark.width / 2, y = mark.top + mark.height / 2;
+									return !(x >= hit.left - 0.5 && x <= hit.right + 0.5 && y >= hit.top - 0.5 && y <= hit.bottom + 0.5);
+								}).length;
+								let hintInset = null;
+								if (hint && !hint.hidden && parseFloat(getComputedStyle(card).paddingTop) > 0) {
+									const range = document.createRange();
+									range.selectNodeContents(hint);
+									hintInset = range.getBoundingClientRect().left - card.getBoundingClientRect().left;
+								}
+								return { frame: frame.getBoundingClientRect().width, areas: svg.querySelectorAll('[data-vpk-hit-area]').length, offMarks, hintInset };
+							});
+							assert.ok(state.smallest >= 10.99, `${where}: the smallest label renders at 11 px or more (${state.smallest.toFixed(2)} px)`);
+							assert.ok(extra.areas > 0, `${where}: the shown drawing has hit areas`);
+							assert.equal(extra.offMarks, 0, `${where}: every hit area sits on its mark`);
+							if (width === 1280) assert.equal(state.scrolls, false, `${where}: the drawing fits without scrolling`);
+							if (extra.hintInset !== null) assert.ok(extra.hintInset >= 11.95, `${where}: the hint reads 12 px or more in from the card's edge (${extra.hintInset.toFixed(1)} px)`);
+							const key = `${width} px step ${index + 1}`;
+							frames.set(key, { ...frames.get(key), [engine]: extra.frame });
+						}
+						assert.deepEqual(errors, [], 'no console or page errors');
+						await page.close();
+					}
+				} finally {
+					await browser.close();
+				}
+			});
+		}
+		assert.ok(frames.size > 0, `${slug}: some step shows a live drawing`);
+		for (const [key, byEngine] of frames) {
+			const widths = Object.values(byEngine);
+			assert.equal(widths.length, 3, `${slug} ${key}: measured in all three engines`);
+			assert.ok(Math.max(...widths) - Math.min(...widths) <= 1, `${slug} ${key}: the three engines give the same frame width (${JSON.stringify(byEngine)})`);
+		}
+	});
+}

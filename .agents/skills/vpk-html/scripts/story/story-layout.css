@@ -2,7 +2,7 @@ body[data-vpk-layout="story"] {
 	--story-bar-height: 64px;
 	--story-top: var(--story-bar-height);
 	--story-gutter: clamp(20px, 3.5vw, 56px);
-	--story-hero-height: min(54svh, calc(100svh - 360px));
+	--story-hero-height: max(min(54svh, calc(100svh - 360px)), var(--story-figure-least-height, 0px));
 	background: var(--paper-background);
 	color: var(--body-text);
 	font-family: var(--font-body);
@@ -597,14 +597,22 @@ body[data-vpk-layout="story"] .story-figure { position: relative; display: flex;
 @media (min-width: 1024px) {
 	body[data-vpk-layout="story"] {
 		--story-figure-inset: 16px;
-		--story-rail-room: 20px;
+		/* The margins grow with the window from their least at 1248 px, where text, figure and rail just fit (below). */
+		--story-gutter: clamp(24px, 3.5vw - 20px, 56px);
+		--story-rail-room: clamp(8px, 2vw - 18px, 40px);
 		--story-hero-height: calc(100svh - var(--story-top) - 2 * var(--story-figure-inset) - 40px);
 	}
 	body[data-vpk-layout="story"] .story-layout {
 		display: grid;
-		grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr);
+		/* About 37/63, and the figure never under 744 px while the text keeps its 380 px: a library drawing holds its labels
+		   at 11 px from 720 px wide, and the card's inline padding gives way (22 px down to 4 px) before the drawing does, so
+		   the drawing fits whole from a 1248 px window (24 + 380 + 28 + 728 + 8 + the 80 px rail lane); narrower, it scrolls
+		   in the stage instead. */
+		--story-column-gap: clamp(28px, 4vw - 22px, 72px);
+		--story-figure-column: min(max(744px, (100% - var(--story-column-gap)) * .63), 100% - var(--story-column-gap) - 380px);
+		grid-template-columns: minmax(380px, 1fr) var(--story-figure-column);
 		align-items: start;
-		column-gap: clamp(32px, 4vw, 72px);
+		column-gap: var(--story-column-gap);
 		padding-inline-end: var(--story-rail-room);
 	}
 	body[data-vpk-layout="story"] .story-stage {
@@ -627,7 +635,7 @@ body[data-vpk-layout="story"] .story-figure { position: relative; display: flex;
 
 	body[data-vpk-layout="story"] .story-figure {
 		justify-content: center;
-		padding: 18px 22px;
+		padding: 18px clamp(4px, (100% - 720px) / 2, 22px);
 		border-radius: 14px;
 		background: var(--surface-raised);
 		box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent);
@@ -711,7 +719,7 @@ body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline 
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="theater"] .story-intro { display: none; }
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-layout {
 		display: grid;
-		grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr);
+		grid-template-columns: minmax(380px, 1fr) var(--story-figure-column);
 		grid-template-rows: minmax(0, 1fr) auto;
 		align-items: stretch;
 		padding-block: var(--story-figure-inset) 12px;
@@ -720,9 +728,9 @@ body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline 
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-step { min-block-size: 0; padding-block: 24px; }
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-stage { grid-column: 2; grid-row: 1; min-block-size: 0; }
 	/* The timeline row spans both columns and centre on the screen, like Slides' strip.
-	   The grid is offset left by half the right-side reserves (icon rail + rail room), so shift back by that much and
+	   The grid is offset left by half the difference of its side margins (rail lane + rail room against the gutter), so shift back by that much and
 	   narrow by twice it so the row never runs under the rail. */
-	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-layout { --story-video-centre-shift: calc((var(--story-dock-reserve, 0px) + var(--story-rail-room, 0px)) / 2); }
+	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-layout { --story-video-centre-shift: calc((var(--story-dock-lane) + var(--story-rail-room) - var(--story-gutter)) / 2); }
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline {
 		grid-column: 1 / -1;
 		justify-self: center;

@@ -421,7 +421,7 @@ body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock :is(but
 }
 
 @media (max-width: 760px) {
-	body[data-vpk-layout="story"] { --story-dock-width: 48px; --story-dock-right: 10px; --story-dock-top: calc(var(--story-bar-height) + 12px); --story-dock-bottom: max(16px, env(safe-area-inset-bottom, 0px)); --story-dock-reserve: 60px; --story-preview-gap: 10px; --story-hero-height: clamp(116px, 23svh, 190px); }
+	body[data-vpk-layout="story"] { --story-dock-width: 48px; --story-dock-right: 10px; --story-dock-top: calc(var(--story-bar-height) + 12px); --story-dock-bottom: max(16px, env(safe-area-inset-bottom, 0px)); --story-dock-reserve: 60px; --story-preview-gap: 10px; --story-hero-height: max(clamp(116px, 23svh, 190px), var(--story-figure-least-height, 0px)); }
 	body[data-vpk-layout="story"] .story-dock-bar { gap: 8px; padding: 3px 1px; }
 	body[data-vpk-layout="story"] .story-dock-ruler { padding-block: 6px; }
 	body[data-vpk-layout="story"] .story-dock-tray { inline-size: 270px; }
@@ -449,6 +449,13 @@ body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock :is(but
 	body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock { display: none !important; }
 	body[data-vpk-layout="story"] #content[data-vpk-story] { padding-inline: 0; padding-block-end: 0; }
 	body[data-vpk-layout="story"] .story-bar { margin-inline: 0; }
+}
+
+/* From 1024 px the content ends at the rail lane (the dock and the icon stack, which share its centre line); the figure
+   card keeps --story-rail-room clear of it (story-layout.css). */
+@media (min-width: 1024px) {
+	body[data-vpk-layout="story"] { --story-dock-lane: calc(var(--story-dock-right) + var(--story-dock-width)); }
+	body[data-vpk-layout="story"] #content[data-vpk-story] { padding-inline-end: var(--story-dock-lane); }
 }
 
 body[data-vpk-layout="story"]:has([data-vpk-story][data-story-mode="theater"]) { --story-dock-reserve: 0px; }
@@ -694,8 +701,9 @@ body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"
 	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 1px solid var(--rule); }
 }
 /* Short windows: the tools column keeps the tick centre line and the modes sit in a second column to its left, so the
-   stack never eats the rail's height. */
-@media (min-width: 761px) and (max-height: 820px) {
+   stack never eats the rail's height. Down to 701 px the one column still leaves the page rail its height, and keeps the
+   rail lane 80 px wide, which the figure's fit at 1248 px counts on (story-layout.css). */
+@media (min-width: 761px) and (max-height: 700px) {
 	body[data-vpk-layout="story"] .story-bar { flex-direction: row-reverse; align-items: flex-start; inline-size: auto; }
 	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; margin-inline-start: 6px; padding-inline-start: 6px; border-inline-start: 1px solid var(--rule); }
 }

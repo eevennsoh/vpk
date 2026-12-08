@@ -1194,8 +1194,31 @@ body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] * { animati
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure],
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] *:not(#story-hero [data-story-live] *) { transition: none !important; }
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] { pointer-events: none; }
+/* The shared chart CSS gives points and hit areas their own pointer-events; on a drawing that is not live (a seek for a
+   thumbnail or print still shows it for a moment) none of them takes the pointer. */
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure]:not(#story-hero [data-story-live]) * { pointer-events: none !important; }
 body[data-vpk-layout="story"] #story-hero .story-figures-svg [data-story-figure][data-story-live] { pointer-events: auto; }
 @media print { body[data-vpk-layout="story"] .vpk-chart-tooltip { display: none !important; } }
+/* A live flat drawing never renders a label under 11 px (story-modes.md § Live step figures). Where the stage is narrower
+   than the shown drawing needs, the chart runtime widens the frame around the stage svg (min-width) and makes the stage a
+   named, focusable region that scrolls sideways, as on the chart’s own page; story-figure-points.js sets the band, the
+   tallest scrolling drawing’s height, so stepping keeps one stage height, and the shown drawing’s own height, so the hint
+   sits directly above it with the pair centred in the stage. The frame keeps the stage’s 8:5 shape and shows only that
+   band: the drawing is centred in the stage, so only empty stage is cut. At rest nothing here moves a pixel. */
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage { justify-items: safe center; overflow: auto hidden; scrollbar-width: thin; }
+body[data-vpk-layout="story"] #story-hero .story-figures-frame { inline-size: 100%; block-size: 100%; min-block-size: 0; }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] { display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; }
+/* A phone stage is exactly the hint and the tallest band, so a shorter drawing starts at the top with its hint and the
+   spare room falls below it, never as an empty band under the bar. */
+@media (max-width: 760px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] { justify-content: flex-start; } }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { position: sticky; left: 0; flex: none; align-self: stretch; }
+/* In the card (1024 px up) a scrolling drawing means the card’s side padding has given way to its 4 px floor, so the hint
+   takes 8 px of its own and reads 12 px in from the card’s edge; the drawing stays where it is. */
+@media (min-width: 1024px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { padding-inline: 8px; } }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .story-figures-frame { flex: none; display: grid; align-items: unsafe center; block-size: var(--story-figure-shown, var(--story-figure-band, auto)); overflow: clip; }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] .story-figures-svg { block-size: auto !important; aspect-ratio: 8 / 5; }
+body[data-vpk-layout="story"] #story-hero :is(.iso-stage.story-figures-stage[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back, .iso-stage.story-figures-stage[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on) { display: none; }
 
 /* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
 :root {
@@ -1331,7 +1354,7 @@ body[data-vpk-layout="story"] {
 	--story-bar-height: 64px;
 	--story-top: var(--story-bar-height);
 	--story-gutter: clamp(20px, 3.5vw, 56px);
-	--story-hero-height: min(54svh, calc(100svh - 360px));
+	--story-hero-height: max(min(54svh, calc(100svh - 360px)), var(--story-figure-least-height, 0px));
 	background: var(--paper-background);
 	color: var(--body-text);
 	font-family: var(--font-body);
@@ -1926,14 +1949,22 @@ body[data-vpk-layout="story"] .story-figure { position: relative; display: flex;
 @media (min-width: 1024px) {
 	body[data-vpk-layout="story"] {
 		--story-figure-inset: 16px;
-		--story-rail-room: 20px;
+		/* The margins grow with the window from their least at 1248 px, where text, figure and rail just fit (below). */
+		--story-gutter: clamp(24px, 3.5vw - 20px, 56px);
+		--story-rail-room: clamp(8px, 2vw - 18px, 40px);
 		--story-hero-height: calc(100svh - var(--story-top) - 2 * var(--story-figure-inset) - 40px);
 	}
 	body[data-vpk-layout="story"] .story-layout {
 		display: grid;
-		grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr);
+		/* About 37/63, and the figure never under 744 px while the text keeps its 380 px: a library drawing holds its labels
+		   at 11 px from 720 px wide, and the card's inline padding gives way (22 px down to 4 px) before the drawing does, so
+		   the drawing fits whole from a 1248 px window (24 + 380 + 28 + 728 + 8 + the 80 px rail lane); narrower, it scrolls
+		   in the stage instead. */
+		--story-column-gap: clamp(28px, 4vw - 22px, 72px);
+		--story-figure-column: min(max(744px, (100% - var(--story-column-gap)) * .63), 100% - var(--story-column-gap) - 380px);
+		grid-template-columns: minmax(380px, 1fr) var(--story-figure-column);
 		align-items: start;
-		column-gap: clamp(32px, 4vw, 72px);
+		column-gap: var(--story-column-gap);
 		padding-inline-end: var(--story-rail-room);
 	}
 	body[data-vpk-layout="story"] .story-stage {
@@ -1956,7 +1987,7 @@ body[data-vpk-layout="story"] .story-figure { position: relative; display: flex;
 
 	body[data-vpk-layout="story"] .story-figure {
 		justify-content: center;
-		padding: 18px 22px;
+		padding: 18px clamp(4px, (100% - 720px) / 2, 22px);
 		border-radius: 14px;
 		background: var(--surface-raised);
 		box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent);
@@ -2040,7 +2071,7 @@ body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline 
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="theater"] .story-intro { display: none; }
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-layout {
 		display: grid;
-		grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr);
+		grid-template-columns: minmax(380px, 1fr) var(--story-figure-column);
 		grid-template-rows: minmax(0, 1fr) auto;
 		align-items: stretch;
 		padding-block: var(--story-figure-inset) 12px;
@@ -2049,9 +2080,9 @@ body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline 
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-step { min-block-size: 0; padding-block: 24px; }
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-stage { grid-column: 2; grid-row: 1; min-block-size: 0; }
 	/* The timeline row spans both columns and centre on the screen, like Slides' strip.
-	   The grid is offset left by half the right-side reserves (icon rail + rail room), so shift back by that much and
+	   The grid is offset left by half the difference of its side margins (rail lane + rail room against the gutter), so shift back by that much and
 	   narrow by twice it so the row never runs under the rail. */
-	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-layout { --story-video-centre-shift: calc((var(--story-dock-reserve, 0px) + var(--story-rail-room, 0px)) / 2); }
+	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-layout { --story-video-centre-shift: calc((var(--story-dock-lane) + var(--story-rail-room) - var(--story-gutter)) / 2); }
 	body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline {
 		grid-column: 1 / -1;
 		justify-self: center;
@@ -2497,7 +2528,7 @@ body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock :is(but
 }
 
 @media (max-width: 760px) {
-	body[data-vpk-layout="story"] { --story-dock-width: 48px; --story-dock-right: 10px; --story-dock-top: calc(var(--story-bar-height) + 12px); --story-dock-bottom: max(16px, env(safe-area-inset-bottom, 0px)); --story-dock-reserve: 60px; --story-preview-gap: 10px; --story-hero-height: clamp(116px, 23svh, 190px); }
+	body[data-vpk-layout="story"] { --story-dock-width: 48px; --story-dock-right: 10px; --story-dock-top: calc(var(--story-bar-height) + 12px); --story-dock-bottom: max(16px, env(safe-area-inset-bottom, 0px)); --story-dock-reserve: 60px; --story-preview-gap: 10px; --story-hero-height: max(clamp(116px, 23svh, 190px), var(--story-figure-least-height, 0px)); }
 	body[data-vpk-layout="story"] .story-dock-bar { gap: 8px; padding: 3px 1px; }
 	body[data-vpk-layout="story"] .story-dock-ruler { padding-block: 6px; }
 	body[data-vpk-layout="story"] .story-dock-tray { inline-size: 270px; }
@@ -2525,6 +2556,13 @@ body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock :is(but
 	body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock { display: none !important; }
 	body[data-vpk-layout="story"] #content[data-vpk-story] { padding-inline: 0; padding-block-end: 0; }
 	body[data-vpk-layout="story"] .story-bar { margin-inline: 0; }
+}
+
+/* From 1024 px the content ends at the rail lane (the dock and the icon stack, which share its centre line); the figure
+   card keeps --story-rail-room clear of it (story-layout.css). */
+@media (min-width: 1024px) {
+	body[data-vpk-layout="story"] { --story-dock-lane: calc(var(--story-dock-right) + var(--story-dock-width)); }
+	body[data-vpk-layout="story"] #content[data-vpk-story] { padding-inline-end: var(--story-dock-lane); }
 }
 
 body[data-vpk-layout="story"]:has([data-vpk-story][data-story-mode="theater"]) { --story-dock-reserve: 0px; }
@@ -2770,8 +2808,9 @@ body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"
 	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 1px solid var(--rule); }
 }
 /* Short windows: the tools column keeps the tick centre line and the modes sit in a second column to its left, so the
-   stack never eats the rail's height. */
-@media (min-width: 761px) and (max-height: 820px) {
+   stack never eats the rail's height. Down to 701 px the one column still leaves the page rail its height, and keeps the
+   rail lane 80 px wide, which the figure's fit at 1248 px counts on (story-layout.css). */
+@media (min-width: 761px) and (max-height: 700px) {
 	body[data-vpk-layout="story"] .story-bar { flex-direction: row-reverse; align-items: flex-start; inline-size: auto; }
 	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; margin-inline-start: 6px; padding-inline-start: 6px; border-inline-start: 1px solid var(--rule); }
 }
@@ -3040,6 +3079,7 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 				<section id="story-hero" class="story-hero" aria-label="Figure for the current step">
 <div class="story-figures" data-vpk-figure="story-figures" data-hero-time="0" data-story-figure-index="0">
 <div class="iso-stage story-figures-stage">
+<div class="story-figures-frame">
 <svg class="iso-svg story-figures-svg" data-story-figures viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of a reader, a CDN, an app server and the content bundle and database behind it">
 <g data-story-figure="0" data-story-points><svg x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="vpk-chart" data-vpk-chart-look="flat" data-vpk-diagram viewBox="0 0 720 260" fill="none">
         <g style="--vpk-stagger-index: 1;" data-vpk-point aria-label="Reader: a browser that asks for each page over HTTPS" data-tooltip="Reader · a browser that asks for each page over HTTPS">
@@ -3604,6 +3644,7 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 </svg>
 </div>
 </div>
+</div>
 </section>
 			</div>
 		</aside>
@@ -4008,6 +4049,17 @@ getFrameLoop(self);
 		return own;
 	}
 
+	// The matrix from a chart's own units to the screen. An outermost svg's getScreenCTM() is that in every engine; a nested
+	// svg's (a story's stage) is not: Chromium and WebKit include the svg's own viewBox, Firefox leaves it out. So a nested
+	// chart is read through an untransformed child, whose matrix includes it everywhere.
+	function chartScreenCTM(chart) {
+		if (!chart.ownerSVGElement) return chart.getScreenCTM();
+		const probe = chart.appendChild(document.createElementNS(SVG_NS, "g"));
+		const matrix = probe.getScreenCTM();
+		probe.remove();
+		return matrix;
+	}
+
 	// The pointed mark's cue on top (references/charts.md): a mark drawn later paints its hairline over half of the pointed
 	// mark's ink edge where marks touch, so while a point is active its edges are drawn again in a layer after every mark
 	// (data-vpk-edge-layer, empty at rest): a face's or arrowhead's ink edge, a line's or cell's casing and accent stroke.
@@ -4015,7 +4067,7 @@ getFrameLoop(self);
 	const EDGE_STROKE = ["strokeWidth", "strokeLinejoin", "strokeLinecap", "strokeMiterlimit", "strokeDasharray", "strokeDashoffset"];
 	function paintEdges(chart, layer, point, ownCasing) {
 		layer.replaceChildren();
-		const toChart = chart.getScreenCTM();
+		const toChart = chartScreenCTM(chart);
 		if (!toChart) return;
 		const fromChart = toChart.inverse();
 		const targets = point.matches("g") ? [...point.querySelectorAll("[data-vpk-face], [data-vpk-arrowhead], [data-vpk-line], [data-vpk-cell]")] : [point];
@@ -4048,7 +4100,7 @@ getFrameLoop(self);
 	// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
 	function buildHitAreas(chart, points, layer, wire) {
 		const box = chart.viewBox && chart.viewBox.baseVal;
-		const screen = chart.getScreenCTM();
+		const screen = chartScreenCTM(chart);
 		if (!box || !box.width || !screen) return 0;
 		const scale = Math.hypot(screen.a, screen.b);
 		if (!scale) return 0;
@@ -4212,10 +4264,11 @@ getFrameLoop(self);
 	// The drawing's least width (references/charts.md § Narrow screens): the page CSS's min-width, raised to what puts the
 	// chart's smallest label (font size times its own transforms, in viewBox units) at MIN_LABEL px, so a narrow figure
 	// scrolls a little further instead of shrinking its labels. Worked out per chart from its viewBox and labels; a figure
-	// that is already wider than this is unchanged.
-	function fitLabels(chart) {
+	// that is already wider than this is unchanged. A chart nested in its frame's own svg (a story's stage) is measured in
+	// that svg's units, so the frame's least width comes out the same whatever size the stage is drawn at now.
+	function leastWidth(chart, frame) {
 		const box = chart.viewBox && chart.viewBox.baseVal;
-		if (!box || !box.width) return;
+		if (!box || !box.width) return 0;
 		let smallest = Infinity;
 		for (const text of chart.querySelectorAll("text, tspan")) {
 			if (!text.getClientRects().length || !text.textContent.trim()) continue;
@@ -4227,34 +4280,51 @@ getFrameLoop(self);
 			const size = parseFloat(getComputedStyle(text).fontSize) * scale;
 			if (size > 0) smallest = Math.min(smallest, size);
 		}
-		if (smallest === Infinity) return;
-		const least = Math.ceil((box.width * MIN_LABEL) / smallest);
-		if (least > (parseFloat(getComputedStyle(chart).minWidth) || 0)) chart.style.minWidth = least + "px";
+		if (smallest === Infinity) return 0;
+		if (frame === chart) return Math.ceil((box.width * MIN_LABEL) / smallest);
+		const outer = chart.ownerSVGElement;
+		const inner = chartScreenCTM(chart);
+		const at = outer && outer.getScreenCTM();
+		const width = outer && outer.viewBox.baseVal && outer.viewBox.baseVal.width;
+		if (!inner || !at || !width) return 0;
+		return Math.ceil((width * MIN_LABEL) / (smallest * (Math.hypot(inner.a, inner.b) / Math.hypot(at.a, at.b))));
+	}
+	function fitLabels(chart, frame) {
+		const least = leastWidth(chart, frame);
+		if (least > (parseFloat(getComputedStyle(frame).minWidth) || 0)) frame.style.minWidth = least + "px";
 	}
 
 	// A figure narrower than its chart scrolls sideways (references/charts.md § Narrow screens): it becomes a named region that
 	// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
 	// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
-	// rule sets every p to 17 px body type. Returns the update to run on resize.
-	function setupScroll(chart) {
-		const figure = chart.parentElement;
-		if (!figure || !figure.classList.contains("chart-figure")) return () => {};
-		fitLabels(chart);
-		const hint = document.createElement("div");
-		hint.className = "vpk-chart-scroll-hint";
-		hint.setAttribute("aria-hidden", "true");
-		hint.hidden = true;
-		const back = document.createElement("span");
-		back.className = "vpk-chart-scroll-hint__back";
-		back.textContent = "← ";
-		const on = document.createElement("span");
-		on.className = "vpk-chart-scroll-hint__on";
-		on.textContent = " →";
-		hint.append(back, "Scroll sideways for more", on);
-		figure.insertBefore(hint, chart);
-		const name = (chart.getAttribute("aria-label") || "Chart") + ", scrolls sideways";
+	// rule sets every p to 17 px body type. On a chart page the figure is the chart's own .chart-figure and the frame (the
+	// box whose min-width is raised) the chart. A story passes { figure, frame }: its drawings share one figure (the stage)
+	// and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true), as it
+	// shows) widens the frame, names the region and aims; take(false) by that drawing gives the figure back at rest.
+	function setupScroll(chart, shared) {
+		const figure = shared ? shared.figure : chart.parentElement;
+		const frame = shared ? shared.frame : chart;
+		if (!figure || !frame || (!shared && !figure.classList.contains("chart-figure"))) return { update() {}, take() {}, reveal() {} };
+		let active = !shared;
+		if (active) fitLabels(chart, frame);
+		let hint = shared ? figure.querySelector(":scope > .vpk-chart-scroll-hint") : null;
+		if (!hint) {
+			hint = document.createElement("div");
+			hint.className = "vpk-chart-scroll-hint";
+			hint.setAttribute("aria-hidden", "true");
+			hint.hidden = true;
+			const back = document.createElement("span");
+			back.className = "vpk-chart-scroll-hint__back";
+			back.textContent = "← ";
+			const on = document.createElement("span");
+			on.className = "vpk-chart-scroll-hint__on";
+			on.textContent = " →";
+			hint.append(back, "Scroll sideways for more", on);
+			figure.insertBefore(hint, frame);
+		}
+		const named = () => (chart.getAttribute("aria-label") || (chart.ownerSVGElement && chart.ownerSVGElement.getAttribute("aria-label")) || "Chart") + ", scrolls sideways";
 		let aimed = false;
-		let frame = 0;
+		let frameRequest = 0;
 		function aim() {
 			const visible = figure.getBoundingClientRect();
 			const focal = [...chart.querySelectorAll("[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
@@ -4274,20 +4344,33 @@ getFrameLoop(self);
 			else if (mark.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - mark.left;
 		}
 
+		// A story's point reached by keyboard comes fully into view (the least scroll, with up to 24 px to spare): focus alone
+		// leaves a mark that is partly in view where it is.
+		function reveal(mark) {
+			if (!shared || !active || !figure.hasAttribute("data-vpk-scroll")) return;
+			const visible = figure.getBoundingClientRect();
+			const box = mark.getBoundingClientRect();
+			const margin = Math.max(0, Math.min(24, (visible.width - box.width) / 2));
+			if (box.width > visible.width) figure.scrollLeft += box.left - visible.left;
+			else if (box.right > visible.right - margin) figure.scrollLeft += box.right - visible.right + margin;
+			else if (box.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - box.left;
+		}
+		function rest() {
+			for (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
+			hint.hidden = true;
+		}
 		function update() {
-			frame = 0;
+			frameRequest = 0;
+			if (!active) return;
 			const room = figure.scrollWidth - figure.clientWidth;
 			if (room <= 1) {
-				if (figure.hasAttribute("data-vpk-scroll")) {
-					for (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
-					hint.hidden = true;
-				}
+				if (figure.hasAttribute("data-vpk-scroll")) rest();
 				return;
 			}
 			if (!figure.hasAttribute("data-vpk-scroll")) {
 				figure.setAttribute("tabindex", "0");
 				figure.setAttribute("role", "region");
-				figure.setAttribute("aria-label", name);
+				figure.setAttribute("aria-label", named());
 				hint.hidden = false;
 			}
 			if (!aimed) {
@@ -4297,18 +4380,42 @@ getFrameLoop(self);
 			figure.setAttribute("data-vpk-scroll", figure.scrollLeft <= 1 ? "start" : figure.scrollLeft >= room - 1 ? "end" : "middle");
 		}
 		figure.addEventListener("scroll", () => {
-			if (!frame) frame = requestAnimationFrame(update);
+			if (active && !frameRequest) frameRequest = requestAnimationFrame(update);
 		}, { passive: true });
 		update();
-		return update;
+		// A drawing that takes the figure starts it from the left, with no offset left from the drawing before, widens the frame
+		// to its own least width and renames the region (focus on the region stays put); giving it back leaves no trace.
+		function take(on) {
+			if (!shared) return;
+			if (on) {
+				active = true;
+				figure.vpkScrollOwner = chart;
+				aimed = false;
+				frame.style.minWidth = "";
+				figure.scrollLeft = 0;
+				fitLabels(chart, frame);
+				if (figure.hasAttribute("data-vpk-scroll")) figure.setAttribute("aria-label", named());
+				update();
+				return;
+			}
+			active = false;
+			if (figure.vpkScrollOwner !== chart) return;
+			figure.vpkScrollOwner = null;
+			frame.style.minWidth = "";
+			figure.scrollLeft = 0;
+			rest();
+		}
+		return { update, take, reveal };
 	}
 
 	// Mounts the runtime on one chart root. A page mounts every [data-vpk-chart] root as it loads; a story mounts each flat
 	// step figure itself (scripts/story/story-figure-points.js) with { roving: true }: then the chart is one Tab stop, the
 	// point focused last, and the arrow keys walk its points. The handle rebuilds the hit areas (refresh, for a drawing that
-	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable).
+	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable). A story
+	// also passes scroll: { figure, frame } (setupScroll): the handle's least() is the frame width that holds the chart's
+	// labels at MIN_LABEL px, and scroll(on) makes the chart the one that owns that figure's scrolling, or gives it back.
 	let mounted = 0;
-	function mount(chart, { roving = false } = {}) {
+	function mount(chart, { roving = false, scroll = null } = {}) {
 		const tooltip = ensureTooltip(chart, mounted++);
 		addHitStrokes(chart);
 		const ownCasing = addCasings(chart);
@@ -4398,6 +4505,7 @@ getFrameLoop(self);
 					syncStops();
 				}
 				if (hovered === point && active === point) return;
+				scroller.reveal(point);
 				show(point, null);
 			});
 			point.addEventListener("blur", () => hide(point));
@@ -4430,17 +4538,17 @@ getFrameLoop(self);
 		};
 		const settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
 		(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
-		const updateScroll = setupScroll(chart);
+		const scroller = setupScroll(chart, scroll);
 		if (typeof ResizeObserver === "function") {
 			new ResizeObserver(() => {
-				updateScroll();
+				scroller.update();
 				clearTimeout(timer);
 				timer = setTimeout(() => {
-					const screen = chart.getScreenCTM();
+					const screen = chartScreenCTM(chart);
 					const scale = screen ? Math.hypot(screen.a, screen.b) : 0;
 					if (builtAt && scale && Math.abs(scale - builtAt) / builtAt > 0.1) build();
 				}, 150);
-			}).observe(chart.parentElement || chart);
+			}).observe(scroll ? scroll.figure : chart.parentElement || chart);
 		}
 
 		toggles.forEach(toggle => {
@@ -4465,6 +4573,8 @@ getFrameLoop(self);
 				tabbable = !!on;
 				if (roving) syncStops();
 			},
+			least: () => leastWidth(chart, scroll ? scroll.frame : chart),
+			scroll: on => scroller.take(!!on),
 		});
 	}
 
@@ -4484,19 +4594,26 @@ getFrameLoop(self);
 	if (!root || !runtime) return;
 	const hero = root.closest('#story-hero');
 	const stage = root.querySelector('svg[data-story-figures]');
+	// The frame around the stage svg and the stage box that scrolls it: a drawing whose labels the stage would shrink under
+	// 11 px widens the frame and the stage scrolls sideways, owned by the chart runtime (charts.md § Narrow screens).
+	const box = root.querySelector('.story-figures-frame');
+	const scroller = box?.parentElement ?? null;
 	const charts = new Map();
 	for (const layer of stage.querySelectorAll(':scope > [data-story-figure][data-story-points]')) {
 		const svg = layer.querySelector(':scope > svg');
 		if (!svg?.querySelector('[data-vpk-point]')) continue;
-		const handle = runtime.mount(svg, { roving: true });
+		const handle = runtime.mount(svg, { roving: true, scroll: box ? { figure: scroller, frame: box } : null });
 		for (const own of svg.querySelectorAll(':scope > :is([data-vpk-hit-layer], [data-vpk-edge-layer])')) own.setAttribute('data-story-snapshot-skip', '');
-		charts.set(Number(layer.dataset.storyFigure), { layer, svg, handle, built: false });
+		charts.set(Number(layer.dataset.storyFigure), { layer, svg, handle, built: false, tall: 0 });
 	}
 	if (!charts.size) return;
 	let printing = false;
 	let frame = 0;
 	let timer = 0;
 	let refocus = 0;
+	let scrolling = null;
+	let placing = false;
+	let band = 0;
 	// Hit areas are measured on the drawing as laid out, so they are rebuilt once a drawing shows and after the stage resizes.
 	const rebuild = chart => {
 		cancelAnimationFrame(frame);
@@ -4527,6 +4644,65 @@ getFrameLoop(self);
 		const role = live ? 'group' : 'img';
 		if (stage.getAttribute('role') !== role) stage.setAttribute('role', role);
 		if (!refocus && [...charts.values()].some(chart => chart !== live && chart.layer.contains(document.activeElement))) refocus = requestAnimationFrame(moveFocus);
+		if (!placing) {
+			placing = true;
+			queueMicrotask(placeScroll);
+		}
+	}
+	// The shown drawing takes the stage’s scrolling, and the one before gives it back. It runs after the task, so the player’s
+	// snapshots (a seek to each step and back, all in one task) never reset the reader’s scroll, and before the frame is drawn.
+	function placeScroll() {
+		placing = false;
+		const live = printing ? null : [...charts.values()].find(chart => chart.layer.hasAttribute('data-story-live')) ?? null;
+		if (live === scrolling) return;
+		live?.handle.scroll(true);
+		scrolling?.handle.scroll(false);
+		scrolling = live;
+		show();
+		reserve();
+	}
+	// The frame shows only the scrolling drawing’s own height, so its hint sits directly above it.
+	function show() {
+		const tall = scrolling?.tall ?? 0;
+		if (tall) scroller.style.setProperty('--story-figure-shown', `${tall}px`);
+		else scroller?.style.removeProperty('--story-figure-shown');
+	}
+	// The band: the tallest height, at its own least width, of any drawing the stage is too narrow for, so the stage keeps one
+	// height as the steps change. Each hidden drawing shows for its measurement and hides again in the same task, unseen.
+	function measure() {
+		if (!box) return;
+		const width = scroller.clientWidth;
+		const shape = stage.viewBox.baseVal.height / stage.viewBox.baseVal.width;
+		let tallest = 0;
+		for (const chart of charts.values()) {
+			const hidden = chart.layer.style.display === 'none';
+			if (hidden) chart.layer.style.display = '';
+			const least = chart.handle.least();
+			if (hidden) chart.layer.style.display = 'none';
+			const view = chart.svg.viewBox.baseVal;
+			chart.tall = least > width + 1 && view.width ? Math.ceil(least * Math.min(view.height / view.width, shape)) : 0;
+			tallest = Math.max(tallest, chart.tall);
+		}
+		show();
+		if (tallest === band) return;
+		band = tallest;
+		if (band) scroller.style.setProperty('--story-figure-band', `${band}px`);
+		else scroller.style.removeProperty('--story-figure-band');
+		reserve();
+	}
+	// A stage shorter than the band, the hint and the scrollbar (a phone’s) grows to hold them, through
+	// --story-figure-least-height, which the layout’s --story-hero-height never goes under.
+	function reserve() {
+		if (!band) {
+			document.body.style.removeProperty('--story-figure-least-height');
+			return;
+		}
+		const hint = scroller.querySelector(':scope > .vpk-chart-scroll-hint');
+		const style = hint ? getComputedStyle(hint) : null;
+		const row = style ? Math.ceil(parseFloat(style.fontSize) * 1.4 + parseFloat(style.marginBottom)) : 0;
+		const gutter = scroller.offsetHeight - scroller.clientHeight;
+		const least = `${band + row + gutter}px`;
+		if (document.body.style.getPropertyValue('--story-figure-least-height') !== least) document.body.style.setProperty('--story-figure-least-height', least);
 	}
 	// Focus on a point of a drawing that has left moves to the shown drawing’s point, or to the figure region. It waits a
 	// frame, so the player’s snapshots (a seek to each step and back, all in one task) never move it.
@@ -4549,11 +4725,13 @@ getFrameLoop(self);
 		new ResizeObserver(() => {
 			clearTimeout(timer);
 			timer = setTimeout(() => {
+				measure();
 				const live = [...charts.values()].find(chart => chart.layer.hasAttribute('data-story-live'));
 				if (live) rebuild(live);
 			}, 150);
 		}).observe(stage);
 	}
+	measure();
 	sync();
 })();
 </script>
@@ -4589,7 +4767,7 @@ getFrameLoop(self);
 		let connected = false, destroyed = false, lastScrollY = window.scrollY, userIntentAt = -Infinity, awaitingUserScroll = false;
 		let printOpen = null, printing = false;
 		let syncedIndex = -1, syncedMode = '', syncedFollowing = null, lastFrame = null, announcedIndex = -1;
-		const interactive = target => target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [role="textbox"]'));
+		const interactive = target => target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [role="textbox"], [data-vpk-scroll]'));
 		const progress = () => {
 			const span = steps[steps.length - 1].time - steps[0].time;
 			return Math.max(0, Math.min(1, span ? (time - steps[0].time) / span : index / Math.max(1, steps.length - 1)));

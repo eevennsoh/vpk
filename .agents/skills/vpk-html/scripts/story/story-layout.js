@@ -30,7 +30,7 @@
 		let connected = false, destroyed = false, lastScrollY = window.scrollY, userIntentAt = -Infinity, awaitingUserScroll = false;
 		let printOpen = null, printing = false;
 		let syncedIndex = -1, syncedMode = '', syncedFollowing = null, lastFrame = null, announcedIndex = -1;
-		const interactive = target => target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [role="textbox"]'));
+		const interactive = target => target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [role="textbox"], [data-vpk-scroll]'));
 		const progress = () => {
 			const span = steps[steps.length - 1].time - steps[0].time;
 			return Math.max(0, Math.min(1, span ? (time - steps[0].time) / span : index / Math.max(1, steps.length - 1)));

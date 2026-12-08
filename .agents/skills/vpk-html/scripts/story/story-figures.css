@@ -9,5 +9,28 @@ body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] * { animati
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure],
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] *:not(#story-hero [data-story-live] *) { transition: none !important; }
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] { pointer-events: none; }
+/* The shared chart CSS gives points and hit areas their own pointer-events; on a drawing that is not live (a seek for a
+   thumbnail or print still shows it for a moment) none of them takes the pointer. */
+body[data-vpk-layout="story"] .story-figures-svg [data-story-figure]:not(#story-hero [data-story-live]) * { pointer-events: none !important; }
 body[data-vpk-layout="story"] #story-hero .story-figures-svg [data-story-figure][data-story-live] { pointer-events: auto; }
 @media print { body[data-vpk-layout="story"] .vpk-chart-tooltip { display: none !important; } }
+/* A live flat drawing never renders a label under 11 px (story-modes.md § Live step figures). Where the stage is narrower
+   than the shown drawing needs, the chart runtime widens the frame around the stage svg (min-width) and makes the stage a
+   named, focusable region that scrolls sideways, as on the chart’s own page; story-figure-points.js sets the band, the
+   tallest scrolling drawing’s height, so stepping keeps one stage height, and the shown drawing’s own height, so the hint
+   sits directly above it with the pair centred in the stage. The frame keeps the stage’s 8:5 shape and shows only that
+   band: the drawing is centred in the stage, so only empty stage is cut. At rest nothing here moves a pixel. */
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage { justify-items: safe center; overflow: auto hidden; scrollbar-width: thin; }
+body[data-vpk-layout="story"] #story-hero .story-figures-frame { inline-size: 100%; block-size: 100%; min-block-size: 0; }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] { display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; }
+/* A phone stage is exactly the hint and the tallest band, so a shorter drawing starts at the top with its hint and the
+   spare room falls below it, never as an empty band under the bar. */
+@media (max-width: 760px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] { justify-content: flex-start; } }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { position: sticky; left: 0; flex: none; align-self: stretch; }
+/* In the card (1024 px up) a scrolling drawing means the card’s side padding has given way to its 4 px floor, so the hint
+   takes 8 px of its own and reads 12 px in from the card’s edge; the drawing stays where it is. */
+@media (min-width: 1024px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { padding-inline: 8px; } }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .story-figures-frame { flex: none; display: grid; align-items: unsafe center; block-size: var(--story-figure-shown, var(--story-figure-band, auto)); overflow: clip; }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] .story-figures-svg { block-size: auto !important; aspect-ratio: 8 / 5; }
+body[data-vpk-layout="story"] #story-hero :is(.iso-stage.story-figures-stage[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back, .iso-stage.story-figures-stage[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on) { display: none; }
