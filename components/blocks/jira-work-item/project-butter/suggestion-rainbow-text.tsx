@@ -26,6 +26,11 @@ export function suggestionRevealStagger(units: number): number {
 	return Math.min(MASK_REVEAL.staggerMs / 1000, 0.6 / Math.max(units - 1, 1));
 }
 
+export function suggestionRevealDuration(text: string): number {
+	const words = text.match(/\S+/gu)?.length ?? 0;
+	return words ? SUGGESTION_REVEAL_SECONDS + (words - 1) * suggestionRevealStagger(words) : 0;
+}
+
 function finishesVisibleSweep(clip: HTMLElement, partIndex: number) {
 	const word = clip.querySelector(`[data-suggestion-rainbow-word="${partIndex}"]`);
 	if (!word) return false;
@@ -41,10 +46,11 @@ function finishesVisibleSweep(clip: HTMLElement, partIndex: number) {
 	return true;
 }
 
-export function SuggestionRainbowText({ text, onComplete, clipRef, truncate = false }: Readonly<{
+export function SuggestionRainbowText({ text, onComplete, clipRef, delay = 0, truncate = false }: Readonly<{
 	text: string;
 	onComplete?: () => void;
 	clipRef?: RefObject<HTMLSpanElement | null>;
+	delay?: number;
 	truncate?: boolean;
 }>) {
 	const reduced = useReducedMotion();
@@ -63,7 +69,7 @@ export function SuggestionRainbowText({ text, onComplete, clipRef, truncate = fa
 			<span aria-hidden="true">
 				{parts.map((part, partIndex) => {
 					if (!part || /^\s+$/u.test(part)) return part;
-					const delay = wordOrder[partIndex] * stagger;
+					const wordDelay = delay + wordOrder[partIndex] * stagger;
 					const finish = clipRef && onComplete ? () => {
 						const clip = clipRef.current;
 						if (partIndex === lastWord || (clip && finishesVisibleSweep(clip, partIndex))) onComplete();
@@ -77,7 +83,7 @@ export function SuggestionRainbowText({ text, onComplete, clipRef, truncate = fa
 							key={partIndex}
 							onAnimationComplete={finish}
 							style={{ willChange: "opacity, transform, filter" }}
-							transition={{ delay, duration: SUGGESTION_REVEAL_SECONDS, ease: SUGGESTION_REVEAL_EASE }}
+							transition={{ delay: wordDelay, duration: SUGGESTION_REVEAL_SECONDS, ease: SUGGESTION_REVEAL_EASE }}
 						>
 							{part}
 						</motion.span>
@@ -104,7 +110,7 @@ export function SuggestionValueReveal({ className, reveal, truncate }: Readonly<
 			ref={clipRef}
 			transition={DETAIL_VALUE_HANDOFF}
 		>
-			<SuggestionRainbowText clipRef={clipRef} onComplete={reveal.finish} text={reveal.text} truncate={truncate} />
+			<SuggestionRainbowText clipRef={clipRef} delay={reveal.delay} onComplete={reveal.finish} text={reveal.text} truncate={truncate} />
 		</motion.span>
 	);
 }

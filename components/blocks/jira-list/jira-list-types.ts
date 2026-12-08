@@ -131,6 +131,7 @@ export interface JiraListProps {
 	groupHeaders?: ReadonlyMap<string, readonly import("./jira-list-grouping").JiraListGroupHeading[]>;
 	trailingGroupHeaders?: readonly import("./jira-list-grouping").JiraListGroupHeading[];
 	showPullRequests?: boolean;
+	showColumnInsertion?: boolean;
 	addAgentLabel?: string;
 	activeIssueKey?: string;
 	ariaLabel?: string;
@@ -172,6 +173,7 @@ export interface JiraListProps {
 	onSelectRow?: (issueKey: string, checked: boolean) => void;
 	onStatusChange?: (issueKey: string, status: JiraListStatusOption) => void;
 	onSummaryChange?: (issueKey: string, summary: string) => void;
+	summaryActionLayout?: "reserved" | "on-demand";
 	onStoryPointsChange?: (issueKey: string, points: number | undefined) => void;
 	renderAgentSessions?: (row: JiraListRowData) => ReactNode;
 	onToggleExpand?: (issueKey: string) => void;

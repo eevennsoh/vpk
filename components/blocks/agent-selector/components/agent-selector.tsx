@@ -739,7 +739,7 @@ export function AgentSelector({
 					// and metadata pickers.
 					// `hostOwnsKeyNavigation` hands Arrow/Enter back to the cmdk root,
 					// which owns row highlighting and activation for this list.
-					<div className={cn("-mx-(--menu-inset) -mt-(--menu-inset) overflow-hidden rounded-t-lg", !sections && "mb-0.5")}>
+					<div className="-mx-(--menu-inset) -mt-(--menu-inset) overflow-hidden rounded-t-lg">
 						<RichTextCommandMenuSearchField
 							activeDescendantId={activeOptionId ?? null}
 							autoFocus
@@ -760,6 +760,7 @@ export function AgentSelector({
 						wrapperClassName="p-0"
 					/>
 				)}
+				<DropdownMenuSeparator aria-hidden="true" />
 			</div> : null}
 			<CommandList
 				aria-label={listLabel}

@@ -43,6 +43,7 @@ test("a top-level page renders one native main as the skip-link target", async (
 		await renderMainLandmark("/arts"),
 		{ landmarks: 1, mounts: 1, serverTag: null, targetTag: "main", targetText: "Page body" },
 	);
+	assert.equal(document.getElementById("main-content")?.getAttribute("aria-label"), "VPK");
 });
 
 test("a preview opened top-level keeps one native main", async () => {

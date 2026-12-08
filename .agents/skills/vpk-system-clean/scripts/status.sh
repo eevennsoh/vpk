@@ -31,7 +31,6 @@ NEXT_DIRS=( "$MAIN_WORKTREE/.next" )
 for worktree_root in ${(f)"$(git -C "$MAIN_WORKTREE" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p')"}; do
 	NEXT_DIRS+=( "$worktree_root/.next" )
 done
-NEXT_DIRS+=( "$HOME"/.superset/worktrees/*/*/.next )
 
 print -- "── memory pressure ──"
 mode_line=$(VPK_REPO_ROOT="$MAIN_WORKTREE" zsh "${0:A:h}/vpk-system-clean.sh" --print-mode 2>/dev/null)

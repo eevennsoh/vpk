@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useRef, useState, type PointerEvent, type SetStateAction } from "react";
 
-import type { JiraListInsertionTarget, JiraListRowTarget } from "./jira-list-dnd";
+import { getRowZone, type JiraListInsertionTarget, type JiraListRowTarget } from "./jira-list-dnd";
 
 export const JiraListAgentPickerContext = createContext<((issueKey: string, open: boolean) => void) | null>(null);
 
@@ -102,5 +102,16 @@ export function useJiraListRowHover() {
 		}
 	}
 
-	return { bodyRef, overlay, setOverlay, hovered, gripHover, setHovered, setInsertionHover, leave, leaveRow };
+	function handleRowPointerMove(event: PointerEvent<HTMLTableRowElement>, issueKey: string) {
+		if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) {
+			setHovered(null);
+			return;
+		}
+		const rowBounds = event.currentTarget.getBoundingClientRect();
+		const rowOffset = event.clientY - rowBounds.top;
+		const zone = getRowZone(rowOffset, rowBounds.height);
+		setHovered((current) => current?.issueKey === issueKey && current.zone === zone ? current : { issueKey, zone });
+	}
+
+	return { bodyRef, overlay, setOverlay, hovered, gripHover, setHovered, setInsertionHover, leave, leaveRow, handleRowPointerMove };
 }

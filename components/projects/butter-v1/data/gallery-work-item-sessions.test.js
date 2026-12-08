@@ -9,6 +9,7 @@ async function loadData() {
 		stdin: {
 			contents: `
 				export * from "./components/projects/butter-v1/data/gallery-work-item-sessions";
+				export { BUTTER_WORK_ITEM_SESSIONS as BUTTER_MOTION_WORK_ITEM_SESSIONS } from "./components/projects/butter-motion/data/gallery-work-item-sessions";
 				export { matchingAgentSessions, sessionChoiceTitle } from "./components/blocks/agent-assignment/components/session-choice-items";
 			`,
 			loader: "ts",
@@ -34,4 +35,13 @@ test("the duplicative sessions gallery offers several Claude sessions, or exactl
 	const single = continuable(BUTTER_GALLERY_SINGLE_SESSIONS);
 	assert.deepEqual(single.map(({ id }) => id), [multiple[0].id], "single: only the newest session remains");
 	assert.equal(sessionChoiceTitle(single[0]), "Summarize onboarding feedback", "single: the menu names that session");
+});
+
+test("both Work item galleries seed the same public Cursor review and follow-up", async () => {
+	const { BUTTER_WORK_ITEM_SESSIONS, BUTTER_MOTION_WORK_ITEM_SESSIONS } = await loadData();
+	const v1Review = BUTTER_WORK_ITEM_SESSIONS.find(({ id }) => id === "butter-cursor-forecast");
+	const motionReview = BUTTER_MOTION_WORK_ITEM_SESSIONS.find(({ id }) => id === "butter-cursor-forecast");
+	assert.ok(v1Review && motionReview);
+	assert.equal(motionReview.message, v1Review.message);
+	assert.deepEqual(motionReview.activityReplies, v1Review.activityReplies);
 });

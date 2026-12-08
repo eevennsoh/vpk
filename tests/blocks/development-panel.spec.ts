@@ -35,7 +35,8 @@ test("start coding opens the same menu before and after pull requests are create
 	}
 });
 
-test("development rows align their icons and labels with the heading", async ({ page }) => {
+test("development actions align with the heading and pull requests end with status lozenges", async ({ page }) => {
+	await page.clock.install();
 	await page.goto(appUrl("/preview/blocks/development-panel"));
 	const panel = page.getByRole("region", { name: "Development" });
 	const startCoding = panel.getByRole("button", { name: "Start coding" });
@@ -43,7 +44,7 @@ test("development rows align their icons and labels with the heading", async ({ 
 	const startBounds = await startCoding.boundingBox();
 	const openBounds = await openIn.boundingBox();
 	if (!startBounds || !openBounds) throw new Error("Development actions did not render");
-	expect(openBounds.y - (startBounds.y + startBounds.height)).toBeCloseTo(0, 0);
+	expect(openBounds.y - (startBounds.y + startBounds.height)).toBeCloseTo(2, 0);
 	await expect(panel.getByRole("button", { name: "Copy prompt" })).toHaveCount(0);
 	const emptyPositions = await startCoding.evaluate((element) => {
 		const icon = element.querySelector("svg");
@@ -57,21 +58,55 @@ test("development rows align their icons and labels with the heading", async ({ 
 	await page.getByRole("button", { name: "Pull requests created" }).click();
 
 	const heading = await panel.getByRole("heading", { name: "Development" }).boundingBox();
-	const rows = panel.getByRole("button").filter({ hasText: /#\d+|View development activity/ });
-	await expect(rows).toHaveCount(4);
-	const positions = await rows.evaluateAll((elements) => elements.map((element) => {
+	const activity = panel.getByRole("button", { name: "View development activity" });
+	const activityPosition = await activity.evaluate((element) => {
 		const icon = element.querySelector("svg");
-		const iconSlot = element.querySelector<HTMLElement>('[data-slot="icon"]');
+		const iconSlot = element.querySelector<HTMLElement>('[data-slot="icon-tile"]');
 		const label = element.querySelector<HTMLElement>(":scope > span:last-child");
-		return { icon: icon?.getBoundingClientRect().left, iconSlot: iconSlot?.getBoundingClientRect().left, label: label?.getBoundingClientRect().left };
+		return {
+			icon: icon?.getBoundingClientRect().left,
+			iconWidth: icon?.getBoundingClientRect().width,
+			iconHeight: icon?.getBoundingClientRect().height,
+			iconSlot: iconSlot?.getBoundingClientRect().left,
+			slotWidth: iconSlot?.getBoundingClientRect().width,
+			slotHeight: iconSlot?.getBoundingClientRect().height,
+			label: label?.getBoundingClientRect().left,
+		};
+	});
+	const openInPosition = await openIn.evaluate((element) => {
+		const icon = element.querySelector("svg");
+		const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+		let text = walker.nextNode();
+		while (text && !text.textContent?.trim()) text = walker.nextNode();
+		const range = document.createRange();
+		if (text) range.selectNodeContents(text);
+		return { icon: icon?.getBoundingClientRect().left, label: text ? range.getBoundingClientRect().left : undefined };
+	});
+	if (!heading || activityPosition.icon == null || activityPosition.label == null || openInPosition.icon == null || openInPosition.label == null) throw new Error("Development actions did not render");
+	expect(emptyPositions.icon).toBeCloseTo(activityPosition.icon, 0);
+	expect(emptyPositions.label).toBeCloseTo(activityPosition.label, 0);
+	expect(activityPosition.iconSlot).toBeCloseTo(heading.x, 0);
+	expect(activityPosition.iconWidth).toBeCloseTo(16, 1);
+	expect(activityPosition.iconHeight).toBeCloseTo(16, 1);
+	expect(activityPosition.slotWidth).toBeCloseTo(24, 1);
+	expect(activityPosition.slotHeight).toBeCloseTo(24, 1);
+	expect(activityPosition.icon).toBeCloseTo(openInPosition.icon, 0);
+	expect(activityPosition.label).toBeCloseTo(openInPosition.label, 0);
+
+	const requests = panel.getByRole("button").filter({ hasText: /#\d+/u });
+	await expect(requests).toHaveCount(3);
+	const positions = await requests.evaluateAll((elements) => elements.map((element) => {
+		const title = element.querySelector(":scope > span > span:first-child > span:first-child")?.getBoundingClientRect();
+		const status = element.querySelector('[data-slot="lozenge"]')?.getBoundingClientRect();
+		return { leadingIcon: Boolean(element.querySelector(':scope > [data-slot="icon"]')), title: title && { x: title.x, y: title.y, right: title.right, height: title.height }, status: status && { x: status.x, y: status.y, right: status.right, height: status.height }, right: element.getBoundingClientRect().right };
 	}));
-	if (!heading || positions[0]?.icon == null || positions[0]?.label == null) throw new Error("Development rows did not render");
-	expect(emptyPositions.icon).toBeCloseTo(positions[0].icon, 0);
-	expect(emptyPositions.label).toBeCloseTo(positions[0].label, 0);
 	for (const position of positions) {
-		expect(position.iconSlot).toBeCloseTo(heading.x, 0);
-		expect(position.icon).toBeCloseTo(positions[0].icon, 0);
-		expect(position.label).toBeCloseTo(positions[0].label, 0);
+		if (!position.title || !position.status) throw new Error("Pull request row did not render");
+		expect(position.leadingIcon).toBe(false);
+		expect(position.title.x).toBeCloseTo(heading.x, 0);
+		expect(position.title.right).toBeLessThan(position.status.x);
+		expect(position.status.right).toBeCloseTo(position.right - 8, 0);
+		expect(position.title.y + position.title.height / 2).toBeCloseTo(position.status.y + position.status.height / 2, 0);
 	}
 	await expect(panel.getByRole("button", { name: "Copy prompt" })).toHaveCount(0);
 });
@@ -210,10 +245,15 @@ test("non-merged pull requests show a compact CI summary without check details",
 	const progress = open.locator('[data-slot="progress-circle"]');
 	await expect(progress).toHaveCount(1);
 	await expect(progress.locator("circle")).toHaveCount(2);
-	const icon = await open.locator(':scope > [data-slot="icon"]').boundingBox();
-	const text = await open.locator(":scope > span:last-child").boundingBox();
-	if (!icon || !text) throw new Error("Pull request row did not render");
-	expect(icon.y + icon.height / 2).toBeCloseTo(text.y + text.height / 2, 0);
+	await expect(open.locator('[data-slot="lozenge"]')).toHaveText("Open");
+	await expect(open.locator('[data-slot="lozenge"]')).toHaveAttribute("data-variant", "success");
+	await expect(merged.locator('[data-slot="lozenge"]')).toHaveText("Merged");
+	await expect(merged.locator('[data-slot="lozenge"]')).toHaveAttribute("data-variant", "discovery");
+	const title = await open.locator(":scope > span > span:first-child > span:first-child").boundingBox();
+	const checks = await progress.locator("..").boundingBox();
+	if (!title || !checks) throw new Error("Pull request title and checks did not render");
+	expect(checks.x).toBeCloseTo(title.x, 0);
+	expect(checks.y).toBeGreaterThanOrEqual(title.y + title.height);
 	await expect(open.locator("svg animate")).toHaveCount(0);
 	await expect(merged).not.toContainText("builds passed");
 	await open.click();

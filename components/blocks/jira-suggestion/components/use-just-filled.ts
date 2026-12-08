@@ -36,7 +36,7 @@ export function useJustFilled() {
 			return;
 		}
 		cancel();
-		const details = RAIL_STEPS.filter((id) => ids.includes(id));
+		const details = ids.filter((id): id is Exclude<SuggestionFieldId, "description"> => id !== "description" && RAIL_STEPS.includes(id));
 		setFilled(new Set(ids.filter((id) => id === "description")));
 		setWaiting(new Set(details));
 		if (!details.length) return;

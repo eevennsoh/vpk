@@ -236,6 +236,7 @@ test("bands and projections on axes without a line receive independent value sca
 				]}><Line dataKey="value" />
 					<Band lowerKey="lower" upperKey="upper" yAxisId="right" />
 					<ProjectionLine yAxisId="forecast" data={[{ date: new Date(100), value: 5000 }, { date: new Date(200), value: 8000 }]} />
+					<ProjectionLine className="chart-projection-line-without-end-marker" yAxisId="forecast" showEndMarker={false} data={[{ date: new Date(100), value: 5000 }, { date: new Date(200), value: 8000 }]} />
 					<AxisValues />
 				</LineChart>;
 			}`,
@@ -247,6 +248,10 @@ test("bands and projections on axes without a line receive independent value sca
 	assert.deepEqual(values.axes.sort(), ["forecast", "left", "right"]);
 	assert.equal(values.bandY >= 0 && values.bandY <= values.innerHeight, true);
 	assert.equal(values.forecastY >= 0 && values.forecastY <= values.innerHeight, true);
+	assert.notEqual(
+		view.container.querySelector(".chart-projection-line path").getAttribute("d"),
+		view.container.querySelector(".chart-projection-line-without-end-marker path").getAttribute("d")
+	);
 });
 
 const overlayRoots = [

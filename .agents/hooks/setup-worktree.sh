@@ -5,8 +5,7 @@
 # Shared by:
 #   - Claude Code SessionStart hooks
 #   - Cursor .cursor/worktrees.json setup-worktree
-#   - Codex + Superset setup scripts (explicit env prefix, or the
-#     CODEX_*/SUPERSET_* fallbacks below)
+#   - Codex setup scripts (explicit env prefix or CODEX_* fallbacks)
 #
 # Mirrors the Codex setup-script behavior for local worktrees by delegating to
 # the shared bootstrap helper:
@@ -62,8 +61,8 @@ if [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
 	fi
 fi
 
-PROJECT_DIR="${PROJECT_DIR:-${CODEX_WORKTREE_PATH:-${SUPERSET_WORKSPACE_PATH:-${CURSOR_WORKTREE_PATH:-${CLAUDE_SESSION_CHECKOUT:-${CLAUDE_PROJECT_DIR:-$PWD}}}}}}"
-SOURCE_TREE_PATH="${SOURCE_TREE_PATH:-${CODEX_SOURCE_TREE_PATH:-${SUPERSET_ROOT_PATH:-${CURSOR_SOURCE_TREE_PATH:-}}}}"
+PROJECT_DIR="${PROJECT_DIR:-${CODEX_WORKTREE_PATH:-${CURSOR_WORKTREE_PATH:-${CLAUDE_SESSION_CHECKOUT:-${CLAUDE_PROJECT_DIR:-$PWD}}}}}"
+SOURCE_TREE_PATH="${SOURCE_TREE_PATH:-${CODEX_SOURCE_TREE_PATH:-${CURSOR_SOURCE_TREE_PATH:-}}}"
 
 vpk_bootstrap_worktree "$PROJECT_DIR" "$SOURCE_TREE_PATH"
 

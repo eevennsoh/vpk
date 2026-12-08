@@ -473,6 +473,7 @@ module.exports = {
 	hashString,
 	getPortsClaimedByOtherWorktrees,
 	getGitWorktrees,
+	getCurrentWorktreePath,
 	getWorktreeName,
 	buildPortlessRunArgs,
 	getPortlessRunArgs,

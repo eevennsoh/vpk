@@ -61,7 +61,7 @@ export function JiraActivityCommentActions({
 						type="button"
 						variant="ghost"
 					>
-						<ReplyLeftIcon color="currentColor" label="" />
+						<ReplyLeftIcon color="currentColor" label="" size="small" />
 					</Button>
 				) : null
 			}

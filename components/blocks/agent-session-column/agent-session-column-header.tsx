@@ -349,6 +349,7 @@ export function AgentSessionColumnHeader({
 	filter,
 	frame = DEFAULT_AGENT_SESSION_COLUMN_FRAME,
 	hasActiveFilters = false,
+	initialCount,
 	model,
 	onAction,
 	onCollapse,
@@ -363,6 +364,7 @@ export function AgentSessionColumnHeader({
 	filter?: ReactElement;
 	frame?: AgentSessionColumnFrame;
 	hasActiveFilters?: boolean;
+	initialCount: number;
 	model: UntrackedHeaderModel;
 	onAction: (id: HeaderActionId) => void;
 	onCollapse: () => void;
@@ -390,6 +392,7 @@ export function AgentSessionColumnHeader({
 						filter,
 						frame,
 						hasActiveFilters,
+						initialCount,
 						model,
 						onAction,
 						onCollapse,
@@ -404,6 +407,7 @@ export function AgentSessionColumnHeader({
 			return renderPanelChrome({
 				collapseLabel,
 				filter,
+				initialCount,
 				model,
 				onAction,
 				onCollapse,
@@ -416,11 +420,23 @@ export function AgentSessionColumnHeader({
 	}
 }
 
+function BrowsingSessionCount({ count, initialCount }: Readonly<{ count: number; initialCount: number }>) {
+	return (
+		<>
+			<span aria-hidden="true">
+				<AgentSessionColumnCountMorph count={count} initialCount={initialCount} />
+			</span>
+			<span className="sr-only">{count}</span>
+		</>
+	);
+}
+
 function renderColumnChrome({
 	collapseLabel,
 	filter,
 	frame,
 	hasActiveFilters,
+	initialCount,
 	model,
 	onAction,
 	onCollapse,
@@ -433,6 +449,7 @@ function renderColumnChrome({
 	filter?: ReactElement;
 	frame: AgentSessionColumnFrame;
 	hasActiveFilters: boolean;
+	initialCount: number;
 	model: UntrackedHeaderModel;
 	onAction: (id: HeaderActionId) => void;
 	onCollapse: () => void;
@@ -473,14 +490,7 @@ function renderColumnChrome({
 				aria-live={isSelecting ? "polite" : undefined}
 				className="ms-1.5 shrink-0 text-xs font-normal text-text-subtlest"
 			>
-				{isSelecting ? model.count : (
-					<>
-						<span aria-hidden="true">
-							<AgentSessionColumnCountMorph count={model.count} />
-						</span>
-						<span className="sr-only">{model.count}</span>
-					</>
-				)}
+				{isSelecting ? model.count : <BrowsingSessionCount count={model.count} initialCount={initialCount} />}
 			</span>
 			{isSelecting ? (
 				<div className="ms-auto flex shrink-0 items-center">
@@ -516,6 +526,7 @@ function renderColumnChrome({
 function renderPanelChrome({
 	collapseLabel,
 	filter,
+	initialCount,
 	model,
 	onAction,
 	onCollapse,
@@ -523,6 +534,7 @@ function renderPanelChrome({
 }: Readonly<{
 	collapseLabel: string;
 	filter?: ReactElement;
+	initialCount: number;
 	model: UntrackedHeaderModel;
 	onAction: (id: HeaderActionId) => void;
 	onCollapse: () => void;
@@ -536,7 +548,7 @@ function renderPanelChrome({
 						{model.title}
 						{" "}
 						<span className="ms-1.5 shrink-0 font-normal text-text-subtlest">
-							{model.count}
+							<BrowsingSessionCount count={model.count} initialCount={initialCount} />
 						</span>
 					</PanelTitle>
 					<PanelActionGroup>

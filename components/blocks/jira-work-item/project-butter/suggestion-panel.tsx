@@ -146,14 +146,14 @@ export function ProjectButterSuggestionPanel({ fill, profile = "default", showIn
 			accept,
 			dismiss,
 			undo,
-			acceptAll: () => {
+			acceptAll: (ids = pending.map((suggestion) => suggestion.id)) => {
 				if (!pending.length) return;
 				targets?.clear();
-				const batch = fill.suggestions.filter((suggestion) => pending.some((item) => item.id === suggestion.field));
+				const batch = ids.flatMap((id) => fill.suggestions.filter((suggestion) => suggestion.field === id && pending.some((item) => item.id === id)));
 				fill.acceptAll(batch);
 				const criteria = batch.find((suggestion) => suggestion.field === "acceptanceCriteria");
 				if (renderSuggestions && criteria?.field === "acceptanceCriteria") targets?.revealCriteria(criteria.values);
-				pending.forEach((suggestion) => review.accept(suggestion.id));
+				review.acceptAll(batch.map((suggestion) => suggestion.field));
 			},
 			dismissAll: () => pending.forEach((suggestion) => dismiss(suggestion.id)),
 		},

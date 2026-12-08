@@ -11,6 +11,39 @@ async function getUntrackedSessionCount(page: Page): Promise<number> {
 	return count;
 }
 
+test("clearing an empty session filter rolls the count in the rebuilt header", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.clock.install();
+	await page.goto(JIRA_TEAM_EU26_URL, { waitUntil: "domcontentloaded" });
+	await expect(page.getByRole("heading", { name: "Jira Design" })).toBeVisible({ timeout: 15_000 });
+	const filter = page.getByRole("button", { name: /^Needs input:/u });
+	await expect(filter).toBeVisible();
+	const now = await page.evaluate(() => Date.now());
+	await page.clock.pauseAt(new Date(now + 100));
+	await filter.dispatchEvent("click");
+	await expect(page.getByRole("region", { name: "Unlink sessions, 0 sessions" })).toBeVisible();
+
+	await page.clock.resume();
+	const rolled = await filter.evaluate(async (button) => {
+		const column = document.querySelector('[data-agent-session-column="Unlink sessions"]');
+		if (!(button instanceof HTMLButtonElement) || !column) throw new Error("Session filter controls are missing");
+		const began = performance.now();
+		button.click();
+		do {
+			await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+			const glyphs = column.querySelectorAll<HTMLElement>('[data-agent-session-column-header] span[aria-label] span[aria-hidden="true"]');
+			for (const glyph of glyphs) {
+				const y = Math.abs(new DOMMatrix(getComputedStyle(glyph).transform).m42);
+				if (y > 1 && y < glyph.offsetHeight) return true;
+			}
+		} while (performance.now() - began < 600);
+		return false;
+	});
+
+	await expect.poll(() => getUntrackedSessionCount(page)).toBeGreaterThan(0);
+	expect(rolled).toBe(true);
+});
+
 test("the collapsed local session icon yields to a rising count and returns when syncing pauses", async ({ page }) => {
 	await page.goto(JIRA_TEAM_EU26_URL, { waitUntil: "domcontentloaded" });
 	await expect(page.getByRole("heading", { name: "Jira Design" })).toBeVisible();

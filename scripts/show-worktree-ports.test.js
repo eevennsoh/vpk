@@ -145,6 +145,30 @@ test("interactive open uses the platform default-browser command", () => {
 	});
 });
 
+test("ports identifies the current worktree even before it has recorded ports", () => {
+	const fixture = createGitWorktreeFixture();
+	try {
+		const nested = path.join(fixture.worktreePath, "nested");
+		const alias = path.join(path.dirname(fixture.worktreePath), "worktree-alias");
+		fs.mkdirSync(nested);
+		fs.symlinkSync(fixture.worktreePath, alias, "dir");
+		const fromWorktree = execFileSync(process.execPath, [SHOW_WORKTREE_PORTS_SCRIPT, "once"], {
+			cwd: path.join(alias, "nested"), encoding: "utf8",
+		});
+		assert.match(fromWorktree, /🪾 wt-pool \(feature-pool\)  ← current worktree/u);
+		assert.equal((fromWorktree.match(/← current worktree/gu) ?? []).length, 1);
+		assert.match(fromWorktree, /\(no active ports\)/u);
+
+		const fromMain = execFileSync(process.execPath, [SHOW_WORKTREE_PORTS_SCRIPT, "once"], {
+			cwd: fixture.repoPath, encoding: "utf8",
+		});
+		assert.match(fromMain, /🌳 repo \(main\)  ← current worktree/u);
+		assert.equal((fromMain.match(/← current worktree/gu) ?? []).length, 1);
+	} finally {
+		fixture.cleanup();
+	}
+});
+
 test("ports CLI shows pool ports that are actually listening", async () => {
 	const fixture = createGitWorktreeFixture();
 	const { server: alive, port: alivePort } = await listenOnEphemeralPort();

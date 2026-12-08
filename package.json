@@ -170,6 +170,7 @@
 		"embla-carousel-react": "^8.6.0",
 		"express": "^5.3.0",
 		"frimousse": "^0.4.0",
+		"glassen": "~0.1.0",
 		"glimm": "^0.5.0",
 		"html-to-image": "^1.11.13",
 		"input-otp": "^1.5.0",
@@ -180,10 +181,10 @@
 		"liquid-gooey": "0.2.1",
 		"media-chrome": "^4.19.4",
 		"metal-fx": "1.0.2",
-		"motion": "^13.5.1",
+		"motion": "^15.0.1",
 		"nanoid": "^6.0.2",
 		"next": "16.4.6",
-		"p5": "^2.3.4",
+		"p5": "^2.4.0",
 		"react": "19.3.1",
 		"react-day-picker": "^10.0.2",
 		"react-dom": "19.3.1",
@@ -194,7 +195,7 @@
 		"remotion": "catalog:",
 		"shiki": "~4.6.0",
 		"sonner": "^2.0.8",
-		"streamdown": "^2.7.1",
+		"streamdown": "^2.8.1",
 		"thinking-orbs": "0.3.1",
 		"three": "^0.187.0",
 		"tokenlens": "^1.3.1",
@@ -203,11 +204,11 @@
 		"tw-animate-css": "^1.4.0",
 		"vaul": "^1.1.2",
 		"voice-glow": "0.4.0",
-		"ws": "^8.22.0",
+		"ws": "^8.23.1",
 		"zod": "^4.6.7"
 	},
 	"optionalDependencies": {
-		"motion-plus": "npm:@motionplus/core@^3.0.0"
+		"motion-plus": "npm:@motionplus/core@^6.0.0"
 	},
 	"devDependencies": {
 		"@happy-dom/global-registrator": "^21.0.4",
@@ -238,7 +239,7 @@
 		"knip": "^6.45.0",
 		"portless": "^0.18.0",
 		"postcss": "^8.5.30",
-		"react-grab": "https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.25/react-grab-0.2.0-vpk.25.tgz",
+		"react-grab": "https://github.com/eevennsoh/vpk-grab/releases/download/v0.2.0-vpk.28/react-grab-0.2.0-vpk.28.tgz",
 		"shadcn": "^4.23.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "npm:@typescript/typescript6@^6.0.2"

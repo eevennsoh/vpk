@@ -40,7 +40,7 @@ export interface SuggestionReview {
 	/** Return one decided suggestion to pending. */
 	undo: (id: SuggestionFieldId) => void;
 	/** Accept every pending suggestion. Already decided ones keep their decision. */
-	acceptAll: () => void;
+	acceptAll: (ids?: readonly SuggestionFieldId[]) => void;
 	dismissAll: () => void;
 	/** Restore every suggestion to pending, for replaying the demo. */
 	reset: () => void;
@@ -68,7 +68,7 @@ export function useSuggestionReview(suggestions: readonly WorkItemSuggestion[]):
 			accept,
 			dismiss,
 			undo,
-			acceptAll: () => dispatch({ type: "decideMany", ids: pendingIds, decision: "accepted" }),
+			acceptAll: (ids = pendingIds) => dispatch({ type: "decideMany", ids: ids.filter((id) => pendingIds.includes(id)), decision: "accepted" }),
 			dismissAll: () => dispatch({ type: "decideMany", ids: pendingIds, decision: "dismissed" }),
 			reset,
 		};

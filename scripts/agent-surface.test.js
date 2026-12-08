@@ -1,11 +1,12 @@
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { spawnInGroup } = require("./lib/test-process.js");
+const { UNIT_BATCH_MARKER_ENV, findMarkedProcesses, killGroup, spawnInGroup } = require("./lib/test-process.js");
 
 const {
 	SURFACE_NAME_PATTERN,
@@ -24,8 +25,41 @@ const {
 	withLock,
 } = require("./agent-surface.js");
 
+// Whatever a test starts or creates is undone when it ends, pass or fail. The helpers below
+// register it here, so no test has to remember: process groups are killed first, then the
+// temp directories go.
+const startedGroups = [];
+const createdDirs = [];
+
+function tempDir(prefix = "agent-surface-") {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+	createdDirs.push(dir);
+	return dir;
+}
+
+// spawnInGroup, killed with everything still in its process group when the test ends.
+function spawnTracked(command, args, options) {
+	const child = spawnInGroup(command, args, options);
+	startedGroups.push(child);
+	return child;
+}
+
+test.afterEach(async () => {
+	const kills = await Promise.allSettled(startedGroups.splice(0).map((child) => killGroup(child)));
+	for (const dir of createdDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+	const failed = kills.find((kill) => kill.status === "rejected");
+	if (failed) throw failed.reason;
+});
+
+// The environment for a process a test starts: the unit runner's batch marker goes along, so
+// its leak check can find a descendant left running.
+const TEST_ENV = {
+	PATH: process.env.PATH,
+	...(process.env[UNIT_BATCH_MARKER_ENV] ? { [UNIT_BATCH_MARKER_ENV]: process.env[UNIT_BATCH_MARKER_ENV] } : {}),
+};
+
 function tempScript(body = "exit 0") {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-"));
+	const dir = tempDir();
 	const script = path.join(dir, "run.sh");
 	fs.writeFileSync(script, `${body}\n`);
 	return script;
@@ -35,7 +69,7 @@ const git = (...args) => assert.equal(spawnSync("git", args, { encoding: "utf8" 
 
 // A real main checkout with one linked worktree, as the planner creates them.
 function linkedWorktree() {
-	const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-repo-")));
+	const dir = fs.realpathSync(tempDir("agent-surface-repo-"));
 	const main = path.join(dir, "main");
 	const tree = path.join(main, ".claude", "worktrees", "vpk-fix-x");
 	git("init", "-q", main);
@@ -162,7 +196,7 @@ async function runPaneCommand({ body, label = "vpk-feat-live-probe", closeOnExit
 	const command = buildPaneCommand({ script, exitFile, label, seq: 1700000000000, closeOnExit, task });
 	const result = spawnSync("bash", ["-c", command], {
 		encoding: "utf8",
-		env: { PATH: process.env.PATH, HERDR_BIN_PATH: bin, HERDR_PANE_ID: paneId, LOG: log, EXIT_FILE: exitFile },
+		env: { ...TEST_ENV, HERDR_BIN_PATH: bin, HERDR_PANE_ID: paneId, LOG: log, EXIT_FILE: exitFile },
 	});
 	// Start reports are detached; wait for all four, not the close probe's lines.
 	const readLog = () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n") : []);
@@ -230,7 +264,7 @@ test("a broken herdr never changes the recorded exit status", async () => {
 	assert.equal(exit, "5");
 	const missing = tempScript("exit 0");
 	const command = buildPaneCommand({ script: missing, exitFile: `${missing}.exit`, label: "vpk-fix-x" });
-	spawnSync("bash", ["-c", command], { env: { PATH: process.env.PATH, HERDR_BIN_PATH: "/nonexistent/herdr", HERDR_PANE_ID: "w1:p5" } });
+	spawnSync("bash", ["-c", command], { env: { ...TEST_ENV, HERDR_BIN_PATH: "/nonexistent/herdr", HERDR_PANE_ID: "w1:p5" } });
 	assert.equal(fs.readFileSync(`${missing}.exit`, "utf8").trim(), "0");
 });
 
@@ -240,7 +274,12 @@ const TASK = { rootPaneId: "w7:p1", workspaceId: "w7", callerPaneId: "w1:p9" };
 const SURFACE = path.join(__dirname, "agent-surface.js");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Names a wait that fails outright instead of waiting: how the leak regression test below makes
+// a run of one of these tests fail part-way, whatever the machine's load.
+const FAIL_WAIT_ENV = "AGENT_SURFACE_TEST_FAIL_WAIT";
+
 async function waitFor(check, { timeoutMs = 8000, what = "condition" } = {}) {
+	if (what === process.env[FAIL_WAIT_ENV]) assert.fail(`forced failure at the wait for ${what}`);
 	const deadline = Date.now() + timeoutMs;
 	while (!check()) {
 		if (Date.now() > deadline) assert.fail(`timed out waiting for ${what}`);
@@ -251,7 +290,7 @@ async function waitFor(check, { timeoutMs = 8000, what = "condition" } = {}) {
 // A task workspace w7 (root pane w7:p1) served by scripts/fixtures/fake-herdr.js, which keeps
 // herdr's state across processes: real pane runners call it, and its pane run starts them.
 function taskWorkspace(config = {}) {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-herdr-"));
+	const dir = tempDir("agent-surface-herdr-");
 	const bin = path.join(dir, "herdr");
 	fs.writeFileSync(bin, `#!/bin/sh\nexec ${shellQuote(process.execPath)} ${shellQuote(path.join(__dirname, "fixtures", "fake-herdr.js"))} "$@"\n`, { mode: 0o755 });
 	const settings = { workspace: "w7", rootPane: "w7:p1", alreadyOpen: true, rootHeld: true, ...config };
@@ -259,7 +298,7 @@ function taskWorkspace(config = {}) {
 	const lines = (file) => (fs.existsSync(path.join(dir, file)) ? fs.readFileSync(path.join(dir, file), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
 	const rootReports = () => lines("reports.jsonl").filter((report) => report.pane === "w7:p1" && report.message !== null).sort((a, b) => a.seq - b.seq);
 	return {
-		env: { PATH: process.env.PATH, HERDR_ENV: "1", HERDR_BIN_PATH: bin, FAKE_HERDR_DIR: dir, HERDR_PANE_ID: "w1:p9", HERDR_WORKSPACE_ID: "w1" },
+		env: { ...TEST_ENV, HERDR_ENV: "1", HERDR_BIN_PATH: bin, FAKE_HERDR_DIR: dir, HERDR_PANE_ID: "w1:p9", HERDR_WORKSPACE_ID: "w1" },
 		calls: () => lines("calls.jsonl"),
 		reports: () => lines("reports.jsonl"),
 		rootReports,
@@ -268,12 +307,17 @@ function taskWorkspace(config = {}) {
 	};
 }
 
-// One task directory; each script marks that it started, then waits for its .go file.
+// A script that marks that it started, then waits for its .go file. One that is never released
+// gives up on its own with exit 99, so not even a killed test process leaves it polling.
+const HOLD_LIMIT_SECONDS = 30;
+const heldScript = (exit, limitSeconds = HOLD_LIMIT_SECONDS) => `touch "$0.started"\nwhile [ ! -f "$0.go" ]; do [ "$SECONDS" -lt ${limitSeconds} ] || exit 99; sleep 0.02; done\nexit ${exit}`;
+
+// One task directory of held scripts.
 function taskScripts(...exits) {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-task-"));
+	const dir = tempDir("agent-surface-task-");
 	return exits.map((exit, index) => {
 		const script = path.join(dir, index === 0 ? "run.sh" : `run-${index}.sh`);
-		fs.writeFileSync(script, `touch "$0.started"\nwhile [ ! -f "$0.go" ]; do sleep 0.02; done\nexit ${exit}\n`);
+		fs.writeFileSync(script, `${heldScript(exit)}\n`);
 		return script;
 	});
 }
@@ -284,10 +328,12 @@ const liveRunFiles = (script) => {
 	return fs.existsSync(dir) ? fs.readdirSync(dir).filter((file) => file.endsWith(".json")) : [];
 };
 
-// The planner's launch: `agent-surface.js run --worktree … --no-wait` in a child process.
+// The planner's launch: `agent-surface.js run --worktree … --no-wait` in a child process. The
+// pane runner it leaves behind stays in the child's process group (the fake herdr's `pane run`
+// does not detach it), so the cleanup above ends a run the test never released.
 function launch(ws, tree, script) {
 	return new Promise((resolve) => {
-		const child = spawnInGroup(process.execPath, [SURFACE, "run", "--script", script, "--label", "vpk-fix-x", "--worktree", tree, "--no-wait"], { env: ws.env });
+		const child = spawnTracked(process.execPath, [SURFACE, "run", "--script", script, "--label", "vpk-fix-x", "--worktree", tree, "--no-wait"], { env: ws.env });
 		let stderr = "";
 		child.stderr.on("data", (chunk) => { stderr += chunk; });
 		child.on("close", (code) => resolve({ code, stderr }));
@@ -361,6 +407,47 @@ test("review 5.1: a run ending while another starts, or still runs, leaves worki
 	assert.deepEqual([ws.rootState().state, ws.rootState().message], ["blocked", "failed · exit 7"]);
 });
 
+// Live processes with `needle` in their command line; null when the process table is unreadable.
+function processesNaming(needle) {
+	const ps = spawnSync("ps", ["-axww", "-o", "pid=,command="], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+	if (ps.status !== 0) return null;
+	return ps.stdout.split("\n").map((line) => /^\s*(\d+)\s(.*)$/u.exec(line)).filter((match) => match?.[2].includes(needle)).map((match) => ({ pid: Number(match[1]), command: match[2] }));
+}
+
+test("a run that fails before releasing its scripts leaves no process and no temp directory", (t) => {
+	// The test above, in its own process and temp root, failing once its second run is launched
+	// and before that run is released: the case that used to leave run-1.sh polling forever.
+	const root = fs.realpathSync(tempDir("agent-surface-leak-"));
+	const marker = crypto.randomUUID();
+	const env = { ...process.env, TMPDIR: root, [UNIT_BATCH_MARKER_ENV]: marker, [FAIL_WAIT_ENV]: "the first run to end" };
+	delete env.NODE_TEST_CONTEXT;
+	const result = spawnSync(process.execPath, ["--test-name-pattern", "a run ending while another starts", __filename], { encoding: "utf8", env, timeout: 120_000, killSignal: "SIGKILL" });
+	// Survivors by the run's own batch marker and by its temp root in a command line: macOS ps
+	// shows no environment for /bin/bash, so there the marker alone misses a leaked shell.
+	const found = [findMarkedProcesses(marker), processesNaming(root)];
+	const survivors = new Map(found.flatMap((rows) => rows ?? []).map(({ pid, command }) => [pid, command]));
+	// Each is ended here, by pid, before any assertion reports it.
+	for (const pid of survivors.keys()) {
+		try {
+			process.kill(pid, "SIGKILL");
+		} catch {
+			// Exited meanwhile.
+		}
+	}
+	assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+	assert.match(result.stdout, /forced failure at the wait for the first run to end/u);
+	if (found.includes(null)) t.diagnostic("the process table is unreadable here: only the temp directories were checked");
+	assert.deepEqual([...survivors].map(([pid, command]) => `${pid} ${command}`), [], "processes outlived the failed run");
+	assert.deepEqual(fs.readdirSync(root), [], "temp directories outlived the failed run");
+});
+
+test("a held script that is never released gives up on its own", () => {
+	const script = tempScript(heldScript(0, 1));
+	const result = spawnSync("bash", [script], { timeout: 20_000, killSignal: "SIGKILL" });
+	assert.equal(result.status, 99);
+	assert.equal(started(script), true);
+});
+
 test("review 5.1: a crashed run's registry entry never holds the workspace at working", async () => {
 	const ws = taskWorkspace();
 	const { tree } = linkedWorktree();
@@ -377,8 +464,8 @@ test("review 5.1: a crashed run's registry entry never holds the workspace at wo
 	assert.deepEqual(liveRunFiles(crashed), [], "the dead run's entry was pruned");
 });
 
-test("review 5.1: the registry lock admits one process at a time and breaks a dead or stale holder's", async (t) => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-lock-"));
+test("review 5.1: the registry lock admits one process at a time and breaks a dead or stale holder's", async () => {
+	const dir = tempDir("agent-surface-lock-");
 	const lock = path.join(dir, "live-runs.lock");
 	const log = path.join(dir, "log");
 	// Each holder logs its entry, holds the lock for 30 ms, then logs its exit.
@@ -388,7 +475,7 @@ for (let i = 0; i < 5; i += 1) withLock(${JSON.stringify(lock)}, () => {
 	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30);
 	fs.appendFileSync(${JSON.stringify(log)}, "out\\n");
 });`;
-	const exits = await Promise.all(Array.from({ length: 4 }, () => new Promise((resolve) => spawnInGroup(process.execPath, ["-e", holder], { stdio: "inherit" }, { t }).on("exit", resolve))));
+	const exits = await Promise.all(Array.from({ length: 4 }, () => new Promise((resolve) => spawnTracked(process.execPath, ["-e", holder], { stdio: "inherit" }).on("exit", resolve))));
 	assert.deepEqual(exits, [0, 0, 0, 0]);
 	const lines = fs.readFileSync(log, "utf8").trim().split("\n");
 	assert.equal(lines.length, 40);
@@ -425,11 +512,11 @@ test("review 5.2: a hung herdr at launch still starts the worker; a hung placeme
 	assert.ok(Date.now() - before < 6000);
 });
 
-test("review 5.3: the exit file lands before a slow workspace report", async (t) => {
+test("review 5.3: the exit file lands before a slow workspace report", async () => {
 	const ws = taskWorkspace({ delayMs: { "w7:p4 pane get": 1500 } });
 	const script = tempScript(`"${process.execPath}" -e 'process.stdout.write(String(Date.now()))' > "$0.done"`);
 	fs.writeFileSync(`${script}.pane.sh`, `${buildPaneCommand({ script, exitFile: `${script}.exit`, label: "vpk-fix-x", task: TASK })}\n`);
-	const child = spawnInGroup("bash", [`${script}.pane.sh`], { env: { ...ws.env, HERDR_PANE_ID: "w7:p4" }, stdio: "ignore" }, { t });
+	const child = spawnTracked("bash", [`${script}.pane.sh`], { env: { ...ws.env, HERDR_PANE_ID: "w7:p4" }, stdio: "ignore" });
 	await waitFor(() => fs.existsSync(`${script}.exit`) && fs.readFileSync(`${script}.exit`, "utf8").trim() !== "", { what: "the exit file" });
 	const exitAt = Date.now();
 	assert.ok(exitAt - Number(fs.readFileSync(`${script}.done`, "utf8")) < 1000, "the exit file waited on the report");
@@ -440,12 +527,13 @@ test("review 5.3: the exit file lands before a slow workspace report", async (t)
 
 const PYTHON = spawnSync("python3", ["-I", "-c", "import pty"]).status === 0;
 
-test("task workspace: in a real terminal the root pane holds at Press Enter, its report kept, until Enter", { skip: !PYTHON && "needs python3 for a pseudo-terminal" }, async (t) => {
+test("task workspace: in a real terminal the root pane holds at Press Enter, its report kept, until Enter", { skip: !PYTHON && "needs python3 for a pseudo-terminal" }, async () => {
 	const ws = taskWorkspace();
 	const script = tempScript("exit 0");
 	fs.writeFileSync(`${script}.pane.sh`, `${buildPaneCommand({ script, exitFile: `${script}.exit`, label: "vpk-fix-x", closeOnExit: false, task: TASK })}\n`);
-	// pty.spawn gives bash a real terminal on stdin, as a herdr pane does, so read blocks.
-	const child = spawnInGroup("python3", ["-I", "-c", "import pty, sys; sys.exit(pty.spawn(sys.argv[1:]) >> 8)", "bash", `${script}.pane.sh`], { env: { ...ws.env, HERDR_PANE_ID: "w7:p1" } }, { t });
+	// pty.spawn gives bash a real terminal on stdin, as a herdr pane does, so read blocks. The
+	// alarm ends a hold nobody is left to end.
+	const child = spawnTracked("python3", ["-I", "-c", "import pty, signal, sys; signal.alarm(30); sys.exit(pty.spawn(sys.argv[1:]) >> 8)", "bash", `${script}.pane.sh`], { env: { ...ws.env, HERDR_PANE_ID: "w7:p1" } });
 	let output = "";
 	let exit = null;
 	child.stdout.on("data", (chunk) => { output += chunk; });
@@ -550,7 +638,7 @@ test("agent names are the surface name, or a hashed prefix that keeps long label
 test("inline surface runs the script and returns its status", async () => {
 	const script = tempScript("exit 4");
 	const status = await run(parseArgs(["run", "--script", script, "--label", "vpk-fix-x", "--surface", "inline"]), {
-		env: { PATH: process.env.PATH },
+		env: TEST_ENV,
 		herdr: () => assert.fail("inline must not call herdr"),
 		log: () => {},
 	});
@@ -561,7 +649,7 @@ test("inline surface runs the script and returns its status", async () => {
 test("each inline run records its start before launch and its end, so a reused script keeps both runs", async () => {
 	const script = tempScript('test -f "$0.start" || exit 9; exit 4');
 	for (let i = 0; i < 2; i += 1) {
-		await run(parseArgs(["run", "--script", script, "--label", "vpk-fix-x", "--surface", "inline"]), { env: { PATH: process.env.PATH }, herdr: () => assert.fail("inline"), log: () => {} });
+		await run(parseArgs(["run", "--script", script, "--label", "vpk-fix-x", "--surface", "inline"]), { env: TEST_ENV, herdr: () => assert.fail("inline"), log: () => {} });
 	}
 	const records = readRecords(script);
 	assert.deepEqual(records.map(({ script: name, endedAt, exit }) => [name, endedAt === null, exit]), [["run.sh", true, null], ["run.sh", false, 4], ["run.sh", true, null], ["run.sh", false, 4]]);
@@ -632,7 +720,7 @@ test("the main checkout is git's first worktree, from a linked worktree and from
 });
 
 test("a separate git dir, where git keeps no main checkout path, is refused with a clear error", () => {
-	const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-sep-")));
+	const dir = fs.realpathSync(tempDir("agent-surface-sep-"));
 	const main = path.join(dir, "checkout");
 	const tree = path.join(dir, "linked");
 	fs.mkdirSync(path.join(dir, "metadata"));
@@ -644,7 +732,7 @@ test("a separate git dir, where git keeps no main checkout path, is refused with
 });
 
 test("a worktree of a bare repository is refused with a clear error", () => {
-	const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-bare-")));
+	const dir = fs.realpathSync(tempDir("agent-surface-bare-"));
 	const seed = path.join(dir, "seed");
 	git("init", "-q", seed);
 	git("-C", seed, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init");
@@ -707,11 +795,11 @@ test("a failed worktree open throws instead of falling back to a tab", async () 
 });
 
 test("real herdr failures surface herdr's own error text", () => {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-surface-"));
+	const dir = tempDir();
 	const bin = path.join(dir, "fake-herdr");
 	// Verbatim stderr from `herdr worktree open --cwd <linked worktree>`.
 	fs.writeFileSync(bin, `#!/bin/sh\necho '{"error":{"code":"linked_worktree_source","message":"New and open worktree actions start from the repo parent workspace."},"id":"cli:worktree:open"}' >&2\nexit 1\n`, { mode: 0o755 });
-	const herdr = createHerdr({ PATH: process.env.PATH, HERDR_BIN_PATH: bin });
+	const herdr = createHerdr({ ...TEST_ENV, HERDR_BIN_PATH: bin });
 	assert.throws(() => herdr(["worktree", "open"]), /herdr worktree open failed: .*linked_worktree_source/u);
 });
 

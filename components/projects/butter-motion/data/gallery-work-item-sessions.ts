@@ -1,0 +1,48 @@
+import { PROJECT_BUTTER_SESSION_EPOCH, PROJECT_BUTTER_SESSIONS, type ProjectButterSessionItem } from "@/components/blocks/jira-work-item/project-butter/data";
+import { PROJECT_BUTTER_ONBOARDING_REVIEW } from "@/components/blocks/jira-work-item/project-butter/onboarding-review-data";
+import { projectButterPersonAvatar } from "@/components/blocks/jira-work-item/project-butter/people";
+import { BUTTER_PAY_CURRENT_USER } from "@/components/projects/butter-motion/data/current-user";
+
+const BUTTER_GALLERY_SESSIONS: readonly ProjectButterSessionItem[] = PROJECT_BUTTER_SESSIONS.map((session) => ({
+	...session,
+	invokedBy: { name: BUTTER_PAY_CURRENT_USER.name, avatarSrc: BUTTER_PAY_CURRENT_USER.avatarSrc },
+	role: "owner",
+}));
+
+export const BUTTER_WORK_ITEM_SESSIONS: readonly ProjectButterSessionItem[] = [...BUTTER_GALLERY_SESSIONS
+	.filter((session) => session.id === "butter-coding" || session.id === "butter-cursor-forecast")
+	.map<ProjectButterSessionItem>((session) => session.id === "butter-coding" ? {
+		...session,
+		invokedBy: PROJECT_BUTTER_SESSIONS.find(({ id }) => id === session.id)?.invokedBy,
+		role: "viewer",
+		title: "Implement onboarding step validation",
+		message: "I reviewed the onboarding requirements. Should I start with account setup validation or the progress indicator?",
+	} : {
+		...session,
+		...PROJECT_BUTTER_ONBOARDING_REVIEW,
+	}),
+	{
+		id: "butter-marcus-accessibility",
+		invokedAtMs: PROJECT_BUTTER_SESSION_EPOCH - 45 * 60 * 1000,
+		title: "Check onboarding accessibility",
+		agent: { id: "claude", name: "Claude", brandName: "claude" },
+		invokedBy: { name: "Marcus Kim", avatarSrc: projectButterPersonAvatar("Marcus Kim") },
+		role: "viewer",
+		host: "cloud",
+		state: "running",
+		timeLabel: "45m ago",
+		message: "I’m checking keyboard navigation and error recovery across the onboarding steps.",
+	},
+	{
+		id: "butter-sarah-onboarding-copy",
+		invokedAtMs: PROJECT_BUTTER_SESSION_EPOCH - 90 * 60 * 1000,
+		title: "Review onboarding copy",
+		agent: { id: "cursor", name: "Cursor", brandName: "cursor" },
+		invokedBy: { name: "Sarah Lim", avatarSrc: projectButterPersonAvatar("Sarah Lim") },
+		role: "viewer",
+		host: "cloud",
+		state: "complete",
+		timeLabel: "1h ago",
+		message: "I reviewed the setup copy and noted where the instructions can be clearer.",
+	},
+];

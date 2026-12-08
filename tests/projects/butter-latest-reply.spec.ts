@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { appUrl } from "@/tests/helpers/origin";
 
+const FIRST_ONBOARDING_QUESTION = "Venn, did you check whether the form keeps what people entered?";
+
 test("reply disclosure keeps the same gap above the first visible reply", async ({ page }) => {
 	await page.setViewportSize({ width: 1600, height: 1100 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
@@ -48,34 +50,34 @@ test("posting a reply shows only the latest reply in both activity views", async
 		expect(avatarBox.x).toBeGreaterThanOrEqual(labelBox.x + labelBox.width);
 	};
 	await thread.getByRole("button", { name: "Show replies", exact: true }).click();
-	await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeVisible();
+	await expect(thread.getByText(FIRST_ONBOARDING_QUESTION, { exact: true })).toBeVisible();
 	await thread.getByRole("button", { name: "Summarize thread" }).focus();
 	await page.keyboard.press("Enter");
 	await thread.getByRole("button", { name: "Draft instruction" }).click();
 	const composer = page.getByRole("form", { name: "Comment editor" });
 	await composer.getByRole("button", { name: "Submit", exact: true }).click();
-	await expectReplyControl(5);
-	await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeHidden();
+	await expectReplyControl(6);
+	await expect(thread.getByText(FIRST_ONBOARDING_QUESTION, { exact: true })).toBeHidden();
 	await expect(thread.getByText(/Follow up on the work-item discussion/u)).toBeVisible();
-	await thread.getByRole("button", { name: /Show 5 more/u }).click();
-	await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeVisible();
+	await thread.getByRole("button", { name: /Show 6 more/u }).click();
+	await expect(thread.getByText(FIRST_ONBOARDING_QUESTION, { exact: true })).toBeVisible();
 	await thread.getByRole("button", { name: "Reply", exact: true }).first().focus();
 	await page.keyboard.press("Enter");
 	await composer.getByRole("textbox", { name: "Comment editor" }).fill("A second follow-up");
 	await composer.getByRole("button", { name: "Submit", exact: true }).click();
-	await expect(thread.getByRole("button", { name: /Show 6 more/u })).toHaveAttribute("aria-expanded", "false");
+	await expect(thread.getByRole("button", { name: /Show 7 more/u })).toHaveAttribute("aria-expanded", "false");
 	await expect(thread.getByText("A second follow-up", { exact: true })).toBeVisible();
 	await expect(thread.getByText(/Follow up on the work-item discussion/u)).toBeHidden();
 	await activity.getByRole("tab", { name: "Timeline", exact: true }).click();
 	await expect(thread.getByText("A second follow-up", { exact: true })).toBeVisible();
 	await expect(thread.getByText(/Follow up on the work-item discussion/u)).toBeHidden();
-	await expectReplyControl(6);
-	await thread.getByRole("button", { name: /Show 6 more/u }).click();
+	await expectReplyControl(7);
+	await thread.getByRole("button", { name: /Show 7 more/u }).click();
 	await thread.getByRole("button", { name: "Reply", exact: true }).first().focus();
 	await page.keyboard.press("Enter");
 	await composer.getByRole("textbox", { name: "Comment editor" }).fill("A third follow-up");
 	await composer.getByRole("button", { name: "Submit", exact: true }).click();
-	await expect(thread.getByRole("button", { name: /Show 7 more/u })).toHaveAttribute("aria-expanded", "false");
+	await expect(thread.getByRole("button", { name: /Show 8 more/u })).toHaveAttribute("aria-expanded", "false");
 	await expect(thread.getByText("A third follow-up", { exact: true })).toBeVisible();
 	await expect(thread.getByText("A second follow-up", { exact: true })).toBeHidden();
 });
@@ -92,17 +94,17 @@ test("a new reply remains visible when its session thread is pinned", async ({ p
 	await thread.getByRole("button", { name: "Show replies", exact: true }).click();
 	await thread.getByRole("button", { name: "Pin comment", exact: true }).focus();
 	await page.keyboard.press("Enter");
-	await thread.getByRole("button", { name: /Show 5 more/u }).click();
+	await thread.getByRole("button", { name: /Show 6 more/u }).click();
 	await thread.getByRole("button", { name: "Reply", exact: true }).first().focus();
 	await page.keyboard.press("Enter");
 	const composer = page.getByRole("form", { name: "Comment editor" });
 	await composer.getByRole("textbox", { name: "Comment editor" }).fill("Pinned thread follow-up");
 	await composer.getByRole("button", { name: "Submit", exact: true }).click();
-	await expect(thread.getByRole("button", { name: /Show 5 more/u })).toHaveAttribute("aria-expanded", "false");
+	await expect(thread.getByRole("button", { name: /Show 6 more/u })).toHaveAttribute("aria-expanded", "false");
 	await expect(thread.getByText("Pinned thread follow-up", { exact: true })).toBeVisible();
-	await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeHidden();
+	await expect(thread.getByText(FIRST_ONBOARDING_QUESTION, { exact: true })).toBeHidden();
 	await activity.getByRole("tab", { name: "Timeline", exact: true }).click();
-	await expect(thread.getByRole("button", { name: /Show 5 more/u })).toHaveAttribute("aria-expanded", "false");
+	await expect(thread.getByRole("button", { name: /Show 6 more/u })).toHaveAttribute("aria-expanded", "false");
 	await expect(thread.getByText("Pinned thread follow-up", { exact: true })).toBeVisible();
 });
 
@@ -147,5 +149,5 @@ test("posting in another session keeps each thread's latest reply visible", asyn
 	await composer.getByRole("button", { name: "Submit", exact: true }).click();
 	await expect(second.getByText("Second session update", { exact: true })).toBeVisible();
 	await expect(first.getByText(/Follow up on the work-item discussion/u)).toBeVisible();
-	await expect(first.getByRole("button", { name: /Show 5 more/u })).toHaveAttribute("aria-expanded", "false");
+	await expect(first.getByRole("button", { name: /Show 6 more/u })).toHaveAttribute("aria-expanded", "false");
 });

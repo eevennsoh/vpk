@@ -404,6 +404,7 @@ test("summary reply disclosures work in both activity views", async ({ page }) =
 	await page.getByRole("button", { name: "Close gallery", exact: true }).click();
 	const activity = page.getByRole("region", { name: "Activity", exact: true });
 	const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
+	const question = thread.getByText("Venn, did you check whether the form keeps what people entered?", { exact: true });
 
 	for (const view of ["Timeline", "Agent sessions"]) {
 		await activity.getByRole("tab", { name: view, exact: true }).click();
@@ -438,10 +439,10 @@ test("summary reply disclosures work in both activity views", async ({ page }) =
 		await disclosure.press("Enter");
 		const hide = thread.getByRole("button", { name: "Show less", exact: true });
 		await expect(hide).toHaveAttribute("aria-expanded", "true");
-		await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeVisible();
+		await expect(question).toBeVisible();
 		await expect(summary).toBeVisible();
 		await expect(summaryBranch).toBeVisible();
-		const replyBox = await thread.getByText("Did you check the account setup step?", { exact: true }).boundingBox();
+		const replyBox = await question.boundingBox();
 		const expandedSummaryBox = await summary.boundingBox();
 		expect(replyBox && expandedSummaryBox && replyBox.y < expandedSummaryBox.y).toBe(true);
 		if (view === "Agent sessions") {
@@ -464,10 +465,10 @@ test("summary reply disclosures work in both activity views", async ({ page }) =
 		}
 		await thread.getByRole("button", { name: "Summarize thread" }).click();
 		await expect(thread.getByRole("button", { name: /^Show \d+ more/u })).toBeVisible();
-		await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeHidden();
+		await expect(question).toBeHidden();
 		await expect(summary).toBeVisible();
 		await thread.getByRole("button", { name: /^Show \d+ more/u }).click();
-		await expect(thread.getByText("Did you check the account setup step?", { exact: true })).toBeVisible();
+		await expect(question).toBeVisible();
 		await thread.getByRole("button", { name: "Show less", exact: true }).click();
 	}
 });
@@ -526,12 +527,12 @@ test("thread summaries show their text immediately with reduced motion", async (
 	const activity = page.getByRole("region", { name: "Activity", exact: true });
 	const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
 	for (const view of ["Timeline", "Agent sessions"]) {
-		await activity.getByRole("tab", { name: view, exact: true }).click();
+		await activity.getByRole("button", { name: view, exact: true }).click();
 		const summarize = thread.getByRole("button", { name: "Summarize thread" });
 		await summarize.focus();
 		await summarize.press("Enter");
 		const summary = thread.locator('[id][aria-hidden="false"]:has-text("Summary")');
-		await expect(summary.getByText(/Annie asked Marcus to check account setup/u)).toBeVisible();
+		await expect(summary.getByText(/Annie asked Venn about retaining entered values and keyboard focus/u)).toBeVisible();
 		await expect(summary.locator("[data-suggestion-text-reveal]")).toHaveCount(0);
 		await expect(thread.locator('[data-summary-avatar-pair] [data-slot="human-agent-avatar"]')).toHaveAttribute("data-animated", "false");
 		await thread.getByRole("button", { name: /^Show \d+ more/u }).click();

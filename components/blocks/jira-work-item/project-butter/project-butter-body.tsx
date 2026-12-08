@@ -34,7 +34,7 @@ export function ProjectButterBody({ active, compact, sidePanel, content, descrip
 	compact?: boolean;
 	sidePanel: boolean;
 	content: ProjectButterContent;
-	descriptionReveal?: { id: number; text: string } | null;
+	descriptionReveal?: { id: number; text: string; delay?: number } | null;
 	detailsSlotRef: Ref<HTMLDivElement>;
 	empty: boolean;
 	inlineSessionReplies?: boolean;

@@ -69,7 +69,6 @@ import { cn } from "@/lib/utils";
 import type {
 	JiraListIssueType,
 	JiraListProps,
-	JiraListRowData,
 } from "@/components/blocks/jira-list/jira-list-types";
 
 export type {
@@ -109,7 +108,6 @@ import {
 	getInsertionLineTarget,
 	getRowAnchorName,
 	getRowFlashCellClassName,
-	getRowZone,
 	isAgentSessionAttachTarget,
 	type JiraListColumnBoundaryIndex,
 	type JiraListInsertionTarget,
@@ -221,6 +219,7 @@ function getJiraListColumnBoundaries(
 export function JiraList({
 	rows,
 	showPullRequests = false,
+	showColumnInsertion = true,
 	activeIssueKey,
 	ariaLabel = "Jira list view",
 	variant = "project-butter",
@@ -260,6 +259,7 @@ export function JiraList({
 	onSelectRow,
 	onStatusChange,
 	onSummaryChange,
+	summaryActionLayout,
 	onStoryPointsChange,
 	renderAgentSessions,
 	onToggleExpand,
@@ -296,7 +296,7 @@ export function JiraList({
 	);
 	const [isDueDateOpen, setIsDueDateOpen] = useState(false);
 	const [isAssigneeOpen, setIsAssigneeOpen] = useState(false);
-	const { bodyRef, overlay: rowOverlayElement, setOverlay: setRowOverlayElement, hovered: hoveredRowTarget, gripHover, setHovered: setHoveredRowTarget, setInsertionHover, leave, leaveRow } = useJiraListRowHover();
+	const { bodyRef, overlay: rowOverlayElement, setOverlay: setRowOverlayElement, hovered: hoveredRowTarget, gripHover, setHovered: setHoveredRowTarget, setInsertionHover, leave, leaveRow, handleRowPointerMove } = useJiraListRowHover();
 	const [hoveredColumnBoundaryIndex, setHoveredColumnBoundaryIndex] =
 		useState<JiraListColumnBoundaryIndex | null>(null);
 	const [focusedCreateTarget, setFocusedCreateTarget] = useState<JiraListInsertionTarget | null>(null);
@@ -325,22 +325,6 @@ export function JiraList({
 	const isFooterDraft = Boolean(
 		draftWorkItem && draftWorkItem.insertAtIndex === null,
 	);
-	const handleRowPointerMove = (
-		event: ReactPointerEvent<HTMLTableRowElement>,
-		row: JiraListRowData,
-	) => {
-		if (draggingIssueKey || draftWorkItem || openAgentPickerKey) return;
-		const rowBounds = event.currentTarget.getBoundingClientRect();
-		const rowOffset = event.clientY - rowBounds.top;
-		// Equal thirds keep boundary creation predictable while preserving a full
-		// row-height center target for reordering.
-		const zone = getRowZone(rowOffset, rowBounds.height);
-		setHoveredRowTarget((currentTarget) => (
-			currentTarget?.issueKey === row.issueKey && currentTarget.zone === zone
-				? currentTarget
-				: { issueKey: row.issueKey, zone }
-		));
-	};
 	const handleColumnPointerMove = (
 		event: ReactPointerEvent<HTMLTableCellElement>,
 		columnIndex: number,
@@ -388,6 +372,7 @@ export function JiraList({
 		addAgentLabel,
 		copiedIssueKey,
 		editingSummaryIssueKey: editingSummary?.issueKey,
+		summaryActionLayout,
 		hierarchyExpansion: bordered ? hierarchyExpansion : undefined,
 		onAgentAssign,
 		onAssignedAgentIdsChange,
@@ -405,17 +390,17 @@ export function JiraList({
 		setOpenCopyTooltipIssueKey,
 		statusOptions,
 	}), [
-		showPullRequests,
+		showPullRequests, summaryActionLayout,
 		agentCatalog, addAgentLabel, copiedIssueKey, editingSummary?.issueKey, onAgentAssign, onAssignedAgentIdsChange,
 		onAssignedAgentSelect, onCopyLink, onDueDateChange, onIssueClick, onIssueKeyClick,
 		onStatusChange, onSummaryChange, beginSummaryEdit, onStoryPointsChange, renderAgentSessions, openCopyTooltipIssueKey, statusOptions, bordered, hierarchyExpansion, onToggleExpand,
 	]);
 	const orderedColumns = useMemo(() => getOrderedColumns(baseColumns, extraColumns), [baseColumns, extraColumns]);
 	const trailingEdgeLayout = getJiraListTrailingEdgeLayout(scrollEndInset, bordered);
-	const columnBoundaries = getJiraListColumnBoundaries(
+	const columnBoundaries = showColumnInsertion ? getJiraListColumnBoundaries(
 		orderedColumns,
 		insertionAnchorId,
-	);
+	) : [];
 
 	const draftAfterIndex = draftWorkItem?.afterIssueKey ? rows.findIndex((row) => row.issueKey === draftWorkItem.afterIssueKey) : -1;
 	const draftIndex = draftAfterIndex >= 0 ? draftAfterIndex + 1 : draftWorkItem?.insertAtIndex ?? rows.length;
@@ -724,8 +709,8 @@ export function JiraList({
 											"relative overflow-visible",
 										)}
 										key={column.id}
-										onPointerLeave={() => setHoveredColumnBoundaryIndex(null)}
-										onPointerMove={(event) => handleColumnPointerMove(event, columnIndex)}
+										onPointerLeave={showColumnInsertion ? () => setHoveredColumnBoundaryIndex(null) : undefined}
+										onPointerMove={showColumnInsertion ? (event) => handleColumnPointerMove(event, columnIndex) : undefined}
 										style={{
 											anchorName: getColumnAnchorName(insertionAnchorId, columnIndex),
 										}}
@@ -797,7 +782,7 @@ export function JiraList({
 											isHandleVisible={hoveredRowTarget?.issueKey === row.issueKey}
 											onMoveRow={editingSummary ? undefined : onMoveRow}
 											onPointerLeave={leaveRow}
-											onPointerMove={(event) => handleRowPointerMove(event, row)}
+											onPointerMove={(event) => { if (!draggingIssueKey && !draftWorkItem && !openAgentPickerKey) handleRowPointerMove(event, row.issueKey); }}
 											row={row}
 											rowCount={rows.length}
 											rowIndex={rowIndex}

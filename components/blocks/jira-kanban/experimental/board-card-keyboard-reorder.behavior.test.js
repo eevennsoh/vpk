@@ -19,7 +19,7 @@ const mocks = {
 	"@/components/projects/sidebar-chat/components/chat-panel-conversation": "export function ChatPanelConversation() { return null; }",
 };
 
-async function renderBoard() {
+async function renderBoard(overrides = {}) {
 	return renderComponent({
 		mocks,
 		source: `import React from "react";
@@ -29,7 +29,7 @@ async function renderBoard() {
 				const [columns, setColumns] = React.useState(initialColumns);
 				return <ThemeWrapper><ExperimentalJiraKanbanPage {...props} boardColumns={columns} onBoardColumnsChange={setColumns} /></ThemeWrapper>;
 			}`,
-		props: { initialColumns: boardColumns, cardAppearance: "project-butter", headerAssignees: [assignee], insightsEnabled: false, issueSelectionAppearance: "fused-backdrop" },
+		props: { initialColumns: boardColumns, cardAppearance: "project-butter", headerAssignees: [assignee], insightsEnabled: false, issueSelectionAppearance: "fused-backdrop", ...overrides },
 	});
 }
 
@@ -44,6 +44,18 @@ async function chooseMenuItem(view, cardCode, name) {
 	const item = view.getByRole("menuitem", { name });
 	return item;
 }
+
+test("the board can hide its header while keeping the expanded sessions and cards", async () => {
+	const standard = await renderBoard();
+	assert.equal(standard.getByRole("heading", { name: "Jira Design" }).textContent, "Jira Design");
+	await standard.unmount();
+
+	const focused = await renderBoard({ showBoardHeader: false, showAgentSessionColumn: true });
+	assert.equal(focused.queryByRole("heading", { name: "Jira Design" }) === null, true);
+	assert.equal(focused.getByRole("button", { name: "Collapse Unlink sessions column" }) !== null, true);
+	assert.deepEqual(columnOrder(focused).filter((code) => code.startsWith("PAY-")), ["PAY-1", "PAY-2", "PAY-3"]);
+	await focused.unmount();
+});
 
 test("Move down in a card's menu moves it below its neighbour and announces the new position", async () => {
 	const view = await renderBoard();

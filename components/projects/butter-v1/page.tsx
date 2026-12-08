@@ -11,6 +11,7 @@ import { RovoChatProvider } from "@/app/contexts/context-rovo-chat";
 import { DEFAULT_SKILLS } from "@/app/data/directory";
 import { useDesignVariants } from "@/components/hooks/use-design-variants";
 import { MountOnFirstUse, RetainedView } from "@/components/projects/shared/components/mount-on-first-use";
+import { ButterGalleryPlaceholder } from "@/components/projects/shared/components/butter-gallery-placeholder";
 import type { AgentSessionItem } from "@/components/blocks/agent-session";
 import { Gallery } from "@/components/blocks/gallery";
 import { JiraLocalAgentMenu } from "@/components/blocks/jira-local-agent";
@@ -46,7 +47,6 @@ import {
 	type JiraListAssignedAgent,
 	type JiraListInsertion,
 } from "@/components/blocks/jira-list";
-
 import { HeaderLanyards } from "./components/header-lanyards";
 import { ButterWorkItemSurface, type ButterWorkItemHandle } from "./components/butter-work-item-surface";
 import { ButterSessionPromptObserver } from "./components/butter-session-prompt-observer";
@@ -74,7 +74,7 @@ import { ButterList } from "./components/butter-list";
 import { ButterAgentSelectorGallery } from "./components/butter-agent-selector-gallery";
 import { ButterAiSuggestionsControls, ButterAiSuggestionsGallery, type ButterAiSuggestionsView } from "./components/butter-ai-suggestions-gallery";
 import { ButterGalleryWorkItem } from "./components/butter-gallery-work-item";
-import { ButterGalleryAgentSessions, ButterGalleryBoardCard, ButterSessionCountControls, ButterSessionPermissionControls, type ButterSessionCount, type ButterSessionPermission } from "./components/butter-gallery-showcases";
+import { ButterGalleryBoardCard, useButterSessionGallery } from "./components/butter-gallery-showcases";
 import { JiraForYouProjectButter } from "@/components/projects/jira-for-you/jira-for-you-project-butter";
 import { ButterBoardCardControls, type ButterBoardCardState } from "./components/butter-board-card-controls";
 import type { ButterPullRequestStatus } from "./components/butter-gallery-pull-request";
@@ -158,12 +158,10 @@ function ButterPageContent(): React.ReactElement {
 	const [collapsedBoardColumns, setCollapsedBoardColumns] = useState<ReadonlySet<string>>(() => new Set());
 	const [agentSelectorResetKey, setAgentSelectorResetKey] = useState(0);
 	const [duplicativeSessionsResetKey, setDuplicativeSessionsResetKey] = useState(0);
-	const [sessionCount, setSessionCount] = useState<ButterSessionCount>("multiple");
-	const [sessionPermission, setSessionPermission] = useState<ButterSessionPermission>("mine");
-	const [agentSessionsResetKey, setAgentSessionsResetKey] = useState(0);
 	const [boardCardResetKey, setBoardCardResetKey] = useState(0);
 	const [boardCardState, setBoardCardState] = useState<ButterBoardCardState>("default");
 	const [galleryOpen, setGalleryOpen] = useState(true);
+	const sessionGallery = useButterSessionGallery(selectedId, galleryOpen);
 	const galleryOpenRef = useRef(galleryOpen);
 	const galleryBeforeCreateRef = useRef<boolean | null>(null);
 	useEffect(() => { galleryOpenRef.current = galleryOpen; }, [galleryOpen]);
@@ -232,20 +230,18 @@ function ButterPageContent(): React.ReactElement {
 	}, []);
 	const reset = useCallback(() => { resetStep.current = activeStep; journeyRef.current?.cancelReplay(); setPhase("invoke"); setActiveStep(0); setJourneySession(undefined); setJumpRevision(0); setAutoFixEnabled(true); setAutoMergeEnabled(true); setPullRequestVisible(false); setChecksStarted(false); setJourneyResetKey((current) => current + 1); }, [activeStep]); /* Reset remounts the journey, then replays the step that was showing. */ useEffect(() => { const step = resetStep.current; resetStep.current = 0; if (!journeyResetKey || step === 0) return; const frame = window.requestAnimationFrame(() => selectStep(step)); /* Outside the commit, so the step jump may flushSync. */ return () => window.cancelAnimationFrame(frame); }, [journeyResetKey, selectStep]);
 	const controls = { onSelectStep: selectStep, activeStep };
-	const galleryControls = selectedId === "pull-request"
+	const galleryControls = sessionGallery.controls ?? (selectedId === "pull-request"
 		? <ToggleGroup aria-label="Pull request status" onValueChange={(values) => { if (values[0] === "open" || values[0] === "merged" || values[0] === "multiple") setPullRequestStatus(values[0]); }} size="sm" value={[pullRequestStatus]} variant="outline">
 			<ToggleGroupItem value="open">Open PR</ToggleGroupItem>
 			<ToggleGroupItem value="merged">Merged PR</ToggleGroupItem>
 			<ToggleGroupItem value="multiple">Multiple PRs</ToggleGroupItem>
 		</ToggleGroup>
-		: selectedId === "duplicative-sessions" ? <ButterSessionCountControls value={sessionCount} onChange={setSessionCount} />
-		: selectedId === "agent-sessions" ? <ButterSessionPermissionControls permission={sessionPermission} onPermissionChange={setSessionPermission} />
 		: selectedId === "board-card" ? <ButterBoardCardControls value={boardCardState} onChange={setBoardCardState} />
-		: suggestionsActive ? <ButterAiSuggestionsControls onViewChange={setSuggestionsView} view={suggestionsView} /> : null;
+		: suggestionsActive ? <ButterAiSuggestionsControls onViewChange={setSuggestionsView} view={suggestionsView} /> : null);
 	return (
 		<div className="relative h-dvh w-full overflow-hidden bg-surface">
 			<Gallery
-				className={cn("pointer-events-none relative z-50 [&>div:first-child]:pointer-events-auto", suggestionsActive || selectedId === "jira-for-you" || selectedId === "pull-request" || selectedId === "work-item" || selectedId === "duplicative-sessions" || selectedId === "agent-sessions" || selectedId === "board-card" ? "[&_[aria-label='Gallery_items']]:pointer-events-none [&_[aria-label='Gallery_items']>div]:pointer-events-auto" : "[&_[aria-label='Gallery_items']]:pointer-events-auto", galleryControls && "[&>div:first-child_h2]:min-w-0 [&>div:first-child_h2]:max-w-full")}
+				className={cn("pointer-events-none relative z-50 [&>div:first-child]:pointer-events-auto", suggestionsActive || sessionGallery.agentSessionsActive || selectedId === "jira-for-you" || selectedId === "pull-request" || selectedId === "work-item" || selectedId === "duplicative-sessions" || selectedId === "board-card" ? "[&_[aria-label='Gallery_items']]:pointer-events-none [&_[aria-label='Gallery_items']>div]:pointer-events-auto" : "[&_[aria-label='Gallery_items']]:pointer-events-auto", galleryControls && "[&>div:first-child_h2]:min-w-0 [&>div:first-child_h2]:max-w-full")}
 				items={BUTTER_GALLERY_ITEMS}
 				selectedColor={token("color.text")}
 				selectedId={selectedId}
@@ -255,7 +251,7 @@ function ButterPageContent(): React.ReactElement {
 				title="Project Butter v1"
 				showTopBarBorder
 				stagePosition="center"
-				onReset={(item) => { if (item.id === "e2e-journey" || item.id === "board" || item.id === "list") { setCollapsedBoardColumns(new Set()); reset(); } else if (item.id === "jira-for-you") { setJiraForYouResetKey((current) => current + 1); } else if (item.id === "agent-selector") { setAgentSelectorResetKey((current) => current + 1); } else if (item.id === "duplicative-sessions") { setDuplicativeSessionsResetKey((current) => current + 1); } else if (item.id === "agent-sessions") { setAgentSessionsResetKey((current) => current + 1); } else if (item.id === "board-card") { setBoardCardResetKey((current) => current + 1); } else if (item.id === "work-item") { setWorkItemResetKey((current) => current + 1); } else if (item.id === "ai-suggestions") { setSuggestionsResetKey((current) => current + 1); } else if (item.id === "pull-request") { setPullRequestResetKey((current) => current + 1); } else if (item.id === "development-panel") { setDevelopmentResetKey((current) => current + 1); } }}
+				onReset={(item) => { if (item.id === "e2e-journey" || item.id === "board" || item.id === "list") { setCollapsedBoardColumns(new Set()); reset(); } else if (item.id === "jira-for-you") { setJiraForYouResetKey((current) => current + 1); } else if (item.id === "agent-selector") { setAgentSelectorResetKey((current) => current + 1); } else if (item.id === "duplicative-sessions") { setDuplicativeSessionsResetKey((current) => current + 1); } else if (item.id === "agent-sessions") { sessionGallery.reset(); } else if (item.id === "board-card") { setBoardCardResetKey((current) => current + 1); } else if (item.id === "work-item") { setWorkItemResetKey((current) => current + 1); } else if (item.id === "ai-suggestions") { setSuggestionsResetKey((current) => current + 1); } else if (item.id === "pull-request") { setPullRequestResetKey((current) => current + 1); } else if (item.id === "development-panel") { setDevelopmentResetKey((current) => current + 1); } }}
 				topBarCenter={journeyActive ? <MerchantJourneyControls {...controls} /> : galleryControls}
 				topBarCenterCompact={journeyActive ? <MerchantJourneyCompactControls {...controls} /> : galleryControls}
 				renderSelectedItem={(item) => item.id === "jira-for-you" ? null : item.id === "development-panel" ? (
@@ -263,7 +259,7 @@ function ButterPageContent(): React.ReactElement {
 						<ProjectButterDevelopmentGallery author={{ ...BUTTER_DEFAULT_REPORTER, assistedBy: { name: "Claude", brandName: "claude" } }} key={developmentResetKey} />
 					</div>
 				) : item.id === "e2e-journey" || item.id === "board" || item.id === "list" || item.id === "agent-selector" || item.id === "duplicative-sessions" || item.id === "agent-sessions" || item.id === "board-card" || item.id === "work-item" || item.id === "ai-suggestions" || item.id === "pull-request" ? null : (
-					<h2 className="text-center font-semibold text-4xl tracking-tight text-text sm:text-6xl">{item.title}</h2>
+					<ButterGalleryPlaceholder title={item.title} />
 				)}
 			/>
 			{selectedId === "jira-for-you" ? (
@@ -287,11 +283,9 @@ function ButterPageContent(): React.ReactElement {
 				</div>
 			</RetainedView>
 			<RetainedView active={selectedId === "duplicative-sessions"} retain>
-				<ButterGalleryWorkItem key={`${sessionCount}:${duplicativeSessionsResetKey}`} compact galleryOpen={galleryOpen} initialSessions={sessionCount === "single" ? BUTTER_GALLERY_SINGLE_SESSIONS : BUTTER_GALLERY_SESSIONS} open={selectedId === "duplicative-sessions"} onClose={() => selectGalleryItem("board")} sessionActivityView={false} />
+				<ButterGalleryWorkItem key={`${sessionGallery.sessionCount}:${duplicativeSessionsResetKey}`} compact galleryOpen={galleryOpen} initialSessions={sessionGallery.sessionCount === "single" ? BUTTER_GALLERY_SINGLE_SESSIONS : BUTTER_GALLERY_SESSIONS} open={selectedId === "duplicative-sessions"} onClose={() => selectGalleryItem("board")} sessionActivityView={false} />
 			</RetainedView>
-			<RetainedView active={selectedId === "agent-sessions"} retain>
-				<ButterGalleryAgentSessions key={agentSessionsResetKey} active={selectedId === "agent-sessions"} galleryOpen={galleryOpen} permission={sessionPermission} />
-			</RetainedView>
+			{sessionGallery.stage}
 			<RetainedView active={selectedId === "board-card"} retain>
 				<ButterGalleryBoardCard key={boardCardResetKey} galleryOpen={galleryOpen} state={boardCardState} />
 			</RetainedView>

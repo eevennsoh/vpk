@@ -76,8 +76,11 @@ merged source branch and local worktree/refs. Close an unmerged PR with
 
 ## Inventory
 
+Start with the [landed branch review](references/evidence.md#review-landed-local-branches).
+It reads the full fetched report from disk so a long `retained` list stays
+visible. An empty `candidates` list never ends a cleanup run by itself.
+
 ```bash
-pnpm run clean-candidates -- --fetch --json
 git status --short --branch
 git branch -vv
 git worktree list --porcelain
@@ -112,8 +115,10 @@ exists, retry read-only GitHub commands with
 1. Establish the current worktree and default branch, then enumerate local
    branches and registered worktrees. Match every checked-out branch to its
    owning worktree. Classify `upstream gone` separately from landed work.
-2. First delete landed, unused branches; for a landed branch still checked out
-   in a worktree, decide whether its directory can go or its files should stay.
+2. Review every landed local branch in scope from both report lists. First
+   resolve recoverable reflog blockers on unused branches and delete eligible
+   refs. For a landed branch still checked out in a worktree, decide whether its
+   directory can go or its files should stay.
    If directory removal is blocked, or the request is branch-only, use
    [retained worktrees](references/retain-worktrees.md) to remove the local branch
    without losing the checkout. For directory removal use `cleanable: true`
@@ -123,8 +128,8 @@ exists, retry read-only GitHub commands with
    content outside its regenerable list, half-done operations, reflog-only
    commits, the remote branch tip, every PR on the branch (by name; forks
    excluded), and current/default/locked/shared worktrees (the full list is in
-   the header of `scripts/clean-candidates.js`). It does not check processes or
-   open PRs by head SHA: prove those as in [evidence.md](references/evidence.md).
+   the header of `scripts/clean-candidates.js`). Recheck exact-path processes,
+   session ownership and open PRs by head SHA as in [evidence.md](references/evidence.md).
    A detached worktree is a target of its own: it is cleanable only by
    ancestry or content (it has no PR) and only with no reflog-only commits.
    Resolve recoverable blockers before asking the owner:
@@ -219,7 +224,18 @@ exists, retry read-only GitHub commands with
    superseded tracked-edit exception permits `--force`. Inside herdr (`HERDR_ENV=1`), first
    read `open_workspace_id` for that path from `herdr worktree list --cwd <repo>`
    and close it with `herdr workspace close <id>` (never `--group`); skip if the
-   workspace hosts a live agent and report it instead. A registered worktree
+   workspace hosts a live agent and report it instead. Inside Rex (`REX_BLOCK`
+   set, not herdr), take the task's session ID from
+   `output/remote-<lane>/<worktree directory name>/rex-session`; without that
+   file, use the one session in `rex ls --json` labelled with the worktree's
+   directory name, and skip and report when several share the label. Skip and
+   report it as live when that artifact directory's `live-runs/` holds any
+   `.json` entry, or when `rex block call -s <session_id> -b <block> process`
+   shows a block whose cwd is outside that worktree or whose foreground is
+   neither a shell nor a `bash …pane.sh` runner (a runner with no `live-runs`
+   entry is the finished hold). Otherwise `rex kill <session_id>`, by ID and
+   never by label, and never the caller's session (`.session_id` of
+   `rex window ls -s "$REX_BLOCK" --json`). A registered worktree
    whose directory is gone is in the report's `missingWorktrees`: remove that
    entry alone with `git worktree remove <path>`, and only when it says
    `removeSafe: true` and it is not locked. Never run `git worktree prune`,
@@ -259,9 +275,9 @@ Portless routes left by a removed stack may be removed one alias at a time with
 `portless alias --remove <name>`. Global pruning can kill a different worktree
 that reused the port, so it is outside this per-worktree flow.
 
-Repeat the branch/worktree scan after each batch until no currently eligible
-landed local branch or removable owning worktree remains. Concurrent tasks may
-create or activate paths mid-sweep; preserve those and record the new blocker.
+Repeat the landed branch review after each batch until each remaining landed
+branch has a specific blocker and no in-scope worktree is removable. Concurrent
+tasks may create or activate paths mid-sweep; record those changes as blockers.
 Recheck transient Git or shell activity before concluding that a path is busy.
 If LazyGit still shows deleted refs, use the current Git refs to verify removal
 and refresh the branch panel with `R` (Shift+R with the default binding).

@@ -3,12 +3,14 @@ import test from "node:test";
 
 import { groupJiraIssueAgentActivityRows, resolveRelatedJiraIssueAgentActivityMode, summarizeJiraIssueAgentActivities } from "./agent-activity-model.ts";
 
-test("session lifecycle transitions retain the same row identity when completed", () => {
-	const activity = { id: "review-session", state: "working", stateTransition: "agent-session" } as const;
-	const before = groupJiraIssueAgentActivityRows([activity], "merged");
-	const after = groupJiraIssueAgentActivityRows([{ ...activity, state: "completed" }], "merged");
-	assert.equal(before[0].key, activity.id);
-	assert.equal(after[0].key, before[0].key);
+test("board transfers track session identity across every lifecycle state", () => {
+	const id = "review-session";
+	for (const state of ["working", "awaiting-input", "ready-for-review", "completed"] as const) {
+		const [row] = groupJiraIssueAgentActivityRows([{ id, state }], "merged", true);
+		assert.equal(row.key, id);
+	}
+	const [replacement] = groupJiraIssueAgentActivityRows([{ id: "another-session", state: "working" }], "merged", true);
+	assert.notEqual(replacement.key, id);
 });
 
 test("single working agent uses the direct Working label", () => {
@@ -108,17 +110,17 @@ test("merged layout keeps every active agent in one prioritized row", () => {
 					{ id: "service-impact-agent", state: "working" },
 					{ id: "dependency-mapper", state: "working" },
 				],
-				key: "working-2",
+				key: "merged",
 			},
 		],
 	);
 });
 
 test("teammate changes do not change the owner's row identity", () => {
-	const mine = { id: "mine", state: "working", role: "owner", stateTransition: "agent-session" } as const;
+	const mine = { id: "mine", state: "working", role: "owner" } as const;
 	const teammate = { id: "team", state: "awaiting-input", role: "viewer" } as const;
-	assert.equal(groupJiraIssueAgentActivityRows([mine], "merged")[0].key, "mine");
-	const row = groupJiraIssueAgentActivityRows([mine, teammate], "merged")[0];
+	assert.equal(groupJiraIssueAgentActivityRows([mine], "merged", true)[0].key, "mine");
+	const row = groupJiraIssueAgentActivityRows([mine, teammate], "merged", true)[0];
 	assert.equal(row.key, "mine");
 	assert.equal(row.activities.length, 2);
 });
@@ -151,7 +153,7 @@ test("completed agents never join an active chin row", () => {
 	);
 	assert.deepEqual(
 		groupJiraIssueAgentActivityRows(activities, "merged"),
-		[{ activities: [{ id: "dependency-mapper", state: "working" }], key: "working-1" }],
+		[{ activities: [{ id: "dependency-mapper", state: "working" }], key: "merged" }],
 	);
 });
 
@@ -169,7 +171,7 @@ test("completed-only activities share one flyout row when merged and keep a row 
 					{ id: "service-impact-agent", state: "completed" },
 					{ id: "dependency-mapper", state: "completed" },
 				],
-				key: "completed-2",
+				key: "merged",
 			},
 		],
 	);

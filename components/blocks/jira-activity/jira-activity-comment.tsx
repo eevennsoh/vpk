@@ -7,6 +7,7 @@ import GrowVerticalIcon from "@atlaskit/icon/core/grow-vertical";
 import ShrinkVerticalIcon from "@atlaskit/icon/core/shrink-vertical";
 
 import type { AgentListItem } from "@/components/blocks/agent-list";
+import { AgentSessionLifecycleLabelTransition } from "@/components/blocks/agent-session/agent-session-lifecycle";
 import { EmojiReactionBar } from "@/components/blocks/emoji-picker/components/emoji-reaction-bar";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Lozenge } from "@/components/ui/lozenge";
 import { AgentAvatarVisual } from "@/components/ui-custom/agent-avatar-visual";
 import { HumanAgentAvatar } from "@/components/ui-custom/human-agent-avatar";
-import TextContinuity from "@/components/visual/text-continuity";
 import { ArtifactList, type ArtifactListItem } from "@/components/ui-custom/artifact-list";
 import type { RichTextMentionItem } from "@/components/ui-custom/rich-text-editor";
 import { cn } from "@/lib/utils";
@@ -237,6 +237,7 @@ export function ThreadConnector({ continued, centered = false, summary = false }
 }
 
 function PrivateVisibilityMetadata({ visibility }: Readonly<{ visibility: "private" | "public" }>) {
+	const shouldReduceMotion = useReducedMotion();
 	const [phase, setPhase] = useState<"visible" | "exiting" | "hidden">(visibility === "private" ? "visible" : "hidden");
 	const startedPrivate = useRef(visibility === "private");
 	useEffect(() => {
@@ -247,7 +248,19 @@ function PrivateVisibilityMetadata({ visibility }: Readonly<{ visibility: "priva
 		return () => { window.clearTimeout(exitTimer); window.clearTimeout(hideTimer); };
 	}, [visibility]);
 	if (phase === "hidden") return null;
-	return <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-normal text-text-subtlest" data-visibility-metadata><span aria-hidden className={cn("transition-opacity duration-medium ease-out-practical", phase === "exiting" ? "opacity-0" : null)}>·</span>{/* Leaving, the label fades out whole with its dot; emptying the morph would scale each glyph out instead. */}<TextContinuity className={cn("transition-opacity duration-medium ease-out-practical", phase === "exiting" ? "opacity-0" : null)}>{visibility === "private" ? "Only visible to you" : "Visible to everyone"}</TextContinuity></span>;
+	const label = visibility === "private" ? "Only visible to you" : "Visible to everyone";
+	return (
+		<span
+			className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-normal text-text-subtlest transition-opacity duration-medium ease-out-practical", phase === "exiting" ? "opacity-0" : null)}
+			data-visibility-metadata
+		>
+			<span aria-hidden>·</span>
+			<span className="sr-only" role="status">{label}</span>
+			<AgentSessionLifecycleLabelTransition aria-hidden labelKey={visibility} shouldReduceMotion={shouldReduceMotion}>
+				{label}
+			</AgentSessionLifecycleLabelTransition>
+		</span>
+	);
 }
 
 function ThreadReplyCard({
@@ -278,6 +291,7 @@ function ThreadReplyCard({
 	animateHidden = false,
 	threaded = false,
 	continued = false,
+	last = false,
 	actionsPlacement = "footer",
 	actorAvatarSize = 32,
 }: Readonly<{
@@ -308,6 +322,7 @@ function ThreadReplyCard({
 	animateHidden?: boolean;
 	threaded?: boolean;
 	continued?: boolean;
+	last?: boolean;
 	actionsPlacement?: "footer" | "hover";
 	actorAvatarSize?: 24 | 32;
 }>) {
@@ -358,7 +373,7 @@ const reactionSummaries = reactions.map((reaction) => ({
 				className="rounded-none"
 				activityGroup="activity-reply"
 				headerAvatar={<ActivityActorAvatar actor={reply.actor} attributedBy={attributedBy} sizePx={(reply.actor.kind === "agent" || reply.actor.kind === "person") && actorAvatarSize === 24 ? 24 : undefined} />}
-				headerConnector={threaded ? <ThreadConnector centered continued={false} /> : undefined}
+				headerConnector={threaded && last ? <ThreadConnector centered continued={false} /> : undefined}
 				headerLayout={headerLayout}
 				item={reply.sessionItem}
 				onView={onViewSession}
@@ -382,7 +397,7 @@ const reactionSummaries = reactions.map((reaction) => ({
 					</blockquote>
 				) : null}
 				{bodyContent === undefined ? <div className="text-sm leading-5 text-text">{reply.body}</div> : bodyContent}
-			</JiraActivityCard> : <div className="relative">{threaded ? <ThreadConnector centered continued={false} /> : null}{content}</div>}
+			</JiraActivityCard> : <div className="relative">{threaded && last ? <ThreadConnector centered continued={false} /> : null}{content}</div>}
 		</div>
 	);
 }
@@ -832,6 +847,7 @@ export function JiraActivityComment({
 								indented={!nested && !threaded}
 								threaded={threaded}
 								continued={index < replies.length - 1 || composerVisible || continueThreadAfterReplies}
+								last={index === replies.length - 1}
 								actionsPlacement={commentActionsPlacement}
 								showResolvedStatus={resolved && index === replies.length - 1}
 								timestampContent={renderTimestamp?.(reply)}

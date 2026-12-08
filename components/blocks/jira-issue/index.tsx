@@ -900,6 +900,7 @@ function JiraIssueDefault({
 					instantSessionTransfer={agentSessionDragControl !== undefined}
 					completedTransferKey={resolvedAgentActivityMode === "completed" ? agentDoneRuns.map((run) => run.id).join("|") : undefined}
 					retainCompletedGutter={appearance === "project-butter" && resolvedAgentActivityMode === "completed" && agentDoneRuns.length > 0}
+					retainExitLayout={appearance === "project-butter"}
 					layout={agentActivityLayout}
 					onOpenChange={handleAgentActivityOpenChange}
 					onViewChat={handleAgentActivityViewChat}

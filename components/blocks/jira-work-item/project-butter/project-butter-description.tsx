@@ -16,7 +16,7 @@ import type { RichTextEditorExtensionOptions } from "@/components/ui-custom/rich
 const DESCRIPTION_EDITOR_CLASS = "relative min-w-0 rounded-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring data-[pointer-focused]:ring-0!";
 const DESCRIPTION_TRAILING_NODE = { notAfter: ["bulletList", "orderedList", "taskList"] } satisfies NonNullable<RichTextEditorExtensionOptions["trailingNode"]>;
 
-export function ProjectButterDescription({ content, empty, onRevealComplete, reveal }: Readonly<{ content: ProjectButterContent; empty: boolean; onRevealComplete?: () => void; reveal?: { id: number; text: string } | null }>) {
+export function ProjectButterDescription({ content, empty, onRevealComplete, reveal }: Readonly<{ content: ProjectButterContent; empty: boolean; onRevealComplete?: () => void; reveal?: { id: number; text: string; delay?: number } | null }>) {
 	const id = useId();
 	const pointerIntent = useRef(false);
 	const [pointerFocused, setPointerFocused] = useState(false);
@@ -24,9 +24,9 @@ export function ProjectButterDescription({ content, empty, onRevealComplete, rev
 	const revealText = reveal && reveal.text === content.descriptionDraft && !content.editingDescription ? reveal.text : null;
 	useEffect(() => {
 		if (!revealText) return;
-		const timer = window.setTimeout(() => onRevealComplete?.(), motionDuration.slowest * 5 * 1000);
+		const timer = window.setTimeout(() => onRevealComplete?.(), ((reveal?.delay ?? 0) + motionDuration.slowest * 5) * 1000);
 		return () => window.clearTimeout(timer);
-	}, [onRevealComplete, reveal?.id, revealText]);
+	}, [onRevealComplete, reveal?.delay, reveal?.id, revealText]);
 	const save = () => {
 		content.setDescription(content.descriptionDraft);
 		content.setEditingDescription(false);
@@ -69,7 +69,7 @@ export function ProjectButterDescription({ content, empty, onRevealComplete, rev
 		>
 			<SuggestionFieldFeedback field="description" enabled={!content.editingDescription} />
 			{revealText ? <div aria-hidden="true" className={cn("tiptap-editor agent-instructions-tiptap-editor context-description-tiptap-editor pointer-events-none absolute inset-0", empty && "context-description-tiptap-editor-hug")} data-description-reveal="">
-				<DescriptionRainbowText key={reveal?.id} onComplete={onRevealComplete} text={revealText} />
+				<DescriptionRainbowText delay={reveal?.delay} key={reveal?.id} onComplete={onRevealComplete} text={revealText} />
 			</div> : null}
 			<div className={cn("col-start-1 row-start-1 min-w-0", revealText && "opacity-0")}>
 			<ContextDescriptionEditor

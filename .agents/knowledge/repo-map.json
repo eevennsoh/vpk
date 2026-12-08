@@ -2483,14 +2483,14 @@
 	},
 	"appPages": {
 		"summary": {
-			"ownerImportCount": 72,
-			"pageCount": 61,
+			"ownerImportCount": 74,
+			"pageCount": 63,
 			"primaryOwnerKinds": {
-				"catalog": 20,
+				"catalog": 21,
 				"dynamic": 8,
 				"inline": 4,
 				"redirect": 3,
-				"shell": 26
+				"shell": 27
 			}
 		},
 		"pages": [
@@ -2833,6 +2833,33 @@
 				"primaryOwner": {
 					"kind": "catalog",
 					"category": "projects",
+					"slug": "butter-motion",
+					"status": "live",
+					"basedOn": "butter-v1",
+					"loader": "loadDemoComponent",
+					"source": "components/projects/butter-motion",
+					"entry": "components/projects/butter-motion/page.tsx",
+					"demo": "components/website/demos/projects/butter-motion-demo.tsx"
+				},
+				"routePath": "/butter-motion",
+				"shellOwnerCount": 0,
+				"shellOwners": [],
+				"source": "app/butter-motion/page.tsx"
+			},
+			{
+				"ownerCount": 1,
+				"owners": [
+					{
+						"importPath": "@/components/website/demo-registry-loader",
+						"source": "components/website/demo-registry-loader",
+						"symbols": [
+							"loadDemoComponent"
+						]
+					}
+				],
+				"primaryOwner": {
+					"kind": "catalog",
+					"category": "projects",
 					"slug": "butter",
 					"status": "frozen",
 					"basedOn": "jira-team-eu26",
@@ -2872,6 +2899,36 @@
 				"shellOwnerCount": 0,
 				"shellOwners": [],
 				"source": "app/butter-v1/page.tsx"
+			},
+			{
+				"ownerCount": 1,
+				"owners": [
+					{
+						"importPath": "@/components/projects/butter-v2/workspace",
+						"source": "components/projects/butter-v2/workspace",
+						"symbols": [
+							"ButterV2Workspace"
+						]
+					}
+				],
+				"primaryOwner": {
+					"kind": "shell",
+					"sources": [
+						"components/projects/butter-v2/workspace"
+					]
+				},
+				"routePath": "/butter-v2",
+				"shellOwnerCount": 1,
+				"shellOwners": [
+					{
+						"importPath": "@/components/projects/butter-v2/workspace",
+						"source": "components/projects/butter-v2/workspace",
+						"symbols": [
+							"ButterV2Workspace"
+						]
+					}
+				],
+				"source": "app/butter-v2/page.tsx"
 			},
 			{
 				"ownerCount": 2,
@@ -4307,10 +4364,10 @@
 	},
 	"components": {
 		"summary": {
-			"manifestEntryCount": 454,
+			"manifestEntryCount": 457,
 			"categoryCount": 8,
 			"statusCounts": {
-				"live": 448,
+				"live": 451,
 				"frozen": 5,
 				"superseded": 1
 			}
@@ -5227,7 +5284,7 @@
 			},
 			{
 				"category": "projects",
-				"entryCount": 20,
+				"entryCount": 22,
 				"entries": [
 					{
 						"category": "projects",
@@ -5247,12 +5304,28 @@
 					},
 					{
 						"category": "projects",
+						"slug": "butter-motion",
+						"name": "Project Butter Motion",
+						"importPath": "@/components/projects/butter-motion",
+						"status": "live",
+						"basedOn": "butter-v1",
+						"note": "Project Butter Motion, forked from v1 with its own project code and shared Jira components."
+					},
+					{
+						"category": "projects",
 						"slug": "butter-v1",
 						"name": "Project Butter v1",
 						"importPath": "@/components/projects/butter-v1",
 						"status": "live",
 						"basedOn": "butter",
 						"note": "Project Butter v1, forked from v0 with its own project and work-item code."
+					},
+					{
+						"category": "projects",
+						"slug": "butter-v2",
+						"name": "Project Butter v2",
+						"importPath": "@/components/projects/butter-v2",
+						"status": "live"
 					},
 					{
 						"category": "projects",
@@ -6776,7 +6849,7 @@
 			},
 			{
 				"category": "visual",
-				"entryCount": 111,
+				"entryCount": 112,
 				"entries": [
 					{
 						"category": "visual",
@@ -6944,6 +7017,13 @@
 						"slug": "glass-tabs",
 						"name": "Glass Tabs",
 						"importPath": "@/components/visual/glass-tabs",
+						"status": "live"
+					},
+					{
+						"category": "visual",
+						"slug": "glassen",
+						"name": "Glassen",
+						"importPath": "@/components/visual/glassen",
 						"status": "live"
 					},
 					{
@@ -7639,7 +7719,7 @@
 	},
 	"skills": {
 		"summary": {
-			"localSkillCount": 20
+			"localSkillCount": 21
 		},
 		"localSkills": [
 			{
@@ -7713,6 +7793,12 @@
 				"name": "vpk-html",
 				"path": ".agents/skills/vpk-html/SKILL.md",
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-html"
+			},
+			{
+				"description": "Connect a Protobox project to VPK with a live native preview. Use for onboarding, verifying or refreshing a served revision, opening personal or team branch previews with --preview, syncing native branches, or publishing changes with --ship.",
+				"name": "vpk-protobox",
+				"path": ".agents/skills/vpk-protobox/SKILL.md",
+				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-protobox"
 			},
 			{
 				"description": "Use this skill when the user wants another model to do the work while this session supervises: handing a coding task to a named model (Opus, Sonnet, GPT, Sol, Terra, Luna), 'a cheaper model', 'a worker', or 'in the background', then checking its result. Covers farm out, offload, hand off, delegate, 'have X do it', 'you plan, it codes', 'route this through proximity'. Workers run headless through the local Proximity AI Gateway (Codex CLI or claude -p) and report back here for diff verification and advisor review. Also use for second opinions or council reviews from other models (vpk-council), task status checks, and moving this chat onto API or another model when credits or subscription limits run out. Trigger on /vpk-remote. Skip when a model name is just task text (e.g. 'luna theme'), for general questions about gateway code or pricing, plain reviews or shipping, or when the skill name appears in a path, stack trace, or quoted text.",

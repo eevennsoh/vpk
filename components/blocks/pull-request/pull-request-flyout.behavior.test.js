@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const test = require("node:test");
 
-const { renderComponent } = require(path.join(process.cwd(), "scripts/lib/render-component.js"));
+const { accessibleName, renderComponent } = require(path.join(process.cwd(), "scripts/lib/render-component.js"));
 
 const THEME_MOCK = {
 	"@/components/utils/theme-wrapper": `export function useTheme() { return { colorMode: "light", theme: "light", isDark: false, actualTheme: "light" }; }`,
@@ -104,7 +104,7 @@ test("pull request authors can include an assisting agent across card layouts", 
 	}
 });
 
-test("development rows show the four pull request status icons and colors", async () => {
+test("development rows show the four pull request status lozenges without leading icons", async () => {
 	const statuses = ["Draft", "Open", "Merged", "Failed"];
 	const view = await renderComponent({
 		entry: "components/blocks/development-panel/development-panel.tsx",
@@ -117,20 +117,20 @@ test("development rows show the four pull request status icons and colors", asyn
 	});
 	const rows = statuses.map((status, index) => {
 		const button = view.getByRole("button", { name: `#${index + 1} Example ${status}` });
-		const icon = button.querySelector('[data-slot="icon"]');
+		const lozenge = button.querySelector('[data-slot="lozenge"]');
 		return {
-			classes: icon?.className,
-			paths: [...button.querySelectorAll("svg path")].map((path) => path.getAttribute("d")),
+			leadingIcon: button.querySelector(':scope > [data-slot="icon"]') !== null,
+			status: lozenge?.textContent,
+			variant: lozenge?.getAttribute("data-variant"),
 		};
 	});
 	await view.unmount();
-	assert.match(rows[0].classes, /text-icon-accent-gray/u);
-	assert.match(rows[1].classes, /text-icon-accent-lime/u);
-	assert.match(rows[2].classes, /text-icon-accent-purple/u);
-	assert.match(rows[3].classes, /text-icon-danger/u);
-	assert.deepEqual(rows[0].paths, rows[1].paths);
-	assert.notDeepEqual(rows[2].paths, rows[1].paths);
-	assert.notDeepEqual(rows[3].paths, rows[2].paths);
+	assert.deepEqual(rows, [
+		{ leadingIcon: false, status: "Draft", variant: "neutral" },
+		{ leadingIcon: false, status: "Open", variant: "success" },
+		{ leadingIcon: false, status: "Merged", variant: "discovery" },
+		{ leadingIcon: false, status: "Failed", variant: "danger" },
+	]);
 });
 
 test("development rows summarize checks for non-merged pull requests without showing check details", async () => {
@@ -157,6 +157,7 @@ test("development rows summarize checks for non-merged pull requests without sho
 	const merged = view.getByRole("button", { name: /#2 Merged/u });
 	const noChecks = view.getByRole("button", { name: /#3 No checks/u });
 	const failed = view.getByRole("button", { name: /#4 Failed/u });
+	assert.match(accessibleName(running), /^#1 Running Open 1\/3 builds passed/u);
 	assert.match(running.textContent, /1\/3 builds passed/u);
 	assert.match(running.textContent, /checks running/u);
 	assert.doesNotMatch(running.textContent, /Lint details|Test details|Browser details/u);

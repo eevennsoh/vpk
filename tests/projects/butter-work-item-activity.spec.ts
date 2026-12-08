@@ -61,7 +61,8 @@ test("reply disclosure blends into the hovered activity row", async ({ page }) =
 	await page.goto(appUrl("/preview/projects/butter-v1?embedded=1"));
 	await page.getByRole("button", { name: "Select Work item" }).click();
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]');
-	const toggle = thread.getByRole("button", { name: /Show 4 more/ });
+	await thread.getByRole("button", { name: "Show less", exact: true }).click();
+	const toggle = thread.getByRole("button", { name: /Show 5 more/u });
 	await toggle.hover();
 	const transparent = "rgba(0, 0, 0, 0)";
 	await expect.poll(() => thread.evaluate((element) => getComputedStyle(element, "::after").backgroundColor)).not.toBe(transparent);

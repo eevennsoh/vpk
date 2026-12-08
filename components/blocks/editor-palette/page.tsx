@@ -5,6 +5,7 @@
 import { useRef, useState, type ReactNode } from "react";
 
 import { getSkillConfigLabel } from "@/components/blocks/agent/lib/agent-config-model";
+import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Kbd } from "@/components/ui/kbd";
 import { RovoColorIcon } from "@/components/ui/logo";
 import "@/components/ui-custom/rich-text-editor/rich-text-editor.css";
@@ -292,14 +293,17 @@ export function EditorPaletteSearchPicker({
 					/>
 				}
 				header={(
-					<RichTextCommandMenuSearchField
-						autoFocus={autoFocus}
-						label={getSearchPlaceholder(category)}
-						onClear={() => setQuery("")}
-						onSubmit={selectFirstResult}
-						onValueChange={setQuery}
-						value={query}
-					/>
+					<>
+						<RichTextCommandMenuSearchField
+							autoFocus={autoFocus}
+							label={getSearchPlaceholder(category)}
+							onClear={() => setQuery("")}
+							onSubmit={selectFirstResult}
+							onValueChange={setQuery}
+							value={query}
+						/>
+						<DropdownMenuSeparator aria-hidden="true" className="mx-0 mt-1.5 mb-0 shrink-0" />
+					</>
 				)}
 				items={rows}
 				onSelect={handleSelect}

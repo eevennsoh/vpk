@@ -17,10 +17,14 @@ import { projectButterReplyParticipants } from "./activity-feed-model";
 
 export type ThreadSummary = Readonly<{ text: string; fixtureReplyCount: number }>;
 export function summarizeReplies(replies: readonly JiraActivityReply[]): ThreadSummary {
-	if (["onboarding-cursor-reply-1", "onboarding-cursor-reply-2", "onboarding-cursor-reply-3", "onboarding-cursor-reply-4", "onboarding-cursor-reply-5"].every((id, index) => replies[index]?.id === id)) {
+	const firstTeammateReply = replies[0]?.id === "onboarding-cursor-review" ? 1 : 0;
+	const teammateReplyIds = ["onboarding-cursor-reply-1", "onboarding-cursor-reply-2", "onboarding-cursor-reply-3", "onboarding-cursor-reply-4", "onboarding-cursor-reply-5"];
+	if (teammateReplyIds.every((id, index) => replies[firstTeammateReply + index]?.id === id)) {
 		return {
-			text: "Annie asked Marcus to check account setup and keyboard navigation. Marcus found that the validation messages need recovery instructions and the error summary needs focus. Annie agreed to include both fixes in the next pass.",
-			fixtureReplyCount: 5,
+			text: firstTeammateReply === 1
+				? "Cursor identified two fixes for account setup. Annie asked Venn about retaining entered values and keyboard focus after a failed submission. Venn confirmed the values stay in the form and recommended clearer recovery instructions and moving focus to the error summary. Annie agreed to include both fixes in the next pass."
+				: "Annie asked Marcus to check account setup and keyboard navigation. Marcus found that the validation messages need recovery instructions and the error summary needs focus. Annie agreed to include both fixes in the next pass.",
+			fixtureReplyCount: firstTeammateReply + teammateReplyIds.length,
 		};
 	}
 	return { text: replies.slice(0, 1).map((reply) => `${reply.actor.name}: ${reply.body}`).join(""), fixtureReplyCount: 1 };

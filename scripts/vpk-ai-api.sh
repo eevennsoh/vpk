@@ -228,6 +228,18 @@ if ((new_window)) && [[ "${HERDR_ENV:-}" == 1 ]]; then
 	echo "ai-api: opened herdr tab '$label' (pane $pane)" >&2
 	exit 0
 fi
+if ((new_window)) && [[ -n "${REX_BLOCK:-}" ]]; then
+	# Inside Rex (and not herdr): a window in the caller's session, without taking focus.
+	# Every call has agent-surface's 3 s limit (.agents/docs/rex.md).
+	rex=("${VPK_REX_BIN:-rex}" --timeout 3000ms)
+	label="api-${model%%\[*}"
+	block="$("${rex[@]}" window new -s "$REX_BLOCK" "$label" -c "$PWD" --focus=false --json \
+		| python3 -c 'import json,sys; print(json.load(sys.stdin)["block_ids"][0])')"
+	"${rex[@]}" send -s "$REX_BLOCK" -b "$block" --submit "$(printf '%q' "$launcher")" >/dev/null
+	"${rex[@]}" block rename -s "$REX_BLOCK" "$block" "$label" >/dev/null
+	echo "ai-api: opened Rex window '$label' (block $block)" >&2
+	exit 0
+fi
 if ((new_window)); then
 	# .command files open in the user's default app for them (Terminal.app unless changed).
 	open "$launcher"

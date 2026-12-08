@@ -683,9 +683,9 @@ test("collapsed and expanded browsing counts share the Text Morphing slots effec
 	assert.match(COUNT_SWAP_SOURCE, /autoSize: true/u);
 	// A column that mounts already collapsed must not spin its count in.
 	assert.match(COUNT_SWAP_SOURCE, /initial: false/u);
-	assert.match(COUNT_SWAP_SOURCE, /<TextMorphing config=\{HEAD_COUNT_MORPH\} text=\{String\(count\)\} \/>/u);
-	assert.match(INDEX_SOURCE, /<AgentSessionColumnCountMorph count=\{sessionCount\} \/>/u);
-	assert.match(HEADER_SOURCE, /<AgentSessionColumnCountMorph count=\{model\.count\} \/>/u);
+	assert.match(COUNT_SWAP_SOURCE, /<TextMorphing\b[^>]* config=\{HEAD_COUNT_MORPH\}/u);
+	assert.match(INDEX_SOURCE, /<AgentSessionColumnCountMorph count=\{sessionCount\}/u);
+	assert.match(HEADER_SOURCE, /<BrowsingSessionCount count=\{model\.count\}/u);
 	assert.match(HEADER_SOURCE, /isSelecting \? model\.count :/u);
 	// The renderer sets its own `aria-label`; the wrapper's `aria-hidden` has to
 	// suppress it so the sibling `sr-only` stays the single spoken source in each presentation.
@@ -695,7 +695,7 @@ test("collapsed and expanded browsing counts share the Text Morphing slots effec
 	assert.match(COUNT_SWAP_SOURCE, /data-agent-session-column-local-icon=""/u);
 	assert.match(COUNT_SWAP_SOURCE, /<MonitorIcon className="text-icon-subtle" label="" size="small" \/>/u);
 	// `text` must be a string — the shared renderer converts the numeric count.
-	assert.match(COUNT_SWAP_SOURCE, /text=\{String\(count\)\}/u);
+	assert.match(COUNT_SWAP_SOURCE, /text=\{String\(startCount \?\? count\)\}/u);
 	assert.doesNotMatch(RAIL_COLUMN_SOURCE, /TextMorphing/u);
 });
 

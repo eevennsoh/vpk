@@ -69,20 +69,25 @@ test("standalone agent selectors use the shared menu surface and inset", async (
 	}
 });
 
-test("standalone search keeps its 2px gap and fades only the top edge", async ({ page }) => {
+test("standalone search uses a full-width divider and fades only the top edge", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/components/blocks/agent-selector#standalone-picker"));
 	const pickers = page.locator("#standalone-picker [data-agent-selector-demo=standalone]");
 	await expect(pickers).toHaveCount(2);
 	for (const picker of await pickers.all()) {
 		const search = picker.locator(".rich-text-command-menu-search");
+		const divider = search.locator("..").locator('+ [data-slot="dropdown-menu-separator"]');
 		const list = picker.locator('[data-slot="command-list"]');
 		const firstRow = list.locator("[cmdk-item]").first();
+		await expect(divider).toHaveCSS("height", "1px");
 		await expect(firstRow).toBeVisible();
 		await list.evaluate((element) => { element.scrollTop = 0; });
-		const [searchBox, rowBox] = await Promise.all([search.boundingBox(), firstRow.boundingBox()]);
-		if (!searchBox || !rowBox) throw new Error("Missing search or first agent row");
-		expect(rowBox.y - (searchBox.y + searchBox.height)).toBe(2);
+		const [surface, searchBox, line, rowBox] = await Promise.all([picker.boundingBox(), search.boundingBox(), divider.boundingBox(), firstRow.boundingBox()]);
+		if (!surface || !searchBox || !line || !rowBox) throw new Error("Missing search divider geometry");
+		expect(line.x).toBe(surface.x);
+		expect(line.width).toBe(surface.width);
+		expect(line.y - (searchBox.y + searchBox.height)).toBe(6);
+		expect(rowBox.y - (line.y + line.height)).toBe(6);
 		await expect(list).toHaveCSS("mask-image", "none");
 		await list.evaluate((element) => { element.scrollTop = 120; });
 		await expect.poll(() => list.evaluate((element) => element.style.maskImage)).toContain("transparent 0,");
@@ -99,6 +104,36 @@ test("standalone search keeps its 2px gap and fades only the top edge", async ({
 		await expect(list.locator("[cmdk-item]")).toHaveCount(1);
 		await expect(list).toHaveCSS("mask-image", "none");
 	}
+});
+
+test("the inline agent picker keeps its divider and footer actions above and below scrolling results", async ({ page }) => {
+	await page.goto(appUrl("/components/blocks/agent-selector"));
+	const selector = page.getByRole("region", { name: "Project Butter agent selector", exact: true });
+	const search = selector.locator('[data-slot="dropdown-menu-search"]');
+	const divider = search.locator("..").locator('+ [data-slot="dropdown-menu-separator"]');
+	const list = divider.locator("+ div");
+	const browse = selector.getByRole("button", { name: "Browse agents", exact: true });
+	const create = selector.getByRole("button", { name: "Create agent", exact: true });
+	await expect(divider).toHaveCSS("height", "1px");
+	await create.scrollIntoViewIfNeeded();
+
+	const controls = [search, divider, browse, create];
+	const positions = () => Promise.all(controls.map((control) => control.evaluate((element) => {
+		const surface = element.closest("[data-overlay-surface]");
+		if (!surface) throw new Error("Missing inline agent picker");
+		return element.getBoundingClientRect().top - surface.getBoundingClientRect().top;
+	})));
+	const resting = await positions();
+	await list.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+	await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+	expect(await positions()).toEqual(resting);
+	await expect(browse).toBeInViewport();
+	await expect(create).toBeInViewport();
+
+	await search.locator("input").fill("no matching agent");
+	await expect(selector.getByText("No agents found")).toBeVisible();
+	await expect(browse).toBeEnabled();
+	await expect(create).toBeEnabled();
 });
 
 test("standalone selected agents keep a 4px gap between favorite and check", async ({ page }) => {
@@ -427,7 +462,7 @@ test("agent favorites reveal on hover or keyboard focus, not lingering pointer f
 	await expect(favorite).toHaveCSS("opacity", "1");
 });
 
-test("editor palette search uses a compact input with equal insets", async ({ page }) => {
+test("editor palette search keeps its compact insets and full-width divider", async ({ page }) => {
 	await page.goto(appUrl("/components/blocks/editor-palette#search"));
 	const search = page.getByRole("textbox", { name: "Search tools", exact: true });
 	await expect(search).toBeVisible();
@@ -436,21 +471,33 @@ test("editor palette search uses a compact input with equal insets", async ({ pa
 		const row = menu?.querySelector("[role=option]");
 		const header = input.parentElement;
 		if (!menu || !row || !header) throw new Error("Missing search palette or first row");
+		const divider = header.nextElementSibling;
+		if (divider?.getAttribute("data-slot") !== "dropdown-menu-separator") throw new Error("Missing search palette divider");
 		const bounds = menu.getBoundingClientRect();
 		const field = header.getBoundingClientRect();
 		const item = row.getBoundingClientRect();
+		const line = divider.getBoundingClientRect();
 		return {
 			height: field.height,
-			gaps: [item.top - field.bottom, field.left - bounds.left, bounds.right - field.right],
+			divider: [line.height, line.left - bounds.left, bounds.right - line.right],
+			gapBelowSearch: line.top - field.bottom,
+			searchInsets: [field.left - bounds.left, bounds.right - field.right],
+			firstRowInsets: [item.top - line.bottom, item.left - bounds.left, bounds.right - item.right],
 		};
 	});
-	expect(geometry).toEqual({ height: 32, gaps: [4, 6, 6] });
+	expect(geometry).toEqual({
+		height: 32,
+		divider: [1, 0, 0],
+		gapBelowSearch: 6,
+		searchInsets: [6, 6],
+		firstRowInsets: [6, 6, 6],
+	});
 	await search.fill("Sentry");
 	await expect(page.getByRole("listbox", { name: "Search tools" })).toContainText("Sentry");
 });
 
 for (const route of ["/components/projects/sidebar-chat", "/components/blocks/agent-selector"]) {
-	test(`${route} uses palette search with equal row insets`, async ({ page }) => {
+	test(`${route} keeps equal row insets below the palette search divider`, async ({ page }) => {
 		await page.goto(appUrl(route));
 		if (route.endsWith("sidebar-chat")) {
 			await page.getByRole("button", { name: "Select Rovo agent" }).click();
@@ -458,6 +505,7 @@ for (const route of ["/components/projects/sidebar-chat", "/components/blocks/ag
 		const selector = page.locator("[data-slot=command]").first();
 		const search = selector.locator(".rich-text-command-menu-search");
 		await expect(search).toBeVisible();
+		await expect(search.locator("..").locator('+ [data-slot="dropdown-menu-separator"]')).toHaveCSS("height", "1px");
 		const gaps = await selector.evaluate((menu) => {
 			const headerElement = menu.querySelector(".rich-text-command-menu-search");
 			const rowElement = menu.querySelector("[cmdk-item]");
@@ -467,7 +515,7 @@ for (const route of ["/components/projects/sidebar-chat", "/components/blocks/ag
 			const bounds = menu.getBoundingClientRect();
 			return [row.top - header.bottom, row.left - bounds.left, bounds.right - row.right];
 		});
-		expect(gaps).toEqual([2, 6, 6]);
+		expect(gaps).toEqual([13, 6, 6]);
 		const input = search.getByPlaceholder("Search agents");
 		await input.fill("Code Reviewer");
 		await expect(selector.locator("[cmdk-item]")).toHaveCount(1);
@@ -480,9 +528,9 @@ for (const route of ["/components/projects/sidebar-chat", "/components/blocks/ag
 }
 
 
-test("agent selector exposes its native scrollbar when the list overflows", async ({ page }) => {
-	await page.goto(appUrl("/preview/blocks/agent-selector"));
-	const list = page.locator("[data-slot=command-list]");
+test("the standalone agent selector exposes its native scrollbar when the list overflows", async ({ page }) => {
+	await page.goto(appUrl("/components/blocks/agent-selector#standalone-picker"));
+	const list = page.locator("#standalone-picker [data-agent-selector-demo=standalone] [data-slot=command-list]").first();
 	await expect(list).toBeVisible();
 	const before = await list.evaluate((element) => ({
 		clientHeight: element.clientHeight,

@@ -6,8 +6,10 @@ agents in panes (`working`, `blocked`, `done`, `idle`, `unknown`), and exposes
 the session through the `herdr` CLI. The global `herdr` skill owns the full CLI
 contract; this page covers the VPK conventions on top of it.
 
-Outside herdr, every recipe below falls back to inline/background behavior.
-Never drive a herdr session from a process that is not inside one.
+Outside herdr, every recipe below falls back to inline/background behavior,
+or to Rex when the caller runs in a Rex pane (`REX_BLOCK` set); the Rex
+conventions and their differences are in [rex.md](rex.md). Never drive a
+herdr session from a process that is not inside one.
 
 ## Topology Conventions
 
@@ -27,13 +29,17 @@ the sidebar is readable from a glance or a phone; `/vpk-remote` names follow
 
 `scripts/agent-surface.js` is the paved path. It places a prepared shell script
 according to the table above, runs it, waits, and exits with the script's
-status. Outside herdr it runs the script inline with the same contract, so
-callers never branch on terminal.
+status. Inside Rex it uses a Rex session, window, or block in the same
+places ([rex.md](rex.md)); outside both it runs the script inline with the
+same contract, so callers never branch on terminal. `--surface auto` picks
+herdr when `HERDR_ENV=1`, else Rex when `REX_BLOCK` is set, else inline. The
+terminal-specific parts are adapters in `scripts/agent-surface/` (`herdr.js`,
+`rex.js`); everything in this section not marked herdr-only holds for both.
 
 ```bash
 node scripts/agent-surface.js run --script <file> --label <name> \
   [--cwd <dir>] [--worktree <path>] [--group <name>] \
-  [--no-wait] [--timeout-ms <n>] [--surface auto|herdr|inline]
+  [--no-wait] [--timeout-ms <n>] [--surface auto|herdr|rex|inline]
 ```
 
 - The script's exit code lands in `<script>.exit`; the wrapper reads it, so

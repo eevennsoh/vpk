@@ -133,6 +133,7 @@ export function ProjectButterInvocationChin<TActivity extends Readonly<{ id: str
 	const [badgePending, setBadgePending] = useState(false);
 	const onBadgeReadyChange = useCallback((ready: boolean) => setBadgePending(!ready), []);
 	const previewing = phase === "choosing" || phase === "handoff";
+	const actualHidden = phase === "choosing" || (!hasChin && !retainCompletedContent);
 	const selectedAgent = preview.agent;
 	const selectedActivity = selectedAgent ? activities?.find((activity) => matchesInvocationAgent(activity, selectedAgent)) : undefined;
 	const selectedAttached = selectedAgent && activities ? selectedActivity !== undefined : hasChin;
@@ -161,8 +162,8 @@ export function ProjectButterInvocationChin<TActivity extends Readonly<{ id: str
 		>
 			<motion.div
 				data-slot="jira-issue-agent-invocation-actual"
-				aria-hidden={phase === "choosing" || undefined}
-				inert={phase === "choosing" || undefined}
+				aria-hidden={actualHidden || undefined}
+				inert={actualHidden || undefined}
 				initial={false}
 				animate={{ opacity: (hasChin || retainCompletedContent) && phase !== "choosing" ? 1 : 0, transform: flushPreview || hasChin || retainCompletedContent ? "translateY(0px)" : "translateY(20px)" }}
 				transition={reduce || phase === "handoff" ? { duration: 0 } : BUTTER_INVOCATION_HANDOFF}

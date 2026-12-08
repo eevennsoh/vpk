@@ -11,8 +11,8 @@
  *                                                    (no id -> the worktree you're currently in; id -> that specific worktree;
  *                                                    another worktree's stack in use is refused unless --force)
  *
- * Main is always shown. Linked worktrees appear once they have dev-port state;
- * the live dashboard discovers them automatically on its next refresh.
+ * Main and the current worktree are always shown. Other linked worktrees appear
+ * once they have dev-port state, including on the live dashboard's next refresh.
  */
 
 const fs = require("node:fs");
@@ -20,7 +20,7 @@ const path = require("node:path");
 const readline = require("node:readline");
 const { spawnSync } = require("node:child_process");
 const { Worker } = require("node:worker_threads");
-const { getAllWorktreePortInfo } = require("./lib/worktree-ports");
+const { getAllWorktreePortInfo, getCurrentWorktreePath } = require("./lib/worktree-ports");
 const { listListenerCwds, listenerOwnership, probePortAlive } = require("./lib/port-liveness");
 const { loadPortlessRoutes, findPortlessUrl } = require("./lib/portless-routes");
 const { matchWorktree, sessionNameForWorktree, findCurrentWorktree } = require("./lib/worktree-kill");
@@ -152,11 +152,12 @@ async function collectWorktreeRows(worktrees, routes, { listenerCwds = listListe
 	);
 }
 
-function filterRowsForDisplay(rows) {
-	return rows.filter((row) => row.isMain || row.hasRecordedPorts);
+function filterRowsForDisplay(rows, currentWorktreePath) {
+	return rows.filter((row) => row.isMain || row.hasRecordedPorts
+		|| (currentWorktreePath && sameWorktreePath(row.wt.path, currentWorktreePath)));
 }
 
-function renderRows(rows, { headerSuffix, footer, selectedIndex = null } = {}) {
+function renderRows(rows, { currentWorktreePath, headerSuffix, footer, selectedIndex = null } = {}) {
 	const header = headerSuffix
 		? `📍 VPK Worktree Port Assignments  ${headerSuffix}`
 		: "📍 VPK Worktree Port Assignments";
@@ -182,7 +183,8 @@ function renderRows(rows, { headerSuffix, footer, selectedIndex = null } = {}) {
 		const emoji = isMain ? "🌳" : "🪾";
 
 		const selection = selectedIndex === index ? "❯" : " ";
-		console.log(`\n${selection} ${emoji} ${name} ${branchLabel}`);
+		const current = currentWorktreePath && sameWorktreePath(wt.path, currentWorktreePath) ? "  ← current worktree" : "";
+		console.log(`\n${selection} ${emoji} ${name} ${branchLabel}${current}`);
 		console.log(`   📂 ${wt.path}`);
 		if (isRunning) {
 			console.log(
@@ -208,28 +210,33 @@ function renderRows(rows, { headerSuffix, footer, selectedIndex = null } = {}) {
 	}
 }
 
-async function snapshot() {
+async function snapshot(currentWorktreePath) {
 	const worktrees = getAllWorktreePortInfo();
 	const routes = loadPortlessRoutes();
 	const rows = await collectWorktreeRows(worktrees, routes);
-	return filterRowsForDisplay(rows);
+	return filterRowsForDisplay(rows, currentWorktreePath);
 }
 
 async function main() {
+	const currentWorktreePath = getCurrentWorktreePath();
 	let rows;
 	try {
-		rows = await snapshot();
+		rows = await snapshot(currentWorktreePath);
 	} catch (error) {
 		console.error(`Failed to enumerate worktrees: ${error.message}`);
 		process.exit(1);
 	}
-	renderRows(rows);
+	renderRows(rows, { currentWorktreePath });
 }
 
 function reconcileSelectionIndex(rows, selectedPath, previousIndex = 0) {
 	if (rows.length === 0) return -1;
 	const matchingIndex = rows.findIndex((row) => row.wt.path === selectedPath);
 	if (matchingIndex >= 0) return matchingIndex;
+	if (selectedPath) {
+		const canonicalIndex = rows.findIndex((row) => sameWorktreePath(row.wt.path, selectedPath));
+		if (canonicalIndex >= 0) return canonicalIndex;
+	}
 	return Math.min(Math.max(previousIndex, 0), rows.length - 1);
 }
 
@@ -279,11 +286,12 @@ function openInDefaultBrowser(url) {
 }
 
 async function runWatch({ interactive = false } = {}) {
+	const currentWorktreePath = getCurrentWorktreePath();
 	let lastRows = [];
 	let lastError = null;
 	let refreshInFlight = false;
 	let selectedIndex = -1;
-	let selectedPath = null;
+	let selectedPath = currentWorktreePath;
 	let confirmingKill = false;
 	let statusMessage = null;
 	// A kill refused because the stack is in use arms a forced kill of that worktree: the next
@@ -292,7 +300,7 @@ async function runWatch({ interactive = false } = {}) {
 	let stopped = false;
 
 	try {
-		lastRows = await snapshot();
+		lastRows = await snapshot(currentWorktreePath);
 		selectedIndex = reconcileSelectionIndex(lastRows, selectedPath, selectedIndex);
 		selectedPath = lastRows[selectedIndex]?.wt.path ?? null;
 	} catch (error) {
@@ -306,7 +314,7 @@ async function runWatch({ interactive = false } = {}) {
 			try {
 				const routes = loadPortlessRoutes();
 				const rows = await collectWorktreeRows(result.data, routes);
-				const nextRows = filterRowsForDisplay(rows);
+				const nextRows = filterRowsForDisplay(rows, currentWorktreePath);
 				shouldRender = dashboardRowsSignature(nextRows) !== dashboardRowsSignature(lastRows);
 				lastRows = nextRows;
 				selectedIndex = reconcileSelectionIndex(lastRows, selectedPath, selectedIndex);
@@ -354,6 +362,7 @@ async function runWatch({ interactive = false } = {}) {
 				: 0;
 			const visibleRows = lastRows.slice(startIndex, startIndex + visibleRowCount);
 			renderRows(visibleRows, {
+				currentWorktreePath,
 				headerSuffix: "· watching",
 				selectedIndex: interactive ? selectedIndex - startIndex : null,
 				footer: interactive

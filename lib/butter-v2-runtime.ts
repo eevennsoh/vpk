@@ -1,0 +1,73 @@
+import { isLoopbackOrigin } from "./local-request";
+
+const runtimeBase = "/prototypes/butter";
+const localHostname = String.raw`(?:localhost|127\.0\.0\.1|(?:[a-z0-9-]+\.)+localhost)`;
+const localAuthority = String.raw`${localHostname}(?::\d+)?`;
+const localOrigin = `https?://${localAuthority}`;
+const authorityPattern = new RegExp(`^${localAuthority}$`, "u");
+const originPattern = new RegExp(`^${localOrigin}$`, "u");
+
+const FULL_BUTTER_PATH = "/teamwork/jira/full-butter";
+const BUTTER_V2_RUNTIME_ENTRY = `${runtimeBase}/index.html`;
+const GALLERY_RUNTIME_ENTRY = `${runtimeBase}${FULL_BUTTER_PATH}`;
+
+export interface ButterV2SearchParams {
+	item?: string | string[];
+	role?: string | string[];
+}
+
+export function getButterV2QueryString({ item, role }: Readonly<ButterV2SearchParams>): string {
+	const params = new URLSearchParams();
+	if (typeof item === "string") params.set("item", item);
+	if (typeof role === "string") params.set("role", role);
+	return params.size ? `?${params}` : "";
+}
+
+export function resolveButterV2RuntimeOrigin(value: string | undefined): string | undefined {
+	if (!value || !URL.canParse(value)) return undefined;
+	const { origin, protocol } = new URL(value);
+	return (protocol === "http:" || protocol === "https:") && isLoopbackOrigin(origin) ? origin : undefined;
+}
+
+export async function resolveButterV2FrameSrc(setting: string, searchParams: Readonly<ButterV2SearchParams>): Promise<string | undefined> {
+	const origin = resolveButterV2RuntimeOrigin(setting);
+	if (!origin) return undefined;
+
+	const usesGalleryRoute = new URL(setting).pathname.replace(/\/$/u, "") === GALLERY_RUNTIME_ENTRY;
+	const entry = usesGalleryRoute ? GALLERY_RUNTIME_ENTRY : BUTTER_V2_RUNTIME_ENTRY;
+	const ready = await fetch(new URL(entry, origin), {
+		method: "HEAD",
+		cache: "no-store",
+		redirect: "error",
+		signal: AbortSignal.timeout(1500),
+	}).then((response) => response.ok, () => false);
+	if (!ready) return undefined;
+
+	const framePath = usesGalleryRoute ? entry : `${entry}#${FULL_BUTTER_PATH}`;
+	return `${framePath}${getButterV2QueryString(searchParams)}`;
+}
+
+export function isLocalButterV2Request(headers: Pick<Headers, "get">): boolean {
+	const host = headers.get("host")?.toLowerCase() ?? "";
+	const forwardedHost = headers.get("x-forwarded-host");
+	const origin = headers.get("origin");
+	return authorityPattern.test(host)
+		&& (!forwardedHost || authorityPattern.test(forwardedHost))
+		&& (!origin || originPattern.test(origin));
+}
+
+export function createButterV2RuntimeRewrites(origin: string) {
+	const pickerAssets = "/__butter-deliver-agent-picker/:path*";
+	const boundary = {
+		has: [{ type: "host" as const, value: localHostname }],
+		missing: [
+			{ type: "header" as const, key: "x-forwarded-host", value: `(?!${localAuthority}$).+` },
+			{ type: "header" as const, key: "origin", value: `(?!${localOrigin}$).+` },
+		],
+	};
+	return [
+		{ ...boundary, source: runtimeBase, destination: `${origin}${runtimeBase}/index.html` },
+		{ ...boundary, source: `${runtimeBase}/:path*`, destination: `${origin}${runtimeBase}/:path*` },
+		{ ...boundary, source: pickerAssets, destination: `${origin}${pickerAssets}` },
+	];
+}

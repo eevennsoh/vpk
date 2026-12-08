@@ -33,7 +33,7 @@ export interface Deck {
 	undoDepth: number;
 	receipt: DeckReceipt | null;
 	decide: (id: SuggestionFieldId, decision: SwipeDirection) => void;
-	decideAll: (decision: SwipeDirection) => void;
+	decideAll: (decision: SwipeDirection, orderedIds?: readonly SuggestionFieldId[]) => void;
 	/** Step back through the decision history, one decision (or one bulk action) at a time. */
 	undo: () => void;
 	/** Return one decided suggestion to pending, wherever it sits in the history. */
@@ -123,10 +123,10 @@ export function useDeck(feed: SuggestionFeed, onAccepted: (ids: readonly Suggest
 		setAnnouncement(`${decision === "accept" ? "Accepted" : "Dismissed"} ${labelOf(id)}.`);
 	};
 
-	const decideAll = (decision: SwipeDirection) => {
-		const ids = pending.map((suggestion) => suggestion.id);
+	const decideAll = (decision: SwipeDirection, orderedIds?: readonly SuggestionFieldId[]) => {
+		const ids = (orderedIds ?? order.map((suggestion) => suggestion.id)).filter((id) => pending.some((suggestion) => suggestion.id === id));
 		if (ids.length === 0) return;
-		if (decision === "accept") review.acceptAll();
+		if (decision === "accept") review.acceptAll(ids);
 		else review.dismissAll();
 		record({ ids, decision, bulk: true });
 		setAnnouncement(`${decision === "accept" ? "Accepted" : "Dismissed"} ${ids.length} suggestions.`);

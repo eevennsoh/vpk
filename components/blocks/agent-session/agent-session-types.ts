@@ -34,6 +34,8 @@ export type AgentSessionItem = AgentListItem & {
 	pullRequestChecks?: readonly PullRequestCheck[];
 	/** Person with exclusive access to this session, when explicitly private. */
 	privateTo?: string;
+	/** Scripted activity labels for the owner's Working cloud-session byline. */
+	workingLabels?: readonly string[];
 };
 
 /** Defaults to `owner` so existing payloads keep the more menu. */
@@ -108,6 +110,14 @@ export type AgentSessionVariant = "large" | "medium-detached" | "medium-attached
  */
 export type AgentSessionDensity = "unlinked" | "short" | "long" | "jira-for-you";
 
+export const AGENT_SESSION_SIZE_PRESETS = {
+	large: { className: "w-[720px] max-w-full", density: "long", lifecycleLabelPlacement: "trailing" },
+	medium: { className: "w-[420px] max-w-full", density: "long", lifecycleLabelPlacement: "metadata" },
+	small: { className: "w-[280px] max-w-full", density: "short", lifecycleLabelPlacement: "trailing" },
+} as const;
+
+export type AgentSessionSize = keyof typeof AGENT_SESSION_SIZE_PRESETS;
+
 /**
  * Finder-style modifiers for a selection gesture.
  *
@@ -149,9 +159,11 @@ export interface AgentSessionProps {
 	arrivalRowGapPx?: number;
 	/** Card footprint. Defaults to the full large uncaptured-work card. */
 	variant?: AgentSessionVariant;
+	/** Standard card width and metadata layout for the default row variant. */
+	size?: AgentSessionSize;
 	/**
-	 * Row shape for `variant="large"` — see {@link AgentSessionDensity}. Ignored
-	 * by the medium and small footprints, which have their own fixed geometry.
+	 * Override the row layout for the default card variant. Use size for
+	 * standard card dimensions.
 	 */
 	density?: AgentSessionDensity;
 	/** Include the feature branch in long-density metadata. Hidden by default. */
@@ -162,10 +174,12 @@ export interface AgentSessionProps {
 	items?: readonly AgentSessionItem[];
 	/** Show the experimental Working indicator in short rows. In-flow columns opt in. */
 	showWorkingSpinner?: boolean;
-	/** Long rows: show the lifecycle label beside its glyph. Narrow hosts drop it to the glyph alone. */
+	/** Show the trailing lifecycle label beside its glyph. Large cards show both by default. */
 	showLifecycleLabel?: boolean;
 	/** Show the trailing lifecycle at all. Off leaves the slot to the hover more-actions button, e.g. for the viewer's own local sessions. */
 	showLifecycle?: boolean;
+	/** Animate the trailing status into or out of view on a card with a lifecycle label. */
+	animateLifecycleVisibility?: boolean;
 	/** Title-led rows can show lifecycle text beside the avatar stack. */
 	lifecycleLabelPlacement?: "trailing" | "metadata";
 	/**
@@ -214,6 +228,8 @@ export interface AgentSessionProps {
 	onArrivalComplete?: (itemId: string) => void;
 	/** Called after the revised card's one-shot accent glow has finished. */
 	onStateChangeComplete?: (itemId: string) => void;
+	/** Called after the owner card plays its scripted Working labels once. */
+	onWorkingActivityComplete?: (itemId: string) => void;
 	/** Suggested Jira key for the untracked-work flyout. Defaults to `sessionDetails.issueKey`. */
 	getSuggestedWorkItemKey?: (item: AgentSessionItem) => string | undefined;
 	/**

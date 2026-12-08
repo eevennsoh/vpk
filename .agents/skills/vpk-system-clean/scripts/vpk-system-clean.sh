@@ -177,7 +177,6 @@ NEXT_DIRS=( "$MAIN_WORKTREE/.next" )
 for worktree_root in ${(f)"$(git -C "$MAIN_WORKTREE" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p')"}; do
 	NEXT_DIRS+=( "$worktree_root/.next" )
 done
-NEXT_DIRS+=( "$HOME"/.superset/worktrees/*/*/.next )
 
 ts() { date "+%Y-%m-%d %H:%M:%S"; }
 log() { print -r -- "[$(ts)] $*" >> "$LOG"; }

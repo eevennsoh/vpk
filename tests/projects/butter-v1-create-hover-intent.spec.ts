@@ -3,6 +3,49 @@ import { appUrl } from "@/tests/helpers/origin";
 
 test.use({ actionTimeout: 7000, ignoreHTTPSErrors: true });
 
+test("hovering a session dropdown does not reveal an inline create line", async ({ page }) => {
+	await page.setViewportSize({ width: 1800, height: 1300 });
+	await page.clock.install();
+	await page.goto(appUrl("/butter-motion"));
+	await page.getByRole("button", { name: "Select List", exact: true }).click();
+	const list = page.getByRole("region", { name: "Payments SDK v2 migration work items list" });
+	const row = list.getByRole("button", { name: "PAY-105", exact: true }).locator("xpath=ancestor::tr");
+	await row.getByRole("button", { name: "2 agents: Working" }).click();
+	const menu = page.getByRole("dialog", { name: "Agent assignment" });
+	await expect(menu).toBeVisible();
+	await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+	await menu.getByRole("listitem").first().hover();
+	await page.clock.runFor(250);
+	await expect(list.locator("[data-insertion-line]")).toHaveCount(0);
+	await page.keyboard.press("Escape");
+	await page.clock.resume();
+	const bounds = await row.boundingBox();
+	if (!bounds) throw new Error("Expected a measurable work item row");
+	await page.mouse.move(bounds.x + 250, bounds.y + bounds.height - 3);
+	await expect(list.getByRole("button", { name: "Create work item after PAY-105" })).toHaveCSS("opacity", "1");
+});
+
+test("hovering a backlog session dropdown does not reveal an inline create line", async ({ page }) => {
+	await page.setViewportSize({ width: 1800, height: 1300 });
+	await page.clock.install();
+	await page.goto(appUrl("/butter-v1"));
+	await page.getByRole("tab", { name: "Backlog", exact: true }).click();
+	const row = page.getByRole("button", { name: "PAY-105", exact: true }).locator("xpath=ancestor::tr");
+	await row.getByRole("button", { name: "2 agents: Working" }).click();
+	const menu = page.getByRole("dialog", { name: "Agent assignment" });
+	await expect(menu).toBeVisible();
+	await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+	await menu.getByRole("listitem").first().hover();
+	await page.clock.runFor(250);
+	await expect(page.locator("[data-insertion-line]")).toHaveCount(0);
+	await page.keyboard.press("Escape");
+	await page.clock.resume();
+	const bounds = await row.boundingBox();
+	if (!bounds) throw new Error("Expected a measurable work item row");
+	await page.mouse.move(bounds.x + 250, bounds.y + bounds.height - 3);
+	await expect(page.getByRole("button", { name: "Create work item after PAY-105" })).toHaveCSS("opacity", "1");
+});
+
 for (const [tab, issueKey] of [["Backlog", "PAY-105"], ["List", "PAY-118"]] as const) {
 	test(`${tab} reveals row creation after the pointer settles and immediately on focus`, async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 1050 });

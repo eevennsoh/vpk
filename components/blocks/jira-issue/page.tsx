@@ -39,6 +39,7 @@ import { getDeterministicAgentAvatarSrc } from "@/lib/agent-avatars";
 import { token } from "@/lib/tokens";
 import { ProjectButterPlayground, type ProjectButterDemoIssueProps } from "./project-butter-demo";
 import { BOARD_CARD_FINISHED_RUN, useBoardCardFinishedReplay } from "./project-butter-finished-demo";
+import { useProjectButterPresetGlow } from "./project-butter-preset-glow";
 import { EXPERIMENTAL_DEMO_PULL_REQUEST_PREVIEW } from "./jira-issue-demo-pull-request";
 import { JIRA_ISSUE_DEMO_SUBTASKS, JIRA_ISSUE_UNCAPTURED_WORK_PARTICIPANTS, PROJECT_BUTTER_DEMO_SUBTASKS } from "./jira-issue-demo-people";
 import type { RovoAgentProfile } from "@/app/data/directory/agents";
@@ -717,6 +718,7 @@ function JiraIssueAgentActivityStatesDemo({
 	const agentActivities = remainingFixtureActivities === undefined && linkedDetachedActivities.length === 0
 		? undefined
 		: [...(remainingFixtureActivities ?? []), ...linkedDetachedActivities];
+	const presetGlowRef = useProjectButterPresetGlow(boardCardState, agentActivities?.[boardCardState === "single-agent-working" ? 0 : 1]);
 	const detachedSessions = [...unlinkedSessions, ...remainingFixtureDetached];
 	const demoStates = showSessionTransferStates
 		? [...JIRA_ISSUE_AGENT_ACTIVITY_DEMO_STATES, ...JIRA_ISSUE_AGENT_SESSION_TRANSFER_DEMO_STATES]
@@ -858,7 +860,7 @@ function JiraIssueAgentActivityStatesDemo({
 				) : null}
 			</div> : null}
 			<div className="flex flex-1 items-start justify-center overflow-visible px-6 pb-10 pt-6">
-				<div className="flex w-[276px] flex-col gap-2">
+				<div ref={presetGlowRef} className="flex w-[276px] flex-col gap-2">
 					<JiraIssue
 						key={isTransferPhase ? agentActivityState : "base"}
 						appearance="default"

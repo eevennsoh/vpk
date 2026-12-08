@@ -1,0 +1,129 @@
+diff --git a/lib/animation/Animation.js b/lib/animation/Animation.js
+index bbfe3f4e32b215c356b3dbeceac0e726855c3163..dd05f4df1fbf6b018f23f269371305fa83c1e794 100644
+--- a/lib/animation/Animation.js
++++ b/lib/animation/Animation.js
+@@ -10,12 +10,12 @@ export default class Animation extends EventTarget {
+     id = '';
+     effect;
+     timeline;
+-    startTime = null;
+     playbackRate = 1;
+     replaceState = 'active';
+     ready;
+     finished;
+     #playState = 'idle';
++    #startTime = null;
+     #currentTime = null;
+     #timer = null;
+     #resolveFinished = null;
+@@ -56,6 +56,18 @@ export default class Animation extends EventTarget {
+         this[PropertySymbol.propertyEventListeners].set('onremove', value);
+     }
+     /* eslint-enable jsdoc/require-jsdoc */
++    get startTime() {
++        return this.#startTime;
++    }
++    set startTime(value) {
++        if (value === null) {
++            this.pause();
++            this.#startTime = null;
++            return;
++        }
++        this.#startTime = value;
++        this.#startPlayback();
++    }
+     /**
+      * Returns the current time.
+      *
+@@ -77,7 +89,7 @@ export default class Animation extends EventTarget {
+         this.#currentTime = value;
+         const timelineTime = this.timeline?.currentTime;
+         if (value !== null && timelineTime != null && this.playbackRate !== 0) {
+-            this.startTime = timelineTime - value / this.playbackRate;
++            this.#startTime = timelineTime - value / this.playbackRate;
+         }
+         if (this.#playState === 'running') {
+             this.#scheduleFinish();
+@@ -103,17 +115,13 @@ export default class Animation extends EventTarget {
+      * Starts or resumes playback.
+      */
+     play() {
+-        if (this.#playState === 'finished' || this.#playState === 'idle') {
+-            this.finished = this.#createFinishedPromise();
+-        }
+         const currentTime = this.#currentTime ?? (this.playbackRate < 0 ? this.#getEndTime() : 0);
+         this.#currentTime = currentTime;
+         const timelineTime = this.timeline?.currentTime;
+         if (timelineTime != null && this.playbackRate !== 0) {
+-            this.startTime = timelineTime - currentTime / this.playbackRate;
++            this.#startTime = timelineTime - currentTime / this.playbackRate;
+         }
+-        this.#playState = 'running';
+-        this.#scheduleFinish();
++        this.#startPlayback();
+     }
+     /**
+      * Pauses playback.
+@@ -121,7 +129,7 @@ export default class Animation extends EventTarget {
+     pause() {
+         if (this.#playState === 'running') {
+             this.#currentTime = this.currentTime;
+-            this.startTime = null;
++            this.#startTime = null;
+             this.#playState = 'paused';
+             this.#clearTimer();
+         }
+@@ -142,7 +150,7 @@ export default class Animation extends EventTarget {
+         }
+         this.#clearTimer();
+         this.#currentTime = this.playbackRate < 0 ? 0 : this.#getEndTime();
+-        this.startTime = null;
++        this.#startTime = null;
+         this.#playState = 'finished';
+         this.#resolveFinished?.(this);
+         this.dispatchEvent(new this[PropertySymbol.window].Event('finish'));
+@@ -157,7 +165,7 @@ export default class Animation extends EventTarget {
+         this.#clearTimer();
+         this.#playState = 'idle';
+         this.#currentTime = null;
+-        this.startTime = null;
++        this.#startTime = null;
+         this.#rejectFinished?.(new this[PropertySymbol.window].DOMException('The animation was canceled.', DOMExceptionNameEnum.abortError));
+         this.dispatchEvent(new this[PropertySymbol.window].Event('cancel'));
+     }
+@@ -196,6 +204,13 @@ export default class Animation extends EventTarget {
+             this.#rejectFinished = reject;
+         });
+     }
++    #startPlayback() {
++        if (this.#playState === 'finished' || this.#playState === 'idle') {
++            this.finished = this.#createFinishedPromise();
++        }
++        this.#playState = 'running';
++        this.#scheduleFinish();
++    }
+     /**
+      * Schedules the finish of the animation.
+      */
+diff --git a/lib/event/EventTarget.js b/lib/event/EventTarget.js
+index 9cc1177d66cd7d2387b96e80b472eb4446b09372..335caf2cf9941ef2d32b6750e6be5d1e6dd5587e 100644
+--- a/lib/event/EventTarget.js
++++ b/lib/event/EventTarget.js
+@@ -295,7 +295,7 @@ export default class EventTarget {
+                         browserSettings?.errorCapture === BrowserErrorCaptureEnum.tryAndCatch) {
+                         let result;
+                         try {
+-                            result = eventListener(event);
++                            result = eventListener.call(this, event);
+                         }
+                         catch (error) {
+                             window[PropertySymbol.dispatchError](error);
+@@ -305,7 +305,7 @@ export default class EventTarget {
+                         }
+                     }
+                     else {
+-                        eventListener(event);
++                        eventListener.call(this, event);
+                     }
+                 }
+             }

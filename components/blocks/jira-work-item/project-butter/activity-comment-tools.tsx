@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import EditIcon from "@atlaskit/icon/core/edit";
 import LinkIcon from "@atlaskit/icon/core/link";
 import PinIcon from "@atlaskit/icon/core/pin";
@@ -14,10 +14,11 @@ import { jiraActivitySegmentsToPlainText } from "@/components/blocks/jira-activi
 import { Button } from "@/components/ui/button";
 import { RelativeTime } from "@/components/ui/elapsed-time";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { RelativeTimestampTooltip } from "@/components/ui-custom/relative-timestamp-tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ContextDescriptionEditor } from "@/components/blocks/jira-work-item/team-eu26/components/context-description-editor";
 import type { ProjectButterContent } from "@/components/blocks/jira-work-item/project-butter/use-project-butter-content";
-import { describeRelativeTimeLabel, toCompactRelativeTimeLabel } from "@/lib/elapsed-time";
+import { toCompactRelativeTimeLabel } from "@/lib/elapsed-time";
 
 function commentLink(id: string) {
 	return `${location.origin}${location.pathname}#comment-${encodeURIComponent(id)}`;
@@ -26,32 +27,18 @@ function commentLink(id: string) {
 export function ProjectButterTimestamp({
 	item,
 }: Readonly<{ item: JiraActivityEntry | JiraActivityReply }>) {
-	const [tooltipOpen, setTooltipOpen] = useState(false);
-	const tooltipId = useId();
 	const parsedLabel = Date.parse(item.timestamp.replace(" at ", " "));
 	const parsed = Number.isFinite(parsedLabel) ? parsedLabel : item.createdAtMs ?? Number.NaN;
 	const hasExactTime = Number.isFinite(parsed);
-	const formatted = hasExactTime
-		? new Intl.DateTimeFormat("en-US", {
-				dateStyle: "medium",
-				timeStyle: "short",
-				timeZone: "Asia/Kuala_Lumpur",
-			}).format(new Date(parsed))
-		: undefined;
 	if (!item.timestamp) return null;
-	const relativeLabel = describeRelativeTimeLabel(item.timestamp, parsed)
-		?? (hasExactTime ? <RelativeTime format="long" timestampMs={parsed} /> : item.timestamp);
 	const visibleTimestamp = Number.isFinite(parsedLabel)
 		? <RelativeTime format="compact" timestampMs={parsed} />
 		: <time dateTime={hasExactTime ? new Date(parsed).toISOString() : undefined}>{toCompactRelativeTimeLabel(item.timestamp)}</time>;
 	const triggerClassName = "whitespace-nowrap rounded-sm underline-offset-2 outline-none hover:text-text hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring";
 	return (
-		<Tooltip onOpenChange={setTooltipOpen} open={tooltipOpen}>
-			<TooltipTrigger render={<span aria-describedby={tooltipOpen ? tooltipId : undefined} className={triggerClassName} tabIndex={0} />}>
-				{visibleTimestamp}
-			</TooltipTrigger>
-			<TooltipContent id={tooltipId} positionerClassName="z-[650]" role="tooltip" side="bottom">Last run {relativeLabel}{formatted ? <> · {formatted}</> : null}</TooltipContent>
-		</Tooltip>
+		<RelativeTimestampTooltip className={triggerClassName} label={item.timestamp} timestampMs={hasExactTime ? parsed : undefined}>
+			{visibleTimestamp}
+		</RelativeTimestampTooltip>
 	);
 }
 

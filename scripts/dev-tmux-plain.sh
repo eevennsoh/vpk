@@ -327,7 +327,7 @@ launch_session() {
 	seed_env_local
 	local portless_args
 	portless_args="$(resolve_portless_args)"
-	tm new-session -d -s "$SESSION_NAME" -c "$REPO_ROOT"
+	tm new-session -d -s "$SESSION_NAME" -c "$REPO_ROOT" -e "CODEX_THREAD_ID=${CODEX_THREAD_ID:-}"
 	CREATED_SESSION="$SESSION_NAME"
 	trap stop_session_created_by_failed_start EXIT
 	mkdir -p "$DEV_LOG_DIR"

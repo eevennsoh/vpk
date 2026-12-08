@@ -8,6 +8,86 @@ async function openTeamSessionComparison(page: Page) {
 	await page.locator("#session-sizes-and-permissions").getByRole("button", { name: "Team session", exact: true }).click();
 }
 
+test("Butter v1 opens Working state from the Agent sessions header in a short window", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 577 });
+	await page.goto(appUrl("/butter-v1"));
+	const galleryCard = page.getByRole("button", { name: "Select Agent sessions", exact: true });
+	await galleryCard.press("Enter");
+
+	const topBar = page.getByRole("heading", { name: "Project Butter v1", exact: true }).locator("..");
+	const workingState = topBar.getByRole("button", { name: "Working state", exact: true });
+	await workingState.press("Enter");
+	await expect(workingState).toHaveAttribute("aria-pressed", "true");
+	await expect(page.getByRole("button", { name: "Select Working state", exact: true })).toHaveCount(0);
+	const states = page.getByRole("group", { name: "Cloud session state" });
+	await expect(states.getByRole("button")).toHaveText(["Idle", "Needs input", "Working", "Complete"]);
+	await states.getByRole("button", { name: "Working", exact: true }).click();
+	const session = page.getByRole("region", { name: "Manual cloud session" });
+	await expect(session.getByText("Reading suspension code", { exact: true })).toBeVisible();
+	await expect.poll(async () => {
+		const [sessionBounds, galleryBounds] = await Promise.all([session.boundingBox(), galleryCard.boundingBox()]);
+		return Boolean(sessionBounds && galleryBounds && sessionBounds.y + sessionBounds.height <= galleryBounds.y);
+	}).toBe(true);
+
+	await page.getByRole("button", { name: "Reset", exact: true }).click();
+	await expect(states.getByRole("button", { name: "Idle", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await topBar.getByRole("button", { name: "My session", exact: true }).click();
+	await expect(session).toHaveCount(0);
+	await expect(page.getByRole("region", { name: "Cloud sessions", exact: true })).toBeVisible();
+});
+
+test("Butter Motion keeps agent sessions usable without a single permission tab", async ({ page }) => {
+	const renderErrors: string[] = [];
+	page.on("pageerror", (error) => renderErrors.push(error.message));
+	page.on("console", (message) => {
+		if (message.type() === "error" && message.text().includes("Too many re-renders")) renderErrors.push(message.text());
+	});
+	await page.goto(appUrl("/butter-motion"));
+	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
+	await expect(page.getByRole("button", { name: "My session", exact: true })).toHaveCount(0);
+	await expect(page.getByRole("region", { name: "Local sessions", exact: true }).locator("article")).toHaveCount(4);
+	await expect(page.getByRole("region", { name: "Cloud sessions", exact: true }).locator("article")).toHaveCount(4);
+	await page.getByRole("button", { name: "Medium", exact: true }).click();
+	await page.getByRole("button", { name: "Select Board", exact: true }).click();
+	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Medium", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await page.getByRole("button", { name: "Reset", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Large", exact: true })).toHaveAttribute("aria-pressed", "true");
+	expect(renderErrors).toEqual([]);
+});
+
+test("Butter Motion rolls the visible session total when a sync batch arrives", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-motion"), { waitUntil: "domcontentloaded" });
+	const column = page.getByRole("region", { name: /^Unlink sessions,/u });
+	const ticker = column.locator("[data-agent-session-column-header] span[aria-label]");
+	await expect(ticker).toBeVisible();
+
+	const result = await ticker.evaluate(async (element) => {
+		const before = Number(element.getAttribute("aria-label"));
+		let after = before;
+		let syncedAt = 0;
+		let movingFrames = 0;
+		const began = performance.now();
+		while (performance.now() - began < 10_000) {
+			const frame = await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+			after = Number(element.getAttribute("aria-label"));
+			if (after <= before) continue;
+			syncedAt ||= frame;
+			const glyphs = [...element.querySelectorAll<HTMLElement>('span[aria-hidden="true"]')];
+			if (glyphs.some((glyph) => {
+				const y = Math.abs(new DOMMatrix(getComputedStyle(glyph).transform).m42);
+				return y >= 3 && y < glyph.offsetHeight;
+			})) movingFrames++;
+			if (frame - syncedAt > 600) break;
+		}
+		return { before, after, movingFrames };
+	});
+
+	expect(result.after).toBeGreaterThan(result.before);
+	expect(result.movingFrames).toBeGreaterThan(1);
+});
+
 test("Butter v1 can compare team sessions and switch back to the other permissions", async ({ page }) => {
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
@@ -132,11 +212,11 @@ test("session metadata previews its timestamp and pull request", async ({ page }
 	const timestamp = row.locator("[data-last-update]");
 	await timestamp.hover();
 	await expect(timestamp).toHaveCSS("text-decoration-line", "underline");
-	await expect(page.getByRole("tooltip", { name: "Last week", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: /^Last run .+ · Nov 10, 2026, 10:00 AM$/u })).toBeVisible();
 	const cursorTimestamp = page.getByRole("region", { name: "Local sessions" }).locator("article").filter({ hasText: "Kill switch as a prerequisite" }).locator("[data-last-update]");
 	await expect(cursorTimestamp).toHaveText("18m");
 	await cursorTimestamp.hover();
-	await expect(page.getByRole("tooltip", { name: "18 minutes ago", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: "Last run 18 minutes ago · Nov 17, 2026, 9:42 AM", exact: true })).toBeVisible();
 	await page.mouse.move(0, 0);
 	const pr = row.getByRole("group", { name: /Pull request #1306/ });
 	const icon = pr.getByRole("img", { name: "PR created" });
@@ -152,7 +232,7 @@ test("session metadata previews its timestamp and pull request", async ({ page }
 	await page.mouse.move(0, 0);
 	await page.keyboard.press("Tab");
 	await timestamp.focus();
-	await expect(page.getByRole("tooltip", { name: "Last week", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: /^Last run .+ · Nov 10, 2026, 10:00 AM$/u })).toBeVisible();
 	await pr.focus();
 	await expect(page.getByRole("region", { name: "Pull request #1306 details" })).toBeVisible();
 });
@@ -379,12 +459,18 @@ test("session identity shows names in Large and states in Medium", async ({ page
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
-	const identities = page.getByRole("region", { name: /^(Local|Cloud) sessions$/ }).locator("[data-agent-session-agent]");
-	for (const size of ["Large", "Medium", "Small", "Large"]) {
+	const local = page.getByRole("region", { name: "Local sessions", exact: true }).locator("article").first().locator("[data-agent-session-agent]");
+	const cloud = page.getByRole("region", { name: "Cloud sessions", exact: true }).getByTestId("agent-session-row-cloud-suspension-roadmap").locator("[data-agent-session-agent]");
+	for (const [size, localLabel, cloudLabel] of [
+		["Large", "Claude", "Canva"],
+		["Medium", "Working", "Needs input"],
+		["Small", "", ""],
+		["Large", "Claude", "Canva"],
+	]) {
 		await page.getByRole("button", { name: size, exact: true }).click();
-		await expect(identities).toHaveText(size === "Large" ? ["Claude", "Cursor", "Rovo", "Claude", "Canva", "Figma"] : size === "Medium" ? ["Working", "Needs input", "Complete", "Working", "Needs input", "Complete"] : ["", "", "", "", "", ""]);
+		await expect(local).toHaveText(localLabel);
+		await expect(cloud).toHaveText(cloudLabel);
 	}
-	await expect(page.getByRole("region", { name: /^(Local|Cloud) sessions$/ }).locator("[data-agent-session-tool-call]")).toHaveCount(0);
 });
 
 test("Medium puts shimmering state text after the avatars and keeps Small status glyphs", async ({ page }) => {
@@ -447,7 +533,7 @@ test("My session menus show owner actions with icons and a separator before Dele
 	}
 });
 
-test("session timestamps remain last in the metadata at every size", async ({ page }) => {
+test("session timestamps follow identity and pull requests and precede tool calls", async ({ page }) => {
 	await page.setViewportSize({ width: 1800, height: 1100 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/butter-v1"));
@@ -455,12 +541,15 @@ test("session timestamps remain last in the metadata at every size", async ({ pa
 	const rows = page.getByRole("region", { name: /^(Local|Cloud) sessions$/ }).locator("article");
 	for (const size of ["Large", "Medium", "Small"]) {
 		await page.getByRole("button", { name: size, exact: true }).click();
-		await expect.poll(() => rows.evaluateAll((elements) => elements.map((row) => {
+		await expect.poll(() => rows.evaluateAll((elements) => elements.length > 0 && elements.every((row) => {
 			const identity = row.querySelector("[data-agent-session-agent]")?.getBoundingClientRect();
 			const time = row.querySelector('[data-last-update]')?.getBoundingClientRect();
 			const artifact = row.querySelector('[data-session-pr-title]')?.getBoundingClientRect();
-			return identity !== undefined && time !== undefined && time.x >= identity.right && (artifact === undefined || time.x >= artifact.right);
-		})), size).toEqual([true, true, true, true, true, true]);
+			const toolCall = row.querySelector('[data-agent-session-tool-call]')?.getBoundingClientRect();
+			return identity !== undefined && time !== undefined && time.x >= identity.right
+				&& (artifact === undefined || time.x >= artifact.right)
+				&& (toolCall === undefined || toolCall.x >= time.right);
+		})), size).toBe(true);
 	}
 });
 
@@ -533,19 +622,25 @@ test("large session metadata reveals more text when the card has space", async (
 	expect(timeBounds.x + timeBounds.width).toBeLessThan(bounds.x + bounds.width);
 });
 
-test("session cards do not expose individual tool calls at any size", async ({ page }) => {
+test("tool calls appear in Large cloud owner cards", async ({ page }) => {
 	await page.setViewportSize({ width: 1600, height: 1100 });
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Agent sessions", exact: true }).click();
-	const sessions = page.getByRole("region", { name: /^(Local|Cloud) sessions$/ });
-	for (const size of ["Large", "Medium", "Small"]) {
+	const local = page.getByRole("region", { name: "Local sessions", exact: true });
+	const cloud = page.getByRole("region", { name: "Cloud sessions", exact: true });
+	const toolCalls = cloud.locator("[data-agent-session-metadata] [data-agent-session-tool-call]");
+	await expect(toolCalls).toHaveCount(1);
+	await expect(cloud.getByTestId("agent-session-row-cloud-suspension-refactor").locator("[data-agent-session-metadata] [data-agent-session-tool-call]")).toBeVisible();
+	await expect(local.locator("[data-agent-session-tool-call]")).toHaveCount(0);
+	for (const size of ["Medium", "Small"]) {
 		await page.getByRole("button", { name: size, exact: true }).click();
-		await expect(sessions.locator("article")).toHaveCount(6);
-		await expect(sessions.locator("[data-agent-session-tool-call]")).toHaveCount(0);
-		await expect(sessions.getByText("Tool call:")).toHaveCount(0);
-		await expect(sessions.getByText("Editing the shared implementation.", { exact: true })).toHaveCount(0);
+		await expect(toolCalls).toHaveCount(0);
 	}
+	await page.getByRole("button", { name: "Large", exact: true }).click();
+	await expect(toolCalls).toHaveCount(1);
+	await page.getByRole("button", { name: "Private session", exact: true }).click();
+	await expect(toolCalls).toHaveCount(0);
 });
 
 test("board, journey, and list session menus show private marks for other people's sessions", async ({ page }) => {
@@ -655,7 +750,7 @@ test("board session flyout reveals more actions when hovering the status", async
 	const timestamp = row.locator("[data-last-update]");
 	await expect(timestamp).toHaveText("12m");
 	await timestamp.hover();
-	await expect(page.getByRole("tooltip", { name: "12 minutes ago", exact: true })).toBeVisible();
+	await expect(page.getByRole("tooltip", { name: /^Last run 12 minutes ago(?: · .+)?$/u })).toBeVisible();
 	await page.mouse.move(0, 0);
 	const status = row.getByRole("img", { name: "Working" });
 	await expect(status).toBeVisible();

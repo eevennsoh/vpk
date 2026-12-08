@@ -7,13 +7,14 @@ import { motionRecipe } from "@/lib/motion";
 
 import { FOOTER_HEIGHT, SETTLE } from "./constants";
 import type { Deck } from "./use-deck";
+import type { SuggestionFieldId } from "@/components/blocks/jira-suggestion/data/suggestions";
 
 /**
  * Under a full-width hairline: "1 of 6 reviewed" on the left (briefly replaced after an empty re-check),
  * then Discard all as quiet text and Accept all as the one primary action, while anything is pending. It folds away
  * when everything is caught up, where the body owns the summary, and while a check runs, when the panel folds to its header.
  */
-export function StackFooter({ deck, animateEntrance }: Readonly<{ deck: Deck; animateEntrance: boolean }>) {
+export function StackFooter({ deck, animateEntrance, orderedIds }: Readonly<{ deck: Deck; animateEntrance: boolean; orderedIds?: readonly SuggestionFieldId[] }>) {
 	const reviewed = deck.reviewed.length;
 	const pending = deck.order.length;
 	const total = reviewed + pending;
@@ -40,8 +41,8 @@ export function StackFooter({ deck, animateEntrance }: Readonly<{ deck: Deck; an
 			</div>
 			{pending > 0 ? (
 				<div className="flex shrink-0 items-center gap-1">
-					<Button onClick={() => deck.decideAll("dismiss")} type="button" variant="ghost">Discard all</Button>
-					<Button onClick={() => deck.decideAll("accept")} type="button">Accept all</Button>
+					<Button onClick={() => deck.decideAll("dismiss", orderedIds)} type="button" variant="ghost">Discard all</Button>
+					<Button onClick={() => deck.decideAll("accept", orderedIds)} type="button">Accept all</Button>
 				</div>
 			) : null}
 		</motion.footer>

@@ -488,7 +488,20 @@ function PullRequestFlyoutBody({
 	return (
 		<>
 			{onToggleDetails ? <div className="relative min-w-0 px-1">
-				<Button aria-expanded={showDetails} aria-label={`#${number} ${title} ${status}`} className="absolute inset-x-0 -top-1 bottom-0 h-auto w-full hover:bg-transparent active:bg-transparent aria-expanded:border-transparent aria-expanded:bg-transparent aria-expanded:hover:bg-transparent aria-expanded:active:bg-transparent aria-expanded:focus-visible:border-ring" onClick={onToggleDetails} type="button" variant="ghost" />
+				<Button
+					aria-expanded={showDetails}
+					aria-label={`#${number} ${title} ${status}`}
+					className={cn(
+						"absolute inset-x-0 -top-1 bottom-0 h-auto w-full hover:bg-transparent active:bg-transparent",
+						"before:pointer-events-none before:absolute before:inset-x-1.5 before:top-1 before:bottom-0 before:rounded-lg",
+						"hover:before:bg-bg-neutral-subtle-hovered active:before:bg-bg-neutral-subtle-pressed",
+						"aria-expanded:border-transparent aria-expanded:bg-transparent aria-expanded:hover:bg-transparent aria-expanded:active:bg-transparent aria-expanded:focus-visible:border-ring",
+						"aria-expanded:hover:before:bg-transparent aria-expanded:active:before:bg-transparent",
+					)}
+					onClick={onToggleDetails}
+					type="button"
+					variant="ghost"
+				/>
 				<div className={cn("pointer-events-none relative flex min-w-0 items-start gap-3 px-2 py-2 transition-[height] duration-normal ease-in-out", showDetails ? "h-auto" : "h-9")}>
 					<PullRequestInlineTitle className={cn("relative flex-1 [&_a]:pointer-events-auto [&_span:last-child]:no-underline", !showDetails && "truncate whitespace-nowrap")} href={showDetails ? href : undefined} number={number} title={title} />
 					<div className="pointer-events-none relative"><PullRequestStatusLozenge status={status} /></div>
