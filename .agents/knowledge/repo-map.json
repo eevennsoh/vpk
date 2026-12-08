@@ -7904,7 +7904,7 @@
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-html"
 			},
 			{
-				"description": "Connect a Protobox project to VPK with a live native preview. Use for onboarding, verifying or refreshing a served revision, switching personal and team previews with --preview, syncing native branches, or publishing changes with --ship.",
+				"description": "Connect a Protobox project to VPK with a live native preview. Use for onboarding, verifying or refreshing a served revision, opening personal or team branch previews with --preview, syncing native branches, or publishing changes with --ship.",
 				"name": "vpk-protobox",
 				"path": ".agents/skills/vpk-protobox/SKILL.md",
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-protobox"

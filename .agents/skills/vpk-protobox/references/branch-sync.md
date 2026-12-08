@@ -29,13 +29,13 @@ The first count is local-only commits. The second is remote-only commits. When t
 
 To bring team changes into an existing personal branch, first account for its remote tip and local edits. Inspect the incoming changes from the team branch. Fast-forward when possible or integrate with an ordinary merge when permitted by the project workflow. Resolve overlaps from both sides' intent and run the affected native checks. Keep history and unrelated work intact.
 
-After refreshing, recheck the branch and SHA and verify the actual served state through [the preview](setup-preview.md#check-what-the-user-sees). Compare a failing native suite against the previous revision or upstream when source manifests already disagree. Keep an upstream failure distinct from a local change.
+After refreshing, recheck the branch and SHA. Verify the served revision in the preview the user requested. Compare a failing native suite against the previous revision or upstream when source manifests already disagree. Keep an upstream failure distinct from a local change.
 
 ## Publish the personal branch
 
-Do this first for either `--ship` mode. Resolve the requested scope from the current task and review the staged, unstaged, untracked and committed changes in the registered personal checkout. Stage and commit the in-scope edits, using separate hunks when a file also contains unrelated work. Reuse in-scope commits already in the branch history. Record the change commit SHAs in order before integrating incoming work so the team step can carry the same changes.
+Start either `--ship` mode in the registered personal checkout. Review staged, unstaged and untracked changes, as well as commits already on the personal branch. Unless the user names a narrower scope, include all pending project changes, including earlier edits, tests, assets and shared host changes required by the prototype. Exclude unrelated work, ignored output and secrets. Commit the eligible saved edits before merging, using separate hunks for mixed files. Keep unrelated working changes intact.
 
-Run the native project's focused tests and pre-flight. Review the entire outgoing range against the freshly fetched personal remote ref. Preserve unrelated work and resolve any ambiguity about older outgoing commits before publishing.
+Integrate the latest remote personal tip if it has incoming commits. Then merge the freshly fetched team tip into the personal branch. Fast-forward where possible and use an ordinary merge for divergent histories. Resolve overlaps using both sides' intent. Review the complete diff from the team tip to the resulting personal tip and confirm it includes the eligible changes. Inspect the outgoing personal history for unrelated commits before publishing. If the branch cannot carry the requested scope as-is, preserve it and report the conflicting work. Run the affected native tests and pre-flight on the integrated result.
 
 Set `reviewed_head` to the full SHA of the reviewed personal branch tip. Verify that the remote tip is an ancestor before pushing. If the verified remote tip already matches, skip the push. Otherwise, publish to the exact branch and verify it on the configured native remote:
 
@@ -44,18 +44,20 @@ git -C "$checkout" push "$remote" "${reviewed_head}:refs/heads/${personal_branch
 git -C "$checkout" ls-remote --exit-code "$remote" "refs/heads/$personal_branch"
 ```
 
-Match the returned ref and SHA to the reviewed commit before starting team delivery. If the remote advanced, confirm that it contains the change commits and recheck the shipping scope before proceeding. A rejected non-fast-forward push calls for a fresh fetch and reconciliation. Use a regular push after verifying ancestry. Preserve the existing commits if resolving the divergence requires a decision.
+Match the returned ref and SHA to the reviewed commit before starting team delivery. If the remote advances or rejects the push as non-fast-forward, fetch again, reconcile on the personal branch and verify the new tip. Use regular pushes to preserve published history.
 
 ## Ship to the team as a commit
 
-After verifying the personal push, confirm that the native repository permits direct team pushes. Refresh a clean checkout of the team branch and use its current remote tip as the integration base. Check which recorded changes are already present, then apply only the remaining change commits in order. Use `git cherry-pick -x` for provenance when the branches carry different history. Use the recorded change commits even when the personal push tip is a synchronization merge. If the entire change is already on the team branch, verify it there and report the existing team SHA.
+After verifying the personal push, confirm that the native repository permits direct team pushes. Fetch the team branch again before preparing the landing commit. If it advanced, merge the new tip on the personal branch and repeat review, validation and personal push verification. If the team branch already has the same tree, report its verified SHA and skip the team push.
 
-Compare the resulting team patch with the reviewed personal changes and run the native checks for the integration. Fetch the team branch immediately before pushing and verify that its remote tip is an ancestor of the team candidate. If the team tip advances, reconcile against the newer tip before retrying. Use the same SHA-pinned push and remote verification with the team checkout, team remote, reviewed team SHA and full team ref. If a protection or required review gate rejects the direct push, preserve the prepared commit and report the rejection. Use the PR path when the user selects it.
+Verify that the team tip is an ancestor of the verified personal tip. Prepare one merge commit with the team tip as its first parent and the verified personal tip as its second parent. Verify that the merge commit has the exact tree of the personal tip, then push it by SHA to the full team ref with a regular push. This delivers every reviewed edit and keeps the team branch's history intact.
+
+Verify the team SHA with `git ls-remote`. Fast-forward the clean team checkout to that revision when verifying a live team preview. If the push races with another update, retry through the personal branch. If branch protection rejects the direct push, report the rejection and the verified personal SHA. Use the PR path when the user selects it.
 
 ## Ship to the team as a PR
 
-After verifying the personal push, use the native repository's PR workflow with the registered personal branch as source and the resolved team branch as destination. Review the full PR diff against the current team branch so the PR carries the agreed scope. If the requested changes are already on the team branch, report that verified result. Otherwise, reuse a matching open PR or create one ready for review, and keep the reusable personal branch open. Verify the PR URL, branch pair and source SHA. Continue to a merge when the user explicitly requests one, following the native merge gates.
+After verifying the personal push, use the native repository's PR workflow with the registered personal branch as source and the resolved team branch as destination. Review the full PR diff against the current team branch so the PR carries the complete reviewed project state. If the requested changes are already on the team branch, report that verified result. Otherwise, reuse a matching open PR or create one ready for review, and keep the reusable personal branch open. Verify the PR URL, branch pair and source SHA. Continue to a merge when the user explicitly requests one, following the native merge gates.
 
 ## Report delivery
 
-Report each published native branch and its verified SHA. For `--ship as pr`, include the PR URL and state. If the team step stops after personal publication, give the completed personal result and the specific team blocker. If VPK is serving a different checkout or static build, choose the requested branch and verify the updated runtime before describing the preview as current.
+Report each published native branch and its verified SHA. For `--ship as pr`, include the PR URL and state. If the team step stops after personal publication, give the completed personal result and the specific team blocker. If the user also requests a branch preview, open and verify the [live native preview](setup-preview.md#open-a-native-branch-preview) for that branch.

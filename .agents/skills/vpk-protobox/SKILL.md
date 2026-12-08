@@ -1,13 +1,13 @@
 ---
 name: vpk-protobox
-description: Connect a Protobox project to VPK with a live native preview. Use for onboarding, verifying or refreshing a served revision, switching personal and team previews with --preview, syncing native branches, or publishing changes with --ship.
+description: Connect a Protobox project to VPK with a live native preview. Use for onboarding, verifying or refreshing a served revision, opening personal or team branch previews with --preview, syncing native branches, or publishing changes with --ship.
 metadata:
   validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs
 ---
 
 # VPK Protobox
 
-Use the same native checkout for Protobox editing and the VPK preview. Reload a live preview to see saved changes, including uncommitted edits, without a manual build. The project's Git repository owns the application, fixtures, and assets. VPK owns the route, catalog entry, and preview connection.
+The native Git repository owns the prototype source, fixtures, and assets. VPK owns its route, catalog entry, and preview connection.
 
 ## Identify the project
 
@@ -16,20 +16,22 @@ Use the same native checkout for Protobox editing and the VPK preview. Reload a 
 - Verify each checkout's remote, current branch, HEAD, and dirty state before editing or syncing. A VPK worktree and a Protobox worktree are separate repositories even when the VPK page shows the prototype.
 - Use the registered personal checkout for a working preview and the team checkout to review merged changes. Honor a specifically requested branch or worktree. Follow the source repo's workspace instructions and dependency tooling. VPK uses pnpm.
 
-## Set up or diagnose the preview
-
-Read [Setup and verification](references/setup-preview.md) for onboarding a new route, switching its runtime, or debugging a stale or blank frame. It covers the Protobox lifecycle, catalog wiring, same-origin asset routes, and the optional Vite relay.
-
-Save the working connection under ignored `output/protobox/<vpk-slug>/connection.json` when setting up a project or changing its runtime. Record the native remote and project path, both branch/worktree pairs, the runtime mode and selected checkout, the native and VPK entry URLs, and the relay origin if used. Revalidate that information before reuse. Put local runtime settings in the VPK checkout's ignored env files.
-
 ## Preview native changes
 
-| Invocation | VPK preview source |
+| Invocation | Native preview source |
 | --- | --- |
 | `vpk-protobox --preview branch` | The project's registered personal checkout, including saved local edits. |
 | `vpk-protobox --preview main` | The project's canonical team checkout. |
 
-Use [Setup and verification](references/setup-preview.md#switch-the-connected-preview) to select the live runtime, reload the existing VPK route, and verify which checkout it serves.
+Open the selected checkout's [live native URL in a new browser tab](references/setup-preview.md#open-a-native-branch-preview). Resolve the branch name, server origin, and entry path from the project. Reload the tab to see saved changes without a static build.
+
+In the final reply, put the full clickable native preview URL together with the native repository and exact Git branch. Read the branch and short HEAD from the checkout serving that URL and say whether it includes uncommitted edits.
+
+## Connect a VPK preview
+
+Read [Preview setup and verification](references/setup-preview.md) for onboarding a route or debugging a stale or blank frame. Follow [Switch the connected preview](references/setup-preview.md#switch-the-connected-preview) when the user explicitly asks to change the checkout VPK serves.
+
+Save the working connection under ignored `output/protobox/<vpk-slug>/connection.json` when setting up a project or changing its VPK runtime. Record the native remote and project path, both branch/worktree pairs, the runtime mode and selected checkout, the native and VPK entry URLs, and the relay origin if used. Revalidate that information before reuse. Put local runtime settings in the VPK checkout's ignored env files.
 
 ## Sync the source
 
@@ -37,15 +39,15 @@ Read [Branch sync](references/branch-sync.md) when the user asks to bring in rem
 
 ## Ship native changes
 
-Both modes publish and verify the project's registered personal branch before delivering to its canonical team branch.
+Both modes ship all pending changes for the selected project unless the user narrows the scope. Commit the saved changes on the project's registered personal branch, merge in the latest team branch there, then push and verify the personal tip before team delivery.
 
 | Invocation | Team delivery |
 | --- | --- |
-| `vpk-protobox --ship as commit` | Apply the reviewed changes to the team branch and push directly when the native repository permits it. |
-| `vpk-protobox --ship as pr` | Open or update a ready-for-review PR from the personal branch into the team branch. |
+| `vpk-protobox --ship commit` or `--ship as commit` | Land the verified personal tree on the team branch with one direct merge commit. |
+| `vpk-protobox --ship pr` or `--ship as pr` | Open or update a ready-for-review PR from the verified personal branch into the team branch. |
 
-Use [Branch sync](references/branch-sync.md#publish-the-personal-branch) for the two steps. Each invocation authorizes the selected delivery path. If the user supplies a bare `--ship`, ask which mode they want before publishing.
+Use [Branch sync](references/branch-sync.md#publish-the-personal-branch) for both steps. Mode names are case-insensitive. Each invocation authorizes the selected delivery path. If the user supplies a bare `--ship`, ask which mode they want before publishing.
 
 ## Report the result
 
-Give the working VPK URL and the browser check that exercised the requested surface. For a live runtime, report the selected branch, HEAD, and dirty state. For a built preview, report the revision used to build it. Confirm the remote SHA separately after a push.
+Give the URL and the browser check that exercised the requested surface. For `--preview`, give the native URL. For a connected preview, give the VPK URL. Report the selected branch, HEAD, and dirty state for live previews, or the build revision for built previews. Confirm the remote SHA separately after a push.

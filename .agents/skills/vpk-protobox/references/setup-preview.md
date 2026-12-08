@@ -1,15 +1,23 @@
-# Set up a connected preview
+# Preview a Protobox project
+
+## Open a native branch preview
+
+1. Select the registered personal checkout for `branch` or the canonical team checkout for `main`. Use its current source. [Refresh the checkout](branch-sync.md#refresh-the-selected-checkout) first if the user also asks for remote updates.
+2. [Find the live native server](#resolve-the-native-runtime) for that checkout and use its actual origin and entry path.
+3. Open the native URL in a new browser tab and verify that it renders the intended prototype. Report the clickable URL and the serving checkout's repository, exact branch, short HEAD, and dirty state together in the final reply.
 
 ## Resolve the native runtime
 
-1. Find the registered worktree and read the source repo's `AGENTS.md`, project instructions, and native workspace skill when available. In the Atlassian prototyping monorepo that skill is called `prototype-workspace`. Reuse Protobox's preview for the selected branch. The supported `protobox://open-preview` action accepts a `branch` query parameter. Build its URL with `URLSearchParams` and pass the URL as a single argument to the app opener.
-2. Verify the server's working directory against the requested checkout. Use the URL reported by Protobox or its launcher. For an existing listener, check the process and cwd with `lsof` or the local equivalent. Then inspect the response. A Vite dev page serves `@vite/client` and source modules. A `vite preview` process can serve an older build from the same checkout.
-3. Resolve the native application entry and asset base from its router and emitted module URLs. A gallery may mount several prototypes under `/prototypes/<native-slug>/…`. Butter's Board entry is `/prototypes/butter/teamwork/jira/full-butter`. If the native Vite server emits root-relative module URLs outside the VPK mount, use a native dev server with the matching base path. A standalone export may enter through `index.html` and a hash route. Preserve the router's native query and fragment order.
-4. If Protobox is unavailable or the preview stalls, diagnose the owning process and follow the native workspace skill's standalone fallback. Start the repo-directed launcher in the intended checkout on a free loopback port. Keep that server's pid, cwd, and port for later verification. Repair missing dependencies with the native package manager and the project's lockfile policy. Butter needed `yarn install --immutable` after a pull.
+1. Read the native repository's `AGENTS.md`, project instructions, and workspace skill when available. In the Atlassian prototyping monorepo that skill is `prototype-workspace`. Check any native URL the user supplied and any running Protobox preview for the selected checkout before starting a server.
+2. Reuse a live server after verifying that it serves the selected checkout. Check the listener process and working directory with `lsof` or the local equivalent, then inspect its response. A Vite dev page serves `@vite/client` and source modules. A `vite preview` process serves a built snapshot.
+3. If you need to start a server, use Protobox's `protobox://open-preview` action with the resolved `branch` query parameter. Build the URL with `URLSearchParams` and pass it as a single argument to the app opener. If Protobox is unavailable or the preview stalls, diagnose the server and follow the native workspace skill's standalone fallback. Launch from the selected checkout on a free loopback port. Use the URL the launcher reports and verify the new listener. Follow the native package manager and lockfile policy if dependencies need repair.
+4. Resolve the native entry and asset base from the router and emitted module URLs. A gallery may mount prototypes under `/prototypes/<native-slug>/…`. Preserve the native path, query, and fragment. For a VPK connection, match the native server base to the VPK mount if root-relative module URLs fall outside it.
 
 Butter's native Portal adapter recognizes optimized `@atlaskit_portal.js` files under `node_modules/.vite/deps/` inside the native repository. If an alternate cache produces `Unknown native Portal entry`, restore the default cache path and restart the native dev server.
 
 ## Switch the connected preview
+
+Use this workflow for an explicit request to change the checkout behind a VPK route.
 
 1. Revalidate the saved connection and resolve the selected branch role to its actual native branch and worktree. Use that checkout's current source. If the request includes remote updates, [refresh the selected checkout](branch-sync.md#refresh-the-selected-checkout) first.
 2. [Resolve the live native runtime](#resolve-the-native-runtime) for that checkout. Point the existing VPK route at it using the project's local runtime setting. Update the relay upstream when the connection uses one, and restart only the affected VPK instance if its rewrite configuration changed.
