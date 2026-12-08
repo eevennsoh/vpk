@@ -7828,7 +7828,7 @@
 	},
 	"skills": {
 		"summary": {
-			"localSkillCount": 20
+			"localSkillCount": 21
 		},
 		"localSkills": [
 			{
@@ -7902,6 +7902,12 @@
 				"name": "vpk-html",
 				"path": ".agents/skills/vpk-html/SKILL.md",
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-html"
+			},
+			{
+				"description": "Connect a Protobox project to VPK with a live native preview. Use when onboarding a Protobox branch into the VPK catalog, checking which revision VPK serves, pulling project updates into the preview, or pushing source edits from that preview back to the personal or team branch.",
+				"name": "vpk-protobox",
+				"path": ".agents/skills/vpk-protobox/SKILL.md",
+				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-protobox"
 			},
 			{
 				"description": "Use this skill when the user wants another model to do the work while this session supervises: handing a coding task to a named model (Opus, Sonnet, GPT, Sol, Terra, Luna), 'a cheaper model', 'a worker', or 'in the background', then checking its result. Covers farm out, offload, hand off, delegate, 'have X do it', 'you plan, it codes', 'route this through proximity'. Workers run headless through the local Proximity AI Gateway (Codex CLI or claude -p) and report back here for diff verification and advisor review. Also use for second opinions or council reviews from other models (vpk-council), task status checks, and moving this chat onto API or another model when credits or subscription limits run out. Trigger on /vpk-remote. Skip when a model name is just task text (e.g. 'luna theme'), for general questions about gateway code or pricing, plain reviews or shipping, or when the skill name appears in a path, stack trace, or quoted text.",
