@@ -791,6 +791,10 @@
 	padding-top: 4px;
 }
 
+.rich-text-command-menu[data-has-header="true"] > [data-slot="dropdown-menu-separator"] + .rich-text-command-menu-list {
+	padding-top: var(--menu-inset);
+}
+
 /* The first heading provides its own gap below the header. */
 .rich-text-command-menu[data-has-header="true"] .rich-text-command-menu-list:has(> .rich-text-command-menu-heading:first-child) {
 	padding-top: 0;

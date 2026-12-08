@@ -55,6 +55,39 @@ test("Full Butter switches views and opens a work item inside VPK", async ({ pag
 	await expect(page).toHaveURL(itemUrl);
 });
 
+test("Full Butter reveals the pull request status color on card hover", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(90_000);
+
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const board = workspace.getByRole("tab", { name: "Board", exact: true });
+	const card = workspace.getByRole("button", { name: /\. R1S-14\./u });
+	const cardRegion = workspace.locator("[data-agent-filter-card]").filter({ has: card });
+	const pullRequest = cardRegion.getByRole("button", { name: "Pull request: Merged", exact: true });
+	const glyph = pullRequest.locator("svg");
+
+	await expect(glyph).toBeVisible({ timeout: 30_000 });
+	await board.hover();
+	const { restingColor, mergedColor } = await glyph.evaluate((element) => {
+		const sample = document.createElement("span");
+		element.after(sample);
+		sample.style.color = "var(--ds-icon-subtle)";
+		const restingColor = getComputedStyle(sample).color;
+		sample.style.color = "var(--ds-icon-accent-purple)";
+		const mergedColor = getComputedStyle(sample).color;
+		sample.remove();
+		return { restingColor, mergedColor };
+	});
+	await expect(glyph).toHaveCSS("color", restingColor);
+
+	await card.hover();
+	await expect(glyph).toHaveCSS("color", mergedColor);
+
+	await board.hover();
+	await expect(glyph).toHaveCSS("color", restingColor);
+});
+
 test("the gallery Filter keeps its search divider through theme changes", async ({ page }) => {
 	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
 	test.setTimeout(90_000);

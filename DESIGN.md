@@ -341,8 +341,14 @@ repo's semantic Tailwind classes whenever a class exists.
   surrounding menu's inset without introducing horizontal scrolling. Lint:
   `shadcn/no-restyle` (`menuRowSeparatorContract`) rejects row borders on
   `DropdownMenu*` items, labels, and groups.
+  Place the separator directly below the search header in Agent Selector and
+  Editor Palette Search. Use the results list's `--menu-inset` (6px by default)
+  for the gap from the separator to the first row and for both side insets.
+  Matching insets keep the first row evenly framed.
   <!-- 2026-11-14: "for any separators, rather than a border bottom, we should be using this treatment" -->
   <!-- 2026-11-18: "it should be extending all the way left and right in the new styling guide" -->
+  <!-- 2026-12-08: "the same separator under the search agents input" -->
+  <!-- 2026-12-08: "The top gap of the first row underneath the separator the gap is different from the left and right gaps." -->
 - **Dropdown menus scroll vertically only:** Fit menu content within the available
   width; never require horizontal scrolling. Why: users cannot perform the
   intended top-to-bottom menu interaction with a horizontal scrollbar.

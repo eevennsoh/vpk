@@ -3006,27 +3006,27 @@
 				"ownerCount": 1,
 				"owners": [
 					{
-						"importPath": "@/components/projects/butter-v2",
-						"source": "components/projects/butter-v2",
+						"importPath": "@/components/projects/butter-v2/workspace",
+						"source": "components/projects/butter-v2/workspace",
 						"symbols": [
-							"ButterV2"
+							"ButterV2Workspace"
 						]
 					}
 				],
 				"primaryOwner": {
 					"kind": "shell",
 					"sources": [
-						"components/projects/butter-v2"
+						"components/projects/butter-v2/workspace"
 					]
 				},
 				"routePath": "/butter-v2",
 				"shellOwnerCount": 1,
 				"shellOwners": [
 					{
-						"importPath": "@/components/projects/butter-v2",
-						"source": "components/projects/butter-v2",
+						"importPath": "@/components/projects/butter-v2/workspace",
+						"source": "components/projects/butter-v2/workspace",
 						"symbols": [
-							"ButterV2"
+							"ButterV2Workspace"
 						]
 					}
 				],
