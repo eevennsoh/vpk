@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createButterV2RuntimeRewrites, isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2RuntimeOrigin } from "./butter-v2-runtime";
+import {
+	createButterV2RuntimeRewrites,
+	isLocalButterV2Request,
+	resolveButterV2FrameSrc,
+	resolveButterV2RuntimeOrigin,
+} from "./butter-v2-runtime";
 
 test("the Butter relay uses a loopback runtime", () => {
 	assert.equal(resolveButterV2RuntimeOrigin("http://127.0.0.1:4310/"), "http://127.0.0.1:4310");
@@ -17,11 +22,14 @@ test("the Butter preview rejects requests from a tunnel or a foreign browser ori
 	assert.equal(isLocalButterV2Request(new Headers({ host: "localhost", origin: "https://example.com" })), false);
 });
 
-test("the Butter runtime rewrites both entry paths only for local browser authorities", () => {
-	const rewrites = createButterV2RuntimeRewrites("http://127.0.0.1:4310");
+test("the Butter runtime rewrites preview and picker paths only for local browser authorities", () => {
+	const origin = "http://127.0.0.1:4310";
+	const pickerPath = "/__butter-deliver-agent-picker/:path*";
+	const rewrites = createButterV2RuntimeRewrites(origin);
 	assert.deepEqual(rewrites.map(({ source, destination }) => ({ source, destination })), [
-		{ source: "/prototypes/butter", destination: "http://127.0.0.1:4310/prototypes/butter/index.html" },
-		{ source: "/prototypes/butter/:path*", destination: "http://127.0.0.1:4310/prototypes/butter/:path*" },
+		{ source: "/prototypes/butter", destination: `${origin}/prototypes/butter/index.html` },
+		{ source: "/prototypes/butter/:path*", destination: `${origin}/prototypes/butter/:path*` },
+		{ source: pickerPath, destination: `${origin}${pickerPath}` },
 	]);
 
 	for (const rewrite of rewrites) {
@@ -68,4 +76,15 @@ test("the gallery runtime keeps its Full Butter route and work-item query inside
 		"/prototypes/butter/teamwork/jira/full-butter?item=R1S-14&role=member",
 	);
 	assert.equal(String(probe.mock.calls[0]?.arguments[0]), runtime);
+});
+
+test("the Butter relay forwards agent picker assets under the same local checks as the board", () => {
+	const origin = "http://127.0.0.1:4310";
+	const pickerPath = "/__butter-deliver-agent-picker/:path*";
+	const rewrites = createButterV2RuntimeRewrites(origin);
+	const board = rewrites.find(({ source }) => source === "/prototypes/butter/:path*");
+	const picker = rewrites.find(({ source }) => source === pickerPath);
+
+	assert.ok(board);
+	assert.deepEqual(picker, { ...board, source: pickerPath, destination: `${origin}${pickerPath}` });
 });

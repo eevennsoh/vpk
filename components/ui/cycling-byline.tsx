@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -18,12 +18,37 @@ const BYLINE_FADE = {
 } as const
 
 export type CyclingBylineProps = {
+	/** Play the text entrance for the first label. */
+	animateOnMount?: boolean
 	children: ReactNode
 	className?: string
 	/** Explicit transition key when composed children carry cycling text. */
 	contentKey?: string
+	/** Play the text exit while keeping the byline's space reserved. */
+	exiting?: boolean
+	onExitComplete?: () => void
+	/** Play the label's exit when a parent presence boundary removes the byline. */
+	propagateExit?: boolean
 	/** Keep compact bylines on their text line while content changes. */
 	slide?: boolean
+	textTransition?: Readonly<{ enter: Transition; exit: Transition }>
+}
+
+function getBylineTextMotion({ exiting, reducedMotion, slide, textTransition }: Readonly<{
+	exiting: boolean
+	reducedMotion: boolean | null
+	slide: boolean
+	textTransition: CyclingBylineProps["textTransition"]
+}>) {
+	if (reducedMotion) return { initial: false } as const
+	const states = slide ? BYLINE_SLIDE : BYLINE_FADE
+	const exit = { ...states.exit, transition: textTransition?.exit ?? BYLINE_TRANSITION }
+	return {
+		initial: states.enter,
+		animate: exiting ? exit : states.active,
+		exit,
+		transition: textTransition?.enter ?? BYLINE_TRANSITION,
+	}
 }
 
 /**
@@ -35,11 +60,21 @@ export type CyclingBylineProps = {
  * The persistent byline on an active step keeps a fixed row height while its
  * text changes, so it stays put instead of flickering on every update.
  */
-function CyclingByline({ children, className, contentKey, slide = true }: Readonly<CyclingBylineProps>) {
+function CyclingByline({
+	animateOnMount = false,
+	children,
+	className,
+	contentKey,
+	exiting = false,
+	onExitComplete,
+	propagateExit = false,
+	slide = true,
+	textTransition,
+}: Readonly<CyclingBylineProps>) {
 	const shouldReduceMotion = useReducedMotion()
 	const hasContent = children != null && children !== false
 	const textKey = contentKey ?? (typeof children === "string" ? children : "byline")
-	const transitionStates = slide ? BYLINE_SLIDE : BYLINE_FADE
+	const textMotion = getBylineTextMotion({ exiting, reducedMotion: shouldReduceMotion, slide, textTransition })
 
 	return (
 		<motion.span
@@ -50,16 +85,9 @@ function CyclingByline({ children, className, contentKey, slide = true }: Readon
 			transition={BYLINE_TRANSITION}
 		>
 			<span className="block min-h-4">
-				<AnimatePresence initial={false} mode="wait">
+				<AnimatePresence initial={animateOnMount} mode="wait" onExitComplete={onExitComplete} propagate={propagateExit}>
 					{hasContent ? (
-						<motion.span
-							key={textKey}
-							className="block truncate"
-							initial={shouldReduceMotion ? false : transitionStates.enter}
-							animate={shouldReduceMotion ? undefined : transitionStates.active}
-							exit={shouldReduceMotion ? undefined : transitionStates.exit}
-							transition={BYLINE_TRANSITION}
-						>
+						<motion.span key={textKey} className="block truncate" {...textMotion}>
 							{children}
 						</motion.span>
 					) : null}

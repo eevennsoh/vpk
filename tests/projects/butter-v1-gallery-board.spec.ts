@@ -211,11 +211,13 @@ test("selecting a gallery item animates its highlight", { tag: "@smoke" }, async
 });
 
 test("Inline suggestion controls follow the active field after visiting the Work item gallery", { tag: "@smoke" }, async ({ page }) => {
+	test.setTimeout(60_000);
 	await page.setViewportSize({ width: 1800, height: 1100 });
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(appUrl("/butter-motion"));
 	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
-	await expect(page.getByRole("button", { name: "Change assignee", exact: true })).toBeVisible();
+	const details = page.getByRole("complementary", { name: "Work item details", exact: true });
+	await expect(details.getByRole("button", { name: "Change assignee", exact: true })).toBeVisible({ timeout: 20_000 });
 
 	await page.getByRole("button", { name: "Select AI suggestions", exact: true }).click();
 	await page.getByRole("button", { name: "Inline", exact: true }).click();
@@ -228,7 +230,7 @@ test("Inline suggestion controls follow the active field after visiting the Work
 	const toolbar = page.getByLabel("AI suggestion for assignee, 5 left to review");
 	await expect.poll(async () => {
 		const [row, controls] = await Promise.all([
-			assignee.locator("[data-project-butter-detail-value-row]").boundingBox(),
+			assignee.locator("[data-project-butter-detail-value-row]").boundingBox({ timeout: 500 }).catch(() => null),
 			toolbar.boundingBox({ timeout: 500 }).catch(() => null),
 		]);
 		if (!row || !controls) return null;

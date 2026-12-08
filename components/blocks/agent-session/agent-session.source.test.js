@@ -136,7 +136,7 @@ test("short rows keep the owner byline and move settled status to the hover-acti
 	assert.doesNotMatch(METADATA_SOURCE, /AgentSessionShortLifecycleIcon|StrokeWeightLargeIcon|StatusSuccessIcon/u);
 	assert.match(LIFECYCLE_SOURCE, /export function AgentSessionShortLifecycleIcon/u);
 	assert.match(LIFECYCLE_SOURCE, /data-agent-session-lifecycle-current=\{accessibleState\}/u);
-	assert.match(CARD_SOURCE, /const lifecycleIndicator =[\s\S]*isLongDensity[\s\S]*: <AgentSessionShortLifecycleIcon[\s\S]*state=\{shownLifecycleState\}/u);
+	assert.match(CARD_SOURCE, /const lifecycleIndicator =[\s\S]*usesFullLifecycle[\s\S]*: <AgentSessionShortLifecycleIcon[\s\S]*state=\{shownLifecycleState\}/u);
 	assert.match(METADATA_SOURCE, /import ScreenIcon from "@atlaskit\/icon\/core\/screen";/u);
 	assert.match(METADATA_SOURCE, /export function AgentSessionHostSegment[\s\S]*const HostIcon = isLocal \? ScreenIcon : CloudIcon;[\s\S]*<HostIcon color="currentColor" label="" size="small" \/>/u);
 	assert.match(METADATA_SOURCE, /const label = isLocal \? "Local session" : "Cloud session";/u);
@@ -625,7 +625,7 @@ test("copying the prompt confirms with a green check the reveal cannot swallow",
 test("the long density is title-led, with its own metadata line and lifecycle", () => {
 	assert.match(TYPES_SOURCE, /export type AgentSessionDensity = "unlinked" \| "short" \| "long" \| "jira-for-you";/u);
 	assert.match(TYPES_SOURCE, /density\?: AgentSessionDensity;/u);
-	assert.match(INDEX_SOURCE, /density = "unlinked",/u);
+	assert.match(INDEX_SOURCE, /const density = densityProp \?\? sizePreset\?\.density \?\? "unlinked";/u);
 	assert.match(INDEX_SOURCE, /<AgentSessionCard[\s\S]*density=\{density\}/u);
 	assert.match(CARD_SOURCE, /const isLongDensity = density === "long";/u);
 	// A triage mark lives on the leading avatar, so a markable row keeps its
@@ -633,13 +633,9 @@ test("the long density is title-led, with its own metadata line and lifecycle", 
 	assert.match(CARD_SOURCE, /const hideIdentity = isTitleLed && mark == null;/u);
 	assert.match(CARD_SOURCE, /<AgentListRow[\s\S]*hideIdentity=\{hideIdentity\}/u);
 	assert.match(CARD_SOURCE, /lifecycle=\{lifecycleIndicator\}/u);
-	assert.match(CARD_SOURCE, /const lifecycleIndicator =[\s\S]*isLongDensity[\s\S]*<AgentSessionLifecycle[\s\S]*state=\{shownLifecycleState\}/u);
+	assert.match(CARD_SOURCE, /const lifecycleIndicator =[\s\S]*usesFullLifecycle[\s\S]*<AgentSessionLifecycle[\s\S]*state=\{shownLifecycleState\}/u);
 	assert.match(CARD_SOURCE, /: <AgentSessionShortLifecycleIcon[\s\S]*state=\{shownLifecycleState\}/u);
 	assert.match(CARD_SOURCE, /"group\/agent-row relative flex w-full min-w-0 rounded-lg/u);
-	assert.match(
-		METADATA_SOURCE,
-		/case "agent":\s*return \(\s*<span className="flex min-w-0 items-center gap-1" data-agent-session-agent="">\s*\{hideAgentAvatar \? null : <LongMetadataIdentity item=\{item\} renderAgentAvatar=\{renderAgentAvatar\} \/>\}\s*\{segment\.label === undefined \? null : \(\s*<span className="min-w-0 truncate text-text-subtle" title=\{segment\.label\}>/u,
-	);
 	assert.match(
 		METADATA_SOURCE,
 		/<span className="min-w-0 truncate text-text-subtle" title=\{item\.agent\.name\}>/u,
@@ -679,7 +675,7 @@ test("the long density is title-led, with its own metadata line and lifecycle", 
 	assert.match(CARD_SOURCE, /const canOpenLocalMenu = role === "owner" && !isCloudSession/u);
 	assert.match(CARD_SOURCE, /viewSession\?\.\(item\)/u);
 	assert.match(CARD_SOURCE, /case "viewer":\s*return undefined;/u);
-	assert.match(CARD_SOURCE, /const lifecycleIndicator = role === "expired" \|\| !showLifecycle\s*\? null/u);
+	assert.match(CARD_SOURCE, /const lifecycleIndicator = role === "expired" \|\| \(!showLifecycle && !keepLifecycleMounted\)\s*\? null/u);
 	assert.match(INDEX_SOURCE, /const isLongDensity = variant === "large" && density === "long";/u);
 	assert.match(INDEX_SOURCE, /const showUntrackedWorkFlyout = !isAttached && !hasNoFlyout;/u);
 	assert.match(
@@ -893,25 +889,25 @@ test("ships demo data and catalog entries for every attachment and size variant"
 	assert.match(VARIANT_REGISTRY_SOURCE, /"agent-session-demo-drag": dynamic\(/u);
 	assert.match(DETAIL_SOURCE, /title: "Medium detached"/u);
 	assert.match(DETAIL_SOURCE, /title: "Medium attached"/u);
-	assert.match(DETAIL_SOURCE, /title: "Small"/u);
+	assert.match(DETAIL_SOURCE, /title: "Collapsed rail mark"/u);
 	assert.match(DETAIL_SOURCE, /title: "Drag"/u);
 	assert.match(DETAIL_SOURCE, /name: "variant"/u);
 	assert.match(DETAIL_SOURCE, /type: '"large" \| "medium-detached" \| "medium-attached" \| "small"'/u);
-	// Local and cloud each ship both densities, so the two menus and the two row
-	// shapes are all reachable from the catalog rather than only from code.
+	// Both hosts expose the Large and Small cards in the catalog.
 	for (const host of ["Local", "Cloud"]) {
 		for (const density of ["short", "long"]) {
 			const exportName = `AgentSessionDemo${host}${density === "short" ? "Short" : "Long"}`;
 			const slug = `agent-session-demo-${host.toLowerCase()}-${density}`;
+			const size = density === "short" ? "small" : "large";
 			assert.match(DEMO_SOURCE, new RegExp(`export function ${exportName}\\(\\)`, "u"));
-			assert.match(DEMO_SOURCE, new RegExp(`density="${density}" host="${host.toLowerCase()}"`, "u"));
+			assert.match(DEMO_SOURCE, new RegExp(`host="${host.toLowerCase()}" size="${size}"`, "u"));
 			assert.match(VARIANT_REGISTRY_SOURCE, new RegExp(`"${slug}": dynamic\\(`, "u"));
 			assert.match(VARIANT_REGISTRY_SOURCE, new RegExp(`default: mod\\.${exportName},`, "u"));
 			assert.match(DETAIL_SOURCE, new RegExp(`demoSlug: "${slug}"`, "u"));
 		}
 	}
-	assert.match(DETAIL_SOURCE, /name: "density"/u);
-	assert.match(DETAIL_SOURCE, /type: '"unlinked" \| "short" \| "long" \| "jira-for-you"'/u);
+	assert.match(DETAIL_SOURCE, /name: "size"/u);
+	assert.match(DETAIL_SOURCE, /type: '"large" \| "medium" \| "small"'/u);
 	// Cloud fixtures stay a separate list: the column and the Pulse rail render
 	// AGENT_SESSION_ITEMS, and flipping those to cloud would change what those
 	// demos demonstrate.

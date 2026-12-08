@@ -28,9 +28,10 @@ import {
 	resolveAgentSessionWorkItemKey,
 	toAgentSessionUntrackedWorkFlyoutItem,
 } from "./agent-session-work-item";
-import type {
-	AgentSessionItem,
-	AgentSessionProps,
+import {
+	AGENT_SESSION_SIZE_PRESETS,
+	type AgentSessionItem,
+	type AgentSessionProps,
 } from "./agent-session-types";
 
 /**
@@ -97,7 +98,7 @@ export function AgentSession({
 	allowViewerView = false,
 	canViewItem,
 	capturedItemIds,
-	density = "unlinked",
+	density: densityProp,
 	getResumeCommand,
 	getSuggestedWorkItemKey,
 	getSuggestedWorkItemKeys,
@@ -116,6 +117,7 @@ export function AgentSession({
 	onCreateWorkItemFromDraft,
 	onArrivalComplete,
 	onStateChangeComplete,
+	onWorkingActivityComplete,
 	onDeleteSession,
 	onLinkWorkItem,
 	onRenameSession,
@@ -131,15 +133,20 @@ export function AgentSession({
 	showUntrackedWorkFooter,
 	showLinkWorkItemMenuItem = true,
 	showWorkingSpinner = false,
-	showLifecycleLabel = true,
+	showLifecycleLabel,
 	showLifecycle = true,
-	lifecycleLabelPlacement = "trailing",
+	animateLifecycleVisibility,
+	lifecycleLabelPlacement: lifecycleLabelPlacementProp,
 	showBranch = false,
+	size,
 	style,
 	variant = "large",
 	visibilityLabel,
 	workItemOptions,
 }: Readonly<AgentSessionProps>) {
+	const sizePreset = variant === "large" && size !== undefined ? AGENT_SESSION_SIZE_PRESETS[size] : undefined;
+	const density = densityProp ?? sizePreset?.density ?? "unlinked";
+	const lifecycleLabelPlacement = lifecycleLabelPlacementProp ?? sizePreset?.lifecycleLabelPlacement ?? "trailing";
 	const isAttached = variant === "medium-attached";
 	const isLongDensity = variant === "large" && density === "long";
 	// The untracked-work flyout (PR card, Link / Create / Add as a subtask) is
@@ -242,6 +249,7 @@ export function AgentSession({
 							? undefined
 							: "gap-2",
 					isMultiSelectList ? "select-none" : null,
+					sizePreset?.className,
 					className,
 				)}
 				data-variant={variant}
@@ -323,6 +331,7 @@ export function AgentSession({
 								onStateChangeComplete={!isCurrentRevision || onStateChangeComplete === undefined
 									? undefined
 									: () => onStateChangeComplete(item.id)}
+								onWorkingActivityComplete={onWorkingActivityComplete}
 								onItemHover={onItemHover}
 								onMoreMenuOpenChange={(open) => handleSessionMenuOpenChange(item.id, open)}
 								onLinkWorkItem={onLinkWorkItem}
@@ -334,6 +343,7 @@ export function AgentSession({
 								showWorkingSpinner={showWorkingSpinner}
 								showLifecycleLabel={showLifecycleLabel}
 								showLifecycle={showLifecycle}
+								animateLifecycleVisibility={animateLifecycleVisibility}
 								lifecycleLabelPlacement={lifecycleLabelPlacement}
 								showBranch={showBranch}
 								triageRow={rowTriage?.get(item.id)}
@@ -460,6 +470,7 @@ export type {
 	AgentSessionProps,
 	AgentSessionRole,
 	AgentSessionSelectionGesture,
+	AgentSessionSize,
 	AgentSessionTriageRow,
 	AgentSessionVariant,
 	AgentSessionWorkItemDraft,

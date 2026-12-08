@@ -169,6 +169,9 @@ export const BLOCK_VARIANT_DEMO_ENTRIES: Record<string, ComponentType> = {
 	"agent-session-demo-cloud-long": dynamic(() => import("../demos/blocks/agent-session-demo").then((mod) => ({
 		default: mod.AgentSessionDemoCloudLong,
 	})), { ssr: false }),
+	"agent-session-demo-cloud-animation": dynamic(() => import("../demos/blocks/agent-session-demo").then((mod) => ({
+		default: mod.AgentSessionDemoCloudAnimation,
+	})), { ssr: false }),
 	"agent-session-demo-team": dynamic(() => import("../demos/blocks/agent-session-demo").then((mod) => ({
 		default: mod.AgentSessionDemoTeam,
 	})), { ssr: false }),
