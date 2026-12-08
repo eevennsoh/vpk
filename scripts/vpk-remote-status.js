@@ -670,7 +670,7 @@ async function fetchPullRequests(runCommand, cwd, branches, { timeoutMs = GH_TIM
 
 // The labels of the surfaces agent-surface opens: herdr workspaces and tabs, or Rex
 // sessions and the caller's session's windows (task sessions, and group and one-off
-// windows). Null outside both, or when neither listing answered.
+// windows). Only a complete listing can establish that a surface is absent.
 async function surfaceLabels(runCommand, env) {
 	let listings;
 	if (env.HERDR_ENV === "1") {
@@ -688,16 +688,20 @@ async function surfaceLabels(runCommand, env) {
 	} else {
 		return null;
 	}
-	const results = await Promise.all(listings.map(([call]) => call));
-	const labels = new Set();
-	try {
-		results.forEach((result, index) => {
-			if (result.ok) for (const item of listings[index][1](result.stdout)) labels.add(item.label);
-		});
-	} catch {
-		return null;
-	}
-	return results.some((result) => result.ok) ? labels : null;
+	const observed = await Promise.all(listings.map(async ([call, parse]) => {
+		const result = await call;
+		if (!result.ok) return null;
+		try {
+			const items = parse(result.stdout);
+			return Array.isArray(items) ? items.map((item) => item?.label) : null;
+		} catch {
+			return null;
+		}
+	}));
+	return {
+		labels: new Set(observed.flatMap((labels) => labels ?? [])),
+		complete: observed.every((labels) => labels !== null),
+	};
 }
 
 // One task per name. A worker directory joins its <name>-review[-n] advisors, and the same
@@ -796,7 +800,7 @@ async function collectStatus({ cwd = process.cwd(), runCommand = createRunner(),
 		if (!plan.readOnly && plan.resolved && !candidates.includes(plan.resolved)) candidates.push(plan.resolved);
 	}
 
-	const [processList, prs, labels] = await Promise.all([
+	const [processList, prs, surfaces] = await Promise.all([
 		runCommand("ps", ["-axo", "pid=,command="]),
 		fetchPullRequests(runCommand, mainCheckout, candidates),
 		surfaceLabels(runCommand, env),
@@ -864,6 +868,7 @@ async function collectStatus({ cwd = process.cwd(), runCommand = createRunner(),
 		});
 		const createdAt = Math.min(...taskDirs.map((dir) => dir.createdAt).filter(Number.isFinite));
 		const lastActivity = Math.max(...runsOf(taskDirs).map(runTime));
+		const surfaceFound = surfaces?.labels.has(group.key) || taskDirs.some((dir) => surfaces?.labels.has(dir.name));
 		return {
 			name: group.key,
 			goal: record?.goal ?? "",
@@ -876,7 +881,7 @@ async function collectStatus({ cwd = process.cwd(), runCommand = createRunner(),
 			age: Number.isFinite(createdAt) ? formatAge(now - createdAt) : null,
 			lastActivityAt: lastActivity > 0 ? isoOrNull(lastActivity) : null,
 			idle: lastActivity > 0 ? formatAge(now - lastActivity) : null,
-			surfaceOpen: labels ? taskDirs.some((dir) => labels.has(dir.name)) || labels.has(group.key) : null,
+			surfaceOpen: surfaceFound || (surfaces?.complete ? false : null),
 			runs,
 			reports: taskDirs.map((dir) => ({
 				dir: dir.name,

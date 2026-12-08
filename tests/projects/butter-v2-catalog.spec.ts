@@ -46,3 +46,17 @@ test("the Butter v2 catalog shows the Full Butter workspace inline and fullscree
 	await expect(board).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
 	expect(hydrationWarnings).toEqual([]);
 });
+
+test("the Butter v2 catalog preserves the work item and role in Fullscreen", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(90_000);
+
+	const query = "?item=R1S-14&role=member";
+	await page.goto(appUrl(`/components/projects/butter-v2${query}`), { waitUntil: "domcontentloaded" });
+	const workItem = page.frameLocator('iframe[title="Full Butter"]').getByRole("region", { name: "Work item R1S-14", exact: true });
+	await expect(workItem).toBeVisible({ timeout: 30_000 });
+
+	await page.getByLabel("Open butter-v2 preview fullscreen", { exact: true }).press("Enter");
+	await expect(page).toHaveURL(appUrl(`/butter-v2${query}`));
+	await expect(workItem).toBeVisible({ timeout: 30_000 });
+});

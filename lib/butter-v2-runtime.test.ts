@@ -22,6 +22,37 @@ test("the Butter preview rejects requests from a tunnel or a foreign browser ori
 	assert.equal(isLocalButterV2Request(new Headers({ host: "localhost", origin: "https://example.com" })), false);
 });
 
+test("the Butter runtime rewrites preview and picker paths only for local browser authorities", () => {
+	const origin = "http://127.0.0.1:4310";
+	const pickerPath = "/__butter-deliver-agent-picker/:path*";
+	const rewrites = createButterV2RuntimeRewrites(origin);
+	assert.deepEqual(rewrites.map(({ source, destination }) => ({ source, destination })), [
+		{ source: "/prototypes/butter", destination: `${origin}/prototypes/butter/index.html` },
+		{ source: "/prototypes/butter/:path*", destination: `${origin}/prototypes/butter/:path*` },
+		{ source: pickerPath, destination: `${origin}${pickerPath}` },
+	]);
+
+	for (const rewrite of rewrites) {
+		const host = rewrite.has.find(({ type }) => type === "host");
+		assert.ok(host);
+		const hostMatches = new RegExp(`^(?:${host.value})$`, "u");
+		assert.equal(hostMatches.test("localhost"), true);
+		assert.equal(hostMatches.test("preview.project.localhost"), true);
+		assert.equal(hostMatches.test("butter.public.atlastunnel.com"), false);
+
+		for (const [key, localValue, externalValue] of [
+			["x-forwarded-host", "preview.project.localhost", "butter.public.atlastunnel.com"],
+			["origin", "https://preview.project.localhost", "https://example.com"],
+		] as const) {
+			const matcher = rewrite.missing.find((condition) => condition.key === key);
+			assert.ok(matcher);
+			const rejectedValue = new RegExp(`^(?:${matcher.value})$`, "u");
+			assert.equal(rejectedValue.test(localValue), false);
+			assert.equal(rejectedValue.test(externalValue), true);
+		}
+	}
+});
+
 test("the Butter frame keeps direct work-item and role queries in its same-origin URL", async (t) => {
 	const probe = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 200 }));
 	assert.equal(
