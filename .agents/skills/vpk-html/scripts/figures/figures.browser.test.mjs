@@ -348,3 +348,66 @@ test("P4 items 6 and 12: an iso-only page runs B6, B12 iso, B2 idle and B10; a p
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
 });
+
+// B19: every visible piece of text that belongs to an anatomy hero (plate corners, svg text in the drawing, legend, caption)
+// renders at 11 px or more, and the page never scrolls sideways. svg text is measured as rendered: font size times the
+// glyph box's screen height over its user-space height, so the scene's transforms count (as iso.browser.test.mjs).
+const HERO_FLOOR_PROBE = () => {
+	const shown = el => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden";
+	const texts = [];
+	for (const root of document.querySelectorAll('[data-vpk-engine="anatomy-hero"]')) {
+		const id = root.getAttribute("data-vpk-figure");
+		const plate = root.querySelector(".iso-plate").getBoundingClientRect();
+		for (const t of root.querySelectorAll("svg text")) {
+			if (!t.textContent.trim() || !shown(t)) continue;
+			const r = t.getBoundingClientRect();
+			if (r.right < plate.left || r.left > plate.right || r.bottom < plate.top || r.top > plate.bottom) continue;
+			const box = t.getBBox();
+			if (!box.height) continue;
+			texts.push({ id, kind: "svg", text: t.textContent.trim().slice(0, 24), px: (parseFloat(getComputedStyle(t).fontSize) * r.height) / box.height });
+		}
+		for (const el of root.querySelectorAll("*")) {
+			if (el.closest("svg") || !shown(el) || ![...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim())) continue;
+			texts.push({ id, kind: "html", text: el.textContent.trim().slice(0, 24), px: parseFloat(getComputedStyle(el).fontSize) });
+		}
+	}
+	return { texts, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+};
+
+test("B19 every anatomy hero: figure text at 11 px or more and no sideways scroll, at 1280, 768, 390 and 320 px in both themes (390 px in WebKit and Firefox too)", { skip: skipTierB, timeout: 600000 }, async () => {
+	const pw = await import("@playwright/test");
+	const runs = [["chromium", [1280, 768, 390, 320]], ["webkit", [390]], ["firefox", [390]]];
+	const failures = [];
+	let checked = 0;
+	for (const [engine, widths] of runs) {
+		const browser = await pw[engine].launch();
+		try {
+			for (const width of widths) for (const theme of ["light", "dark"]) {
+				const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+				try {
+					const page = await context.newPage();
+					for (const file of [DEMO, ENGINES]) {
+						await page.goto(pathToFileURL(file).href, { waitUntil: "load" });
+						await page.evaluate(async theme => {
+							document.documentElement.dataset.theme = theme;
+							try { await document.fonts.ready; } catch { /* noop */ }
+							await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+						}, theme);
+						const probe = await page.evaluate(HERO_FLOOR_PROBE);
+						const where = `${engine} ${path.basename(file)} ${width} ${theme}`;
+						if (!probe.texts.some(t => t.kind === "html")) failures.push(`${where}: no hero text found`);
+						checked += probe.texts.length;
+						for (const t of probe.texts.filter(t => t.px < 10.95)) failures.push(`${where}: ${t.id} ${t.kind} "${t.text}" at ${t.px.toFixed(2)} px`);
+						if (probe.sideways > 0) failures.push(`${where}: the page scrolls ${probe.sideways} px sideways`);
+					}
+				} finally {
+					await context.close();
+				}
+			}
+		} finally {
+			await browser.close();
+		}
+	}
+	assert.ok(checked > 0, "measured some hero text");
+	assert.deepEqual(failures, [], `${failures.length} failures:\n${failures.join("\n")}`);
+});

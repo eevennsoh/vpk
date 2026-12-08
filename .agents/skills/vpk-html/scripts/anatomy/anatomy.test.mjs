@@ -260,6 +260,7 @@ test("T3 CSS: scoped, token-only, halo-free, and flow/pulse only on request", as
 		".iso-plate border-radius:0",
 		".iso-plate box-shadow:0 0 0 1px var(--anatomy-mid)",
 		".iso-plate-corner position:absolute",
+		".iso-plate-corner font-size:10.5px",
 		".iso-plate-corner line-height:1",
 		'.iso-plate-corner[data-corner="fig"] top:0',
 		'.iso-plate-corner[data-corner="fig"] left:0',

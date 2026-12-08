@@ -12,7 +12,7 @@
 export const ANATOMY_TOKEN_MAP = Object.freeze({
 	page: "var(--paper-background)",
 	card: "var(--paper)",
-	// text (fig and readout corners) and muted (title and hint corners, legend keys, caption) are real 10.5-13px
+	// text (fig and readout corners) and muted (title and hint corners, legend keys, caption) are real 11-13px
 	// text on the plate (--paper), so both clear WCAG 1.4.3's 4.5:1 in light and dark (check-runtime B16): light
 	// --subtlest-text is 2.49:1 there and --muted-text 4.44:1, so muted is --muted-text pulled 20% towards
 	// --body-text (5.4:1 light, 9.8:1 dark) and text is --body-text, keeping upstream's darker-text hierarchy.
