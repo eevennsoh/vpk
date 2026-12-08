@@ -9,6 +9,12 @@
 
 Butter's native Portal adapter recognizes optimized `@atlaskit_portal.js` files under `node_modules/.vite/deps/` inside the native repository. If an alternate cache produces `Unknown native Portal entry`, restore the default cache path and restart the native dev server.
 
+## Switch the connected preview
+
+1. Revalidate the saved connection and resolve the selected branch role to its actual native branch and worktree. Use that checkout's current source. If the request includes remote updates, [refresh the selected checkout](branch-sync.md#refresh-the-selected-checkout) first.
+2. [Resolve the live native runtime](#resolve-the-native-runtime) for that checkout. Point the existing VPK route at it using the project's local runtime setting. Update the relay upstream when the connection uses one, and restart only the affected VPK instance if its rewrite configuration changed.
+3. Reload the same VPK route and [verify the served frame](#check-what-the-user-sees) against the selected worktree. Update the saved connection with the verified runtime and report the VPK URL, actual branch, HEAD, and dirty state.
+
 ## Wire the VPK route
 
 - For a new VPK route, run `pnpm run catalog:add-plan -- projects/<vpk-slug>` and follow the current [catalog playbook](../../../docs/playbooks/add-component-demo.md). Add the route and catalog metadata using that plan. Share the workspace renderer across the project route and any relevant catalog entry points. Run the plan's generated-file commands.
