@@ -334,9 +334,10 @@ export function buildChartInteractionScriptBlock() {
 \t// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
 \t// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
 \t// rule sets every p to 17 px body type. On a chart page the figure is the chart's own .chart-figure and the frame (the
-\t// box whose min-width is raised) the chart. A story passes { figure, frame }: its drawings share one figure (the stage)
-\t// and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true), as it
-\t// shows) widens the frame, names the region and aims; take(false) by that drawing gives the figure back at rest.
+\t// box whose min-width is raised) the chart. A story passes { figure, frame, focal? }: its drawings share one figure (the
+\t// stage) and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true),
+\t// as it shows) widens the frame, names the region and aims (at focal, by default [data-vpk-focal]); take(false) by that
+\t// drawing gives the figure back at rest.
 \tfunction setupScroll(chart, shared) {
 \t\tconst figure = shared ? shared.figure : chart.parentElement;
 \t\tconst frame = shared ? shared.frame : chart;
@@ -363,7 +364,7 @@ export function buildChartInteractionScriptBlock() {
 \t\tlet frameRequest = 0;
 \t\tfunction aim() {
 \t\t\tconst visible = figure.getBoundingClientRect();
-\t\t\tconst focal = [...chart.querySelectorAll("[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
+\t\t\tconst focal = [...chart.querySelectorAll((shared && shared.focal) || "[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
 \t\t\tconst boxes = focal.length ? focal : [...chart.querySelectorAll("[data-vpk-point]")].map(point => point.getBoundingClientRect());
 \t\t\tif (!boxes.length) return;
 \t\t\tconst mark = { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) };
@@ -403,10 +404,13 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\tif (figure.hasAttribute("data-vpk-scroll")) rest();
 \t\t\t\treturn;
 \t\t\t}
+\t\t\t// The region's layout (data-vpk-scroll) applies before the first aim, so the aim measures the drawing as it is then
+\t\t\t// drawn: a story's stage switches to its 8:5 scrolling frame under that attribute.
 \t\t\tif (!figure.hasAttribute("data-vpk-scroll")) {
 \t\t\t\tfigure.setAttribute("tabindex", "0");
 \t\t\t\tfigure.setAttribute("role", "region");
 \t\t\t\tfigure.setAttribute("aria-label", named());
+\t\t\t\tfigure.setAttribute("data-vpk-scroll", "start");
 \t\t\t\thint.hidden = false;
 \t\t\t}
 \t\t\tif (!aimed) {
@@ -614,7 +618,16 @@ export function buildChartInteractionScriptBlock() {
 \t\t});
 \t}
 
-\twindow.vpkChartRuntime = Object.freeze({ mount });
+\t// A story's still drawing with labels (an iso illustration) has no points, but the stage shrinks its labels as it does a
+\t// chart's, so it shares the stage's scroll region through the same handle a mounted chart gives a story, and nothing else:
+\t// least() and scroll(on), aimed at scroll.focal. It adds no Tab stop, layer or listener to the drawing itself.
+\tfunction still(chart, { scroll }) {
+\t\tconst scroller = setupScroll(chart, scroll);
+\t\tif (typeof ResizeObserver === "function") new ResizeObserver(() => scroller.update()).observe(scroll.figure);
+\t\treturn Object.freeze({ least: () => leastWidth(chart, scroll.frame), scroll: on => scroller.take(!!on) });
+\t}
+
+\twindow.vpkChartRuntime = Object.freeze({ mount, still });
 \tdocument.querySelectorAll("[data-vpk-chart]").forEach(chart => mount(chart));
 })();
 </script>`;

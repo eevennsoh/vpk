@@ -14,7 +14,7 @@ body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] { pointer-e
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure]:not(#story-hero [data-story-live]) * { pointer-events: none !important; }
 body[data-vpk-layout="story"] #story-hero .story-figures-svg [data-story-figure][data-story-live] { pointer-events: auto; }
 @media print { body[data-vpk-layout="story"] .vpk-chart-tooltip { display: none !important; } }
-/* A live flat drawing never renders a label under 11 px (story-modes.md § Live step figures). Where the stage is narrower
+/* A stage drawing, a live flat one or an iso still, never renders a label under 11 px (story-modes.md § Live step figures). Where the stage is narrower
    than the shown drawing needs, the chart runtime widens the frame around the stage svg (min-width) and makes the stage a
    named, focusable region that scrolls sideways, as on the chart’s own page; story-figure-points.js sets the band, the
    tallest scrolling drawing’s height, so stepping keeps one stage height, and the shown drawing’s own height, so the hint
@@ -32,5 +32,7 @@ body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vp
    takes 8 px of its own and reads 12 px in from the card’s edge; the drawing stays where it is. */
 @media (min-width: 1024px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { padding-inline: 8px; } }
 body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .story-figures-frame { flex: none; display: grid; align-items: unsafe center; block-size: var(--story-figure-shown, var(--story-figure-band, auto)); overflow: clip; }
-body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] .story-figures-svg { block-size: auto !important; aspect-ratio: 8 / 5; }
+/* A still (an iso illustration) shows its painted band, moved to the frame’s middle; with no shift set (a chart) the
+   translate is invalid and stays none. */
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] .story-figures-svg { block-size: auto !important; aspect-ratio: 8 / 5; translate: 0 var(--story-figure-shift); }
 body[data-vpk-layout="story"] #story-hero :is(.iso-stage.story-figures-stage[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back, .iso-stage.story-figures-stage[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on) { display: none; }

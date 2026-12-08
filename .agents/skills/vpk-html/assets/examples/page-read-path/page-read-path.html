@@ -1199,7 +1199,7 @@ body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] { pointer-e
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure]:not(#story-hero [data-story-live]) * { pointer-events: none !important; }
 body[data-vpk-layout="story"] #story-hero .story-figures-svg [data-story-figure][data-story-live] { pointer-events: auto; }
 @media print { body[data-vpk-layout="story"] .vpk-chart-tooltip { display: none !important; } }
-/* A live flat drawing never renders a label under 11 px (story-modes.md § Live step figures). Where the stage is narrower
+/* A stage drawing, a live flat one or an iso still, never renders a label under 11 px (story-modes.md § Live step figures). Where the stage is narrower
    than the shown drawing needs, the chart runtime widens the frame around the stage svg (min-width) and makes the stage a
    named, focusable region that scrolls sideways, as on the chart’s own page; story-figure-points.js sets the band, the
    tallest scrolling drawing’s height, so stepping keeps one stage height, and the shown drawing’s own height, so the hint
@@ -1217,7 +1217,9 @@ body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vp
    takes 8 px of its own and reads 12 px in from the card’s edge; the drawing stays where it is. */
 @media (min-width: 1024px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { padding-inline: 8px; } }
 body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .story-figures-frame { flex: none; display: grid; align-items: unsafe center; block-size: var(--story-figure-shown, var(--story-figure-band, auto)); overflow: clip; }
-body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] .story-figures-svg { block-size: auto !important; aspect-ratio: 8 / 5; }
+/* A still (an iso illustration) shows its painted band, moved to the frame’s middle; with no shift set (a chart) the
+   translate is invalid and stays none. */
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] .story-figures-svg { block-size: auto !important; aspect-ratio: 8 / 5; translate: 0 var(--story-figure-shift); }
 body[data-vpk-layout="story"] #story-hero :is(.iso-stage.story-figures-stage[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back, .iso-stage.story-figures-stage[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on) { display: none; }
 
 /* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
@@ -4298,9 +4300,10 @@ getFrameLoop(self);
 	// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
 	// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
 	// rule sets every p to 17 px body type. On a chart page the figure is the chart's own .chart-figure and the frame (the
-	// box whose min-width is raised) the chart. A story passes { figure, frame }: its drawings share one figure (the stage)
-	// and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true), as it
-	// shows) widens the frame, names the region and aims; take(false) by that drawing gives the figure back at rest.
+	// box whose min-width is raised) the chart. A story passes { figure, frame, focal? }: its drawings share one figure (the
+	// stage) and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true),
+	// as it shows) widens the frame, names the region and aims (at focal, by default [data-vpk-focal]); take(false) by that
+	// drawing gives the figure back at rest.
 	function setupScroll(chart, shared) {
 		const figure = shared ? shared.figure : chart.parentElement;
 		const frame = shared ? shared.frame : chart;
@@ -4327,7 +4330,7 @@ getFrameLoop(self);
 		let frameRequest = 0;
 		function aim() {
 			const visible = figure.getBoundingClientRect();
-			const focal = [...chart.querySelectorAll("[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
+			const focal = [...chart.querySelectorAll((shared && shared.focal) || "[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
 			const boxes = focal.length ? focal : [...chart.querySelectorAll("[data-vpk-point]")].map(point => point.getBoundingClientRect());
 			if (!boxes.length) return;
 			const mark = { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) };
@@ -4367,10 +4370,13 @@ getFrameLoop(self);
 				if (figure.hasAttribute("data-vpk-scroll")) rest();
 				return;
 			}
+			// The region's layout (data-vpk-scroll) applies before the first aim, so the aim measures the drawing as it is then
+			// drawn: a story's stage switches to its 8:5 scrolling frame under that attribute.
 			if (!figure.hasAttribute("data-vpk-scroll")) {
 				figure.setAttribute("tabindex", "0");
 				figure.setAttribute("role", "region");
 				figure.setAttribute("aria-label", named());
+				figure.setAttribute("data-vpk-scroll", "start");
 				hint.hidden = false;
 			}
 			if (!aimed) {
@@ -4578,7 +4584,16 @@ getFrameLoop(self);
 		});
 	}
 
-	window.vpkChartRuntime = Object.freeze({ mount });
+	// A story's still drawing with labels (an iso illustration) has no points, but the stage shrinks its labels as it does a
+	// chart's, so it shares the stage's scroll region through the same handle a mounted chart gives a story, and nothing else:
+	// least() and scroll(on), aimed at scroll.focal. It adds no Tab stop, layer or listener to the drawing itself.
+	function still(chart, { scroll }) {
+		const scroller = setupScroll(chart, scroll);
+		if (typeof ResizeObserver === "function") new ResizeObserver(() => scroller.update()).observe(scroll.figure);
+		return Object.freeze({ least: () => leastWidth(chart, scroll.frame), scroll: on => scroller.take(!!on) });
+	}
+
+	window.vpkChartRuntime = Object.freeze({ mount, still });
 	document.querySelectorAll("[data-vpk-chart]").forEach(chart => mount(chart));
 })();
 </script>
@@ -4589,6 +4604,8 @@ getFrameLoop(self);
 	// one Tab stop (its last focused point; the arrow keys, Home and End walk its points, Escape clears), while every other
 	// drawing is out of the Tab order, hidden from assistive technology and cleared. Print clears the highlight before the
 	// stills are drawn, and the runtime’s hit and edge layers stay out of thumbnails and stills (data-story-snapshot-skip).
+	// An iso illustration stays a still, but its labels shrink with the stage like a chart’s, so it takes the same stage
+	// scrolling through the runtime’s still() handle, aimed at its accent part; it adds no Tab stop and never takes the pointer.
 	const root = document.querySelector('#story-hero [data-vpk-figure="story-figures"]');
 	const runtime = window.vpkChartRuntime;
 	if (!root || !runtime) return;
@@ -4598,13 +4615,19 @@ getFrameLoop(self);
 	// 11 px widens the frame and the stage scrolls sideways, owned by the chart runtime (charts.md § Narrow screens).
 	const box = root.querySelector('.story-figures-frame');
 	const scroller = box?.parentElement ?? null;
+	// An iso opens on its accent part and that part’s label, as a chart opens on its focal marks.
+	const ISO_FOCAL = '[data-vpk-iso-focal], [data-vpk-iso-label-for][data-vpk-iso-accent]';
 	const charts = new Map();
-	for (const layer of stage.querySelectorAll(':scope > [data-story-figure][data-story-points]')) {
+	for (const layer of stage.querySelectorAll(':scope > [data-story-figure]')) {
 		const svg = layer.querySelector(':scope > svg');
-		if (!svg?.querySelector('[data-vpk-point]')) continue;
-		const handle = runtime.mount(svg, { roving: true, scroll: box ? { figure: scroller, frame: box } : null });
-		for (const own of svg.querySelectorAll(':scope > :is([data-vpk-hit-layer], [data-vpk-edge-layer])')) own.setAttribute('data-story-snapshot-skip', '');
-		charts.set(Number(layer.dataset.storyFigure), { layer, svg, handle, built: false, tall: 0 });
+		const index = Number(layer.dataset.storyFigure);
+		if (layer.hasAttribute('data-story-points') && svg?.querySelector('[data-vpk-point]')) {
+			const handle = runtime.mount(svg, { roving: true, scroll: box ? { figure: scroller, frame: box } : null });
+			for (const own of svg.querySelectorAll(':scope > :is([data-vpk-hit-layer], [data-vpk-edge-layer])')) own.setAttribute('data-story-snapshot-skip', '');
+			charts.set(index, { layer, svg, handle, built: false, tall: 0, shift: 0 });
+		} else if (box && runtime.still && svg?.hasAttribute('data-vpk-iso')) {
+			charts.set(index, { layer, svg, handle: runtime.still(svg, { scroll: { figure: scroller, frame: box, focal: ISO_FOCAL } }), still: true, tall: 0, shift: 0 });
+		}
 	}
 	if (!charts.size) return;
 	let printing = false;
@@ -4614,6 +4637,7 @@ getFrameLoop(self);
 	let scrolling = null;
 	let placing = false;
 	let band = 0;
+	const shownChart = () => (printing ? null : charts.get(Number(root.dataset.storyFigureIndex) || 0) ?? null);
 	// Hit areas are measured on the drawing as laid out, so they are rebuilt once a drawing shows and after the stage resizes.
 	const rebuild = chart => {
 		cancelAnimationFrame(frame);
@@ -4622,8 +4646,10 @@ getFrameLoop(self);
 		});
 	};
 	function sync() {
-		const live = printing ? null : charts.get(Number(root.dataset.storyFigureIndex) || 0) ?? null;
+		const shown = shownChart();
+		const live = shown?.still ? null : shown;
 		for (const chart of charts.values()) {
+			if (chart.still) continue;
 			const on = chart === live;
 			if (on !== chart.layer.hasAttribute('data-story-live')) {
 				chart.layer.toggleAttribute('data-story-live', on);
@@ -4643,7 +4669,7 @@ getFrameLoop(self);
 		// The stage names the drawing; a live one is a group of buttons, a still an image.
 		const role = live ? 'group' : 'img';
 		if (stage.getAttribute('role') !== role) stage.setAttribute('role', role);
-		if (!refocus && [...charts.values()].some(chart => chart !== live && chart.layer.contains(document.activeElement))) refocus = requestAnimationFrame(moveFocus);
+		if (!refocus && [...charts.values()].some(chart => chart !== live && !chart.still && chart.layer.contains(document.activeElement))) refocus = requestAnimationFrame(moveFocus);
 		if (!placing) {
 			placing = true;
 			queueMicrotask(placeScroll);
@@ -4653,34 +4679,55 @@ getFrameLoop(self);
 	// snapshots (a seek to each step and back, all in one task) never reset the reader’s scroll, and before the frame is drawn.
 	function placeScroll() {
 		placing = false;
-		const live = printing ? null : [...charts.values()].find(chart => chart.layer.hasAttribute('data-story-live')) ?? null;
-		if (live === scrolling) return;
-		live?.handle.scroll(true);
+		const shown = shownChart();
+		if (shown === scrolling) return;
+		shown?.handle.scroll(true);
 		scrolling?.handle.scroll(false);
-		scrolling = live;
+		scrolling = shown;
 		show();
 		reserve();
 	}
-	// The frame shows only the scrolling drawing’s own height, so its hint sits directly above it.
+	// The frame shows only the scrolling drawing’s own height, so its hint sits directly above it; a still’s art is moved to
+	// the middle of that band.
 	function show() {
 		const tall = scrolling?.tall ?? 0;
 		if (tall) scroller.style.setProperty('--story-figure-shown', `${tall}px`);
 		else scroller?.style.removeProperty('--story-figure-shown');
+		if (tall && scrolling.shift) scroller.style.setProperty('--story-figure-shift', `${scrolling.shift}px`);
+		else scroller?.style.removeProperty('--story-figure-shift');
+	}
+	// A still’s painted extent in stage units, top and bottom: its viewBox holds the kit’s empty margin round the scene and
+	// labels. A live chart’s band stays its viewBox, which its hit areas and tooltips reach.
+	function painted(svg) {
+		const ctm = stage.getScreenCTM();
+		let top = Infinity, bottom = -Infinity;
+		for (const part of svg.children) {
+			const rect = part.getBoundingClientRect();
+			if (!rect.width && !rect.height) continue;
+			top = Math.min(top, rect.top);
+			bottom = Math.max(bottom, rect.bottom);
+		}
+		return ctm && top < bottom ? [(top - ctm.f) / ctm.d, (bottom - ctm.f) / ctm.d] : null;
 	}
 	// The band: the tallest height, at its own least width, of any drawing the stage is too narrow for, so the stage keeps one
 	// height as the steps change. Each hidden drawing shows for its measurement and hides again in the same task, unseen.
 	function measure() {
 		if (!box) return;
 		const width = scroller.clientWidth;
-		const shape = stage.viewBox.baseVal.height / stage.viewBox.baseVal.width;
+		const [stageWidth, stageHeight] = [stage.viewBox.baseVal.width, stage.viewBox.baseVal.height];
 		let tallest = 0;
 		for (const chart of charts.values()) {
 			const hidden = chart.layer.style.display === 'none';
 			if (hidden) chart.layer.style.display = '';
 			const least = chart.handle.least();
-			if (hidden) chart.layer.style.display = 'none';
 			const view = chart.svg.viewBox.baseVal;
-			chart.tall = least > width + 1 && view.width ? Math.ceil(least * Math.min(view.height / view.width, shape)) : 0;
+			const scrolls = least > width + 1 && view.width;
+			const art = scrolls && chart.still ? painted(chart.svg) : null;
+			if (hidden) chart.layer.style.display = 'none';
+			const scale = least / stageWidth;
+			// A still’s band holds its art and 2 px either side for the line work, with the art moved to the band’s middle.
+			chart.tall = !scrolls ? 0 : art ? Math.ceil((art[1] - art[0]) * scale + 4) : Math.ceil(least * Math.min(view.height / view.width, stageHeight / stageWidth));
+			chart.shift = art ? Math.round((stageHeight / 2 - (art[0] + art[1]) / 2) * scale * 10) / 10 : 0;
 			tallest = Math.max(tallest, chart.tall);
 		}
 		show();
@@ -4709,7 +4756,7 @@ getFrameLoop(self);
 	function moveFocus() {
 		refocus = 0;
 		const live = [...charts.values()].find(chart => chart.layer.hasAttribute('data-story-live'));
-		if (![...charts.values()].some(chart => chart !== live && chart.layer.contains(document.activeElement))) return;
+		if (![...charts.values()].some(chart => chart !== live && !chart.still && chart.layer.contains(document.activeElement))) return;
 		const next = live?.svg.querySelector('[data-vpk-point][tabindex="0"]');
 		if (next) next.focus({ preventScroll: true });
 		else if (hero) {
@@ -4733,6 +4780,8 @@ getFrameLoop(self);
 	}
 	measure();
 	sync();
+	// A still’s band includes its label text, whose height waits on the fonts.
+	document.fonts?.ready.then(measure);
 })();
 </script>
 <!-- vpk-story-runtime:begin --><script data-vpk-story-runtime>(() => {

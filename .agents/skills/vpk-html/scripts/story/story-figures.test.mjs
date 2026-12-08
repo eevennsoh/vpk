@@ -232,5 +232,9 @@ test('buildStory builds a figure story with the player, the frame loop and no he
 		assert.equal(flat.split('<script data-vpk-chart-runtime>').length - 1, 1, 'one copy of the runtime');
 		await buildStory({ output, title: 'Still', description: 'One inline square.', eyebrow: 'Kit / Test', steps: [steps[2]], audit: false });
 		assert.doesNotMatch(fs.readFileSync(output, 'utf8'), /<script data-vpk-chart-runtime>|<script data-story-figure-points>/, 'no flat drawing, no chart runtime');
+		await buildStory({ output, title: 'Iso', description: 'One iso illustration.', eyebrow: 'Kit / Test', steps: [{ ...steps[0], figure: { asset: 'illustrations/iso-phone-anatomy.html' } }], audit: false });
+		const iso = fs.readFileSync(output, 'utf8');
+		assert.match(iso, /<script data-vpk-chart-runtime>[\s\S]*<script data-story-figure-points>/, 'an iso still brings the runtime that holds its labels at 11 px');
+		assert.match(iso, /<g data-story-figure="0"><svg [^>]*data-vpk-iso[\s>]/, 'an iso still keeps no points: its layer is not marked live');
 	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

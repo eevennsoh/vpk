@@ -97,12 +97,13 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 		appearance: story.appearance ?? '', css: `${figures.css}\n${story.css ?? ''}`,
 		readingHint: story.readingHint ?? `${steps.length} steps, ${figures.model.labels.length} figures. Scroll to follow the story.`,
 		// The frame loop the player runs on (an anatomy hero would otherwise bring it), then the figure model and runtime, and
-		// for a flat chart or diagram the shared chart runtime and the module that mounts it on the shown drawing.
+		// for a flat chart or diagram the shared chart runtime and the module that mounts it on the shown drawing (an iso
+		// still brings them too: the runtime holds its labels at 11 px through the stage's scroll region).
 		prelude: [
 			script('data-story-frame-loop', `(() => {\n${frameLoopSource()}\ngetFrameLoop(self);\n})();`),
 			script('type="application/json" data-story-figures-model', jsonIsland(figures.model)),
 			script('data-story-figures-runtime', kitFile('story-figures.js')),
-			...(figures.points ? [buildChartInteractionScriptBlock(), script('data-story-figure-points', kitFile('story-figure-points.js'))] : []),
+			...(figures.points || figures.iso ? [buildChartInteractionScriptBlock(), script('data-story-figure-points', kitFile('story-figure-points.js'))] : []),
 		],
 	});
 }

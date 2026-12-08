@@ -243,7 +243,7 @@ function nestedSvg(svg, prefix) {
 
 /**
  * Builds the figure region for a story whose steps carry `figure`.
- * @returns {null | { hero: string, label: string, model: { times: number[], figures: number[], labels: string[] }, css: string, points: boolean }}
+ * @returns {null | { hero: string, label: string, model: { times: number[], figures: number[], labels: string[] }, css: string, points: boolean, iso: boolean }}
  */
 export function buildStepFigures(steps, { heroLabel, root = SKILL } = {}) {
 	if (!steps.some(step => step.figure !== undefined)) return null;
@@ -271,7 +271,8 @@ ${layers}
 </div>`;
 	const iso = figures.some(({ svg }) => scanTags(svg).some(tag => isOpen(tag, 'svg') && parseAttributes(tag).some(({ name }) => name === 'data-vpk-iso')));
 	const css = `${fs.readFileSync(path.join(KIT, 'story-figures.css'), 'utf8')}${iso ? `\n${RAY_TOKENS_CSS}\n${ISO_CSS}` : ''}`;
-	return { hero, label: heroLabel || 'Figure for the current step', model: { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label) }, css, points: figures.some(figure => figure.points) };
+	// points: a flat drawing the chart runtime makes live; iso: an iso still whose labels the runtime holds at 11 px too.
+	return { hero, label: heroLabel || 'Figure for the current step', model: { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label) }, css, points: figures.some(figure => figure.points), iso };
 }
 
 // The player model a figure story gets by default: one state per step, the last held for the step before it.
