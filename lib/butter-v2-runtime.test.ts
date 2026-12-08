@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2RuntimeOrigin } from "./butter-v2-runtime";
+import {
+	createButterV2RuntimeRewrites,
+	isLocalButterV2Request,
+	resolveButterV2FrameSrc,
+	resolveButterV2RuntimeOrigin,
+} from "./butter-v2-runtime";
 
 test("the Butter relay uses a loopback runtime", () => {
 	assert.equal(resolveButterV2RuntimeOrigin("http://127.0.0.1:4310/"), "http://127.0.0.1:4310");
@@ -40,4 +45,15 @@ test("the gallery runtime keeps its Full Butter route and work-item query inside
 		"/prototypes/butter/teamwork/jira/full-butter?item=R1S-14&role=member",
 	);
 	assert.equal(String(probe.mock.calls[0]?.arguments[0]), runtime);
+});
+
+test("the Butter relay forwards agent picker assets under the same local checks as the board", () => {
+	const origin = "http://127.0.0.1:4310";
+	const pickerPath = "/__butter-deliver-agent-picker/:path*";
+	const rewrites = createButterV2RuntimeRewrites(origin);
+	const board = rewrites.find(({ source }) => source === "/prototypes/butter/:path*");
+	const picker = rewrites.find(({ source }) => source === pickerPath);
+
+	assert.ok(board);
+	assert.deepEqual(picker, { ...board, source: pickerPath, destination: `${origin}${pickerPath}` });
 });

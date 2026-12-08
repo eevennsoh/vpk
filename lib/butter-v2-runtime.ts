@@ -53,6 +53,7 @@ export function isLocalButterV2Request(headers: Pick<Headers, "get">): boolean {
 }
 
 export function createButterV2RuntimeRewrites(origin: string) {
+	const pickerAssets = "/__butter-deliver-agent-picker/:path*";
 	const boundary = {
 		has: [{ type: "host" as const, value: localHostname }],
 		missing: [
@@ -63,5 +64,6 @@ export function createButterV2RuntimeRewrites(origin: string) {
 	return [
 		{ ...boundary, source: runtimeBase, destination: `${origin}${runtimeBase}/index.html` },
 		{ ...boundary, source: `${runtimeBase}/:path*`, destination: `${origin}${runtimeBase}/:path*` },
+		{ ...boundary, source: pickerAssets, destination: `${origin}${pickerAssets}` },
 	];
 }
