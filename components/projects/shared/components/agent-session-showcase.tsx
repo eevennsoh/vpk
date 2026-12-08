@@ -71,6 +71,20 @@ const withLifecycleStates = (items: readonly AgentSessionItem[]) => SESSION_STAT
 });
 
 const CLOUD_SESSIONS = withLifecycleStates(AGENT_SESSION_CLOUD_ITEMS);
+
+function sessionShowcaseRows(permission: ButterSessionPermission, localItems: readonly AgentSessionItem[], dismissedLocalSessions: ReadonlySet<string>) {
+	if (permission === "team") return [
+		{ title: "Cloud (Owner)", items: CLOUD_SESSIONS, role: "owner" },
+		{ title: "Cloud (Viewer)", items: CLOUD_SESSIONS, role: "viewer" },
+	] as const;
+
+	const role = permission === "mine" ? "owner" : "viewer";
+	return [
+		{ title: "Local", items: withLifecycleStates(localItems).filter((item) => !dismissedLocalSessions.has(item.id)), role },
+		{ title: "Cloud", items: CLOUD_SESSIONS, role },
+	] as const;
+}
+
 const SESSION_SIZES = [
 	{ value: "large", label: "Large" },
 	{ value: "medium", label: "Medium" },
@@ -121,9 +135,7 @@ function AgentSessionShowcaseContent({ active, advanceWorkingPreview = false, cl
 	const finishWorkingActivity = (itemId: string) => {
 		setFinishedWorkingSessions((current) => current.has(itemId) ? current : new Set(current).add(itemId));
 	};
-	const rows = permission === "team"
-		? [{ title: "Cloud (Owner)", items: CLOUD_SESSIONS, role: "owner" as const }, { title: "Cloud (Viewer)", items: CLOUD_SESSIONS, role: "viewer" as const }]
-		: [{ title: "Local", items: withLifecycleStates(localItems).filter((item) => !dismissedLocalSessions.has(item.id)), role: permission === "mine" ? "owner" as const : "viewer" as const }, { title: "Cloud", items: CLOUD_SESSIONS, role: permission === "mine" ? "owner" as const : "viewer" as const }];
+	const rows = sessionShowcaseRows(permission, localItems, dismissedLocalSessions);
 	const headingsAbove = headingPlacement === "above";
 	return (
 		<>

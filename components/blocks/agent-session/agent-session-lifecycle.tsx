@@ -232,6 +232,55 @@ export function AgentSessionLifecycleLabelTransition({
 	);
 }
 
+function LifecycleGlyphSlot({ delayEntrance, onAnimationComplete, reducedMotion, state, visible }: Readonly<{
+	delayEntrance: boolean;
+	onAnimationComplete?: () => void;
+	reducedMotion: boolean | null;
+	state: AgentSessionItem["state"];
+	visible: boolean;
+}>) {
+	const glyph = <IndicatorGlyph compact state={state} />;
+	return (
+		<div className="pointer-events-none relative z-10 grid size-6 shrink-0 place-items-center" data-agent-session-lifecycle-glyph={visible && reducedMotion ? true : undefined} data-slot="lifecycle-glyph">
+			{reducedMotion ? (visible ? glyph : null) : (
+				<AnimatePresence initial={false} mode="wait">
+					{visible ? (
+						<motion.div
+							animate={{ opacity: 1, scale: 1 }}
+							data-agent-session-lifecycle-glyph
+							exit={{ opacity: 0, scale: 0.6, transition: INDICATOR_EXIT }}
+							initial={{ opacity: 0, scale: 0.6 }}
+							key={lifecycleGlyphKey(state)}
+							onAnimationComplete={onAnimationComplete}
+							style={{ willChange: "opacity, transform" }}
+							transition={delayEntrance ? GLYPH_ENTER_AFTER_LABEL : INDICATOR_ENTER}
+						>
+							{glyph}
+						</motion.div>
+					) : null}
+				</AnimatePresence>
+			)}
+		</div>
+	);
+}
+
+function resolveLifecycleAppearance({ entrance, label, reducedMotion, visible }: Readonly<{
+	entrance?: AgentSessionLifecycleEntrance;
+	label: string;
+	reducedMotion: boolean | null;
+	visible?: boolean;
+}>) {
+	const waiting = entrance?.phase === "waiting";
+	const entering = entrance?.phase === "revealing";
+	return {
+		entering,
+		onEnterComplete: entering ? entrance.onComplete : undefined,
+		reservedLabel: waiting ? label : undefined,
+		shouldReduceMotion: entering ? false : reducedMotion,
+		statusVisible: visible !== false && !waiting,
+	};
+}
+
 /**
  * Trailing lifecycle indicator for a long-form session row.
  *
@@ -264,11 +313,8 @@ export function AgentSessionLifecycle({
 	const reducedMotion = useReducedMotion();
 	const [pressed, setPressed] = useState(false);
 	const label = LIFECYCLE_LABELS[accessibleState];
-	const waiting = entrance?.phase === "waiting";
-	const statusVisible = visible !== false && !waiting;
-	const entering = entrance?.phase === "revealing";
-	const shouldReduceMotion = entering ? false : reducedMotion;
-	const onGlyphAnimationComplete = entering && !showLabel ? entrance.onComplete : onTransitionComplete;
+	const { entering, onEnterComplete, reservedLabel, shouldReduceMotion, statusVisible } = resolveLifecycleAppearance({ entrance, label, reducedMotion, visible });
+	const onGlyphAnimationComplete = showLabel ? onTransitionComplete : (onEnterComplete ?? onTransitionComplete);
 	useCompleteUnchangedGlyph(state, !shouldReduceMotion && state === accessibleState ? onTransitionComplete : undefined);
 	const content = (
 		<div className="relative flex shrink-0 items-center gap-1 text-xs text-text-subtle [&_svg:not([class*='size-'])]:size-3! [&:has([aria-pressed=true])_[data-agent-session-lifecycle-glyph]_svg]:text-icon-selected!">
@@ -277,19 +323,21 @@ export function AgentSessionLifecycle({
 					<AgentSessionLifecycleLabelTransition
 						animateOnMount={entering}
 						labelKey={state}
-						onEnterComplete={entering ? entrance.onComplete : undefined}
-						reservedLabel={waiting ? label : undefined}
+						onEnterComplete={onEnterComplete}
+						reservedLabel={reservedLabel}
 						shouldReduceMotion={shouldReduceMotion}
 						visible={statusVisible}
 					>
 						<AgentSessionLifecycleLabel state={state} />
 					</AgentSessionLifecycleLabelTransition>
 				) : null}
-				<div className="pointer-events-none relative z-10 grid size-6 shrink-0 place-items-center" data-agent-session-lifecycle-glyph={statusVisible && shouldReduceMotion ? true : undefined} data-slot="lifecycle-glyph">
-					{shouldReduceMotion ? (statusVisible ? <IndicatorGlyph compact state={state} /> : null) : <AnimatePresence initial={false} mode="wait">
-						{statusVisible ? <motion.div animate={{ opacity: 1, scale: 1 }} data-agent-session-lifecycle-glyph exit={{ opacity: 0, scale: 0.6, transition: INDICATOR_EXIT }} initial={{ opacity: 0, scale: 0.6 }} key={lifecycleGlyphKey(state)} onAnimationComplete={state === accessibleState ? onGlyphAnimationComplete : undefined} style={{ willChange: "opacity, transform" }} transition={showLabel && !entering ? GLYPH_ENTER_AFTER_LABEL : INDICATOR_ENTER}><IndicatorGlyph compact state={state} /></motion.div> : null}
-					</AnimatePresence>}
-				</div>
+				<LifecycleGlyphSlot
+					delayEntrance={showLabel && !entering}
+					onAnimationComplete={state === accessibleState ? onGlyphAnimationComplete : undefined}
+					reducedMotion={shouldReduceMotion}
+					state={state}
+					visible={statusVisible}
+				/>
 			</div>
 			{readOnly || !statusVisible ? null : <Button
 				aria-label={label}
@@ -309,7 +357,8 @@ export function AgentSessionLifecycle({
 	);
 
 	if (readOnly) {
-		return <div aria-hidden={statusVisible ? undefined : true} aria-label={statusVisible ? label : undefined} className="flex min-h-6 min-w-6 items-center justify-center" role={statusVisible ? "img" : undefined}>{content}</div>;
+		const accessibility = statusVisible ? { "aria-label": label, role: "img" } as const : { "aria-hidden": true } as const;
+		return <div {...accessibility} className="flex min-h-6 min-w-6 items-center justify-center">{content}</div>;
 	}
 
 	return content;

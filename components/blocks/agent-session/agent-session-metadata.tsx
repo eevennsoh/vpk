@@ -147,24 +147,41 @@ function SingleSessionPullRequest({ item, label }: Readonly<{ item: AgentSession
 	return <PullRequest additions={details.additions ?? 0} author={details.pullRequestAuthor ? { name: details.pullRequestAuthor.name, avatarUrl: details.pullRequestAuthor.src } : undefined} branch={details.branch} checks={item.pullRequestChecks} checksExpandable={false} className="border-none bg-transparent shadow-none" deletions={details.deletions ?? 0} filesChanged={details.files} number={number} repository={details.repository} showFix={false} status={status === "merged" ? "Merged" : status === "failed" ? "Failed" : "Open"} targetBranch={details.targetBranch} title={details.pullRequestTitle ?? label} variant="flyout" />;
 }
 
+const PULL_REQUEST_HOVER_COLORS = {
+	created: "group-hover/agent-row:text-icon-success group-focus-within/agent-row:text-icon-success",
+	failed: "group-hover/agent-row:text-icon-danger group-focus-within/agent-row:text-icon-danger",
+	merged: "group-hover/agent-row:text-icon-accent-purple group-focus-within/agent-row:text-icon-accent-purple",
+} as const satisfies Record<NonNullable<AgentSessionItem["prStatus"]>, string>;
+
 function SessionPullRequest({ interactive = true, item, label }: Readonly<{ interactive?: boolean; item: AgentSessionItem; label: string }>) {
 	const [open, setOpen] = useState(false);
 	const isPresent = useIsPresent();
 	const canInteract = interactive && isPresent;
-	const details = item.sessionDetails;
-	const number = details?.pullRequestNumber;
+	const number = item.sessionDetails?.pullRequestNumber;
 	const multiple = (item.pullRequests?.length ?? 0) > 1;
-	if (!multiple && (!details || number === undefined)) return null;
+	if (!multiple && number === undefined) return null;
 	const status = item.prStatus ?? "created";
-	const color = status === "merged" ? "group-hover/agent-row:text-icon-accent-purple group-focus-within/agent-row:text-icon-accent-purple" : status === "failed" ? "group-hover/agent-row:text-icon-danger group-focus-within/agent-row:text-icon-danger" : "group-hover/agent-row:text-icon-success group-focus-within/agent-row:text-icon-success";
+	const preview = multiple ? {
+		triggerLabel: label,
+		detailsLabel: "Pull requests",
+		iconStatus: "created" as const,
+		hoverColor: undefined,
+		body: <PullRequestList pullRequests={item.pullRequests ?? []} />,
+	} : {
+		triggerLabel: `Pull request ${label}`,
+		detailsLabel: `Pull request #${number} details`,
+		iconStatus: status,
+		hoverColor: PULL_REQUEST_HOVER_COLORS[status],
+		body: <SingleSessionPullRequest item={item} label={label} />,
+	};
 	return (
 		<HoverCard open={canInteract && open} onOpenChange={setOpen}>
-			<HoverCardTrigger aria-hidden={canInteract ? undefined : true} aria-label={multiple ? label : `Pull request ${label}`} onFocus={() => setOpen(true)} render={<span className="group/session-pr flex min-w-0 shrink items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" data-session-drag-ignore="" inert={!canInteract} role="group" tabIndex={0} />}>
-				<AgentListPrStatusIcon className={cn("size-3 text-icon-subtlest [&_span]:size-3! [&_svg]:size-3!", !multiple && color)} status={multiple ? "created" : status} />
+			<HoverCardTrigger aria-hidden={canInteract ? undefined : true} aria-label={preview.triggerLabel} onFocus={() => setOpen(true)} render={<span className="group/session-pr flex min-w-0 shrink items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" data-session-drag-ignore="" inert={!canInteract} role="group" tabIndex={0} />}>
+				<AgentListPrStatusIcon className={cn("size-3 text-icon-subtlest [&_span]:size-3! [&_svg]:size-3!", preview.hoverColor)} status={preview.iconStatus} />
 				<span className="min-w-0 truncate text-text-subtle underline-offset-2 group-hover/session-pr:underline group-focus-visible/session-pr:underline" data-session-pr-title="">{label}</span>
 			</HoverCardTrigger>
-			<HoverCardContent align="start" aria-label={multiple ? "Pull requests" : `Pull request #${number} details`} className="w-[320px] max-w-[calc(100vw-48px)] overflow-hidden p-0" positionerClassName="z-[650]" role="region" sideOffset={8}>
-				{multiple ? <PullRequestList pullRequests={item.pullRequests ?? []} /> : <SingleSessionPullRequest item={item} label={label} />}
+			<HoverCardContent align="start" aria-label={preview.detailsLabel} className="w-[320px] max-w-[calc(100vw-48px)] overflow-hidden p-0" positionerClassName="z-[650]" role="region" sideOffset={8}>
+				{preview.body}
 			</HoverCardContent>
 		</HoverCard>
 	);

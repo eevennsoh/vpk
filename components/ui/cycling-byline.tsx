@@ -34,6 +34,23 @@ export type CyclingBylineProps = {
 	textTransition?: Readonly<{ enter: Transition; exit: Transition }>
 }
 
+function getBylineTextMotion({ exiting, reducedMotion, slide, textTransition }: Readonly<{
+	exiting: boolean
+	reducedMotion: boolean | null
+	slide: boolean
+	textTransition: CyclingBylineProps["textTransition"]
+}>) {
+	if (reducedMotion) return { initial: false } as const
+	const states = slide ? BYLINE_SLIDE : BYLINE_FADE
+	const exit = { ...states.exit, transition: textTransition?.exit ?? BYLINE_TRANSITION }
+	return {
+		initial: states.enter,
+		animate: exiting ? exit : states.active,
+		exit,
+		transition: textTransition?.enter ?? BYLINE_TRANSITION,
+	}
+}
+
 /**
  * A byline that animates between three transitions:
  * - appear (height grows, text fades and slides in) when it becomes visible,
@@ -57,8 +74,7 @@ function CyclingByline({
 	const shouldReduceMotion = useReducedMotion()
 	const hasContent = children != null && children !== false
 	const textKey = contentKey ?? (typeof children === "string" ? children : "byline")
-	const transitionStates = slide ? BYLINE_SLIDE : BYLINE_FADE
-	const textExit = { ...transitionStates.exit, transition: textTransition?.exit ?? BYLINE_TRANSITION }
+	const textMotion = getBylineTextMotion({ exiting, reducedMotion: shouldReduceMotion, slide, textTransition })
 
 	return (
 		<motion.span
@@ -71,14 +87,7 @@ function CyclingByline({
 			<span className="block min-h-4">
 				<AnimatePresence initial={animateOnMount} mode="wait" onExitComplete={onExitComplete} propagate={propagateExit}>
 					{hasContent ? (
-						<motion.span
-							key={textKey}
-							className="block truncate"
-							initial={shouldReduceMotion ? false : transitionStates.enter}
-							animate={shouldReduceMotion ? undefined : exiting ? textExit : transitionStates.active}
-							exit={shouldReduceMotion ? undefined : textExit}
-							transition={textTransition?.enter ?? BYLINE_TRANSITION}
-						>
+						<motion.span key={textKey} className="block truncate" {...textMotion}>
 							{children}
 						</motion.span>
 					) : null}
