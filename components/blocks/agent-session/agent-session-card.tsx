@@ -66,6 +66,7 @@ import {
 	type AgentSessionWorkItemOption,
 } from "./agent-session-types";
 import { useAgentSessionMenu } from "./use-agent-session-menu";
+import { useAgentSessionToolCallHandoff } from "./use-agent-session-tool-call-handoff";
 import { AgentSessionAvatarPreviewContext, type AgentSessionAvatarPreview } from "./agent-session-avatar-preview";
 import { motionDuration, motionEase } from "@/lib/motion";
 
@@ -287,6 +288,7 @@ export function AgentSessionCard({
 	onArrivalComplete,
 	onDepartureComplete,
 	onStateChangeComplete,
+	onWorkingActivityComplete,
 	onContinueInAgent,
 	onCopyResume,
 	onCreateWorkItemFromDraft,
@@ -302,8 +304,9 @@ export function AgentSessionCard({
 	trailingAlign = "center",
 	sessionDrag,
 	showMoreMenu = true,
-	showLifecycleLabel = true,
+	showLifecycleLabel: showLifecycleLabelProp,
 	showLifecycle = true,
+	animateLifecycleVisibility = false,
 	lifecycleLabelPlacement = "trailing",
 	showLinkWorkItemMenuItem = true,
 	showWorkingSpinner = false,
@@ -361,6 +364,7 @@ export function AgentSessionCard({
 	onArrivalComplete?: () => void;
 	onDepartureComplete?: () => void;
 	onStateChangeComplete?: () => void;
+	onWorkingActivityComplete?: (itemId: string) => void;
 	/** Reopen a local session in its own agent. Omit to disable the menu row. */
 	onContinueInAgent?: (item: AgentSessionItem) => void;
 	onCopyResume?: (item: AgentSessionItem) => void;
@@ -402,6 +406,7 @@ export function AgentSessionCard({
 	/** Keep false only for compact consumers that borrow long-density title geometry. */
 	showLifecycleLabel?: boolean;
 	showLifecycle?: AgentSessionProps["showLifecycle"];
+	animateLifecycleVisibility?: AgentSessionProps["animateLifecycleVisibility"];
 	lifecycleLabelPlacement?: AgentSessionProps["lifecycleLabelPlacement"];
 	/** Shows the Link work item row without changing the underlying link capabilities. */
 	showLinkWorkItemMenuItem?: boolean;
@@ -516,6 +521,22 @@ export function AgentSessionCard({
 	// path so selection is not avatar-only. Hover actions stay buttons so they
 	// can stop the article from changing the selection.
 	const role = getAgentSessionRole(item);
+	const usesLongLifecycle = (isLongDensity || density === "jira-for-you") && lifecycleLabelPlacement === "trailing";
+	const showLifecycleLabel = showLifecycleLabelProp ?? usesLongLifecycle;
+	const usesFullLifecycle = usesLongLifecycle || (density === "short" && lifecycleLabelPlacement === "trailing" && showLifecycleLabel);
+	const hasToolCalls = usesLongLifecycle
+		&& (item.host ?? item.sessionDetails?.host) === "cloud"
+		&& role === "owner"
+		&& !item.privateTo
+		&& Boolean(item.workingLabels?.length);
+	const toolCallHandoff = useAgentSessionToolCallHandoff({
+		cardRef: cardAnchorRef,
+		onWorkingActivityComplete,
+		reducedMotion: shouldReduceMotion,
+		revealLifecycle: showLifecycle && shownLifecycleState === "running" && !isArriving && !isDeparting && !isStateChanged,
+		sessionId: hasToolCalls ? item.id : undefined,
+		working: item.state === "running",
+	});
 	const canOpenLocalMenu = role === "owner" && !isCloudSession && localSessionAction === "continue" && (canResume || onContinueInAgent !== undefined);
 	const viewSession: typeof onView = role === "owner"
 		? isCloudSession || localSessionAction === "view" ? onView : canOpenLocalMenu ? menu.toggleContinue : undefined
@@ -619,15 +640,18 @@ export function AgentSessionCard({
 	})();
 	// `null`, not `undefined`: the shared row treats `undefined` as "no opinion"
 	// and falls back to its own `STATE_META` indicator.
-	const lifecycleIndicator = role === "expired" || !showLifecycle
+	const keepLifecycleMounted = usesFullLifecycle && animateLifecycleVisibility;
+	const lifecycleIndicator = role === "expired" || (!showLifecycle && !keepLifecycleMounted)
 		? null
-		: (isLongDensity || density === "jira-for-you") && lifecycleLabelPlacement === "trailing"
+		: usesFullLifecycle
 			? <AgentSessionLifecycle
 				accessibleState={item.state}
+				entrance={toolCallHandoff?.lifecycleEntrance}
 				onTransitionComplete={isStateChanged ? onStateChangeComplete : undefined}
 				readOnly={role === "viewer"}
 				showLabel={showLifecycleLabel}
 				state={shownLifecycleState}
+				visible={keepLifecycleMounted ? showLifecycle : undefined}
 			/>
 			: <AgentSessionShortLifecycleIcon
 				accessibleState={item.state}
@@ -796,12 +820,22 @@ export function AgentSessionCard({
 								isCompact={false}
 								isSelected={showSelectedFill}
 								item={item}
-								keepLifecycleLabel={(isLongDensity || density === "jira-for-you") && lifecycleLabelPlacement === "trailing" && showLifecycleLabel}
+								keepLifecycleLabel={usesFullLifecycle && showLifecycleLabel}
 								lifecycle={lifecycleIndicator}
 								metadata={
-									isTitleLed || density === "jira-for-you"
-										? <AgentSessionLongMetadata compact={!isLongDensity && density !== "jira-for-you"} hideAgentAvatar={density === "jira-for-you"} item={item} lifecycleLabelPlacement={lifecycleLabelPlacement} renderAgentAvatar={renderAgentAvatar ?? avatarPreview ?? undefined} showArtifact={density !== "short"} showBranch={showBranch} />
-										: <AgentSessionShortMetadata item={item} />
+									isTitleLed || density === "jira-for-you" ? (
+										<AgentSessionLongMetadata
+											animateMetadataChanges={!shouldReduceMotion && (animateLifecycleVisibility || hasToolCalls)}
+											compact={!isLongDensity && density !== "jira-for-you"}
+											hideAgentAvatar={density === "jira-for-you"}
+											item={item}
+											lifecycleLabelPlacement={lifecycleLabelPlacement}
+											renderAgentAvatar={renderAgentAvatar ?? avatarPreview ?? undefined}
+											showArtifact={density !== "short"}
+											showBranch={showBranch}
+											toolCallHandoff={toolCallHandoff}
+										/>
+									) : <AgentSessionShortMetadata item={item} />
 								}
 								metadataOutsideViewTrigger
 								onView={mark == null && bind === undefined ? viewSession : undefined}

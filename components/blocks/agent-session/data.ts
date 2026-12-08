@@ -238,6 +238,7 @@ export const AGENT_SESSION_CLOUD_ITEMS: readonly AgentSessionItem[] = [
 		timeLabel: "2m",
 		updatedAtMs: DEMO_UPDATED_AT - 2 * 60 * 1000,
 		title: "Refactor active air suspension dampening logic for off-road mode",
+		workingLabels: ["Reading suspension code", "Updating damping logic", "Running off-road test suite"],
 	},
 	{
 		agent: {

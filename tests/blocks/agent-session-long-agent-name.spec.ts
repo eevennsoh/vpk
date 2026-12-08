@@ -186,44 +186,49 @@ test("assignment session rows match the menu action hover color", async ({ page 
 	}
 });
 
-test("compact session and assignment status glyphs are 12px", async ({ page }) => {
+test("Small sessions and assignment rows use compact status glyphs", async ({ page }) => {
 	await page.goto(AGENT_SESSION_URL, { waitUntil: "domcontentloaded" });
-	for (const section of ["Local — short", "Cloud — short"]) {
-		const example = page.getByRole("heading", { name: section }).locator("xpath=../../..");
-		const info = example.getByRole("button", { name: "Someone is using an agent. Only they can see the work." }).locator("svg");
-		await expect(info).toHaveCSS("width", "12px");
-		await expect(info).toHaveCSS("height", "12px");
+	const local = page.locator('[id="local-—-short"]');
+	await local.scrollIntoViewIfNeeded();
+	await expect(local.getByRole("heading", { name: "Local — Small" })).toBeVisible();
+	const finished = local.getByRole("img", { name: "Complete", exact: true }).locator("svg");
+	await expect(finished).toHaveCount(2);
+	for (const glyph of await finished.all()) {
+		await expect(glyph).toHaveCSS("width", "12px");
+		await expect(glyph).toHaveCSS("height", "12px");
 	}
-	const local = page.getByRole("heading", { name: "Local — short" }).locator("xpath=../../..");
-	const finished = local.getByRole("img", { name: "Complete" }).locator("svg");
-	await expect(finished).toHaveCSS("width", "12px");
-	await expect(finished).toHaveCSS("height", "12px");
+	const cloud = page.locator('[id="cloud-—-short"]');
+	await cloud.scrollIntoViewIfNeeded();
+	await expect(cloud.getByRole("heading", { name: "Cloud — Small" })).toBeVisible();
+	const cloudWorking = cloud.getByRole("img", { name: "Working", exact: true }).locator('[data-slot="spinner"]');
+	await expect(cloudWorking).toHaveCSS("width", "16.75px");
+	await expect(cloudWorking).toHaveCSS("height", "16.75px");
 
 	await page.goto(appUrl("/components/blocks/agent-assignment"), { waitUntil: "domcontentloaded" });
 	await page.locator("#preview").getByRole("button", { name: "Edit agents", exact: true }).click();
-	const menu = page.locator('[aria-label="Agent assignment"]');
-	for (const name of ["Complete", "Needs input", "Someone is using an agent. Only they can see the work."]) {
-		const icon = menu.getByRole("button", { name, exact: true }).locator("svg");
+	const sessions = page.getByRole("dialog", { name: "Agent assignment" }).getByRole("list").first();
+	for (const name of ["Complete", "Needs input"]) {
+		const icon = sessions.getByRole("img", { name, exact: true }).locator("svg");
 		await expect(icon).toHaveCSS("width", "12px");
 		await expect(icon).toHaveCSS("height", "12px");
 	}
-	const working = menu.getByRole("button", { name: "Working", exact: true }).locator('[data-slot="spinner"]');
+	const working = sessions.getByRole("img", { name: "Working", exact: true }).locator('[data-slot="spinner"]');
 	await expect(working).toHaveCSS("width", "16.75px");
 	await expect(working).toHaveCSS("height", "16.75px");
 });
 
 test("cloud long metadata stays together before the lifecycle controls", async ({ page }) => {
 	await page.goto(`${AGENT_SESSION_URL}#cloud-—-long`, { waitUntil: "domcontentloaded" });
-	const cloudLong = page.getByRole("heading", { name: "Cloud — long" }).locator("xpath=../../..");
+	const cloudLong = page.getByRole("heading", { name: "Cloud — Large" }).locator("xpath=../../..");
 	const rows = cloudLong.locator('[data-testid^="agent-session-row-"]');
-	await expect(rows).toHaveCount(7);
+	await expect(rows).toHaveCount(9);
 
 	for (const reducedMotion of ["no-preference", "reduce"] as const) {
 		await page.emulateMedia({ reducedMotion });
 		for (const viewportWidth of [1440, 900]) {
 			await page.setViewportSize({ width: viewportWidth, height: 900 });
 			for (const row of await rows.all()) {
-				const timestamp = row.locator('span[title="Last update"]');
+				const timestamp = row.locator("[data-last-update]");
 				await expect(timestamp).toBeVisible();
 				const gaps = await timestamp.evaluate((node) => {
 					const metadata = node.parentElement?.parentElement?.parentElement;
@@ -248,7 +253,7 @@ test("cloud long metadata stays together before the lifecycle controls", async (
 test("local long metadata keeps the full agent name visible", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto(AGENT_SESSION_URL, { waitUntil: "domcontentloaded" });
-	const localLong = page.getByRole("heading", { name: "Local — long" }).locator("xpath=../../..");
+	const localLong = page.getByRole("heading", { name: "Local — Large" }).locator("xpath=../../..");
 
 	for (const viewportWidth of [1440, 900]) {
 		await page.setViewportSize({ width: viewportWidth, height: 900 });
