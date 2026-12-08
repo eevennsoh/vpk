@@ -2,7 +2,7 @@ import type { ComponentDetail } from "@/app/data/component-detail-types";
 
 export const AGENT_SESSION_DETAIL: ComponentDetail = {
 	description:
-		'Agent sessions come in large, medium detached, medium attached, and small footprints. Large rows support unlinked, short, and long densities, with agent, pull request, host, time, and access metadata where available. Hover or focus a timestamp to see its full date, or a pull request to see its preview. The trailing status shows Working, Needs input, Ready for review, or Complete. Owners have a more-actions menu; team viewers can open a read-only chat when the host enables it, while private and expired sessions retain their access restrictions. Local owners can continue in the agent or Terminal; cloud owners can rename or delete. The Team sessions example demonstrates the Rovo conversation and question flow for owners and viewers.',
+		'Agent session cards come in Large, Medium, and Small sizes. Cards show the agent, pull request, host, time, and access metadata where available. Detached chips, attached issue activity, and collapsed rail marks cover other surfaces. Hover or focus a timestamp to see its full date, or a pull request to see its preview. The trailing status shows Working, Needs input, Ready for review, or Complete. Owners have a more-actions menu; team viewers can open a read-only chat when the host enables it, while private and expired sessions retain their access restrictions. Local owners can continue in the agent or Terminal; cloud owners can rename or delete. The Team sessions example demonstrates the Rovo conversation and question flow for owners and viewers.',
 	demoLayout: { previewHeight: "fit" },
 	examples: [
 		{
@@ -12,12 +12,18 @@ export const AGENT_SESSION_DETAIL: ComponentDetail = {
 		},
 		{
 			title: "Session sizes and permissions",
-			description: "Compare large, medium, and small session rows across personal, private, and team sessions, including working, needs input, ready for review, and finished states.",
+			description: "Compare Large, Medium, and Small cards across personal, private, and team sessions.",
 			demoSlug: "agent-session-demo-comparison",
 		},
 		{
+			id: "cloud-session-animation",
+			title: "Cloud session animation",
+			description: "Switch states to replay the status and tool-call transitions on an owner’s cloud session card.",
+			demoSlug: "agent-session-demo-cloud-animation",
+		},
+		{
 			title: "State change",
-			description: "Jump one session between Working, Needs input, Ready for review, and Complete to inspect the status swap on short and long rows and on the Jira issue card chin.",
+			description: "Compare state changes on a Small local card, a Large cloud owner card, and the Jira issue card chin.",
 			demoSlug: "agent-session-demo-state-change",
 		},
 		{
@@ -32,27 +38,31 @@ export const AGENT_SESSION_DETAIL: ComponentDetail = {
 			demoSlug: "agent-session-demo-unlinked",
 		},
 		{
-			title: "Local — short",
+			id: "local-—-short",
+			title: "Local — Small",
 			description:
-				"A compact title-led row for a linked local session, with the agent and invoker in the metadata line. The owner can continue in the agent or Terminal; a viewer sees the session's access information.",
+				"A Small card for a linked local session, with the agent and invoker in the metadata line. The owner can continue in the agent or Terminal; a viewer sees the session's access information.",
 			demoSlug: "agent-session-demo-local-short",
 		},
 		{
-			title: "Local — long",
+			id: "local-—-long",
+			title: "Local — Large",
 			description:
-				"Title-led owner and viewer rows with agent, pull request, host, time, and access metadata. The lifecycle remains at the right.",
+				"Large owner and viewer cards with agent, pull request, host, time, and access metadata. The lifecycle appears at the right.",
 			demoSlug: "agent-session-demo-local-long",
 		},
 		{
-			title: "Cloud — short",
+			id: "cloud-—-short",
+			title: "Cloud — Small",
 			description:
-				"Compact hosted-session rows. An owner can rename or delete a session, while a viewer sees its lifecycle and access information.",
+				"Small cloud session cards. An owner can rename or delete a session, while a viewer sees its lifecycle and access information.",
 			demoSlug: "agent-session-demo-cloud-short",
 		},
 		{
-			title: "Cloud — long",
+			id: "cloud-—-long",
+			title: "Cloud — Large",
 			description:
-				"Hosted owner, viewer, and expired sessions in the title-led density. Both owner and viewer rows show the lifecycle; expired rows offer Delete and explain the 28-day retention window.",
+				"Large cards for owned, viewed, and expired cloud sessions. Owner and viewer cards show the lifecycle. An expired card offers Delete and explains the 28-day retention window.",
 			demoSlug: "agent-session-demo-cloud-long",
 		},
 		{
@@ -68,7 +78,8 @@ export const AGENT_SESSION_DETAIL: ComponentDetail = {
 			demoSlug: "agent-session-demo-medium-attached",
 		},
 		{
-			title: "Small",
+			id: "small",
+			title: "Collapsed rail mark",
 			description:
 				"The shared 12×2px session mark from the collapsed Agent Session Column rail, with the same session flyout available on hover or focus.",
 			demoSlug: "agent-session-demo-small",
@@ -84,6 +95,7 @@ export const AGENT_SESSION_DETAIL: ComponentDetail = {
 	usage: `import { AgentSession } from "@/components/blocks/agent-session";
 
 <AgentSession
+  size="large"
   onCreateWorkItem={(item) => console.log("create", item.id)}
   onLinkWorkItem={(item) => console.log("link", item.id)}
 />`,
@@ -93,20 +105,29 @@ export const AGENT_SESSION_DETAIL: ComponentDetail = {
 			type: '"large" | "medium-detached" | "medium-attached" | "small"',
 			default: '"large"',
 			description:
-				"Visual footprint and Jira relationship. Medium detached is uncaptured local work; Medium attached is the canonical Jira Issue activity row for work with an existing relationship.",
+				"Selects the default card, detached session chip, attached Jira issue activity, or collapsed rail mark. Choose the default card’s width with size.",
+		},
+		{
+			name: "size",
+			type: '"large" | "medium" | "small"',
+			description: "Standard width and metadata for session cards. Large is 720px, Medium is 420px, and Small is 280px. Cards shrink to fit their container.",
 		},
 		{
 			name: "density",
-			type: '"unlinked" | "short" | "long" | "jira-for-you"',
-			default: '"unlinked"',
+			type: '"unlinked" | "jira-for-you"',
 			description:
-				"Row shape for the large footprint. `jira-for-you` leads with the agent and human identity for both local and cloud sessions, in a borderless row. `unlinked` leads local sessions with an identity; `short` and `long` are title-led. Ignored by the medium and small footprints.",
+				"Optional layout override for the default card. `jira-for-you` leads with the agent and human identity in a borderless row. `unlinked` leads local sessions with an identity.",
 		},
 		{
 			name: "showBranch",
 			type: "boolean",
 			default: "false",
-			description: "Include the session's feature branch in long-density metadata. Other densities and the default byline are unchanged.",
+			description: "Include the session’s feature branch in the detailed metadata on Large and Medium cards.",
+		},
+		{
+			name: "showLifecycleLabel",
+			type: "boolean",
+			description: "Show the status beside the trailing icon. Large cards show the label by default.",
 		},
 		{
 			name: "localSessionAction",

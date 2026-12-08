@@ -17,6 +17,7 @@ import {
 	DEFAULT_PINNED_SPACE_AGENT_IDS,
 	WORK_ITEM_PINNED_ITEMS_LABEL,
 } from "@/components/blocks/jira-work-item/lib/work-item-picker-options";
+import { cn } from "@/lib/utils";
 
 import {
 	AGENT_SESSION_ATTACHED_FINISHED_ITEMS,
@@ -32,9 +33,11 @@ import {
 	type AgentSessionItem,
 	type AgentSessionRole,
 	type AgentSessionSelectionGesture,
+	type AgentSessionSize,
 	type AgentSessionTriageRow,
 	type AgentSessionVariant,
 } from "./index";
+import { AGENT_SESSION_SIZE_PRESETS } from "./agent-session-types";
 import { selectDragCohort } from "./session-cohort";
 
 // One card is the whole story for the short local row — a second only repeats
@@ -162,10 +165,11 @@ function getMediumAttachedDemoAssignedAgents(
 
 export default function AgentSessionPage({
 	answeredSessionIds,
-	density = "unlinked",
+	density,
 	drag = false,
 	host = "local",
 	onOpenCloudSession,
+	size,
 	team = false,
 	variant = "large",
 }: Readonly<{
@@ -176,12 +180,18 @@ export default function AgentSessionPage({
 	/** Which fixture list to render. Host is a property of the data, not the layout. */
 	host?: "local" | "cloud";
 	onOpenCloudSession?: (item: AgentSessionItem) => void;
+	size?: AgentSessionSize;
 	team?: boolean;
 	variant?: AgentSessionVariant;
 }>) {
 	const [capturedIds, setCapturedIds] = useState<ReadonlySet<string>>(() => new Set());
 	const [draggingIds, setDraggingIds] = useState<ReadonlySet<string>>(() => NO_DRAGGING_IDS);
-	const isLong = variant === "large" && density === "long";
+	const sizePreset = size === undefined ? undefined : AGENT_SESSION_SIZE_PRESETS[size];
+	const isLong = variant === "large" && (density ?? sizePreset?.density) === "long";
+	const fallbackWidth = sizePreset ? undefined : isLong ? "w-[520px]" : "w-[320px]";
+	const rowClassName = team
+		? cn(sizePreset === undefined && "w-[720px] max-w-full", "gap-1.5 [&>[data-menu-row]]:rounded-lg [&>[data-menu-row]]:border [&>[data-menu-row]]:border-border [&>[data-menu-row]]:bg-surface")
+		: fallbackWidth;
 	const [items, setItems] = useState<readonly AgentSessionItem[]>(() => {
 		// Drag needs several rows to mark, so it takes the whole sample list.
 		if (drag) {
@@ -292,7 +302,7 @@ export default function AgentSessionPage({
 							<AgentSession
 								allowViewerView={team && role === "viewer"}
 								capturedItemIds={capturedIds}
-								className={team ? "w-[720px] max-w-full gap-1.5 [&>[data-menu-row]]:rounded-lg [&>[data-menu-row]]:border [&>[data-menu-row]]:border-border [&>[data-menu-row]]:bg-surface" : isLong ? "w-[520px]" : "w-[320px]"}
+								className={rowClassName}
 								density={density}
 								items={withSessionRole(items, role, answeredSessionIds)}
 								onContinueInAgent={handleCapture}
@@ -306,6 +316,7 @@ export default function AgentSessionPage({
 								onView={host === "cloud" ? onOpenCloudSession : undefined}
 								selectedItemId={onOpenCloudSession ? null : undefined}
 								showWorkingSpinner={team}
+								size={size}
 								variant={variant}
 							/>
 						</section>
@@ -316,10 +327,11 @@ export default function AgentSessionPage({
 								{sessionRoleLabel("expired")}
 							</span>
 							<AgentSession
-								className="w-[520px]"
+								className={fallbackWidth}
 								density={density}
 								items={withSessionRole(items.slice(-1), "expired")}
 								onDeleteSession={handleRemove}
+								size={size}
 								variant={variant}
 							/>
 						</section>
@@ -332,7 +344,7 @@ export default function AgentSessionPage({
 					className={variant === "large"
 						// `gap-1 p-1` is what lets adjacent marked rows fuse, exactly as the
 						// column and the linking surfaces set it up.
-						? isLong ? "w-[520px]" : drag ? "w-[320px] gap-1 p-1" : "w-[320px]"
+						? drag ? cn(fallbackWidth, "gap-1 p-1") : fallbackWidth
 						: "w-fit"}
 					density={density}
 					draggingIds={drag ? draggingIds : undefined}
@@ -347,6 +359,7 @@ export default function AgentSessionPage({
 					onUnlinkSession={handleUnlink}
 					rowTriage={drag ? rowTriage : undefined}
 					sessionDrag={drag ? sessionDrag : undefined}
+					size={size}
 					variant={variant}
 				/>
 			)}

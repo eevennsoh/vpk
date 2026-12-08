@@ -24,12 +24,12 @@ export function AgentSessionDemoJiraForYou() {
 	return (
 		<div className="w-full bg-surface p-4">
 			<AgentSession
-				className="w-[720px] max-w-full"
 				density="jira-for-you"
 				items={AGENT_SESSION_CLOUD_ITEMS}
 				localSessionAction="view"
 				onView={() => {}}
 				showWorkingSpinner
+				size="large"
 			/>
 		</div>
 	);
@@ -41,7 +41,7 @@ export function AgentSessionDemoComparison() {
 	return (
 		<div className="flex w-full min-w-0 flex-col items-center gap-4 bg-surface p-4">
 			<ButterSessionPermissionControls onPermissionChange={setPermission} permission={permission} />
-			<AgentSessionShowcase active={chatActive} className="w-full" onSessionOpen={() => setChatActive(true)} permission={permission} profiles={JGP_CHAT_AGENT_PROFILES} />
+			<AgentSessionShowcase active={chatActive} className="w-full" headingPlacement="above" onSessionOpen={() => setChatActive(true)} permission={permission} profiles={JGP_CHAT_AGENT_PROFILES} />
 		</div>
 	);
 }
@@ -54,10 +54,10 @@ function TeamSessionDemoContent() {
 	const awaitingAnswer = activeSession?.state === "needs-input" && !answeredSessionIds.has(activeSession.id);
 	return (
 		<>
-			<Page answeredSessionIds={answeredSessionIds} density="long" host="cloud" onOpenCloudSession={(session) => {
+			<Page answeredSessionIds={answeredSessionIds} host="cloud" onOpenCloudSession={(session) => {
 				setViewerOwner(session.role === "viewer" ? session.invokedBy ?? { name: "" } : null);
 				void openAgentChat(agentSessionDemoScenario(session, TEAM_CHAT_PROFILES, AGENT_SESSION_CLOUD_ITEMS.find((item) => item.id === session.id)?.state === "needs-input"));
-			}} team />
+			}} size="large" team />
 			<JgpRovoOverlay chatContextBar={chatContextBar} externalThinkingMessageId={externalThinkingMessageId} isSwitchingSession={isSwitchingSession} onQuestionAnswer={awaitingAnswer ? () => { if (activeSessionId) setAnsweredSessionIds((current) => new Set(current).add(activeSessionId)); } : undefined} readOnly={viewerOwner !== null} readOnlyOwner={viewerOwner ?? undefined} renderWidget={renderAgentSessionDemoArtifacts} />
 		</>
 	);
@@ -96,19 +96,73 @@ export function AgentSessionDemoUnlinked() {
 }
 
 export function AgentSessionDemoLocalShort() {
-	return <DemoPage density="short" host="local" />;
+	return <DemoPage host="local" size="small" />;
 }
 
 export function AgentSessionDemoLocalLong() {
-	return <DemoPage density="long" host="local" />;
+	return <DemoPage host="local" size="large" />;
 }
 
 export function AgentSessionDemoCloudShort() {
-	return <DemoPage density="short" host="cloud" />;
+	return <DemoPage host="cloud" size="small" />;
 }
 
 export function AgentSessionDemoCloudLong() {
-	return <DemoPage density="long" host="cloud" />;
+	return <DemoPage host="cloud" size="large" />;
+}
+
+const CLOUD_ANIMATION_STATES = [
+	{ value: "idle", label: "Idle" },
+	{ value: "needs-input", label: "Needs input" },
+	{ value: "running", label: "Working" },
+	{ value: "complete", label: "Complete" },
+] as const;
+
+const CLOUD_ANIMATION_SESSION: AgentSessionItem = { ...AGENT_SESSION_CLOUD_ITEMS[0], id: "cloud-session-animation", role: "owner" };
+
+function CloudSessionAnimationRow({ label, showPullRequest = true, state }: Readonly<{ label: string; showPullRequest?: boolean; state?: AgentSessionItem["state"] }>) {
+	// Idle hides the status while the same session finishes its name return.
+	const lifecycleState = state ?? "needs-input";
+	const items = useMemo(() => [{
+		...CLOUD_ANIMATION_SESSION,
+		state: lifecycleState,
+		...(showPullRequest ? {} : {
+			prStatus: undefined,
+			pullRequests: undefined,
+			sessionDetails: { ...CLOUD_ANIMATION_SESSION.sessionDetails, pullRequestNumber: undefined },
+		}),
+	}], [lifecycleState, showPullRequest]);
+	return (
+		<section aria-label={label} className="max-w-full">
+			<AgentSession animateLifecycleVisibility className="rounded-lg border border-border bg-surface" items={items} showLifecycle={state !== undefined} size="large" />
+		</section>
+	);
+}
+
+export function AgentSessionDemoCloudAnimation() {
+	const [state, setState] = useState<(typeof CLOUD_ANIMATION_STATES)[number]["value"]>("idle");
+	return (
+		<div className="flex w-full min-w-0 flex-col items-center gap-6 bg-surface p-6">
+			<ToggleGroup
+				aria-label="Cloud session state"
+				className="max-w-full flex-wrap justify-center"
+				onValueChange={([value]) => {
+					const option = CLOUD_ANIMATION_STATES.find((candidate) => candidate.value === value);
+					if (option) setState(option.value);
+				}}
+				size="sm"
+				value={[state]}
+				variant="outline"
+			>
+				{CLOUD_ANIMATION_STATES.map((option) => (
+					<ToggleGroupItem key={option.value} value={option.value}>
+						{option.label}
+					</ToggleGroupItem>
+				))}
+			</ToggleGroup>
+			<CloudSessionAnimationRow label="Manual cloud session" showPullRequest={state === "complete"} state={state === "idle" ? undefined : state} />
+		</div>
+	);
 }
 
 const STATE_CHANGE_OPTIONS = [
@@ -140,26 +194,26 @@ function stateChangeChinActivities(option: StateChangeOption): readonly JiraIssu
 }
 
 /** Feeds the row the same revision props the Agent Session Column does, so its status swap plays. */
-function StateChangeSessionRow({ density, items, stateChangeVersions }: Readonly<{
-	density: "short" | "long";
+function StateChangeSessionRow({ items, stateChangeVersions }: Readonly<{
 	items: readonly AgentSessionItem[];
 	stateChangeVersions: ReadonlyMap<string, number>;
 }>) {
 	const shouldReduceMotion = useReducedMotion();
 	const { arrivingItemIds, onArrivalComplete, onStateChangeComplete, stateChangedItemIds } = useAgentSessionArrivals({
 		items,
-		presentation: `expanded:large:${density}`,
+		presentation: "expanded:large:short",
 		reduceMotion: shouldReduceMotion === true,
 		stateChangeVersions,
 	});
 	return (
 		<AgentSession
 			arrivingItemIds={arrivingItemIds}
-			density={density}
 			items={items}
 			onArrivalComplete={onArrivalComplete}
 			onStateChangeComplete={onStateChangeComplete}
+			showLifecycleLabel={items[0]?.state === "complete"}
 			showWorkingSpinner
+			size="small"
 			stateChangedItemIds={stateChangedItemIds}
 			stateChangeVersions={stateChangeVersions}
 		/>
@@ -173,26 +227,24 @@ export function AgentSessionDemoStateChange() {
 	const items = useMemo(() => [{ ...STATE_CHANGE_SESSION, state: option.value }], [option]);
 	const stateChangeVersions = useMemo(() => new Map([[STATE_CHANGE_SESSION.id, version]]), [version]);
 	return (
-		<div className="flex w-full min-w-0 flex-col items-center gap-6 bg-surface p-4">
+		<div className="flex w-full min-w-0 flex-col items-center gap-6 bg-surface px-6 py-4">
 			<ToggleGroup aria-label="Session state" onValueChange={(values) => { const next = STATE_CHANGE_OPTIONS.find((candidate) => candidate.value === values[0]); if (next) setSelection((current) => ({ option: next, version: current.version + 1 })); }} size="sm" value={[option.value]} variant="outline">
 				{STATE_CHANGE_OPTIONS.map((candidate) => <ToggleGroupItem key={candidate.value} value={candidate.value}>{candidate.label}</ToggleGroupItem>)}
 			</ToggleGroup>
-			<div className="flex w-full flex-wrap items-start justify-center gap-6">
-				<div className="flex w-[480px] max-w-full flex-col gap-3">
-					<StateChangeSessionRow density="short" items={items} stateChangeVersions={stateChangeVersions} />
-					<StateChangeSessionRow density="long" items={items} stateChangeVersions={stateChangeVersions} />
-				</div>
-				<div className="w-[276px]">
-					<JiraIssue
-						agentActivities={stateChangeChinActivities(option)}
-						agentDoneRuns={option.chinState === "completed" ? BOARD_CARD_FINISHED_RUN : undefined}
-						className="w-full"
-						iconScale="comfortable"
-						issueKey={STATE_CHANGE_RUN.issueKey}
-						priority="major"
-						summary={STATE_CHANGE_RUN.issueSummary}
-					/>
-				</div>
+			<section aria-label="Local card in State change" className="max-w-full">
+				<StateChangeSessionRow items={items} stateChangeVersions={stateChangeVersions} />
+			</section>
+			<CloudSessionAnimationRow label="Cloud card in State change" state={option.value} />
+			<div className="w-[276px] max-w-full">
+				<JiraIssue
+					agentActivities={stateChangeChinActivities(option)}
+					agentDoneRuns={option.chinState === "completed" ? BOARD_CARD_FINISHED_RUN : undefined}
+					className="w-full"
+					iconScale="comfortable"
+					issueKey={STATE_CHANGE_RUN.issueKey}
+					priority="major"
+					summary={STATE_CHANGE_RUN.issueSummary}
+				/>
 			</div>
 		</div>
 	);
