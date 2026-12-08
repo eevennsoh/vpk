@@ -14,13 +14,14 @@ import { BUTTER_V2_LIST_ROWS } from "./data/list-rows";
 const JiraList = dynamic(() => import("@/components/blocks/jira-list").then((module) => module.JiraList), { ssr: false });
 
 interface ButterV2Props {
+	inCatalog?: boolean;
 	projectHref?: string;
 	runtimeUnavailable?: boolean;
 	teamPreview?: string;
 	personalPreview?: string;
 }
 
-export default function ButterV2({ projectHref, runtimeUnavailable, teamPreview, personalPreview }: Readonly<ButterV2Props>) {
+export default function ButterV2({ inCatalog, projectHref, runtimeUnavailable, teamPreview, personalPreview }: Readonly<ButterV2Props>) {
 	const [rows, setRows] = useState(BUTTER_V2_LIST_ROWS);
 
 	function handleSummaryChange(issueKey: string, summary: string) {
@@ -31,7 +32,7 @@ export default function ButterV2({ projectHref, runtimeUnavailable, teamPreview,
 		<section aria-labelledby="butter-v2-title" className="min-h-full bg-surface text-text">
 			<div className="mx-auto flex w-full max-w-7xl flex-col gap-8 p-6 sm:p-8">
 				<header className="flex flex-wrap items-center justify-between gap-4">
-					<Heading as="h1" id="butter-v2-title" size="xlarge">Project Butter v2</Heading>
+					<Heading as={inCatalog ? "h3" : "h1"} id="butter-v2-title" size="xlarge">Project Butter v2</Heading>
 					{projectHref || teamPreview || personalPreview ? (
 						<nav aria-label="Butter project links" className="flex flex-wrap gap-2">
 							{projectHref ? (
@@ -64,7 +65,7 @@ export default function ButterV2({ projectHref, runtimeUnavailable, teamPreview,
 
 				<section className="flex min-w-0 flex-col gap-3">
 					<div className="space-y-1">
-						<Heading size="small">List summary</Heading>
+						<Heading as={inCatalog ? "h4" : "h2"} size="small">List summary</Heading>
 						<p className="text-sm text-text-subtle">Hover or tab into a row to reveal its edit action.</p>
 					</div>
 					<JiraList

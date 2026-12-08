@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, Suspense, use, useCallback, useEffect, useRef, useState } from "react";
+import { createElement, Suspense, use, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { token } from "@/lib/tokens";
 import type { DemoLayout } from "@/app/data/component-detail-types";
 import {
@@ -13,10 +13,16 @@ import { DemoPreviewShell } from "./demo-preview-shell";
 import { shouldUseFullPagePreview } from "./preview-layout";
 import FullscreenEnterIcon from "@atlaskit/icon/core/fullscreen-enter";
 
+export interface DocPreviewOverride {
+	content: ReactElement;
+	fullscreenHref: string;
+}
+
 interface DocPreviewProps {
 	slug: string;
 	category: DemoCategory;
 	demoLayout?: DemoLayout;
+	preview?: DocPreviewOverride;
 }
 
 // Demos render on the client only (`ssr: false`) and can arrive well after the page paints. Until the
@@ -96,16 +102,19 @@ function ResolvedDocPreview({
 	slug,
 	category,
 	demoLayout,
+	preview,
 	onDemoRendered,
 }: Readonly<DocPreviewProps & { onDemoRendered: () => void }>) {
-	const Demo = use(loadDemoComponent(slug, category));
+	const Demo = preview ? null : use(loadDemoComponent(slug, category));
+	const content = Demo ? createElement(Demo) : preview?.content;
 
-	if (!Demo) {
+	if (!content) {
 		return null;
 	}
 
-		const fullViewAction = (
-			<Button variant="link" size="default" nativeButton={false} render={<a aria-label={`Open ${slug} preview fullscreen`} href={`/preview/${category}/${slug}`} />}>
+	const fullscreenHref = preview?.fullscreenHref ?? `/preview/${category}/${slug}`;
+	const fullViewAction = (
+		<Button variant="link" size="default" nativeButton={false} render={<a aria-label={`Open ${slug} preview fullscreen`} href={fullscreenHref} />}>
 			<FullscreenEnterIcon label="" size="small" />
 			Fullscreen
 		</Button>
@@ -122,7 +131,7 @@ function ResolvedDocPreview({
 				fitContent={fitContent}
 			>
 				<Suspense fallback={<PreviewSkeleton />}>
-					{createElement(Demo)}
+					{content}
 				</Suspense>
 				<PreviewSentinel onDemoRendered={onDemoRendered} />
 			</DemoPreviewShell>

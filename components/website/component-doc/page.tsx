@@ -4,7 +4,7 @@ import { token } from "@/lib/tokens";
 import type { ComponentDetail } from "@/app/data/component-detail-types";
 import type { ComponentCategory } from "@/app/data/component-manifest";
 import { DocHero } from "./components/doc-hero";
-import { DocPreview } from "./components/doc-preview";
+import { DocPreview, type DocPreviewOverride } from "./components/doc-preview";
 import { DocInstallation } from "./components/doc-installation";
 import { DocUsage } from "./components/doc-usage";
 import { DocPropsTable } from "./components/doc-props-table";
@@ -20,9 +20,10 @@ interface ComponentDocProps {
 		category: ComponentCategory;
 		detail?: ComponentDetail;
 	};
+	preview?: DocPreviewOverride;
 }
 
-export function ComponentDoc({ component }: Readonly<ComponentDocProps>) {
+export function ComponentDoc({ component, preview }: Readonly<ComponentDocProps>) {
 	const { name, slug, importPath, category, detail } = component;
 	const contentContainerStyle = {
 		maxWidth: 860,
@@ -96,10 +97,10 @@ export function ComponentDoc({ component }: Readonly<ComponentDocProps>) {
 				/>
 			</div>
 
-		<div style={previewContainerStyle}>
-			{/* 2. Preview — always shown (if demo exists) */}
-			<DocPreview slug={slug} category={category} demoLayout={detail?.demoLayout} />
-		</div>
+			<div style={previewContainerStyle}>
+				{/* 2. Preview — always shown (if demo exists) */}
+				<DocPreview slug={slug} category={category} demoLayout={detail?.demoLayout} preview={preview} />
+			</div>
 
 			{bleedExamples ? (
 				<>
