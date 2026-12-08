@@ -1,148 +1,125 @@
 # vpk-html cheatsheet
 
-The one intent → template, diagram and illustration lookup for [SKILL.md](SKILL.md). Load when you pick what to copy in Phase A or C. Copy the pick into `artifacts/vpk-html/<slug>/<slug>.html`, then read `references/playbooks/<template>.md` if it exists.
+The intent → asset lookup for [SKILL.md](SKILL.md): which chart, diagram or illustration fits what a step is trying to show. Load when you choose step figures in Phase B. Every path is under `.agents/skills/vpk-html/assets/` and goes into a step as `figure: { asset: '<path>' }`.
 
-## Story explainers and the names that collide with them
+Read the asset before you use it: each one brings its own labels and illustrative numbers. Use it as is only when they match your material; † marks the assets whose labels are `{{placeholders}}` you fill with `replace`; otherwise copy its SVG inline and redraw it from your numbers ([authoring detail § Step figures](references/authoring-detail.md#step-figures-assets-or-inline-svg)). To see every asset rendered, open the `/html` gallery in the app or `assets/demos/demo-diagram-<name>.html` and `demo-illustration-<name>.html`.
 
-| User intent | Route |
-|---|---|
-| Two-column explainer: text left, a figure right that scrubs with scroll | Copy the kit per [story modes](references/story-modes.md#copy-the-kit-then-rename-its-mode-ids); look per [paper system](references/paper-system.md); the sidecar fields are in [contract § Content IR](references/contract.md#content-ir) |
-| Read it as Slides, X Threads or Video | A mode of the same page: [story modes](references/story-modes.md) |
-| A slide deck with presenter view | A standalone deck: [Documents](#documents) or [Engineering templates](#engineering-templates) |
-| An X thread to approve and post | A standalone composer: [Documents](#documents) |
-| An MP4 file | [video export](references/video-export.md) |
+## Example documents
 
-## Documents
+| Example | Shows | Build |
+| --- | --- | --- |
+| `assets/examples/support-automation-review/` | a data story: five charts, one finding per step, speaker notes | `node .agents/skills/vpk-html/assets/examples/support-automation-review/build.mjs` |
+| `assets/examples/page-read-path/` | a system explainer: four diagrams, then two illustrations | `node .agents/skills/vpk-html/assets/examples/page-read-path/build.mjs` |
+| `artifacts/vpk-html/eu26-animation-explained/` | a hero: one anatomy-hero animation port scrubbed across chapters | `node artifacts/vpk-html/eu26-animation-explained/_figures/build-explorer.mjs` |
 
-| User intent | Template |
-|---|---|
-| Executive summary / proposal / brief | `assets/templates/one-pager.html` |
-| White paper / long-form report / chapter | `assets/templates/long-doc.html` |
-| Memo / formal letter / cover letter | `assets/templates/letter.html` |
-| Portfolio / case studies / work samples | `assets/templates/portfolio.html` |
-| Resume / CV | `assets/templates/resume.html` |
-| Slide deck / keynote with presenter view | `assets/templates/slides.html` ([presentation](references/presentation.md)) |
-| Investment memo / valuation / equity research | `assets/templates/equity-report.html` |
-| Release notes / changelog | `assets/templates/changelog.html` |
-| Broadsheet / index / issue opener | `assets/templates/broadsheet.html` |
-| Annual report / brand book / colophon | `assets/templates/annual-report.html` |
-| Interview / Q&A / profile | `assets/templates/interview.html` |
-| Lookbook / artifact gallery | `assets/templates/lookbook.html` |
-| Long-form or data essay | `assets/templates/feature-essay.html` |
-| Motion case study: captured film, cue sheet, Gantt, labs | `assets/templates/motion-case-study.html` |
-| X thread to approve and post one at a time | `assets/templates/x-thread.html` ([x-thread](references/x-thread.md)) |
+## Compare values
 
-## Engineering templates
+| The step shows | Asset |
+| --- | --- |
+| Category comparison, no time | `diagrams/bar-chart.html` † |
+| Ranked values with lightweight stems | `diagrams/lollipop.html` |
+| Current vs target gap by category | `diagrams/dumbbell.html` |
+| Actual value against target and bands | `diagrams/bullet.html` |
+| Before/after rank or share change | `diagrams/slope-chart.html` |
+| Category magnitude around a circle | `diagrams/polar-area.html` † |
+| Mirrored demographic cohorts | `diagrams/population-pyramid.html` |
+| Countable units as repeated symbols | `diagrams/isotype.html` |
 
-| User intent | Template |
-|---|---|
-| Compare technical implementation approaches | `assets/templates/exploration-code-approaches.html` |
-| Compare UI / visual design directions | `assets/templates/exploration-visual-designs.html` |
-| Pull request review findings | `assets/templates/code-review-pr.html` |
-| Explain a code path or module | `assets/templates/code-understanding.html` |
-| Design system / token contract | `assets/templates/design-system.html` |
-| Component variant matrix | `assets/templates/component-variants.html` |
-| Motion / animation prototype spec | `assets/templates/prototype-animation.html` |
-| Interaction prototype spec | `assets/templates/prototype-interaction.html` |
-| Engineering slide deck plan | `assets/templates/slide-deck.html` ([presentation](references/presentation.md)) |
-| SVG / technical illustration brief | `assets/templates/svg-illustrations.html` |
-| Engineering status report | `assets/templates/status-report.html` |
-| Incident report / postmortem | `assets/templates/incident-report.html` |
-| Flowchart / process diagram plan | `assets/templates/flowchart-diagram.html` |
-| Feature explainer / capability research | `assets/templates/research-feature-explainer.html` |
-| Concept explainer / technical research note | `assets/templates/research-concept-explainer.html` |
-| Implementation plan / rollout plan | `assets/templates/implementation-plan.html` |
-| Pull request writeup | `assets/templates/pr-writeup.html` |
-| Static triage board snapshot | `assets/templates/editor-triage-board.html` |
-| Feature flag matrix / rollout controls | `assets/templates/editor-feature-flags.html` |
-| Prompt tuning / prompt eval worksheet | `assets/templates/editor-prompt-tuner.html` |
+## Change over time
 
-## Diagrams to embed inside a template
+| The step shows | Asset |
+| --- | --- |
+| Series across time | `diagrams/line-chart.html` † |
+| Time series with event callouts | `diagrams/annotated-line.html` |
+| Relative change from baseline 100 | `diagrams/index-chart.html` |
+| Observed trend against expected band | `diagrams/band-chart.html` |
+| Forecast with widening uncertainty bands | `diagrams/fan-chart.html` † |
+| Repeated comparable time-series panels | `diagrams/small-multiples.html` |
+| Many dense series in compact bands | `diagrams/horizon-chart.html` † |
+| One trace with spikes and bursts | `diagrams/seismogram.html` |
+| Changing composition over time | `diagrams/stacked-area.html` |
+| Shifting composition around a centre line | `diagrams/streamgraph.html` † |
+| Rank changes across many periods | `diagrams/bump-chart.html` † |
+| Two-variable trajectory over time | `diagrams/connected-scatter.html` |
+| OHLC / stock price history | `diagrams/candlestick.html` † |
+| Daily intensity over a calendar year | `diagrams/calendar-heatmap.html` |
+| + and − bridge to a total | `diagrams/waterfall.html` † |
 
-Embed per [diagrams](references/diagrams.md); edit chart motion per [charts](references/charts.md).
+## Part to whole
 
-| Data shape / intent | Diagram |
-|---|---|
-| Components + connections in a system | `assets/diagrams/architecture.html` |
-| Process with decision branches | `assets/diagrams/flowchart.html` |
-| Cross-team or cross-role process | `assets/diagrams/swimlane.html` |
-| Lifecycle / states + transitions | `assets/diagrams/state-machine.html` |
-| Time-ordered events / milestones | `assets/diagrams/timeline.html` |
-| Hierarchy / depth ≥ 2 | `assets/diagrams/tree.html` |
-| Layered architecture / stack | `assets/diagrams/layer-stack.html` |
-| 2×2 strategic positioning | `assets/diagrams/quadrant.html` |
-| Set overlaps (2–3 groups) | `assets/diagrams/venn.html` |
-| Category comparison, no time | `assets/diagrams/bar-chart.html` |
-| Series across time | `assets/diagrams/line-chart.html` |
-| Sums to ~100%, ≤ 6 items | `assets/diagrams/donut-chart.html` |
-| OHLC / stock price history | `assets/diagrams/candlestick.html` |
-| + and − bridge to a total | `assets/diagrams/waterfall.html` |
-| Quartiles, whiskers, outliers | `assets/diagrams/box-plot.html` |
-| Frequency distribution | `assets/diagrams/histogram.html` |
-| Multiple stacked distributions | `assets/diagrams/ridgeline.html` |
-| Individual observations with density | `assets/diagrams/beeswarm.html` |
-| One-dimensional individual observations | `assets/diagrams/dot-strip.html` |
-| Before/after rank or share change | `assets/diagrams/slope-chart.html` |
-| Current vs target gap by category | `assets/diagrams/dumbbell.html` |
-| Ranked values with lightweight stems | `assets/diagrams/lollipop.html` |
-| Actual value against target and bands | `assets/diagrams/bullet.html` |
-| Mirrored demographic cohorts | `assets/diagrams/population-pyramid.html` |
-| Time series with event callouts | `assets/diagrams/annotated-line.html` |
-| Relative change from baseline 100 | `assets/diagrams/index-chart.html` |
-| Repeated comparable time-series panels | `assets/diagrams/small-multiples.html` |
-| Observed trend against expected band | `assets/diagrams/band-chart.html` |
-| Changing composition over time | `assets/diagrams/stacked-area.html` |
-| Daily intensity over a calendar year | `assets/diagrams/calendar-heatmap.html` |
-| Two-category intensity matrix | `assets/diagrams/matrix-heatmap.html` |
-| Fixed-count part-to-whole units | `assets/diagrams/waffle.html` |
-| Regional intensity on a simple grid | `assets/diagrams/grid-choropleth.html` |
-| Hierarchical area share | `assets/diagrams/treemap.html` |
-| Flow volumes between stages | `assets/diagrams/sankey.html` |
-| Ordered node relationships | `assets/diagrams/arc-diagram.html` |
-| Two-variable relationship | `assets/diagrams/scatter.html` |
-| Two-variable trajectory over time | `assets/diagrams/connected-scatter.html` |
-| Hierarchical composition by depth | `assets/diagrams/icicle.html` |
-| Hierarchy as concentric rings | `assets/diagrams/sunburst.html` |
-| Hierarchy as nested circles | `assets/diagrams/circle-packing.html` |
-| Weighted share as organic cells | `assets/diagrams/voronoi-treemap.html` |
-| Two-level part-to-whole, variable widths | `assets/diagrams/marimekko.html` |
-| Countable units as repeated symbols | `assets/diagrams/isotype.html` |
-| Category magnitude around a circle | `assets/diagrams/polar-area.html` |
-| Tasks with durations and dependencies | `assets/diagrams/gantt.html` |
-| Lifespans or eras on a shared time axis | `assets/diagrams/priestley-timeline.html` |
-| Rank changes across many periods | `assets/diagrams/bump-chart.html` |
-| Forecast with widening uncertainty bands | `assets/diagrams/fan-chart.html` |
-| Many dense series in compact bands | `assets/diagrams/horizon-chart.html` |
-| One trace with spikes and bursts | `assets/diagrams/seismogram.html` |
-| Shifting composition around a centre line | `assets/diagrams/streamgraph.html` |
-| Distribution shapes compared by group | `assets/diagrams/violin-plot.html` |
-| Dense point cloud binned into hexagons | `assets/diagrams/hexbin.html` |
-| Point density as nested isolines | `assets/diagrams/contour-density.html` |
-| Many records across several measures | `assets/diagrams/parallel-coordinates.html` |
-| Intersections of more than three sets | `assets/diagrams/upset-plot.html` |
-| Flows between groups in a circle | `assets/diagrams/chord-diagram.html` |
-| Network graph of nodes and links | `assets/diagrams/force-network.html` |
-| Many links bundled through a hierarchy | `assets/diagrams/edge-bundling.html` |
-| Regions as equal tiles sized by value | `assets/diagrams/grid-cartogram.html` |
+| The step shows | Asset |
+| --- | --- |
+| Sums to ~100%, ≤ 6 items (7 or more: `diagrams/bar-chart.html`) | `diagrams/donut-chart.html` † |
+| Fixed-count part-to-whole units | `diagrams/waffle.html` |
+| Hierarchical area share | `diagrams/treemap.html` |
+| Weighted share as organic cells | `diagrams/voronoi-treemap.html` |
+| Two-level part-to-whole, variable widths | `diagrams/marimekko.html` † |
+| Hierarchical composition by depth | `diagrams/icicle.html` |
+| Hierarchy as concentric rings | `diagrams/sunburst.html` † |
+| Hierarchy as nested circles | `diagrams/circle-packing.html` † |
 
-## Technical illustrations
+## Distribution and relationship
 
-Use these when the reader inspects an object, assembly, mechanism, cross-section or pipeline. Draw per [illustrations](references/illustrations.md) and [SVG style](references/svg-style.md); product-UI scenes follow [figure fidelity](references/figure-fidelity.md).
+| The step shows | Asset |
+| --- | --- |
+| Frequency distribution | `diagrams/histogram.html` |
+| Quartiles, whiskers, outliers | `diagrams/box-plot.html` |
+| Distribution shapes compared by group | `diagrams/violin-plot.html` |
+| Multiple stacked distributions | `diagrams/ridgeline.html` |
+| Individual observations with density | `diagrams/beeswarm.html` |
+| One-dimensional individual observations | `diagrams/dot-strip.html` |
+| Two-variable relationship | `diagrams/scatter.html` |
+| Dense point cloud binned into hexagons | `diagrams/hexbin.html` † |
+| Point density as nested isolines | `diagrams/contour-density.html` |
+| Many records across several measures | `diagrams/parallel-coordinates.html` |
+| Two-category intensity matrix | `diagrams/matrix-heatmap.html` |
+| Regional intensity on a simple grid | `diagrams/grid-choropleth.html` |
+| Regions as equal tiles sized by value | `diagrams/grid-cartogram.html` |
 
-| Visual job | Exemplar |
-|---|---|
-| Hardware shell / product surface | `assets/illustrations/isometric-device.html` |
-| Layered component stack | `assets/illustrations/exploded-assembly.html` |
-| Mechanism with dimension/leader lines | `assets/illustrations/annotated-mechanism.html` |
-| Cutaway material section | `assets/illustrations/hatched-cross-section.html` |
-| Architecture pipeline / module flow | `assets/illustrations/isometric-pipeline.html` |
-| Exploded / pointer-reactive isometric figure | `assets/illustrations/iso-exploded-stack.html` (iso-kit brief) |
-| Assembly-manual step / exploded product | `assets/illustrations/iso-flatpack-shelf.html` · `iso-phone-anatomy.html` (iso-kit briefs) |
-| Annotated anatomy with dimensions and scale bar | `assets/illustrations/iso-turntable-anatomy.html` (iso-kit brief) |
-| System or UI layers you select one at a time | `assets/illustrations/iso-cache-shelves.html` · `iso-card-stack-ui.html` (iso-kit briefs) |
-| Objects in an open container | `assets/illustrations/iso-parcel-tray.html` (iso-kit brief) |
-| Every iso-kit exemplar on one page | `assets/demos/demo-illustration-gallery.html` |
-| One detailed interactive machine (anatomy hero) | `assets/demos/demo-anatomy-hero.html` ([figure engines](references/figure-engines.md)) |
-| Both engines in one document | `assets/demos/demo-figure-engines.html` ([figure engines](references/figure-engines.md)) |
+## Flow, process and time plans
 
-`build.mjs --help` lists every command and flag.
+| The step shows | Asset |
+| --- | --- |
+| Process with decision branches | `diagrams/flowchart.html` † |
+| Cross-team or cross-role process | `diagrams/swimlane.html` |
+| Lifecycle / states + transitions | `diagrams/state-machine.html` |
+| Flow volumes between stages | `diagrams/sankey.html` |
+| Flows between groups in a circle | `diagrams/chord-diagram.html` |
+| Time-ordered events / milestones | `diagrams/timeline.html` |
+| Tasks with durations and dependencies | `diagrams/gantt.html` |
+| Lifespans or eras on a shared time axis | `diagrams/priestley-timeline.html` † |
+
+## Structure, networks and sets
+
+| The step shows | Asset |
+| --- | --- |
+| Components + connections in a system | `diagrams/architecture.html` |
+| Layered architecture / stack | `diagrams/layer-stack.html` |
+| Hierarchy / depth ≥ 2 | `diagrams/tree.html` † |
+| Network graph of nodes and links | `diagrams/force-network.html` |
+| Many links bundled through a hierarchy | `diagrams/edge-bundling.html` |
+| Ordered node relationships | `diagrams/arc-diagram.html` |
+| 2×2 strategic positioning | `diagrams/quadrant.html` † |
+| Set overlaps (2–3 groups) | `diagrams/venn.html` † |
+| Intersections of more than three sets | `diagrams/upset-plot.html` |
+
+## Objects, assemblies and mechanisms
+
+Use these when the reader inspects a thing rather than data. As step figures they are stills; the iso-kit ones keep their CSS but not their pointer runtime. Product-UI scenes follow [figure fidelity](references/figure-fidelity.md); new iso-kit figures are briefs per [illustrations](references/illustrations.md).
+
+| The step shows | Asset |
+| --- | --- |
+| Hardware shell / product surface | `illustrations/isometric-device.html` |
+| Layered component stack | `illustrations/exploded-assembly.html` |
+| Mechanism with dimension and leader lines | `illustrations/annotated-mechanism.html` |
+| Cutaway material section | `illustrations/cutaway-section.html` |
+| Architecture pipeline / module flow | `illustrations/isometric-pipeline.html` |
+| An exploded isometric stack | `illustrations/iso-exploded-stack.html` |
+| An assembly-manual step / exploded product | `illustrations/iso-flatpack-shelf.html`, `illustrations/iso-phone-anatomy.html` |
+| Annotated anatomy with dimensions and scale bar | `illustrations/iso-turntable-anatomy.html` |
+| System or UI layers, one at a time | `illustrations/iso-cache-shelves.html`, `illustrations/iso-card-stack-ui.html` |
+| Objects in an open container | `illustrations/iso-parcel-tray.html` |
+
+## When the story needs a hero instead
+
+One figure that changes continuously across steps is a hero, not an asset ([authoring detail § Hero or step figures](references/authoring-detail.md#hero-or-step-figures)). The engine reference pages are `assets/demos/demo-anatomy-hero.html` (one interactive machine) and `assets/demos/demo-figure-engines.html` (iso kit and anatomy hero together); [figure engines](references/figure-engines.md) owns both.

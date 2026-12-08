@@ -1,11 +1,6 @@
 "use strict";
 
 const {
-	WORK_ITEM_REPORT_REQUEST_START,
-	hasActiveWorkItemContext,
-	isWorkItemReportIntent,
-} = require("../../lib/work-item-report-intent");
-const {
 	buildRovoAppArtifactIntentPrompt,
 	normalizeArtifactKind,
 	parseRovoAppArtifactIntent,
@@ -78,7 +73,7 @@ function buildRovoAppArtifactSystemPrompt({
 		: normalizedKind === "html"
 			? [
 					"Return only a complete, self-contained HTML document. Do not wrap it in markdown fences or add commentary.",
-					"Follow the loaded /vpk-html skill contract: offline single-file HTML, inline CSS, no remote dependencies, no unfilled placeholders, and no invented facts.",
+					"Use inline CSS, avoid remote dependencies and unfilled placeholders, and use only supported facts.",
 					"Use an Atlassian editorial report style suitable for a Jira Work Item status/readout report. Include a compact information-gaps section when facts are missing.",
 				].join(" ")
 			: normalizedKind === "sheet"
@@ -105,22 +100,6 @@ function buildRovoAppArtifactSystemPrompt({
 
 function deriveRovoAppArtifactDeltaType(kind) {
 	return normalizeArtifactKind(kind) === "code" ? "data-codeDelta" : "data-textDelta";
-}
-
-function shouldUseWorkItemVpkHtmlReportGenerator({
-	artifactKind,
-	contextDescription,
-	latestUserMessage,
-}) {
-	return (
-		artifactKind === "html" &&
-		typeof contextDescription === "string" &&
-		hasActiveWorkItemContext(contextDescription) &&
-		(
-			contextDescription.includes(WORK_ITEM_REPORT_REQUEST_START) ||
-			isWorkItemReportIntent(latestUserMessage)
-		)
-	);
 }
 
 function createRovoAppArtifactGenerationService({
@@ -363,5 +342,4 @@ module.exports = {
 	buildRovoAppArtifactSystemPrompt,
 	createRovoAppArtifactGenerationService,
 	deriveRovoAppArtifactDeltaType,
-	shouldUseWorkItemVpkHtmlReportGenerator,
 };

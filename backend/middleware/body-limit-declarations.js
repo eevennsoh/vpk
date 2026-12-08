@@ -12,7 +12,6 @@ const BODY_LIMIT_DECLARATIONS = Object.freeze({
 	"POST /api/agents/rfp-demo/events/ticket-entered-column": { limit: "1mb", body: "ticket code and run id" },
 	"POST /api/agents/rfp-demo/reset": { limit: "1mb", body: "none" },
 	"POST /api/agents/rfp-demo/state": { limit: "1mb", body: "whole demo state: board, work items, attachment and comment metadata (no file content), under 500 KB" },
-	"POST /api/agents/rfp-demo/vpk-html-report": { limit: "1mb", body: "context description text" },
 	"POST /api/browser-workspaces": { limit: "1mb", body: "`defaultUrl`" },
 	"DELETE /api/browser-workspaces/:workspaceId": { limit: "1mb", body: "none" },
 	"POST /api/browser-workspaces/:workspaceId/:action": { limit: "1mb", body: "control JSON: URL, ref, typed text, keys, coordinates" },
@@ -48,7 +47,6 @@ const BODY_LIMIT_DECLARATIONS = Object.freeze({
 	"POST /api/genui-chat": { limit: "1mb", body: "text chat history from the GenUI demo, under 500 KB" },
 	"POST /api/genui-description-summary": { limit: "1mb", body: "description text" },
 	"POST /api/genui-export": { limit: "50mb", body: "json-render spec and state, may hold image data (its Next proxy allows 50 MB)" },
-	"POST /api/html-selector/dispatch": { limit: "1mb", body: "agent and prompt, prompt capped at 64 KB by the route" },
 	"POST /api/local-folder": { limit: "none", body: "not parsed here: mounted before the body parsers" },
 	"DELETE /api/orchestrator/log": { limit: "1mb", body: "none" },
 	"POST /api/personal-graph/capture": { limit: "12mb", body: "URL" },
@@ -85,8 +83,7 @@ const BODY_LIMIT_DECLARATIONS = Object.freeze({
 	"POST /api/standup": { limit: "1mb", body: "site, hours, project keys" },
 	"POST /api/studio/agent-data-flow": { limit: "1mb", body: "agent config" },
 	"POST /api/ticket-classify": { limit: "1mb", body: "site, project key, statuses" },
-	"POST /api/vpk-html/apply-tokens": { limit: "1mb", body: "at most 500 token entries, capped by the route" },
-	"PUT /api/vpk-html/notes": { limit: "1mb", body: "notes string, at most 32 KB (route cap)" },
+	"PUT /api/vpk-html/notes": { limit: "1mb", body: "notes string, at most 32 KB (route cap), and its revision" },
 	"POST /api/vpk-html/publish-gist": { limit: "1mb", body: "`page` name" },
 });
 

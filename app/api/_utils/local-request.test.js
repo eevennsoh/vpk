@@ -9,8 +9,6 @@ const APP_API_DIR = path.join(__dirname, "..");
 
 // Every dev proxy adapter whose backend route is local-only (P0-1), with its write method.
 const GUARDED_ADAPTERS = [
-	["html-selector/dispatch", "POST", "/api/html-selector/dispatch"],
-	["vpk-html/apply-tokens", "POST", "/api/vpk-html/apply-tokens"],
 	["vpk-html/notes", "PUT", "/api/vpk-html/notes?page=assets/demos/demo.html"],
 	["vpk-html/publish-gist", "POST", "/api/vpk-html/publish-gist"],
 	["personal-graph/capture", "POST", "/api/personal-graph/capture"],
@@ -64,7 +62,7 @@ function mockBackendFetch(t) {
 
 function callAdapter(route, method, url, headers = {}) {
 	const request = new Request(url, {
-		body: JSON.stringify({ agent: "codex", prompt: "hello", url: "https://example.com", source: "vault", content: "x", tokens: {} }),
+		body: JSON.stringify({ url: "https://example.com", source: "vault", content: "x", tokens: {} }),
 		headers: { "Content-Type": "text/plain", ...headers },
 		method,
 	});
@@ -140,8 +138,7 @@ test("with a runtime admin token configured, local writes still reach the backen
 		}));
 	};
 	// Each reaches the backend handler's own validation (400), not a runtime-admin 403.
-	assert.equal((await post("html-selector/dispatch", { agent: "unknown", prompt: "hello" })).status, 400);
-	assert.equal((await post("vpk-html/apply-tokens", { tokens: "not-an-object" })).status, 400);
+	assert.equal((await post("vpk-html/publish-gist", { page: "../not-a-page.html" })).status, 400);
 	assert.equal((await post("personal-graph/source", { source: "not-a-source" })).status, 400);
 
 	// The token is in force: a route that already required runtime admin still refuses.

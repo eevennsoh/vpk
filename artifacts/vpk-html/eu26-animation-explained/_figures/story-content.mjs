@@ -39,6 +39,13 @@ const notes = [
 	['The six tiles travel toward moving gaps in a larger wall. A staged cursor carries the title into its own slot. The cards keep their mixed proportions through the journey rather than becoming uniform tiles.', 'lib/finale-wall-motion.ts'],
 	['A packed wall of wide, tall, square and small cards, seen straight on, scrolls sideways. New columns enter from the right as old ones leave, with no duplicate rows. Teammate cursors keep placing work; Play lets this final state continue until paused.', 'lib/finale-wall-layout.ts'],
 ];
+// Speaker notes for presenting in Slides: shown in the Notes panel only, never on the page or in print.
+const speakerNotes = {
+	0: 'Open on the board and let it sit for a beat. Point at the orange card: everything that follows is about this one piece of work.',
+	4: 'This is the loud moment. Pause here if the room reacts, then explain that depth, spin and speed are what make flat paper read as a volume.',
+	8: 'Slow down. The camera and the cards move on separate paths; that separation is why the subject stays readable while the space opens up.',
+	11: 'Press Play and leave it running while you take questions. The wall keeps scrolling on its own clock until you pause it.',
+};
 export function storySteps(data) {
-	return data.states.map((state, index) => ({ ...state, seconds: state.time / data.playbackRate, body: notes[index][0], source: notes[index][1].split('/').at(-1), href: sourceRoot + notes[index][1], code: codeFor(index) }));
+	return data.states.map((state, index) => ({ ...state, seconds: state.time / data.playbackRate, body: notes[index][0], source: notes[index][1].split('/').at(-1), href: sourceRoot + notes[index][1], code: codeFor(index), ...(speakerNotes[index] ? { notes: speakerNotes[index] } : {}) }));
 }

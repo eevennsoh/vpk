@@ -1,5 +1,5 @@
 {
-	"source": "artifacts/vpk-html/eu26-animation-explained/_figures/explorer.css and eu26-scene-live.mjs",
+	"source": "artifacts/vpk-html/eu26-animation-explained/_figures/eu26-figure.css and eu26-scene-live.mjs",
 	"mix": "color-mix(in srgb, var(--ink) N%, var(--paper))",
 	"rows": [
 		{ "part": "Top face", "light": [0], "dark": [10], "token": "`--anatomy-top`, `--anatomy-paper`" },

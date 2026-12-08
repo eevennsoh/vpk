@@ -13,7 +13,6 @@ const {
 const { isOwnedByCaller } = require("./caller-identity");
 const { collectRovoAppUploadIdsFromMessages: defaultCollectRovoAppUploadIdsFromMessages } = require("./rovo-app-upload-helpers");
 const { getNonEmptyString } = require("./shared-utils");
-const { generateWorkItemVpkHtmlReport: defaultGenerateWorkItemVpkHtmlReport } = require("./work-item-vpk-html-report-generator");
 
 const AGENTS_RFP_DEMO_JOB_ID = "agents-rfp-demo";
 
@@ -40,7 +39,6 @@ function createAgentsRfpDemoJobOwner({
 	collectRovoAppUploadIdsFromMessages = defaultCollectRovoAppUploadIdsFromMessages,
 	deleteRovoAppThreadBrowserWorkspace,
 	destroyMirrorBrowser,
-	generateWorkItemVpkHtmlReport = defaultGenerateWorkItemVpkHtmlReport,
 	rovoAppDocumentManager,
 	rovoAppGeneratedFilesManager,
 	rovoAppThreadManager,
@@ -56,7 +54,6 @@ function createAgentsRfpDemoJobOwner({
 		collectRovoAppUploadIdsFromMessages,
 		deleteRovoAppThreadBrowserWorkspace,
 		destroyMirrorBrowser,
-		generateWorkItemVpkHtmlReport,
 		"rovoAppDocumentManager.deleteDocumentsByThread": rovoAppDocumentManager?.deleteDocumentsByThread,
 		"rovoAppGeneratedFilesManager.deleteLegacyRootFiles": rovoAppGeneratedFilesManager?.deleteLegacyRootFiles,
 		"rovoAppThreadManager.assignOwnerIfMissing": rovoAppThreadManager?.assignOwnerIfMissing,
@@ -158,17 +155,7 @@ function createAgentsRfpDemoJobOwner({
 	function advanceAgentsRfpDemoProcessing() {
 		return serialize(async () => {
 			const currentState = await agentsRfpDemoStateManager.readState();
-			const result = await advanceRfpDraftingAgentProcessing(currentState, {
-				createHtmlReport: async ({ contextDescription, fields }) => {
-					const report = await generateWorkItemVpkHtmlReport({
-						contextDescription,
-						generateText: async () => JSON.stringify(fields),
-						runSkillValidation: false,
-						runVisualVerify: false,
-					});
-					return { html: report.html, skill: report.skill };
-				},
-			});
+			const result = await advanceRfpDraftingAgentProcessing(currentState);
 			return result.changed ? persistResult(result) : currentState;
 		});
 	}

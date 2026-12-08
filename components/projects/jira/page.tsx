@@ -24,17 +24,13 @@ import BoardToolbar from "./components/board-toolbar";
 import JiraWorkItemModal from "./components/jira-work-item-modal";
 import { AgentsWorkItemInlinePage } from "./components/agents-work-item-inline-page";
 import { RfpAttachmentPreviewDialog } from "./components/rfp-attachment-preview-dialog";
-import { RfpReportCanvas } from "./components/rfp-report-canvas";
-import type { ChatPanelCustomAgentTabs, ChatPanelGreetingProps } from "@/components/projects/sidebar-chat/page";
-import type { ChatContextBarDescriptor } from "@/components/projects/shared/lib/chat-context-bar";
 import { SONNER_TOAST_AUTO_DISMISS_MS, SonnerToast, Toaster } from "@/components/ui/sonner";
 import { AVATARS } from "./data/avatars";
 import { BOARD_AGENTS } from "./data/board-agents";
-import { RFP_101_WORK_ITEM, getAgentsWorkItemForCard } from "./data/rfp-work-items";
+import { getAgentsWorkItemForCard } from "./data/rfp-work-items";
 import type { AgentsRfpDemoController } from "./hooks/use-agents-rfp-demo-state";
 import type { AgentsWorkItemPresentationController } from "./hooks/use-agents-work-item-presentation";
 import {
-	GENERATED_RFP_REPORT_ATTACHMENT_ID,
 	RFP_DRAFTING_AGENT_AVATAR_SRC,
 	RFP_DRAFTING_AGENT_ID,
 	RFP_DRAFTING_AGENT_NAME,
@@ -86,18 +82,12 @@ interface AgentsViewProps {
 	rfpDemo: AgentsRfpDemoController;
 	workItemPresentation: AgentsWorkItemPresentationController;
 	onCreateRfpDraftingAgent: () => void;
-	chatContextBar?: ChatContextBarDescriptor | null;
-	chatGreeting?: ChatPanelGreetingProps;
-	customAgentTabs?: ChatPanelCustomAgentTabs;
 }
 
 export default function AgentsView({
 	rfpDemo,
 	workItemPresentation,
 	onCreateRfpDraftingAgent,
-	chatContextBar,
-	chatGreeting,
-	customAgentTabs,
 }: Readonly<AgentsViewProps>) {
 	// The RFP demo only ships the board surface, so it opts out of Team EU's
 	// Board/List split when Simple views is off and shows a single work items
@@ -105,9 +95,7 @@ export default function AgentsView({
 	const tabs = useJiraTabs(SUPPORTED_WORK_ITEM_VIEWS);
 	const [selectedTabLabel, setSelectedTabLabel] = useState(DEFAULT_JIRA_WORK_ITEMS_TAB_LABEL);
 	const activeTab = resolveJiraTab(tabs, selectedTabLabel, "board");
-	const [attachmentHighlight, setAttachmentHighlight] = useState<{ id: string; key: number } | null>(null);
 	const [previewAttachment, setPreviewAttachment] = useState<WorkItemAttachment | null>(null);
-	const nextAttachmentHighlightKeyRef = useRef(0);
 	const visibleToastIdsRef = useLazyRef<Set<string>>(() => new Set());
 	const {
 		closeChat,
@@ -200,26 +188,6 @@ export default function AgentsView({
 			visibleToastIdsRef.current.clear();
 		}
 	), []);
-
-	useEffect(() => {
-		const handleOpenRfpCanvas = (event: Event) => {
-			event.preventDefault();
-			if (isModalOpen) {
-				closeModal();
-			}
-			closeChat();
-			if (rfpDemo.state.report.stage === "none") {
-				rfpDemo.actions.generateReport();
-				return;
-			}
-
-			rfpDemo.actions.setCanvasView("report");
-			rfpDemo.actions.setCanvasOpen(true);
-		};
-
-		window.addEventListener("rovo:open-canvas-artifact", handleOpenRfpCanvas);
-		return () => window.removeEventListener("rovo:open-canvas-artifact", handleOpenRfpCanvas);
-	}, [closeChat, closeModal, isModalOpen, rfpDemo.actions, rfpDemo.state.report.stage]);
 
 	const [columnAgentAssignments, setColumnAgentAssignments] = useState<Record<string, string[]>>({});
 	const [draggedCard, setDraggedCard] = useState<DraggedCardState | null>(null);
@@ -436,30 +404,8 @@ export default function AgentsView({
 		);
 	};
 
-	const handleAttachReport = (reportPreviewHtml?: string) => {
-		rfpDemo.actions.attachReport(reportPreviewHtml);
-		closeChat();
-		nextAttachmentHighlightKeyRef.current += 1;
-		setAttachmentHighlight({
-			id: GENERATED_RFP_REPORT_ATTACHMENT_ID,
-			key: nextAttachmentHighlightKeyRef.current,
-		});
-		workItemPresentation.openModal(RFP_101_WORK_ITEM);
-	};
-
-	const handleAttachmentOpen = (attachment: WorkItemAttachment) => {
-		if (attachment.previewKind === "html-report") {
-			rfpDemo.actions.setCanvasView("report");
-			rfpDemo.actions.setCanvasOpen(true, "read-only");
-			return;
-		}
-
-		if (attachment.previewKind === "pdf-preview") {
-			setPreviewAttachment(attachment);
-		}
-	};
-
 	const handleModalClose = () => {
+		setPreviewAttachment(null);
 		closeModal();
 	};
 
@@ -468,7 +414,6 @@ export default function AgentsView({
 		await deleteAllThreads();
 		workItemPresentation.backToBoard();
 		closeChat();
-		setAttachmentHighlight(null);
 		setPreviewAttachment(null);
 	};
 
@@ -483,8 +428,6 @@ export default function AgentsView({
 			>
 				<AgentsWorkItemInlinePage
 					workItem={selectedWorkItem}
-					highlightedAttachmentId={attachmentHighlight?.id}
-					highlightedAttachmentKey={attachmentHighlight?.key}
 					onBackToBoard={workItemPresentation.backToBoard}
 				/>
 			</div>
@@ -545,27 +488,18 @@ export default function AgentsView({
 			<JiraWorkItemModal
 				isOpen={isModalOpen}
 				onClose={handleModalClose}
-				onAttachmentOpen={handleAttachmentOpen}
-				highlightedAttachmentId={attachmentHighlight?.id}
-				highlightedAttachmentKey={attachmentHighlight?.key}
+				onAttachmentOpen={setPreviewAttachment}
 				workItem={selectedWorkItem}
-			/>
-			<RfpReportCanvas
-				state={rfpDemo.state}
-				actions={rfpDemo.actions}
-				onAttachReport={handleAttachReport}
-				chatContextBar={chatContextBar}
-				chatGreeting={chatGreeting}
-				customAgentTabs={customAgentTabs}
-			/>
-			<RfpAttachmentPreviewDialog
-				attachment={previewAttachment}
-				onOpenChange={(open) => {
-					if (!open) {
-						setPreviewAttachment(null);
-					}
-				}}
-			/>
+			>
+				<RfpAttachmentPreviewDialog
+					attachment={previewAttachment}
+					onOpenChange={(open) => {
+						if (!open) {
+							setPreviewAttachment(null);
+						}
+					}}
+				/>
+			</JiraWorkItemModal>
 			<Toaster id={AGENTS_RFP_DEMO_TOASTER_ID} position="bottom-left" expand={true} />
 		</div>
 	);
@@ -588,10 +522,10 @@ function applyRfpDemoWorkItemState(
 		date: "Now",
 		source: "generated",
 		approved: attachment.approved,
-		previewHtml: attachment.previewHtml ?? (workItem.code === "RFP-101" ? state.report.previewHtml : undefined),
+		previewHtml: attachment.previewHtml ?? undefined,
 		previewKind: attachment.previewKind,
-		thumbnailKind: attachment.previewKind === "pdf-preview" ? "file" : "document",
-		thumbnailTone: attachment.previewKind === "pdf-preview" ? "information" : "success",
+		thumbnailKind: "document",
+		thumbnailTone: "success",
 	}));
 	const baseAttachments = (workItem.attachments ?? []).filter((attachment) => attachment.source !== "generated");
 	const agentComment = workItemState?.agentComment
@@ -606,31 +540,7 @@ function applyRfpDemoWorkItemState(
 				content: workItemState.agentComment.content,
 			}
 		: null;
-	const attachmentComment = workItemState?.attachmentComment
-		? {
-				id: workItemState.attachmentComment.id,
-				author: {
-					name: workItemState.attachmentComment.authorName,
-					avatarUrl: workItemState.attachmentComment.authorAvatarSrc,
-				},
-				timestamp: workItemState.attachmentComment.timestampLabel,
-				content: workItemState.attachmentComment.content,
-				actionLink: {
-					label: workItemState.attachmentComment.attachmentLabel,
-					href: workItemState.attachmentComment.attachmentHref,
-					eventName: "rovo:open-canvas-artifact" as const,
-				},
-			}
-		: null;
-	const generatedCommentIds = new Set([
-		agentComment?.id,
-		attachmentComment?.id,
-	].filter((commentId): commentId is string => Boolean(commentId)));
-	const generatedComments = [
-		attachmentComment,
-		agentComment,
-	].filter((comment): comment is NonNullable<typeof comment> => comment !== null);
-	const baseComments = (workItem.comments ?? []).filter((comment) => !generatedCommentIds.has(comment.id));
+	const baseComments = (workItem.comments ?? []).filter((comment) => comment.id !== agentComment?.id);
 	const assignee = (() => {
 		if (workItemState?.agentStatus === "completed" && workItemState.status === "Review" && !workItemState.assignee) {
 			return undefined;
@@ -664,6 +574,6 @@ function applyRfpDemoWorkItemState(
 			...baseAttachments,
 			...generatedAttachments,
 		],
-		comments: generatedComments.length ? [...generatedComments, ...baseComments] : workItem.comments,
+		comments: agentComment ? [agentComment, ...baseComments] : workItem.comments,
 	};
 }

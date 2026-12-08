@@ -13,25 +13,24 @@ let library;
 
 async function libraryFiles() {
 	if (library) return library;
-	const { classifyTarget, listLibraryFiles } = await load("runtime/pipeline.mjs");
-	library = listLibraryFiles().map(file => ({ file, rel: path.relative(path.resolve(__dirname, ".."), file), kind: classifyTarget(file), html: fs.readFileSync(file, "utf8") }));
+	const { listLibraryFiles } = await load("runtime/pipeline.mjs");
+	library = listLibraryFiles().map(file => ({ file, rel: path.relative(path.resolve(__dirname, ".."), file), html: fs.readFileSync(file, "utf8") }));
 	return library;
 }
 
 test("T-L1 the library is at the runtime-pipeline fixed point", async () => {
 	const { formatRefreshReport, refreshLibrary } = await load("runtime/pipeline.mjs");
 	const result = await refreshLibrary({ write: false });
-	assert.ok(result.total >= 200, `library has ${result.total} files`);
+	assert.ok(result.total >= 160, `library has ${result.total} files`);
 	assert.equal(result.changed.length, 0, formatRefreshReport(result, { check: true }));
 });
 
-test("T-L2 every library file passes check-html (templates may keep {{…}} placeholders)", async () => {
+test("T-L2 every library file passes check-html", async () => {
 	const { validateHtmlString } = await load("check-html.mjs");
 	const failures = [];
-	for (const { rel, kind, html } of await libraryFiles()) {
+	for (const { rel, html } of await libraryFiles()) {
 		const result = validateHtmlString(html, rel);
-		const relevant = result.failures.filter(failure => !(kind === "template" && /unresolved \{\{\.\.\.\}\} placeholder/.test(failure)));
-		if (relevant.length > 0) failures.push(`${rel}: ${relevant.join("; ").slice(0, 300)}`);
+		if (result.failures.length > 0) failures.push(`${rel}: ${result.failures.join("; ").slice(0, 300)}`);
 	}
 	assert.deepEqual(failures, []);
 });

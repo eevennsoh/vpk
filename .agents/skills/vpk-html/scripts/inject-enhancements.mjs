@@ -8,16 +8,16 @@
  *     so older pages show the icon-only 34px toggle;
  *   - scroll fades scoped to the active page container;
  *   - the figure lightbox with zoom and pan;
- *   - design-token overrides read from localStorage["vpkh-token-overrides"], written by the
- *     design pages' token editor.
+ *   - design-token overrides read from localStorage["vpkh-token-overrides"] (nothing in the skill
+ *     writes that key since the design-system template's token editor was deleted).
  *
  * Markers: <!-- vpkh-enhance:begin --> … <!-- vpkh-enhance:end -->. The block is stripped and
  * re-appended before the last </body>, so runtime/pipeline.mjs applies it LAST, after every
  * other runtime step (a second move-to-end step would never reach a fixed point).
  *
- * Kinds that receive it: template, demo, index, and user artifacts. Diagram and illustration
+ * Kinds that receive it: demo, index, and user artifacts. Diagram and illustration
  * primitives do not: they are copy sources whose <svg> blocks are pasted into documents that
- * already carry this chrome. Landing pages keep the shells landing.mjs emits.
+ * already carry this chrome.
  *
  * CLI (alias): `node .agents/skills/vpk-html/scripts/inject-enhancements.mjs [--check]` runs the
  * full library refresh, `build.mjs --refresh-library` (unsandboxed: it writes under .agents/skills/).

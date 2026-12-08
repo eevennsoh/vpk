@@ -6,12 +6,7 @@ const {
 	buildRovoAppArtifactSystemPrompt,
 	createRovoAppArtifactGenerationService,
 	deriveRovoAppArtifactDeltaType,
-	shouldUseWorkItemVpkHtmlReportGenerator,
 } = require("./rovo-app-artifact-generation");
-const {
-	ACTIVE_WORK_ITEM_CONTEXT_END,
-	ACTIVE_WORK_ITEM_CONTEXT_START,
-} = require("../../lib/work-item-report-intent");
 
 function createHarness({
 	generatedTitle = "\"Generated Title.\"",
@@ -88,7 +83,7 @@ test("buildRovoAppArtifactSystemPrompt preserves kind-specific instructions", ()
 			title: "Report",
 			kind: "html",
 		}),
-		/offline single-file HTML/u,
+		/complete, self-contained HTML document/u,
 	);
 	assert.match(
 		buildRovoAppArtifactSystemPrompt({
@@ -251,14 +246,8 @@ test("artifact title generation uses AI Gateway and sanitizes fallback failures"
 	);
 });
 
-test("artifact kind, delta type, and Work Item report routing preserve existing rules", () => {
+test("artifact kind and delta type preserve existing rules", () => {
 	const { service } = createHarness();
-	const activeWorkItemContext = [
-		ACTIVE_WORK_ITEM_CONTEXT_START,
-		"Key: VPK-1",
-		"Title: Architecture cleanup",
-		ACTIVE_WORK_ITEM_CONTEXT_END,
-	].join("\n");
 
 	assert.equal(service.resolveRovoAppArtifactKind({
 		action: "updateDocument",
@@ -271,16 +260,6 @@ test("artifact kind, delta type, and Work Item report routing preserve existing 
 	}), "sheet");
 	assert.equal(deriveRovoAppArtifactDeltaType("code"), "data-codeDelta");
 	assert.equal(deriveRovoAppArtifactDeltaType("html"), "data-textDelta");
-	assert.equal(shouldUseWorkItemVpkHtmlReportGenerator({
-		artifactKind: "html",
-		contextDescription: activeWorkItemContext,
-		latestUserMessage: "create an HTML report for this work item",
-	}), true);
-	assert.equal(shouldUseWorkItemVpkHtmlReportGenerator({
-		artifactKind: "text",
-		contextDescription: activeWorkItemContext,
-		latestUserMessage: "create an HTML report for this work item",
-	}), false);
 });
 
 test("artifact decision delegates classification to AI Gateway and preserves same-version updates", async () => {

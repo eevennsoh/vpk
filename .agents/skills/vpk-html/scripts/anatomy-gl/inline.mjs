@@ -14,6 +14,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { ACCENT_FACES, ACCENT_TOKENS_CSS } from "../iso/accent.mjs";
+import { DARK_ACCENT_OVERRIDES } from "../iso/palette.mjs";
 import { ANATOMY_GL_FIGURES, anatomyGlFigure } from "./figures.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -26,7 +27,8 @@ export const ANATOMY_GL_NOTICE = "/* vpk anatomy-gl runtime · WebGL figures fro
 
 const line = pct => `color-mix(in srgb, var(--ill-line) ${pct}%, var(--paper))`;
 // upstream token → vpk token, per theme. Upstream's shade-0…3 run darkest to lightest below the face; the iso kit's sides
-// are tone 1 (near) and tone 2 (far) in light, and tone 1 / the sunken surface under a tone-2 top in dark (illustrations.md § 4).
+// are tone 1 (near) and tone 2 (far) in light; in dark they step from tone 1 down to the raised surface under a tone-2 top, all
+// above the page, as the anatomy hero's dark sides do (anatomy/tokens.mjs; illustrations.md § 4).
 const SHARED = {
 	"--anatomy-card": "var(--paper)",
 	"--anatomy-paper": "var(--paper)",
@@ -57,10 +59,12 @@ export const ANATOMY_GL_TOKENS = Object.freeze({
 		...SHARED,
 		"--anatomy-face": "var(--ill-tone1)",
 		"--anatomy-top": "var(--ill-tone2)",
-		"--anatomy-shade-0": "var(--surface-sunken)",
-		"--anatomy-shade-1": "color-mix(in srgb, var(--surface-sunken) 60%, var(--ill-tone1))",
-		"--anatomy-shade-2": "color-mix(in srgb, var(--surface-sunken) 30%, var(--ill-tone1))",
+		"--anatomy-shade-0": "var(--surface-raised)",
+		"--anatomy-shade-1": "color-mix(in srgb, var(--ill-tone1) 25%, var(--surface-raised))",
+		"--anatomy-shade-2": "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))",
 		"--anatomy-shade-3": "var(--ill-tone1)",
+		// The lit part's shaded side takes the iso accent's dark near side, a step below the accent top (iso/palette.mjs).
+		"--anatomy-lit-shade": DARK_ACCENT_OVERRIDES["accent-face"],
 	}),
 });
 
@@ -87,6 +91,24 @@ const LIT_SOLID = ":is(.iso-solid, .ab-plate)[data-lit] > .iso-edge.iso-line";
 export const ANATOMY_GL_LIT_CSS = [
 	...["hi", "mid", "lo", "faint"].map(tone => `${LIT_SOLID}[data-tone="${tone}"] { stroke: var(--anatomy-${tone}); }`),
 	`.iso-plate:is(:hover, :focus-within) ${LIT_SOLID} { stroke: var(--anatomy-lit); }`,
+].join("\n");
+
+// Figure text never renders under 11px (quality-gates): upstream sets the plate corners at 10.5px, so the same adopted sheet
+// lifts them to 11px. On a narrow plate (upstream's data-narrow, <= 560px) upstream's absolute, nowrap corners ran past the
+// frame at 320px (14px of sideways page scroll at 10.5px, 28px at 11px), so there the plate becomes the hero's grid
+// (scripts/anatomy/css.mjs): fig and title above the stage, then the hint and the readout, each wrapping inside the frame.
+// The stage keeps upstream's 24px sides, its per-figure margins and its 52px top; wider plates keep upstream's placement.
+const NARROW = ".iso-plate[data-narrow]";
+export const ANATOMY_GL_CORNER_CSS = [
+	".iso-plate-corner { font-size: 11px; }",
+	`${NARROW} { display: grid; grid-template: "fig title" auto ". ." 10px "stage stage" auto ". ." 10px "hint hint" auto "readout readout" auto / minmax(0, 1fr) auto; gap: 4px 24px; padding: 18px 24px; }`,
+	`${NARROW} .iso-plate-corners { display: contents; }`,
+	`${NARROW} .iso-plate-corner { position: static; line-height: 1.4; }`,
+	`${NARROW} .iso-plate-corner[data-corner="fig"] { grid-area: fig; }`,
+	`${NARROW} .iso-plate-corner[data-corner="title"] { grid-area: title; justify-self: end; text-align: end; }`,
+	`${NARROW} .iso-plate-corner[data-corner="hint"] { grid-area: hint; white-space: normal; }`,
+	`${NARROW} .iso-plate-corner[data-corner="readout"] { grid-area: readout; justify-self: end; white-space: normal; text-align: end; }`,
+	`${NARROW} > .iso-stage { grid-area: stage; }`,
 ].join("\n");
 
 export function anatomyGlPlate({ slug, indent = "\t\t" }) {
@@ -123,7 +145,7 @@ export const ANATOMY_GL_BOOT = `const VPK_TOKENS = ${JSON.stringify(ANATOMY_GL_T
 const MOUNT_MARGIN = ${JSON.stringify(ANATOMY_GL_MOUNT_MARGIN)};
 const UNMOUNT_MARGIN = ${JSON.stringify(ANATOMY_GL_UNMOUNT_MARGIN)};
 const MAX_RECOVERIES = ${ANATOMY_GL_MAX_RECOVERIES};
-const LIT_CSS = ${JSON.stringify(ANATOMY_GL_LIT_CSS)};
+const LIT_CSS = ${JSON.stringify(`${ANATOMY_GL_LIT_CSS}\n${ANATOMY_GL_CORNER_CSS}`)};
 let litSheet = null;
 const adoptLitCss = root => {
 	if (!root || !("adoptedStyleSheets" in root) || typeof CSSStyleSheet !== "function") return;

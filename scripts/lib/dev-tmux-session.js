@@ -3,7 +3,7 @@
 // The one place a dev stack's tmux session name is derived: `vpk-dev-<worktree>`, where
 // <worktree> is the sanitized worktree display name ("main" in the main checkout). Both
 // launchers (`dev:tmux:*` in scripts/dev-tmux-plain.sh and `rovo:tmux:*` in scripts/dev-tmux.sh),
-// `pnpm ports` and the html-selector route read it from here.
+// and `pnpm ports` read it from here.
 //
 //   node scripts/lib/dev-tmux-session.js [plain|rovo]   prints the name for the cwd's worktree
 

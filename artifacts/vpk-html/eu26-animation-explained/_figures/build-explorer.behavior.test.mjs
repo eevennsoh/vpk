@@ -14,7 +14,7 @@ test('rebuilding keeps the complete published hero available until the replaceme
 		const region = html.match(/<!-- vpk-anatomy-hero:start[^>]*-->([\s\S]*?)<!-- vpk-anatomy-hero:end[^>]*-->/)?.[1] || '';
 		assert.ok(region.includes('data-vpk-anatomy-data'), 'the live document keeps its hero data');
 		assert.ok(region.includes('class="iso-solid"'), 'the live document keeps its drawing');
-		assert.ok(html.includes('data-eu26-explorer-runtime'), 'playback remains available');
+		assert.ok(html.includes('data-story-player-runtime'), 'playback remains available');
 		reads += 1;
 	};
 	inspect();

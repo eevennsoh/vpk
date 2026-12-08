@@ -215,8 +215,6 @@ const EXTERNAL_PATH_REFERENCES = [
 	{ doc: ".agents/skills/vpk-deploy/references/guide-manual-deployment.md", paths: ["backend/public", "backend/public/index.html"], reason: "created inside the image by backend/Dockerfile" },
 	{ doc: ".agents/skills/vpk-symphony/references/git/push.md", paths: [".github/pull_request_template.md"], reason: "generic git guidance for any repository" },
 	{ doc: ".agents/skills/vpk-symphony/references/playwright-cli/spec-driven-testing.md", paths: ["tests/seed.spec.ts"], reason: "the file the playbook tells the agent to create" },
-	{ doc: ".agents/skills/vpk-html/references/playbooks/x-thread.md", paths: ["media/p2-1.png"], reason: "an asset value relative to a generated page" },
-	{ doc: ".agents/skills/vpk-html/assets/video/landing-demo-separation/DESIGN.md", paths: ["audio/bgm.mp3"], reason: "a slot for a user-provided track" },
 	{ doc: ".agents/skills/vpk-tidy/SKILL.md", paths: ["components/blocks/shared", "components/blocks/shared-ui"], reason: "retired buckets the skill checks are gone" },
 	{ doc: ".agents/rules/token-priority.md", paths: ["components/blocks/shared-ui"], reason: "a retired bucket named as the mistake" },
 	{ doc: ".agents/rules/cursor/token-priority.mdc", paths: ["components/blocks/shared-ui"], reason: "a retired bucket named as the mistake" },

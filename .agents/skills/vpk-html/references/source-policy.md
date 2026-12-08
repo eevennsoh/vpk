@@ -15,7 +15,7 @@ Where a claim came from decides whether you verify it. The first matching row wi
 
 A primary source is the vendor’s own docs, filing, release notes or the user’s own repository; a blog summary is not one.
 
-GOOD: eval 1 supplies “proposed annual price $228,000” and asks for a render, so the page shows $228,000 as given and makes no network call.
+GOOD: the material supplies “proposed annual price $228,000” and asks for a render, so the page shows $228,000 as given and makes no network call.
 
 BAD: the same page adds “about 6% above the market price for 240 seats”, a figure inferred from memory that the material never states. Leave it out, or write `[DATA NEEDED: market price for 240 seats]`.
 
@@ -29,4 +29,4 @@ Spend at most 5 minutes, or 3 searches, on any one claim. Then act on what you f
 | Sources that conflict, or nothing within the budget | Spend the one question of [contract § Question budget](contract.md#question-budget) on it, or mark the claim `[DATA NEEDED: …]` |
 | Third-party material you copied or adapted | Render a visible Credits section |
 
-Metadata comments may include template name, vpk-html version, render timestamp, and source labels or basenames. They must not include absolute source file paths by default.
+Metadata and comments may include the vpk-html version, a render timestamp, and source labels or basenames. They must not include absolute source file paths by default; the publish preflight fails on them (P2 in [publish § Preflight](publish.md#preflight)).

@@ -260,8 +260,8 @@ test("F3 collectAnatomyHeroIssues: H1–H8 fixtures", async () => {
 	const { collectAnatomyHeroIssues } = await load("figures/check-figures.mjs");
 	const { anatomyRuntimeBlock } = await load("anatomy/runtime.mjs");
 	const valid = await validPage();
-	const template = fs.readFileSync(path.join(SKILL, "assets", "templates", "one-pager.html"), "utf8");
-	assert.deepEqual(collectAnatomyHeroIssues(template), [], "plain template");
+	const plain = fs.readFileSync(path.join(SKILL, "assets", "demos", "demo-diagram-bump-chart.html"), "utf8");
+	assert.deepEqual(collectAnatomyHeroIssues(plain), [], "plain page");
 	assert.deepEqual(collectAnatomyHeroIssues(valid), [], "valid slider hero");
 	const fixture = await import(pathToFileURL(FIXTURE_MODULE).href);
 	const staticHero = await heroPage({ hero: { ...fixture.hero, stage: { role: "img", label: "A carriage on two rails." } }, live: undefined });
@@ -291,7 +291,7 @@ test("F3 collectAnatomyHeroIssues: H1–H8 fixtures", async () => {
 	expect(valid.replace(root, tag => tag.replace(" data-vpkh-no-lightbox", "")), /H5 root without data-vpkh-no-lightbox/, "lightbox opt-out missing");
 	expect(valid.replace(root, tag => tag.replace(" data-vpk-block", "")), /H5 root without data-vpk-block/, "ws1 block missing");
 	expect(valid.replace("<figure class=\"iso-figure\" data-vpk-review-ignore>", "<figure class=\"iso-figure\">"), /H5 inner <figure class="iso-figure"> without data-vpk-review-ignore/);
-	expect(valid.replace(/<!-- vpk-anatomy-hero:(?:start|end)[^>]*-->/g, ""), /H6 anatomy figure without markers: rebuild with build.mjs --build-hero/, "no markers");
+	expect(valid.replace(/<!-- vpk-anatomy-hero:(?:start|end)[^>]*-->/g, ""), /H6 anatomy figure without markers: pass the empty region to buildStory\(\) as the hero and rebuild/, "no markers");
 	// Every marker outside script and style text that is not part of a complete same-id pair is H6, built root or not
 	// (round 5: these pages passed check-html, --check-figures and build-hero as "no hero").
 	const START = '<!-- vpk-anatomy-hero:start id="carriage" src="_figures/carriage.hero.mjs" -->';
@@ -419,7 +419,7 @@ test("F6 check-html wiring: a hero without its runtime fails validateHtmlString 
 
 test("F7 no regressions: every library file is clean under the anatomy checks", async () => {
 	const { collectAnatomyHeroIssues, collectFigureEngineIssues, engineRoots } = await load("figures/check-figures.mjs");
-	const directories = ["templates", "demos", "diagrams", "illustrations", "landing"].map(name => path.join(SKILL, "assets", name));
+	const directories = ["demos", "diagrams", "illustrations"].map(name => path.join(SKILL, "assets", name));
 	const files = [...directories.flatMap(dir => (fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => name.endsWith(".html")).map(name => path.join(dir, name)) : [])), path.join(SKILL, "index.html")];
 	assert.ok(files.length > 150, `${files.length} library files`);
 	for (const file of files) {

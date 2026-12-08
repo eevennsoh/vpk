@@ -85,3 +85,14 @@ test("HF5 the stylesheet paints tones, accent faces and one flat shadow fill fro
 	const paint = fs.readFileSync(new URL("./runtime/paint.mjs", import.meta.url), "utf8");
 	assert.match(paint, /svg\.insertBefore\(shadows, svg\.firstChild\)/, "the shadow layer is the svg's first child, before every part");
 });
+
+test("HF6 dark: a solid's far side is the iso dark far side, above the page, and an active part's far side is its darkest face", async () => {
+	const { DARK_ACCENT_OVERRIDES, DARK_TONE_OVERRIDES } = await import("../iso/palette.mjs");
+	const text = inline.hairlineCss();
+	const darkRule = selector => text.split("\n").find(line => line.startsWith('[data-theme="dark"]') && line.includes(selector) && !line.includes("data-hl-shadows"));
+	assert.match(darkRule(':not(:is(.hi, .hi + [data-hl-faces] > *))') ?? "", new RegExp(`\\{ fill: ${DARK_TONE_OVERRIDES.dark.replace(/[()]/g, "\\$&")}; \\}$`), "the far side is the iso dark far side");
+	assert.doesNotMatch(text, /\[data-hl-tone="r"\]\)[^{]*\{ fill: var\(--surface-sunken\); \}/, "no face of a solid is the sunken surface");
+	const active = side => text.split("\n").find(line => line.startsWith('[data-theme="dark"]') && line.includes(`:is(.hi, .hi + [data-hl-faces] > *):is([data-hl-side="${side}"]`));
+	assert.ok(active("l")?.includes(DARK_ACCENT_OVERRIDES["accent-face"]), "the active near side in dark");
+	assert.ok(active("r")?.includes(DARK_ACCENT_OVERRIDES["accent-shade"]), "the active far side in dark");
+});

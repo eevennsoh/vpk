@@ -48,7 +48,6 @@ import { EMOJI_PICKER_DETAIL } from "./blocks/emoji-picker";
 import { GALLERY_DETAIL } from "./blocks/gallery";
 import { GENERATIVE_CARD_DETAIL } from "./blocks/generative-card";
 import { GENERATIVE_DETAIL } from "./blocks/generative";
-import { HTML_SELECTOR_DETAIL } from "./blocks/html-selector";
 import { JIRA_ACTIVITY_DETAIL } from "./blocks/jira-activity";
 import { JIRA_AT_MENTION_DETAIL } from "./blocks/jira-at-mention";
 import { JIRA_BACKLOG_DETAIL } from "./blocks/jira-backlog";
@@ -174,7 +173,6 @@ export const BLOCK_DETAILS: Record<string, ComponentDetail> = {
 	gallery: GALLERY_DETAIL,
 	"generative-card": GENERATIVE_CARD_DETAIL,
 	generative: GENERATIVE_DETAIL,
-	"html-selector": HTML_SELECTOR_DETAIL,
 	"jira-activity": JIRA_ACTIVITY_DETAIL,
 	"jira-at-mention": JIRA_AT_MENTION_DETAIL,
 	"jira-backlog": JIRA_BACKLOG_DETAIL,

@@ -1,82 +1,63 @@
-# Production Checks
+# Production checks
 
-Owner of shared runtime, tokens and environment checks for [SKILL.md](../SKILL.md). Load when you change shared runtime or tokens, or the environment fails.
+Owner of the skill’s shared machinery for [SKILL.md](../SKILL.md): the environment doctor, the skill-wide checks, tokens, the runtime pipeline and library refresh, in-page runtime adapters, the size budget and generator scripts. Load when you change shared runtime, tokens, assets or scripts, or when the environment fails. Building one story needs none of this; that is [SKILL.md](../SKILL.md).
 
-Contents: [Runtime pipeline and library refresh](#runtime-pipeline-and-library-refresh) · [In-page runtimes are registry adapters, never shared.mjs](#in-page-runtimes-are-registry-adapters-never-sharedmjs) · [Size budget](#size-budget) · [One-shot and generator scripts](#one-shot-and-generator-scripts) · [Review runtime](#review-runtime) · [A new template is done when every catalog surface knows it](#a-new-template-is-done-when-every-catalog-surface-knows-it)
+Contents: [Tokens](#tokens) · [Runtime pipeline and library refresh](#runtime-pipeline-and-library-refresh) · [In-page runtimes are registry adapters, never shared.mjs](#in-page-runtimes-are-registry-adapters-never-sharedmjs) · [Size budget](#size-budget) · [One-shot and generator scripts](#one-shot-and-generator-scripts)
 
 If a check fails for an environment reason, run `node .agents/skills/vpk-html/scripts/build.mjs --doctor` (add `--online` for `gh`/`twg` auth). In sandboxed agent shells, commands that launch Chromium, write under `.agents/skills/`, or write `~/.config/vpk/` must run unsandboxed, and node needs `OPENSSL_CONF=/dev/null`.
 
-Run these checks after changing the skill, templates, theme, scripts, assets, or examples:
+Run these after changing the skill’s scripts, kit, assets, tokens or examples:
 
 ```bash
 node .agents/skills/vpk-html/scripts/ensure-fonts.mjs
 node .agents/skills/vpk-html/scripts/build.mjs --sync
-node .agents/skills/vpk-html/scripts/build.mjs --check-templates
-node .agents/skills/vpk-html/scripts/x-thread/build-template.mjs --check
 node .agents/skills/vpk-html/scripts/build.mjs --check-evals
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library --check
-pnpm run lint
-pnpm run typecheck
+node --test ".agents/skills/vpk-html/scripts/**/*.test.{js,mjs}"
 ```
 
-Gate raw templates with `--check-templates`, not with `check-html.mjs`: unfilled `{{...}}` placeholders are expected in a template (by design for the x-thread template and many older ones). Filled demos and artifacts go through `check-html.mjs`.
+After a kit change, rebuild both example documents and EU26 (`node artifacts/vpk-html/eu26-animation-explained/_figures/build-explorer.mjs`); `VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/story/story-figures.browser.test.mjs` (unsandboxed) drives both examples through every mode. A user’s story is checked per [verification](verification.md), with each document kept in its own folder at `artifacts/vpk-html/<slug>/`.
 
-When changing the shared color/font contract, edit `references/tokens.json`, then regenerate and check the mirrored CSS:
+## Tokens
 
-```bash
-node .agents/skills/vpk-html/scripts/build.mjs --write-styles
-node .agents/skills/vpk-html/scripts/build.mjs --sync
+Every colour comes from the VPK app’s design tokens (ADS, `@atlaskit/tokens`). `scripts/ads-tokens.mjs` maps each role (`--paper`, `--ink`, `--muted-text`, `--ill-*`, `--rule`, the code and status roles) to an ADS token, resolves it from the `atlassian-light` and `atlassian-dark` themes, and writes plain hex into [tokens.json](tokens.json). `build.mjs --write-styles` mirrors that into the root `styles.css`, and every document embeds the resolved block with a full `[data-theme="dark"]` copy, so documents stay offline and never link `@atlaskit/tokens`. Contrast is checked by `tokens.test.js` and `iso/palette.test.mjs`. The one saturated figure hue is the accent pair in `scripts/iso/accent.mjs` (ADS orange `--ill-accent`).
+
+```sh
+node .agents/skills/vpk-html/scripts/ads-tokens.mjs            # regenerate references/tokens.json from @atlaskit/tokens
+node .agents/skills/vpk-html/scripts/build.mjs --write-styles  # mirror it into styles.css, then --refresh-library
+node .agents/skills/vpk-html/scripts/ads-tokens.mjs --check    # fail when tokens.json or iso/accent.mjs drifts from ADS
+node .agents/skills/vpk-html/scripts/build.mjs --sync          # fail when styles.css drifts from tokens.json
 ```
 
-Do not hand-edit token copies into individual demos or templates. Port scripts should import `scripts/shared.mjs` and inline the shared block, font stacks, and Kami-to-VPK color map from there.
-
-Routine user renders require:
-
-```bash
-node .agents/skills/vpk-html/scripts/build.mjs --check-placeholders artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/build.mjs --verify artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/check-html.mjs artifacts/vpk-html/<slug>/<slug>.html
-node .agents/skills/vpk-html/scripts/build.mjs --check-content artifacts/vpk-html/<slug>/<slug>.html
-```
-
-x-thread artifacts also run `node .agents/skills/vpk-html/scripts/x-thread.mjs check <file>`.
-
-Each generated user artifact should live in its own ignored folder at `artifacts/vpk-html/<slug>/`. Keep PDFs, screenshots, and local validation captures for that artifact inside the same folder, using a nested `screenshots/` folder when there are many images.
+Never hand-edit token copies into a document, an asset or a figure; route colours through `var(--…)` so dark theme follows.
 
 ## Runtime pipeline and library refresh
 
-Every runtime that ships inside an HTML file (shared CSS, fonts, theme toggle, document nav or deck runtime, SMIL starter, in-page runtime modules, and the enhancement chrome) reaches the file through one pipeline, `scripts/runtime/pipeline.mjs`, with two commands:
+Every runtime that ships inside a library HTML file (shared CSS, fonts, theme toggle, SMIL starter, in-page runtime modules, and the enhancement chrome) reaches the file through one pipeline, `scripts/runtime/pipeline.mjs`, with one command:
 
 ```bash
-# Committed skill library: templates, demos, diagrams, illustrations, landing, index.html
+# Committed skill library: asset demos, diagrams, illustrations, index.html
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library          # write
 node .agents/skills/vpk-html/scripts/build.mjs --refresh-library --check  # drift guard, exit 1 on drift
-# A user artifact (the same pipeline, steps chosen by path)
-node .agents/skills/vpk-html/scripts/build.mjs --inject-runtime artifacts/vpk-html/<slug>/<slug>.html
 ```
 
-Both write under `.agents/skills/` or `artifacts/`, so run them unsandboxed. `retrofit.mjs`, `inject-enhancements.mjs` and `build-index.mjs` are aliases of `--refresh-library` (they print a note and accept `--check`). `index.html` is generated by the refresh from `build-index.mjs` `SECTIONS`, with the refreshed demo sizes; edit the generator, never `index.html`.
+It writes under `.agents/skills/`, so run it unsandboxed. `inject-enhancements.mjs` and `build-index.mjs` are aliases of `--refresh-library` (they print a note and accept `--check`). `index.html` is generated by the refresh from `build-index.mjs` `SECTIONS`, with the refreshed demo sizes; edit the generator, never `index.html`.
 
 The kind of a file comes from its path relative to the skill root (symlinked `.claude/skills/…` paths resolve to the same kind):
 
 | Path | Kind | Steps |
 |---|---|---|
 | `index.html` | index | retrofit, font-faces, theme, runtimes, enhancements |
-| `assets/templates/*.html`, `assets/demos/*.html` | template, demo | retrofit, font-faces, theme, runtimes, enhancements |
+| `assets/demos/*.html` | demo | retrofit, font-faces, theme, runtimes, enhancements |
 | `assets/diagrams/*.html`, `assets/illustrations/*.html` | diagram, illustration | retrofit, font-faces, runtimes |
-| `assets/landing/*.html` | landing | font-faces, theme, runtimes |
-| `assets/html-effectiveness/**`, `assets/video/**`, `assets/lab/**` | skip | none |
-| anything else (user artifacts) | artifact | font-faces, theme, nav, runtimes, enhancements |
 
-Order rule: `retrofit → font-faces → theme → nav → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration primitives get no theme, nav or enhancement chrome because their `<svg>` blocks are pasted into documents that already carry it. Landing shells belong to `landing.mjs`.
+Order rule: `retrofit → font-faces → theme → registry runtimes → enhancements`. Runtime blocks are replaced in place and inserted before the last `</body>` only when absent; the enhancement block is stripped and re-appended, so it always runs last. Diagram and illustration assets get no theme or enhancement chrome because the story kit reads only their `<svg>`. Story documents (the examples, EU26, every user story) are not library files: `buildStory()` calls the same pipeline for the theme and figure runtimes as it writes the file, and turns the enhancement chrome off (`data-vpk-enhancements="off"`). Rebuild a story with its build file, never with `--refresh-library`; no command patches an existing story’s HTML.
 
 Run `--refresh-library` after any committed-HTML edit, any runtime or shared CSS edit, and any dependency update that touches `@atlaskit/icon` (its glyphs are baked into the theme runtime and the enhancement block). `library.test.js` enforces the fixed point in CI and fails with the file list and this fix.
 
-For artifacts, `--inject-runtime` also repairs corrupted `@font-face` descriptors, normalises autoplay SMIL to the gated form and adds the shared starter, and adds the enhancement chrome (control palette, theme-toggle styling, scroll fades, figure lightbox). Hand-built artifacts gain chrome they never had.
-
 ## In-page runtimes are registry adapters, never shared.mjs
 
-In-page runtimes never go into `scripts/shared.mjs`. Each one is an adapter `scripts/runtime/<id>.mjs` registered in `scripts/runtime/registry.mjs` (`RUNTIME_STEPS`, first-insertion order: `smil-starter`, `review`, `lab`, `iso`, `anatomy-hero`), with its domain logic in `scripts/<domain>/`. An entry is `{ id, kinds, apply(html, ctx) }` or `defineMarkedRuntime({ id, kinds, appliesTo, build, normalize?, legacy?, budgetBytes })` from `scripts/runtime/define.mjs`:
+In-page runtimes never go into `scripts/shared.mjs`. Each one is an adapter `scripts/runtime/<id>.mjs` registered in `scripts/runtime/registry.mjs` (`RUNTIME_STEPS`, first-insertion order: `smil-starter`, `iso`, `anatomy-hero`), with its domain logic in `scripts/<domain>/`. An entry is `{ id, kinds, apply(html, ctx) }` or `defineMarkedRuntime({ id, kinds, appliesTo, build, normalize?, legacy?, budgetBytes })` from `scripts/runtime/define.mjs`:
 
 | Part | Rule |
 | --- | --- |
@@ -99,16 +80,11 @@ Chromium caps URLs at 2 MiB (2,097,152 characters). A viewer that opens HTML as 
 
 ## One-shot and generator scripts
 
-- `port-kami.mjs` re-ports from a Kami checkout for comparison: `--source <kami-checkout> --out <dir> [--templates|--diagrams|--demos]`. It checks the source before writing; `--in-place` overwrites committed assets and must be explicit.
-- `migrate-identity.mjs` is the retired 2026-07 identity migration. It exits 1 unless `--legacy-one-shot` is passed, and should only replay on a scratch copy.
-- Generators (`build-illustrations.mjs`, `build-demos.mjs`, the `port-*` scripts, `generate-design-pages.mjs`) regenerate from source and drop later in-place migrations: review their diff and finish with `--refresh-library`.
-- `build-illustrations.mjs` (v2) writes only the iso-kit brief exemplars by default, through the runtime pipeline; `--check` exits 1 on drift and `--legacy` also rewrites the five hand-drawn exemplars (review that diff). Iso figures in documents: `scripts/iso/build-figure.mjs --inject
-  <file> [--check]`. Lint the skill scripts explicitly, because `pnpm run lint` skips `.agents/`:
+- Generators (`build-illustrations.mjs`) regenerate from source and drop later in-place migrations: review their diff and finish with `--refresh-library`.
+- `build-illustrations.mjs` (v2) writes only the iso-kit brief exemplars by default, through the runtime pipeline; `--check` exits 1 on drift. An iso figure in a story is a step figure: its build file passes `buildFigure({ brief, fragment: true }).region` ([illustrations § Iso drawings as step figures](illustrations.md#iso-drawings-as-step-figures)). Lint the skill scripts explicitly, because `pnpm run lint` skips `.agents/`:
   `./node_modules/.bin/eslint --max-warnings 0 .agents/skills/vpk-html/scripts/iso`. `build.mjs --check-iso`
   exits 0 when clean, 1 on errors under `--strict`, and 2 for a missing file or bad usage.
 - The iso kit has one style (`manual`, `references/illustrations.md` § 7 "Style"); there is no preset to choose or compare.
-- Motion case study: `lab/build-template.mjs` regenerates `motion-case-study.html` (`--check` compares only its owned regions); `lab/build-demo.mjs` rebuilds the demo from `assets/lab/fixtures/demo.content.json` (fixture capture → encode → embed; unsandboxed, needs Playwright, ffmpeg ≥ 5 and cwebp or the mjpeg fallback; `--check` is structural). `lab/kit.mjs --check assets/templates/motion-case-study.html assets/demos/demo-motion-case-study.html` guards the kit block. Unit tests, from the repo root: `node --test ".agents/skills/vpk-html/scripts/{lab,media}/*.test.mjs"`.
-- X thread: `x-thread/build-template.mjs [--check]` regenerates `x-thread.html` and `demo-x-thread.html`; `x-thread.mjs verify <file>` is the Chromium smoke (unsandboxed).
 - Anatomy hero and figure-engine demos:
   ```bash
   node .agents/skills/vpk-html/scripts/figures/build-engine-demo.mjs --page anatomy   # rebuild demo-anatomy-hero.html (unsandboxed); --check is read-only
@@ -118,35 +94,3 @@ Chromium caps URLs at 2 MiB (2,097,152 characters). A viewer that opens HTML as 
   ```
   Re-vendor anatomy with the `fetch` command in `scripts/anatomy/vendor/VENDOR.json` (unsandboxed),
   replace the folder whole, update the hashes, then run T1 (`--test-name-pattern "T1"` on `anatomy.test.mjs`).
-
-## Review runtime
-
-The review loop lives in `scripts/review/`: serialized in-page modules (`review/{text,schema,markup,anchor,anchor-dom,merge,markdown,layout-audit}.mjs`, `review/runtime/*.mjs`, including `layout`, `owner` and `threads`) and Node-only tools (`inject`, `stamp`, `cli`, `browser-resolve`, `build-review-demo`, and the e2e runner `review-e2e` with its split files `review-e2e-{core,keyboard,p3,m2}`). `scripts/runtime/review.mjs` is a replace-only registry step: `--refresh-library` refreshes the `vpk-review` and `vpk-review-content` blocks of reviewable files in place and never inserts them (`--inject-review` does).
-
-```bash
-OPENSSL_CONF=/dev/null node .agents/skills/vpk-html/scripts/review/build-review-demo.mjs --check   # drift guard, sandbox OK
-node .agents/skills/vpk-html/scripts/review/build-review-demo.mjs --write                          # unsandboxed
-OPENSSL_CONF=/dev/null node --test .agents/skills/vpk-html/scripts/review/{review,anchor,stamp,inject,roundtrip,review-m2}.test.js
-node .agents/skills/vpk-html/scripts/review/review-e2e.mjs --scenario all --out output/vpk-html-v2/review-e2e   # Chromium, unsandboxed
-pnpm exec playwright test tests/blocks/html-selector-vpk-review.spec.ts   # host spec; needs pnpm run dev:tmux:start
-```
-
-`inject.test.js` T-INJ5 guards the minified block size and T-DEMO1 the demo. The block budget is 141,312 B for the whole block, measured with esbuild `minify`, `iife` and `treeShaking` (decision 21). `--scenario all` runs 31 scenarios, among them `keyboard-picker`, `toast-mobile`, `layout`, `owner`, `reattach`, `meter`, `xthread` and `engines`. `build.mjs --check-layout` and `build.mjs --review ... --browser` launch Chromium, so run them unsandboxed. `--inject-review` and `--stamp` on files under `.agents/skills/` need an unsandboxed shell; they refuse templates (exit 4).
-
-## A new template is done when every catalog surface knows it
-
-A new template or demo is not done until every catalog surface knows it, in the same change:
-
-| Step | Do |
-| --- | --- |
-| 1 | `assets/templates/<name>.html` passes `build.mjs --check-templates` |
-| 2 | Its demo `assets/demos/demo-<name>.html` passes `check-html.mjs` and has exactly one row in `SECTIONS` in `scripts/build-index.mjs`; run `build.mjs --refresh-library` to regenerate `index.html` |
-| 3 | Route the template: a row in `CHEATSHEET.md` and in the template map in `references/authoring-detail.md` |
-| 4 | Write `references/playbooks/<name>.md` (format in `references/contract.md`) |
-| 5 | If the template keeps content in the HTML, add `references/schemas/<type>.json` and its example `references/schemas/examples/<type>.content.json`, write the island with `scripts/json-island.mjs` `serializeJsonIsland` as `data-vpk-content="<type>"`, and register a hook in `CONTENT_TYPE_HOOKS` (`scripts/content-ir.mjs`) only when the template has rules beyond the schema |
-| 6 | Add one frozen scenario to `evals/evals.json` at the next free id; playbooks reference it by name |
-| 7 | Update the counts in `README.md` and `llms.txt` (the `--check-evals` failure prints them), the counts in `scripts/evals.test.js`, and regenerate `assets/demos/demo-design-system.html` with `node scripts/generate-design-pages.mjs` |
-| 8 | When `references/*.md` changed, regenerate `.agents/skills/INDEX.md` with `node scripts/validate-skills.js --update-index` |
-| 9 | Run `--check-evals`, `--check-templates`, the skill’s `node --test` suites, `node scripts/validate-skills.js`, and `node scripts/verify-doc-script-references.js` |
-
-`--check-evals` enforces steps 3, 4 and 6 for every template outside the legacy baselines in `scripts/playbooks.mjs`; those baselines may only shrink.

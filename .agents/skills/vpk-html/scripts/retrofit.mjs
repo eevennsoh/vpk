@@ -1,19 +1,14 @@
-#!/usr/bin/env node
-
-import fs from "node:fs";
 import path from "node:path";
-import process from "node:process";
-import { fileURLToPath } from "node:url";
 import {
 	SHARED_CSS_END,
 	SHARED_CSS_START,
 	addLabeledMainLandmark,
-	buildChartInteractionScriptBlock,
 	ensureFaviconLinks,
 	readStylesCss,
 	wrapSharedCss,
 } from "./shared.mjs";
-import { isDeck, retrofitDeck, retrofitDocumentNav } from "./presentation.mjs";
+import { buildChartInteractionScriptBlock } from "./chart-runtime.mjs";
+import { retrofitDocumentNav } from "./docnav.mjs";
 import { escapeRegExp } from "./runtime/blocks.mjs";
 
 function replaceRange(source, start, end, replacement) {
@@ -65,9 +60,44 @@ export function refreshSharedCss(html) {
 	return replaceRange(html, range.start, range.end, shared);
 }
 
+const MARKUP_ONLY = /<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/gi;
+const CHART_ROOT = /<[a-z][\w-]*\b[^>]*\sdata-vpk-chart(?=[\s>=/])[^>]*>/i;
+
+// True when the page's markup (not its CSS, scripts or comments) has a data-vpk-chart root.
+export function hasChartRoot(html) {
+	return CHART_ROOT.test(html.replace(MARKUP_ONLY, match => " ".repeat(match.length)));
+}
+
+// Where a missing runtime goes: after the figure that holds the first chart root, else before </main>, else before the
+// last </body>. Offsets come from the masked copy, so a chart root or </figure> inside a script or comment is skipped.
+function runtimeInsertionPoint(html) {
+	const masked = html.replace(MARKUP_ONLY, match => " ".repeat(match.length));
+	const root = CHART_ROOT.exec(masked);
+	const figureEnd = masked.indexOf("</figure>", root.index);
+	if (figureEnd >= 0) return { at: figureEnd + "</figure>".length, lead: "\n" };
+	const mainEnd = masked.lastIndexOf("</main>");
+	if (mainEnd >= 0) return { at: mainEnd, lead: "" };
+	const bodyEnd = masked.lastIndexOf("</body>");
+	return bodyEnd >= 0 ? { at: bodyEnd, lead: "" } : { at: html.length, lead: "\n" };
+}
+
+// Every page with a chart root carries the current runtime: an existing block is replaced in place, a missing one added.
 export function refreshChartRuntime(html) {
-	if (!/<script\b[^>]*\bdata-vpk-chart-runtime\b/i.test(html)) return html;
-	return html.replace(/<script\b[^>]*\bdata-vpk-chart-runtime\b[^>]*>[\s\S]*?<\/script>/gi, buildChartInteractionScriptBlock());
+	if (/<script\b[^>]*\bdata-vpk-chart-runtime\b/i.test(html)) {
+		return html.replace(/<script\b[^>]*\bdata-vpk-chart-runtime\b[^>]*>[\s\S]*?<\/script>/gi, () => buildChartInteractionScriptBlock());
+	}
+	if (!hasChartRoot(html)) return html;
+	const { at, lead } = runtimeInsertionPoint(html);
+	const indent = lead ? (/\n([ \t]*)[^\n]*$/.exec(html.slice(0, at))?.[1] ?? "") : "";
+	return `${html.slice(0, at)}${lead}${indent}${buildChartInteractionScriptBlock()}\n${html.slice(at)}`;
+}
+
+// data-vpk-motion goes on the page's own <body> tag only; a "<body>" written in a script or comment is not a tag.
+function ensureBodyMotion(html) {
+	const body = /<body\b[^>]*>/i.exec(html.replace(MARKUP_ONLY, match => " ".repeat(match.length)));
+	if (!body || /\bdata-vpk-motion=/.test(html.slice(body.index, body.index + body[0].length))) return html;
+	const tag = html.slice(body.index, body.index + body[0].length);
+	return `${html.slice(0, body.index)}${tag.slice(0, -1)} data-vpk-motion="document">${html.slice(body.index + tag.length)}`;
 }
 
 function markLiteralDoubleBraces(html) {
@@ -88,41 +118,18 @@ function normalizeDiagramPage(html, filePath) {
 	return output;
 }
 
-// Pure: the shared-CSS, chart-runtime, favicon, deck/docnav, and diagram-page refresh for one
-// committed file. html-effectiveness snapshots are returned unchanged. runtime/pipeline.mjs
-// runs this as its `retrofit` step for templates, demos, index, diagrams, and illustrations.
+// Pure: the shared-CSS, chart-runtime, favicon, docnav, and diagram-page refresh for one
+// committed file. runtime/pipeline.mjs runs this as its `retrofit` step for demos, index,
+// diagrams, and illustrations.
 export function retrofitHtml(html, filePath) {
-	if (/[/\\]assets[/\\]html-effectiveness[/\\]/.test(filePath)) return html;
 	let after = refreshSharedCss(html);
 	after = refreshChartRuntime(after);
 	after = ensureFaviconLinks(after);
 
-	const speakerNotePlaceholders = path.basename(filePath) === "slides.html" && filePath.includes(`${path.sep}assets${path.sep}templates${path.sep}`);
-	if (isDeck(after)) {
-		after = retrofitDeck(after, { speakerNotePlaceholders });
-	} else if (!filePath.includes(`${path.sep}assets${path.sep}diagrams${path.sep}`) && !filePath.includes(`${path.sep}assets${path.sep}illustrations${path.sep}`)) {
+	if (!filePath.includes(`${path.sep}assets${path.sep}diagrams${path.sep}`) && !filePath.includes(`${path.sep}assets${path.sep}illustrations${path.sep}`)) {
 		after = retrofitDocumentNav(after);
 	} else {
-		after = after.replace(/<body\b(?![^>]*\bdata-vpk-motion=)([^>]*)>/i, `<body$1 data-vpk-motion="document">`);
+		after = ensureBodyMotion(after);
 	}
 	return normalizeDiagramPage(after, filePath);
-}
-
-// Alias CLI: the per-file retrofit now runs inside the full library refresh.
-async function main() {
-	const { runLibraryRefreshCli } = await import("./runtime/pipeline.mjs");
-	process.exitCode = await runLibraryRefreshCli({ script: "retrofit.mjs", argv: process.argv.slice(2) });
-}
-
-function isMainModule() {
-	try {
-		return Boolean(process.argv[1]) && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
-	} catch {
-		return false;
-	}
-}
-
-// Not awaited: pipeline.mjs imports this module, so its evaluation must finish first.
-if (isMainModule()) {
-	main().catch(error => { console.error(error); process.exitCode = 1; });
 }

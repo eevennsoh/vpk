@@ -9,7 +9,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const SKILL_ROOT = fs.realpathSync(path.join(__dirname, ".."));
-const DEMO = path.join(SKILL_ROOT, "assets", "demos", "demo-one-pager.html");
+const DEMO = path.join(SKILL_ROOT, "assets", "demos", "demo-diagram-bump-chart.html");
 
 async function load() {
 	return import("./screenshot.mjs");
@@ -54,16 +54,16 @@ test("screenshotDirFor: skill files go under <repo>/output whatever the cwd; oth
 	const { screenshotDirFor } = await load();
 	const repoRoot = "/repo";
 	for (const cwd of ["/", SKILL_ROOT, path.join(SKILL_ROOT, "scripts")]) {
-		assert.equal(screenshotDirFor(DEMO, { repoRoot, cwd }), path.join(repoRoot, "output", "vpk-html", "demo-one-pager", "screenshots"));
+		assert.equal(screenshotDirFor(DEMO, { repoRoot, cwd }), path.join(repoRoot, "output", "vpk-html", "demo-diagram-bump-chart", "screenshots"));
 	}
 	assert.equal(screenshotDirFor("/x/artifacts/vpk-html/s/s.html", { repoRoot }), "/x/artifacts/vpk-html/s/screenshots");
 	assert.equal(screenshotDirFor("/x/output/vpk-html-evals/run-1/doc.html", { repoRoot }), "/x/output/vpk-html-evals/run-1/screenshots");
-	assert.equal(screenshotDirFor(DEMO, { repoRoot: null, tmpdir: "/tmp-x" }), path.join("/tmp-x", "vpk-html", "demo-one-pager", "screenshots"));
+	assert.equal(screenshotDirFor(DEMO, { repoRoot: null, tmpdir: "/tmp-x" }), path.join("/tmp-x", "vpk-html", "demo-diagram-bump-chart", "screenshots"));
 	assert.equal(screenshotDirFor(DEMO, { repoRoot, out: "shots", cwd: "/work" }), path.join("/work", "shots"));
 	const dir = tempDir(t);
 	const linked = path.join(dir, "skill-link");
 	fs.symlinkSync(SKILL_ROOT, linked);
-	assert.equal(screenshotDirFor(path.join(linked, "assets", "demos", "demo-one-pager.html"), { repoRoot }), path.join(repoRoot, "output", "vpk-html", "demo-one-pager", "screenshots"), "a symlinked skill path still counts as the skill");
+	assert.equal(screenshotDirFor(path.join(linked, "assets", "demos", "demo-diagram-bump-chart.html"), { repoRoot }), path.join(repoRoot, "output", "vpk-html", "demo-diagram-bump-chart", "screenshots"), "a symlinked skill path still counts as the skill");
 	const real = await import("./repo-root.mjs");
 	const actualRoot = real.resolveRepoRoot();
 	if (actualRoot) assert.ok(!screenshotDirFor(DEMO).startsWith(SKILL_ROOT), "the default never writes under the skill");

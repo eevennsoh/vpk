@@ -10,7 +10,7 @@ Record the engine in one meta tag. The question that picks it lives in [contract
 <meta name="vpk-figure-engine" content="none|iso-kit|anatomy-hero|both|hairline|anatomy-gl">
 ```
 
-`both` means iso kit plus anatomy hero; it never covers `hairline` or `anatomy-gl` (`FIGURE_ENGINES` in `scripts/figures/check-figures.mjs`). Every engine is built into this skill from vendored or ported upstream code, so never install or load the upstream anatomy, hairline or 3d-assembly-manual skills.
+A story shows one figure kind, a hero or step figures, so its meta is `anatomy-hero` or absent ([contract § Figure engine](contract.md#figure-engine)); the other values record library pages. `both` means iso kit plus anatomy hero on one library page (`assets/demos/demo-figure-engines.html`); it never covers `hairline` or `anatomy-gl` (`FIGURE_ENGINES` in `scripts/figures/check-figures.mjs`). Every engine is built into this skill from vendored or ported upstream code, so never install or load the upstream anatomy, hairline or 3d-assembly-manual skills.
 
 ## 1. Choosing an engine
 
@@ -20,7 +20,7 @@ Record the engine in one meta tag. The question that picks it lives in [contract
 | Authoring cost | a JSON brief, minutes | a hero module: Figure tier 30–90 min, Hero tier 2–4 h | the sum | none: pick an id from `scripts/hairline/figures.mjs` |
 | Weight | no size advisory (`checks-thresholds.json` → `iso` byte keys are `null`); one shared runtime block | no size advisory (`figures.heroWarnBytes` is `null`) | no total cap | no size advisory (`figures.hairline` keys are `null`) |
 | Interaction | select, explode, step or scrub, no tour | a slider (pointer, keys, idle tour) or live-owned input | per figure | each figure’s own pointer answer (riffle also takes arrow keys); no `play` tour |
-| Labels | diagrams: short leaders ending in an ink dot (numbered gutter tags on narrow stages); product-UI scenes: no text ([figure-fidelity.md § 2](figure-fidelity.md)) | nothing inside the drawing; plate corners and legend only outside story explainers ([paper-system.md](paper-system.md)) | per engine | none in the drawing; a mono readout under it |
+| Labels | diagrams: short leaders ending in an ink dot (numbered gutter tags on narrow stages); product-UI scenes: no text ([figure-fidelity.md § 2](figure-fidelity.md)) | nothing inside the drawing; plate corners and legend, which a story’s figure page hides ([paper-system.md](paper-system.md)) | per engine | none in the drawing; a mono readout under it |
 
 Part-count tiers (`figures.parts`): § 2 step 1. With nobody to ask, default per [contract § Figure engine](contract.md#figure-engine).
 
@@ -71,7 +71,7 @@ export const auditOptions = { allow: [], crowd: [], cover: [] };
 | `input.bigStep` | optional, finite > 0, default 5 steps |
 | `stage.pointer` | optional (`null` for keys and tour only); `axis` `"x"` or `"y"`; `from` ≠ `to`, both in `[0, 1]`; `from > to` reverses |
 
-The kit (`createKit()`) gives `k`, `G`, `T`, `A` (vendored iso-kit, lathe, tube, audit), `camera.fit` (always 45/30), `S`/`L`/`D` (solids, lines, dots; halos forced off), `fadedSvg` (stroke-opacity) and `faceTextSvg` (once per hero).
+The kit (`createKit()`) gives `k`, `G`, `T`, `A` (vendored iso-kit, lathe, tube, audit), `camera.fit` (always 45/30), `S`/`L`/`D` (solids, lines, dots; halos forced off), `fadedSvg` (stroke-opacity) and `faceTextSvg` (at most once per hero, and only at a size that renders at 11 px or more at every width where it shows, which B19 measures; the dial carries none, because no size that sits cleanly on its face reaches 11 px even at 1280 px).
 
 `ctx` gives `id root stage svg readout P data kit`, `part(name)`, `model(input)`, `present(state)`, `input` (slider: `min max step rest target touring`), `show(state)` (change-only readout), `offset(el, delta3)` (print-safe transform from rest), `announce(text)` (group role, polite, never from tick), `wake()`, `calm()`, and the helpers `follow`, `spring`, `settle`, `smooth`, `burst`.
 Under `calm` the shown value jumps to the target and the figure still answers input. Live code never calls `requestAnimationFrame`, `IntersectionObserver` or `setInterval`, and never listens on `document`.
@@ -83,10 +83,10 @@ The slider tour starts `delay` after load, visits `stops` every `dwell`, pauses 
 | Upstream | vpk |
 |---|---|
 | colour tones | grayscale: the 29 `--anatomy-*` properties map to vpk tokens (`scripts/anatomy/tokens.mjs`); red, green and blue fall back to the base grey |
-| face tones | the iso kit’s map, tops lightest. Light: top `--surface-raised`, near `--ill-tone1`, far `--ill-tone2`, deeper far `--ill-tone3`. Dark: top `--ill-tone2`, near `--ill-tone1`, far and deeper `--surface-sunken`. B8 compares top and near fills in both themes and checks the order top, near, far, deeper |
+| face tones | the iso kit’s map, tops lightest. Light: top `--surface-raised`, near `--ill-tone1`, far `--ill-tone2`, deeper far `--ill-tone3`. Dark: top `--ill-tone2`, near `--ill-tone1`, far `color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))` (`#2a2b2e`, the iso kit’s dark far side), deeper `--surface-raised`, all above the `#1f1f21` page (they were `--surface-sunken`, below it: T2c). B8 compares top and near fills in both themes and checks the order top, near, far, deeper |
 | halos, blur, gradients, WebGL, 3D turn | none (`fadeLineSvg` throws) |
 | transforms at rest | none: no `transform` or `opacity` attribute at rest; engraved face text and the hint corner hide in print |
-| plate | `1px solid var(--rule)`, 6 px radius, Geist Mono corners on a grid, 0.6 px hairlines (`--vpk-figure-stroke`). The hint wraps beside a long readout and stacks above it at ≤ 560 px (B14 at 320, 390, 600 px). Corner, legend and caption text clears 4.5:1 (B16). The plate’s figure is `display:block !important` so a template’s `figure{display:flex !important}` cannot collapse it (B18) |
+| plate | `1px solid var(--rule)`, 6 px radius, 11 px Geist Mono corners on a grid (upstream sets 10.5 px; figure text never renders under 11 px, B19), 0.6 px hairlines (`--vpk-figure-stroke`). The hint wraps beside a long readout and stacks above it at ≤ 560 px (B14 at 320, 390, 600 px). Corner, legend and caption text clears 4.5:1 (B16). The plate’s figure is `display:block !important` so a page’s `figure{display:flex !important}` cannot collapse it (B18) |
 | drawing size | ≤ 920 px wide and `100vh - 300px` tall, never below 240 px on viewports ≥ 480 px tall; under 480 px the cap is `100vh - 240px`, at least 120 px. Keyboard focus scrolls the plate into view with an 80 px margin (60 px when short) (B17, ten viewports incl. 200% zoom and 844×390) |
 | `ISO_CSS`, `kitScript()` | never pasted: the CSS and runtime blocks are generated and drop vendored declarations the overrides make dead (T11) |
 
@@ -97,7 +97,7 @@ The slider tour starts `delay` after load, visits `stops` every `dwell`, pauses 
 - One CSS and one runtime block per engine. Anatomy rules are scoped to `:where([data-vpk-engine="anatomy-hero"])`; bare `.iso-*` classes are anatomy’s, `vpk-iso-*` the iso kit’s.
 - Each engine keeps its own label grammar and stroke weight (§ 1); tone parity makes one system.
 - Interactive roots carry `data-vpkh-no-lightbox`; static iso figures stay zoomable.
-- Each hero root is one atomic review block (`data-vpk-block`; the inner figure is `data-vpk-review-ignore`), and `build-hero` carries its `data-vpk-id`/`data-vpk-revision` over byte-exact.
+- Each hero root is one atomic review block (`data-vpk-block`; the inner figure is `data-vpk-review-ignore`), and the hero builder carries its `data-vpk-id`/`data-vpk-revision` over byte-exact.
 
 | Wrong | Right |
 |---|---|
@@ -108,18 +108,16 @@ The tell: B2 mixed counts two rAF callbacks, or check-figures A2 warns on the ca
 
 ## 6. Files and commands
 
-`build-hero` writes these region markers; `src` is relative to the document’s folder.
+Pass the hero to `buildStory()` as region markup, never the module itself: `hero` is an empty region whose `src` names the module (relative to the document’s folder), and `player` carries the hero’s `states`, `duration` and optional `loop`. The kit fills the region at build time.
 
 ```html
 <!-- vpk-anatomy-hero:start id="dial" src="_figures/dial.hero.mjs" -->
 <!-- vpk-anatomy-hero:end id="dial" -->
 ```
 
-The builder fills the region (root `div[data-vpk-engine="anatomy-hero"][data-vpk-figure][data-vpk-camera][data-vpk-anatomy-tier][data-vpk-anatomy-parts]`, plate, data island, live script), inserts the meta when absent, and refreshes `<style data-vpk-anatomy-css>` in `<head>` and `<script data-vpk-anatomy-runtime>` before `</body>`.
+`buildStory()` fills the region (root `div[data-vpk-engine="anatomy-hero"][data-vpk-figure][data-vpk-camera][data-vpk-anatomy-tier][data-vpk-anatomy-parts]`, plate, data island, live script), inserts the meta when absent, and refreshes `<style data-vpk-anatomy-css>` in `<head>` and `<script data-vpk-anatomy-runtime>` before `</body>`.
 
 ```bash
-node .agents/skills/vpk-html/scripts/build.mjs --build-hero artifacts/vpk-html/<slug>/<slug>.html --audit
-node .agents/skills/vpk-html/scripts/build.mjs --build-hero artifacts/vpk-html/<slug>/<slug>.html --check
 node .agents/skills/vpk-html/scripts/anatomy/build-hero.mjs --audit-only artifacts/vpk-html/<slug>/_figures/<id>.hero.mjs
 node .agents/skills/vpk-html/scripts/build.mjs --check-figures artifacts/vpk-html/<slug>/<slug>.html --strict
 node .agents/skills/vpk-html/scripts/anatomy/check-lines.mjs artifacts/vpk-html/<slug>/<slug>.html --theme both
@@ -128,7 +126,7 @@ node .agents/skills/vpk-html/scripts/figures/build-engine-demo.mjs --page anatom
 node .agents/skills/vpk-html/scripts/build.mjs --check-iso artifacts/vpk-html/<slug>/<slug>.html --strict   # documents with both engines
 ```
 
-- A failed `--build-hero --audit` writes nothing and exits 1 (“not written”), so no document keeps a hero that failed its audit.
+- `buildStory()` audits every hero (`audit: true` by default); a failed audit throws and writes nothing, so no document keeps a hero that failed its audit. `--audit-only` prints one module’s audit without a document.
 - `check-lines`, `check-runtime` and `build-engine-demo` run Chromium: run them unsandboxed.
 - `assets/demos/demo-figure-engines.html` is the worked example under meta `both`: the iso brief `scripts/figures/briefs/round-trip.json` and the dial hero. Rebuild it whenever the iso kit’s output changes; its table prints measured bytes.
 - The check ids (E1–E3, H1–H8, A1–A7, L1–L2) and their thresholds live in [quality-gates.md](quality-gates.md); read it when a check fails.
@@ -137,7 +135,7 @@ node .agents/skills/vpk-html/scripts/build.mjs --check-iso artifacts/vpk-html/<s
 
 | Check | Passes when |
 |---|---|
-| `--build-hero --audit` | 0 problems |
+| `build-hero.mjs --audit-only` | 0 problems |
 | `check-lines --theme both` | 0 floating ends in light and dark |
 | `--check-figures --strict` | Clean |
 | `check-runtime` | Clean, and you reviewed its contact sheet at 1× and 4× in both themes. It runs B18 (collapsed plate) first; B0 fails a page with no engine root or a step that throws; B6 (no page or console errors) spans the reduced-motion page and both full-motion phases; B10 (reduced motion, settled 1.5 s, 0 rAF calls over 2 s) runs once per theme |
@@ -212,7 +210,7 @@ Ten anatomy machines (afterburner, glory hole, tokamak, plasma cutter, forge, tu
 
 - **Style.** The boot calls `render(host, { theme, tokens })` with `ANATOMY_GL_TOKENS` (`scripts/anatomy-gl/inline.mjs`): every `--anatomy-*` colour points at the vpk ramp (paper, raised surface, tone 1 and 2 sides, `--ill-line` at 100/60/38/20% into paper, mono text) and the lit part takes the iso orange accent. A lit solid’s edge is neutral at rest and accented only while hovered or focused (`ANATOMY_GL_LIT_CSS`, adopted into each shadow root); faceless lit lines keep the accent. Shaders keep upstream’s colours. The figure follows `data-theme` on `<html>` and remounts on a change.
 - **Lifecycle.** A figure holds one or two WebGL contexts; a renderer process keeps about 16 across its tabs and evicts the oldest, which upstream never recovers. Never tear down a focused figure. A light-DOM reserve at the figure’s `ratio` (`figures.mjs`) holds the height before mount and an emptied host keeps its last height, so the page never moves.
-- **Markup.** `figure[data-vpk-engine="anatomy-gl"]` with one host `[data-vpk-anatomy-gl="<slug>"]` (aria-label = the summary) inside the iso ruled frame, house caption below, `data-vpkh-no-lightbox`. The figure draws its own corners and interaction (throttle, drag, keys).
+- **Markup.** `figure[data-vpk-engine="anatomy-gl"]` with one host `[data-vpk-anatomy-gl="<slug>"]` (aria-label = the summary) inside the iso ruled frame, house caption below, `data-vpkh-no-lightbox`. The figure draws its own corners and interaction (throttle, drag, keys); the adopted sheet (`ANATOMY_GL_CORNER_CSS`) lifts upstream’s 10.5 px corners to 11 px, and on a narrow plate (upstream’s `data-narrow`, ≤ 560 px) lays them out on the hero’s grid: figure number and title above the stage, then the hint and the readout, each wrapping inside the frame, where upstream’s nowrap corners ran past it at 320 px; the stage keeps upstream’s width, per-figure margins and top. Upstream’s engraved face text is the figures’ own vendored drawing and is not yet held to the floor: five figures print it, at 7 to 14 px at 1280 px and under 11 px in every one of them at 390 px.
 - **Blocks.** `<style data-vpk-anatomy-gl-css>` in `<head>` and one `<!-- vpk-anatomy-gl:start -->…<!-- vpk-anatomy-gl:end -->` block before `</body>`: an offline esbuild bundle of the page’s figures. check-html skips upstream’s theme tables and run-time SVG inside that script. Meta `content="anatomy-gl"`; `both` does not cover it.
 - **Gallery.** The `GALLERY_PAGES` entry with `engine: "anatomy-gl"` renders all ten from `scripts/anatomy-gl/figures.mjs`.
 
@@ -224,7 +222,7 @@ Ten anatomy machines (afterburner, glory hole, tokamak, plasma cutter, forge, tu
 
 ## 12. Measure frame cost, never cap detail
 
-Keep every part, layer and byte the figure needs to match its reference, and a document may carry several heroes. The runtime byte budgets (§ 9) cover vendored kit code, never figure parts or layers. When motion stutters, measure where the frame goes and fix that path; the fix is never “draw less”. How to draw surface detail cheaply is [figure-fidelity.md](figure-fidelity.md); load it before you add per-surface line work.
+Keep every part, layer and byte the figure needs to match its reference; a story carries one hero. The runtime byte budgets (§ 9) cover vendored kit code, never figure parts or layers. When motion stutters, measure where the frame goes and fix that path; the fix is never “draw less”. How to draw surface detail cheaply is [figure-fidelity.md](figure-fidelity.md); load it before you add per-surface line work.
 
 | Measure | How | Budget |
 |---|---|---|

@@ -335,8 +335,6 @@ test("agents attachment grid mixes simple file icons with source product logos",
 	assert.match(ATTACHMENTS_SECTION_SOURCE, /if \(file\.previewHtml\)/);
 	assert.match(ATTACHMENTS_SECTION_SOURCE, /srcDoc=\{file\.previewHtml\}/);
 	assert.match(ATTACHMENTS_SECTION_SOURCE, /trailingVisual=\{renderAttachmentIcon\(file\)\}/);
-	assert.match(ATTACHMENTS_SECTION_SOURCE, /scrollIntoView\(\{[\s\S]*behavior: "smooth"[\s\S]*block: "center"/);
-	assert.match(ATTACHMENTS_SECTION_SOURCE, /highlightedKey=\{highlightedAttachmentKey\}/);
 	assert.match(ATTACHMENT_PREVIEW_CARD_SOURCE, /const ATTACHMENT_GENERATION_DURATION_SECONDS = 2;/);
 	assert.match(ATTACHMENT_PREVIEW_CARD_SOURCE, /const \[isGenerationActive, setIsGenerationActive\] = useState\(isHighlighted\);/);
 	assert.match(ATTACHMENT_PREVIEW_CARD_SOURCE, /const showGenerationEffect = isGenerationActive;/);
@@ -346,7 +344,6 @@ test("agents attachment grid mixes simple file icons with source product logos",
 	assert.match(ATTACHMENT_PREVIEW_CARD_SOURCE, /duration=\{ATTACHMENT_GENERATION_DURATION_SECONDS\}/);
 	assert.match(ATTACHMENT_PREVIEW_CARD_SOURCE, /generating=\{isGenerationActive\}/);
 	assert.match(ATTACHMENT_PREVIEW_CARD_SOURCE, /onGenerationComplete=\{handleGenerationComplete\}/);
-	assert.match(ATTACHMENTS_SECTION_SOURCE, /highlightedAttachmentKey=\{meta\.highlightedAttachmentKey\}/);
 	assert.match(ATTACHMENT_PREVIEW_CARD_SOURCE, /data-highlighted-attachment=\{isGenerationActive \? "true" : undefined\}/);
 	assert.doesNotMatch(ATTACHMENTS_SECTION_SOURCE, /animate-attachment-added-glow/);
 	assert.doesNotMatch(ATTACHMENT_PREVIEW_CARD_SOURCE, /const showGenerationEffect = isHighlighted \|\| isGenerationActive;/);

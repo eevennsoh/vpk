@@ -12,6 +12,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { ACCENT_FACES, ACCENT_TOKENS_CSS, SHADOW } from "../iso/accent.mjs";
+import { DARK_ACCENT_OVERRIDES, DARK_TONE_OVERRIDES } from "../iso/palette.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, "vendor/packages/hairline/src");
@@ -40,7 +41,9 @@ const paletteVars = palette => Object.entries(palette).map(([key, value]) => `--
 // tone 2. An active part (hairline's `.hi`, which some figures set at rest: the laptop lid, a rail's marked body) takes the iso
 // accent faces and the neutral edge; the darker accent outline is drawn only while the figure is hovered or focused, as on a
 // hovered iso part. A faceless `.hi` stroke (`.nf`: a shackle, a ring) keeps the accent at rest, having no face to carry it.
-// Cast shadows are one flat fill (SHADOW.TONE, dark SHADOW.DARK_TONE) in g[data-hl-shadows], the svg's first child.
+// Cast shadows are one flat fill (SHADOW.TONE, dark SHADOW.DARK_TONE) in g[data-hl-shadows], the svg's first child. In dark the far
+// side is the iso dark far side (DARK_TONE_OVERRIDES.dark, above the page) and an active part's near and far sides the iso dark
+// accent sides (DARK_ACCENT_OVERRIDES), so its far side stays its darkest face; only the shadows lie below the page.
 const SVG = '[data-vpk-engine="hairline"] [data-vpk-hairline] > svg';
 const HOVER = '[data-vpk-engine="hairline"] [data-vpk-hairline]:is(:hover, :focus-visible) > svg';
 const HI = `:is(.hi, .hi + [data-hl-faces] > *)`;
@@ -60,7 +63,9 @@ ${SVG} .dot { fill: var(--ill-line); }
 ${SVG} .dot.m { fill: var(--ill-accent); }
 ${SVG} .dot.off { fill: color-mix(in srgb, var(--ill-line) 25%, var(--paper)); }
 [data-theme="dark"] ${SVG} [data-hl-shadows] path { fill: ${SHADOW.DARK_TONE}; }
-[data-theme="dark"] ${SVG} :is([data-hl-side="r"], [data-hl-tone="r"]):not(${HI}) { fill: var(--surface-sunken); }`;
+[data-theme="dark"] ${SVG} :is([data-hl-side="r"], [data-hl-tone="r"]):not(${HI}) { fill: ${DARK_TONE_OVERRIDES.dark}; }
+[data-theme="dark"] ${SVG} ${HI}:is([data-hl-side="l"], [data-hl-tone="l"]) { fill: ${DARK_ACCENT_OVERRIDES["accent-face"]}; }
+[data-theme="dark"] ${SVG} ${HI}:is([data-hl-side="r"], [data-hl-tone="r"]) { fill: ${DARK_ACCENT_OVERRIDES["accent-shade"]}; }`;
 
 // The plate around a figure: the iso kit's frame (iso/runtime-css .vpk-iso-frame and .vpk-iso-plate__foot): a ruled box on
 // the paper, the stage at upstream's 5:4, a mono readout in the foot, and the caption below in the house figcaption style.

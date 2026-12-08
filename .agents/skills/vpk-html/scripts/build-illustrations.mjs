@@ -4,7 +4,6 @@
  *
  *   node .agents/skills/vpk-html/scripts/build-illustrations.mjs            # brief exemplars only (unsandboxed write)
  *   node .agents/skills/vpk-html/scripts/build-illustrations.mjs --check    # exit 1 if a brief exemplar drifted
- *   node .agents/skills/vpk-html/scripts/build-illustrations.mjs --legacy   # also rewrite the 5 hand SVG exemplars
  *
  * BRIEF_EXAMPLES are iso-kit briefs (scripts/iso/briefs/*.json): buildFigure() → illustrationPage()
  * (figures/page.mjs) → the ws0 runtime pipeline per target, written to assets/illustrations/<slug>.html
@@ -12,10 +11,8 @@
  * assets/demos/demo-illustration-gallery.html (one inlined iso block, a distinct FIG_nnn per figure), with links to
  * GALLERY_PAGES: assets/demos/demo-illustration-gallery-<source>-<group>.html. An exemplar with a `gallery` key
  * appears only on that gallery page (no standalone page); a page over the data-URL viewer budget warns and still builds.
+ * An exemplar with `hub: false` gets its standalone pages but stays off the hub (the index's Illustrations section).
  * Every output passes check-html and the iso audit before anything is written.
- * LEGACY_EXAMPLES are the five v1 hand SVGs. They are maintained in place by
- * build.mjs --refresh-library; --legacy regenerates them and warns, because the committed copies
- * have drifted from this source (ws0 V9: about −13,000 lines). They keep their paths and markup.
  * Finish with: node .agents/skills/vpk-html/scripts/build.mjs --refresh-library (barrier step).
  */
 
@@ -74,6 +71,43 @@ export const BRIEF_EXAMPLES = Object.freeze([
 		title: "Anatomy of a card",
 		summary: "A UI card pulled apart into its interface layers: surface, media, text block, action button and focus ring. Select a layer to lift it out; the primary button is the part to watch.",
 	},
+	// The index's Illustrations section: one figure per library role (CHEATSHEET.md, Objects, assemblies and mechanisms).
+	// `hub: false` keeps them off the iso gallery hub, so the index keeps its two illustration sections.
+	{
+		slug: "isometric-device",
+		brief: "iso/briefs/isometric-device.json",
+		title: "Anatomy of a handheld device",
+		hub: false,
+		summary: "A handheld device lying flat: a rounded shell with the screen set into its top, a direction pad and two buttons beside it, and a port rail on its near end. Hover a part to lift it; the screen is the part to watch.",
+	},
+	{
+		slug: "exploded-assembly",
+		brief: "iso/briefs/exploded-assembly.json",
+		title: "Anatomy of a keyboard key",
+		hub: false,
+		summary: "One key of a keyboard pulled apart along its press axis: keycap, stem, spring, switch housing, plate and circuit board. Hover to pull it further apart; the orange stem is the one part that moves when the key is pressed.",
+	},
+	{
+		slug: "annotated-mechanism",
+		brief: "iso/briefs/annotated-mechanism.json",
+		title: "A belt drive between two pulleys",
+		hub: false,
+		summary: "A motor turns a small drive pulley, and a belt carries the turn to a driven pulley twice its size on a bearing block, 140 mm away. Hover a part to lift it; the driven pulley is the part to watch.",
+	},
+	{
+		slug: "cutaway-section",
+		brief: "iso/briefs/cutaway-section.json",
+		title: "Inside a power cable",
+		hub: false,
+		summary: "A length of power cable with its outer sheath cut open along the top, so the three cores inside it show: live, neutral and earth. Hover a part to lift it; the live core is the part to watch.",
+	},
+	{
+		slug: "isometric-pipeline",
+		brief: "iso/briefs/isometric-pipeline.json",
+		title: "A three-stage content pipeline",
+		hub: false,
+		summary: "Three modules on a rail: a source holding a stack of files, a transform module and a deliver module with the packed bundle on top, joined by arrows. Hover a module to lift it; the transform module is the part to watch.",
+	},
 	// Recreations of the anatomy collection (an-*). `gallery` names the gallery page that shows each one
 	// (GALLERY_PAGES); these get no standalone page, so the demos folder stays small. The hairline pages render the
 	// vendored hairline figures themselves (hairline/figures.mjs), not briefs.
@@ -128,131 +162,21 @@ export const BRIEF_EXAMPLES = Object.freeze([
 	{ slug: "iso-td-pixels", brief: "iso/briefs/td-pixels.json", title: "Teardown of display pixels", gallery: "teardown", summary: "The teardown skill's concept of layered pixels: backlight, rear polariser, transistor grid, liquid crystal, black matrix, the red, green and blue filters and the cover glass, each lifted off the one below." },
 ]);
 
-export const LEGACY_EXAMPLES = Object.freeze([
-	{
-		slug: "isometric-device",
-		title: "Isometric Device",
-		summary: "An isometric hardware shell using the grayscale figure ramp for faces, edges, and labels.",
-		svg: `\t\t<svg data-vpk-illustration viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric device shell with labeled screen, base, and connector rail.">
-\t\t\t<path d="M170 132 390 64 552 136 332 214Z" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M332 214 552 136 552 264 332 342Z" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M170 132 332 214 332 342 170 258Z" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M228 148 390 100 494 144 332 198Z" fill="var(--paper)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M252 232 302 256M252 250 302 274M252 268 302 292" stroke="var(--ill-hatch)" stroke-width="2"/>
-\t\t\t<path d="M426 246h82M426 264h60M426 282h72" stroke="var(--ill-line)" stroke-dasharray="24 6"/>
-\t\t\t<path d="M116 110h94" stroke="var(--ill-line)" stroke-dasharray="24 6"/>
-\t\t\t<path d="M210 110 196 102v16Z" fill="var(--ill-line)"/>
-\t\t\t<text x="72" y="114" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">screen</text>
-\t\t\t<path d="M556 304c34 0 42-18 64-18" stroke="var(--ill-line)"/>
-\t\t\t<text x="626" y="290" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">rail</text>
-\t\t</svg>`,
-	},
-	{
-		slug: "exploded-assembly",
-		title: "Exploded Assembly",
-		summary: "An exploded component stack with indefinite SMIL transforms started only when motion is allowed.",
-		svg: `\t\t<svg data-vpk-illustration data-vpk-smil-stagger="90" viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exploded assembly with three isometric plates moving into assembled position.">
-\t\t\t<g>
-\t\t\t\t<path d="M180 158 350 104 520 158 350 220Z" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-\t\t\t\t<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="240ms" values="0 -46; 0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-\t\t\t</g>
-\t\t\t<g>
-\t\t\t\t<path d="M180 216 350 162 520 216 350 278Z" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-\t\t\t\t<path d="M250 218h200" stroke="var(--ill-hatch)" stroke-width="2" stroke-dasharray="10 10"/>
-\t\t\t\t<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="240ms" values="0 0; 0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-\t\t\t</g>
-\t\t\t<g>
-\t\t\t\t<path d="M180 274 350 220 520 274 350 336Z" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-\t\t\t\t<animateTransform attributeName="transform" type="translate" begin="indefinite" dur="240ms" values="0 46; 0 0" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-\t\t\t</g>
-\t\t\t<path d="M112 158h60M112 216h60M112 274h60" stroke="var(--ill-line)" stroke-dasharray="24 6"/>
-\t\t\t<text x="66" y="162" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">top</text>
-\t\t\t<text x="52" y="220" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">core</text>
-\t\t\t<text x="44" y="278" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">base</text>
-\t\t</svg>`,
-	},
-	{
-		slug: "annotated-mechanism",
-		title: "Annotated Mechanism",
-		summary: "Dimension lines, leader curls, and compact mono labels for a compact mechanism diagram.",
-		svg: `\t\t<svg data-vpk-illustration viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Annotated mechanism with dimension line, curled leader, actuator, and guide rail.">
-\t\t\t<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--ill-line)"/></marker></defs>
-\t\t\t<rect x="180" y="164" width="300" height="82" rx="8" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M208 204h242" stroke="var(--ill-hatch)" stroke-width="2" stroke-dasharray="12 10"/>
-\t\t\t<circle cx="268" cy="204" r="34" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-\t\t\t<circle cx="396" cy="204" r="34" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M268 204h128" stroke="var(--ill-line)" stroke-width="2.5"/>
-\t\t\t<path d="M180 286h300" stroke="var(--ill-line)" stroke-dasharray="24 6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-\t\t\t<path d="M180 252v50M480 252v50" stroke="var(--ill-line)"/>
-\t\t\t<text x="330" y="312" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">300 unit span</text>
-\t\t\t<path d="M520 154c34-18 52 2 40 22-10 16 8 28 36 20" stroke="var(--ill-line)"/>
-\t\t\t<text x="602" y="202" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">curl leader</text>
-\t\t</svg>`,
-	},
-	{
-		slug: "hatched-cross-section",
-		title: "Hatched Cross Section",
-		summary: "A cutaway panel using bundled hatch strokes and two-tone faces without gradients.",
-		svg: `\t\t<svg data-vpk-illustration viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hatched cross section with outer shell, inner channel, and material layers.">
-\t\t\t<path d="M160 108h400v190H160Z" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M212 156h296v94H212Z" fill="var(--paper)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M176 126 248 298M206 126 278 298M236 126 308 298M266 126 338 298M296 126 368 298M326 126 398 298M356 126 428 298M386 126 458 298M416 126 488 298M446 126 518 298" stroke="var(--ill-hatch)" stroke-width="2"/>
-\t\t\t<path d="M212 156h296v24H212Z" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M212 226h296v24H212Z" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M520 152h76" stroke="var(--ill-line)" stroke-dasharray="24 6"/>
-\t\t\t<text x="604" y="156" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">layer A</text>
-\t\t\t<path d="M520 240h76" stroke="var(--ill-line)" stroke-dasharray="24 6"/>
-\t\t\t<text x="604" y="244" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">layer B</text>
-\t\t</svg>`,
-	},
-	{
-		slug: "isometric-pipeline",
-		title: "Isometric Pipeline",
-		summary: "A remixable architecture-pipeline illustration with modules, flow arrows, and shaded joins.",
-		svg: `\t\t<svg data-vpk-illustration viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric pipeline connecting source, transform, model, and delivery modules.">
-\t\t\t<defs><marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--ill-line)"/></marker></defs>
-\t\t\t<path d="M90 170 174 132 258 170 174 210Z" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M280 170 364 132 448 170 364 210Z" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M470 170 554 132 638 170 554 210Z" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M174 210v58L90 226v-56M174 268l84-42v-56" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M364 210v58l-84-42v-56M364 268l84-42v-56" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M554 210v58l-84-42v-56M554 268l84-42v-56" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-\t\t\t<path d="M248 204h58M438 204h58" stroke="var(--ill-line)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
-\t\t\t<path d="M136 226h78M326 226h78M516 226h78" stroke="var(--ill-hatch)" stroke-width="2" stroke-dasharray="12 10"/>
-\t\t\t<text x="174" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">source</text>
-\t\t\t<text x="364" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">transform</text>
-\t\t\t<text x="554" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">deliver</text>
-\t\t</svg>`,
-	},
-]);
-
 const targetsFor = slug => [path.join(ILLUSTRATIONS, `${slug}.html`), path.join(DEMOS, `demo-illustration-${slug}.html`)];
 
-// The v1 page body: the hand SVG inside a framed figure with the summary as its caption.
-function legacyFigureHtml({ svg, summary }) {
-	return `\t<figure class="figure-frame">\n${svg}\n\t\t<figcaption class="caption">${summary}</figcaption>\n\t</figure>`;
-}
-
-async function renderExample(example, kind) {
+async function renderExample(example) {
 	const { applyRuntimePipeline } = await import("./runtime/pipeline.mjs");
 	const { validateHtmlString } = await import("./check-html.mjs");
-	let base;
-	if (kind === "brief") {
-		const built = await buildFigure({ brief: path.join(__dirname, example.brief), runtime: false, slug: example.slug, title: example.title, summary: example.summary });
-		const errors = built.findings.filter(finding => finding.severity === "error");
-		if (errors.length) throw new Error(`${example.slug}: iso audit errors: ${errors.map(f => `${f.rule} ${f.message}`).join("; ")}`);
-		base = built.html;
-	} else {
-		base = illustrationPage({ slug: example.slug, title: example.title, summary: example.summary, figureHtml: legacyFigureHtml(example) });
-	}
+	const built = await buildFigure({ brief: path.join(__dirname, example.brief), runtime: false, slug: example.slug, title: example.title, summary: example.summary });
+	const buildErrors = built.findings.filter(finding => finding.severity === "error");
+	if (buildErrors.length) throw new Error(`${example.slug}: iso audit errors: ${buildErrors.map(f => `${f.rule} ${f.message}`).join("; ")}`);
+	const base = built.html;
 	return targetsFor(example.slug).map(filePath => {
 		const html = applyRuntimePipeline(base, { filePath });
 		const failures = validateHtmlString(html, filePath).failures;
 		if (failures.length) throw new Error(`${path.relative(process.cwd(), filePath)} fails check-html:\n  - ${failures.join("\n  - ")}`);
-		if (kind === "brief") {
-			const errors = auditHtml(html).findings.filter(finding => finding.severity === "error");
-			if (errors.length) throw new Error(`${path.relative(process.cwd(), filePath)}: iso audit errors after the pipeline`);
-		}
+		const errors = auditHtml(html).findings.filter(finding => finding.severity === "error");
+		if (errors.length) throw new Error(`${path.relative(process.cwd(), filePath)}: iso audit errors after the pipeline`);
 		return { filePath, html };
 	});
 }
@@ -408,7 +332,7 @@ async function renderAnatomyGlPage({ slug, title, summary, eyebrow, nav }) {
 }
 
 export async function renderGallery() {
-	return renderGalleryPage({ slug: GALLERY.slug, title: GALLERY.title, summary: GALLERY.summary, examples: coreExamples(), eyebrow: "technical illustration · iso kit gallery", nav: galleryNav(GALLERY.slug) });
+	return renderGalleryPage({ slug: GALLERY.slug, title: GALLERY.title, summary: GALLERY.summary, examples: coreExamples().filter(example => example.hub !== false), eyebrow: "technical illustration · iso kit gallery", nav: galleryNav(GALLERY.slug) });
 }
 
 export async function renderGalleryPages() {
@@ -428,26 +352,23 @@ export async function renderGalleryPages() {
 }
 
 /** Builds every output in memory: [{ filePath, html }]. */
-export async function buildIllustrations({ legacy = false } = {}) {
+export async function buildIllustrations() {
 	const outputs = [];
-	for (const example of coreExamples()) outputs.push(...(await renderExample(example, "brief")));
+	for (const example of coreExamples()) outputs.push(...(await renderExample(example)));
 	outputs.push(await renderGallery(), ...(await renderGalleryPages()));
-	if (legacy) for (const example of LEGACY_EXAMPLES) outputs.push(...(await renderExample(example, "legacy")));
 	return outputs;
 }
 
 export async function main(argv = process.argv.slice(2)) {
-	const unknown = argv.filter(arg => !["--check", "--legacy"].includes(arg));
+	const unknown = argv.filter(arg => arg !== "--check");
 	if (unknown.length) {
-		console.error(`unknown argument ${unknown[0]}\nUsage: build-illustrations.mjs [--check] [--legacy]`);
+		console.error(`unknown argument ${unknown[0]}\nUsage: build-illustrations.mjs [--check]`);
 		return 2;
 	}
 	const check = argv.includes("--check");
-	const legacy = argv.includes("--legacy");
-	if (legacy && !check) console.warn("warn --legacy rewrites the 5 v1 exemplars from this source; the committed copies are maintained by --refresh-library and will drift (ws0 V9). Review the diff before keeping it.");
 	let outputs;
 	try {
-		outputs = await buildIllustrations({ legacy });
+		outputs = await buildIllustrations();
 	} catch (error) {
 		console.error(`✗ ${error.message}`);
 		return 1;
@@ -466,7 +387,7 @@ export async function main(argv = process.argv.slice(2)) {
 		if (changed) fs.writeFileSync(filePath, html, "utf8");
 		console.log(`${changed ? "wrote" : "unchanged"} ${rel(filePath)}`);
 	}
-	console.log(`${BRIEF_EXAMPLES.length + (legacy ? LEGACY_EXAMPLES.length : 0)} technical illustration exemplar(s), the gallery hub and ${GALLERY_PAGES.length} gallery pages generated from ${rel(__dirname)}; finish with build.mjs --refresh-library`);
+	console.log(`${BRIEF_EXAMPLES.length} technical illustration exemplar(s), the gallery hub and ${GALLERY_PAGES.length} gallery pages generated from ${rel(__dirname)}; finish with build.mjs --refresh-library`);
 	return 0;
 }
 

@@ -110,10 +110,10 @@
 	--meta-text: #6b6e76;
 	--review-meta: #6b6e76;
 	--heat0: #f0f1f2;
-	--heat1: #dddee1;
-	--heat2: #8c8f97;
-	--heat3: #6b6e76;
-	--heat4: #505258;
+	--heat1: #b7b9be;
+	--heat2: #505258;
+	--heat3: #3b3d42;
+	--heat4: #1e1f21;
 	--link: #292a2e;
 	--link-pressed: #292a2e;
 	--selected: #e9f2fe;
@@ -220,11 +220,11 @@
 	--search-focus: #8fb8f6;
 	--meta-text: #96999e;
 	--review-meta: #96999e;
-	--heat0: #303134;
-	--heat1: #4b4d51;
-	--heat2: #63666b;
-	--heat3: #96999e;
-	--heat4: #a9abaf;
+	--heat0: #2b2b2e;
+	--heat1: #3d3f43;
+	--heat2: #a9abaf;
+	--heat3: #bfc1c4;
+	--heat4: #e2e3e4;
 	--link: #cecfd2;
 	--link-pressed: #cecfd2;
 	--selected: #1c2b42;
@@ -322,22 +322,6 @@
 	}
 }
 
-@keyframes vpk-slide-in {
-	from {
-		opacity: 0;
-		transform: var(--vpk-slide-enter-from, translateX(24px));
-	}
-	to {
-		opacity: 1;
-		transform: var(--vpk-slide-enter-to, translateX(0));
-	}
-}
-
-@keyframes vpk-slide-out {
-	from { opacity: 1; }
-	to { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 	from { stroke-dashoffset: var(--vpk-draw-length, 1); }
 	to { stroke-dashoffset: 0; }
@@ -429,9 +413,147 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
+}
+
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
+/* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
+   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
+   outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
+   hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
+   leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
+   drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+	transition:
+		fill 140ms var(--ease-out),
+		stroke 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
+	fill: var(--ill-accent);
+	pointer-events: visibleFill;
+	stroke: var(--ill-line);
+	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
+	stroke-width: 1;
+	stroke-linejoin: round;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+	stroke-width: 2.5;
+}
+
+/* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
+.vpk-chart [data-vpk-casing] {
+	fill: none;
+	pointer-events: none;
+	stroke: transparent;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
+	stroke: var(--ill-line);
+	stroke-width: 4.5;
+}
+
+/* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
+   of that point's ink edge, or of a line's or cell's casing and accent stroke, so a mark drawn later never covers half of the
+   cue where marks touch. Geometry and stroke width come from the mark; the paint is set here, never a fill or the pointer. */
+.vpk-chart [data-vpk-edge] {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--ill-line);
+}
+
+.vpk-chart [data-vpk-edge="accent"] {
+	stroke: var(--ill-accent);
+}
+
+/* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
+   neighbours leave, without ever covering a mark. */
+.vpk-chart [data-vpk-hit-area] {
+	fill: transparent;
+	pointer-events: all;
+	stroke: none;
+}
+
+/* The pressed-button scale is for HTML buttons; a chart point is an SVG mark and never moves when pressed. */
+.vpk-chart [data-vpk-point]:active {
+	transform: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
+	fill: var(--ill-accent-ink);
+}
+
+/* Everything drawn outside the points (labels, axes, grid, bands, focal outlines) passes the pointer to the marks and hit areas
+   below, so only a point or its hit area ever answers it: a decoration painted over the hit layer would cut a point's target.
+   The hit layer itself passes it too; its areas take it back (pointer-events: all above). */
+.vpk-chart[data-vpk-chart-look="flat"] :not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point]), [data-vpk-hit-area]) {
+	pointer-events: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+
+/* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
+   (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
+   drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
+.chart-figure[data-vpk-scroll]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+.chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
+	align-self: stretch;
+	left: 0;
+	max-width: none;
+	position: sticky;
+}
+
+.vpk-chart-scroll-hint {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 0 0 8px;
+	text-align: left;
+}
+
+.vpk-chart-scroll-hint[hidden],
+.chart-figure[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back,
+.chart-figure[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on {
+	display: none;
 }
 
 .vpk-chart-draw {
@@ -469,10 +591,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -514,9 +638,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 a,
 button,
 summary,
-[role="button"],
-.toc a,
-.demo-row {
+[role="button"] {
 	transition:
 		background-color var(--vpk-dur-fast) var(--ease-out),
 		border-color var(--vpk-dur-fast) var(--ease-out),
@@ -528,8 +650,7 @@ summary,
 }
 
 button:active,
-[role="button"]:active,
-.demo-row:active {
+[role="button"]:active {
 	transform: scale(0.97);
 }
 
@@ -545,11 +666,6 @@ button:active,
 	body[data-vpk-motion] *::after {
 		animation-duration: 200ms !important;
 		transition-duration: 200ms !important;
-	}
-
-	body[data-vpk-motion] .slide.is-active,
-	body[data-vpk-motion] .slide.is-leaving {
-		transform: var(--vpk-slide-enter-to, none) !important;
 	}
 
 	.vpk-chart-draw {
@@ -588,17 +704,7 @@ button:active,
 }
 
 /* algebrica component vocabulary */
-/* Prose rhythm scale: base 8px. Eyebrow gap 40, heading after content 48/40/32,
-   heading bottom 32/24/16, paragraph gap 24, section gap 56. */
-.post-header {
-	margin-bottom: 56px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
+.eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
 	font-size: 12px;
@@ -607,117 +713,6 @@ button:active,
 	line-height: 1.4;
 	margin-bottom: 40px;
 	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 28px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 56px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 56px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 26px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 32px;
-	text-align: left;
-}
-
-.post-section h3 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 19px;
-	font-weight: 500;
-	line-height: 1.35;
-	margin: 0 0 24px;
-	text-align: left;
-}
-
-.post-section h4,
-.post-section h5,
-.post-section h6 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 16px;
-	text-align: left;
-}
-
-.post-section > * + h2 {
-	margin-top: 48px;
-}
-
-.post-section > * + h3 {
-	margin-top: 40px;
-}
-
-.post-section > * + h4,
-.post-section > * + h5,
-.post-section > * + h6 {
-	margin-top: 32px;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 24px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
 }
 
 a,
@@ -733,15 +728,8 @@ a:hover {
 	color: var(--ink);
 }
 
-.post-content a,
-.post-section a,
-.prose a,
 article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
+.module-index-post__title a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
@@ -749,62 +737,32 @@ article a,
 	text-underline-offset: 4px;
 }
 
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
 article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
+.module-index-post__title a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
 article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
+.module-index-post__title a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
 .eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
 .sidebar-list a,
 .sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
+footer a {
 	text-decoration-line: none;
 }
 
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
 .eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
 .sidebar-list a:hover,
 .sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
+footer a:hover {
 	color: var(--muted-text);
 }
 
@@ -816,8 +774,7 @@ button:focus-visible,
 	outline: 0;
 }
 
-table,
-.kami-table {
+table {
 	border: 1px solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
@@ -829,9 +786,7 @@ table,
 }
 
 th,
-td,
-.kami-table th,
-.kami-table td {
+td {
 	border: 1px solid var(--rule);
 	padding: 8px 12px;
 	text-align: center;
@@ -839,27 +794,21 @@ td,
 	white-space: nowrap;
 }
 
-th,
-.kami-table th {
+th {
 	background: var(--table-header);
 	font-weight: 500;
 }
 
-figure,
-.pb-svg {
+figure {
+	align-items: center;
 	display: flex;
+	flex-direction: column;
 	justify-content: center;
 	margin: 0 0 30px;
 	text-align: center;
 }
 
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
+figure > svg {
 	display: block;
 	height: auto;
 	max-width: 100%;
@@ -872,20 +821,6 @@ figcaption {
 	margin-top: 12px;
 	max-width: 62ch;
 	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
 }
 
 .module-index__title {
@@ -962,134 +897,6 @@ blockquote .MathJax {
 	white-space: nowrap;
 }
 
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
 button {
 	align-items: center;
 	background: transparent;
@@ -1108,129 +915,18 @@ button {
 		opacity var(--vpk-dur-fast) var(--ease-out);
 }
 
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 40px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
 /* vpk compact page tier */
 @media screen and (max-width: 840px) {
 	html {
 		background: var(--paper-background);
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+	/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+	html body:not([data-vpk-chrome]) {
 		max-width: 100% !important;
 		min-width: 0 !important;
 		overflow-x: hidden;
 		padding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-		width: 100% !important;
-	}
-
-	body[data-vpk-motion="deck"] {
-		max-width: 100% !important;
 		width: 100% !important;
 	}
 
@@ -1243,10 +939,10 @@ button {
 		min-width: 0 !important;
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+	html body:not([data-vpk-chrome]) .page,
+	html body:not([data-vpk-chrome]) .sheet,
+	html body:not([data-vpk-chrome]) .doc-page,
+	html body:not([data-vpk-chrome]) .document-page {
 		padding-left: var(--page-pad-x-compact) !important;
 		padding-right: var(--page-pad-x-compact) !important;
 	}
@@ -1263,11 +959,6 @@ button {
 	pre,
 	code {
 		overflow-wrap: anywhere;
-	}
-
-	.post-section,
-	.post-paragraph-content {
-		text-align: left;
 	}
 }
 
@@ -1341,7 +1032,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1351,11 +1041,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2227,49 +1921,7 @@ section,
 /* vpk-algebrica-v2:end */
 
 /* vpk presentation mode */
-.speaker-notes {
-	display: none !important;
-}
-
 @media screen {
-	body[data-vpk-motion="deck"] {
-		background: var(--paper-background);
-		overflow: hidden;
-	}
-
-	body[data-vpk-motion="deck"] main {
-		height: 100vh;
-		padding: 0;
-		position: relative;
-		width: 100vw;
-	}
-
-	body[data-vpk-motion="deck"] .slide {
-		--vpk-slide-rest-transform: translate(-50%, -50%) scale(var(--vpk-slide-scale, 1));
-		--vpk-slide-enter-from: translate(calc(-50% + 24px), -50%) scale(var(--vpk-slide-scale, 1));
-		--vpk-slide-enter-to: var(--vpk-slide-rest-transform);
-		display: none;
-		left: 50%;
-		position: absolute;
-		top: 50%;
-		transform: var(--vpk-slide-rest-transform);
-		transform-origin: center center;
-	}
-
-	body[data-vpk-motion="deck"]:not([data-vpk-deck-ready="true"]) .slide:first-of-type,
-	body[data-vpk-motion="deck"] .slide.is-active {
-		display: block;
-	}
-
-	body[data-vpk-motion="deck"] .slide.is-active {
-		animation: vpk-slide-in var(--vpk-dur-enter) var(--ease-out) both;
-	}
-
-	body[data-vpk-motion="deck"] .slide.is-leaving {
-		animation: vpk-slide-out var(--vpk-dur-slide-out) var(--ease-out) both;
-	}
-
-	.vpk-slide-counter,
 	.docnav-controls {
 		align-items: center;
 		backdrop-filter: blur(10px);
@@ -2289,7 +1941,6 @@ section,
 		z-index: 2147483001;
 	}
 
-	.vpk-slide-counter button,
 	.docnav-controls button {
 		align-items: center;
 		background: transparent;
@@ -2307,13 +1958,10 @@ section,
 		width: 24px;
 	}
 
-	.vpk-slide-counter button svg,
 	.docnav-controls button svg {
 		display: block;
 	}
 
-	.vpk-slide-counter button:hover,
-	.vpk-slide-counter button:focus-visible,
 	.docnav-controls button:hover,
 	.docnav-controls button:focus-visible {
 		background: var(--vpk-control-surface-hover, var(--accent-soft));
@@ -2321,13 +1969,11 @@ section,
 		outline: none;
 	}
 
-	.vpk-slide-counter button:disabled,
 	.docnav-controls button:disabled {
 		cursor: default;
 		opacity: 0.35;
 	}
 
-	.vpk-nav-counter,
 	.docnav-counter {
 		color: var(--vpk-control-text, var(--muted-text));
 		font-family: var(--font-mono);
@@ -2361,14 +2007,11 @@ section,
 
 	.vpk-nav-progress__arc {
 		fill: none;
-		stroke-width: 1;
-	}
-
-	.vpk-nav-progress__arc {
 		stroke: var(--ink);
 		stroke-dasharray: var(--vpk-progress-circumference, 72.26);
 		stroke-dashoffset: var(--vpk-progress-offset, 72.26);
 		stroke-linecap: round;
+		stroke-width: 1;
 		opacity: 0;
 		transition: stroke-dashoffset 180ms var(--ease-out);
 	}
@@ -2391,78 +2034,6 @@ section,
 		filter: none !important;
 		transform: translateY(-2px) !important;
 	}
-
-	html[data-vpk-presenter="true"],
-	html[data-vpk-presenter="true"] body {
-		height: 100%;
-		overflow: hidden;
-	}
-
-	body.vpk-presenter-window {
-		background: var(--paper-background);
-		color: var(--ink);
-		font-family: var(--font-body);
-	}
-
-	.vpk-presenter {
-		display: grid;
-		gap: 24px;
-		grid-template-columns: minmax(0, 1fr) minmax(280px, 0.44fr);
-		height: 100vh;
-		padding: 24px;
-	}
-
-	.vpk-presenter-preview,
-	.vpk-presenter-notes {
-		background: var(--surface-raised);
-		border: 1px solid var(--rule);
-		box-shadow: var(--shadow);
-		min-width: 0;
-		padding: 18px;
-	}
-
-	.vpk-presenter-preview-frame {
-		align-items: center;
-		aspect-ratio: 280 / 158;
-		background: var(--paper);
-		border: 1px solid var(--rule);
-		display: flex;
-		justify-content: center;
-		overflow: hidden;
-	}
-
-	.vpk-presenter-preview-frame .slide {
-		display: block !important;
-		position: static !important;
-		transform: scale(0.28) !important;
-		transform-origin: center center !important;
-	}
-
-	.vpk-presenter-kicker {
-		color: var(--muted-text);
-		font-family: var(--font-body);
-		font-size: 13px;
-		letter-spacing: 0;
-		margin-bottom: 10px;
-		text-transform: none;
-	}
-
-	.vpk-presenter-notes-text {
-		font-size: 22px;
-		line-height: 1.45;
-		white-space: pre-wrap;
-	}
-
-	.vpk-presenter-timer {
-		color: var(--muted-text);
-		font-family: var(--font-mono);
-		font-size: 14px;
-		margin-top: 20px;
-	}
-
-	body.vpk-presenter-window .vpk-theme-toggle {
-		display: none !important;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2472,21 +2043,14 @@ section,
 }
 
 @media print {
-	.speaker-notes,
-	.vpk-slide-counter,
-	.docnav-controls,
-	.vpk-presenter {
+	.docnav-controls {
 		display: none !important;
 	}
 
-	body[data-vpk-motion="deck"] .slide,
 	body[data-vpk-docnav] main > section {
 		animation: none !important;
 		transition: none !important;
 		transform: none !important;
-	}
-
-	body[data-vpk-docnav] main > section {
 		opacity: 1 !important;
 		filter: none !important;
 	}
@@ -2497,139 +2061,619 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">population pyramid · vpk-html diagram</p>
-    <h1>Mill City is widest in the 30-39 age band.</h1>
+    <h1>Mill City is widest in the 30–39 age band.</h1>
 
     <!-- ============================================================
          DATA START
-         Population pyramid: mirrored horizontal bars with two toggleable
-         series, direct axis labels, and one focal age-band annotation.
+         Share of total population by age band and sex, 0–10% each side. One accent: the 30–39 band, both sides labelled with their shares.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="population-pyramid-scaffold" class="vpk-chart" data-vpk-chart aria-label="population pyramid showing Mill City population share by age and sex" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
+      <svg id="population-pyramid-scaffold" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Population pyramid of Mill City’s population share by age band, men left and women right" viewBox="0 0 680 372" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g aria-hidden="true">
-          <line x1="340" y1="58" x2="340" y2="324" stroke="var(--ill-line)" stroke-width="0.9"/>
-          <line x1="130" y1="324" x2="550" y2="324" stroke="var(--ill-line)" stroke-width="0.8"/>
-          <line x1="235" y1="58" x2="235" y2="324" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="445" y1="58" x2="445" y2="324" stroke="var(--ill-guide-dashed)" stroke-width="0.5" stroke-dasharray="3 4"/>
-          <line x1="130" y1="58" x2="130" y2="324" stroke="var(--ill-guide)" stroke-width="0.5"/>
-          <line x1="550" y1="58" x2="550" y2="324" stroke="var(--ill-guide)" stroke-width="0.5"/>
-          <text x="130" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
-          <text x="235" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
-          <text x="340" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
-          <text x="445" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
-          <text x="550" y="346" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
-          <text x="214" y="40" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Men</text>
-          <text x="466" y="40" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Women</text>
-          <text x="340" y="374" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" text-anchor="middle">SHARE OF TOTAL POPULATION</text>
+          <line x1="196" y1="66" x2="196" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="484" y1="66" x2="484" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="196" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
+          <text x="484" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">5</text>
+          <line x1="76" y1="66" x2="76" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <line x1="604" y1="66" x2="604" y2="316" stroke="var(--ill-guide)" stroke-width="0.5"/>
+          <text x="76" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
+          <text x="604" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10%</text>
+          <line x1="316" y1="66" x2="316" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <line x1="364" y1="66" x2="364" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+          <text x="316" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="364" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0</text>
+          <text x="340" y="358" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Share of total population</text>
+          <text x="196" y="52" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Men</text>
+          <text x="484" y="52" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Women</text>
+          <text x="340" y="87" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">70+</text>
+          <text x="340" y="117" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">60–69</text>
+          <text x="340" y="147" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">50–59</text>
+          <text x="340" y="177" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">40–49</text>
+          <text x="340" y="207" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">30–39</text>
+          <text x="340" y="237" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">20–29</text>
+          <text x="340" y="267" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">10–19</text>
+          <text x="340" y="297" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">0–9</text>
         </g>
-
-        <g aria-hidden="true">
-          <text x="340" y="76" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">70+</text>
-          <text x="340" y="110" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">60-69</text>
-          <text x="340" y="144" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">50-59</text>
-          <text x="340" y="178" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">40-49</text>
-          <text x="340" y="212" fill="var(--focal)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">30-39</text>
-          <text x="340" y="246" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">20-29</text>
-          <text x="340" y="280" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">10-19</text>
-          <text x="340" y="314" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">0-9</text>
+        <g data-series="men" aria-label="Men by age band">
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-series="men" data-vpk-point aria-label="Men aged 70 plus: 3.2% of the population" data-tooltip="Men · 70+ · 3.2%" x="239.2" y="72" width="76.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-series="men" data-vpk-point aria-label="Men aged 60 to 69: 4.2% of the population" data-tooltip="Men · 60–69 · 4.2%" x="215.2" y="102" width="100.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-series="men" data-vpk-point aria-label="Men aged 50 to 59: 5.4% of the population" data-tooltip="Men · 50–59 · 5.4%" x="186.4" y="132" width="129.6" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-series="men" data-vpk-point aria-label="Men aged 40 to 49: 6.6% of the population" data-tooltip="Men · 40–49 · 6.6%" x="157.6" y="162" width="158.4" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" data-series="men" data-vpk-point aria-label="Men aged 30 to 39: 7.8% of the population" data-tooltip="Men · 30–39 · 7.8%" x="128.8" y="192" width="187.2" height="22" rx="3" fill="var(--ill-accent)" data-vpk-focal="band-30-39" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 6;" data-series="men" data-vpk-point aria-label="Men aged 20 to 29: 7.0% of the population" data-tooltip="Men · 20–29 · 7.0%" x="148" y="222" width="168" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 7;" data-series="men" data-vpk-point aria-label="Men aged 10 to 19: 5.5% of the population" data-tooltip="Men · 10–19 · 5.5%" x="184" y="252" width="132" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 8;" data-series="men" data-vpk-point aria-label="Men aged 0 to 9: 5.2% of the population" data-tooltip="Men · 0–9 · 5.2%" x="191.2" y="282" width="124.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="men" aria-label="Men population share">
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 1;" x="273" y="64" width="67" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 70 plus 3.2 percent" data-tooltip="Men · 70+ · 3.2%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 2;" x="252" y="98" width="88" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 60 to 69 4.2 percent" data-tooltip="Men · 60-69 · 4.2%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 3;" x="227" y="132" width="113" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 50 to 59 5.4 percent" data-tooltip="Men · 50-59 · 5.4%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 4;" x="202" y="166" width="138" height="16" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 40 to 49 6.6 percent" data-tooltip="Men · 40-49 · 6.6%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 5;" x="176" y="200" width="164" height="16" fill="var(--focal)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 30 to 39 7.8 percent" data-tooltip="Men · 30-39 · 7.8%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 6;" x="193" y="234" width="147" height="16" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 20 to 29 7.0 percent" data-tooltip="Men · 20-29 · 7.0%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 7;" x="225" y="268" width="115" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 10 to 19 5.5 percent" data-tooltip="Men · 10-19 · 5.5%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="men" style="--vpk-stagger-index: 8;" x="231" y="302" width="109" height="16" fill="var(--ill-fill)" stroke="var(--paper)" stroke-width="0.5" aria-label="Men age 0 to 9 5.2 percent" data-tooltip="Men · 0-9 · 5.2%"/>
+        <g data-series="women" aria-label="Women by age band">
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-series="women" data-vpk-point aria-label="Women aged 70 plus: 3.7% of the population" data-tooltip="Women · 70+ · 3.7%" x="364" y="72" width="88.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-series="women" data-vpk-point aria-label="Women aged 60 to 69: 4.4% of the population" data-tooltip="Women · 60–69 · 4.4%" x="364" y="102" width="105.6" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-series="women" data-vpk-point aria-label="Women aged 50 to 59: 5.6% of the population" data-tooltip="Women · 50–59 · 5.6%" x="364" y="132" width="134.4" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-series="women" data-vpk-point aria-label="Women aged 40 to 49: 6.8% of the population" data-tooltip="Women · 40–49 · 6.8%" x="364" y="162" width="163.2" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" data-series="women" data-vpk-point aria-label="Women aged 30 to 39: 8.1% of the population" data-tooltip="Women · 30–39 · 8.1%" x="364" y="192" width="194.4" height="22" rx="3" fill="var(--ill-accent)" data-vpk-focal="band-30-39" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 6;" data-series="women" data-vpk-point aria-label="Women aged 20 to 29: 7.2% of the population" data-tooltip="Women · 20–29 · 7.2%" x="364" y="222" width="172.8" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 7;" data-series="women" data-vpk-point aria-label="Women aged 10 to 19: 5.4% of the population" data-tooltip="Women · 10–19 · 5.4%" x="364" y="252" width="129.6" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 8;" data-series="women" data-vpk-point aria-label="Women aged 0 to 9: 5.1% of the population" data-tooltip="Women · 0–9 · 5.1%" x="364" y="282" width="122.4" height="22" rx="3" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
         </g>
-
-        <g class="vpk-chart-series" data-series="women" aria-label="Women population share">
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 1;" x="340" y="64" width="78" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 70 plus 3.7 percent" data-tooltip="Women · 70+ · 3.7%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 2;" x="340" y="98" width="92" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 60 to 69 4.4 percent" data-tooltip="Women · 60-69 · 4.4%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 3;" x="340" y="132" width="118" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 50 to 59 5.6 percent" data-tooltip="Women · 50-59 · 5.6%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 4;" x="340" y="166" width="143" height="16" fill="var(--ill-ink50)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 40 to 49 6.8 percent" data-tooltip="Women · 40-49 · 6.8%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 5;" x="340" y="200" width="170" height="16" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 30 to 39 8.1 percent" data-tooltip="Women · 30-39 · 8.1%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 6;" x="340" y="234" width="151" height="16" fill="var(--ill-ink50)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 20 to 29 7.2 percent" data-tooltip="Women · 20-29 · 7.2%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 7;" x="340" y="268" width="113" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 10 to 19 5.4 percent" data-tooltip="Women · 10-19 · 5.4%"/>
-          <rect class="vpk-chart-grow" data-vpk-point data-series="women" style="--vpk-stagger-index: 8;" x="340" y="302" width="107" height="16" fill="var(--ill-fill-alt)" stroke="var(--paper)" stroke-width="0.5" aria-label="Women age 0 to 9 5.1 percent" data-tooltip="Women · 0-9 · 5.1%"/>
-        </g>
-
-        <g aria-hidden="true">
-          <line x1="510" y1="208" x2="590" y2="176" stroke="var(--ill-guide)" stroke-width="1"/>
-          <text x="594" y="171" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">30-39 is the</text>
-          <text x="594" y="186" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">widest band</text>
+        <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true">
+          <text x="120.8" y="207" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end" font-weight="500">7.8%</text>
+          <text x="566.4" y="207" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">8.1%</text>
         </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Population pyramid series controls">
-        <button type="button" data-vpk-legend-toggle data-series="men" aria-controls="population-pyramid-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>Men</button>
-        <button type="button" data-vpk-legend-toggle data-series="women" aria-controls="population-pyramid-scaffold" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Women</button>
-      </div>
-      <figcaption>Mill City's largest age cohort is 30-39, with women at 8.1% and men at 7.8% of total population.<br>Source: Sample municipal population estimate. Note: bars show each age-sex group as a share of total population.</figcaption>
+      <figcaption><strong>The 30–39 band is the largest on both sides: 7.8% of residents are men and 8.1% women of that age.</strong> Each bar is one age-and-sex group’s share of the whole population, men to the left of the age labels and women to the right.<span class="source-label" style="display:block; margin-top:6px;">Source: Sample municipal population estimate.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
-	const charts = document.querySelectorAll("[data-vpk-chart]");
-	if (!charts.length) return;
+	// One copy per page: a page that inlines the runtime twice keeps the first.
+	if (window.vpkChartRuntime) return;
+	const SVG_NS = "http://www.w3.org/2000/svg";
+	// WCAG 2.5.5: each point gets at least a TARGET px square to point at, where its neighbours leave the room.
+	const TARGET = 44;
+	// Narrow screens: a scrolling figure's drawing is never so small that its smallest label renders under MIN_LABEL px.
+	const MIN_LABEL = 11;
 
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
 	function ensureTooltip(chart, index) {
-		let tooltip = chart.parentElement && chart.parentElement.querySelector(".vpk-chart-tooltip");
-		if (tooltip) return tooltip;
-		tooltip = document.createElement("div");
+		const tooltip = document.createElement("div");
 		tooltip.className = "vpk-chart-tooltip";
 		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
 		tooltip.setAttribute("role", "tooltip");
 		tooltip.hidden = true;
-		(chart.parentElement || document.body).appendChild(tooltip);
+		document.body.appendChild(tooltip);
 		return tooltip;
 	}
 
-	function moveTooltip(tooltip, event, target) {
-		const rect = target.getBoundingClientRect();
-		const left = event && "clientX" in event ? event.clientX + 12 : rect.left + rect.width / 2 + 12;
-		const top = event && "clientY" in event ? event.clientY + 12 : rect.top + rect.height / 2 + 12;
-		tooltip.style.left = Math.min(left, window.innerWidth - 240) + "px";
-		tooltip.style.top = Math.max(8, top) + "px";
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
 	}
 
-	charts.forEach((chart, index) => {
-		const tooltip = ensureTooltip(chart, index);
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	// The pointed mark's ink edge (references/charts.md): a line or ramp cell gets a copy drawn just under it (data-vpk-casing),
+	// invisible until its point is active, when it shows as ink either side of the accent stroke. A copy of a point that is
+	// itself the line or cell is returned so the highlight can switch it with its point.
+	function addCasings(chart) {
+		const strip = ["class", "style", "id", "tabindex", "role", "aria-label", "aria-describedby", "data-tooltip", "data-series", "data-vpk-point", "data-vpk-line", "data-vpk-cell", "data-vpk-face", "data-vpk-focal"];
+		const make = mark => {
+			const casing = mark.cloneNode(false);
+			for (const name of strip) casing.removeAttribute(name);
+			casing.setAttribute("data-vpk-casing", "");
+			casing.setAttribute("aria-hidden", "true");
+			mark.before(casing);
+			return casing;
+		};
+		chart.querySelectorAll("[data-vpk-point] :is([data-vpk-line], [data-vpk-cell])").forEach(make);
+		const own = new Map();
+		chart.querySelectorAll("[data-vpk-point]:is([data-vpk-line], [data-vpk-cell]):not(g)").forEach(point => own.set(point, make(point)));
+		return own;
+	}
+
+	// The matrix from a chart's own units to the screen. An outermost svg's getScreenCTM() is that in every engine; a nested
+	// svg's (a story's stage) is not: Chromium and WebKit include the svg's own viewBox, Firefox leaves it out. So a nested
+	// chart is read through an untransformed child, whose matrix includes it everywhere.
+	function chartScreenCTM(chart) {
+		if (!chart.ownerSVGElement) return chart.getScreenCTM();
+		const probe = chart.appendChild(document.createElementNS(SVG_NS, "g"));
+		const matrix = probe.getScreenCTM();
+		probe.remove();
+		return matrix;
+	}
+
+	// The pointed mark's cue on top (references/charts.md): a mark drawn later paints its hairline over half of the pointed
+	// mark's ink edge where marks touch, so while a point is active its edges are drawn again in a layer after every mark
+	// (data-vpk-edge-layer, empty at rest): a face's or arrowhead's ink edge, a line's or cell's casing and accent stroke.
+	// Copies of the geometry only, placed by the mark's own transform, never filled, never taking the pointer.
+	const EDGE_STROKE = ["strokeWidth", "strokeLinejoin", "strokeLinecap", "strokeMiterlimit", "strokeDasharray", "strokeDashoffset"];
+	function paintEdges(chart, layer, point, ownCasing) {
+		layer.replaceChildren();
+		const toChart = chartScreenCTM(chart);
+		if (!toChart) return;
+		const fromChart = toChart.inverse();
+		const targets = point.matches("g") ? [...point.querySelectorAll("[data-vpk-face], [data-vpk-arrowhead], [data-vpk-line], [data-vpk-cell]")] : [point];
+		const copy = (source, kind) => {
+			const ctm = source && source.getScreenCTM && source.getScreenCTM();
+			if (!ctm) return;
+			const edge = source.cloneNode(false);
+			for (const name of edge.getAttributeNames()) if (/^(?:class|style|id|transform|tabindex|role|aria-.*|data-.*)$/.test(name)) edge.removeAttribute(name);
+			const m = fromChart.multiply(ctm);
+			edge.setAttribute("transform", "matrix(" + [m.a, m.b, m.c, m.d, m.e, m.f].join(" ") + ")");
+			const style = getComputedStyle(source);
+			for (const name of EDGE_STROKE) edge.style[name] = style[name];
+			edge.setAttribute("data-vpk-edge", kind);
+			edge.setAttribute("aria-hidden", "true");
+			layer.appendChild(edge);
+		};
+		for (const target of targets) {
+			if (target.matches("[data-vpk-line], [data-vpk-cell]")) {
+				const casing = target === point ? ownCasing.get(point) : target.previousElementSibling;
+				if (casing && casing.matches("[data-vpk-casing]")) copy(casing, "ink");
+				copy(target, "accent");
+			} else copy(target, "ink");
+		}
+	}
+
+	// Hit areas (WCAG 2.5.5), drawn in a layer under every mark so a mark always keeps the pointer: on a grid of cells a
+	// twelfth of TARGET wide, each cell goes to the point whose marks are nearest, out to TARGET from them across and down
+	// (a square reach, not a radius: a round reach leaves a mark boxed in on two sides a quarter disc that cannot hold the
+	// square), so a TARGET square fits beside a mark even where neighbours close in on its other sides. Neighbours split the
+	// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
+	function buildHitAreas(chart, points, layer, wire) {
+		const box = chart.viewBox && chart.viewBox.baseVal;
+		const screen = chartScreenCTM(chart);
+		if (!box || !box.width || !screen) return 0;
+		const scale = Math.hypot(screen.a, screen.b);
+		if (!scale) return 0;
+		const target = TARGET / scale;
+		const reach = target;
+		const cell = target / 12;
+		const cols = Math.ceil(box.width / cell);
+		const rows = Math.ceil(box.height / cell);
+		const owner = new Int32Array(cols * rows).fill(-1);
+		const dist = new Float32Array(cols * rows).fill(Infinity);
+		const seedCol = new Int32Array(cols * rows);
+		const seedRow = new Int32Array(cols * rows);
+		const toRoot = screen.inverse();
+		const seed = (index, x, y) => {
+			const c = Math.floor((x - box.x) / cell);
+			const r = Math.floor((y - box.y) / cell);
+			if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+			owner[r * cols + c] = index;
+			dist[r * cols + c] = 0;
+			seedCol[r * cols + c] = c;
+			seedRow[r * cols + c] = r;
+		};
+		const skip = "[data-vpk-hit], [data-vpk-casing], g, title, desc, tspan, animate, animateTransform, animateMotion, set";
+		points.forEach((point, index) => {
+			const marks = point.matches("g") ? [...point.querySelectorAll("*")].filter(mark => !mark.matches(skip)) : [point];
+			for (const mark of marks) {
+				const ctm = mark.getScreenCTM && mark.getScreenCTM();
+				if (!ctm || getComputedStyle(mark).display === "none") continue;
+				let own;
+				try {
+					own = mark.getBBox();
+				} catch {
+					continue;
+				}
+				if (!own.width && !own.height) continue;
+				const toMark = ctm.inverse().multiply(screen);
+				const fromMark = toRoot.multiply(ctm);
+				const corners = [[own.x, own.y], [own.x + own.width, own.y], [own.x, own.y + own.height], [own.x + own.width, own.y + own.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(fromMark));
+				const c0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.x)) - box.x) / cell));
+				const c1 = Math.min(cols - 1, Math.floor((Math.max(...corners.map(p => p.x)) - box.x) / cell));
+				const r0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.y)) - box.y) / cell));
+				const r1 = Math.min(rows - 1, Math.floor((Math.max(...corners.map(p => p.y)) - box.y) / cell));
+				const geometry = typeof mark.isPointInFill === "function";
+				const stroked = geometry && (mark.matches("[data-vpk-line], polyline, line") || getComputedStyle(mark).fill === "none");
+				for (let r = r0; r <= r1; r += 1) {
+					for (let c = c0; c <= c1; c += 1) {
+						const x = box.x + (c + 0.5) * cell;
+						const y = box.y + (r + 0.5) * cell;
+						if (!geometry || (!stroked && mark.isPointInFill(new DOMPoint(x, y).matrixTransform(toMark)))) seed(index, x, y);
+					}
+				}
+				if (!geometry) continue;
+				const length = mark.getTotalLength();
+				const step = Math.max(cell / 2, length / 4000);
+				for (let at = 0; at <= length; at += step) {
+					const p = mark.getPointAtLength(at).matrixTransform(fromMark);
+					seed(index, p.x, p.y);
+				}
+			}
+		});
+		// Two sweeps carry each cell's nearest seed from its neighbours (a vector distance transform): the owner is the point
+		// of the nearest seed, and the reach is measured to that seed across and down.
+		const relax = (i, j, c, r) => {
+			if (owner[j] < 0) return;
+			const d = Math.hypot(c - seedCol[j], r - seedRow[j]);
+			if (d < dist[i]) {
+				dist[i] = d;
+				owner[i] = owner[j];
+				seedCol[i] = seedCol[j];
+				seedRow[i] = seedRow[j];
+			}
+		};
+		for (let r = 0; r < rows; r += 1) {
+			for (let c = 0; c < cols; c += 1) {
+				const i = r * cols + c;
+				if (c > 0) relax(i, i - 1, c, r);
+				if (r > 0) {
+					relax(i, i - cols, c, r);
+					if (c > 0) relax(i, i - cols - 1, c, r);
+					if (c < cols - 1) relax(i, i - cols + 1, c, r);
+				}
+			}
+			for (let c = cols - 2; c >= 0; c -= 1) relax(r * cols + c, r * cols + c + 1, c, r);
+		}
+		for (let r = rows - 1; r >= 0; r -= 1) {
+			for (let c = cols - 1; c >= 0; c -= 1) {
+				const i = r * cols + c;
+				if (c < cols - 1) relax(i, i + 1, c, r);
+				if (r < rows - 1) {
+					relax(i, i + cols, c, r);
+					if (c < cols - 1) relax(i, i + cols + 1, c, r);
+					if (c > 0) relax(i, i + cols - 1, c, r);
+				}
+			}
+			for (let c = 1; c < cols; c += 1) relax(r * cols + c, r * cols + c - 1, c, r);
+		}
+		// Runs of one owner on a row, merged down the rows into rectangles, become each point's path. Corners are rounded as
+		// absolute grid lines, so rectangles that meet share an edge exactly and leave no seam between them.
+		const paths = points.map(() => []);
+		// The reach is the distance across or down to the nearest seed of the cell's own point (not of the nearest seed, which
+		// on a slanted mark is not the one nearest across and down): two more sweeps carry it between cells of one owner.
+		const reachTo = new Float32Array(cols * rows);
+		for (let i = 0; i < cols * rows; i += 1) reachTo[i] = owner[i] < 0 ? Infinity : Math.max(Math.abs((i % cols) - seedCol[i]), Math.abs(Math.floor(i / cols) - seedRow[i]));
+		const carry = (i, j) => {
+			if (owner[i] === owner[j] && reachTo[j] + 1 < reachTo[i]) reachTo[i] = reachTo[j] + 1;
+		};
+		for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) {
+			const i = r * cols + c;
+			if (c > 0) carry(i, i - 1);
+			if (r > 0) {
+				carry(i, i - cols);
+				if (c > 0) carry(i, i - cols - 1);
+				if (c < cols - 1) carry(i, i - cols + 1);
+			}
+		}
+		for (let r = rows - 1; r >= 0; r -= 1) for (let c = cols - 1; c >= 0; c -= 1) {
+			const i = r * cols + c;
+			if (c < cols - 1) carry(i, i + 1);
+			if (r < rows - 1) {
+				carry(i, i + cols);
+				if (c < cols - 1) carry(i, i + cols + 1);
+				if (c > 0) carry(i, i + cols - 1);
+			}
+		}
+		// One cell over the reach, so a seed cell's partial width never leaves the square a cell short.
+		const span = Math.ceil(reach / cell) + 1;
+		const at = i => (owner[i] >= 0 && reachTo[i] <= span ? owner[i] : -1);
+		const n = value => Math.round(value * 10) / 10;
+		let open = new Map();
+		for (let r = 0; r <= rows; r += 1) {
+			const next = new Map();
+			for (let c = 0; r < rows && c < cols; ) {
+				const o = at(r * cols + c);
+				let e = c + 1;
+				while (e < cols && at(r * cols + e) === o) e += 1;
+				if (o >= 0) {
+					const key = o + ":" + c + ":" + e;
+					next.set(key, open.get(key) || { o, c, e, r });
+					open.delete(key);
+				}
+				c = e;
+			}
+			for (const run of open.values()) {
+				paths[run.o].push("M" + n(box.x + run.c * cell) + " " + n(box.y + run.r * cell) + "H" + n(box.x + run.e * cell) + "V" + n(box.y + r * cell) + "H" + n(box.x + run.c * cell) + "z");
+			}
+			open = next;
+		}
+		layer.replaceChildren();
+		paths.forEach((d, index) => {
+			if (!d.length) return;
+			const area = document.createElementNS(SVG_NS, "path");
+			area.setAttribute("d", d.join(""));
+			area.setAttribute("data-vpk-hit-area", String(index));
+			area.vpkPoint = points[index];
+			wire(area, points[index]);
+			layer.appendChild(area);
+		});
+		return scale;
+	}
+
+	// The drawing's least width (references/charts.md § Narrow screens): the page CSS's min-width, raised to what puts the
+	// chart's smallest label (font size times its own transforms, in viewBox units) at MIN_LABEL px, so a narrow figure
+	// scrolls a little further instead of shrinking its labels. Worked out per chart from its viewBox and labels; a figure
+	// that is already wider than this is unchanged. A chart nested in its frame's own svg (a story's stage) is measured in
+	// that svg's units, so the frame's least width comes out the same whatever size the stage is drawn at now.
+	function leastWidth(chart, frame) {
+		const box = chart.viewBox && chart.viewBox.baseVal;
+		if (!box || !box.width) return 0;
+		let smallest = Infinity;
+		for (const text of chart.querySelectorAll("text, tspan")) {
+			if (!text.getClientRects().length || !text.textContent.trim()) continue;
+			let scale = 1;
+			for (let element = text; element && element !== chart; element = element.parentNode) {
+				const own = element.transform && element.transform.baseVal.consolidate();
+				if (own) scale *= Math.hypot(own.matrix.a, own.matrix.b);
+			}
+			const size = parseFloat(getComputedStyle(text).fontSize) * scale;
+			if (size > 0) smallest = Math.min(smallest, size);
+		}
+		if (smallest === Infinity) return 0;
+		if (frame === chart) return Math.ceil((box.width * MIN_LABEL) / smallest);
+		const outer = chart.ownerSVGElement;
+		const inner = chartScreenCTM(chart);
+		const at = outer && outer.getScreenCTM();
+		const width = outer && outer.viewBox.baseVal && outer.viewBox.baseVal.width;
+		if (!inner || !at || !width) return 0;
+		return Math.ceil((width * MIN_LABEL) / (smallest * (Math.hypot(inner.a, inner.b) / Math.hypot(at.a, at.b))));
+	}
+	function fitLabels(chart, frame) {
+		const least = leastWidth(chart, frame);
+		if (least > (parseFloat(getComputedStyle(frame).minWidth) || 0)) frame.style.minWidth = least + "px";
+	}
+
+	// A figure narrower than its chart scrolls sideways (references/charts.md § Narrow screens): it becomes a named region that
+	// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
+	// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
+	// rule sets every p to 17 px body type. On a chart page the figure is the chart's own .chart-figure and the frame (the
+	// box whose min-width is raised) the chart. A story passes { figure, frame, focal? }: its drawings share one figure (the
+	// stage) and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true),
+	// as it shows) widens the frame, names the region and aims (at focal, by default [data-vpk-focal]); take(false) by that
+	// drawing gives the figure back at rest.
+	function setupScroll(chart, shared) {
+		const figure = shared ? shared.figure : chart.parentElement;
+		const frame = shared ? shared.frame : chart;
+		if (!figure || !frame || (!shared && !figure.classList.contains("chart-figure"))) return { update() {}, take() {}, reveal() {} };
+		let active = !shared;
+		if (active) fitLabels(chart, frame);
+		let hint = shared ? figure.querySelector(":scope > .vpk-chart-scroll-hint") : null;
+		if (!hint) {
+			hint = document.createElement("div");
+			hint.className = "vpk-chart-scroll-hint";
+			hint.setAttribute("aria-hidden", "true");
+			hint.hidden = true;
+			const back = document.createElement("span");
+			back.className = "vpk-chart-scroll-hint__back";
+			back.textContent = "← ";
+			const on = document.createElement("span");
+			on.className = "vpk-chart-scroll-hint__on";
+			on.textContent = " →";
+			hint.append(back, "Scroll sideways for more", on);
+			figure.insertBefore(hint, frame);
+		}
+		const named = () => (chart.getAttribute("aria-label") || (chart.ownerSVGElement && chart.ownerSVGElement.getAttribute("aria-label")) || "Chart") + ", scrolls sideways";
+		let aimed = false;
+		let frameRequest = 0;
+		function aim() {
+			const visible = figure.getBoundingClientRect();
+			const focal = [...chart.querySelectorAll((shared && shared.focal) || "[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
+			const boxes = focal.length ? focal : [...chart.querySelectorAll("[data-vpk-point]")].map(point => point.getBoundingClientRect());
+			if (!boxes.length) return;
+			const mark = { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) };
+			const room = visible.width - (mark.right - mark.left);
+			// With no focal, the whole drawing is aimed at only when it fits; a focal wider than the figure shows its start.
+			if (room < 0) {
+				if (focal.length) figure.scrollLeft += mark.left - visible.left;
+				return;
+			}
+			// The least scroll that brings every focal mark in, with up to 24 px to spare, so as much as possible of the start of
+			// the reading order stays.
+			const margin = Math.min(24, room / 2);
+			if (mark.right > visible.right - margin) figure.scrollLeft += mark.right - visible.right + margin;
+			else if (mark.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - mark.left;
+		}
+
+		// A story's point reached by keyboard comes fully into view (the least scroll, with up to 24 px to spare): focus alone
+		// leaves a mark that is partly in view where it is.
+		function reveal(mark) {
+			if (!shared || !active || !figure.hasAttribute("data-vpk-scroll")) return;
+			const visible = figure.getBoundingClientRect();
+			const box = mark.getBoundingClientRect();
+			const margin = Math.max(0, Math.min(24, (visible.width - box.width) / 2));
+			if (box.width > visible.width) figure.scrollLeft += box.left - visible.left;
+			else if (box.right > visible.right - margin) figure.scrollLeft += box.right - visible.right + margin;
+			else if (box.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - box.left;
+		}
+		function rest() {
+			for (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
+			hint.hidden = true;
+		}
+		function update() {
+			frameRequest = 0;
+			if (!active) return;
+			const room = figure.scrollWidth - figure.clientWidth;
+			if (room <= 1) {
+				if (figure.hasAttribute("data-vpk-scroll")) rest();
+				return;
+			}
+			// The region's layout (data-vpk-scroll) applies before the first aim, so the aim measures the drawing as it is then
+			// drawn: a story's stage switches to its 8:5 scrolling frame under that attribute.
+			if (!figure.hasAttribute("data-vpk-scroll")) {
+				figure.setAttribute("tabindex", "0");
+				figure.setAttribute("role", "region");
+				figure.setAttribute("aria-label", named());
+				figure.setAttribute("data-vpk-scroll", "start");
+				hint.hidden = false;
+			}
+			if (!aimed) {
+				aimed = true;
+				aim();
+			}
+			figure.setAttribute("data-vpk-scroll", figure.scrollLeft <= 1 ? "start" : figure.scrollLeft >= room - 1 ? "end" : "middle");
+		}
+		figure.addEventListener("scroll", () => {
+			if (active && !frameRequest) frameRequest = requestAnimationFrame(update);
+		}, { passive: true });
+		update();
+		// A drawing that takes the figure starts it from the left, with no offset left from the drawing before, widens the frame
+		// to its own least width and renames the region (focus on the region stays put); giving it back leaves no trace.
+		function take(on) {
+			if (!shared) return;
+			if (on) {
+				active = true;
+				figure.vpkScrollOwner = chart;
+				aimed = false;
+				frame.style.minWidth = "";
+				figure.scrollLeft = 0;
+				fitLabels(chart, frame);
+				if (figure.hasAttribute("data-vpk-scroll")) figure.setAttribute("aria-label", named());
+				update();
+				return;
+			}
+			active = false;
+			if (figure.vpkScrollOwner !== chart) return;
+			figure.vpkScrollOwner = null;
+			frame.style.minWidth = "";
+			figure.scrollLeft = 0;
+			rest();
+		}
+		return { update, take, reveal };
+	}
+
+	// Mounts the runtime on one chart root. A page mounts every [data-vpk-chart] root as it loads; a story mounts each flat
+	// step figure itself (scripts/story/story-figure-points.js) with { roving: true }: then the chart is one Tab stop, the
+	// point focused last, and the arrow keys walk its points. The handle rebuilds the hit areas (refresh, for a drawing that
+	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable). A story
+	// also passes scroll: { figure, frame } (setupScroll): the handle's least() is the frame width that holds the chart's
+	// labels at MIN_LABEL px, and scroll(on) makes the chart the one that owns that figure's scrolling, or gives it back.
+	let mounted = 0;
+	function mount(chart, { roving = false, scroll = null } = {}) {
+		const tooltip = ensureTooltip(chart, mounted++);
+		addHitStrokes(chart);
+		const ownCasing = addCasings(chart);
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const edges = document.createElementNS(SVG_NS, "g");
+		edges.setAttribute("data-vpk-edge-layer", "");
+		edges.setAttribute("aria-hidden", "true");
+		chart.appendChild(edges);
+		let stop = points[0];
+		let tabbable = true;
+		const syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		// A point owns its marks and its hit area; moving between them is not leaving the point.
+		const owns = (point, target) => !!target && (point.contains(target) || target.vpkPoint === point);
+		function mark(point, on) {
+			point.classList.toggle("is-active", on);
+			ownCasing.get(point)?.classList.toggle("is-active", on);
+			if (on) paintEdges(chart, edges, point, ownCasing);
+			else edges.replaceChildren();
+		}
+		function show(point, at) {
+			if (active && active !== point) mark(active, false);
+			active = point;
+			mark(point, true);
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			mark(point, false);
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !owns(active, event.target)) hide(active);
+		});
+		function enter(point, event) {
+			hovered = point;
+			show(point, pointerAt(event));
+		}
+		function leave(point, event) {
+			if (owns(point, event.relatedTarget)) return;
+			if (hovered === point) hovered = null;
+			if (event.pointerType !== "touch") hide(point);
+		}
+		function wire(area, point) {
+			area.addEventListener("pointerenter", event => enter(point, event));
+			area.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			area.addEventListener("pointermove", event => follow(point, event));
+			area.addEventListener("pointerleave", event => leave(point, event));
+		}
+
+		if (roving) syncStops();
 		points.forEach((point, pointIndex) => {
-			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!roving && !point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => enter(point, event));
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => leave(point, event));
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (roving && stop !== point) {
+					stop = point;
+					syncStops();
+				}
+				if (hovered === point && active === point) return;
+				scroller.reveal(point);
+				show(point, null);
 			});
-			point.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-			point.addEventListener("pointerleave", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
-			point.addEventListener("focus", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
-			});
-			point.addEventListener("blur", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
+			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
 				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 				let nextIndex = pointIndex;
 				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
@@ -2640,6 +2684,32 @@ section,
 				points[nextIndex].focus();
 			});
 		});
+
+		// The hit-area layer is built once the entry motion has settled (a mark mid-reveal is not where it rests) and again
+		// whenever the drawing's scale changes by more than a tenth.
+		const layer = document.createElementNS(SVG_NS, "g");
+		layer.setAttribute("data-vpk-hit-layer", "");
+		layer.setAttribute("aria-hidden", "true");
+		chart.insertBefore(layer, chart.firstChild);
+		let builtAt = 0;
+		let timer = 0;
+		const build = () => {
+			builtAt = buildHitAreas(chart, points, layer, wire) || builtAt;
+		};
+		const settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
+		(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
+		const scroller = setupScroll(chart, scroll);
+		if (typeof ResizeObserver === "function") {
+			new ResizeObserver(() => {
+				scroller.update();
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					const screen = chartScreenCTM(chart);
+					const scale = screen ? Math.hypot(screen.a, screen.b) : 0;
+					if (builtAt && scale && Math.abs(scale - builtAt) / builtAt > 0.1) build();
+				}, 150);
+			}).observe(scroll ? scroll.figure : chart.parentElement || chart);
+		}
 
 		toggles.forEach(toggle => {
 			toggle.addEventListener("click", () => {
@@ -2653,7 +2723,32 @@ section,
 				});
 			});
 		});
-	});
+		return Object.freeze({
+			refresh: build,
+			clear() {
+				hovered = null;
+				if (active) hide(active);
+			},
+			tabbable(on) {
+				tabbable = !!on;
+				if (roving) syncStops();
+			},
+			least: () => leastWidth(chart, scroll ? scroll.frame : chart),
+			scroll: on => scroller.take(!!on),
+		});
+	}
+
+	// A story's still drawing with labels (an iso illustration) has no points, but the stage shrinks its labels as it does a
+	// chart's, so it shares the stage's scroll region through the same handle a mounted chart gives a story, and nothing else:
+	// least() and scroll(on), aimed at scroll.focal. It adds no Tab stop, layer or listener to the drawing itself.
+	function still(chart, { scroll }) {
+		const scroller = setupScroll(chart, scroll);
+		if (typeof ResizeObserver === "function") new ResizeObserver(() => scroller.update()).observe(scroll.figure);
+		return Object.freeze({ least: () => leastWidth(chart, scroll.frame), scroll: on => scroller.take(!!on) });
+	}
+
+	window.vpkChartRuntime = Object.freeze({ mount, still });
+	document.querySelectorAll("[data-vpk-chart]").forEach(chart => mount(chart));
 })();
 </script>
   </div>
@@ -2669,115 +2764,15 @@ section,
 		: [...document.querySelectorAll('main h1, main h2, main section[id]')]
 			.filter(el => el.getBoundingClientRect().height > 0);
 	if (targets.length < 2) return;
-	const channel = (() => {
-		try { return new BroadcastChannel('vpk-deck'); }
-		catch { return null; }
-	})();
-	let activeIndex = readPresenterIndex();
+	let activeIndex = 0;
 	let focusTimer = 0;
 	let manualTimer = 0;
-	let presenterWindow = null;
-	let startedAt = Date.now();
-	let controls = null;
-	let lastBroadcastIndex = -1;
-
-	function readPresenterIndex() {
-		const match = location.hash.match(/presenter-section-(\d+)/);
-		if (!match) return 0;
-		return Math.max(0, Math.min(targets.length - 1, Number(match[1]) - 1));
-	}
-
-	function sectionTitle(section) {
-		return (section.querySelector('h1,h2,h3,.title')?.textContent || 'Section').trim();
-	}
-
-	function sectionNotes(section) {
-		return (section.querySelector('.speaker-notes')?.textContent || '').trim() || 'No speaker notes for this section.';
-	}
 
 	function progressSvg() {
 		return '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
 	}
 
-	function clonePreview(section) {
-		const clone = section?.cloneNode(true);
-		clone?.querySelectorAll('.speaker-notes').forEach(note => note.remove());
-		return clone;
-	}
-
-	function broadcast() {
-		if (activeIndex === lastBroadcastIndex) return;
-		lastBroadcastIndex = activeIndex;
-		const payload = { type: 'state', index: activeIndex, total: targets.length, title: sectionTitle(targets[activeIndex]), notes: sectionNotes(targets[activeIndex]) };
-		try { channel?.postMessage(payload); } catch { /* noop */ }
-		try { presenterWindow?.postMessage({ source: 'vpk-deck', ...payload }, '*'); } catch { /* noop */ }
-	}
-
-	function updateControls() {
-		if (!controls) return;
-		const prevButton = controls.querySelector('[data-docnav-prev]');
-		const nextButton = controls.querySelector('[data-docnav-next]');
-		const counter = controls.querySelector('.docnav-counter');
-		const arc = controls.querySelector('[data-vpk-progress-arc]');
-		if (prevButton) prevButton.disabled = activeIndex === 0;
-		if (nextButton) nextButton.disabled = activeIndex === targets.length - 1;
-		if (counter) counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
-		if (arc) {
-			const radius = Number(arc.getAttribute('r') || 11.5);
-			const circumference = 2 * Math.PI * radius;
-			const progress = targets.length <= 1 ? 0 : activeIndex / (targets.length - 1);
-			arc.style.setProperty('--vpk-progress-circumference', String(circumference));
-			arc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
-			arc.style.opacity = progress <= 0 ? '0' : '1';
-		}
-	}
-
-	function buildPresenter() {
-		document.documentElement.dataset.vpkPresenter = 'true';
-		document.body.className = (document.body.className + ' vpk-presenter-window').trim();
-		document.body.innerHTML = '<main class="vpk-presenter"><section class="vpk-presenter-preview"><p class="vpk-presenter-kicker">Next section</p><div class="vpk-presenter-preview-frame" data-vpk-next-preview></div></section><section class="vpk-presenter-notes"><p class="vpk-presenter-kicker" data-vpk-presenter-title></p><div class="vpk-presenter-notes-text" data-vpk-presenter-notes contenteditable="true" role="textbox" aria-label="Speaker notes" spellcheck="false"></div><p class="vpk-presenter-timer" data-vpk-presenter-timer></p></section></main>';
-		const title = document.querySelector('[data-vpk-presenter-title]');
-		const notes = document.querySelector('[data-vpk-presenter-notes]');
-		const timer = document.querySelector('[data-vpk-presenter-timer]');
-		const preview = document.querySelector('[data-vpk-next-preview]');
-		function render(payload = {}) {
-			const current = payload.index ?? activeIndex;
-			const bounded = Math.max(0, Math.min(targets.length - 1, current));
-			const next = clonePreview(targets[Math.min(targets.length - 1, bounded + 1)]);
-			if (title) title.textContent = 'Section ' + String(bounded + 1) + ' / ' + targets.length + ' - ' + (payload.title || sectionTitle(targets[bounded]));
-			if (notes) notes.textContent = payload.notes || sectionNotes(targets[bounded]);
-			if (preview) {
-				preview.textContent = '';
-				if (next) preview.append(next);
-			}
-		}
-		render();
-		setInterval(() => {
-			const elapsed = Math.floor((Date.now() - startedAt) / 1000);
-			if (timer) timer.textContent = Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0');
-		}, 500);
-		channel?.addEventListener('message', event => {
-			if (event.data?.type === 'state') render(event.data);
-		});
-		window.addEventListener('message', event => {
-			if (event.data?.source === 'vpk-deck' && event.data?.type === 'state') render(event.data);
-		});
-		document.addEventListener('keydown', event => {
-			if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-				if (channel) channel.postMessage({ type: 'request', delta: 1 });
-			}
-			if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-				if (channel) channel.postMessage({ type: 'request', delta: -1 });
-			}
-		});
-	}
-
-	if (location.hash.startsWith('#presenter')) {
-		buildPresenter();
-		return;
-	}
-
-	controls = document.createElement('nav');
+	const controls = document.createElement('nav');
 	controls.className = 'docnav-controls';
 	controls.setAttribute('aria-label', 'Document section navigation');
 	controls.innerHTML = '<button type="button" data-docnav-prev aria-label="Previous section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 15V3.56l3.72 3.72 1.06-1.06-5-5a.75.75 0 0 0-1.06 0l-5 5 1.06 1.06 3.72-3.72V15z\" clip-rule=\"evenodd\"/></svg>" + '</button><span class="docnav-counter" aria-live="polite"></span><span class="vpk-nav-next-wrap"><button type="button" data-docnav-next aria-label="Next section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 1v11.44l3.72-3.72 1.06 1.06-5 5a.75.75 0 0 1-1.06 0l-5-5 1.06-1.06 3.72 3.72V1z\" clip-rule=\"evenodd\"/></svg>" + '</button>' + progressSvg() + '</span>';
@@ -2785,15 +2780,28 @@ section,
 
 	const prevButton = controls.querySelector('[data-docnav-prev]');
 	const nextButton = controls.querySelector('[data-docnav-next]');
+	const counter = controls.querySelector('.docnav-counter');
+	const arc = controls.querySelector('[data-vpk-progress-arc]');
 
-	function setActive(index, shouldBroadcast = true) {
+	function updateControls() {
+		prevButton.disabled = activeIndex === 0;
+		nextButton.disabled = activeIndex === targets.length - 1;
+		counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
+		const radius = Number(arc.getAttribute('r') || 11.5);
+		const circumference = 2 * Math.PI * radius;
+		const progress = activeIndex / (targets.length - 1);
+		arc.style.setProperty('--vpk-progress-circumference', String(circumference));
+		arc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
+		arc.style.opacity = progress <= 0 ? '0' : '1';
+	}
+
+	function setActive(index) {
 		activeIndex = Math.max(0, Math.min(targets.length - 1, index));
 		targets.forEach((target, targetIndex) => {
 			target.classList.toggle('is-docnav-active', targetIndex === activeIndex);
 		});
 		updateControls();
 		document.body.dataset.docnavReady = 'true';
-		if (shouldBroadcast) broadcast();
 	}
 
 	function setFocusMode() {
@@ -2839,23 +2847,11 @@ section,
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
 		const editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
 		if (editable) return;
-		if (event.key.toLowerCase() === 'p') { event.preventDefault(); openPresenter(); return; }
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 		event.preventDefault();
-		const delta = event.key === 'ArrowDown' ? 1 : -1;
-		go(delta);
+		go(event.key === 'ArrowDown' ? 1 : -1);
 	});
 
-	function openPresenter() {
-		const url = new URL(location.href);
-		url.hash = 'presenter-section-' + String(activeIndex + 1);
-		try { presenterWindow = window.open(url.href, 'vpk-presenter', 'popup,width=1180,height=760'); }
-		catch { /* noop */ }
-	}
-
-	channel?.addEventListener('message', event => {
-		if (event.data?.type === 'request') go(Number(event.data.delta || 0));
-	});
 	document.addEventListener('scroll', () => setActive(currentIndex()), { passive: true });
 	document.addEventListener('wheel', releaseFocusModeSoon, { passive: true });
 	document.addEventListener('touchstart', releaseFocusModeSoon, { passive: true });

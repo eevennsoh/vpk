@@ -1,0 +1,165 @@
+{
+	"schema": "vpk-iso-brief/1",
+	"id": "cutaway-section",
+	"figId": "FIG_001",
+	"title": "Inside a power cable",
+	"label": "Isometric length of power cable whose outer sheath is cut open along its top, showing the three insulated cores that run inside it: live, neutral and earth. The live core is accented.",
+	"caption": "The outer sheath is cut open to show the three cores it carries; the live core is the one that brings the current in.",
+	"camera": {
+		"preset": "dimetric",
+		"scale": "fit"
+	},
+	"parts": [
+		{
+			"id": "sheath",
+			"kind": "lathe",
+			"axis": "x",
+			"up": [
+				0,
+				0,
+				1
+			],
+			"at": [
+				0,
+				0,
+				20
+			],
+			"profile": [
+				[
+					0,
+					20
+				],
+				[
+					120,
+					20
+				]
+			],
+			"closed": false,
+			"cutaway": {
+				"from": -120,
+				"to": 30,
+				"wall": 3
+			},
+			"label": "Outer sheath"
+		},
+		{
+			"id": "live",
+			"kind": "cylinder",
+			"axis": "x",
+			"up": [
+				0,
+				0,
+				1
+			],
+			"at": [
+				0,
+				0,
+				20
+			],
+			"size": [
+				5,
+				5,
+				120
+			],
+			"label": "Live core"
+		},
+		{
+			"id": "neutral",
+			"kind": "cylinder",
+			"axis": "x",
+			"up": [
+				0,
+				0,
+				1
+			],
+			"at": [
+				0,
+				-11,
+				20
+			],
+			"size": [
+				5,
+				5,
+				120
+			],
+			"label": "Neutral core"
+		},
+		{
+			"id": "earth",
+			"kind": "cylinder",
+			"axis": "x",
+			"up": [
+				0,
+				0,
+				1
+			],
+			"at": [
+				0,
+				11,
+				20
+			],
+			"size": [
+				5,
+				5,
+				120
+			],
+			"label": "Earth core"
+		}
+	],
+	"focal": "live",
+	"labels": [
+		{
+			"text": "Outer sheath",
+			"target": "sheath",
+			"side": "right"
+		},
+		{
+			"text": "Live core",
+			"target": "live",
+			"anchor": [
+				4,
+				-1,
+				24.8
+			],
+			"side": "left"
+		},
+		{
+			"text": "Neutral core",
+			"target": "neutral",
+			"anchor": [
+				4,
+				-12,
+				24.8
+			],
+			"side": "left"
+		},
+		{
+			"text": "Earth core",
+			"target": "earth",
+			"side": "left"
+		}
+	],
+	"assemble": {
+		"layers": [
+			[
+				"neutral",
+				"earth"
+			],
+			[
+				"live"
+			],
+			[
+				"sheath"
+			]
+		]
+	},
+	"interact": {
+		"behavior": "select",
+		"rest": "Cable at rest",
+		"lift": 3
+	},
+	"meta": {
+		"margin": "[ CUTAWAY ]",
+		"corner": "VPK-HTML"
+	}
+}

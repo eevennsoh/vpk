@@ -117,23 +117,11 @@ export const REST_IDLE_MS = 3000;
 export const LIVE_CLEAR_MS = 1500;
 export const restMs = dur => (parseFloat(dur) || 0) * (/ms\s*$/.test(dur) ? 1 : /s\s*$/.test(dur) ? 1000 : 0);
 
-// Deck fit share (CSS px). `flow` is how far the slide's in-flow content runs past the room on the
-// slide, `plate` how far the lowest iso plate does; the iso SVGs on the slide split the overflow
-// equally. The whole flow is fitted when every SVG keeps at least half its unfitted height
-// (labels stay legible); otherwise only the plates are, and content after them is the author's.
-// No SVG goes below half; null where nothing has to give (no write).
-export function slideFit(flow, plate, heights) {
-	const share = over => over / heights.length;
-	const over = heights.every(h => h - share(flow) >= h / 2) ? flow : plate;
-	return heights.map(h => (over > 0.5 ? Math.floor(Math.max(h - share(over), h / 2) * 10) / 10 : null));
-}
-
 export function createIsoRuntime(win, loop, core) {
 	const doc = win.document;
 	const seen = new WeakSet();
 	const now = () => (win.performance ? win.performance.now() : Date.now());
 	const r1 = v => Math.round(v * 10) / 10;
-	const fromReview = e => (e.composedPath ? e.composedPath() : []).some(n => n && n.hasAttribute && n.hasAttribute("data-vpk-review-ui"));
 	const restore = el => {
 		el.classList.remove("is-active");
 		if (!el.classList.length) el.removeAttribute("class");
@@ -211,7 +199,7 @@ export function createIsoRuntime(win, loop, core) {
 		};
 		// A camera tour (tour-runtime.mjs, data-vpk-iso-tour) rides on any behaviour as its own board; a figure with a tour and no
 		// other behaviour (behavior "tour") gives the tour the stage's arrow keys too.
-		const tour = stage.hasAttribute("data-vpk-iso-tour") ? core.mountTour({ win, loop, core, stage, root, svg, attr, find, setText, speak, now, fromReview, keys: behavior === "tour", clocks: { tween, tval, tdone } }) : null;
+		const tour = stage.hasAttribute("data-vpk-iso-tour") ? core.mountTour({ win, loop, core, stage, root, svg, attr, find, setText, speak, now, keys: behavior === "tour", clocks: { tween, tval, tdone } }) : null;
 		if (tour) poses.push(tour.pose);
 		if (behavior === "tour") {
 			if (!tour) throw new Error("tour");
@@ -219,7 +207,7 @@ export function createIsoRuntime(win, loop, core) {
 		}
 		// Step and scrub figures (state-runtime.mjs): states, variants and per-state painter order.
 		if (behavior === "step" || behavior === "scrub") {
-			const states = core.mountStates({ win, loop, core, stage, root, svg, attr, find, role, setText, speak, restore, now, fromReview, line, measure, toView, clocks: { tween, tset, tval, tdone, spring, stepS } });
+			const states = core.mountStates({ win, loop, core, stage, root, svg, attr, find, role, setText, speak, restore, now, line, measure, toView, clocks: { tween, tset, tval, tdone, spring, stepS } });
 			poses.push(on => {
 				states.pose(on);
 				rests.forEach(fn => fn());
@@ -346,7 +334,6 @@ export function createIsoRuntime(win, loop, core) {
 			return -1;
 		};
 		const move = e => {
-			if (fromReview(e)) return;
 			if (cfg && !teardown) {
 				st.ex = explodeReducer(st.ex, { type: e.pointerType === "mouse" ? "hover" : "toggle" }, cfg);
 				wake();
@@ -389,7 +376,7 @@ export function createIsoRuntime(win, loop, core) {
 		}
 		if (teardown || !cfg) {
 			stage.addEventListener("keydown", e => {
-				if (fromReview(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+				if (e.altKey || e.ctrlKey || e.metaKey) return;
 				const next = selectReducer(st.sel, { type: "key", key: e.key });
 				if (!next.handled) return;
 				e.preventDefault();
@@ -637,58 +624,33 @@ export function createIsoRuntime(win, loop, core) {
 	win.addEventListener("afterprint", posePrint);
 	media?.addEventListener?.("change", posePrint);
 
-	// Deck fit (ws3 risk R6). A deck slide is a fixed frame (slides.html `.slide { height: 158mm }`, scaled to the viewport
-	// by a transform) and the template caps every SVG at 105 mm, so a plate below a heading runs past the slide: the Gap
-	// slider and the caption leave the frame and cover the page number. A ResizeObserver on each slide that holds iso SVGs
-	// fires when the slide is shown (the fit never resizes the slide, so it cannot loop), and once more after the fonts
-	// load. The SVGs are reset, then the room is the slide's content box, cut at the top of any pinned (absolute) child
-	// that starts below the first plate (slides.html's `.co` callout), and slideFit's share becomes each SVG's inline
-	// max-height. Rects are divided by the slide's scale (rect height / offsetHeight), so values are CSS px at every
-	// viewport size. Auto-height `.slide` hosts never overflow, so nothing is written there; a hidden slide keeps its last
-	// fit. Only rendered SVGs share the room: one in a hidden container once took half the overflow and kept max-height 0
-	// when shown, and refitting on its own visibility change loops the ResizeObserver.
-	const ISO_SVG = "[data-vpk-engine=\"iso-kit\"] svg[data-vpk-iso-id]";
-	const slides = [];
-	const fitSlide = slide => {
-		if (!slide.offsetHeight) return;
-		const all = [...slide.querySelectorAll(ISO_SVG)];
-		for (const svg of all) svg.style.maxHeight = "";
-		const svgs = all.filter(svg => (svg.checkVisibility ? svg.checkVisibility() : svg.getClientRects().length > 0));
-		if (!svgs.length) return;
-		const box = slide.getBoundingClientRect();
-		const k = box.height / slide.offsetHeight;
-		const y = v => (v - box.top) / k;
-		const plates = svgs.map(svg => svg.closest("[data-vpk-engine]").getBoundingClientRect());
-		const top = Math.min(...plates.map(r => r.top));
-		let room = slide.clientTop + slide.clientHeight - parseFloat(win.getComputedStyle(slide).paddingBottom);
-		let flow = 0;
-		for (const el of slide.children) {
-			const cs = win.getComputedStyle(el);
-			const r = el.getBoundingClientRect();
-			if (cs.display === "none") continue;
-			if (cs.position !== "absolute" && cs.position !== "fixed") flow = Math.max(flow, y(r.bottom));
-			else if (r.top > top) room = Math.min(room, y(r.top));
-		}
-		const heights = svgs.map(svg => svg.getBoundingClientRect().height / k);
-		slideFit(flow - room, Math.max(...plates.map(r => y(r.bottom))) - room, heights).forEach((h, i) => {
-			if (h !== null) svgs[i].style.maxHeight = `${h}px`;
-		});
-	};
-	const fitter = win.ResizeObserver ? new win.ResizeObserver(list => list.forEach(entry => fitSlide(entry.target))) : null;
-	doc.fonts?.ready?.then(() => slides.forEach(fitSlide));
+	// The narrow-stage callouts (illustrations.md § Narrow stages) of any labelled figure, interactive or static, refitted whenever
+	// the stage resizes. data-vpk-iso-narrow holds what the build derived (emit.mjs narrowAttr): the stage width below which a
+	// label would render under the 11 px floor, the crop (the svg's width per stage width), the cropped drawing's centre (a
+	// fraction of the svg's width) and the tag disc's scale × svg width. Below that width the svg is drawn
+	// at the crop's width but never wider than that width, so the scene keeps its size across the swap, centred on the drawing,
+	// and each numeral renders at 11.5 px. The width and offset are written as percentages of the stage: a percentage width gives the
+// svg (a replaced element) no min-content contribution, so the drawing never widens the plate or the page. The state and sizes go on the stage, never the svg, so its outerHTML stays the static
+	// art (R9); runtime-css applies them on screen only, so print and the lightbox keep the leader labels.
+	function fit(stage, svg) {
+		const [at, crop, mid, tag] = attr(svg, "narrow").split(" ").map(Number);
+		const set = (k, v) => stage.style.setProperty(`--vpk-iso-f${k}`, v);
+		const run = () => {
+			const width = stage.clientWidth;
+			const w = Math.min(crop, at / width);
+			if (stage.toggleAttribute("data-vpk-iso-fit", width > 0 && width < at)) set("w", `${100 * w}%`), set("x", `${50 - 100 * w * mid}%`), set("tag", tag / w / width);
+		};
+		run();
+		if (win.ResizeObserver) new win.ResizeObserver(run).observe(stage);
+	}
 
 	function scan() {
-		if (fitter) {
-			for (const slide of doc.querySelectorAll(".slide")) {
-				if (seen.has(slide) || !slide.querySelector(ISO_SVG)) continue;
-				seen.add(slide);
-				slides.push(slide);
-				fitter.observe(slide);
-			}
-		}
-		for (const stage of doc.querySelectorAll("[data-vpk-engine=\"iso-kit\"] [data-vpk-iso-stage][data-vpk-iso-behavior]")) {
+		for (const stage of doc.querySelectorAll("[data-vpk-engine=\"iso-kit\"] [data-vpk-iso-stage]")) {
 			if (seen.has(stage)) continue;
 			seen.add(stage);
+			const svg = find(stage, "narrow");
+			if (svg) fit(stage, svg);
+			if (!attr(stage, "behavior")) continue;
 			try {
 				mount(stage);
 			} catch (error) {

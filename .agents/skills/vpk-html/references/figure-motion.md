@@ -1,10 +1,10 @@
 # Figure motion: time-pure scenes that scrub, loop and match production
 
-Owner of time-driven figure motion for [SKILL.md](../SKILL.md). Load when a figure plays, scrubs with scroll, loops without end, or ports a production animation.
+Owner of time-driven figure motion for [SKILL.md](../SKILL.md): how a hero’s pose follows time, loops, carries objects and moves its camera. Load when you build a hero that plays, scrubs with scroll, loops without end, or ports a production animation. Step figures are stills and need none of this.
 
 Contents: [video first](#match-the-production-video-first) · [pure time](#pose-is-a-pure-function-of-time) · [golden seeds](#stagger-with-golden-ratio-seeds) ·
 [reduced motion](#reduced-motion-holds-settled-states) · [seamless loops](#endless-loops-recycle-with-no-seam) ·
-[idle clock](#an-idle-clock-runs-on-top-of-scrolled-time) · [carried arrivals](#a-named-cursor-carries-every-arrival) · [cursors](#every-cursor-is-one-rounded-arrowhead) · [tile stories](#tiles-play-one-story-then-hold) · [lens bloom](#camera-moves-bloom-the-lens) · [held poses](#snap-between-camera-poses-then-hold-them) · [handoffs](#handoffs-cross-fade-and-interpolate) · [collections](#collections-reflow-like-the-product)
+[idle clock](#an-idle-clock-runs-on-top-of-scrolled-time) · [carried arrivals](#a-named-cursor-carries-every-arrival) · [cursors](#every-cursor-is-one-rounded-arrowhead) · [lens bloom](#camera-moves-bloom-the-lens) · [held poses](#snap-between-camera-poses-then-hold-them) · [handoffs](#handoffs-cross-fade-and-interpolate) · [collections](#collections-reflow-like-the-product)
 
 ## Match the production video first
 
@@ -37,7 +37,7 @@ Draw randomness from a seeded hash of the index (`Math.sin((i + 1) * 127.1 + cha
 
 ## Stagger with golden-ratio seeds
 
-**Give each repeating element the phase seed `index × 0.6180339 mod 1`.** Consecutive seeds sit far apart, so channels that genuinely repeat (a waiting hand’s breath, an ambient drift) never pulse in unison. Keep one period per channel and vary only the phase. Tile micro-interactions never repeat: [§ Tile stories](#tiles-play-one-story-then-hold).
+**Give each repeating element the phase seed `index × 0.6180339 mod 1`.** Consecutive seeds sit far apart, so channels that genuinely repeat (a waiting hand’s breath, an ambient drift) never pulse in unison. Keep one period per channel and vary only the phase. Tile micro-interactions never repeat; each plays once and holds.
 
 ```js
 surface.seed = (index * 0.6180339) % 1;
@@ -78,54 +78,7 @@ Too little: something pops once per period in a 0.1 s strip across the boundary.
 
 **Add an idle clock from the final act’s start.** Scrolled time clamps at the last chapter, which freezes every endless act and in-tile loop; the timeline keeps showing the last chapter while the drawing runs on.
 
-```js
-// From _figures/explorer.js:24-55, 190-218, 268-330. Host owns player { time, idle, visible, wantsPlay, tween, printing },
-// states[], duration, previewIndex(), mode, capturePose(), render(time), renderBlend(fromPose, time, progress).
-const VIDEO = "theater"; // "video" in the unrenamed EU26 kit
-const loop = window.vpkFrameLoop, finalStart = 27; // EU26 wallStart, s
-const playbackRate = 1.7; // timeline s per wall-clock s; explorer.js defaults to 1.7
-const free = () => player.visible && !document.hidden && !player.printing && previewIndex() === null;
-const running = () => player.wantsPlay && !player.tween && free();
-const idling = () => mode !== VIDEO && !player.wantsPlay && !player.tween
-	&& player.time >= finalStart && free() && !loop.reducedMotion();
-const shownTime = () => player.time + (player.time >= finalStart && mode !== VIDEO ? player.idle : 0);
-const smoother = p => p * p * p * (p * (p * 6 - 15) + 10);
-let last = null;
-const board = loop.register(stage, (dt, now) => {
-	if (!free()) { last = null; return false; } // else a 20 s absence lands as one 34 s jump
-	const elapsed = last === null ? 0 : Math.max(0, (now - last) / 1000), t = player.tween;
-	last = now;
-	if (t) {
-		t.elapsed = Math.min(t.duration, t.elapsed + elapsed);
-		renderBlend(t.fromPose, player.time, smoother(t.elapsed / t.duration));
-		if (t.elapsed >= t.duration) player.tween = null;
-	} else if (running()) {
-		player.time = Math.max(0, player.time + elapsed * playbackRate);
-		if (mode === VIDEO && player.time >= duration) { player.time = duration; player.wantsPlay = false; }
-		render(shownTime());
-	} else if (idling()) { player.idle += elapsed * playbackRate; render(shownTime()); }
-	return Boolean(player.tween) || running() || idling();
-});
-const wake = () => { last = performance.now(); board.wake(); }; // every restart goes through here
-function seek(time) {
-	player.tween = null; player.wantsPlay = false; player.time = Math.max(0, time);
-	if (player.time < finalStart) player.idle = 0; // a scrub back out of the final act resets the idle clock
-	render(shownTime()); wake();
-}
-function select(index) {
-	const from = shownTime(), fromPose = capturePose();
-	player.wantsPlay = false; player.time = states[index].time; player.idle = 0;
-	const span = Math.min(0.42, Math.max(0.24, 0.28 + Math.abs(from - player.time) / duration * 0.14)); // 0.28 = 2 × --vpk-dur-fast
-	player.tween = loop.reducedMotion() ? null : { fromPose, elapsed: 0, duration: span };
-	if (!player.tween) render(player.time);
-	wake();
-}
-function play() {
-	if (mode === VIDEO && player.time >= duration) player.time = 0;
-	if (player.time >= finalStart) { player.time = shownTime(); player.idle = 0; } // fold idle into time, so play resumes where the wall is
-	player.wantsPlay = true; wake();
-}
-```
+The kit’s player owns this clock: pass `player: { …, loop: { from, label } }` to `buildStory()` (EU26: `loop: { from: data.motion.wall.start, label: 'Wall scrolling' }`). Past `from`, `scripts/story/story-player.js` advances an idle time on the shared frame loop whenever the figure is visible, not playing, not blending, not previewing a thumbnail, not printing and not under reduced motion, outside Video; it renders `time + idle` and the status reads `label`. A seek back above `from` resets the idle time, Play folds it into the time so playback resumes where the wall is, and Video plays to `duration` and stops. Your hero module only has to draw any `time`, including times past the last chapter.
 
 Too little: the wall freezes at the end. Too much: the clock idles in Video mode, which plays to `duration` and stops, or before the final act, or `idle` survives a scrub back above 27 s. The tell: the timeline label advances while idling, or the figure stops 2 s after the wheel reaches the end ([verification.md § 6](verification.md#6-scroll-to-the-end-with-the-wheel-not-seek)).
 

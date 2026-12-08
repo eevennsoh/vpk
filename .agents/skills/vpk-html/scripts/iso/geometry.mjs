@@ -4,11 +4,12 @@
 // their exact old corners, so an old brief fits, sorts and shadows as before. Built on the vendored anatomy kit (MIT © 2026 Ryan,
 // scripts/anatomy/vendor/LICENSE); nothing here projects except through the vendored iso().
 
-import { circleRing, iso, ringOf, roundedPlan } from "../anatomy/vendor/kit/iso-kit.mjs";
+import { cameraOf, circleRing, iso, ringOf, roundedPlan } from "../anatomy/vendor/kit/iso-kit.mjs";
 import { add3, cross3, cut as cutPath, dot3, fillet, frameAlong, len3, mul3, pathLength, pointOf, sub3, unit3 } from "../anatomy/vendor/kit/lathe.mjs";
 import { hull, pointInPolygon } from "./core.mjs";
 import { ISO_PRESET } from "./palette.mjs";
 import { convexParts, normalizePolygon, roundPolygon } from "./polygon.mjs";
+import * as A from "../anatomy/vendor/kit/audit.mjs";
 
 export const LEGACY_KINDS = Object.freeze(["slab", "box", "plate", "cylinder", "tray", "ring", "gap"]);
 export const NEW_KINDS = Object.freeze(["lathe", "cone", "torus", "tube", "rod", "leg", "spring", "catenary", "wire", "sphere", "pin", "prism", "glow"]);
@@ -38,6 +39,31 @@ export function frameFor(at, axis = "z", up = null) {
 
 // The legacy tray wall (solids.mjs traySplit and the tray's floor detail share it).
 export const trayWall = (w, d) => Math.min(4, Math.max(1.2, Math.min(w, d) * 0.08));
+
+// The vendored signed-distance shapes (painter.mjs orders pieces by them; a cutaway shell's inner wall is shaded by the shapes that
+// stand near it): a new kind's bodies, one each.
+export function bodyShape(body) {
+	if (body.type === "lathe") return body.closed ? A.body(body.F, body.meridian) : A.solid(body.F, body.meridian);
+	if (body.type === "ball") return A.ball(body.centre, body.r);
+	if (body.type === "tube") return A.tube(body.points, body.radius);
+	if (body.type === "prism") return A.prism(body.F, body.ring, 0, body.depth);
+	return A.tube(body.points, 0.3);
+}
+
+// The vendored signed-distance shapes of a legacy piece (painter.mjs): boxes for slabs and tray walls, a disc for a cylinder.
+const boxShape = (x, y, z, w, d, h) => A.box([x, y, z], [x + w, y + d, z + h]);
+export function legacyShapes(part, half) {
+	const [x, y, z] = part.at;
+	const [w, d, h] = part.size;
+	if (part.kind === "cylinder") return [A.cylinder(x, y, w, z, h)];
+	if (part.kind !== "tray") return ["ring", "gap"].includes(part.kind) ? [] : [boxShape(x, y, z, w, d, h)];
+	const t = trayWall(w, d);
+	if (half === "back") return [boxShape(x, y, z, w, d, t), boxShape(x, y, z, w, t, h), boxShape(x, y, z, t, d, h)];
+	return [boxShape(x + w - t, y, z, t, d, h), boxShape(x, y + d - t, z, w, t, h)];
+}
+
+// Every shape a whole part stands in: a legacy part's (a tray both halves), or one per body of a new kind; a glow is light, so none.
+export const partShapes = part => (isLegacy(part) ? legacyShapes(part) : part.kind === "glow" ? [] : (bodiesOf(part) ?? []).map(bodyShape));
 
 // --- prisms and turned boxes (plan § 2 P, R) ---
 // A prism's frame: the polygon lies in (u, v) and is extruded along a, from s = 0 to its depth. v is `up` made perpendicular to the
@@ -299,10 +325,41 @@ export function castsShadow(part) {
 	return true;
 }
 
+// A shadow's outline is sampled finer than samples3 (16 per ring, which drew a large ring's shadow as visible straight segments): a
+// circle of `radius` world units gets enough samples that each chord stays within SHADOW_SAG screen units of its arc, at least 24.
+// At the largest size the gallery draws a figure (1.5× its viewBox, on a 3× screen) that is under a quarter of a device pixel.
+export const SHADOW_SAG = 0.05;
+export function shadowSteps(radius, P, sag = SHADOW_SAG) {
+	const r = radius * cameraOf(P).k;
+	if (!(r > sag)) return 24;
+	return Math.min(720, Math.max(24, Math.ceil(Math.PI / Math.acos(1 - sag / r))));
+}
+
+// The circle of `r` round `centre` perpendicular to `normal`, in `n` samples.
+const circle3 = (centre, normal, r, n) => {
+	const F = frameAlong(centre, normal);
+	return Array.from({ length: n }, (_, j) => pointOf(F, 0, r, (j / n) * TAU));
+};
+
+// What a body's shadow is the hull of, sampled for a smooth outline: every profile circle of a lathe; a tube's cross-section circle at
+// each centreline point (its caps are flat, so this is its exact outline); a ball's great circle across the light (`ray`, the direction
+// a shadow falls), whose shadow is the ball's.
+function shadowSamples(body, P, ray) {
+	if (body.type === "lathe") return body.meridian.flatMap(([s, r]) => (r > 1e-9 ? circle3(pointOf(body.F, s, 0, 0), body.F.a, r, shadowSteps(r, P)) : [pointOf(body.F, s, 0, 0)]));
+	if (body.type === "ball") return circle3(body.centre, ray, body.r, shadowSteps(body.r, P));
+	if (body.type === "tube") {
+		const n = shadowSteps(body.radius, P);
+		const last = body.points.length - 1;
+		return body.points.flatMap((p, i) => circle3(p, sub3(body.points[Math.min(last, i + 1)], body.points[Math.max(0, i - 1)]), body.radius, n));
+	}
+	return bodySamples(body);
+}
+
 // The shadow polygons of a new-kind part on the plane z = ground: the convex hull of its samples pushed along the light. A long
 // tube casts one hull per run of at most 30 units, so a bent pipe's shadow follows the bend.
 export function bodyShadows(part, P, { ground = 0, step }) {
 	const push = ([x, y, z]) => iso([x + (z - ground) * step[0], y + (z - ground) * step[1], ground], P);
+	const ray = [step[0], step[1], -1];
 	const out = [];
 	const loose = [];
 	for (const body of bodiesOf(part)) {
@@ -312,14 +369,14 @@ export function bodyShadows(part, P, { ground = 0, step }) {
 			continue;
 		}
 		if (body.type !== "tube") {
-			loose.push(...bodySamples(body));
+			loose.push(...shadowSamples(body, P, ray));
 			continue;
 		}
 		const total = pathLength(body.points);
 		const runs = Math.max(1, Math.ceil(total / 30));
 		for (let k = 0; k < runs; k++) {
 			const points = cutPath(body.points, (total * k) / runs, (total * (k + 1)) / runs);
-			if (points.length >= 2) out.push(hull(bodySamples({ ...body, points }).map(push)));
+			if (points.length >= 2) out.push(hull(shadowSamples({ ...body, points }, P, ray).map(push)));
 		}
 	}
 	if (loose.length) out.unshift(hull(loose.map(push)));

@@ -4,7 +4,6 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { collectPlaybookIssues, collectRoutingIssues, loadPlaybooks } from "./playbooks.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,14 +11,8 @@ const SKILL_ROOT = path.resolve(__dirname, "..");
 const DEFAULT_CORPUS_PATH = path.join(SKILL_ROOT, "evals", "evals.json");
 const CATALOG_SNAPSHOT_DOCUMENTS = ["README.md", "llms.txt"];
 const CATALOG_CLAIM_DOCUMENTS = [...CATALOG_SNAPSHOT_DOCUMENTS, "references/diagrams.md"];
-export const STORY_KIT = "story-kit";
-const SNAPSHOT_PATTERN = /vpk-html-catalog-counts:\s*templates=(\d+)\s+diagrams=(\d+)\s+demos=(\d+)/;
+const SNAPSHOT_PATTERN = /vpk-html-catalog-counts:\s*diagrams=(\d+)\s+demos=(\d+)/;
 const CATALOG_CLAIM_PATTERNS = {
-	templates: [
-		/\b(\d+)\s+(?:HTML\s+)?document templates\b/g,
-		/\b(\d+)\s+offline (?:HTML\s+)?(?:document )?templates\b/g,
-		/\|\s*Templates\s*\|\s*(\d+)\b/g,
-	],
 	diagrams: [
 		/\b(\d+)\s+(?:standalone\s+)?SVG diagram\/chart primitives\b/g,
 		/\|\s*Diagrams and charts\s*\|\s*(\d+)\s+SVG primitives\b/g,
@@ -55,14 +48,10 @@ export function collectCatalogCounts(skillRoot = SKILL_ROOT) {
 	return {
 		demos: countHtmlFiles(path.join(skillRoot, "assets", "demos")),
 		diagrams: countHtmlFiles(path.join(skillRoot, "assets", "diagrams")),
-		templates: countHtmlFiles(path.join(skillRoot, "assets", "templates")),
 	};
 }
 
-export function validateEvalCorpus(corpus, {
-	minimumEvalCount = 7,
-	skillRoot = SKILL_ROOT,
-} = {}) {
+export function validateEvalCorpus(corpus, { minimumEvalCount = 7 } = {}) {
 	const issues = [];
 	if (!corpus || typeof corpus !== "object" || Array.isArray(corpus)) {
 		return ["evaluation corpus must be a JSON object"];
@@ -97,17 +86,8 @@ export function validateEvalCorpus(corpus, {
 			names.add(entry.name);
 		}
 		requireString(issues, entry.category, `${label}.category`);
-		requireString(issues, entry.template, `${label}.template`);
-		if (entry.template === STORY_KIT) {
-			// Story explainers copy the repo-only story kit (references/story-modes.md), not a template.
-			if (entry.category !== "story-explainer") issues.push(`${label}.template "${STORY_KIT}" is only for category "story-explainer"`);
-		} else if (isNonEmptyString(entry.template)) {
-			if (path.basename(entry.template) !== entry.template || !entry.template.endsWith(".html")) {
-				issues.push(`${label}.template must be an HTML filename under assets/templates`);
-			} else if (!fs.existsSync(path.join(skillRoot, "assets", "templates", entry.template))) {
-				issues.push(`${label}.template does not exist: ${entry.template}`);
-			}
-		}
+		// vpk-html builds one layout, so a scenario names no template; a leftover field is a retired scenario.
+		if ("template" in entry) issues.push(`${label}.template is retired: every scenario builds the story layout`);
 
 		requireString(issues, entry.prompt, `${label}.prompt`);
 		if (isNonEmptyString(entry.prompt) && !entry.prompt.includes("/vpk-html")) {
@@ -142,7 +122,7 @@ export function validateEvalCorpus(corpus, {
 }
 
 export function validateCatalogSnapshot(documents, counts) {
-	const expected = `templates=${counts.templates} diagrams=${counts.diagrams} demos=${counts.demos}`;
+	const expected = `diagrams=${counts.diagrams} demos=${counts.demos}`;
 	const issues = [];
 	for (const [file, source] of Object.entries(documents)) {
 		const match = SNAPSHOT_PATTERN.exec(source);
@@ -150,7 +130,7 @@ export function validateCatalogSnapshot(documents, counts) {
 			issues.push(`${file}: missing vpk-html catalog snapshot; expected ${expected}`);
 			continue;
 		}
-		const actual = `templates=${Number(match[1])} diagrams=${Number(match[2])} demos=${Number(match[3])}`;
+		const actual = `diagrams=${Number(match[1])} demos=${Number(match[2])}`;
 		if (actual !== expected) issues.push(`${file}: catalog snapshot is ${actual}; expected ${expected}`);
 	}
 	return issues;
@@ -185,7 +165,7 @@ export function checkEvaluationSystem({
 	} catch (error) {
 		issues.push(`${path.relative(skillRoot, corpusPath)}: ${error.message}`);
 	}
-	if (corpus) issues.push(...validateEvalCorpus(corpus, { skillRoot }));
+	if (corpus) issues.push(...validateEvalCorpus(corpus));
 
 	const catalogCounts = collectCatalogCounts(skillRoot);
 	const documents = Object.fromEntries(CATALOG_CLAIM_DOCUMENTS.map(file => [
@@ -195,15 +175,12 @@ export function checkEvaluationSystem({
 	const snapshotDocuments = Object.fromEntries(CATALOG_SNAPSHOT_DOCUMENTS.map(file => [file, documents[file]]));
 	issues.push(...validateCatalogSnapshot(snapshotDocuments, catalogCounts));
 	issues.push(...validateCatalogClaims(documents, catalogCounts));
-	issues.push(...collectRoutingIssues(skillRoot));
-	issues.push(...collectPlaybookIssues(skillRoot, { corpus }));
 
 	return {
 		catalogCounts,
 		evalCount: corpus?.evals?.length ?? 0,
 		issues,
 		ok: issues.length === 0,
-		playbookCount: loadPlaybooks(skillRoot).length,
 	};
 }
 
@@ -221,8 +198,8 @@ function main() {
 		process.exitCode = 1;
 		return;
 	}
-	const { demos, diagrams, templates } = result.catalogCounts;
-	console.log(`✓ vpk-html evaluation system: ${result.evalCount} scenarios; ${templates} templates, ${diagrams} diagrams, ${demos} demos`);
+	const { demos, diagrams } = result.catalogCounts;
+	console.log(`✓ vpk-html evaluation system: ${result.evalCount} scenarios; ${diagrams} diagrams, ${demos} demos`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main();

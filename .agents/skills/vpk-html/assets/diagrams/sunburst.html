@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!-- ==================================================================
-     DIAGRAM - sunburst (vpk-html palette)
-     SVG primitive for the vpk-html Algebrica diagram library.
-     Hand-authored deterministic SVG, token-only figure grammar,
-     and SMIL entrance choreography started by the shared contract.
+     DIAGRAM · sunburst (vpk-html palette)
+     Flat-look chart (references/charts.md § The chart look): token-only
+     faces and hairlines, one focal accent, and the shared chart runtime
+     for the hover and focus highlight.
      ================================================================== -->
 <html lang="en" data-vpk-literal-double-braces="true">
 <head>
@@ -80,10 +80,10 @@
 	--meta-text: #6b6e76;
 	--review-meta: #6b6e76;
 	--heat0: #f0f1f2;
-	--heat1: #dddee1;
-	--heat2: #8c8f97;
-	--heat3: #6b6e76;
-	--heat4: #505258;
+	--heat1: #b7b9be;
+	--heat2: #505258;
+	--heat3: #3b3d42;
+	--heat4: #1e1f21;
 	--link: #292a2e;
 	--link-pressed: #292a2e;
 	--selected: #e9f2fe;
@@ -190,11 +190,11 @@
 	--search-focus: #8fb8f6;
 	--meta-text: #96999e;
 	--review-meta: #96999e;
-	--heat0: #303134;
-	--heat1: #4b4d51;
-	--heat2: #63666b;
-	--heat3: #96999e;
-	--heat4: #a9abaf;
+	--heat0: #2b2b2e;
+	--heat1: #3d3f43;
+	--heat2: #a9abaf;
+	--heat3: #bfc1c4;
+	--heat4: #e2e3e4;
 	--link: #cecfd2;
 	--link-pressed: #cecfd2;
 	--selected: #1c2b42;
@@ -292,22 +292,6 @@
 	}
 }
 
-@keyframes vpk-slide-in {
-	from {
-		opacity: 0;
-		transform: var(--vpk-slide-enter-from, translateX(24px));
-	}
-	to {
-		opacity: 1;
-		transform: var(--vpk-slide-enter-to, translateX(0));
-	}
-}
-
-@keyframes vpk-slide-out {
-	from { opacity: 1; }
-	to { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 	from { stroke-dashoffset: var(--vpk-draw-length, 1); }
 	to { stroke-dashoffset: 0; }
@@ -399,9 +383,147 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
+}
+
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
+/* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
+   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
+   outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
+   hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
+   leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
+   drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+	transition:
+		fill 140ms var(--ease-out),
+		stroke 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
+	fill: var(--ill-accent);
+	pointer-events: visibleFill;
+	stroke: var(--ill-line);
+	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
+	stroke-width: 1;
+	stroke-linejoin: round;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+	stroke-width: 2.5;
+}
+
+/* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
+.vpk-chart [data-vpk-casing] {
+	fill: none;
+	pointer-events: none;
+	stroke: transparent;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
+	stroke: var(--ill-line);
+	stroke-width: 4.5;
+}
+
+/* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
+   of that point's ink edge, or of a line's or cell's casing and accent stroke, so a mark drawn later never covers half of the
+   cue where marks touch. Geometry and stroke width come from the mark; the paint is set here, never a fill or the pointer. */
+.vpk-chart [data-vpk-edge] {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--ill-line);
+}
+
+.vpk-chart [data-vpk-edge="accent"] {
+	stroke: var(--ill-accent);
+}
+
+/* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
+   neighbours leave, without ever covering a mark. */
+.vpk-chart [data-vpk-hit-area] {
+	fill: transparent;
+	pointer-events: all;
+	stroke: none;
+}
+
+/* The pressed-button scale is for HTML buttons; a chart point is an SVG mark and never moves when pressed. */
+.vpk-chart [data-vpk-point]:active {
+	transform: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
+	fill: var(--ill-accent-ink);
+}
+
+/* Everything drawn outside the points (labels, axes, grid, bands, focal outlines) passes the pointer to the marks and hit areas
+   below, so only a point or its hit area ever answers it: a decoration painted over the hit layer would cut a point's target.
+   The hit layer itself passes it too; its areas take it back (pointer-events: all above). */
+.vpk-chart[data-vpk-chart-look="flat"] :not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point]), [data-vpk-hit-area]) {
+	pointer-events: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+
+/* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
+   (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
+   drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
+.chart-figure[data-vpk-scroll]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+.chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
+	align-self: stretch;
+	left: 0;
+	max-width: none;
+	position: sticky;
+}
+
+.vpk-chart-scroll-hint {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 0 0 8px;
+	text-align: left;
+}
+
+.vpk-chart-scroll-hint[hidden],
+.chart-figure[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back,
+.chart-figure[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on {
+	display: none;
 }
 
 .vpk-chart-draw {
@@ -439,10 +561,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -484,9 +608,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 a,
 button,
 summary,
-[role="button"],
-.toc a,
-.demo-row {
+[role="button"] {
 	transition:
 		background-color var(--vpk-dur-fast) var(--ease-out),
 		border-color var(--vpk-dur-fast) var(--ease-out),
@@ -498,8 +620,7 @@ summary,
 }
 
 button:active,
-[role="button"]:active,
-.demo-row:active {
+[role="button"]:active {
 	transform: scale(0.97);
 }
 
@@ -515,11 +636,6 @@ button:active,
 	body[data-vpk-motion] *::after {
 		animation-duration: 200ms !important;
 		transition-duration: 200ms !important;
-	}
-
-	body[data-vpk-motion] .slide.is-active,
-	body[data-vpk-motion] .slide.is-leaving {
-		transform: var(--vpk-slide-enter-to, none) !important;
 	}
 
 	.vpk-chart-draw {
@@ -558,17 +674,7 @@ button:active,
 }
 
 /* algebrica component vocabulary */
-/* Prose rhythm scale: base 8px. Eyebrow gap 40, heading after content 48/40/32,
-   heading bottom 32/24/16, paragraph gap 24, section gap 56. */
-.post-header {
-	margin-bottom: 56px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
+.eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
 	font-size: 12px;
@@ -577,117 +683,6 @@ button:active,
 	line-height: 1.4;
 	margin-bottom: 40px;
 	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 28px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 56px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 56px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 26px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 32px;
-	text-align: left;
-}
-
-.post-section h3 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 19px;
-	font-weight: 500;
-	line-height: 1.35;
-	margin: 0 0 24px;
-	text-align: left;
-}
-
-.post-section h4,
-.post-section h5,
-.post-section h6 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 16px;
-	text-align: left;
-}
-
-.post-section > * + h2 {
-	margin-top: 48px;
-}
-
-.post-section > * + h3 {
-	margin-top: 40px;
-}
-
-.post-section > * + h4,
-.post-section > * + h5,
-.post-section > * + h6 {
-	margin-top: 32px;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 24px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
 }
 
 a,
@@ -703,15 +698,8 @@ a:hover {
 	color: var(--ink);
 }
 
-.post-content a,
-.post-section a,
-.prose a,
 article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
+.module-index-post__title a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
@@ -719,62 +707,32 @@ article a,
 	text-underline-offset: 4px;
 }
 
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
 article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
+.module-index-post__title a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
 article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
+.module-index-post__title a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
 .eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
 .sidebar-list a,
 .sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
+footer a {
 	text-decoration-line: none;
 }
 
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
 .eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
 .sidebar-list a:hover,
 .sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
+footer a:hover {
 	color: var(--muted-text);
 }
 
@@ -786,8 +744,7 @@ button:focus-visible,
 	outline: 0;
 }
 
-table,
-.kami-table {
+table {
 	border: 1px solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
@@ -799,9 +756,7 @@ table,
 }
 
 th,
-td,
-.kami-table th,
-.kami-table td {
+td {
 	border: 1px solid var(--rule);
 	padding: 8px 12px;
 	text-align: center;
@@ -809,27 +764,21 @@ td,
 	white-space: nowrap;
 }
 
-th,
-.kami-table th {
+th {
 	background: var(--table-header);
 	font-weight: 500;
 }
 
-figure,
-.pb-svg {
+figure {
+	align-items: center;
 	display: flex;
+	flex-direction: column;
 	justify-content: center;
 	margin: 0 0 30px;
 	text-align: center;
 }
 
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
+figure > svg {
 	display: block;
 	height: auto;
 	max-width: 100%;
@@ -842,20 +791,6 @@ figcaption {
 	margin-top: 12px;
 	max-width: 62ch;
 	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
 }
 
 .module-index__title {
@@ -932,134 +867,6 @@ blockquote .MathJax {
 	white-space: nowrap;
 }
 
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
 button {
 	align-items: center;
 	background: transparent;
@@ -1078,129 +885,18 @@ button {
 		opacity var(--vpk-dur-fast) var(--ease-out);
 }
 
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 40px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
 /* vpk compact page tier */
 @media screen and (max-width: 840px) {
 	html {
 		background: var(--paper-background);
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+	/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+	html body:not([data-vpk-chrome]) {
 		max-width: 100% !important;
 		min-width: 0 !important;
 		overflow-x: hidden;
 		padding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-		width: 100% !important;
-	}
-
-	body[data-vpk-motion="deck"] {
-		max-width: 100% !important;
 		width: 100% !important;
 	}
 
@@ -1213,10 +909,10 @@ button {
 		min-width: 0 !important;
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+	html body:not([data-vpk-chrome]) .page,
+	html body:not([data-vpk-chrome]) .sheet,
+	html body:not([data-vpk-chrome]) .doc-page,
+	html body:not([data-vpk-chrome]) .document-page {
 		padding-left: var(--page-pad-x-compact) !important;
 		padding-right: var(--page-pad-x-compact) !important;
 	}
@@ -1233,11 +929,6 @@ button {
 	pre,
 	code {
 		overflow-wrap: anywhere;
-	}
-
-	.post-section,
-	.post-paragraph-content {
-		text-align: left;
 	}
 }
 
@@ -1311,7 +1002,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1321,11 +1011,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2199,146 +1893,691 @@ section,
 </head>
 <body data-vpk-motion="document">
 <main aria-label="vpk-html diagram primitive">
-	<div class="frame">
-		<p class="eyebrow">sunburst &middot; vpk-html diagram</p>
-		<h1>{{Sunburst title}}</h1>
+  <div class="frame">
+    <p class="eyebrow">sunburst · vpk-html diagram</p>
+    <h1>{{Sunburst title}}</h1>
 
-		<!-- ============================================================
-		     DATA START
-		     Two-depth budget hierarchy encoded as radial rings with depth-ordered SMIL sweep paths.
-		     ============================================================ -->
-		<figure class="chart-figure">
-			<svg data-vpk-chart role="img" aria-label="{{Accessible chart summary}}" viewBox="0 0 760 430" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<rect width="100%" height="100%" fill="var(--paper)"/>
-				<g aria-label="budget hierarchy sunburst">
-					
-				<path d="M380.0 109.0 A105 105 0 0 1 426.0 308.4 L403.7 262.5 A54 54 0 0 0 380.0 160.0 Z" fill="var(--ill-tone3)" stroke="var(--focal)" stroke-width="1.3" aria-label="{{Platform}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="420ms" values="M380.0 109.0 A105 105 0 0 1 381.8 109.0 L380.9 160.0 A54 54 0 0 0 380.0 160.0 Z;M380.0 109.0 A105 105 0 0 1 426.0 308.4 L403.7 262.5 A54 54 0 0 0 380.0 160.0 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M422.7 309.9 A105 105 0 0 1 277.3 235.8 L327.2 225.2 A54 54 0 0 0 402.0 263.3 Z" fill="var(--ill-tone2)" stroke="var(--ill-line)" stroke-width="1" aria-label="{{Growth}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="420ms" values="M422.7 309.9 A105 105 0 0 1 421.0 310.7 L401.1 263.7 A54 54 0 0 0 402.0 263.3 Z;M422.7 309.9 A105 105 0 0 1 277.3 235.8 L327.2 225.2 A54 54 0 0 0 402.0 263.3 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M276.6 232.2 A105 105 0 0 1 376.3 109.1 L378.1 160.0 A54 54 0 0 0 326.8 223.4 Z" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="1" aria-label="{{Operations}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="420ms" values="M276.6 232.2 A105 105 0 0 1 276.3 230.4 L326.7 222.4 A54 54 0 0 0 326.8 223.4 Z;M276.6 232.2 A105 105 0 0 1 376.3 109.1 L378.1 160.0 A54 54 0 0 0 326.8 223.4 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M380.0 56.0 A158 158 0 0 1 536.5 192.0 L496.9 197.6 A118 118 0 0 0 380.0 96.0 Z" fill="var(--ill-tone3)" stroke="var(--focal)" stroke-width="1.3" aria-label="{{Core systems}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M380.0 56.0 A158 158 0 0 1 382.8 56.0 L382.1 96.0 A118 118 0 0 0 380.0 96.0 Z;M380.0 56.0 A158 158 0 0 1 536.5 192.0 L496.9 197.6 A118 118 0 0 0 380.0 96.0 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M537.1 197.5 A158 158 0 0 1 449.3 356.0 L431.7 320.1 A118 118 0 0 0 497.4 201.7 Z" fill="var(--ill-fill)" stroke="var(--ill-line)" stroke-width="1" aria-label="{{Security}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M537.1 197.5 A158 158 0 0 1 537.4 200.2 L497.6 203.7 A118 118 0 0 0 497.4 201.7 Z;M537.1 197.5 A158 158 0 0 1 449.3 356.0 L431.7 320.1 A118 118 0 0 0 497.4 201.7 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M444.3 358.3 A158 158 0 0 1 296.3 348.0 L317.5 314.1 A118 118 0 0 0 428.0 321.8 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" aria-label="{{Campaigns}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M444.3 358.3 A158 158 0 0 1 441.7 359.4 L426.1 322.6 A118 118 0 0 0 428.0 321.8 Z;M444.3 358.3 A158 158 0 0 1 296.3 348.0 L317.5 314.1 A118 118 0 0 0 428.0 321.8 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M291.6 345.0 A158 158 0 0 1 225.5 246.9 L264.6 238.5 A118 118 0 0 0 314.0 311.8 Z" fill="var(--ill-tone2)" stroke="var(--ill-line)" stroke-width="1" aria-label="{{Sales ops}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M291.6 345.0 A158 158 0 0 1 289.4 343.4 L312.3 310.7 A118 118 0 0 0 314.0 311.8 Z;M291.6 345.0 A158 158 0 0 1 225.5 246.9 L264.6 238.5 A118 118 0 0 0 314.0 311.8 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M224.4 241.4 A158 158 0 0 1 270.2 100.3 L298.0 129.1 A118 118 0 0 0 263.8 234.5 Z" fill="var(--ill-tone1)" stroke="var(--ill-line)" stroke-width="1" aria-label="{{Support}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M224.4 241.4 A158 158 0 0 1 223.9 238.7 L263.5 232.5 A118 118 0 0 0 263.8 234.5 Z;M224.4 241.4 A158 158 0 0 1 270.2 100.3 L298.0 129.1 A118 118 0 0 0 263.8 234.5 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-				<path d="M274.3 96.6 A158 158 0 0 1 374.5 56.1 L375.9 96.1 A118 118 0 0 0 301.0 126.3 Z" fill="var(--ill-fill-alt)" stroke="var(--ill-line)" stroke-width="1" aria-label="{{Facilities}} budget segment">
-					<animate attributeName="d" begin="indefinite" dur="360ms" values="M274.3 96.6 A158 158 0 0 1 276.3 94.8 L302.6 124.9 A118 118 0 0 0 301.0 126.3 Z;M274.3 96.6 A158 158 0 0 1 374.5 56.1 L375.9 96.1 A118 118 0 0 0 301.0 126.3 Z" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze"/>
-				</path>
-					<circle cx="380" cy="214" r="46" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="1"/>
-					<text x="380" y="210" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">TOTAL</text>
-					<text x="380" y="226" fill="var(--focal)" font-size="12" font-family="Geist Mono, monospace" font-weight="500" text-anchor="middle">$42M</text>
-					<animateTransform attributeName="transform" type="rotate" begin="indefinite" dur="420ms" values="-1 380 214;0 380 214" keySplines="0.25 0.1 0.25 1" calcMode="spline" fill="freeze" additive="sum"/>
-				</g>
-				<g aria-hidden="true">
-					<text x="484" y="92" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace">Platform 43%</text>
-					<text x="528" y="258" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Operations 27%</text>
-					<text x="210" y="260" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace">Growth 30%</text>
-				</g>
-			</svg>
-			<figcaption>FIG_001 - {{Caption text. Identify the dominant parent and child segment.}}<span class="source-label" style="display:block; margin-top:6px;">Source: {{Source / period}}.</span></figcaption>
-		</figure>
-	</div>
-</main>
-<!-- vpk-smil-starter:start -->
-<script data-vpk-smil-starter>
+    <!-- ============================================================
+         DATA START
+         A $42M budget: three departments (inner ring) split into two initiatives each (outer ring); each arc's angle is its share.
+         Platform $18.0M (Core systems 9.6, Security 8.4), Growth $12.6M (Campaigns 7.0, Sales ops 5.6), Operations $11.4M (Support 6.8, Facilities 4.6).
+         One accent: the Platform arc, labelled with its share.
+         ============================================================ -->
+    <figure class="chart-figure">
+      <svg id="sunburst-budget" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="{{Accessible chart summary}}" viewBox="0 0 720 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g aria-label="Budget by department and initiative">
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 1;" data-vpk-point data-vpk-focal="platform" aria-label="{{Platform}}: $18.0M, 43% of the budget" data-tooltip="{{Platform}} · $18.0M · 43% of budget" d="M360 68 A132 132 0 0 1 417.27 318.93 L379.96 241.44 A46 46 0 0 0 360 154 Z" fill="var(--ill-accent)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="{{Growth}}: $12.6M, 30% of the budget" data-tooltip="{{Growth}} · $12.6M · 30% of budget" d="M417.27 318.93 A132 132 0 0 1 229.19 217.72 L314.42 206.17 A46 46 0 0 0 379.96 241.44 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="{{Operations}}: $11.4M, 27% of the budget" data-tooltip="{{Operations}} · $11.4M · 27% of budget" d="M229.19 217.72 A132 132 0 0 1 360 68 L360 154 A46 46 0 0 0 314.42 206.17 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="{{Core systems}}, part of {{Platform}}: $9.6M, 23% of the budget" data-tooltip="{{Core systems}} · $9.6M · 23% of budget, 53% of {{Platform}}" d="M360 34 A166 166 0 0 1 524.5 177.72 L490.81 182.28 A132 132 0 0 0 360 68 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="{{Security}}, part of {{Platform}}: $8.4M, 20% of the budget" data-tooltip="{{Security}} · $8.4M · 20% of budget, 47% of {{Platform}}" d="M524.5 177.72 A166 166 0 0 1 432.02 349.56 L417.27 318.93 A132 132 0 0 0 490.81 182.28 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="{{Campaigns}}, part of {{Growth}}: $7.0M, 17% of the budget" data-tooltip="{{Campaigns}} · $7.0M · 17% of budget, 56% of {{Growth}}" d="M432.02 349.56 A166 166 0 0 1 266.49 337.16 L285.64 309.06 A132 132 0 0 0 417.27 318.93 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="{{Sales ops}}, part of {{Growth}}: $5.6M, 13% of the budget" data-tooltip="{{Sales ops}} · $5.6M · 13% of budget, 44% of {{Growth}}" d="M266.49 337.16 A166 166 0 0 1 195.5 222.28 L229.19 217.72 A132 132 0 0 0 285.64 309.06 Z" fill="var(--paper)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="{{Support}}, part of {{Operations}}: $6.8M, 16% of the budget" data-tooltip="{{Support}} · $6.8M · 16% of budget, 60% of {{Operations}}" d="M195.5 222.28 A166 166 0 0 1 254.57 71.78 L276.16 98.04 A132 132 0 0 0 229.19 217.72 Z" fill="var(--ill-tone1)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+          <path class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" data-vpk-point aria-label="{{Facilities}}, part of {{Operations}}: $4.6M, 11% of the budget" data-tooltip="{{Facilities}} · $4.6M · 11% of budget, 40% of {{Operations}}" d="M254.57 71.78 A166 166 0 0 1 360 34 L360 68 A132 132 0 0 0 276.16 98.04 Z" fill="var(--ill-tone2)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+        </g>
+        <g aria-hidden="true">
+          <text x="360" y="197" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500">$42M</text>
+          <text x="360" y="212" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">budget</text>
+          <text x="433.87" y="148.18" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="platform">{{Platform}}</text>
+          <text x="433.87" y="162.18" fill="var(--ill-accent-ink)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle" font-weight="500" data-vpk-focal="platform">43%</text>
+          <text x="317.83" y="274.37" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Growth}}</text>
+          <text x="317.83" y="288.37" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">30%</text>
+          <text x="299.95" y="135.84" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">{{Operations}}</text>
+          <text x="299.95" y="149.84" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">27%</text>
+          <circle cx="458.03" cy="87.79" r="2" fill="var(--ill-line)"/>
+          <polyline points="458.03,87.79 478.43,64.45 488.43,64.45" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="494.43" y="68.45" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">{{Core systems}} 23%</text>
+          <circle cx="491.21" cy="270.61" r="2" fill="var(--ill-line)"/>
+          <polyline points="491.21,270.61 518.51,285.3 528.51,285.3" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="534.51" y="289.3" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="start">{{Security}} 20%</text>
+          <circle cx="348.87" cy="348.58" r="2" fill="var(--ill-line)"/>
+          <polyline points="348.87,348.58 346.55,379.5 336.55,379.5" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="330.55" y="383.5" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">{{Campaigns}} 17%</text>
+          <circle cx="233.25" cy="278.33" r="2" fill="var(--ill-line)"/>
+          <polyline points="233.25,278.33 206.88,294.62 196.88,294.62" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="190.88" y="298.62" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">{{Sales ops}} 13%</text>
+          <circle cx="221.3" cy="145.56" r="2" fill="var(--ill-line)"/>
+          <polyline points="221.3,145.56 192.44,134.24 182.44,134.24" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="176.44" y="138.24" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">{{Support}} 16%</text>
+          <circle cx="309.74" cy="59.73" r="2" fill="var(--ill-line)"/>
+          <polyline points="309.74,59.73 299.28,30.55 289.28,30.55" stroke="var(--ill-line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="283.28" y="34.55" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">{{Facilities}} 11%</text>
+        </g>
+      </svg>
+      <figcaption><strong>{{Caption text. Identify the dominant parent and child segment.}}</strong> The inner ring splits the budget by department, the outer ring splits each department into its initiatives, and each arc’s angle is its share of the total.<span class="source-label" style="display:block; margin-top:6px;">Source: {{Source / period}}.</span></figcaption>
+    </figure>
+    <script data-vpk-chart-runtime>
 (() => {
-	if (window.vpkSmil) return;
-	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
-	const EXTERNAL = "svg[data-vpk-external-asset]";
-	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-	const calm = () => !media || media.matches;
-	const state = new WeakMap();
-	const seconds = value => {
-		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
-		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
-	};
-	const stagger = svg => {
-		const raw = svg.getAttribute("data-vpk-smil-stagger");
-		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
-		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
-	};
-	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
-	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
-	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
-	const schedule = svg => animations(svg).forEach((animation, index) => {
-		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
-	});
-	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
-	const begin = svg => {
-		if (!state.has(svg)) {
-			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
-			schedule(svg);
-		}
-		return state.get(svg);
-	};
-	const arm = svg => {
-		svg.pauseAnimations();
-		svg.setCurrentTime(0);
-		state.set(svg, { t0: 0, mode: "armed" });
-		schedule(svg);
-	};
-	const start = svg => {
-		if (calm()) return;
-		const entry = state.get(svg);
-		if (!entry) begin(svg);
-		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
-	};
-	const land = svg => {
-		const entry = state.get(svg);
-		if (!entry) return;
-		svg.setCurrentTime(1e6);
-		svg.unpauseAnimations();
-		entry.mode = "landed";
-	};
-	const hold = (t, svg) => {
-		const entry = begin(svg);
-		svg.pauseAnimations();
-		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
-		entry.mode = "held";
-	};
-	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
-	window.vpkSmil = {
-		version: 1,
-		figures: () => figures.slice(),
-		start: svg => each(start, svg),
-		land: svg => each(land, svg),
-		hold: (t, svg) => each(target => hold(t, target), svg),
-		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
-	};
-	window.addEventListener("beforeprint", () => each(land));
-	if (media) {
-		const onChange = () => { if (media.matches) each(land); };
-		if (media.addEventListener) media.addEventListener("change", onChange);
-		else if (media.addListener) media.addListener(onChange);
+	// One copy per page: a page that inlines the runtime twice keeps the first.
+	if (window.vpkChartRuntime) return;
+	const SVG_NS = "http://www.w3.org/2000/svg";
+	// WCAG 2.5.5: each point gets at least a TARGET px square to point at, where its neighbours leave the room.
+	const TARGET = 44;
+	// Narrow screens: a scrolling figure's drawing is never so small that its smallest label renders under MIN_LABEL px.
+	const MIN_LABEL = 11;
+
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
+	function ensureTooltip(chart, index) {
+		const tooltip = document.createElement("div");
+		tooltip.className = "vpk-chart-tooltip";
+		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
+		tooltip.setAttribute("role", "tooltip");
+		tooltip.hidden = true;
+		document.body.appendChild(tooltip);
+		return tooltip;
 	}
-	if (calm()) return;
-	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
-	if (!("IntersectionObserver" in window)) { each(start); return; }
-	const observer = new IntersectionObserver(entries => {
-		for (const entry of entries) {
-			if (!entry.isIntersecting) continue;
-			observer.unobserve(entry.target);
-			start(entry.target);
+
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
 		}
-	}, { rootMargin: "0px 0px -15% 0px" });
-	figures.forEach(svg => observer.observe(svg));
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
+	}
+
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	// The pointed mark's ink edge (references/charts.md): a line or ramp cell gets a copy drawn just under it (data-vpk-casing),
+	// invisible until its point is active, when it shows as ink either side of the accent stroke. A copy of a point that is
+	// itself the line or cell is returned so the highlight can switch it with its point.
+	function addCasings(chart) {
+		const strip = ["class", "style", "id", "tabindex", "role", "aria-label", "aria-describedby", "data-tooltip", "data-series", "data-vpk-point", "data-vpk-line", "data-vpk-cell", "data-vpk-face", "data-vpk-focal"];
+		const make = mark => {
+			const casing = mark.cloneNode(false);
+			for (const name of strip) casing.removeAttribute(name);
+			casing.setAttribute("data-vpk-casing", "");
+			casing.setAttribute("aria-hidden", "true");
+			mark.before(casing);
+			return casing;
+		};
+		chart.querySelectorAll("[data-vpk-point] :is([data-vpk-line], [data-vpk-cell])").forEach(make);
+		const own = new Map();
+		chart.querySelectorAll("[data-vpk-point]:is([data-vpk-line], [data-vpk-cell]):not(g)").forEach(point => own.set(point, make(point)));
+		return own;
+	}
+
+	// The matrix from a chart's own units to the screen. An outermost svg's getScreenCTM() is that in every engine; a nested
+	// svg's (a story's stage) is not: Chromium and WebKit include the svg's own viewBox, Firefox leaves it out. So a nested
+	// chart is read through an untransformed child, whose matrix includes it everywhere.
+	function chartScreenCTM(chart) {
+		if (!chart.ownerSVGElement) return chart.getScreenCTM();
+		const probe = chart.appendChild(document.createElementNS(SVG_NS, "g"));
+		const matrix = probe.getScreenCTM();
+		probe.remove();
+		return matrix;
+	}
+
+	// The pointed mark's cue on top (references/charts.md): a mark drawn later paints its hairline over half of the pointed
+	// mark's ink edge where marks touch, so while a point is active its edges are drawn again in a layer after every mark
+	// (data-vpk-edge-layer, empty at rest): a face's or arrowhead's ink edge, a line's or cell's casing and accent stroke.
+	// Copies of the geometry only, placed by the mark's own transform, never filled, never taking the pointer.
+	const EDGE_STROKE = ["strokeWidth", "strokeLinejoin", "strokeLinecap", "strokeMiterlimit", "strokeDasharray", "strokeDashoffset"];
+	function paintEdges(chart, layer, point, ownCasing) {
+		layer.replaceChildren();
+		const toChart = chartScreenCTM(chart);
+		if (!toChart) return;
+		const fromChart = toChart.inverse();
+		const targets = point.matches("g") ? [...point.querySelectorAll("[data-vpk-face], [data-vpk-arrowhead], [data-vpk-line], [data-vpk-cell]")] : [point];
+		const copy = (source, kind) => {
+			const ctm = source && source.getScreenCTM && source.getScreenCTM();
+			if (!ctm) return;
+			const edge = source.cloneNode(false);
+			for (const name of edge.getAttributeNames()) if (/^(?:class|style|id|transform|tabindex|role|aria-.*|data-.*)$/.test(name)) edge.removeAttribute(name);
+			const m = fromChart.multiply(ctm);
+			edge.setAttribute("transform", "matrix(" + [m.a, m.b, m.c, m.d, m.e, m.f].join(" ") + ")");
+			const style = getComputedStyle(source);
+			for (const name of EDGE_STROKE) edge.style[name] = style[name];
+			edge.setAttribute("data-vpk-edge", kind);
+			edge.setAttribute("aria-hidden", "true");
+			layer.appendChild(edge);
+		};
+		for (const target of targets) {
+			if (target.matches("[data-vpk-line], [data-vpk-cell]")) {
+				const casing = target === point ? ownCasing.get(point) : target.previousElementSibling;
+				if (casing && casing.matches("[data-vpk-casing]")) copy(casing, "ink");
+				copy(target, "accent");
+			} else copy(target, "ink");
+		}
+	}
+
+	// Hit areas (WCAG 2.5.5), drawn in a layer under every mark so a mark always keeps the pointer: on a grid of cells a
+	// twelfth of TARGET wide, each cell goes to the point whose marks are nearest, out to TARGET from them across and down
+	// (a square reach, not a radius: a round reach leaves a mark boxed in on two sides a quarter disc that cannot hold the
+	// square), so a TARGET square fits beside a mark even where neighbours close in on its other sides. Neighbours split the
+	// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
+	function buildHitAreas(chart, points, layer, wire) {
+		const box = chart.viewBox && chart.viewBox.baseVal;
+		const screen = chartScreenCTM(chart);
+		if (!box || !box.width || !screen) return 0;
+		const scale = Math.hypot(screen.a, screen.b);
+		if (!scale) return 0;
+		const target = TARGET / scale;
+		const reach = target;
+		const cell = target / 12;
+		const cols = Math.ceil(box.width / cell);
+		const rows = Math.ceil(box.height / cell);
+		const owner = new Int32Array(cols * rows).fill(-1);
+		const dist = new Float32Array(cols * rows).fill(Infinity);
+		const seedCol = new Int32Array(cols * rows);
+		const seedRow = new Int32Array(cols * rows);
+		const toRoot = screen.inverse();
+		const seed = (index, x, y) => {
+			const c = Math.floor((x - box.x) / cell);
+			const r = Math.floor((y - box.y) / cell);
+			if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+			owner[r * cols + c] = index;
+			dist[r * cols + c] = 0;
+			seedCol[r * cols + c] = c;
+			seedRow[r * cols + c] = r;
+		};
+		const skip = "[data-vpk-hit], [data-vpk-casing], g, title, desc, tspan, animate, animateTransform, animateMotion, set";
+		points.forEach((point, index) => {
+			const marks = point.matches("g") ? [...point.querySelectorAll("*")].filter(mark => !mark.matches(skip)) : [point];
+			for (const mark of marks) {
+				const ctm = mark.getScreenCTM && mark.getScreenCTM();
+				if (!ctm || getComputedStyle(mark).display === "none") continue;
+				let own;
+				try {
+					own = mark.getBBox();
+				} catch {
+					continue;
+				}
+				if (!own.width && !own.height) continue;
+				const toMark = ctm.inverse().multiply(screen);
+				const fromMark = toRoot.multiply(ctm);
+				const corners = [[own.x, own.y], [own.x + own.width, own.y], [own.x, own.y + own.height], [own.x + own.width, own.y + own.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(fromMark));
+				const c0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.x)) - box.x) / cell));
+				const c1 = Math.min(cols - 1, Math.floor((Math.max(...corners.map(p => p.x)) - box.x) / cell));
+				const r0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.y)) - box.y) / cell));
+				const r1 = Math.min(rows - 1, Math.floor((Math.max(...corners.map(p => p.y)) - box.y) / cell));
+				const geometry = typeof mark.isPointInFill === "function";
+				const stroked = geometry && (mark.matches("[data-vpk-line], polyline, line") || getComputedStyle(mark).fill === "none");
+				for (let r = r0; r <= r1; r += 1) {
+					for (let c = c0; c <= c1; c += 1) {
+						const x = box.x + (c + 0.5) * cell;
+						const y = box.y + (r + 0.5) * cell;
+						if (!geometry || (!stroked && mark.isPointInFill(new DOMPoint(x, y).matrixTransform(toMark)))) seed(index, x, y);
+					}
+				}
+				if (!geometry) continue;
+				const length = mark.getTotalLength();
+				const step = Math.max(cell / 2, length / 4000);
+				for (let at = 0; at <= length; at += step) {
+					const p = mark.getPointAtLength(at).matrixTransform(fromMark);
+					seed(index, p.x, p.y);
+				}
+			}
+		});
+		// Two sweeps carry each cell's nearest seed from its neighbours (a vector distance transform): the owner is the point
+		// of the nearest seed, and the reach is measured to that seed across and down.
+		const relax = (i, j, c, r) => {
+			if (owner[j] < 0) return;
+			const d = Math.hypot(c - seedCol[j], r - seedRow[j]);
+			if (d < dist[i]) {
+				dist[i] = d;
+				owner[i] = owner[j];
+				seedCol[i] = seedCol[j];
+				seedRow[i] = seedRow[j];
+			}
+		};
+		for (let r = 0; r < rows; r += 1) {
+			for (let c = 0; c < cols; c += 1) {
+				const i = r * cols + c;
+				if (c > 0) relax(i, i - 1, c, r);
+				if (r > 0) {
+					relax(i, i - cols, c, r);
+					if (c > 0) relax(i, i - cols - 1, c, r);
+					if (c < cols - 1) relax(i, i - cols + 1, c, r);
+				}
+			}
+			for (let c = cols - 2; c >= 0; c -= 1) relax(r * cols + c, r * cols + c + 1, c, r);
+		}
+		for (let r = rows - 1; r >= 0; r -= 1) {
+			for (let c = cols - 1; c >= 0; c -= 1) {
+				const i = r * cols + c;
+				if (c < cols - 1) relax(i, i + 1, c, r);
+				if (r < rows - 1) {
+					relax(i, i + cols, c, r);
+					if (c < cols - 1) relax(i, i + cols + 1, c, r);
+					if (c > 0) relax(i, i + cols - 1, c, r);
+				}
+			}
+			for (let c = 1; c < cols; c += 1) relax(r * cols + c, r * cols + c - 1, c, r);
+		}
+		// Runs of one owner on a row, merged down the rows into rectangles, become each point's path. Corners are rounded as
+		// absolute grid lines, so rectangles that meet share an edge exactly and leave no seam between them.
+		const paths = points.map(() => []);
+		// The reach is the distance across or down to the nearest seed of the cell's own point (not of the nearest seed, which
+		// on a slanted mark is not the one nearest across and down): two more sweeps carry it between cells of one owner.
+		const reachTo = new Float32Array(cols * rows);
+		for (let i = 0; i < cols * rows; i += 1) reachTo[i] = owner[i] < 0 ? Infinity : Math.max(Math.abs((i % cols) - seedCol[i]), Math.abs(Math.floor(i / cols) - seedRow[i]));
+		const carry = (i, j) => {
+			if (owner[i] === owner[j] && reachTo[j] + 1 < reachTo[i]) reachTo[i] = reachTo[j] + 1;
+		};
+		for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) {
+			const i = r * cols + c;
+			if (c > 0) carry(i, i - 1);
+			if (r > 0) {
+				carry(i, i - cols);
+				if (c > 0) carry(i, i - cols - 1);
+				if (c < cols - 1) carry(i, i - cols + 1);
+			}
+		}
+		for (let r = rows - 1; r >= 0; r -= 1) for (let c = cols - 1; c >= 0; c -= 1) {
+			const i = r * cols + c;
+			if (c < cols - 1) carry(i, i + 1);
+			if (r < rows - 1) {
+				carry(i, i + cols);
+				if (c < cols - 1) carry(i, i + cols + 1);
+				if (c > 0) carry(i, i + cols - 1);
+			}
+		}
+		// One cell over the reach, so a seed cell's partial width never leaves the square a cell short.
+		const span = Math.ceil(reach / cell) + 1;
+		const at = i => (owner[i] >= 0 && reachTo[i] <= span ? owner[i] : -1);
+		const n = value => Math.round(value * 10) / 10;
+		let open = new Map();
+		for (let r = 0; r <= rows; r += 1) {
+			const next = new Map();
+			for (let c = 0; r < rows && c < cols; ) {
+				const o = at(r * cols + c);
+				let e = c + 1;
+				while (e < cols && at(r * cols + e) === o) e += 1;
+				if (o >= 0) {
+					const key = o + ":" + c + ":" + e;
+					next.set(key, open.get(key) || { o, c, e, r });
+					open.delete(key);
+				}
+				c = e;
+			}
+			for (const run of open.values()) {
+				paths[run.o].push("M" + n(box.x + run.c * cell) + " " + n(box.y + run.r * cell) + "H" + n(box.x + run.e * cell) + "V" + n(box.y + r * cell) + "H" + n(box.x + run.c * cell) + "z");
+			}
+			open = next;
+		}
+		layer.replaceChildren();
+		paths.forEach((d, index) => {
+			if (!d.length) return;
+			const area = document.createElementNS(SVG_NS, "path");
+			area.setAttribute("d", d.join(""));
+			area.setAttribute("data-vpk-hit-area", String(index));
+			area.vpkPoint = points[index];
+			wire(area, points[index]);
+			layer.appendChild(area);
+		});
+		return scale;
+	}
+
+	// The drawing's least width (references/charts.md § Narrow screens): the page CSS's min-width, raised to what puts the
+	// chart's smallest label (font size times its own transforms, in viewBox units) at MIN_LABEL px, so a narrow figure
+	// scrolls a little further instead of shrinking its labels. Worked out per chart from its viewBox and labels; a figure
+	// that is already wider than this is unchanged. A chart nested in its frame's own svg (a story's stage) is measured in
+	// that svg's units, so the frame's least width comes out the same whatever size the stage is drawn at now.
+	function leastWidth(chart, frame) {
+		const box = chart.viewBox && chart.viewBox.baseVal;
+		if (!box || !box.width) return 0;
+		let smallest = Infinity;
+		for (const text of chart.querySelectorAll("text, tspan")) {
+			if (!text.getClientRects().length || !text.textContent.trim()) continue;
+			let scale = 1;
+			for (let element = text; element && element !== chart; element = element.parentNode) {
+				const own = element.transform && element.transform.baseVal.consolidate();
+				if (own) scale *= Math.hypot(own.matrix.a, own.matrix.b);
+			}
+			const size = parseFloat(getComputedStyle(text).fontSize) * scale;
+			if (size > 0) smallest = Math.min(smallest, size);
+		}
+		if (smallest === Infinity) return 0;
+		if (frame === chart) return Math.ceil((box.width * MIN_LABEL) / smallest);
+		const outer = chart.ownerSVGElement;
+		const inner = chartScreenCTM(chart);
+		const at = outer && outer.getScreenCTM();
+		const width = outer && outer.viewBox.baseVal && outer.viewBox.baseVal.width;
+		if (!inner || !at || !width) return 0;
+		return Math.ceil((width * MIN_LABEL) / (smallest * (Math.hypot(inner.a, inner.b) / Math.hypot(at.a, at.b))));
+	}
+	function fitLabels(chart, frame) {
+		const least = leastWidth(chart, frame);
+		if (least > (parseFloat(getComputedStyle(frame).minWidth) || 0)) frame.style.minWidth = least + "px";
+	}
+
+	// A figure narrower than its chart scrolls sideways (references/charts.md § Narrow screens): it becomes a named region that
+	// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
+	// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
+	// rule sets every p to 17 px body type. On a chart page the figure is the chart's own .chart-figure and the frame (the
+	// box whose min-width is raised) the chart. A story passes { figure, frame, focal? }: its drawings share one figure (the
+	// stage) and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true),
+	// as it shows) widens the frame, names the region and aims (at focal, by default [data-vpk-focal]); take(false) by that
+	// drawing gives the figure back at rest.
+	function setupScroll(chart, shared) {
+		const figure = shared ? shared.figure : chart.parentElement;
+		const frame = shared ? shared.frame : chart;
+		if (!figure || !frame || (!shared && !figure.classList.contains("chart-figure"))) return { update() {}, take() {}, reveal() {} };
+		let active = !shared;
+		if (active) fitLabels(chart, frame);
+		let hint = shared ? figure.querySelector(":scope > .vpk-chart-scroll-hint") : null;
+		if (!hint) {
+			hint = document.createElement("div");
+			hint.className = "vpk-chart-scroll-hint";
+			hint.setAttribute("aria-hidden", "true");
+			hint.hidden = true;
+			const back = document.createElement("span");
+			back.className = "vpk-chart-scroll-hint__back";
+			back.textContent = "← ";
+			const on = document.createElement("span");
+			on.className = "vpk-chart-scroll-hint__on";
+			on.textContent = " →";
+			hint.append(back, "Scroll sideways for more", on);
+			figure.insertBefore(hint, frame);
+		}
+		const named = () => (chart.getAttribute("aria-label") || (chart.ownerSVGElement && chart.ownerSVGElement.getAttribute("aria-label")) || "Chart") + ", scrolls sideways";
+		let aimed = false;
+		let frameRequest = 0;
+		function aim() {
+			const visible = figure.getBoundingClientRect();
+			const focal = [...chart.querySelectorAll((shared && shared.focal) || "[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
+			const boxes = focal.length ? focal : [...chart.querySelectorAll("[data-vpk-point]")].map(point => point.getBoundingClientRect());
+			if (!boxes.length) return;
+			const mark = { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) };
+			const room = visible.width - (mark.right - mark.left);
+			// With no focal, the whole drawing is aimed at only when it fits; a focal wider than the figure shows its start.
+			if (room < 0) {
+				if (focal.length) figure.scrollLeft += mark.left - visible.left;
+				return;
+			}
+			// The least scroll that brings every focal mark in, with up to 24 px to spare, so as much as possible of the start of
+			// the reading order stays.
+			const margin = Math.min(24, room / 2);
+			if (mark.right > visible.right - margin) figure.scrollLeft += mark.right - visible.right + margin;
+			else if (mark.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - mark.left;
+		}
+
+		// A story's point reached by keyboard comes fully into view (the least scroll, with up to 24 px to spare): focus alone
+		// leaves a mark that is partly in view where it is.
+		function reveal(mark) {
+			if (!shared || !active || !figure.hasAttribute("data-vpk-scroll")) return;
+			const visible = figure.getBoundingClientRect();
+			const box = mark.getBoundingClientRect();
+			const margin = Math.max(0, Math.min(24, (visible.width - box.width) / 2));
+			if (box.width > visible.width) figure.scrollLeft += box.left - visible.left;
+			else if (box.right > visible.right - margin) figure.scrollLeft += box.right - visible.right + margin;
+			else if (box.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - box.left;
+		}
+		function rest() {
+			for (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
+			hint.hidden = true;
+		}
+		function update() {
+			frameRequest = 0;
+			if (!active) return;
+			const room = figure.scrollWidth - figure.clientWidth;
+			if (room <= 1) {
+				if (figure.hasAttribute("data-vpk-scroll")) rest();
+				return;
+			}
+			// The region's layout (data-vpk-scroll) applies before the first aim, so the aim measures the drawing as it is then
+			// drawn: a story's stage switches to its 8:5 scrolling frame under that attribute.
+			if (!figure.hasAttribute("data-vpk-scroll")) {
+				figure.setAttribute("tabindex", "0");
+				figure.setAttribute("role", "region");
+				figure.setAttribute("aria-label", named());
+				figure.setAttribute("data-vpk-scroll", "start");
+				hint.hidden = false;
+			}
+			if (!aimed) {
+				aimed = true;
+				aim();
+			}
+			figure.setAttribute("data-vpk-scroll", figure.scrollLeft <= 1 ? "start" : figure.scrollLeft >= room - 1 ? "end" : "middle");
+		}
+		figure.addEventListener("scroll", () => {
+			if (active && !frameRequest) frameRequest = requestAnimationFrame(update);
+		}, { passive: true });
+		update();
+		// A drawing that takes the figure starts it from the left, with no offset left from the drawing before, widens the frame
+		// to its own least width and renames the region (focus on the region stays put); giving it back leaves no trace.
+		function take(on) {
+			if (!shared) return;
+			if (on) {
+				active = true;
+				figure.vpkScrollOwner = chart;
+				aimed = false;
+				frame.style.minWidth = "";
+				figure.scrollLeft = 0;
+				fitLabels(chart, frame);
+				if (figure.hasAttribute("data-vpk-scroll")) figure.setAttribute("aria-label", named());
+				update();
+				return;
+			}
+			active = false;
+			if (figure.vpkScrollOwner !== chart) return;
+			figure.vpkScrollOwner = null;
+			frame.style.minWidth = "";
+			figure.scrollLeft = 0;
+			rest();
+		}
+		return { update, take, reveal };
+	}
+
+	// Mounts the runtime on one chart root. A page mounts every [data-vpk-chart] root as it loads; a story mounts each flat
+	// step figure itself (scripts/story/story-figure-points.js) with { roving: true }: then the chart is one Tab stop, the
+	// point focused last, and the arrow keys walk its points. The handle rebuilds the hit areas (refresh, for a drawing that
+	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable). A story
+	// also passes scroll: { figure, frame } (setupScroll): the handle's least() is the frame width that holds the chart's
+	// labels at MIN_LABEL px, and scroll(on) makes the chart the one that owns that figure's scrolling, or gives it back.
+	let mounted = 0;
+	function mount(chart, { roving = false, scroll = null } = {}) {
+		const tooltip = ensureTooltip(chart, mounted++);
+		addHitStrokes(chart);
+		const ownCasing = addCasings(chart);
+		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const edges = document.createElementNS(SVG_NS, "g");
+		edges.setAttribute("data-vpk-edge-layer", "");
+		edges.setAttribute("aria-hidden", "true");
+		chart.appendChild(edges);
+		let stop = points[0];
+		let tabbable = true;
+		const syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));
+		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
+
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		// A point owns its marks and its hit area; moving between them is not leaving the point.
+		const owns = (point, target) => !!target && (point.contains(target) || target.vpkPoint === point);
+		function mark(point, on) {
+			point.classList.toggle("is-active", on);
+			ownCasing.get(point)?.classList.toggle("is-active", on);
+			if (on) paintEdges(chart, edges, point, ownCasing);
+			else edges.replaceChildren();
+		}
+		function show(point, at) {
+			if (active && active !== point) mark(active, false);
+			active = point;
+			mark(point, true);
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			mark(point, false);
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !owns(active, event.target)) hide(active);
+		});
+		function enter(point, event) {
+			hovered = point;
+			show(point, pointerAt(event));
+		}
+		function leave(point, event) {
+			if (owns(point, event.relatedTarget)) return;
+			if (hovered === point) hovered = null;
+			if (event.pointerType !== "touch") hide(point);
+		}
+		function wire(area, point) {
+			area.addEventListener("pointerenter", event => enter(point, event));
+			area.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			area.addEventListener("pointermove", event => follow(point, event));
+			area.addEventListener("pointerleave", event => leave(point, event));
+		}
+
+		if (roving) syncStops();
+		points.forEach((point, pointIndex) => {
+			if (!roving && !point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
+			point.addEventListener("pointerenter", event => enter(point, event));
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => leave(point, event));
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (roving && stop !== point) {
+					stop = point;
+					syncStops();
+				}
+				if (hovered === point && active === point) return;
+				scroller.reveal(point);
+				show(point, null);
+			});
+			point.addEventListener("blur", () => hide(point));
+			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
+				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+				let nextIndex = pointIndex;
+				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
+				else if (event.key === "Home") nextIndex = 0;
+				else if (event.key === "End") nextIndex = points.length - 1;
+				else return;
+				event.preventDefault();
+				points[nextIndex].focus();
+			});
+		});
+
+		// The hit-area layer is built once the entry motion has settled (a mark mid-reveal is not where it rests) and again
+		// whenever the drawing's scale changes by more than a tenth.
+		const layer = document.createElementNS(SVG_NS, "g");
+		layer.setAttribute("data-vpk-hit-layer", "");
+		layer.setAttribute("aria-hidden", "true");
+		chart.insertBefore(layer, chart.firstChild);
+		let builtAt = 0;
+		let timer = 0;
+		const build = () => {
+			builtAt = buildHitAreas(chart, points, layer, wire) || builtAt;
+		};
+		const settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
+		(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
+		const scroller = setupScroll(chart, scroll);
+		if (typeof ResizeObserver === "function") {
+			new ResizeObserver(() => {
+				scroller.update();
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					const screen = chartScreenCTM(chart);
+					const scale = screen ? Math.hypot(screen.a, screen.b) : 0;
+					if (builtAt && scale && Math.abs(scale - builtAt) / builtAt > 0.1) build();
+				}, 150);
+			}).observe(scroll ? scroll.figure : chart.parentElement || chart);
+		}
+
+		toggles.forEach(toggle => {
+			toggle.addEventListener("click", () => {
+				const series = toggle.getAttribute("data-series");
+				const pressed = toggle.getAttribute("aria-pressed") === "true";
+				toggle.setAttribute("aria-pressed", String(!pressed));
+				chart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
+					if (target === toggle) return;
+					target.classList.toggle("is-muted", pressed);
+					target.setAttribute("aria-hidden", pressed ? "true" : "false");
+				});
+			});
+		});
+		return Object.freeze({
+			refresh: build,
+			clear() {
+				hovered = null;
+				if (active) hide(active);
+			},
+			tabbable(on) {
+				tabbable = !!on;
+				if (roving) syncStops();
+			},
+			least: () => leastWidth(chart, scroll ? scroll.frame : chart),
+			scroll: on => scroller.take(!!on),
+		});
+	}
+
+	// A story's still drawing with labels (an iso illustration) has no points, but the stage shrinks its labels as it does a
+	// chart's, so it shares the stage's scroll region through the same handle a mounted chart gives a story, and nothing else:
+	// least() and scroll(on), aimed at scroll.focal. It adds no Tab stop, layer or listener to the drawing itself.
+	function still(chart, { scroll }) {
+		const scroller = setupScroll(chart, scroll);
+		if (typeof ResizeObserver === "function") new ResizeObserver(() => scroller.update()).observe(scroll.figure);
+		return Object.freeze({ least: () => leastWidth(chart, scroll.frame), scroll: on => scroller.take(!!on) });
+	}
+
+	window.vpkChartRuntime = Object.freeze({ mount, still });
+	document.querySelectorAll("[data-vpk-chart]").forEach(chart => mount(chart));
 })();
 </script>
-<!-- vpk-smil-starter:end -->
+  </div>
+</main>
 </body>
 </html>

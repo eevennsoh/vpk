@@ -1,6 +1,6 @@
 # Figure fidelity: what a product-UI figure looks like
 
-Owner of figure fidelity for [SKILL.md](../SKILL.md). Load when you draw or review a product-UI scene: cards, boards, walls.
+Owner of product-UI figure fidelity for [SKILL.md](../SKILL.md): outlines, the no-text rule, shading, copies and surface detail. Load when you draw or review a product-UI scene (cards, boards, walls), usually a hero ported from production.
 
 Numbers come from the accepted EU26 figure (`artifacts/vpk-html/eu26-animation-explained/_figures/`) as calibration. Frame cost: [figure engines § 12](figure-engines.md#12-measure-frame-cost-never-cap-detail).
 
@@ -36,7 +36,7 @@ p => { p.rect(6, 8, 158, 36, 4, "dw"); p.rect(60, 14, 70, 8, 2, "dp"); p.pill(56
 
 ## 2. No text in product-UI scenes, except named exceptions
 
-Diagrams, charts and schematics keep labels, axes and legends ([diagrams](diagrams.md), [charts](charts.md)). List each exception in the brief’s `figures[].job`, give it a selector, and assert in your behaviour test (no gate checks it) that no other `<text>` exists. EU26 excepts its title lockup (“Team ’26 / Europe”, `.dtt`) and cursor name pills, asserted in `explorer.behavior.test.mjs` (`artworkAndLabels`):
+Diagrams, charts and schematics keep labels, axes and legends ([diagrams](diagrams.md), [charts](charts.md)). List each exception in the brief’s `figures[].job`, give it a selector, and assert in your behaviour test (no gate checks it) that no other `<text>` exists. EU26 excepts its title lockup (“Team ’26 / Europe”, `.dtt`) and cursor name pills, asserted in `_figures/explorer.behavior.test.mjs` (`artworkAndLabels`):
 
 ```js
 const allowed = ".dtt, [data-eu26-cursor-name]"; // your named exceptions
@@ -51,7 +51,7 @@ assert.equal([...svg.querySelectorAll("text")].filter(text => !text.matches(allo
 
 ## 3. Shading after the reference video
 
-No solid black fill in any figure, diagram or scene. Full ink goes only to strokes and lettering: cursor arrows, cursor names and a diagram’s one `--focal` stroke ([svg style](svg-style.md#one-focal-element-per-figure)).
+No solid black fill in any figure, diagram or scene. Full ink goes only to strokes and lettering: cursor arrows, cursor names and an earlier-look figure’s one `--focal` stroke ([svg style](svg-style.md#one-focal-element-per-figure)); a flat chart or diagram marks its focal in the accent instead.
 
 Product-UI scenes set the values below in figure-scoped light and dark token blocks (§ 4); kit diagrams keep 72% hairlines ([illustrations](illustrations.md)). Values are `color-mix(in srgb, var(--ink) N%, var(--paper))`; edit this table and [paper-shading.json](paper-shading.json) together (`scripts/paper-shading.test.mjs`).
 
@@ -96,17 +96,17 @@ Orange goes on the subject only (cursors are the one exception, [figure-motion.m
 Thumbnails and snapshots are SVG clones outside the figure root; every token and colour rule must select them too.
 
 ```css
-/* explorer.css, verbatim; repeat both under [data-theme="dark"] */
-:is(#animation-explorer [data-vpk-figure="eu26-hero"] svg, svg.eu26-thumb-svg) { --anatomy-shade-3: …; } /* tokens */
-:is(#animation-explorer, .eu26-thumb-svg) [data-eu26-face] .dp { fill: var(--d-panel); }                /* rules */
+/* the shape of EU26’s _figures/eu26-figure.css; repeat both under [data-theme="dark"] */
+:is(#story-hero [data-vpk-figure="eu26-hero"] svg, svg.story-thumb-svg) { --anatomy-shade-3: …; } /* tokens */
+:is(#story-hero, .story-thumb-svg) [data-eu26-face] .dp { fill: var(--d-panel); }                /* rules */
 ```
 
 ```js
-// explorer.js: one id prefix per copy; rewrite id, url(#id), href, aria-labelledby
-function snapshot(index, scope = "thumb") { /* id -> `eu26-${scope}-${index}-${id}` */ }
+// scripts/story/story-player.js: one id prefix per copy; rewrite id, url(#id), href, aria-labelledby
+function snapshot(index, scope = "thumb") { /* id -> `story-${scope}-${index}-${id}` */ }
 ```
 
-**BAD, root only:** shading selects only `#animation-explorer`. The tell: the live figure is pale and its thumbnails dark grey.
+**BAD, root only:** shading selects only `#story-hero`. The tell: the live figure is pale and its thumbnails dark grey.
 
 **BAD, shared prefix:** two snapshot callers share one `scope`. The tell: a thumbnail clips to another’s element.
 

@@ -1,0 +1,261 @@
+{
+	"schema": "vpk-iso-brief/1",
+	"id": "isometric-pipeline",
+	"figId": "FIG_001",
+	"title": "A three-stage content pipeline",
+	"label": "Isometric pipeline of three modules on a rail: a source module holding a stack of files, a transform module, and a deliver module with a packed bundle on top, joined by arrows. The transform module is accented.",
+	"caption": "Files enter at the source, the transform module turns them into one bundle, and the deliver module hands that bundle on; each arrow is one handoff.",
+	"camera": {
+		"preset": "dimetric",
+		"scale": "fit"
+	},
+	"parts": [
+		{
+			"id": "rail",
+			"kind": "slab",
+			"at": [
+				0,
+				0,
+				0
+			],
+			"size": [
+				232,
+				64,
+				4
+			],
+			"r": 4,
+			"label": "Rail"
+		},
+		{
+			"id": "source",
+			"kind": "box",
+			"at": [
+				12,
+				14,
+				4
+			],
+			"size": [
+				46,
+				36,
+				22
+			],
+			"r": 3,
+			"label": "Source"
+		},
+		{
+			"id": "files",
+			"kind": "slab",
+			"at": [
+				19,
+				20,
+				26
+			],
+			"size": [
+				32,
+				24,
+				6
+			],
+			"r": 1,
+			"detail": [
+				{
+					"type": "line",
+					"face": "+x",
+					"points": [
+						[
+							0,
+							2
+						],
+						[
+							24,
+							2
+						]
+					]
+				},
+				{
+					"type": "line",
+					"face": "+x",
+					"points": [
+						[
+							0,
+							4
+						],
+						[
+							24,
+							4
+						]
+					]
+				}
+			],
+			"label": "Files"
+		},
+		{
+			"id": "transform",
+			"kind": "box",
+			"at": [
+				93,
+				14,
+				4
+			],
+			"size": [
+				46,
+				36,
+				26
+			],
+			"r": 3,
+			"detail": [
+				{
+					"type": "recess",
+					"face": "top",
+					"shape": "circle",
+					"at": [
+						23,
+						18
+					],
+					"size": [
+						20,
+						20
+					],
+					"depth": 2
+				}
+			],
+			"label": "Transform"
+		},
+		{
+			"id": "deliver",
+			"kind": "box",
+			"at": [
+				174,
+				14,
+				4
+			],
+			"size": [
+				46,
+				36,
+				22
+			],
+			"r": 3,
+			"label": "Deliver"
+		},
+		{
+			"id": "bundle",
+			"kind": "box",
+			"at": [
+				186,
+				22,
+				26
+			],
+			"size": [
+				22,
+				20,
+				14
+			],
+			"r": 1,
+			"detail": [
+				{
+					"type": "line",
+					"face": "top",
+					"points": [
+						[
+							11,
+							0
+						],
+						[
+							11,
+							20
+						]
+					]
+				}
+			],
+			"label": "Bundle"
+		}
+	],
+	"focal": "transform",
+	"labels": [
+		{
+			"text": "Source",
+			"target": "source",
+			"side": "left"
+		},
+		{
+			"text": "Files",
+			"target": "files",
+			"side": "left"
+		},
+		{
+			"text": "Transform",
+			"target": "transform",
+			"side": "right",
+			"anchor": [
+				132,
+				40,
+				30
+			]
+		},
+		{
+			"text": "Deliver",
+			"target": "deliver",
+			"side": "right"
+		},
+		{
+			"text": "Bundle",
+			"target": "bundle",
+			"side": "right"
+		}
+	],
+	"annotations": [
+		{
+			"kind": "arrow",
+			"from": [
+				62,
+				40,
+				14
+			],
+			"to": [
+				87,
+				40,
+				14
+			],
+			"of": "transform"
+		},
+		{
+			"kind": "arrow",
+			"from": [
+				143,
+				40,
+				14
+			],
+			"to": [
+				168,
+				40,
+				14
+			]
+		}
+	],
+	"assemble": {
+		"layers": [
+			[
+				"rail"
+			],
+			[
+				"source",
+				"files"
+			],
+			[
+				"transform"
+			],
+			[
+				"deliver",
+				"bundle"
+			]
+		]
+	},
+	"interact": {
+		"behavior": "select",
+		"rest": "Pipeline at rest",
+		"lift": 8
+	},
+	"meta": {
+		"margin": "[ PIPELINE ]",
+		"corner": "VPK-HTML"
+	}
+}

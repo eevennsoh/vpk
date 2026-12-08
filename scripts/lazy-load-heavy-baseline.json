@@ -112,8 +112,7 @@
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"app/preview/blocks/agent-bento/page.tsx": [
 			"./agent-templates.json",
@@ -368,9 +367,7 @@
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
-			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"./tools.json"
 		],
 		"components/projects/rovo/page.tsx": [
 			"./agent-templates.json",

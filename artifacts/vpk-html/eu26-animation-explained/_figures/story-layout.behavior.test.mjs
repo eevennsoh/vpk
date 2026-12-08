@@ -8,14 +8,14 @@ const artifact = fileURLToPath(new URL('../eu26-animation-explained.html', impor
 const run = (...args) => execFileSync('agent-browser', ['--session', session, ...args], { encoding: 'utf8', timeout: 45000 });
 const evaluate = source => JSON.parse(run('eval', '-b', Buffer.from(source).toString('base64')));
 const scenario = source => evaluate(`(async () => {
-	const story = window.__vpkStory, explorer = window.__eu26Explorer;
+	const story = window.__vpkStory, explorer = window.__vpkStoryPlayer;
 	const root = document.querySelector('main[data-vpk-story]');
 	const stage = document.querySelector('[data-story-stage]');
 	const hero = document.querySelector('[data-vpk-figure="eu26-hero"]');
 	const steps = [...document.querySelectorAll('article[data-story-step]')];
 	const modes = [...document.querySelectorAll('.story-bar button[data-story-mode]')];
-	const controls = document.querySelector('#eu26-explorer-controls');
-	const timeline = document.querySelector('#eu26-explorer-timeline');
+	const controls = document.querySelector('#story-player-controls');
+	const timeline = document.querySelector('#story-player-timeline');
 	const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 	const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 	const until = async (condition, message) => {
@@ -42,11 +42,11 @@ test('one sticky hero follows a readable story with accessible alternative layou
 	run('set', 'viewport', '1440', '1000');
 	run('set', 'media', 'light');
 	run('open', `file://${artifact}`);
-	run('wait', '--fn', 'Boolean(window.__vpkStory && window.__eu26Explorer)');
+	run('wait', '--fn', 'Boolean(window.__vpkStory && window.__vpkStoryPlayer)');
 	try {
 		await t.test('scrolling forward and backward keeps one hero sticky and updates the active chapter', () => {
 			const result = scenario(`
-				explorer.pause(); story.setMode('story');
+				explorer.pause(); story.setMode('page');
 				const frames = [];
 				for (const index of [3, 6, 3]) {
 					await scrollStep(index);
@@ -63,7 +63,7 @@ test('one sticky hero follows a readable story with accessible alternative layou
 			assert.equal(result.steps, 12);
 			assert.equal(result.heroInside, true);
 			assert.equal(result.position, 'sticky');
-			assert.equal(result.mode, 'story');
+			assert.equal(result.mode, 'page');
 			assert.ok([0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 34].every(time => Math.abs(time - result.between) > .001), 'Story mode interpolates between chapter frames');
 			for (const frame of result.frames) {
 				assert.deepEqual(frame.active, [frame.index]);
@@ -78,11 +78,11 @@ test('one sticky hero follows a readable story with accessible alternative layou
 		await t.test('timeline scrubbing reveals the matching text in both directions without moving focus', () => {
 			const result = scenario(`
 				const frames = [];
-				const chapterTimes=JSON.parse(document.querySelector('[data-eu26-explorer-model]').textContent).states.map(state=>state.time);
-				for (const mode of ['story', 'twitter']) { // Slides steps with its carousel (slides-timeline.behavior.test.mjs)
+				const chapterTimes=JSON.parse(document.querySelector('[data-story-player-model]').textContent).states.map(state=>state.time);
+				for (const mode of ['page', 'lifeline']) { // Slides steps with its carousel (slides-timeline.behavior.test.mjs)
 					story.setMode(mode); story.select(0); await settle();
 					timeline.focus({ preventScroll: true });
-					const pages=['story','slides'].includes(mode);
+					const pages=['page','carousel'].includes(mode);
 					for (const value of pages?[10.25,3.5,8.125,11,0]:[14.8,3.6,11.2,20,0]) {
 						timeline.value = String(value);
 						timeline.dispatchEvent(new Event('input', { bubbles: true }));
@@ -98,7 +98,7 @@ test('one sticky hero follows a readable story with accessible alternative layou
 						if (explorer.getState().time !== heldTime || story.getState().following) throw new Error('programmatic chapter alignment fed back into the clock');
 					}
 				}
-				story.setMode('story'); root.focus({ preventScroll: true });
+				story.setMode('page'); root.focus({ preventScroll: true });
 				return frames;
 			`);
 			for (const frame of result) {
@@ -106,7 +106,7 @@ test('one sticky hero follows a readable story with accessible alternative layou
 				assert.deepEqual(frame.active, [frame.index]);
 				assert.ok(Math.abs(frame.time - frame.expectedTime) < .00001);
 				// Slides shows one step with no scroll anchors, so it only has to be fully visible; scrolling modes land on the reading line.
-				if (frame.mode === 'slides') assert.ok(frame.headingTop >= 0, `slides selection ${frame.value} keeps its heading in view`);
+				if (frame.mode === 'carousel') assert.ok(frame.headingTop >= 0, `slides selection ${frame.value} keeps its heading in view`);
 				// X Threads has no cover above its first step, so the page cannot scroll above 0 and that heading may sit above the line.
 				else assert.ok((frame.headingTop >= frame.readingLine - 12 || (frame.scrollY === 0 && frame.headingTop >= 0)) && frame.headingTop < frame.readingLine + 58,
 					`${frame.mode} selection ${frame.value} brings its text to the reading line`);
@@ -153,19 +153,19 @@ test('one sticky hero follows a readable story with accessible alternative layou
 				explorer.seek(12.345);
 				const states = [], failures = [];
 				let tallHeight = 0, compactHeight = 0;
-				for (const mode of ['story', 'slides', 'twitter']) {
+				for (const mode of ['page', 'carousel', 'lifeline']) {
 					const button = modes.find(button => button.dataset.storyMode === mode);
 					if (!button || button.type !== 'button') throw new Error('missing native mode button ' + mode);
 					button.click(); await settle();
 					states.push({ mode: story.getState().mode, index: story.getState().index,
 						pressed: modes.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => button.dataset.storyMode),
 						time: explorer.getState().time, playing: explorer.getState().playing });
-					if (mode === 'story') tallHeight = steps.reduce((sum, step) => sum + step.getBoundingClientRect().height, 0);
-					if (mode === 'twitter') {
+					if (mode === 'page') tallHeight = steps.reduce((sum, step) => sum + step.getBoundingClientRect().height, 0);
+					if (mode === 'lifeline') {
 						compactHeight = steps.reduce((sum, step) => sum + step.getBoundingClientRect().height, 0);
 						if (steps.some(step => step.hidden || step.inert || !step.getClientRects().length)) failures.push('Twitter hides a chapter');
 					}
-					if (mode === 'slides') for (const [index, step] of steps.entries()) {
+					if (mode === 'carousel') for (const [index, step] of steps.entries()) {
 						if (index === story.getState().index) continue;
 						const probe = document.createElement('button'); probe.textContent = 'focus probe'; step.append(probe);
 						probe.focus();
@@ -173,10 +173,10 @@ test('one sticky hero follows a readable story with accessible alternative layou
 						probe.remove();
 					}
 				}
-				story.setMode('story');
+				story.setMode('page');
 				explorer.play(); await until(() => explorer.getState().playing, 'playback before mode changes');
 				const continuing = [];
-				for (const mode of ['slides', 'twitter', 'story']) {
+				for (const mode of ['carousel', 'lifeline', 'page']) {
 					const before = explorer.getState().time;
 					modes.find(button => button.dataset.storyMode === mode).click(); await wait(80);
 					continuing.push(explorer.getState().wantsPlay && explorer.getState().time > before);
@@ -199,7 +199,7 @@ test('one sticky hero follows a readable story with accessible alternative layou
 
 		await t.test('printing restores Twitter detail expansion and the exact paused frame', () => {
 			const result = scenario(`
-				explorer.pause(); story.setMode('twitter'); explorer.seek(12.345);
+				explorer.pause(); story.setMode('lifeline'); explorer.seek(12.345);
 				const details = [...root.querySelectorAll('details.story-step-detail')];
 				if (!details.length) throw new Error('missing story detail disclosures');
 				details[3].open = true;
@@ -214,15 +214,15 @@ test('one sticky hero follows a readable story with accessible alternative layou
 			`);
 			assert.equal(result.expanded, true);
 			assert.equal(result.restored, true);
-			assert.equal(result.mode, 'twitter');
+			assert.equal(result.mode, 'lifeline');
 			assert.equal(result.time, result.expected);
 			assert.equal(result.playing, false);
 		});
 
 		await t.test('manual playback suspends story seeking until following is explicitly resumed', () => {
 			const result = scenario(`
-				story.setMode('story'); await scrollStep(3);
-				controls.querySelector('[data-eu26-action="play"]').click();
+				story.setMode('page'); await scrollStep(3);
+				controls.querySelector('[data-timeline-action="play"]').click();
 				await until(() => explorer.getState().playing, 'manual playback');
 				const before = explorer.getState().time, suspended = !story.getState().following;
 				const target = steps[8].querySelector('h2').getBoundingClientRect();
@@ -266,8 +266,8 @@ test('one sticky hero follows a readable story with accessible alternative layou
 			assert.equal(result.time,2);
 			assert.equal(result.focused, true);
 			assert.equal(result.labeled, true);
-			scenario(`story.setMode('video'); return null;`);
-			run('focus', '#eu26-explorer-controls [data-eu26-action="play"]');
+			scenario(`story.setMode('theater'); return null;`);
+			run('focus', '#story-player-controls [data-timeline-action="play"]');
 			run('press', 'Enter');
 			assert.equal(scenario(`await until(() => explorer.getState().playing, 'keyboard play'); return true;`), true);
 			run('press', 'Space');
@@ -277,18 +277,18 @@ test('one sticky hero follows a readable story with accessible alternative layou
 		for (const width of [1440, 1100, 390, 320]) {
 			run('set', 'viewport', String(width), width > 760 ? '1000' : '844');
 			run('reload');
-			run('wait', '--fn', 'Boolean(window.__vpkStory && window.__eu26Explorer)');
+			run('wait', '--fn', 'Boolean(window.__vpkStory && window.__vpkStoryPlayer)');
 			run('mouse', 'move', '8', '40');
 			await t.test(`${width}px places the diagram beside the text from 1024px and above it on narrow screens`, () => {
 				const result = scenario(`
-					await settle(); explorer.pause(); story.setMode('story'); story.suspendFollowing();
+					await settle(); explorer.pause(); story.setMode('page'); story.suspendFollowing();
 					window.scrollTo({top:0,behavior:'instant'});await settle();
 					const box=element=>{const r=element.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
 					const reading=root.querySelector('[data-story-steps]'),intro=root.querySelector('.story-intro');
 					const initial={stage:box(stage),hero:box(hero),reading:box(reading),intro:box(intro),height:innerHeight};
 					const beside=initial.stage.left>=initial.reading.right-1;
 					const failures=[];
-					for(const mode of ['story','slides','twitter']){
+					for(const mode of ['page','carousel','lifeline']){
 						story.setMode(mode);await settle();
 						for(const index of [7,9]){
 							story.select(index);await until(()=>story.getState().index===index&&!explorer.getState().transitioning,'chapter');await settle();
@@ -298,7 +298,7 @@ test('one sticky hero follows a readable story with accessible alternative layou
 							if(beside ? diagram.left<column.right : Math.abs((diagram.left+diagram.right-column.left-column.right)/2)>2)failures.push({mode,index,issue:beside?'diagram overlaps the reading column':'stacked diagram and text use different columns',diagram,column});
 							if(heading.left<column.left-1 || heading.right>column.right+1 || document.documentElement.scrollWidth>innerWidth+1)failures.push({mode,index,issue:'text overflows its column'});
 							for(const code of steps[index].querySelectorAll('.vpk-code')){const c=box(code);if(c.left<column.left-1||c.right>column.right+1)failures.push({mode,index,issue:'code block overflows the reading column',c,column});}
-							if(mode==='story' && index===7){
+							if(mode==='page' && index===7){
 								const source=steps[4].querySelector('.vpk-code-head a'),heldTime=explorer.getState().time;
 								if(!source)throw new Error('missing big-burst source link');
 								source.blur();source.focus();await settle();
@@ -333,23 +333,23 @@ test('one sticky hero follows a readable story with accessible alternative layou
 		for (const width of [390, 320]) {
 			run('set', 'viewport', String(width), '844');
 			run('reload');
-			run('wait', '--fn', 'Boolean(window.__vpkStory && window.__eu26Explorer)');
+			run('wait', '--fn', 'Boolean(window.__vpkStory && window.__vpkStoryPlayer)');
 			await t.test(`${width}px keeps story controls and the single hero within the viewport`, () => {
 				const result = scenario(`
 					await settle();
 					const failures = [];
-					const collapsed = !window.__eu26Timeline.getState().expanded;
-					for (const mode of ['story', 'slides', 'twitter']) {
+					const collapsed = !window.__vpkStoryTimeline.getState().expanded;
+					for (const mode of ['page', 'carousel', 'lifeline']) {
 						story.setMode(mode); await settle();
 						if (document.documentElement.scrollWidth > innerWidth + 1) failures.push(mode + ' page overflows');
-						for (const button of [...modes, ...controls.querySelectorAll('[data-eu26-action]')].filter(button => button.checkVisibility({ visibilityProperty: true }))) {
+						for (const button of [...modes, ...controls.querySelectorAll('[data-timeline-action]')].filter(button => button.checkVisibility({ visibilityProperty: true }))) {
 							const rect = button.getBoundingClientRect();
 							if (rect.width <= 0 || rect.height < 32 || rect.left < -1 || rect.right > innerWidth + 1) failures.push(mode + ' clips ' + button.textContent.trim());
 						}
 						const rect = hero.getBoundingClientRect();
 						if (rect.width <= 0 || rect.left < -1 || rect.right > innerWidth + 1) failures.push(mode + ' clips the hero');
 					}
-					for (const mode of ['story', 'twitter']) {
+					for (const mode of ['page', 'lifeline']) {
 						story.setMode(mode); await settle();
 						for (const index of [7, 9]) {
 							story.select(index);
@@ -369,10 +369,10 @@ test('one sticky hero follows a readable story with accessible alternative layou
 
 		run('set', 'media', 'dark', 'reduced-motion');
 		run('reload');
-		run('wait', '--fn', 'Boolean(window.__vpkStory && window.__eu26Explorer)');
+		run('wait', '--fn', 'Boolean(window.__vpkStory && window.__vpkStoryPlayer)');
 		await t.test('reduced motion follows discrete chapters without an idle animation loop', () => {
 			const result = scenario(`
-				story.setMode('story'); explorer.pause();
+				story.setMode('page'); explorer.pause();
 				const authoredTimes = [0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 34];
 				const samples = [];
 				for (const [index, fraction] of [[2, .2], [4, .65], [6, .35], [4, .4]]) {

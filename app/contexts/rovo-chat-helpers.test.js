@@ -30,6 +30,7 @@ const {
 	getPromptMessageMetadata,
 	isPayloadTooLargeError,
 	mergeSendPromptOptions,
+	resolveWorkItemReportPromptOptions,
 	sanitizeMessagesForTransport,
 } = loadHelpers();
 
@@ -118,6 +119,25 @@ test("mergeSendPromptOptions merges prompt context without dropping nested metad
 	assert.equal(merged.smartGeneration.widthClass, "wide");
 	assert.match(merged.contextDescription, /Default context/u);
 	assert.match(merged.contextDescription, /Local context/u);
+});
+
+test("work item report prompts carry the active item into the HTML artifact request", () => {
+	const options = {
+		contextDescription: [
+			"[Active Jira Work Item Context]",
+			"Key: RFP-101",
+			"Title: Review proposal",
+			"[End Active Jira Work Item Context]",
+		].join("\n"),
+		backendPreference: "ai-gateway",
+	};
+	const prompt = "Create an HTML report for this work item";
+	const resolved = resolveWorkItemReportPromptOptions(prompt, options);
+
+	assert.equal(resolved.backendPreference, options.backendPreference);
+	assert.ok(resolved.contextDescription.startsWith(options.contextDescription));
+	assert.match(resolved.contextDescription, /\[Work Item HTML Report Request\]\n[\s\S]*Artifact title: Review proposal/u);
+	assert.equal(resolveWorkItemReportPromptOptions(prompt, resolved), resolved);
 });
 
 test("sanitizeMessagesForTransport drops inline file payloads and masks nested data URLs", () => {

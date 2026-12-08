@@ -14,7 +14,7 @@ export const PROJECT_DETAILS: Record<string, ComponentDetail> = {
 		},
 	},
 	"html": {
-		description: "The vpk-html reference index embedded as a project surface, pointing at the checked-in `.agents/skills/vpk-html/index.html` catalog and demos.",
+		description: "The vpk-html gallery: finished example documents built with the story layout, then the charts, diagrams and illustrations they draw from, served from `.agents/skills/vpk-html/index.html`.",
 		importStatement: `import HtmlDemo from "@/components/website/demos/projects/html-demo";`,
 		demoLayout: {
 			previewHeight: "fixed",

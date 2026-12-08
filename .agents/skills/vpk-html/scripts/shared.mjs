@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildChartCssBlock } from "./chart-css.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const ROOT = path.resolve(__dirname, "..");
-export const TEMPLATES = path.join(ROOT, "assets", "templates");
 export const DIAGRAMS = path.join(ROOT, "assets", "diagrams");
 export const ILLUSTRATIONS = path.join(ROOT, "assets", "illustrations");
 export const DEMOS = path.join(ROOT, "assets", "demos");
@@ -71,10 +71,6 @@ export function buildFaviconLinkBlock() {
 		const mediaAttribute = media ? ` media="${media}"` : "";
 		return `<link rel="icon" type="image/svg+xml" sizes="any"${mediaAttribute} href="${href}">`;
 	}).join("\n");
-}
-
-export function stripSelfReferentialCustomProperties(source) {
-	return source.replace(/^[\t ]*(--[\w-]+)\s*:\s*var\(\1\);\s*$/gm, "");
 }
 
 export function hasVpkFaviconLinks(html) {
@@ -266,22 +262,6 @@ export function buildMotionCssBlock() {
 \t}
 }
 
-@keyframes vpk-slide-in {
-\tfrom {
-\t\topacity: 0;
-\t\ttransform: var(--vpk-slide-enter-from, translateX(24px));
-\t}
-\tto {
-\t\topacity: 1;
-\t\ttransform: var(--vpk-slide-enter-to, translateX(0));
-\t}
-}
-
-@keyframes vpk-slide-out {
-\tfrom { opacity: 1; }
-\tto { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 \tfrom { stroke-dashoffset: var(--vpk-draw-length, 1); }
 \tto { stroke-dashoffset: 0; }
@@ -352,115 +332,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 \t}
 }
 
-.vpk-chart {
-\toverflow: visible;
-}
-
-.vpk-chart [data-series] {
-\ttransition:
-\t\topacity 180ms var(--ease-out),
-\t\tstroke-opacity 180ms var(--ease-out),
-\t\tfill-opacity 180ms var(--ease-out);
-}
-
-.vpk-chart [data-series].is-muted,
-.vpk-chart [data-series][aria-hidden="true"] {
-\topacity: .18;
-}
-
-.vpk-chart [data-vpk-point] {
-\tcursor: crosshair;
-\toutline: none;
-}
-
-.vpk-chart [data-vpk-point]:focus-visible {
-\toutline: none;
-\tstroke-width: 2.5;
-}
-
-.vpk-chart-draw {
-\tanimation: vpk-chart-draw var(--vpk-chart-draw-duration) var(--ease-out) both;
-\tanimation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
-\tstroke-dasharray: var(--vpk-draw-length, 1);
-\tstroke-dashoffset: var(--vpk-draw-length, 1);
-}
-
-.vpk-chart-grow {
-\tanimation: vpk-chart-grow var(--vpk-chart-grow-duration) var(--ease-out) both;
-\tanimation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
-\ttransform-box: fill-box;
-\ttransform-origin: center bottom;
-}
-
-.vpk-chart-reveal {
-\tanimation: vpk-chart-reveal var(--vpk-dur-enter) var(--ease-out) both;
-\tanimation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
-}
-
-.vpk-chart-focal-pulse {
-\tanimation: vpk-chart-focal-pulse var(--vpk-chart-pulse-duration) var(--ease-in-out) both;
-\tanimation-delay: calc(var(--vpk-stagger-index, 0) * var(--vpk-stagger));
-\ttransform-box: fill-box;
-\ttransform-origin: center;
-}
-
-.vpk-chart-tooltip {
-\tbackground: var(--surface-raised);
-\tborder: 1px solid var(--rule-strong);
-\tborder-radius: 8px;
-\tbox-shadow: var(--shadow);
-\tcolor: var(--ink);
-\tfont-family: var(--font-mono);
-\tfont-size: 12px;
-\tline-height: 1.35;
-\tmax-width: 220px;
-\tpadding: 8px 10px;
-\tpointer-events: none;
-\tposition: fixed;
-\tz-index: 100000;
-}
-
-.vpk-chart-tooltip[hidden] {
-\tdisplay: none;
-}
-
-.vpk-chart-legend {
-\tdisplay: flex;
-\tflex-wrap: wrap;
-\tgap: 8px;
-\tjustify-content: center;
-\tmargin: 12px 0 0;
-}
-
-.vpk-chart-legend button {
-\tgap: 8px;
-}
-
-.vpk-chart-legend button[aria-pressed="false"] {
-\topacity: .55;
-}
-
-.vpk-chart-swatch {
-\tborder-radius: 9999px;
-\tdisplay: inline-block;
-\theight: 8px;
-\twidth: 18px;
-}
-
-.vpk-chart-swatch.is-focal {
-\tbackground: var(--focal);
-}
-
-.vpk-chart-swatch.is-muted {
-\tbackground: var(--muted-text);
-}
+${buildChartCssBlock()}
 
 a,
 button,
 summary,
-[role="button"],
-.toc a,
-.demo-row {
+[role="button"] {
 \ttransition:
 \t\tbackground-color var(--vpk-dur-fast) var(--ease-out),
 \t\tborder-color var(--vpk-dur-fast) var(--ease-out),
@@ -472,8 +349,7 @@ summary,
 }
 
 button:active,
-[role="button"]:active,
-.demo-row:active {
+[role="button"]:active {
 \ttransform: scale(0.97);
 }
 
@@ -489,11 +365,6 @@ button:active,
 \tbody[data-vpk-motion] *::after {
 \t\tanimation-duration: 200ms !important;
 \t\ttransition-duration: 200ms !important;
-\t}
-
-\tbody[data-vpk-motion] .slide.is-active,
-\tbody[data-vpk-motion] .slide.is-leaving {
-\t\ttransform: var(--vpk-slide-enter-to, none) !important;
 \t}
 
 \t.vpk-chart-draw {
@@ -534,17 +405,7 @@ button:active,
 
 export function buildAlgebricaComponentCssBlock() {
 	return `/* algebrica component vocabulary */
-/* Prose rhythm scale: base 8px. Eyebrow gap 40, heading after content 48/40/32,
-   heading bottom 32/24/16, paragraph gap 24, section gap 56. */
-.post-header {
-\tmargin-bottom: 56px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
+.eyebrow {
 \tcolor: var(--muted-text);
 \tfont-family: var(--font-mono);
 \tfont-size: 12px;
@@ -553,117 +414,6 @@ export function buildAlgebricaComponentCssBlock() {
 \tline-height: 1.4;
 \tmargin-bottom: 40px;
 \ttext-transform: uppercase;
-}
-
-.post-header-title {
-\tcolor: var(--headline);
-\tfont-family: var(--font-display);
-\tfont-size: 36px;
-\tfont-weight: 500;
-\tline-height: 1.4;
-\tmargin: 0 0 28px;
-}
-
-.post-header-meta {
-\tcolor: var(--muted-text);
-\tdisplay: flex;
-\tflex-wrap: wrap;
-\tfont-size: 13px;
-\tgap: 20px;
-\tline-height: 1.4;
-}
-
-.post-content {
-\tcolor: var(--ink);
-\tfont-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-\tcolor: var(--ink);
-\tfont-family: "Geist Mono Numeric", var(--font-body);
-\tfont-size: 17px;
-\thyphens: auto;
-\tline-height: 23px;
-\toverflow-wrap: break-word;
-\tpadding-bottom: 56px;
-\ttext-align: justify;
-}
-
-.post-section:not(:last-child) {
-\tborder-bottom: 1px solid var(--rule-strong);
-\tmargin-bottom: 56px;
-}
-
-.post-section h2 {
-\tcolor: var(--headline);
-\tfont-family: var(--font-display);
-\tfont-size: 26px;
-\tfont-weight: 500;
-\tline-height: 1.3;
-\tmargin: 0 0 32px;
-\ttext-align: left;
-}
-
-.post-section h3 {
-\tcolor: var(--ink);
-\tfont-family: var(--font-display);
-\tfont-size: 19px;
-\tfont-weight: 500;
-\tline-height: 1.35;
-\tmargin: 0 0 24px;
-\ttext-align: left;
-}
-
-.post-section h4,
-.post-section h5,
-.post-section h6 {
-\tcolor: var(--ink);
-\tfont-family: var(--font-display);
-\tfont-size: 15px;
-\tfont-weight: 500;
-\tline-height: 1.4;
-\tmargin: 0 0 16px;
-\ttext-align: left;
-}
-
-.post-section > * + h2 {
-\tmargin-top: 48px;
-}
-
-.post-section > * + h3 {
-\tmargin-top: 40px;
-}
-
-.post-section > * + h4,
-.post-section > * + h5,
-.post-section > * + h6 {
-\tmargin-top: 32px;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-\tmargin-bottom: 24px;
-}
-
-.post-paragraph {
-\tposition: relative;
-}
-
-.post-paragraph-content {
-\thyphens: auto;
-\toverflow-wrap: break-word;
-\ttext-align: justify;
-}
-
-.post-paragraph-number {
-\tcolor: var(--subtlest-text);
-\tfont-size: 17px;
-\tleft: -56px;
-\tposition: absolute;
-\ttext-align: right;
-\ttop: 0;
-\ttransform: translateY(1px);
-\twidth: 26px;
 }
 
 a,
@@ -679,15 +429,8 @@ a:hover {
 \tcolor: var(--ink);
 }
 
-.post-content a,
-.post-section a,
-.prose a,
 article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
+.module-index-post__title a {
 \tcolor: var(--link);
 \ttext-decoration-line: underline;
 \ttext-decoration-color: transparent;
@@ -695,62 +438,32 @@ article a,
 \ttext-underline-offset: 4px;
 }
 
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
 article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
+.module-index-post__title a:hover {
 \tcolor: var(--ink);
 \ttext-decoration-color: currentColor;
 }
 
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
 article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
+.module-index-post__title a:focus-visible {
 \ttext-decoration-color: currentColor;
 }
 
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
 .eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
 .sidebar-list a,
 .sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
+footer a {
 \ttext-decoration-line: none;
 }
 
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
 .eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
 .sidebar-list a:hover,
 .sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
+footer a:hover {
 \tcolor: var(--muted-text);
 }
 
@@ -762,8 +475,7 @@ button:focus-visible,
 \toutline: 0;
 }
 
-table,
-.kami-table {
+table {
 \tborder: 1px solid var(--rule);
 \tborder-collapse: collapse;
 \tborder-radius: 0;
@@ -775,9 +487,7 @@ table,
 }
 
 th,
-td,
-.kami-table th,
-.kami-table td {
+td {
 \tborder: 1px solid var(--rule);
 \tpadding: 8px 12px;
 \ttext-align: center;
@@ -785,27 +495,21 @@ td,
 \twhite-space: nowrap;
 }
 
-th,
-.kami-table th {
+th {
 \tbackground: var(--table-header);
 \tfont-weight: 500;
 }
 
-figure,
-.pb-svg {
+figure {
+\talign-items: center;
 \tdisplay: flex;
+\tflex-direction: column;
 \tjustify-content: center;
 \tmargin: 0 0 30px;
 \ttext-align: center;
 }
 
-figure {
-\talign-items: center;
-\tflex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
+figure > svg {
 \tdisplay: block;
 \theight: auto;
 \tmax-width: 100%;
@@ -818,20 +522,6 @@ figcaption {
 \tmargin-top: 12px;
 \tmax-width: 62ch;
 \ttext-align: center;
-}
-
-.MathJax {
-\tfont-size: 17px !important;
-}
-
-.post-section .MathJax {
-\tmargin: 0 !important;
-\ttext-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-\tfont-size: 13px !important;
 }
 
 .module-index__title {
@@ -908,134 +598,6 @@ blockquote .MathJax {
 \twhite-space: nowrap;
 }
 
-.module-index-post__views {
-\tcolor: var(--muted-text);
-\tfont-weight: 500;
-\tmin-width: 32px;
-\ttext-align: right;
-}
-
-.in-review {
-\tborder: 1px solid var(--rule);
-\tborder-radius: 12px;
-\tmargin-top: 40px;
-\toverflow: hidden;
-}
-
-.in-review-item {
-\talign-items: center;
-\tborder-top: 1px solid var(--rule);
-\tdisplay: flex;
-\tfont-size: 15px;
-\tgap: 20px;
-\tjustify-content: space-between;
-\tline-height: 1.35;
-\tpadding: 14px;
-}
-
-.in-review-item:first-child {
-\tborder-top: 0;
-}
-
-.in-review-item__title {
-\tcolor: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-\tborder: 1px solid var(--chip-border);
-\tborder-radius: 4px;
-\tcolor: var(--chip-text);
-\tdisplay: inline-block;
-\tfont-size: 13px;
-\tfont-weight: 700;
-\theight: 22px;
-\tline-height: 22px;
-\tmin-width: 22px;
-\toverflow: hidden;
-\ttext-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-\tbackground: var(--chip-border);
-\tcolor: var(--chip-selected);
-}
-
-.module-contributions {
-\tborder-top: 1px solid var(--rule-strong);
-\tcolor: var(--ink);
-\tfont-size: 12px;
-\tline-height: 1.2;
-\tmargin: 20px 0 30px;
-\tpadding: 40px 0 30px;
-}
-
-.module-contributions__title {
-\tcolor: var(--headline);
-\tfont-family: var(--font-display);
-\tfont-size: 36px;
-\tfont-weight: 500;
-\tline-height: 1.2;
-\tmargin-bottom: 30px;
-}
-
-.module-contributions__total {
-\tcolor: var(--ink);
-\tfont-size: 14px;
-\tfont-weight: 500;
-\tmargin-bottom: 20px;
-\tmin-height: 18px;
-}
-
-.module-contributions table {
-\tborder: 0;
-\tborder-collapse: separate;
-\tborder-spacing: 4px;
-\tmargin-bottom: 0;
-\ttable-layout: fixed;
-}
-
-.module-contributions td {
-\tborder: 0;
-\theight: 10px;
-\tline-height: 10px;
-\tpadding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-\tborder-radius: 50%;
-\tdisplay: inline-block;
-\theight: 10px;
-\tmargin: 0 auto;
-\twidth: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-\tbackground: var(--code-surface);
-\tborder: 0;
-\tborder-radius: 8px;
-\tcolor: var(--code-ink);
-\tfont-family: var(--font-mono);
-\tfont-size: 14px;
-\tfont-weight: 500;
-\tmargin: 0 auto;
-\tmax-width: 547px;
-\tpadding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
 button {
 \talign-items: center;
 \tbackground: transparent;
@@ -1052,113 +614,6 @@ button {
 \ttransition:
 \t\tbackground-color var(--vpk-dur-fast) var(--ease-out),
 \t\topacity var(--vpk-dur-fast) var(--ease-out);
-}
-
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-\tbackground: var(--pill-fill);
-\tborder-color: var(--pill-fill);
-\tcolor: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-\tbackground: var(--pill-fill-hover);
-\tborder-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-\tmargin: 0 auto 20px;
-\tmax-width: 500px;
-\ttext-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-\tcolor: var(--headline);
-\tfont-family: var(--font-display);
-\tfont-size: 32px;
-\tfont-weight: 500;
-\tline-height: 1.25;
-\tmargin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-\tcolor: var(--meta-text);
-\tfont-size: 15px;
-\tline-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-\tfont-size: 14px;
-\tlist-style: none;
-\tmargin: 0 0 30px;
-\toverflow: hidden;
-\tpadding-left: 30px;
-\tposition: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-\tborder-left: 1px solid var(--rule-strong);
-\tcontent: "";
-\theight: 1000px;
-\tleft: 10px;
-\tposition: absolute;
-\ttop: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-\tposition: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-\tmargin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-\tbackground: var(--subtlest-text);
-\tborder: 2px solid var(--paper-background);
-\tborder-radius: 50%;
-\tcontent: "";
-\theight: 8px;
-\tleft: -37px;
-\tposition: absolute;
-\ttop: 8px;
-\twidth: 8px;
-}
-
-@media (max-width: 1130px) {
-\t.post-header-breadcrumb,
-\t.breadcrumb-eyebrow,
-\t.eyebrow,
-\t.kicker,
-\t.cover-eyebrow {
-\t\tmargin-bottom: 40px;
-\t}
-
-\t.post-paragraph-number {
-\t\tdisplay: none;
-\t}
-
-\t.in-review {
-\t\tpadding: 14px;
-\t}
-
-\t.in-review-item {
-\t\talign-items: flex-start;
-\t\tgap: 6px;
-\t}
 }`;
 }
 
@@ -1169,16 +624,12 @@ export function buildResponsiveCssBlock() {
 \t\tbackground: var(--paper-background);
 \t}
 
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+\t/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+\thtml body:not([data-vpk-chrome]) {
 \t\tmax-width: 100% !important;
 \t\tmin-width: 0 !important;
 \t\toverflow-x: hidden;
 \t\tpadding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-\t\twidth: 100% !important;
-\t}
-
-\tbody[data-vpk-motion="deck"] {
-\t\tmax-width: 100% !important;
 \t\twidth: 100% !important;
 \t}
 
@@ -1191,10 +642,10 @@ export function buildResponsiveCssBlock() {
 \t\tmin-width: 0 !important;
 \t}
 
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-\tbody:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+\thtml body:not([data-vpk-chrome]) .page,
+\thtml body:not([data-vpk-chrome]) .sheet,
+\thtml body:not([data-vpk-chrome]) .doc-page,
+\thtml body:not([data-vpk-chrome]) .document-page {
 \t\tpadding-left: var(--page-pad-x-compact) !important;
 \t\tpadding-right: var(--page-pad-x-compact) !important;
 \t}
@@ -1211,11 +662,6 @@ export function buildResponsiveCssBlock() {
 \tpre,
 \tcode {
 \t\toverflow-wrap: anywhere;
-\t}
-
-\t.post-section,
-\t.post-paragraph-content {
-\t\ttext-align: left;
 \t}
 }`;
 }
@@ -1262,94 +708,6 @@ export function buildThemeToggleCssBlock() {
 \t\tdisplay: none !important;
 \t}
 }`;
-}
-
-export function buildChartInteractionScriptBlock() {
-	return `<script data-vpk-chart-runtime>
-(() => {
-\tconst charts = document.querySelectorAll("[data-vpk-chart]");
-\tif (!charts.length) return;
-
-\tfunction ensureTooltip(chart, index) {
-\t\tlet tooltip = chart.parentElement && chart.parentElement.querySelector(".vpk-chart-tooltip");
-\t\tif (tooltip) return tooltip;
-\t\ttooltip = document.createElement("div");
-\t\ttooltip.className = "vpk-chart-tooltip";
-\t\ttooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
-\t\ttooltip.setAttribute("role", "tooltip");
-\t\ttooltip.hidden = true;
-\t\t(chart.parentElement || document.body).appendChild(tooltip);
-\t\treturn tooltip;
-\t}
-
-\tfunction moveTooltip(tooltip, event, target) {
-\t\tconst rect = target.getBoundingClientRect();
-\t\tconst left = event && "clientX" in event ? event.clientX + 12 : rect.left + rect.width / 2 + 12;
-\t\tconst top = event && "clientY" in event ? event.clientY + 12 : rect.top + rect.height / 2 + 12;
-\t\ttooltip.style.left = Math.min(left, window.innerWidth - 240) + "px";
-\t\ttooltip.style.top = Math.max(8, top) + "px";
-\t}
-
-\tcharts.forEach((chart, index) => {
-\t\tconst tooltip = ensureTooltip(chart, index);
-\t\tconst points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
-\t\tconst toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
-
-\t\tpoints.forEach((point, pointIndex) => {
-\t\t\tif (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
-\t\t\tif (!point.hasAttribute("role")) point.setAttribute("role", "button");
-\t\t\tpoint.addEventListener("pointerenter", event => {
-\t\t\t\tconst text = point.getAttribute("data-tooltip");
-\t\t\t\tif (!text) return;
-\t\t\t\ttooltip.textContent = text;
-\t\t\t\ttooltip.hidden = false;
-\t\t\t\tpoint.setAttribute("aria-describedby", tooltip.id);
-\t\t\t\tmoveTooltip(tooltip, event, point);
-\t\t\t});
-\t\t\tpoint.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-\t\t\tpoint.addEventListener("pointerleave", () => {
-\t\t\t\ttooltip.hidden = true;
-\t\t\t\tpoint.removeAttribute("aria-describedby");
-\t\t\t});
-\t\t\tpoint.addEventListener("focus", event => {
-\t\t\t\tconst text = point.getAttribute("data-tooltip");
-\t\t\t\tif (!text) return;
-\t\t\t\ttooltip.textContent = text;
-\t\t\t\ttooltip.hidden = false;
-\t\t\t\tpoint.setAttribute("aria-describedby", tooltip.id);
-\t\t\t\tmoveTooltip(tooltip, event, point);
-\t\t\t});
-\t\t\tpoint.addEventListener("blur", () => {
-\t\t\t\ttooltip.hidden = true;
-\t\t\t\tpoint.removeAttribute("aria-describedby");
-\t\t\t});
-\t\t\tpoint.addEventListener("keydown", event => {
-\t\t\t\tconst keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-\t\t\t\tlet nextIndex = pointIndex;
-\t\t\t\tif (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
-\t\t\t\telse if (event.key === "Home") nextIndex = 0;
-\t\t\t\telse if (event.key === "End") nextIndex = points.length - 1;
-\t\t\t\telse return;
-\t\t\t\tevent.preventDefault();
-\t\t\t\tpoints[nextIndex].focus();
-\t\t\t});
-\t\t});
-
-\t\ttoggles.forEach(toggle => {
-\t\t\ttoggle.addEventListener("click", () => {
-\t\t\t\tconst series = toggle.getAttribute("data-series");
-\t\t\t\tconst pressed = toggle.getAttribute("aria-pressed") === "true";
-\t\t\t\ttoggle.setAttribute("aria-pressed", String(!pressed));
-\t\t\t\tchart.querySelectorAll('[data-series="' + series + '"]').forEach(target => {
-\t\t\t\t\tif (target === toggle) return;
-\t\t\t\t\ttarget.classList.toggle("is-muted", pressed);
-\t\t\t\t\ttarget.setAttribute("aria-hidden", pressed ? "true" : "false");
-\t\t\t\t});
-\t\t\t});
-\t\t});
-\t});
-})();
-</script>`;
 }
 
 function listHtmlFiles(directory) {
@@ -1467,7 +825,6 @@ export function checkStyleConsumers() {
 	const sharedCss = readStylesCss();
 	const expected = collectStyleVars(sharedCss);
 	const files = [
-		...listHtmlFiles(TEMPLATES),
 		...listHtmlFiles(DIAGRAMS),
 		...listHtmlFiles(ILLUSTRATIONS),
 		...listHtmlFiles(DEMOS),
@@ -1507,7 +864,7 @@ export function buildSharedCssBlock() {
 
 // Wrap the body's visible content in a <main> landmark, closing before any
 // trailing <script> (or </body> when there is none). Idempotent. Slice-based
-// placement; used by the editorial templates (see scripts/build.test.js).
+// placement (see scripts/build.test.js).
 export function addMainLandmark(text) {
 	if (/<main\b/i.test(text)) return text;
 	const bodyOpenMatch = /<body([^>]*)>/i.exec(text);

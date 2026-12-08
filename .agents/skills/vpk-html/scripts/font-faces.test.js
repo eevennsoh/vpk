@@ -58,7 +58,7 @@ test("T-F3 collectFontFaceIssues flags invalid descriptors and residue declarati
 	const faceIssues = collectFontFaceIssues(`<style>${badFace("Geist")}</style>`);
 	assert.equal(faceIssues.length, 1);
 	assert.match(faceIssues[0], /@font-face rules with invalid font-family descriptors \(1, e\.g\. var\(--font-mono\)"Geist"\)/);
-	assert.match(faceIssues[0], /--inject-runtime <file> \(artifacts\) or --refresh-library \(skill assets\)/);
+	assert.match(faceIssues[0], /rebuild the story with its _figures\/build\.mjs \(stories\) or run build\.mjs --refresh-library \(skill assets\)/);
 	const declarationIssues = collectFontFaceIssues(`<style>.m { font-family: var(--font-mono)"SF Mono", Menlo; }</style>`);
 	assert.equal(declarationIssues.length, 1);
 	assert.match(declarationIssues[0], /font-family declarations with a var\(--…\)"…" residue \(1, e\.g\. font-family: var\(--font-mono\)"SF Mono", Menlo\)/);

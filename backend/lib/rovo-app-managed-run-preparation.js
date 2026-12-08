@@ -155,7 +155,6 @@ function createRovoAppManagedRunRequestPreparer({
 				: buildWorkItemReportRequestContext({
 					contextDescription: baseContextDescription,
 					promptText: latestUserMessage,
-					skillId: workItemReportRequest.skillId,
 				}));
 		const effectiveBaseContextDescription = [
 			delegationContextDescription,

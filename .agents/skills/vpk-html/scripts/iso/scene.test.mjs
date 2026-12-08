@@ -5,7 +5,7 @@ import { iso } from "../anatomy/vendor/kit/iso-kit.mjs";
 import { FIGURE_CAMERA } from "../figures/camera.mjs";
 import { pointInPolygon } from "./core.mjs";
 import { homePiece } from "./manual-scene.mjs";
-import { NARROW_STAGE_PX, renderRegion, renderSvg, TAG_FONT } from "./emit.mjs";
+import { MANUAL_TAG_RADIUS, NARROW_MIN_STAGE_PX, renderRegion, renderSvg, TAG_FONT, TAG_PX } from "./emit.mjs";
 import { clipConvex, nearerSide } from "./layout.mjs";
 import { BriefError, buildScene, CAMERA_PRESETS, DEFAULT_VIEWBOX, projectionFor, supportOf, validateBrief } from "./scene.mjs";
 
@@ -294,18 +294,25 @@ test("part state new/active validates and reaches the scene; the focal never tak
 	assert.ok(scene.pieces.filter(piece => piece.focal).every(piece => piece.state === null));
 });
 
-// G2 J4: the callouts swap for numbered tags below 720 px; the tag type must still render at 9 px or more at 390.
+// G2 J4: the callouts swap for numbered tags where a label would render under 11 px; the tags are laid out for numerals at
+// TAG_PX on the narrowest stage, so the discs clear each other, the drawing and the cropped stage's edge there and wider.
 const FIXTURES = ["eu26-done-column", "eu26-mega-bento"].map(name => JSON.parse(fs.readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8")));
-test("labels are 10-11 px on the desktop plate and its narrow tags render at 9 px or more at 390 px", () => {
-	const STAGE_390 = NARROW_STAGE_PX; // 390 less the page gutters and the frame's padding and border
+test("labels are 10-11 px on the desktop plate; its narrow tags are laid out for 11.5 px numerals on a 250 px stage", () => {
 	for (const brief of FIXTURES) {
 		const scene = buildScene(brief);
 		assert.ok(scene.font.size >= 10 && scene.font.size <= 11, `${brief.id}: label type is ${scene.font.size} px`);
 		assert.equal(scene.tags.length, scene.labels.length, `${brief.id}: one tag per label`);
-		const zoom = scene.crop ? scene.crop.width / 100 : 1;
-		const tagScale = Number(/--vpk-iso-tag-scale: ([\d.]+)/.exec(renderSvg(scene))?.[1] ?? 1);
-		const rendered = TAG_FONT * tagScale * ((STAGE_390 * zoom) / scene.viewBox[0]);
-		assert.ok(rendered >= 9, `${brief.id}: a tag numeral renders ${rendered.toFixed(1)} px at 390 (tag scale ${tagScale})`);
+		const [w] = scene.viewBox;
+		const span = scene.crop ? (w * 100) / scene.crop.width : w;
+		const x0 = scene.crop ? (-scene.crop.offset / 100) * span : 0;
+		// the disc radius in viewBox units that draws an 11.5 px numeral on the narrowest stage
+		const radius = MANUAL_TAG_RADIUS * (TAG_PX / TAG_FONT) * (span / NARROW_MIN_STAGE_PX);
+		for (const [i, tag] of scene.tags.entries()) {
+			const [cx, cy] = tag.disc;
+			assert.ok(cx - radius >= x0 - 0.5 && cx + radius <= x0 + span + 0.5 && cy - radius >= -0.5 && cy + radius <= scene.viewBox[1] + 0.5, `${brief.id}: tag ${tag.n} stays inside the cropped stage`);
+			assert.deepEqual(tag.start, tag.disc, `${brief.id}: tag ${tag.n}'s leader starts under its disc, so it meets the disc at any size`);
+			for (const other of scene.tags.slice(i + 1)) assert.ok(Math.hypot(cx - other.disc[0], cy - other.disc[1]) >= 2 * radius + 6, `${brief.id}: tags ${tag.n} and ${other.n} stay clear of each other, paper rings included`);
+		}
 	}
 });
 
@@ -361,7 +368,8 @@ test("narrow tags are gutter discs outside the hull, on leaders that end on the 
 		for (const tag of manual.tags) {
 			assert.equal(tag.piece, -1, `${brief.id} tag ${tag.n} rides in no part group`);
 			assert.ok(!pointInPolygon(tag.disc, manual.hull), `${brief.id} tag ${tag.n} disc sits in the gutter, off the figure`);
-			assert.ok(Math.hypot(tag.start[0] - tag.disc[0], tag.start[1] - tag.disc[1]) > 0, "the leader leaves the disc edge");
+			assert.deepEqual(tag.start, tag.disc, "the leader starts under the disc (drawn after it), so it meets the disc at any screen size");
+			assert.ok(Math.hypot(tag.point[0] - tag.disc[0], tag.point[1] - tag.disc[1]) > 0, "the leader runs from the disc to the part");
 			assert.ok(pointInPolygon(tag.point, manual.pieces[homePiece(manual.pieces, tag.target, tag.point)[1]].hit), `${brief.id} tag ${tag.n} dot sits on its part`);
 		}
 		const discs = manual.tags.map(tag => tag.disc);

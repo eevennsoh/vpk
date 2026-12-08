@@ -122,7 +122,7 @@ export default function BoardToolbar({ avatars, onReset }: Readonly<BoardToolbar
 								</AlertDialogMedia>
 								<AlertDialogTitle>Reset demo?</AlertDialogTitle>
 								<AlertDialogDescription>
-									This restores the RFP board, generated report, attachments, and open panels to their starting state, and permanently deletes all Rovo chat history.
+									This restores the RFP board and attachments to their starting state, closes open panels, and permanently deletes all Rovo chat history.
 								</AlertDialogDescription>
 							</AlertDialogHeader>
 							<AlertDialogFooter>
