@@ -157,6 +157,7 @@ export default function FloatingRovoButton({
 						opensDialog={Boolean(panel)}
 						positioning={positioning}
 						shouldReduceMotion={shouldReduceMotion}
+						stacked={suggestions !== undefined}
 						suggestions={activeSuggestions}
 					/>
 				) : null}

@@ -549,10 +549,9 @@ test("Butter card chin keeps the chosen agent at the row's 20px from browsing to
 	await view.rerender({ ...props, agentActivities: [activity] });
 	const handoff = view.container.querySelector('[data-slot="jira-issue-agent-invocation-handoff-avatar"]');
 	assert.equal(handoff !== null, true);
-	assert.equal(handoff.querySelector('[data-slot="human-agent-avatar"]')?.classList.contains("size-5"), true);
-	// Only the invoker dot enters (HumanAgentAvatar badgeEntrance starts it hidden and scaled down); the agent frame stays put.
-	const dotStyle = handoff.querySelector('[data-avatar-role="human"]')?.getAttribute("style") ?? "";
-	assert.match(dotStyle, /opacity:\s*0/u, dotStyle);
+	const identity = handoff.querySelector('[data-slot="human-agent-avatar"]');
+	assert.equal(identity?.classList.contains("size-5"), true);
+	assert.ok(identity?.querySelector('[data-avatar-role="human"]'));
 	assert.doesNotMatch(handoff.getAttribute("style") ?? "", /scale/u);
 	assert.doesNotMatch(handoff.outerHTML, /scale\(0\.85\)/u);
 });

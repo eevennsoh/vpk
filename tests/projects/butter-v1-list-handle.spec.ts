@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { appUrl } from "@/tests/helpers/origin";
 
 // Selecting List plays the gallery transition while the previous view is still attached; wait for the list itself.
@@ -44,6 +44,16 @@ function overlayPresentation(element: Element) {
 	};
 }
 
+async function expectPullRequestIconGeometry(trigger: Locator, label: string) {
+	const slot = trigger.getByRole("img", { name: label, exact: true });
+	const glyph = slot.locator("svg");
+	await expect(slot).toHaveCSS("width", "24px");
+	await expect(slot).toHaveCSS("height", "24px");
+	await expect(glyph).toHaveCSS("width", "16px");
+	await expect(glyph).toHaveCSS("height", "16px");
+	await expect(trigger).toHaveCSS("column-gap", "8px");
+}
+
 test("list PR previews use the board card's single overlay perimeter", async ({ page }) => {
 	await page.setViewportSize({ width: 1800, height: 1300 });
 	await page.goto(appUrl("/butter-v1"));
@@ -66,8 +76,7 @@ test("PR cells show the status icon and preview from the whole cell without unde
 	const list = await openList(page);
 	const trigger = list.getByRole("button", { name: "Pull request #1851: Port 3DS flow", exact: true });
 	const cell = trigger.locator("xpath=ancestor::td");
-	const icon = trigger.getByRole("img", { name: "Pull request failed", exact: true });
-	await expect(icon).toBeVisible();
+	await expectPullRequestIconGeometry(trigger, "Pull request failed");
 	const targetBounds = await trigger.boundingBox();
 	const cellBounds = await cell.boundingBox();
 	expect(targetBounds).toEqual(cellBounds);
@@ -106,6 +115,7 @@ test("a List work item opens multiple pull requests beside its cell on click", a
 	await page.goto(appUrl("/butter-v1"));
 	const list = await openList(page);
 	const trigger = list.getByRole("button", { name: "3 pull requests for PAY-109" });
+	await expectPullRequestIconGeometry(trigger, "Draft pull request");
 	const preview = page.getByRole("dialog", { name: "Pull requests for PAY-109" });
 	await expect(preview).toBeHidden();
 	await trigger.hover();
@@ -325,24 +335,37 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) test(`list pla
 	expect(sessionLabelBounds.x).toBeCloseTo(previewBounds.x, 0);
 });
 
-test("adding an agent in List shows a dismissible nudge", async ({ page }) => {
+test("adding agents in List stacks independently actionable nudges", async ({ page }) => {
 	page.setDefaultTimeout(7000);
 	await page.setViewportSize({ width: 1800, height: 1300 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/butter-v1"));
-	await page.getByRole("button", { name: "Select List" }).click();
-	const list = page.getByRole("region", { name: "Payments SDK v2 migration work items list" });
-	await expect(list).toBeVisible();
-	await list.getByRole("button", { name: "Add agent to PAY-118" }).click();
-	await page.getByRole("dialog", { name: "Agents" }).getByRole("button", { name: "Claude (Recommended)" }).click();
-	const nudge = page.getByRole("button", { name: "Claude added", exact: true });
-	await expect(nudge).toBeVisible();
-	await expect(nudge.locator('[data-slot="avatar"][data-shape="hexagon"]')).toBeVisible();
-	await page.getByRole("button", { name: "Dismiss Claude added" }).click();
-	await expect(nudge).toBeHidden();
-	await expect(list.getByRole("button", { name: "Claude: Working" })).toBeVisible();
-	await list.getByRole("button", { name: "Add agent to PAY-118" }).click();
-	await page.getByRole("dialog", { name: "Agents" }).getByRole("button", { name: "Cursor", exact: true }).click();
-	await page.getByRole("button", { name: "Cursor added", exact: true }).click();
+	const list = await openList(page);
+	const trigger = list.getByRole("button", { name: "Add agent to PAY-118" });
+	const picker = page.getByRole("dialog", { name: "Agents", exact: true });
+	const stack = page.getByRole("region", { name: "Rovo suggestions", exact: true });
+	for (const [agent, option] of [["Claude", "Claude (Recommended)"], ["Cursor", "Cursor"], ["Codex", "Codex"]]) {
+		await trigger.locator("xpath=ancestor::*[@data-butter-agent-surface]").hover();
+		await trigger.click();
+		await picker.getByRole("button", { name: option, exact: true }).click();
+		await expect(picker).toBeHidden();
+		const newest = stack.getByRole("button", { name: `${agent} added`, exact: true });
+		await expect(newest.locator('[data-slot="avatar"][data-shape="hexagon"]')).toBeVisible();
+	}
+
+	const claude = stack.getByRole("button", { name: "Claude added", exact: true });
+	const cursor = stack.getByRole("button", { name: "Cursor added", exact: true });
+	const codex = stack.getByRole("button", { name: "Codex added", exact: true });
+	await expect(claude).toBeHidden();
+	await expect(cursor).toBeHidden();
+	await codex.hover();
+	await expect(claude).toBeVisible();
+	await expect(cursor).toBeVisible();
+	await stack.getByRole("button", { name: "Dismiss Cursor added", exact: true }).click();
+	await expect(cursor).toBeHidden();
+	await expect(codex).toBeVisible();
+	await expect(list.getByRole("row", { name: /Select PAY-118/u }).getByRole("button", { name: "3 agents: Working" })).toBeVisible();
+	await claude.click();
 	await expect(page.getByRole("textbox", { name: "Chat message input" })).toBeVisible();
 });
 

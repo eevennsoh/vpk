@@ -119,7 +119,7 @@ export default function ButterGalleryPullRequest({ status = "open" }: Readonly<{
 					autoAssignClaudeToCurrentUser
 					currentUser={CURRENT_USER}
 					defaultReporter={CURRENT_USER}
-					developmentJourney={{ phase, agentName: "Claude", author: { ...CURRENT_USER, assistedBy: { name: "Claude", brandName: "claude" } }, autoFixEnabled: true, autoMergeEnabled: true, pullRequests: status === "multiple" ? MULTIPLE_DEVELOPMENT_PULL_REQUESTS : undefined }}
+					developmentJourney={{ phase, agentName: "Claude", author: { ...CURRENT_USER, assistedBy: { name: "Claude", brandName: "claude" } }, autoFixEnabled: true, autoMergeEnabled: true, pullRequests: status === "multiple" ? MULTIPLE_DEVELOPMENT_PULL_REQUESTS : undefined, pullRequestStatusAppearance: "icon" }}
 					initialPreset="filled"
 					initialPresentation="full-screen"
 					initialSessions={workItem.selection.initialSessions}

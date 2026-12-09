@@ -39,6 +39,7 @@ interface JgpRovoOverlayProps {
 	 */
 	insights?: FloatingRovoButtonInsightsConfig | null;
 	suggestion?: FloatingRovoButtonSuggestion | null;
+	suggestions?: readonly FloatingRovoButtonSuggestion[];
 	/** Hide the viewport FAB. Embedded chrome also hides it via the same flags. */
 	launcher?: "auto" | "hidden";
 	onInterceptSubmit?: (text: string) => ChatSubmitInterceptOutcome;
@@ -63,6 +64,7 @@ export function JgpRovoOverlay({
 	chat = "auto",
 	insights = null,
 	suggestion = null,
+	suggestions,
 	launcher = "auto",
 	onInterceptSubmit,
 	onLauncherClick,
@@ -139,6 +141,7 @@ export function JgpRovoOverlay({
 						forceVisible
 						insights={insights}
 						suggestion={suggestion}
+						suggestions={suggestions}
 						onButtonClick={onLauncherClick}
 						product="home"
 					/>

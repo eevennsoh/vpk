@@ -111,6 +111,83 @@ test("development actions align with the heading and pull requests end with stat
 	await expect(panel.getByRole("button", { name: "Copy prompt" })).toHaveCount(0);
 });
 
+test("Butter v1 aligns the colored pull request icon with the Development actions", async ({ page }) => {
+	await page.goto(appUrl("/butter-v1"));
+	await page.getByRole("button", { name: "Select Development panel", exact: true }).click();
+	const panel = page.getByRole("region", { name: "Development", exact: true });
+	const request = panel.getByRole("button", { name: /^#284 Add merchant onboarding quickstart Open/u });
+	await expect(request.getByText("2/3 builds passed · 1 failed", { exact: true })).toBeVisible();
+	await expect(request.locator('[data-slot="lozenge"]')).toHaveCount(0);
+
+	const slot = request.locator(':scope > [data-slot="icon-tile"]');
+	const icon = slot.locator("svg");
+	await expect(slot).toHaveCSS("width", "24px");
+	await expect(slot).toHaveCSS("height", "24px");
+	await expect(icon).toHaveCSS("width", "16px");
+	await expect(icon).toHaveCSS("height", "16px");
+	const bounds = await icon.boundingBox();
+	if (!bounds) throw new Error("The pull request glyph did not render");
+	for (const name of ["View development activity", "Open in"]) {
+		const actionIcon = await panel.getByRole("button", { name, exact: true }).locator("svg").boundingBox();
+		expect(actionIcon?.x).toBeCloseTo(bounds.x, 1);
+	}
+	const { color, openColor } = await icon.evaluate((element) => {
+		const sample = document.createElement("span");
+		sample.style.color = "var(--ds-icon-accent-lime)";
+		element.after(sample);
+		const result = { color: getComputedStyle(element).color, openColor: getComputedStyle(sample).color };
+		sample.remove();
+		return result;
+	});
+	expect(color).toBe(openColor);
+	await request.press("Enter");
+	const flyout = page.getByRole("dialog", { name: "Pull request #284: Add merchant onboarding quickstart" });
+	await expect(flyout).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(request).toBeFocused();
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+	test(`Butter v1 settles the build summary on merge (${reducedMotion})`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion });
+		await page.goto(appUrl("/butter-v1"));
+		const selectPanel = page.getByRole("button", { name: "Select Development panel", exact: true });
+		await expect(async () => {
+			if (await selectPanel.getAttribute("aria-pressed") !== "true") await selectPanel.click();
+			await expect(selectPanel).toHaveAttribute("aria-pressed", "true", { timeout: 1_000 });
+		}).toPass({ timeout: 10_000 });
+		const panel = page.getByRole("region", { name: "Development", exact: true });
+		const request = panel.getByRole("button", { name: /^#284 Add merchant onboarding quickstart/u });
+		await expect(request.getByText("3/3 builds passed", { exact: true })).toBeVisible({ timeout: 20_000 });
+
+		const { initialHeight, finalHeight, frames } = await request.evaluate(async (button) => {
+			const initialHeight = button.getBoundingClientRect().height;
+			const journey = button.closest("[data-project-butter-development]");
+			const deadline = performance.now() + 4_000;
+			const frames: { height: number; opacity: number }[] = [];
+			while (performance.now() < deadline) {
+				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+				if (journey?.getAttribute("data-project-butter-development") !== "merged") continue;
+				const height = button.getBoundingClientRect().height;
+				const progress = button.querySelector('[data-slot="progress-circle"]');
+				if (!progress) return { initialHeight, finalHeight: height, frames };
+				const byline = progress.closest('[data-slot="development-checks-summary"]') ?? progress;
+				frames.push({ height, opacity: Number(getComputedStyle(byline).opacity) });
+			}
+			throw new Error("The merged pull request did not settle its build summary");
+		});
+
+		expect(initialHeight).toBeGreaterThan(finalHeight);
+		await expect(request).toHaveAccessibleName(/Merged$/u);
+		if (reducedMotion === "reduce") {
+			expect(frames).toHaveLength(0);
+		} else {
+			expect(frames.some(({ height, opacity }) => height >= initialHeight - 0.5 && opacity > 0 && opacity < 0.95)).toBe(true);
+			expect(frames.some(({ height, opacity }) => height < initialHeight - 0.5 && height > finalHeight + 0.5 && opacity < 0.05)).toBe(true);
+		}
+	});
+}
+
 test("start coding menu uses compact icons and a GitHub app tile", async ({ page }) => {
 	await page.goto(appUrl("/preview/blocks/development-panel"));
 	await page.getByRole("button", { name: "Pull requests created" }).click();

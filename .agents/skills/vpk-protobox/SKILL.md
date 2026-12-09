@@ -1,6 +1,6 @@
 ---
 name: vpk-protobox
-description: Connect a Protobox project to VPK with a live native preview. Use for onboarding, verifying or refreshing a served revision, opening personal or team branch previews with --preview, syncing native branches, or publishing changes with --ship.
+description: Connect a Protobox project to VPK. Use for onboarding, checking or repairing previews, opening native branches with --preview, pulling team changes into the personal branch and VPK with --pull, or publishing with --ship.
 metadata:
   validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs
 ---
@@ -12,7 +12,7 @@ The native Git repository owns the prototype source, fixtures, and assets. VPK o
 ## Identify the project
 
 - Resolve the native repository, prototype directory, and VPK slug and route. Start with the saved project connection, the user's links, and the native repository's worktree list and collaboration rules.
-- Resolve and verify the registered personal branch and canonical team branch, including each worktree and remote. Both `--preview` and `--ship` use these project-specific roles.
+- Resolve and verify the registered personal branch and canonical team branch, including each worktree and remote. All modes use these project-specific roles.
 - Verify each checkout's remote, current branch, HEAD, and dirty state before editing or syncing. A VPK worktree and a Protobox worktree are separate repositories even when the VPK page shows the prototype.
 - Use the registered personal checkout for a working preview and the team checkout to review merged changes. Honor a specifically requested branch or worktree. Follow the source repo's workspace instructions and dependency tooling. VPK uses pnpm.
 
@@ -33,9 +33,11 @@ Read [Preview setup and verification](references/setup-preview.md) for onboardin
 
 Save the working connection under ignored `output/protobox/<vpk-slug>/connection.json` when setting up a project or changing its VPK runtime. Record the native remote and project path, both branch/worktree pairs, the runtime mode and selected checkout, the native and VPK entry URLs, and the relay origin if used. Revalidate that information before reuse. Put local runtime settings in the VPK checkout's ignored env files.
 
-## Sync the source
+## Pull team changes
 
-Read [Branch sync](references/branch-sync.md) when the user asks to bring in remote changes, push the personal branch, or integrate changes into the team branch. Remote edits appear after they reach the selected local checkout. To make a change from VPK, edit the native source and verify it in the connected preview. Publish only to the explicitly authorized destination. Use the native repository's review or direct-landing workflow for team integration and the VPK shipping skills for changes to the VPK host itself.
+Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch and refresh VPK from its configured checkout. Keep the sync local. Use `--ship` or an explicitly requested push to publish.
+
+For a standalone branch refresh, follow [Refresh the selected checkout](references/branch-sync.md#refresh-the-selected-checkout). To make a change from VPK, edit the native source and verify it in the connected preview. Use the VPK shipping skills for changes to the VPK host itself.
 
 ## Ship native changes
 

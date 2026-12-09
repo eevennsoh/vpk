@@ -33,6 +33,33 @@ test("nudges retain every arrival and route actions to the selected card", async
 	await view.unmount();
 });
 
+test("successive single nudges replace the active card at its natural width", async () => {
+	const actions = [];
+	const props = (label) => ({
+		stacked: false,
+		shouldReduceMotion: true,
+		suggestions: [{ id: label, label, onSelect: () => actions.push(label) }],
+	});
+	const view = await renderComponent({
+		entry: "components/blocks/rovo-button/nudge.tsx",
+		exportName: "FloatingRovoButtonNudge",
+		props: props("Claude added"),
+	});
+	try {
+		const card = () => view.container.querySelector("[data-nudge-id]:not([inert])");
+		assert.equal(card().parentElement.style.width, "");
+		await view.rerender(props("Cursor added"));
+		await view.rerender(props("Codex added"));
+		assert.equal(card().dataset.nudgeId, "Codex added");
+		assert.equal(card().parentElement.style.width, "");
+		assert.equal(view.container.querySelectorAll("[data-nudge-id]:not([inert])").length, 1);
+		await view.click(view.getByRole("button", { name: "Codex added" }));
+		assert.deepEqual(actions, ["Codex added"]);
+	} finally {
+		await view.unmount();
+	}
+});
+
 test("a suggestion with autoDismissMs dismisses itself and pauses while the stack is focused", async () => {
 	const originalSet = window.setTimeout;
 	const originalClear = window.clearTimeout;

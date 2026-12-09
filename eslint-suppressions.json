@@ -1080,7 +1080,7 @@
   },
   "components/blocks/jira-issue/pull-request-cluster.tsx": {
     "shadcn/require-static-classes": {
-      "count": 3
+      "count": 2
     }
   },
   "components/blocks/jira-issue/summary-editor.tsx": {

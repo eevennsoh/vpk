@@ -94,3 +94,18 @@
 @utility agent-handoff-label-in {
 	animation: agent-handoff-label-in var(--duration-medium) var(--ease-in-out) both;
 }
+
+@property --agent-owner-badge-progress {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 1;
+}
+
+@keyframes agent-owner-badge-in {
+	from { --agent-owner-badge-progress: 0; }
+	to { --agent-owner-badge-progress: 1; }
+}
+
+@utility agent-owner-badge-in {
+	animation: agent-owner-badge-in 300ms var(--ease-in-out) both;
+}

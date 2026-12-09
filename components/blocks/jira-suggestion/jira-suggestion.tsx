@@ -48,7 +48,7 @@ const CHECK_FOLDED_HEIGHT = CHROME_HEIGHT - FOOTER_HEIGHT;
 /** Landing intro for the review action: finding suggestions, resolving into the icon, then ready with dot and nudge. */
 type IntroPhase = "analyzing" | "resolving" | "ready";
 
-export function JiraFloatingSuggestions({ analyzeOnMount = false, feed, notification, onReviewOpenChange, panelTransition, portalContainer, ref, workItemKey }: Readonly<{ analyzeOnMount?: boolean; feed: SuggestionFeed; notification?: FloatingRovoButtonSuggestion | null; onReviewOpenChange?: (open: boolean) => void; panelTransition?: "button" | "dot"; portalContainer?: HTMLElement; ref?: Ref<{ reopen: () => true; showCompletion: () => void; decide: (id: SuggestionFieldId, decision: SwipeDirection) => void }>; workItemKey: string }>) {
+export function JiraFloatingSuggestions({ analyzeOnMount = false, feed, notification, notifications, onReviewOpenChange, panelTransition, portalContainer, ref, workItemKey }: Readonly<{ analyzeOnMount?: boolean; feed: SuggestionFeed; notification?: FloatingRovoButtonSuggestion | null; notifications?: readonly FloatingRovoButtonSuggestion[]; onReviewOpenChange?: (open: boolean) => void; panelTransition?: "button" | "dot"; portalContainer?: HTMLElement; ref?: Ref<{ reopen: () => true; showCompletion: () => void; decide: (id: SuggestionFieldId, decision: SwipeDirection) => void }>; workItemKey: string }>) {
 	const { closeChat } = useRovoChatControls();
 	const [panelStage, setPanelStage] = useState<FloatingPanelStage>({ phase: "closed" });
 	const [openFromIndicator, setOpenFromIndicator] = useState(false);
@@ -218,6 +218,7 @@ export function JiraFloatingSuggestions({ analyzeOnMount = false, feed, notifica
 					onClick: openReview,
 				}] }}
 				suggestion={notification}
+				suggestions={notifications}
 			/>
 		</>,
 		portalContainer ?? document.body,

@@ -8,6 +8,7 @@ import { PROJECT_BUTTER_JOURNEY_PULL_REQUEST, nextProjectButterDevelopmentPhase,
 export interface ProjectButterDevelopmentJourneyProps {
 	phase?: ProjectButterDevelopmentPhase;
 	pullRequests?: DevelopmentPanelProps["pullRequests"];
+	pullRequestStatusAppearance?: DevelopmentPanelProps["pullRequestStatusAppearance"];
 	autoFixEnabled: boolean;
 	autoMergeEnabled: boolean;
 	agentName?: string;
@@ -21,7 +22,7 @@ export interface ProjectButterDevelopmentJourneyProps {
 	surface?: DevelopmentPanelProps["surface"];
 }
 
-export function ProjectButterDevelopmentJourney({ agentName = "Rovo", author, autoFixEnabled, autoMergeEnabled, headerExtra, onAutoFixChange, onAutoMergeChange, onFixCheck, onPullRequestOpen, phase, pullRequests, surface, workItem = { code: "PAY-999", summary: "Improve merchant onboarding for Payments SDK v2", description: "" } }: Readonly<ProjectButterDevelopmentJourneyProps>) {
+export function ProjectButterDevelopmentJourney({ agentName = "Rovo", author, autoFixEnabled, autoMergeEnabled, headerExtra, onAutoFixChange, onAutoMergeChange, onFixCheck, onPullRequestOpen, phase, pullRequests, pullRequestStatusAppearance, surface, workItem = { code: "PAY-999", summary: "Improve merchant onboarding for Payments SDK v2", description: "" } }: Readonly<ProjectButterDevelopmentJourneyProps>) {
 	const pullRequestSettings = { autoFix: autoFixEnabled, mergeWhenReady: autoMergeEnabled, onAutoFixChange, onMergeWhenReadyChange: onAutoMergeChange };
 	const presentation = phase ? projectButterDevelopmentPresentation(phase) : undefined;
 	const checks = phase ? projectButterDevelopmentChecks(phase) : [];
@@ -32,6 +33,7 @@ export function ProjectButterDevelopmentJourney({ agentName = "Rovo", author, au
 				onPullRequestOpen={onPullRequestOpen}
 				pullRequests={pullRequests ?? (presentation ? [{ ...PROJECT_BUTTER_JOURNEY_PULL_REQUEST, author: author ?? { name: agentName }, checks, isFixing: phase === "fixing", onFix: onFixCheck ? () => onFixCheck() : undefined, showReview: true, relativeTime: "Just now", repository: "payments-platform/payments", status: presentation.status }] : [])}
 				pullRequestSettings={pullRequestSettings}
+				pullRequestStatusAppearance={pullRequestStatusAppearance}
 				surface={surface}
 				workItem={workItem}
 			/>
@@ -39,7 +41,7 @@ export function ProjectButterDevelopmentJourney({ agentName = "Rovo", author, au
 	);
 }
 
-export function ProjectButterDevelopmentGallery({ author }: Readonly<{ author: PullRequestAuthor }>) {
+export function ProjectButterDevelopmentGallery({ author, pullRequestStatusAppearance }: Readonly<{ author: PullRequestAuthor; pullRequestStatusAppearance?: DevelopmentPanelProps["pullRequestStatusAppearance"] }>) {
 	const [phase, setPhase] = useState<ProjectButterDevelopmentPhase>("failed");
 	const [autoFixEnabled, setAutoFixEnabled] = useState(true);
 	const [autoMergeEnabled, setAutoMergeEnabled] = useState(true);
@@ -49,5 +51,5 @@ export function ProjectButterDevelopmentGallery({ author }: Readonly<{ author: P
 		const timer = window.setTimeout(() => setPhase(next), next === "merged" ? 2000 : 5000);
 		return () => window.clearTimeout(timer);
 	}, [autoFixEnabled, autoMergeEnabled, phase]);
-	return <ProjectButterDevelopmentJourney author={author} autoFixEnabled={autoFixEnabled} autoMergeEnabled={autoMergeEnabled} onAutoFixChange={setAutoFixEnabled} onAutoMergeChange={setAutoMergeEnabled} onFixCheck={() => setPhase("fixing")} phase={phase} />;
+	return <ProjectButterDevelopmentJourney author={author} autoFixEnabled={autoFixEnabled} autoMergeEnabled={autoMergeEnabled} onAutoFixChange={setAutoFixEnabled} onAutoMergeChange={setAutoMergeEnabled} onFixCheck={() => setPhase("fixing")} phase={phase} pullRequestStatusAppearance={pullRequestStatusAppearance} />;
 }

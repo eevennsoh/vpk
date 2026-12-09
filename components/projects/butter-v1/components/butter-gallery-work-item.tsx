@@ -17,7 +17,7 @@ import { BUTTER_CHAT_AGENT_PROFILES, BUTTER_DIRECTORY_AGENT_PROFILES, resolveBut
 import { BUTTER_DEFAULT_REPORTER } from "../data/current-user";
 import { BUTTER_AI_SUGGESTION_GREETING, BUTTER_AI_SUGGESTION_ITEM, BUTTER_AI_SUGGESTION_STARTER_ID } from "../data/gallery-items";
 import { workItemChatSnapshot } from "../data/merchant-journey";
-import { agentAddedSuggestion } from "../lib/agent-added-suggestion";
+import { useAgentAddedSuggestions } from "../lib/agent-added-suggestion";
 import { useButterScriptedCreation } from "./butter-scripted-creation";
 
 const AgentsDirectoryDialog = dynamic(() => import("@/components/blocks/agent-directory").then((module) => module.AgentsDirectoryDialog));
@@ -42,12 +42,6 @@ function ButterGalleryWorkItemContent({ compact, galleryOpen, initialSessions, o
 	const [suggestionReviewOpen, setSuggestionReviewOpen] = useState(false);
 	const [agentsDirectoryOpen, setAgentsDirectoryOpen] = useState(false);
 	const createAgent = () => { if (process.env.NEXT_PUBLIC_BUTTER_SCRIPTED_DEMO === "true" && scriptedCreation) { setAgentsDirectoryOpen(false); scriptedCreation.open("agent"); } else router.push("/studio"); };
-	const [added, setAdded] = useState<{ session: ProjectButterSessionItem; workItem: { code: string; summary: string } } | null>(null);
-	const [wasOpen, setWasOpen] = useState(open);
-	if (wasOpen !== open) {
-		setWasOpen(open);
-		if (!open) setAdded(null);
-	}
 	const { chatContextBar, externalThinkingMessageId, isSwitchingSession, openAgentChat } = useJgpAgentChatDemo();
 	const prefillKey = useRef(0);
 	const [composerPrefillRequest, setComposerPrefillRequest] = useState<ComponentProps<typeof JgpRovoOverlay>["composerPrefillRequest"]>();
@@ -61,19 +55,20 @@ function ButterGalleryWorkItemContent({ compact, galleryOpen, initialSessions, o
 		request: session.prompt,
 		recordedSession: workItemChatSnapshot(session, workItem.summary),
 	});
+	const { add, clear, suggestions } = useAgentAddedSuggestions(({ session, workItem }: Readonly<{ session: ProjectButterSessionItem; workItem: { code: string; summary: string } }>) => openAgentSession(session, workItem));
+	const [wasOpen, setWasOpen] = useState(open);
+	if (wasOpen !== open) {
+		setWasOpen(open);
+		if (!open) clear();
+	}
 	const openCloudSession: NonNullable<ComponentProps<typeof ProjectButterJiraWorkItem>["onOpenCloudSession"]> = async (session, draft, workItem) => {
 		const opened = await openAgentSession(session, workItem);
 		if (opened && draft) setComposerPrefillRequest({ text: draft, append: true, requestKey: ++prefillKey.current });
 		return opened;
 	};
-	const notification = added ? agentAddedSuggestion(added.session, async () => {
-		if (await openAgentSession(added.session, added.workItem)) {
-			setAdded((current) => current?.session.id === added.session.id ? null : current);
-		}
-	}, () => setAdded(null)) : null;
 	return (
 		<>
-			<span className="sr-only" role="status">{open && added ? `${added.session.agent.name} added` : ""}</span>
+			<span className="sr-only" role="status">{open ? suggestions.at(-1)?.label ?? "" : ""}</span>
 			<div className={cn("pointer-events-none absolute inset-x-0 flex items-start justify-center overflow-hidden", portalContainer ? "top-0" : "top-12", galleryOpen ? "bottom-56" : "bottom-0")}>
 				<div className={cn("pointer-events-auto flex min-h-0 min-w-0", PROJECT_BUTTER_MODAL_SIZE, "h-full max-h-none")}>
 					<ProjectButterJiraWorkItem
@@ -87,16 +82,16 @@ function ButterGalleryWorkItemContent({ compact, galleryOpen, initialSessions, o
 						initialSessions={initialSessions}
 						initialSuggestion={showAiSuggestions}
 						inlineSessionReplies
-						onAgentAdded={(session, workItem) => setAdded({ session, workItem })}
+						onAgentAdded={(session, workItem) => add(session.agent, { session, workItem })}
 						onBrowseAgents={() => setAgentsDirectoryOpen(true)}
-						onClose={() => { setAdded(null); onClose(); }}
+						onClose={() => { clear(); onClose(); }}
 						onCreateAgent={createAgent}
 						onOpenCloudSession={openCloudSession}
 						open={open}
 						renderSuggestions={showAiSuggestions ? (feed) => (
 							<>
 								{aiSuggestionSurface === "inline" && !suggestionReviewOpen ? <JiraInlineSuggestions feed={feed} onComplete={showSuggestionCompletion} onDecide={decideInlineSuggestion} /> : null}
-								<JiraFloatingSuggestions analyzeOnMount={aiSuggestionSurface === "floating"} feed={feed} notification={notification} onReviewOpenChange={setSuggestionReviewOpen} portalContainer={portalContainer} ref={suggestionPanelRef} workItemKey={BUTTER_AI_SUGGESTION_ITEM.code} />
+								<JiraFloatingSuggestions analyzeOnMount={aiSuggestionSurface === "floating"} feed={feed} notifications={suggestions} onReviewOpenChange={setSuggestionReviewOpen} portalContainer={portalContainer} ref={suggestionPanelRef} workItemKey={BUTTER_AI_SUGGESTION_ITEM.code} />
 							</>
 						) : undefined}
 						sessionActivityView={sessionActivityView}
@@ -107,7 +102,7 @@ function ButterGalleryWorkItemContent({ compact, galleryOpen, initialSessions, o
 					/>
 				</div>
 			</div>
-			{open ? <JgpRovoOverlay chatContextBar={chatContextBar} contained={Boolean(portalContainer)} portalContainer={portalContainer} composerPrefillRequest={composerPrefillRequest} externalThinkingMessageId={externalThinkingMessageId} greeting={showAiSuggestions ? { ...BUTTER_AI_SUGGESTION_GREETING, onSuggestionSelect: ({ id }) => id === BUTTER_AI_SUGGESTION_STARTER_ID && suggestionPanelRef.current?.reopen() === true } : undefined} isSwitchingSession={isSwitchingSession} launcher={showAiSuggestions ? "hidden" : "auto"} onComposerPrefillConsumed={(requestKey) => setComposerPrefillRequest((current) => current?.requestKey === requestKey ? undefined : current)} suggestion={showAiSuggestions ? null : notification} /> : null}
+			{open ? <JgpRovoOverlay chatContextBar={chatContextBar} contained={Boolean(portalContainer)} portalContainer={portalContainer} composerPrefillRequest={composerPrefillRequest} externalThinkingMessageId={externalThinkingMessageId} greeting={showAiSuggestions ? { ...BUTTER_AI_SUGGESTION_GREETING, onSuggestionSelect: ({ id }) => id === BUTTER_AI_SUGGESTION_STARTER_ID && suggestionPanelRef.current?.reopen() === true } : undefined} isSwitchingSession={isSwitchingSession} launcher={showAiSuggestions ? "hidden" : "auto"} onComposerPrefillConsumed={(requestKey) => setComposerPrefillRequest((current) => current?.requestKey === requestKey ? undefined : current)} suggestions={showAiSuggestions ? undefined : suggestions} /> : null}
 			<MountOnFirstUse active={agentsDirectoryOpen}>
 				<Suspense fallback={null}>
 					<AgentsDirectoryDialog agents={scriptedCreation?.agents.length ? [...BUTTER_DIRECTORY_AGENT_PROFILES, ...scriptedCreation.agents] : BUTTER_DIRECTORY_AGENT_PROFILES} variant="standard-v2" onCreateAgent={createAgent} onOpenChange={setAgentsDirectoryOpen} onSelectAgent={() => setAgentsDirectoryOpen(false)} open={agentsDirectoryOpen} />

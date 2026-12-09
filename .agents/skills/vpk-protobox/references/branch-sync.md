@@ -31,6 +31,13 @@ To bring team changes into an existing personal branch, first account for its re
 
 After refreshing, recheck the branch and SHA. Verify the served revision in the preview the user requested. Compare a failing native suite against the previous revision or upstream when source manifests already disagree. Keep an upstream failure distinct from a local change.
 
+## Pull team changes
+
+1. Resolve both worktrees and the VPK preview source from the verified project connection. [Fetch both branches](#inspect-before-moving-a-branch) and pin their full SHAs for this run. Set `team_tip` to the fetched team SHA.
+2. Fast-forward the clean team checkout to the fetched team tip when needed. In the registered personal checkout, integrate any incoming personal commits first, then the fetched team tip. Use the [branch refresh procedure](#refresh-the-selected-checkout) to preserve local work and resolve overlaps. Verify the team checkout's HEAD matches the fetched team SHA and run `git merge-base --is-ancestor "$team_tip" HEAD` in the personal checkout to confirm it includes that tip. Record the resulting personal SHA and status.
+3. Refresh VPK from its configured checkout. A team preview uses the fetched team revision and a personal preview uses the integrated personal checkout. Reload a live runtime and verify the serving checkout. Reuse a healthy build that matches the selected source or rebuild it into ignored output. Update the ignored runtime setting and restart the affected VPK instance if its rewrites change.
+4. [Verify the configured VPK route](setup-preview.md#check-what-the-user-sees) in the browser, including the native content inside the frame. Save the verified revision and URLs in the project connection. Report the fetched team SHA, the resulting local personal SHA, and the branch and revision actually served at the VPK URL. If a checkout is blocked, preserve its pending work and complete the parts of the sync that can proceed independently.
+
 ## Publish the personal branch
 
 Start either `--ship` mode in the registered personal checkout. Review staged, unstaged and untracked changes, as well as commits already on the personal branch. Unless the user names a narrower scope, include all pending project changes, including earlier edits, tests, assets and shared host changes required by the prototype. Exclude unrelated work, ignored output and secrets. Commit the eligible saved edits before merging, using separate hunks for mixed files. Keep unrelated working changes intact.

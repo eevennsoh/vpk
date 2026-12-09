@@ -87,7 +87,7 @@ export function ProjectButterInvocationPreview({ avatarSizePx = 24, className, d
 
 /**
  * The selected agent holds its browsing size while the label rolls to Working; only the invoker's
- * dot scales in, as soon as the agent is chosen. It renders the attached row's own identity, so settling into
+ * dot scales in, after the selected agent paints. It renders the attached row's own identity, so settling into
  * the real row swaps nothing visible.
  */
 function InvocationHandoff({ avatarSizePx, className, iconScale, identity, showStatus }: Readonly<{ avatarSizePx: InvocationAvatarSize; className?: string; iconScale?: JiraIssueIconScale; identity?: ReactNode; showStatus: boolean }>) {

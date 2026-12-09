@@ -27,7 +27,7 @@ export function humanAgentAvatarGeometry(sizePx: number, agentFirst = true, badg
 export function humanAgentAvatarCutout(
 	geometry: ReturnType<typeof humanAgentAvatarGeometry>,
 	agentFirst: boolean,
-	progress = 1,
+	progress: number | `var(--${string})` = 1,
 ): CSSProperties {
 	const backSize = agentFirst ? geometry.agentSize : geometry.humanSize;
 	const frontSize = agentFirst ? geometry.humanSize : geometry.agentSize;
@@ -37,7 +37,8 @@ export function humanAgentAvatarCutout(
 	if (agentFirst) {
 		const center = offset + frontSize / 2;
 		const radius = frontSize / 2;
-		const maskImage = `radial-gradient(circle at ${center}px ${center}px, transparent ${(radius + 1.5) * progress}px, black ${(radius + 2) * progress}px)`;
+		const stop = (pixels: number) => typeof progress === "number" ? `${pixels * progress}px` : `calc(${pixels}px * ${progress})`;
+		const maskImage = `radial-gradient(circle at ${center}px ${center}px, transparent ${stop(radius + 1.5)}, black ${stop(radius + 2)})`;
 		return { maskImage, WebkitMaskImage: maskImage };
 	}
 	const gap = 1.5;

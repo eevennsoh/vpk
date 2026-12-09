@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { appUrl } from "@/tests/helpers/origin";
 
@@ -23,6 +24,98 @@ async function openAgentPicker(page: Page, card: Locator, key: string) {
 		await expect(addAgent).toBeFocused({ timeout: 100 });
 	}).toPass({ timeout: 5_000 });
 	await page.keyboard.press("Enter");
+}
+
+const V1_HANDOFF_PAIR = '[data-slot="jira-issue-agent-invocation-handoff"] [data-slot="human-agent-avatar"]';
+const V2_HANDOFF_PAIR = '[data-agent-invocation-handoff] [data-agent-owner-avatar-pair]';
+
+// Seek the animation created by the click so a busy renderer can't skip the sample.
+async function selectAgentAndSampleBadge(option: Locator, cardSelector: string, pairSelector: string) {
+	const capture = await option.evaluateHandle((button, { cardSelector, pairSelector }) => {
+		const doc = button.ownerDocument;
+		type Frame = { opacity: number; scale: number; radius: number; agentWidth: number };
+		const readFrame = (badge: Element, agent: Element): Frame => {
+			const style = getComputedStyle(badge);
+			return {
+				opacity: Number(style.opacity),
+				scale: new DOMMatrixReadOnly(style.transform).a,
+				radius: Number(getComputedStyle(agent).maskImage.match(/rgba\(0, 0, 0, 0\)\s+([\d.]+)px/u)?.[1]),
+				agentWidth: agent.getBoundingClientRect().width,
+			};
+		};
+		const findPair = () => doc.querySelector(`${cardSelector} ${pairSelector}`);
+		const frames = new Promise<{ lead: Frame | undefined; samples: Frame[] } | null>((resolve) => {
+			let lead: Frame | undefined;
+			const recordLead = () => {
+				const pair = findPair();
+				const badge = pair?.querySelector('[data-avatar-role="human"]');
+				const agent = pair?.querySelector('[data-avatar-role="agent"]');
+				const photo = badge instanceof HTMLImageElement ? badge : badge?.querySelector("img");
+				const artwork = agent?.querySelector("img");
+				if (badge && agent && photo?.complete && photo.naturalWidth > 0 &&
+					(!artwork || (artwork.complete && artwork.naturalWidth > 0)) &&
+					agent.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+					pair?.getAnimations().length === 0) {
+					lead = readFrame(badge, agent);
+					return;
+				}
+				leadFrame = requestAnimationFrame(recordLead);
+			};
+			let leadFrame = requestAnimationFrame(recordLead);
+			const stop = (result: { lead: Frame | undefined; samples: Frame[] } | null) => {
+				cancelAnimationFrame(leadFrame);
+				observer.disconnect();
+				doc.removeEventListener("animationstart", sample);
+				clearTimeout(timeout);
+				resolve(result);
+			};
+			const sample = () => {
+				const pair = findPair();
+				const badge = pair?.querySelector('[data-avatar-role="human"]');
+				const agent = pair?.querySelector('[data-avatar-role="agent"]');
+				const animation = pair?.getAnimations().find((entry) => entry instanceof CSSAnimation);
+				const duration = animation?.effect?.getComputedTiming().duration;
+				if (!badge || !agent || !animation || typeof duration !== "number" || duration <= 0) return;
+
+				const currentTime = animation.currentTime;
+				animation.pause();
+				const samples = [0, duration / 2, duration].map((time) => {
+					animation.currentTime = time;
+					return readFrame(badge, agent);
+				});
+				animation.currentTime = currentTime ?? 0;
+				animation.play();
+				stop({ lead, samples });
+			};
+			const observer = new MutationObserver(sample);
+			const timeout = window.setTimeout(() => stop(null), 10_000);
+			observer.observe(doc.body, { attributes: true, childList: true, subtree: true });
+			doc.addEventListener("animationstart", sample);
+		});
+		return { frames };
+	}, { cardSelector, pairSelector });
+	try {
+		await option.click();
+		const frames = await capture.evaluate(({ frames }) => frames);
+		if (!frames) throw new Error("The assignment did not start an owner avatar animation");
+		const { lead, samples: [start, middle, end] } = frames;
+		expect(lead, "The selected agent should be visible alone for a frame with both images loaded").toBeDefined();
+		if (!lead) return;
+		expect(lead.opacity).toBe(0);
+		expect(lead.radius).toBe(0);
+		expect(lead.agentWidth).toBeGreaterThan(0);
+		for (const frame of [start, middle, end]) expect(frame.agentWidth).toBeCloseTo(lead.agentWidth);
+		expect(start.opacity).toBeCloseTo(0);
+		expect(start.scale).toBeCloseTo(0.35);
+		expect(middle.opacity).toBeGreaterThan(0);
+		expect(middle.opacity).toBeLessThan(1);
+		expect(middle.scale).toBeCloseTo(0.35 + 0.65 * middle.opacity);
+		expect(middle.radius).toBeCloseTo(7.5 * middle.opacity);
+		expect(end.opacity).toBeCloseTo(1);
+		expect(end.scale).toBeCloseTo(1);
+	} finally {
+		await capture.dispose();
+	}
 }
 
 test("Butter v1 cycles the selected agent into Working", async ({ page }) => {
@@ -79,61 +172,423 @@ test("the session owner appears during the agent handoff", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Board", exact: true }).click();
-	const card = page.locator('[data-issue-key="PAY-203"][data-board-column-title]');
+	const cardSelector = '[data-issue-key="PAY-203"][data-board-column-title]';
+	const card = page.locator(cardSelector);
 	await openAgentPicker(page, card, "PAY-203");
 	const agent = page.getByRole("dialog", { name: "Agents", exact: true }).getByRole("button", { name: "Claude (Recommended)", exact: true });
-	const samples = page.evaluate(async () => {
-		const button = document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Agents"] button[data-agent-id="claude-code"]');
-		if (!button) throw new Error("Agent button not found");
-		await new Promise<void>((resolve) => button.addEventListener("click", () => resolve(), { once: true, capture: true }));
-		const values: { opacity: number; radius: number }[] = [];
-		const start = performance.now();
-		while (performance.now() - start < 600) {
-			const badge = document.querySelector<HTMLElement>('[data-issue-key="PAY-203"][data-board-column-title] [data-slot="jira-issue-agent-invocation-handoff"] [data-avatar-role="human"]');
-			const agent = document.querySelector<HTMLElement>('[data-issue-key="PAY-203"][data-board-column-title] [data-slot="jira-issue-agent-invocation-handoff"] [data-avatar-role="agent"]');
-			const radius = agent ? getComputedStyle(agent).maskImage.match(/rgba\(0, 0, 0, 0\)\s+([\d.]+)px/u)?.[1] : undefined;
-			if (badge && radius !== undefined) values.push({ opacity: Number(getComputedStyle(badge).opacity), radius: Number(radius) });
-			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-		}
-		return values;
-	});
-	await agent.click();
-	const frames = await samples;
-	expect(frames.some((frame) => frame.opacity > 0 && frame.opacity < 1 && frame.radius > 0 && frame.radius < 7.5 && Math.abs(frame.opacity - frame.radius / 7.5) < 0.12), JSON.stringify(frames)).toBe(true);
+	await selectAgentAndSampleBadge(agent, cardSelector, V1_HANDOFF_PAIR);
 	await expect(card.locator('[data-slot="jira-issue-agent-invocation-actual"] [data-slot="human-agent-avatar"] [data-avatar-role="human"]')).toHaveCSS("opacity", "1");
 });
 
-test("the journey board animates the human badge and its cutout when adding Claude", async ({ page }) => {
+test("the journey board shows the agent alone before the badge on the Needs input card", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(appUrl("/butter-v1"));
-	const card = page.locator('[data-issue-key="PAY-115"][data-board-column-title]');
-	await openAgentPicker(page, card, "PAY-115");
+	const cardSelector = '[data-issue-key="PAY-112"][data-board-column-title]';
+	const card = page.locator(cardSelector);
+	await openAgentPicker(page, card, "PAY-112");
 	const agent = page.getByRole("dialog", { name: "Agents", exact: true }).getByRole("button", { name: "Claude (Recommended)", exact: true });
 	await agent.hover();
-	const samples = page.evaluate(async () => {
-		const button = document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Agents"] button[data-agent-id="claude-code"]');
-		if (!button) throw new Error("Agent button not found");
-		await new Promise<void>((resolve) => button.addEventListener("click", () => resolve(), { once: true, capture: true }));
-		const frames: { opacity: number; mask: string; scale: number; actual: string }[] = [];
-		const start = performance.now();
-		while (performance.now() - start < 1200) {
-			const handoff = document.querySelector('[data-issue-key="PAY-115"][data-board-column-title] [data-slot="jira-issue-agent-invocation-handoff"]');
-			const human = handoff?.querySelector<HTMLElement>('[data-avatar-role="human"]');
-			const agent = handoff?.querySelector<HTMLElement>('[data-avatar-role="agent"]');
-			const actual = document.querySelector<HTMLElement>('[data-issue-key="PAY-115"][data-board-column-title] [data-slot="jira-issue-agent-avatar-handoff"]');
-			if (human && agent) frames.push({ opacity: Number(getComputedStyle(human).opacity), scale: new DOMMatrixReadOnly(getComputedStyle(human).transform).a, mask: getComputedStyle(agent).maskImage, actual: actual ? getComputedStyle(actual).opacity : "missing" });
-			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	await selectAgentAndSampleBadge(agent, cardSelector, V1_HANDOFF_PAIR);
+	await expect(card.locator(V1_HANDOFF_PAIR)).toHaveCount(0);
+	await expect(card.getByRole("button", { name: /Needs input/u })).toBeVisible();
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+	test(`Butter v2 shows the session owner after assigning an agent (${reducedMotion})`, async ({ page }) => {
+		const nativeUrl = process.env.VPK_BUTTER_V2_NATIVE_URL;
+		test.skip(!nativeUrl && !process.env.VPK_BUTTER_V2_E2E, "Requires the Full Butter preview.");
+		test.setTimeout(120_000);
+		await page.emulateMedia({ reducedMotion });
+		await page.goto(nativeUrl ?? appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+		const workspace = nativeUrl ? page : page.frameLocator('iframe[title="Full Butter"]');
+		const cardSelector = '[data-card-id="agentic-claude"]';
+		const card = workspace.locator(cardSelector);
+		const trigger = card.getByRole("button", { name: "Add agent to R1S-16" });
+		await expect(trigger).toBeAttached({ timeout: 90_000 });
+		await trigger.press("Enter");
+		const agent = workspace.locator("[data-agent-picker-menu]").getByRole("button", { name: /^Claude\b/u }).first();
+		if (reducedMotion === "reduce") {
+			await agent.click();
+		} else {
+			await selectAgentAndSampleBadge(agent, cardSelector, V2_HANDOFF_PAIR);
 		}
-		return frames;
+		const pair = card.locator(V2_HANDOFF_PAIR);
+		await expect(pair.locator('[data-avatar-role="human"]')).toHaveCSS("opacity", "1");
+		if (reducedMotion === "reduce") {
+			expect(await pair.evaluate((element) => element.getAnimations().length)).toBe(0);
+		} else {
+			await trigger.press("Enter");
+			const cursor = workspace.locator("[data-agent-picker-menu]").getByRole("button", { name: /^Cursor\b/u }).first();
+			await selectAgentAndSampleBadge(cursor, cardSelector, V2_HANDOFF_PAIR);
+			await expect(pair.locator('[data-avatar-role="human"]')).toHaveCSS("opacity", "1");
+		}
+		await trigger.press("Enter");
+		await expect(workspace.locator("[data-agent-picker-menu]")).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(workspace.locator("[data-agent-picker-menu]")).toBeHidden();
+		await expect(pair.locator('[data-avatar-role="human"]')).toHaveCSS("opacity", "1");
 	});
-	await agent.click();
-	const frames = await samples;
-	expect(frames.some(({ opacity, scale, actual }) => opacity > 0 && opacity < 1 && scale < 1 && actual === "0"), JSON.stringify(frames)).toBe(true);
-	expect(new Set(frames.map(({ mask }) => mask)).size).toBeGreaterThan(1);
-	await expect(card.getByRole("button", { name: /Working/u })).toBeVisible();
-	const identity = card.getByRole("img", { name: "Claude, used by Venn" });
-	await expect(identity).toBeVisible();
-	await expect(identity.locator('img[src="/avatar-user/venn/venn.png"]')).toBeVisible();
+}
+
+test("Full Butter List reveals the Add agent hex and placeholder", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	await page.setViewportSize({ width: 1720, height: 1040 });
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-v2"));
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const list = workspace.getByRole("tab", { name: "List", exact: true });
+	await list.click({ timeout: 25_000 });
+
+	const row = workspace.getByRole("row", { name: /\bR1S-16\b/u });
+	const addAgent = row.getByRole("button", { name: "Add agent to R1S-16", exact: true });
+	const reveal = row.locator("[data-list-empty-agent-action]");
+	const visual = addAgent.locator("[data-agent-add-visual]");
+	const preview = row.locator("[data-list-agent-ticker]");
+	const label = preview.getByText("Add", { exact: true });
+	await expect(reveal).toHaveCSS("opacity", "0");
+	await expect(reveal).toHaveCSS("pointer-events", "none");
+	await expect(reveal).toHaveCSS("transition-duration", "0.15s");
+	await expect(reveal).toHaveCSS("transition-timing-function", "linear");
+	await expect(visual).toHaveCSS("scale", "0.9");
+	await expect(visual).toHaveCSS("transition-duration", "0.2s");
+	await expect(visual).toHaveCSS("transition-timing-function", "cubic-bezier(0.4, 1, 0.6, 1)");
+	const buttonBounds = await addAgent.boundingBox();
+	assert.ok(buttonBounds);
+	await expect(preview).toHaveText("Add agent");
+	const colors = await label.evaluate((element) => {
+		const probe = document.createElement("span");
+		element.append(probe);
+		probe.style.color = "var(--ds-text-disabled)";
+		const muted = getComputedStyle(probe).color;
+		probe.style.color = "var(--ds-text)";
+		const hovered = getComputedStyle(probe).color;
+		probe.remove();
+		return { muted, hovered };
+	});
+	expect(colors.muted).not.toBe(colors.hovered);
+
+	for (const column of ["work", "status"]) {
+		await row.locator('[data-column-key="' + column + '"]').hover();
+		await expect(reveal).toHaveCSS("opacity", "1");
+		await expect(reveal).toHaveCSS("pointer-events", "auto");
+		await expect(visual).toHaveCSS("scale", "1");
+		await expect(preview).toBeVisible();
+		await expect(label).toHaveCSS("color", colors.muted);
+	}
+	expect(await addAgent.boundingBox()).toEqual(buttonBounds);
+
+	const assignedAvatar = workspace.getByRole("row", { name: /\bR1S-15\b/u })
+		.locator('[data-list-agent-session-content] [data-avatar-role="agent"]').first();
+	const avatarBounds = await assignedAvatar.boundingBox();
+	assert.ok(avatarBounds);
+	const labelStart = await label.evaluate((element) => {
+		const text = element.ownerDocument.createRange();
+		text.selectNodeContents(element);
+		return text.getBoundingClientRect().left;
+	});
+	expect(labelStart).toBeCloseTo(avatarBounds.x, 1);
+
+	const agentsCell = row.locator('[data-column-key="agentSessions"]');
+	const cellBounds = await agentsCell.boundingBox();
+	const actionBounds = await reveal.boundingBox();
+	assert.ok(cellBounds && actionBounds);
+	const actionEnd = actionBounds.x + actionBounds.width - cellBounds.x;
+	assert.ok(actionEnd < cellBounds.width);
+	const emptyCellPosition = { x: (actionEnd + cellBounds.width) / 2, y: cellBounds.height / 2 };
+	await agentsCell.hover({ position: emptyCellPosition });
+	await expect(preview).toBeVisible();
+	await expect(label).toHaveCSS("color", colors.muted);
+	await addAgent.hover();
+	await expect(label).toHaveCSS("color", colors.hovered);
+	await label.hover();
+	await expect(label).toHaveCSS("color", colors.hovered);
+	await agentsCell.hover({ position: emptyCellPosition });
+	await expect(label).toHaveCSS("color", colors.muted);
+
+	const recommended = workspace.getByRole("button", { name: /Claude.*\(Recommended\)/u });
+	const avatar = row.locator("[data-list-agent-preview-avatar]");
+	const transitions = await reveal.evaluateHandle((element) => {
+		const observed: string[] = [];
+		element.addEventListener("transitionrun", (event) => {
+			if (event instanceof TransitionEvent && event.target instanceof Element &&
+				event.propertyName === "width") {
+				const state = event.target.getAttribute("data-list-agent-preview-avatar");
+				if (state) observed.push(state);
+			}
+		});
+		return observed;
+	});
+	await label.click();
+	await expect(recommended).toBeVisible();
+	await expect(avatar).toHaveCSS("width", "24px");
+	const openLabelBounds = await preview.boundingBox();
+	assert.ok(openLabelBounds);
+	await recommended.hover();
+	await expect(preview).toContainText("Claude");
+	const hoveredLabelBounds = await preview.boundingBox();
+	assert.ok(hoveredLabelBounds);
+	expect(hoveredLabelBounds.x).toBeCloseTo(openLabelBounds.x, 1);
+	expect(hoveredLabelBounds.width).toBeCloseTo(openLabelBounds.width, 1);
+	await expect(label).toHaveCSS("color", colors.hovered);
+	await expect(reveal).toHaveCSS("opacity", "1");
+	await page.keyboard.press("Escape");
+	await expect(recommended).toBeHidden();
+	await expect(avatar).toHaveCSS("width", "0px");
+	await expect(preview).toHaveText("Add agent");
+	expect(await transitions.evaluate((observed) => observed)).toEqual(["open", "closed"]);
+	await transitions.dispose();
+
+	await list.focus();
+	await list.hover();
+	await expect(reveal).toHaveCSS("opacity", "0");
+	await expect(visual).toHaveCSS("scale", "0.9");
+	const activeRow = workspace.getByRole("button", { name: "Add agent to R1S-13", exact: true });
+	await expect(activeRow).toBeVisible();
+	await expect(activeRow).toHaveCSS("pointer-events", "auto");
+
+	await row.getByRole("button", { name: "Expand R1S-16", exact: true }).focus();
+	await expect(reveal).toHaveCSS("opacity", "1");
+	await expect(label).toHaveCSS("color", colors.muted);
+	await addAgent.press("Enter");
+	await expect(recommended).toBeVisible();
+	await expect(label).toHaveCSS("color", colors.hovered);
+	await page.keyboard.press("Escape");
+	await expect(recommended).toBeHidden();
+
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await list.focus();
+	await list.hover();
+	await expect(reveal).toHaveCSS("opacity", "0");
+	await expect(reveal).toHaveCSS("transition-property", "none");
+	await expect(visual).toHaveCSS("scale", "1");
+	await row.locator('[data-column-key="status"]').hover();
+	await expect(reveal).toHaveCSS("opacity", "1");
+	await addAgent.press("Enter");
+	await expect(recommended).toBeVisible();
+	await expect(avatar).toHaveCSS("transition-duration", "0s");
+	await expect(avatar).toHaveCSS("width", "24px");
+	await page.keyboard.press("Escape");
+	await expect(avatar).toHaveCSS("width", "0px");
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) test(`Full Butter List sweeps the entire assigned row (${reducedMotion})`, async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the Full Butter preview.");
+	test.setTimeout(90_000);
+	await page.setViewportSize({ width: 1440, height: 1040 });
+	await page.emulateMedia({ reducedMotion });
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const list = workspace.getByRole("tab", { name: "List", exact: true });
+	await list.click({ timeout: 25_000 });
+	const scroller = workspace.locator("[data-list-table-scroller]");
+	await expect(scroller).toBeVisible();
+	await scroller.evaluate((element) => { element.scrollLeft = element.scrollWidth - element.clientWidth; });
+	const row = workspace.getByRole("row", { name: /\bR1S-2\b/u });
+	const add = row.getByRole("button", { name: "Add agent to R1S-2", exact: true });
+	const overlay = row.locator('[data-jira-linking-glow-backdrop][data-jira-linking-glow-direction="left-to-right"]');
+	await add.press("Enter");
+	await workspace.locator("[data-agent-picker-menu]").getByRole("button", { name: /^Claude\b/u }).first().click();
+
+	if (reducedMotion === "no-preference") {
+		await expect(overlay).toBeAttached();
+		const sweep = await overlay.evaluate((element) => {
+			const row = element.closest('[role="row"]');
+			const pulse = element.firstElementChild;
+			const effect = pulse?.getAnimations()[0]?.effect;
+			const bounds = element.getBoundingClientRect();
+			const rowBounds = row?.getBoundingClientRect();
+			const reference = element.ownerDocument.createElement("div");
+			reference.style.backgroundImage = "linear-gradient(90deg, transparent 0%, color-mix(in srgb, #d97757 28%, transparent) 50%, transparent 100%)";
+			element.ownerDocument.body.append(reference);
+			const usesClaudeAccent = pulse != null && getComputedStyle(pulse).backgroundImage === getComputedStyle(reference).backgroundImage;
+			reference.remove();
+			return {
+				width: bounds.width, rowWidth: rowBounds?.width,
+				duration: effect?.getTiming().duration,
+				easing: effect?.getTiming().easing,
+				keyframes: effect instanceof KeyframeEffect ? effect.getKeyframes().map(({ transform }) => transform) : [],
+				usesClaudeAccent,
+			};
+		});
+		expect(sweep.width).toBeCloseTo(sweep.rowWidth ?? 0, 0);
+		expect(sweep.duration).toBe(800);
+		expect(sweep.easing).toBe("cubic-bezier(0.4, 0, 0.2, 1)");
+		expect(sweep.keyframes).toEqual(["translateX(0px)", "translateX(200%)"]);
+		expect(sweep.usesClaudeAccent).toBe(true);
+	}
+	await expect(row.getByRole("button", { name: "Claude: Working", exact: true })).toBeVisible();
+	await expect(overlay).toHaveCount(0);
+	await workspace.getByRole("tab", { name: "Board", exact: true }).click();
+	await list.click();
+	await expect(row.getByRole("button", { name: "Claude: Working", exact: true })).toBeVisible();
+	await expect(overlay).toHaveCount(0);
+});
+
+test("Butter v2 List rolls agent names in menu order", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the Full Butter preview.");
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-v2"));
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	await workspace.getByRole("tab", { name: "List", exact: true }).click({ timeout: 25_000 });
+	const menu = workspace.locator("[data-agent-picker-menu]");
+
+	for (const key of ["R1S-4", "R1S-13"]) {
+		const row = workspace.getByRole("row", { name: new RegExp(`\\b${key}\\b`, "u") });
+		await row.locator('[data-column-key="work"]').hover();
+		await row.getByRole("button", { name: `Add agent to ${key}`, exact: true }).click();
+		const incoming = row.locator('[data-agent-invocation-preview-layer="incoming"]');
+		const outgoing = row.locator('[data-agent-invocation-preview-layer="outgoing"]');
+		const avatarSlot = row.locator("[data-list-agent-preview-avatar]");
+		if (await avatarSlot.count()) await expect(avatarSlot).toHaveCSS("width", "24px");
+		const prefix = row.getByText("Add", { exact: true });
+		await prefix.evaluate(async (node) => { await node.ownerDocument.fonts.ready; });
+		const measurePrefix = () => prefix.evaluate((node) => {
+			const row = node.closest('[role="row"]');
+			if (!row) throw new Error("Expected the prefix in a List row");
+			const { x, y } = row.getBoundingClientRect();
+			const text = node.ownerDocument.createRange();
+			text.selectNodeContents(node);
+			return [...text.getClientRects()].map((rect) => [
+				Math.round(rect.x - x),
+				Math.round(rect.y - y),
+				Math.round(rect.width),
+				Math.round(rect.height),
+			]);
+		});
+		const initialPrefix = await measurePrefix();
+		expect(initialPrefix).toHaveLength(1);
+		for (const [name, previous, direction] of [
+			["Jira Coding Agent", "agent", 1],
+			["Cursor", "Jira Coding Agent", 1],
+			["GitHub Copilot", "Cursor", 1],
+			["Jira Coding Agent", "GitHub Copilot", -1],
+		] as const) {
+			await menu.getByRole("button", { name: new RegExp(`^${name}\\b`, "u") }).first().hover();
+			await expect(incoming).toHaveText(name);
+			await expect(outgoing).toHaveText(previous);
+			expect(await measurePrefix()).toEqual(initialPrefix);
+			const entry = await incoming.evaluate((element) => {
+				const animation = element.getAnimations().find((candidate) => candidate instanceof CSSAnimation);
+				if (!animation) throw new Error("Expected the agent name to roll");
+				const time = animation.currentTime;
+				animation.pause();
+				animation.currentTime = 0;
+				const transform = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+				animation.currentTime = time ?? 0;
+				animation.play();
+				return { direction: Math.sign(transform.m42), width: element.parentElement?.clientWidth ?? 0 };
+			});
+			expect(entry.width).toBeGreaterThan(30);
+			expect(entry.direction).toBe(direction);
+		}
+		await page.keyboard.press("Escape");
+		await expect(menu).toHaveCount(0);
+	}
+});
+
+test.describe("Butter v2 List agent badges", () => {
+	async function openList(page: Page) {
+		test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the Full Butter preview.");
+		await page.goto(appUrl("/butter-v2"));
+		const workspace = page.frameLocator('iframe[title="Full Butter"]');
+		await workspace.getByRole("tab", { name: "List", exact: true }).click({ timeout: 25_000 });
+		return workspace;
+	}
+
+	test("keeps the whole human dot visible in the 24px avatar stack", async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		const workspace = await openList(page);
+		const row = workspace.getByRole("row", { name: /\bR1S-13\b/u });
+		const badge = row.locator('[data-agent-owner-avatar-ready] > [data-avatar-role="human"]');
+		await expect(badge).toBeVisible();
+		const clipped = await badge.evaluate((element) => {
+			const mask = element.closest("[data-team-eu-agent-window]");
+			if (!mask || getComputedStyle(mask).maskImage === "none") return false;
+			return element.getBoundingClientRect().right > mask.getBoundingClientRect().right + 0.5;
+		});
+		expect(clipped).toBe(false);
+
+		const emptyRow = workspace.getByRole("row", { name: /\bR1S-2\b/u });
+		await emptyRow.getByRole("button", { name: "Add agent to R1S-2", exact: true }).press("Enter");
+		await workspace.getByRole("button", { name: /Claude.*\(Recommended\)/u }).click();
+		const newPair = emptyRow.locator("[data-agent-owner-avatar-pair]");
+		await expect(newPair.locator('[data-avatar-role="human"]')).toHaveCSS("opacity", "1");
+		expect(await newPair.evaluate((element) => element.getAnimations().length)).toBe(0);
+	});
+
+	test("keeps the chosen List avatar visible as the picker closes", async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		const workspace = await openList(page);
+		const row = workspace.getByRole("row", { name: /\bR1S-2\b/u });
+		const add = row.getByRole("button", { name: "Add agent to R1S-2", exact: true });
+		await add.press("Enter");
+		const option = workspace.getByRole("button", { name: /Claude.*\(Recommended\)/u });
+		await option.hover();
+		const previewSlot = row.locator("[data-list-agent-preview-avatar]");
+		const previewAgent = previewSlot.locator('[data-agent-invocation-cell-avatar="claude"]');
+		await expect(previewSlot).toHaveCSS("width", "24px");
+		await expect(previewAgent).toHaveCSS("opacity", "1");
+		const before = await previewAgent.boundingBox();
+		assert.ok(before);
+
+		const observation = await row.evaluateHandle((node) => {
+			const frames = new Promise<{ hasAgent: boolean; caption: string }[]>((resolve) => {
+				node.ownerDocument.addEventListener("click", () => {
+					const samples: { hasAgent: boolean; caption: string }[] = [];
+					const start = performance.now();
+					const sample = (time: number) => {
+						const trigger = node.querySelector("[data-card-agent-add-trigger]");
+						const avatar = node.querySelector('[data-list-agent-session-content] [data-agent-id="claude"] [data-agent-hex]');
+						const previewSlot = node.querySelector("[data-list-agent-preview-avatar]");
+						const preview = previewSlot?.querySelector('[data-agent-invocation-cell-avatar="claude"]');
+						if (trigger?.getAttribute("aria-expanded") !== "true") {
+							samples.push({
+								hasAgent: Boolean(avatar?.checkVisibility({ opacityProperty: true }) ||
+									(previewSlot && preview?.checkVisibility({ opacityProperty: true }) &&
+										previewSlot.getBoundingClientRect().width > 23.9)),
+								caption: node.querySelector("[data-list-agent-ticker]")?.textContent?.replace(/\s+/gu, " ").trim() ?? "",
+							});
+						}
+						if (avatar || time - start > 2_000) resolve(samples);
+						else requestAnimationFrame(sample);
+					};
+					requestAnimationFrame(sample);
+				}, { capture: true, once: true });
+			});
+			return { frames };
+		});
+		try {
+			await option.click();
+			const frames = await observation.evaluate(({ frames }) => frames);
+			expect(frames.length).toBeGreaterThan(0);
+			expect(frames.filter(({ hasAgent }) => !hasAgent)).toEqual([]);
+			expect(frames.every(({ caption }) => caption === "" || caption === "Add agent")).toBe(true);
+			const assigned = row.locator('[data-list-agent-session-content] [data-agent-id="claude"] [data-agent-hex]');
+			const after = await assigned.boundingBox();
+			assert.ok(after);
+			expect(after.x).toBeCloseTo(before.x, 1);
+			expect(after.width).toBeCloseTo(before.width, 1);
+		} finally {
+			await observation.dispose();
+		}
+	});
+
+	test("shows the new List agent before its owner, including on a row that needs input", async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		const workspace = await openList(page);
+		const row = workspace.getByRole("row", { name: /\bR1S-2\b/u });
+		const rowSelector = await row.evaluate((element) => `[data-row-item-id="${CSS.escape(element.getAttribute("data-row-item-id") ?? "")}"]`);
+		const add = row.getByRole("button", { name: "Add agent to R1S-2", exact: true });
+		await add.press("Enter");
+		const claudePair = '[data-list-agent-session-content] [data-agent-id="claude"] [data-agent-owner-avatar-pair]';
+		await selectAgentAndSampleBadge(workspace.getByRole("button", { name: /Claude.*\(Recommended\)/u }), rowSelector, claudePair);
+		await expect(row.getByRole("button", { name: "Claude: Needs input", exact: true })).toBeVisible({ timeout: 12_000 });
+
+		await add.press("Enter");
+		const cursorPair = '[data-list-agent-session-content] [data-agent-id="cursor"] [data-agent-owner-avatar-pair]';
+		const cursor = workspace.locator("[data-agent-picker-menu]").getByRole("button", { name: /^Cursor\b/u }).first();
+		await selectAgentAndSampleBadge(cursor, rowSelector, cursorPair);
+	});
 });
 
 test("the human badge waits for its photo instead of flashing initials", async ({ page }) => {

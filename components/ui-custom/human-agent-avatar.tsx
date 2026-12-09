@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { preload } from "react-dom";
-import { animate as animateMotion, motion as motionElement, useMotionTemplate, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import {
 	AgentAvatarVisual,
 	type AgentAvatarVisualProps,
@@ -15,7 +14,6 @@ import {
 	type AvatarProps,
 } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { motionEase } from "@/lib/motion";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { humanAgentAvatarCutout, humanAgentAvatarGeometry, humanAgentAvatarPositions } from "@/components/ui-custom/human-agent-avatar-geometry";
 
@@ -70,29 +68,25 @@ const PX_TO_HUMAN_AVATAR_SIZE: Record<number, NonNullable<AvatarProps["size"]>> 
 	32: "default",
 	40: "lg",
 };
-const HUMAN_BADGE_ENTRANCE = { duration: 0.3, ease: motionEase.inOut };
-
-function HumanAvatarBadge({ human, sizePx, style, opacity, transform, onReadyChange }: Readonly<{
+function HumanAvatarBadge({ human, sizePx, style, onReadyChange }: Readonly<{
 	human: HumanAgentAvatarProps["human"];
 	sizePx: number;
 	style: CSSProperties;
-	opacity: MotionValue<number>;
-	transform: MotionValue<string>;
 	onReadyChange: (ready: boolean) => void;
 }>) {
 	const [status, setStatus] = useState<"loading" | "loaded" | "error">(human.avatarSrc ? "loading" : "error");
 	return (
-		<motionElement.span
+		<span
 			aria-hidden="true"
 			className="absolute"
-			style={{ ...style, opacity, transform }}
+			style={style}
 			data-avatar-role="human"
 		>
 			<Avatar animate={false} className={PX_TO_IDENTITY_FRAME_CLASS_NAME[sizePx]} label="" size={PX_TO_HUMAN_AVATAR_SIZE[sizePx]}>
 				{human.avatarSrc ? <AvatarImage alt="" src={human.avatarSrc} onLoadingStatusChange={(next) => { const status = next === "loaded" || next === "error" ? next : "loading"; setStatus(status); onReadyChange(status !== "loading"); }} /> : null}
 				{status === "error" ? <AvatarFallback>{human.name.split(" ").filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join("") || "?"}</AvatarFallback> : null}
 			</Avatar>
-		</motionElement.span>
+		</span>
 	);
 }
 /** A human photo and agent hexagon sharing one stable, accessible footprint. */
@@ -114,11 +108,23 @@ export function HumanAgentAvatar({
 	if (human.avatarSrc) preload(human.avatarSrc, { as: "image" });
 	const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", true);
 	const [readyAvatarSrc, setReadyAvatarSrc] = useState<string | undefined>();
+	const [paintedAvatar, setPaintedAvatar] = useState<string | null>(null);
+	const avatarKey = human.avatarSrc ?? "";
 	const badgeReady = !human.avatarSrc || readyAvatarSrc === human.avatarSrc;
-	useEffect(() => { onBadgeReadyChange?.(badgeReady); }, [badgeReady, onBadgeReadyChange]);
+	const shouldAnimateBadge = badgeEntrance && !reducedMotion;
+	const showBadgeEntrance = shouldAnimateBadge && badgeReady && paintedAvatar === avatarKey;
+	const badgeVisible = badgeReady && (!shouldAnimateBadge || showBadgeEntrance);
+
+	useEffect(() => {
+		if (!shouldAnimateBadge || !badgeReady) return;
+		// Leave one paint for the agent alone before starting the badge timeline.
+		let frame = requestAnimationFrame(() => {
+			frame = requestAnimationFrame(() => setPaintedAvatar(avatarKey));
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [avatarKey, badgeReady, shouldAnimateBadge]);
+	useEffect(() => { onBadgeReadyChange?.(badgeVisible); }, [badgeVisible, onBadgeReadyChange]);
 	useEffect(() => () => onBadgeReadyChange?.(true), [onBadgeReadyChange]);
-	const entranceProgress = useMotionValue(0);
-	const badgeTransform = useTransform(entranceProgress, [0, 1], badgeEntrance && !reducedMotion ? ["scale(0.35)", "scale(1)"] : ["scale(1)", "scale(1)"]);
 	const shouldAnimate = animate && !reducedMotion;
 	useEffect(() => {
 		if (animate && reducedMotion && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -128,26 +134,6 @@ export function HumanAgentAvatar({
 	const agentFirst = attributionOrder === "agent-first";
 	const geometry = humanAgentAvatarGeometry(sizePx, agentFirst, badgeSizePx);
 	const { frameSize, agentSize: agentSizePx, humanSize } = geometry;
-	const cutoutCenter = frameSize - geometry.humanInset - humanSize - geometry.agentInset + humanSize / 2;
-	const cutoutRadius = useTransform(entranceProgress, [0, 1], [0, humanSize / 2 + 1.5]);
-	const cutoutOuterRadius = useTransform(entranceProgress, [0, 1], [0, humanSize / 2 + 2]);
-	const animatedMask = useMotionTemplate`radial-gradient(circle at ${cutoutCenter}px ${cutoutCenter}px, transparent ${cutoutRadius}px, black ${cutoutOuterRadius}px)`;
-	useEffect(() => {
-		if (!badgeReady || !badgeEntrance || reducedMotion) {
-			entranceProgress.set(badgeReady ? 1 : 0);
-			return;
-		}
-		let controls: ReturnType<typeof animateMotion> | undefined;
-		let frame = requestAnimationFrame(() => {
-			frame = requestAnimationFrame(() => {
-				controls = animateMotion(entranceProgress, 1, HUMAN_BADGE_ENTRANCE);
-			});
-		});
-		return () => {
-			cancelAnimationFrame(frame);
-			controls?.stop();
-		};
-	}, [badgeEntrance, badgeReady, entranceProgress, reducedMotion]);
 	const frameClassName = PX_TO_IDENTITY_FRAME_CLASS_NAME[frameSize];
 	const positions = humanAgentAvatarPositions(geometry, agentFirst);
 	const label = `${agent.name}, used by ${human.name}`;
@@ -199,24 +185,37 @@ export function HumanAgentAvatar({
 		);
 	}
 
-	const humanSlot = <HumanAvatarBadge key={`${human.avatarSrc ?? "fallback"}-${badgeEntrance}`} human={human} sizePx={humanSize} style={{ ...positions.human, ...(!agentFirst ? humanAgentAvatarCutout(geometry, false) : {}) }} opacity={entranceProgress} transform={badgeTransform} onReadyChange={(ready) => setReadyAvatarSrc(ready ? human.avatarSrc : undefined)} />;
-	const animatedCutout = agentFirst && badgeEntrance;
+	const badgeProgress = !badgeVisible ? 0 : showBadgeEntrance ? "var(--agent-owner-badge-progress, 1)" : 1;
+	const humanSlot = (
+		<HumanAvatarBadge
+			key={`${human.avatarSrc ?? "fallback"}-${badgeEntrance}`}
+			human={human}
+			sizePx={humanSize}
+			style={{
+				...positions.human,
+				...(!agentFirst ? humanAgentAvatarCutout(geometry, false) : {}),
+				opacity: badgeProgress,
+				transform: badgeEntrance ? `scale(calc(0.35 + 0.65 * ${badgeProgress}))` : undefined,
+			}}
+			onReadyChange={(ready) => setReadyAvatarSrc(ready ? human.avatarSrc : undefined)}
+		/>
+	);
 	const agentSlot = (
-		<motionElement.span
+		<span
 			aria-hidden="true"
 			className="absolute"
-			style={{ ...positions.agent, ...(animatedCutout ? { maskImage: animatedMask, WebkitMaskImage: animatedMask } : agentFirst ? humanAgentAvatarCutout(geometry, true) : {}) }}
+			style={{ ...positions.agent, ...(agentFirst ? humanAgentAvatarCutout(geometry, true, badgeEntrance ? badgeProgress : 1) : {}) }}
 			data-avatar-role="agent"
 			key="agent"
 		>
 			{agentAvatar()}
-		</motionElement.span>
+		</span>
 	);
 
 	return (
 		<span
 			aria-label={label}
-			className={frameClass}
+			className={cn(frameClass, showBadgeEntrance && "motion-safe:agent-owner-badge-in")}
 			data-animated="false"
 			data-slot="human-agent-avatar"
 			role="img"

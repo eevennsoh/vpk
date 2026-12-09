@@ -54,7 +54,6 @@ import { ButterScriptedCreationProvider, useButterScriptedCreation } from "./com
 import { statusVariant } from "@/components/blocks/jira-work-item/team-eu26/components/detail-field-editor-data";
 import { renderEu26HeaderAssignee } from "@/components/projects/shared/components/eu26-header-assignee";
 
-import { agentAddedSuggestion } from "./lib/agent-added-suggestion";
 import { BUTTER_CHAT_AGENT_PROFILES, BUTTER_DIRECTORY_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter-v1/data/chat-agent-profiles";
 import { useJgpAgentChatDemo } from "@/components/projects/jira-golden-journey-v1/hooks/use-jira-golden-journey-v1-agent-chat-demo";
 import { JiraViewTabs } from "@/components/projects/jira/components/jira-header";
@@ -256,7 +255,7 @@ function ButterPageContent(): React.ReactElement {
 				topBarCenterCompact={journeyActive ? <MerchantJourneyCompactControls {...controls} /> : galleryControls}
 				renderSelectedItem={(item) => item.id === "jira-for-you" ? null : item.id === "development-panel" ? (
 					<div className="pointer-events-auto h-64 w-full max-w-sm shrink-0">
-						<ProjectButterDevelopmentGallery author={{ ...BUTTER_DEFAULT_REPORTER, assistedBy: { name: "Claude", brandName: "claude" } }} key={developmentResetKey} />
+						<ProjectButterDevelopmentGallery author={{ ...BUTTER_DEFAULT_REPORTER, assistedBy: { name: "Claude", brandName: "claude" } }} key={developmentResetKey} pullRequestStatusAppearance="icon" />
 					</div>
 				) : item.id === "e2e-journey" || item.id === "board" || item.id === "list" || item.id === "agent-selector" || item.id === "duplicative-sessions" || item.id === "agent-sessions" || item.id === "board-card" || item.id === "work-item" || item.id === "ai-suggestions" || item.id === "pull-request" ? null : (
 					<ButterGalleryPlaceholder title={item.title} />
@@ -343,15 +342,8 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 	const startInstantLayoutTransition = useInstantLayoutTransition();
 	const pendingWorkItemAssignment = useRef<Readonly<{ issueKey: string; session: AgentSessionItem; journey: boolean }> | null>(null);
 	const [agentAssignmentRequest, setAgentAssignmentRequest] = useState<Readonly<{ issueKey: string; session: AgentSessionItem }>>();
-	const [addedBoardAgent, setAddedBoardAgent] = useState<Readonly<{ agent: AgentSessionItem["agent"]; activity: JiraIssueAgentActivity; card: JiraKanbanCardData }> | null>(null);
 	const boardAgents = useMemo(() => scriptedCreation?.agents.length ? [...BUTTER_BOARD_AGENTS, ...scriptedCreation.agents] : BUTTER_BOARD_AGENTS, [scriptedCreation?.agents]);
 	const agentCatalog = useMemo(() => mergeJiraKanbanAgentCatalog(boardAgents), [boardAgents]);
-	const openButterWorkItem = useCallback((card: JiraKanbanCardData, columnTitle: string) => {
-		pendingWorkItemAssignment.current = null;
-		setAgentAssignmentRequest(undefined);
-		setAddedBoardAgent(null);
-		workItemRef.current?.open(card.code === BUTTER_SUGGESTION_DEMO_KEY ? merchantJourneyAuthoredCard(card) : card, columnTitle);
-	}, []);
 	const {
 		backlogOrder,
 		boardColumns,
@@ -472,6 +464,11 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 			...(card.code === "PAY-999" && activity.id === journeySession?.id && activity.state === "working" && !activity.waitingForPrompt && (phase === "starting" || phase === "working") ? { recordedSession: merchantJourneyChatSnapshot(activity) } : {}),
 		});
 	}, [journeySession?.id, openAgentChat, phase]);
+	const openButterWorkItem = useCallback((card: JiraKanbanCardData, columnTitle: string) => {
+		pendingWorkItemAssignment.current = null;
+		setAgentAssignmentRequest(undefined);
+		workItemRef.current?.open(card.code === BUTTER_SUGGESTION_DEMO_KEY ? merchantJourneyAuthoredCard(card) : card, columnTitle);
+	}, []);
 	const handleClarificationIntercept = useCallback((prompt: string) => {
 		const reply = activeSessionId === "PAY-112:review-agent" ? getButterPay112ClarificationReply(prompt) : undefined;
 		return reply ? {
@@ -504,7 +501,7 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 		};
 		const activity = { ...toButterAgentActivityFromSession(session), waitingForPrompt: true };
 		startAgentSession(card.code, activity);
-		setAddedBoardAgent({ agent: session.agent, activity, card });
+		workItemRef.current?.notifyBoardAgentAdded(session.agent, activity, card);
 	}, [startAgentSession]);
 	const handleSessionPrompt = useCallback((sessionId: string, prompt: string) => {
 		if (!prompt.trim()) return;
@@ -586,7 +583,7 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 			const next = applyAssignedAgentIdsToCard(card, [...ids, agent.id], agentCatalog);
 			const previousIds = new Set(card.agentActivities?.map((activity) => activity.id));
 			const activity = next.agentActivities?.find((candidate) => !previousIds.has(candidate.id));
-			if (activity) setAddedBoardAgent({ agent: { id: agent.id, kind: "agent", name: agent.name, avatarSrc: agent.avatarSrc, brandName: agent.brandName, vpkLogo: agent.vpkLogo }, activity, card });
+			if (activity) workItemRef.current?.notifyBoardAgentAdded({ id: agent.id, kind: "agent", name: agent.name, avatarSrc: agent.avatarSrc, brandName: agent.brandName, vpkLogo: agent.vpkLogo }, activity, card);
 		}
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const tint = resolveAgentBrandTintColor(resolveAgentTintSeed(agent)) ?? AGENT_BRAND_TINT_FALLBACK;
@@ -923,7 +920,6 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 			<span aria-live="polite" className="sr-only" role="status">
 				{resumeAnnouncement}
 			</span>
-			<span className="sr-only" role="status">{addedBoardAgent ? `${addedBoardAgent.agent.name} added` : ""}</span>
 			<MountOnFirstUse active={agentsDirectoryOpen}>
 				<Suspense fallback={null}>
 					<AgentsDirectoryDialog
@@ -947,7 +943,6 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 			<ButterWorkItemSurface
 				ref={workItemRef}
 				extraAgents={scriptedCreation?.agents}
-				suggestion={addedBoardAgent ? agentAddedSuggestion({ id: addedBoardAgent.activity.id, agent: addedBoardAgent.agent }, () => { handleViewChat(addedBoardAgent.activity, addedBoardAgent.card); setAddedBoardAgent(null); }, () => setAddedBoardAgent(null)) : null}
 				defaultReporter={wacContent ? WAC_DEFAULT_REPORTER : BUTTER_DEFAULT_REPORTER}
 				journeyPhase={!wacContent && (!boardOnly || phase !== "invoke") ? phase : undefined}
 				journeySession={!wacContent ? journeySession : undefined}
@@ -958,6 +953,7 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 					author: { ...BUTTER_DEFAULT_REPORTER, assistedBy: { name: "Claude", brandName: "claude" } },
 					autoFixEnabled,
 					autoMergeEnabled,
+					pullRequestStatusAppearance: "icon",
 					onAutoFixChange: setAutoFixEnabled,
 					onAutoMergeChange: setAutoMergeEnabled,
 					onPullRequestOpen: (number) => { if (number === PROJECT_BUTTER_JOURNEY_PULL_REQUEST.number) onStartChecks(); },
@@ -966,6 +962,7 @@ function ButterApp({ ref, onBoardCreateActiveChange, standaloneView, collapsedCo
 				onBrowseAgents={browseAgents}
 				onCreateAgent={createAgent}
 				onAgentSessionStart={handleWorkItemSessionStart}
+				onOpenBoardSession={handleViewChat}
 				onOpenCloudSession={async (issueKey, issueSummary, session, draft) => { const opened = await openAgentChat({
 					sessionId: session.id,
 					agentId: resolveButterChatAgentId(session.agent, session.id),

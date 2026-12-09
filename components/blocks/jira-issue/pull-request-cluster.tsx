@@ -17,6 +17,7 @@ import type { PullRequestStatus } from "@/components/blocks/pull-request/compone
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Icon } from "@/components/ui/icon";
+import { IconTile } from "@/components/ui/icon-tile";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { motionDuration } from "@/lib/motion";
@@ -80,8 +81,17 @@ function getJiraIssuePullRequestPresentation(status: JiraIssuePullRequestStatus 
 export function JiraIssuePullRequestStatusIcon({ status }: Readonly<{
 	status?: JiraIssuePullRequestStatus;
 }>) {
-	const { StatusIcon, colorClass, label } = getJiraIssuePullRequestPresentation(status);
-	return <Icon className={cn("shrink-0", colorClass)} label={label} render={<StatusIcon label="" size="small" color="currentColor" />} />;
+	const { StatusIcon, selectedColor, label } = getJiraIssuePullRequestPresentation(status);
+	return (
+		<IconTile
+			as="span"
+			icon={<StatusIcon color={selectedColor} label="" size="medium" />}
+			iconSize="medium"
+			label={label}
+			size="small"
+			variant="transparent"
+		/>
+	);
 }
 
 function toPullRequestCardStatus(status: JiraIssuePullRequestStatus | undefined): PullRequestStatus {

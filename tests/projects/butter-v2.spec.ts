@@ -55,6 +55,467 @@ test("Full Butter switches views and opens a work item inside VPK", async ({ pag
 	await expect(page).toHaveURL(itemUrl);
 });
 
+test("Full Butter resets the Details panel width on double-click", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	await page.setViewportSize({ width: 1600, height: 900 });
+	await page.goto(appUrl("/butter-v2?item=R1S-14"), { waitUntil: "domcontentloaded" });
+	const workItem = page.frameLocator('iframe[title="Full Butter"]').getByRole("main", { name: "Work item full screen view", exact: true });
+	const details = workItem.locator(".panels-row > .right-panel");
+	const grip = workItem.locator(".panels-row > .resize-handle > .dragger");
+	const panelWidth = () => details.evaluate((element) => element.getBoundingClientRect().width);
+	const defaultWidth = 440;
+
+	await expect(details).toBeVisible({ timeout: 30_000 });
+	await expect.poll(panelWidth).toBe(defaultWidth);
+	const gripCenter = async () => {
+		const bounds = await grip.boundingBox();
+		assert.ok(bounds, "The Details resize grip must be visible");
+		return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+	};
+
+	for (const offset of [-72, 72]) {
+		const { x, y } = await gripCenter();
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		try {
+			await page.mouse.move(x + offset, y, { steps: 8 });
+			await expect.poll(panelWidth).toBeCloseTo(defaultWidth - offset, 0);
+		} finally {
+			await page.mouse.up();
+		}
+		const resizedGrip = await gripCenter();
+		await page.mouse.dblclick(resizedGrip.x, resizedGrip.y);
+		await expect.poll(panelWidth).toBe(defaultWidth);
+	}
+});
+
+test("Full Butter matches the Board Working label in List", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	await page.goto(appUrl("/butter-v2"));
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const snapshot = async (view: "Board" | "List") => {
+		await workspace.getByRole("tab", { name: view, exact: true }).click({ timeout: 25_000 });
+		const label = workspace.getByRole("button", { name: "Codex: Working", exact: true }).locator(
+			view === "Board" ? "[data-agent-status-shimmer]" : '[data-list-agent-status-animation="working"]',
+		);
+		await expect(label).toBeVisible();
+		return label.evaluate((element) => {
+			const shimmer = element.querySelector("[data-agent-status-shimmer]") ?? element;
+			const text = shimmer.matches("[data-agent-status-shimmer]") ? shimmer : shimmer.firstElementChild ?? shimmer;
+			const paint = getComputedStyle(shimmer);
+			const font = getComputedStyle(text);
+			return {
+				text: text.textContent,
+				font: [font.fontFamily, font.fontSize, font.fontWeight, font.lineHeight],
+				color: font.color,
+				textFill: font.webkitTextFillColor,
+				gradient: paint.backgroundImage,
+				backgroundSize: paint.backgroundSize,
+				clip: paint.backgroundClip,
+				motion: paint.animationName === "none" ? null : [
+					paint.animationDuration,
+					paint.animationTimingFunction,
+					paint.animationIterationCount,
+				],
+			};
+		});
+	};
+	for (const reducedMotion of ["no-preference", "reduce"] as const) {
+		await page.emulateMedia({ reducedMotion });
+		const board = await snapshot("Board");
+		expect(board.text).toBe("Working");
+		expect(board.motion).toEqual(reducedMotion === "reduce" ? null : ["2.4s", "linear", "infinite"]);
+		expect(await snapshot("List")).toEqual(board);
+	}
+});
+
+test.describe("Full Butter List inline create", () => {
+	test.use({ ignoreHTTPSErrors: true, viewport: { width: 1152, height: 1100 } });
+
+	test("keeps a click on the agent option when it overlaps a create seam", async ({ page }) => {
+		test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+		await page.goto(appUrl("/butter-v2"));
+		const frame = page.locator('iframe[title="Full Butter"]');
+		const workspace = frame.contentFrame();
+		await workspace.getByRole("tab", { name: "List", exact: true }).click({ timeout: 25_000 });
+		await workspace.getByRole("button", { name: "Add agent to R1S-15", exact: true }).click();
+		const option = workspace.getByRole("button", { name: /Claude.*\(Recommended\)/u });
+		await expect(option).toBeVisible();
+		const overlap = await option.evaluate((element) => {
+			const optionBox = element.getBoundingClientRect();
+			const rowBounds = [...document.querySelectorAll("[data-list-table-scroller] [data-row-item-id]")]
+				.map((row) => row.getBoundingClientRect());
+			const seam = rowBounds.find(({ bottom, height }) => height > 0 && bottom >= optionBox.top && bottom <= optionBox.bottom);
+			return seam ? { x: optionBox.left + 42, y: seam.bottom } : null;
+		});
+		const bounds = await frame.boundingBox();
+		assert.ok(overlap && bounds, "The recommended row must overlap a List create seam");
+		const x = bounds.x + overlap.x;
+		const y = bounds.y + overlap.y - 1;
+		await page.mouse.move(x, y, { steps: 8 });
+		await expect(workspace.locator('[data-slot="agent-lanyard"]').getByRole("heading", { name: "Claude", exact: true })).toBeVisible();
+		await page.mouse.click(x, y);
+		await expect(workspace.locator("[data-list-create-row]")).toHaveCount(0);
+		await expect(workspace.getByRole("button", { name: "Claude added", exact: true })).toBeVisible();
+		await expect(option).toHaveCount(0);
+
+		await page.mouse.move(x, y + 45);
+		await page.mouse.move(x, y, { steps: 8 });
+		await expect(workspace.locator("[data-list-inserter]")).toBeVisible();
+		await page.mouse.click(x, y);
+		await expect(workspace.locator("[data-list-create-row]")).toBeVisible();
+	});
+
+	test("scrolls horizontally from the inline-create separator", async ({ page }) => {
+		test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+		await page.goto(appUrl("/butter-v2"));
+		const workspace = page.frameLocator('iframe[title="Full Butter"]');
+		await workspace.getByRole("tab", { name: "List", exact: true }).click({ timeout: 25_000 });
+		const scroller = workspace.locator("[data-list-table-scroller]");
+		const row = workspace.getByRole("row", { name: /\bR1S-14\b/u });
+		const tableBounds = await scroller.boundingBox();
+		const rowBounds = await row.boundingBox();
+		assert.ok(tableBounds && rowBounds);
+		const x = tableBounds.x + tableBounds.width / 2;
+		const y = rowBounds.y + rowBounds.height - 1;
+		await page.mouse.move(x, y - 16);
+		await page.mouse.move(x, y, { steps: 8 });
+		const separator = workspace.locator("[data-list-inserter-shield]");
+		await expect(separator).toBeVisible();
+		const scrollLeft = () => scroller.evaluate((element) => element.scrollLeft);
+
+		await page.mouse.wheel(265, 0);
+		await expect.poll(scrollLeft).toBeGreaterThan(200);
+		await expect(separator).toBeVisible();
+
+		await page.keyboard.down("Shift");
+		try {
+			await page.mouse.wheel(0, -500);
+			await expect.poll(scrollLeft).toBe(0);
+		} finally {
+			await page.keyboard.up("Shift");
+		}
+		await expect(separator).toBeVisible();
+		await page.mouse.click(x, y);
+		await expect(workspace.locator("[data-list-create-row]")).toBeVisible();
+	});
+});
+
+test.describe("Full Butter agent-added nudge", () => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.use({ ignoreHTTPSErrors: true, reducedMotion: "no-preference" });
+
+	test.beforeEach(async ({ page }) => {
+		await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+		const workspace = page.frameLocator('iframe[title="Full Butter"]');
+		const addAgent = workspace.getByRole("button", { name: "Add agent to R1S-2", exact: true });
+		await expect(addAgent).toBeVisible({ timeout: 25_000 });
+		await addAgent.press("Enter");
+		await workspace.getByRole("button", { name: /Claude \(Recommended\)/u }).click();
+	});
+
+	test("reverses the last nudge without touching the Rovo button", async ({ page }) => {
+		const workspace = page.frameLocator('iframe[title="Full Butter"]');
+		const nudge = workspace.locator('[data-component="RovoSuggestionNudge"]');
+		await expect(nudge).toHaveCSS("transform", /^(?:none|matrix\(1, 0, 0, 1, 0, 0\))$/u);
+		const dismiss = nudge.getByRole("button", { name: "Dismiss Claude added", exact: true });
+		await dismiss.focus();
+
+		const movement = await dismiss.evaluate(async (button: HTMLButtonElement) => {
+			const pill = button.closest("[data-nudge-id]");
+			const container = pill?.closest('[data-component="RovoSuggestionNudge"]');
+			const launcher = container?.closest(".rovo-fab")?.querySelector(".rovo-fab-btn");
+			if (!pill || !container || !launcher) throw new Error("Expected the nudge and launcher");
+			const before = pill.getBoundingClientRect();
+			const launcherLeft = launcher.getBoundingClientRect().left;
+			const delta = { right: 0, vertical: 0, smallestWidth: 1, visibleGap: launcherLeft - before.right, visibleUntil: 0 };
+			const start = performance.now();
+			button.click();
+			while (pill.isConnected && performance.now() - start < 1_000) {
+				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+				if (!pill.isConnected) break;
+				const bounds = pill.getBoundingClientRect();
+				delta.right = Math.max(delta.right, bounds.left - before.left);
+				delta.vertical = Math.max(delta.vertical, Math.abs(bounds.top - before.top));
+				delta.smallestWidth = Math.min(delta.smallestWidth, bounds.width / before.width);
+				if (Number(getComputedStyle(container).opacity) > 0.01) {
+					delta.visibleGap = Math.min(delta.visibleGap, launcherLeft - bounds.right);
+					delta.visibleUntil = performance.now() - start;
+				}
+			}
+			return { ...delta, elapsed: performance.now() - start };
+		});
+
+		expect(movement.right).toBeGreaterThan(24);
+		expect(movement.vertical).toBeLessThan(0.5);
+		expect(movement.smallestWidth).toBeLessThan(0.7);
+		expect(movement.visibleGap).toBeGreaterThan(1);
+		expect(movement.visibleUntil).toBeGreaterThan(150);
+		expect(movement.elapsed).toBeGreaterThan(215);
+		expect(movement.elapsed).toBeLessThan(340);
+		await expect(nudge).toHaveCount(0);
+		await expect(workspace.getByRole("button", { name: "Open Rovo", exact: true })).toBeFocused();
+	});
+
+	test("opens the new assignment with the work item update", async ({ page }) => {
+		const workspace = page.frameLocator('iframe[title="Full Butter"]');
+		const nudge = workspace.getByRole("button", { name: "Claude added", exact: true });
+		await nudge.click();
+		const chat = workspace.getByRole("dialog", { name: "Rovo", exact: true });
+		await expect(chat.getByText("I’m reviewing the context for Design ambient interior lighting zones. I’ll check the requirements and related work before getting started.", { exact: true })).toBeVisible();
+		await expect(nudge).toHaveCount(0);
+
+		await page.keyboard.press("Escape");
+		const launcher = workspace.getByRole("button", { name: "Open Rovo", exact: true });
+		await expect(launcher).toBeFocused();
+		await launcher.press("Enter");
+		await expect(chat.getByText("How can I help?", { exact: true })).toBeVisible();
+	});
+});
+
+test("Full Butter keeps a new Work Item Activity session through Board sync", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 1152, height: 1117 });
+	await page.goto(appUrl("/butter-v2?item=R1S-14"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const item = workspace.getByRole("region", { name: "Work item R1S-14", exact: true });
+	await expect(item).toBeVisible({ timeout: 30_000 });
+	const activity = item.locator("#section-activity");
+	const session = activity.getByText("Jira Coding Agent session 2", { exact: true });
+	await item.getByRole("button", { name: "5 agents", exact: true }).click();
+	const picker = workspace.getByRole("dialog", { name: "Add agent", exact: true });
+
+	const observation = await activity.evaluateHandle((feed) => {
+		const runIds: (string | null)[] = [];
+		const read = () => {
+			const card = [...feed.querySelectorAll("[data-agent-session-id]")].find(
+				(element) => element.textContent?.includes("Jira Coding Agent session 2"),
+			);
+			const id = card?.getAttribute("data-agent-session-id") ?? null;
+			if (id !== runIds.at(-1)) runIds.push(id);
+		};
+		const observer = new MutationObserver(read);
+		observer.observe(feed, { attributes: true, attributeFilter: ["data-agent-session-id"], childList: true, subtree: true, characterData: true });
+		read();
+		return { runIds, observer };
+	});
+	await picker.getByRole("button", { name: "Jira Coding Agent", exact: true }).click();
+	const runIds = await observation.evaluate(async ({ runIds, observer }) => {
+		const start = performance.now();
+		while (performance.now() - start < 2_000) {
+			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+		}
+		observer.disconnect();
+		return runIds;
+	});
+	await observation.dispose();
+	expect(runIds).toEqual([null, expect.stringMatching(/^session-run-/u)]);
+	await expect(session).toBeVisible();
+	await expect(item.getByRole("button", { name: "6 agents", exact: true })).toBeVisible();
+});
+
+test("Full Butter Activity cards use the Butter v1 byline and status layout", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(60_000);
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(appUrl("/butter-v2?item=R1S-14"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const feed = workspace.locator("#near-term-activity-feed-scroll");
+	const cards = feed.locator("[data-work-item-activity-card]");
+	const canva = cards.filter({ hasText: "Create the onboarding campaign assets" });
+	await expect(canva).toBeVisible({ timeout: 30_000 });
+	await expect(canva).toHaveCSS("height", "62px");
+	await expect(canva.locator("[data-activity-avatar]")).toHaveCSS("width", "28px");
+	await expect(canva.getByText("Needs input", { exact: true })).toBeVisible();
+	const indicator = canva.locator("[data-activity-status-icon]");
+	const reducedPulse = indicator.locator("[data-needs-input-pulse-line]");
+	await expect(reducedPulse).toHaveCSS("animation-name", "none");
+	await expect(reducedPulse).toHaveCSS("opacity", "1");
+	const dot = indicator.locator("[data-needs-input-beacon-center-dot]");
+	await expect.poll(() => dot.evaluate((element) => element.getBoundingClientRect().width)).toBeCloseTo(5.5, 1);
+
+	await canva.hover();
+	await expect(canva.getByText("Needs input", { exact: true })).toBeVisible();
+	const more = canva.getByRole("button", { name: "More actions for Create the onboarding campaign assets" });
+	await expect(more).toBeVisible();
+	await expect(canva.locator("[data-activity-status-icon]")).toHaveCSS("visibility", "hidden");
+	await more.click();
+	const unlink = workspace.getByRole("menuitem", { name: "Unlink", exact: true });
+	await expect(unlink.getByText("Unlink", { exact: true })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(unlink).toBeHidden();
+
+	const figma = cards.filter({ hasText: "Design the marketplace listing page" });
+	await expect(figma).toHaveCSS("height", "62px");
+	await expect(figma.getByLabel("Private session by Annika Rangarajan", { exact: true })).toBeVisible();
+	await figma.hover();
+	await expect(figma.locator("[data-activity-status-icon]")).toBeVisible();
+	await expect(figma.getByRole("button")).toHaveCount(0);
+
+	const cursor = cards.filter({ hasText: "Compare the Q3 revenue forecast" });
+	await expect(cursor).toHaveCSS("height", "62px");
+	await expect(cursor.getByText("Complete", { exact: true })).toBeVisible();
+});
+
+test("Full Butter uses the Unlinked Needs input pulse in linked sessions and Activity", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(90_000);
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const unlinked = workspace.getByRole("region", { name: "Unlinked agent sessions", exact: true });
+	const referenceRow = unlinked.locator('[data-unattached-session-row][aria-label$=", Needs input"]').first();
+	const reference = referenceRow.locator("[data-needs-input-pulse-line]");
+	await expect(reference).toHaveCSS("animation-duration", "4s", { timeout: 30_000 });
+	const outline = await reference.getAttribute("d");
+	assert.ok(outline);
+	await referenceRow.focus();
+	const unlinkedPreview = workspace.locator("[data-unattached-session-flyout]");
+	const previewPulse = unlinkedPreview.locator("[data-needs-input-pulse-line]");
+	await expect(previewPulse).toHaveAttribute("d", outline, { timeout: 15_000 });
+	await expect(previewPulse).toHaveCSS("animation-duration", "4s");
+	await page.keyboard.press("Escape");
+	await expect(unlinkedPreview).toBeHidden();
+
+	const workItem = workspace.getByRole("button", { name: /\. R1S-14\./u });
+	const card = workspace.locator("[data-agent-filter-card]").filter({ has: workItem });
+	await card.getByRole("button", { name: "Add agent to R1S-14", exact: true }).press("Enter");
+	await workspace.getByRole("button", { name: "Codex", exact: true }).click();
+
+	const linkedMenu = workspace.locator("[data-board-overlay-surface]");
+	const linkedStatus = linkedMenu.getByRole("img", { name: "Needs input", exact: true });
+	const linkedPulse = linkedStatus.locator("[data-needs-input-pulse-line]");
+	const boardSession = card.getByRole("button", { name: /Needs input/iu });
+	await expect(boardSession).toBeVisible({ timeout: 35_000 });
+	await boardSession.click();
+	await expect(linkedPulse).toHaveAttribute("d", outline);
+	await expect(linkedPulse).toHaveCSS("animation-duration", "4s");
+	await expect(linkedMenu.getByLabel("Private session by Annika Rangarajan", { exact: true })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(linkedStatus).toBeHidden();
+
+	await workspace.getByRole("tab", { name: "List", exact: true }).click();
+	const listRow = workspace.getByRole("row", { name: /\bR1S-14\b/u });
+	await listRow.getByRole("button", { name: /Needs input/iu }).click();
+	await expect(linkedPulse).toHaveAttribute("d", outline);
+	await expect(linkedPulse).toHaveCSS("animation-duration", "4s");
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(linkedPulse).toHaveCSS("animation-name", "none");
+	await expect(linkedPulse).toHaveCSS("opacity", "1");
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+
+	await page.goto(appUrl("/butter-v2?item=R1S-14"), { waitUntil: "domcontentloaded" });
+	const activity = workspace.locator("#section-activity");
+	const canva = activity.locator("[data-work-item-activity-card]").filter({ hasText: "Create the onboarding campaign assets" });
+	const activityPulse = canva.locator("[data-needs-input-pulse-line]");
+	await expect(activityPulse).toHaveAttribute("d", outline, { timeout: 30_000 });
+	await expect(activityPulse).toHaveCSS("animation-duration", "4s");
+	const timelinePulse = activity.locator(".is-session-rail-needs-input > .wip-thread-rail-status [data-needs-input-pulse-line]").first();
+	await expect(timelinePulse).toHaveAttribute("d", outline);
+	await expect(timelinePulse).toHaveCSS("animation-duration", "4s");
+	await canva.hover();
+	await activity.getByRole("button", { name: /^Filter(?: activity)?$/u }).click();
+	await workspace.getByRole("button", { name: /^Agent (?:state|status)/u }).click();
+	const filter = workspace.getByRole("menuitemcheckbox", { name: "Needs input", exact: true });
+	const filterPulse = filter.locator("[data-needs-input-pulse-line]");
+	await expect(filterPulse).toHaveAttribute("d", outline);
+	await expect(filterPulse).toHaveCSS("animation-duration", "4s");
+});
+
+test("Full Butter aligns the leading pull request icon in List and Development", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(90_000);
+	await page.setViewportSize({ width: 1600, height: 1100 });
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	await workspace.getByRole("tab", { name: "List", exact: true }).click({ timeout: 30_000 });
+	const listPR = workspace.getByRole("button", { name: "Pull request #1901: Generate exterior lighting system design spec", exact: true });
+	const listIcon = listPR.locator('[data-slot="icon-tile"]');
+	await expect(listIcon).toHaveCSS("width", "24px", { timeout: 20_000 });
+	await expect(listIcon).toHaveCSS("height", "24px");
+	await expect(listIcon.locator("svg")).toHaveCSS("width", "16px");
+	await expect(listIcon.locator("svg")).toHaveCSS("height", "16px");
+	await expect(listPR).toHaveCSS("column-gap", "8px");
+	await listPR.press("Enter");
+	const listFlyout = workspace.getByRole("dialog", { name: "Pull request #1901 details", exact: true });
+	await expect(listFlyout).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(listFlyout).toBeHidden();
+
+	await page.goto(appUrl("/butter-v2?item=R1S-14"), { waitUntil: "domcontentloaded" });
+	const development = workspace.locator('[data-component="TeamEUDevelopmentStart"]');
+	const developmentPR = development.locator("[data-full-butter-deliver-pr]").filter({ hasText: "#1901" });
+	await expect(developmentPR).toHaveAccessibleName("#1901 Generate exterior lighting system design spec", { timeout: 30_000 });
+	await expect(developmentPR).toHaveAccessibleDescription("Merged");
+	const developmentIcon = developmentPR.locator(":scope > span").first();
+	await expect(developmentIcon).toHaveCSS("width", "24px");
+	await expect(developmentIcon).toHaveCSS("height", "24px");
+	const glyph = developmentIcon.locator("svg");
+	await expect(glyph).toHaveCSS("width", "16px");
+	await expect(glyph).toHaveCSS("height", "16px");
+	await expect(developmentPR).toHaveCSS("column-gap", "8px");
+	await expect(developmentPR.getByText("Merged", { exact: true }).locator("..")).toHaveCSS("position", "absolute");
+	const bounds = await glyph.boundingBox();
+	assert.ok(bounds);
+	for (const name of ["View development activity", "Open in"]) {
+		const actionGlyph = development.getByRole("button", { name, exact: true }).locator("svg").first();
+		await expect(actionGlyph).toHaveCSS("width", "16px");
+		expect((await actionGlyph.boundingBox())?.x).toBeCloseTo(bounds.x, 1);
+	}
+	await developmentPR.press("Enter");
+	const developmentFlyout = workspace.locator('[data-component="WorkItemDeliverFlyout"]');
+	await expect(developmentFlyout).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(developmentPR).toBeFocused();
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+	test(`Full Butter settles the Development build summary on merge (${reducedMotion})`, async ({ page }) => {
+		test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+		test.setTimeout(90_000);
+		await page.setViewportSize({ width: 1600, height: 1100 });
+		await page.emulateMedia({ reducedMotion });
+		await page.goto(appUrl("/butter-v2?item=R1S-11"), { waitUntil: "domcontentloaded" });
+		const workspace = page.frameLocator('iframe[title="Full Butter"]');
+		const request = workspace.locator('[data-component="TeamEUDevelopmentStart"] [data-full-butter-deliver-pr]');
+		await request.press("Enter", { timeout: 30_000 });
+		const flyout = workspace.locator('[data-component="WorkItemDeliverFlyout"]');
+		await flyout.getByRole("button", { name: "Fix PR", exact: true }).click();
+		await expect(request.getByText("3/3 builds passed", { exact: true })).toBeVisible({ timeout: 20_000 });
+		await flyout.getByRole("button", { name: "Review", exact: true }).click();
+		const merge = workspace.getByRole("button", { name: "Merge pull request", exact: true });
+		await expect(merge).toBeEnabled();
+		const observation = await request.evaluateHandle((button) => {
+			const initialHeight = button.getBoundingClientRect().height;
+			const result = (async () => {
+				const deadline = performance.now() + 8_000;
+				const frames: { height: number; opacity: number }[] = [];
+				while (performance.now() < deadline) {
+					await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+					if (!button.textContent?.includes("Merged")) continue;
+					const height = button.getBoundingClientRect().height;
+					const byline = button.querySelector("[data-development-checks-byline]");
+					if (!byline) return { initialHeight, finalHeight: height, frames };
+					frames.push({ height, opacity: Number(getComputedStyle(byline).opacity) });
+				}
+				throw new Error("The merged pull request did not settle its build summary");
+			})();
+			return { result };
+		});
+		await merge.click();
+		const { initialHeight, finalHeight, frames } = await observation.evaluate(({ result }) => result);
+		await observation.dispose();
+		expect(initialHeight).toBeGreaterThan(finalHeight);
+		if (reducedMotion === "reduce") {
+			expect(frames).toHaveLength(0);
+		} else {
+			expect(frames.some(({ height, opacity }) => height >= initialHeight - 0.5 && opacity < 0.95), JSON.stringify(frames)).toBe(true);
+			expect(frames.some(({ height, opacity }) => height < initialHeight - 0.5 && height > finalHeight + 0.5 && opacity < 0.05), JSON.stringify(frames)).toBe(true);
+		}
+	});
+}
+
 test("Full Butter reveals the pull request status color on card hover", async ({ page }) => {
 	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
 	test.setTimeout(90_000);
