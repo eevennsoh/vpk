@@ -2,6 +2,25 @@ import { expect, test } from "@playwright/test";
 
 import { appUrl } from "../helpers/origin";
 
+test("Full Butter agent picker results meet the footer divider", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	await workspace.getByRole("button", { name: "Add agent to R1S-14", exact: true }).press("Enter");
+	const browse = workspace.getByRole("button", { name: "Browse agents", exact: true });
+	await expect(browse).toBeVisible();
+
+	const gap = await browse.evaluate((button) => {
+		const list = button.closest("[data-overlay-surface]")?.querySelector(":scope > .overflow-y-auto");
+		const footer = list?.nextElementSibling;
+		const divider = footer?.querySelector(':scope > [data-slot="dropdown-menu-separator"]');
+		if (!list || !divider || !footer?.contains(button)) throw new Error("Expected the picker footer divider");
+		return divider.getBoundingClientRect().top - list.getBoundingClientRect().bottom;
+	});
+	expect(gap).toBeCloseTo(0);
+});
+
 test("Full Butter plays the Board glow once per agent assignment", async ({ page }) => {
 	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
 	test.setTimeout(90_000);

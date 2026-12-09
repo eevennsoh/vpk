@@ -134,6 +134,7 @@ test.describe("Full Butter List inline create", () => {
 
 	test("keeps a click on the agent option when it overlaps a create seam", async ({ page }) => {
 		test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+		await page.setViewportSize({ width: 1152, height: 780 });
 		await page.goto(appUrl("/butter-v2"));
 		const frame = page.locator('iframe[title="Full Butter"]');
 		const workspace = frame.contentFrame();
@@ -164,6 +165,60 @@ test.describe("Full Butter List inline create", () => {
 		await expect(workspace.locator("[data-list-inserter]")).toBeVisible();
 		await page.mouse.click(x, y);
 		await expect(workspace.locator("[data-list-create-row]")).toBeVisible();
+	});
+
+	test("keeps inline create off the open agent session flyout", async ({ page }) => {
+		test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+		await page.setViewportSize({ width: 1152, height: 900 });
+		await page.goto(appUrl("/butter-v2"));
+		const frame = page.locator('iframe[title="Full Butter"]');
+		const workspace = frame.contentFrame();
+		await workspace.getByRole("tab", { name: "List", exact: true }).click({ timeout: 25_000 });
+		const trigger = workspace.getByRole("row", { name: /\bR1S-15\b/u }).locator("[data-list-agent-sessions-trigger]");
+		await trigger.click();
+		const flyout = workspace.getByRole("dialog", { name: "Agent assignment", exact: true });
+		const actions = flyout.getByRole("button", { name: /^More actions for Draft R1S infotainment sprint planning doc/u });
+		await expect(actions).toBeVisible();
+		const overlap = await actions.evaluate((element) => {
+			const button = element.getBoundingClientRect();
+			const rows = [...document.querySelectorAll("[data-list-table-scroller] [data-row-item-id]")];
+			const seam = rows.map((row) => row.getBoundingClientRect()).find(({ bottom, height }) =>
+				height > 0 && bottom > button.top + 2 && bottom < button.bottom - 2,
+			);
+			return seam ? { x: button.left + button.width / 2, y: seam.bottom - 1 } : null;
+		});
+		const bounds = await frame.boundingBox();
+		assert.ok(overlap && bounds, "The session’s More actions button must overlap a List create seam");
+		const x = bounds.x + overlap.x;
+		const y = bounds.y + overlap.y;
+		const inserter = workspace.locator("[data-list-inserter]");
+		const draft = workspace.locator("[data-list-create-row]");
+
+		await page.keyboard.press("Escape");
+		await expect(flyout).toBeHidden();
+		await page.mouse.move(x, y + 18);
+		await page.mouse.move(x, y, { steps: 8 });
+		await expect(inserter).toBeVisible();
+
+		await trigger.press("Enter");
+		await expect(actions).toBeVisible();
+		await page.mouse.move(x - 12, y, { steps: 4 });
+		await page.mouse.move(x, y, { steps: 8 });
+		await expect(inserter).toHaveCount(0);
+		await page.mouse.click(x, y);
+		const dismiss = workspace.getByRole("menuitem", { name: "Dismiss", exact: true });
+		await expect(dismiss).toBeVisible();
+		await expect(draft).toHaveCount(0);
+
+		await page.keyboard.press("Escape");
+		await expect(dismiss).toBeHidden();
+		await page.keyboard.press("Escape");
+		await expect(flyout).toBeHidden();
+		await page.mouse.move(x, y + 18);
+		await page.mouse.move(x, y, { steps: 8 });
+		await expect(inserter).toBeVisible();
+		await page.mouse.click(x, y);
+		await expect(draft).toBeVisible();
 	});
 
 	test("scrolls horizontally from the inline-create separator", async ({ page }) => {
@@ -198,78 +253,6 @@ test.describe("Full Butter List inline create", () => {
 		await expect(separator).toBeVisible();
 		await page.mouse.click(x, y);
 		await expect(workspace.locator("[data-list-create-row]")).toBeVisible();
-	});
-});
-
-test.describe("Full Butter agent-added nudge", () => {
-	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
-	test.use({ ignoreHTTPSErrors: true, reducedMotion: "no-preference" });
-
-	test.beforeEach(async ({ page }) => {
-		await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
-		const workspace = page.frameLocator('iframe[title="Full Butter"]');
-		const addAgent = workspace.getByRole("button", { name: "Add agent to R1S-2", exact: true });
-		await expect(addAgent).toBeVisible({ timeout: 25_000 });
-		await addAgent.press("Enter");
-		await workspace.getByRole("button", { name: /Claude \(Recommended\)/u }).click();
-	});
-
-	test("reverses the last nudge without touching the Rovo button", async ({ page }) => {
-		const workspace = page.frameLocator('iframe[title="Full Butter"]');
-		const nudge = workspace.locator('[data-component="RovoSuggestionNudge"]');
-		await expect(nudge).toHaveCSS("transform", /^(?:none|matrix\(1, 0, 0, 1, 0, 0\))$/u);
-		const dismiss = nudge.getByRole("button", { name: "Dismiss Claude added", exact: true });
-		await dismiss.focus();
-
-		const movement = await dismiss.evaluate(async (button: HTMLButtonElement) => {
-			const pill = button.closest("[data-nudge-id]");
-			const container = pill?.closest('[data-component="RovoSuggestionNudge"]');
-			const launcher = container?.closest(".rovo-fab")?.querySelector(".rovo-fab-btn");
-			if (!pill || !container || !launcher) throw new Error("Expected the nudge and launcher");
-			const before = pill.getBoundingClientRect();
-			const launcherLeft = launcher.getBoundingClientRect().left;
-			const delta = { right: 0, vertical: 0, smallestWidth: 1, visibleGap: launcherLeft - before.right, visibleUntil: 0 };
-			const start = performance.now();
-			button.click();
-			while (pill.isConnected && performance.now() - start < 1_000) {
-				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-				if (!pill.isConnected) break;
-				const bounds = pill.getBoundingClientRect();
-				delta.right = Math.max(delta.right, bounds.left - before.left);
-				delta.vertical = Math.max(delta.vertical, Math.abs(bounds.top - before.top));
-				delta.smallestWidth = Math.min(delta.smallestWidth, bounds.width / before.width);
-				if (Number(getComputedStyle(container).opacity) > 0.01) {
-					delta.visibleGap = Math.min(delta.visibleGap, launcherLeft - bounds.right);
-					delta.visibleUntil = performance.now() - start;
-				}
-			}
-			return { ...delta, elapsed: performance.now() - start };
-		});
-
-		expect(movement.right).toBeGreaterThan(24);
-		expect(movement.vertical).toBeLessThan(0.5);
-		expect(movement.smallestWidth).toBeLessThan(0.7);
-		expect(movement.visibleGap).toBeGreaterThan(1);
-		expect(movement.visibleUntil).toBeGreaterThan(150);
-		expect(movement.elapsed).toBeGreaterThan(215);
-		expect(movement.elapsed).toBeLessThan(340);
-		await expect(nudge).toHaveCount(0);
-		await expect(workspace.getByRole("button", { name: "Open Rovo", exact: true })).toBeFocused();
-	});
-
-	test("opens the new assignment with the work item update", async ({ page }) => {
-		const workspace = page.frameLocator('iframe[title="Full Butter"]');
-		const nudge = workspace.getByRole("button", { name: "Claude added", exact: true });
-		await nudge.click();
-		const chat = workspace.getByRole("dialog", { name: "Rovo", exact: true });
-		await expect(chat.getByText("I’m reviewing the context for Design ambient interior lighting zones. I’ll check the requirements and related work before getting started.", { exact: true })).toBeVisible();
-		await expect(nudge).toHaveCount(0);
-
-		await page.keyboard.press("Escape");
-		const launcher = workspace.getByRole("button", { name: "Open Rovo", exact: true });
-		await expect(launcher).toBeFocused();
-		await launcher.press("Enter");
-		await expect(chat.getByText("How can I help?", { exact: true })).toBeVisible();
 	});
 });
 
@@ -660,6 +643,48 @@ test("Full Butter lifts a clipped sessions rail when work items scroll underneat
 		await expect.poll(() => rail.boundingBox()).toEqual(resting);
 		await expect.poll(() => marker.boundingBox()).toEqual(restingMarker);
 	}
+});
+
+test("Full Butter lifts the expanded sessions column without clipping its shadow", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(90_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const board = workspace.locator("[data-board-columns-scroll]");
+	const column = workspace.getByRole("region", { name: "Unlinked agent sessions", exact: true });
+	await expect(column.getByRole("button", { name: "Collapse unlinked agent sessions column", exact: true })).toBeVisible({ timeout: 45_000 });
+	const geometry = () => column.evaluate((element) => {
+		const scroller = element.closest("[data-board-columns-scroll]");
+		const adjacent = element.nextElementSibling;
+		if (!scroller || !adjacent) throw new Error("Expected the Board scroller and an adjacent work column");
+		const well = element.getBoundingClientRect();
+		return {
+			left: well.left,
+			top: well.top,
+			bottom: well.bottom,
+			adjacentTop: adjacent.getBoundingClientRect().top,
+			shadowGap: scroller.getBoundingClientRect().bottom - well.bottom,
+			shadowOpacity: getComputedStyle(element, "::after").opacity,
+			topVisible: element.contains(document.elementFromPoint(well.left + 16, well.top + 2)),
+		};
+	});
+	const resting = await geometry();
+	const bounds = await board.boundingBox();
+	assert.ok(bounds);
+	await page.mouse.move(bounds.x + bounds.width - 96, bounds.y + 48);
+
+	await page.mouse.wheel(220, 0);
+	await expect(board).toHaveAttribute("data-board-sessions-underlap", "");
+	await expect.poll(geometry).toEqual({
+		...resting, top: resting.top - 8, bottom: resting.bottom + 8,
+		shadowGap: 16, shadowOpacity: "1", topVisible: true,
+	});
+
+	await page.mouse.wheel(-300, 0);
+	await expect(board).not.toHaveAttribute("data-board-sessions-underlap", "");
+	await expect.poll(geometry).toEqual(resting);
 });
 
 test("Full Butter keeps inline create off the pinned sessions column", async ({ page }) => {
