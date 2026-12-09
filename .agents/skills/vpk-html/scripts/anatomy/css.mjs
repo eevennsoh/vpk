@@ -143,7 +143,8 @@ const VPK_OVERRIDES = [
 	// narrow screens, where the vendored nowrap corner ran under the readout and past the frame. The fig corner
 	// auto-places into the first free cell (top left); at <= 560px the hint stacks above the readout.
 	`${HERO_SCOPE} .iso-plate-corners{display:grid;grid-template:"fig title" ". ." minmax(0,1fr) "hint readout"/minmax(0,1fr) auto;gap:4px 24px;align-items:end}`,
-	`${HERO_SCOPE} .iso-plate-corner{position:static;line-height:1.4}`,
+	// 11px, not the vendored 10.5px: figure text never renders under 11px (quality-gates, B19).
+	`${HERO_SCOPE} .iso-plate-corner{position:static;font-size:11px;line-height:1.4}`,
 	`${HERO_SCOPE} .iso-plate-corner[data-corner="title"]{grid-area:title;justify-self:end}`,
 	`${HERO_SCOPE} .iso-plate-corner[data-corner="hint"]{grid-area:hint;white-space:normal}`,
 	`${HERO_SCOPE} .iso-plate-corner[data-corner="readout"]{grid-area:readout;justify-self:end}`,

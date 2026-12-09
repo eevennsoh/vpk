@@ -156,6 +156,15 @@ function themeColor(token, theme) {
 	return hex;
 }
 
+// A token value (var(--x), or a srgb color-mix of two tokens) as #rrggbb in a theme: a mix of opaque colours is a per-channel lerp.
+function themeValue(value, theme) {
+	const mix = /^color-mix\(in srgb, var\((--[\w-]+)\) ([\d.]+)%, var\((--[\w-]+)\)\)$/.exec(value);
+	if (!mix) return themeColor(/^var\((--[\w-]+)\)$/.exec(value)[1], theme);
+	const [a, b, p] = [themeColor(mix[1], theme), themeColor(mix[3], theme), Number(mix[2]) / 100];
+	const channel = (hex, k) => Number.parseInt(hex.slice(1 + k * 2, 3 + k * 2), 16);
+	return `#${[0, 1, 2].map(k => Math.round(channel(a, k) * p + channel(b, k) * (1 - p)).toString(16).padStart(2, "0")).join("")}`;
+}
+
 function luminance(hex) {
 	const [r, g, b] = [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -189,7 +198,7 @@ test("T2 tokens: the map covers the 29 vendored properties with existing graysca
 		assert.equal(map["shade-2"], roles.sideFar, `${theme} far side`);
 		assert.equal(map["shade-0"], roles.sideDeep, `${theme} deepest side`);
 		// K13: tops lightest in both themes, then the near side, then the far side.
-		const [top, near, far] = [roles.top, roles.sideNear, roles.sideFar].map(value => luminance(themeColor(value.match(/var\((--[\w-]+)\)/)[1], theme)));
+		const [top, near, far] = [roles.top, roles.sideNear, roles.sideFar].map(value => luminance(themeValue(value, theme)));
 		assert.ok(top > near && near > far, `${theme}: luminance top ${top.toFixed(3)} > near ${near.toFixed(3)} > far ${far.toFixed(3)}`);
 	}
 });
@@ -251,6 +260,7 @@ test("T3 CSS: scoped, token-only, halo-free, and flow/pulse only on request", as
 		".iso-plate border-radius:0",
 		".iso-plate box-shadow:0 0 0 1px var(--anatomy-mid)",
 		".iso-plate-corner position:absolute",
+		".iso-plate-corner font-size:10.5px",
 		".iso-plate-corner line-height:1",
 		'.iso-plate-corner[data-corner="fig"] top:0',
 		'.iso-plate-corner[data-corner="fig"] left:0',
@@ -353,42 +363,6 @@ test("T5 runtime script: valid markup, no name clashes, and only three globals",
 	vm.runInNewContext(scriptBody(script), shared.win);
 	assert.equal(shared.win.vpkFrameLoop, loop, "an existing vpkFrameLoop is reused, never replaced");
 	assert.deepEqual([shared.calls.raf, shared.calls.io], [0, 0], "the runtime never calls rAF or new IntersectionObserver itself");
-});
-
-// K26 (decision 18e): every stage handler ignores an event whose composedPath() holds a [data-vpk-review-ui] node.
-// A fake slider hero records its stage listeners; each one is called with a foreign event (it must do nothing at
-// all) and with an ordinary one (it must act), so a handler added without the guard cannot slip through.
-test("T5b K26: every stage handler ignores events from the review UI and acts on ordinary ones", async () => {
-	const { anatomyRuntimeScript } = await load("runtime.mjs");
-	const seen = { writes: 0, wakes: 0, clears: 0, prevented: 0 };
-	const listeners = [];
-	const rect = { left: 0, top: 0, width: 100, height: 100 };
-	const stage = {
-		addEventListener: (name, fn) => listeners.push([name, fn]),
-		setAttribute: () => (seen.writes += 1),
-		matches: () => false,
-		closest: () => null,
-		querySelector: () => svg,
-	};
-	const svg = { getBoundingClientRect: () => rect };
-	const island = { textContent: JSON.stringify({ P: { origin: [0, 0] }, control: { role: "slider", min: 0, max: 10, step: 1, rest: 5, pointer: { axis: "x", from: 0, to: 1 }, tour: { stops: [5, 1], dwell: 2, delay: 1, resume: 3 } }, data: {} }) };
-	const root = { getAttribute: name => (name === "data-vpk-figure" ? "t5b" : null), querySelector: selector => (selector === "[data-vpk-anatomy-data]" ? island : selector === ".iso-stage" ? stage : null) };
-	const loop = { register: () => ({ wake: () => (seen.wakes += 1), unregister() {} }), reducedMotion: () => false, onReducedMotionChange: () => () => {} };
-	const { win } = stubWindow({ loop, heroes: [root] });
-	win.vpkAnatomyQueue = [];
-	win.clearTimeout = () => (seen.clears += 1);
-	vm.runInNewContext(scriptBody(anatomyRuntimeScript()), win);
-	assert.deepEqual(listeners.map(([name]) => name).sort(), ["blur", "focus", "keydown", "pointercancel", "pointerdown", "pointerenter", "pointerleave", "pointermove", "pointerup"]);
-	const review = { matches: selector => selector === "[data-vpk-review-ui]" };
-	const event = (name, path) => ({ type: name, key: "End", clientX: 90, clientY: 50, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, composedPath: () => path, preventDefault: () => (seen.prevented += 1) });
-	const snapshot = () => JSON.stringify(seen);
-	for (const [name, handler] of listeners) {
-		const before = snapshot();
-		handler(event(name, [review, stage]));
-		assert.equal(snapshot(), before, `${name}: a review-UI event changed the hero`);
-		handler(event(name, [stage]));
-		assert.notEqual(snapshot(), before, `${name}: an ordinary event did nothing, so the guard proves nothing`);
-	}
 });
 
 test("T6 truth model: the stamped readout and ARIA come from present(model(rest)), and the serialized functions agree", async () => {
@@ -675,7 +649,7 @@ function tempArtifact(html) {
 
 const runCli = (...args) => spawnSync(process.execPath, [BUILD_HERO, ...args], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
 
-test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-over", async () => {
+test("T10 buildHeroFile: idempotent insert and ws1 id carry-over; the CLI only audits a module", async () => {
 	const { buildHeroFile } = await load("build-hero.mjs");
 	const file = tempArtifact(page(EMPTY_REGION));
 	const first = await buildHeroFile(file);
@@ -688,13 +662,6 @@ test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-ov
 	assert.equal(count(html, "<script data-vpk-anatomy-live="), 1);
 	assert.equal(count(html, '<meta name="vpk-figure-engine" content="anatomy-hero">'), 1, "R4: the meta is inserted when absent");
 	assert.equal((await buildHeroFile(file)).changed, false, "a second run changes nothing");
-	const clean = runCli(file, "--check");
-	assert.equal(clean.status, 0, clean.stdout + clean.stderr);
-
-	fs.writeFileSync(file, html.replace(">Fig 1<", ">Fig 9<"));
-	const stale = runCli(file, "--check");
-	assert.equal(stale.status, 1, stale.stdout);
-	assert.match(stale.stdout, /is stale: rebuild with/);
 
 	const stamped = html.replace(/(<div data-vpk-engine="anatomy-hero"[^>]*)>/, '$1 data-vpk-id="k7f3qa" data-vpk-revision="r2">');
 	fs.writeFileSync(file, stamped);
@@ -703,36 +670,32 @@ test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-ov
 	assert.match(after, /data-vpkh-no-lightbox data-vpk-id="k7f3qa" data-vpk-revision="r2">/);
 	const region = after.match(/<!-- vpk-anatomy-hero:start[\s\S]*?<!-- vpk-anatomy-hero:end[^>]*-->/)[0];
 	assert.equal(count(region, "data-vpk-id="), 1, "no other data-vpk-id inside the region");
-	assert.equal(runCli(file, "--check").status, 0);
 	assert.equal(fs.readFileSync(file, "utf8").includes(" data-vpk-id='"), false);
 	const meta = after.replace('content="anatomy-hero"', 'content="both"');
 	fs.writeFileSync(file, meta);
 	await buildHeroFile(file);
 	assert.match(fs.readFileSync(file, "utf8"), /<meta name="vpk-figure-engine" content="both">/, "R4: an existing meta is never overwritten");
+
 	assert.equal(runCli("--audit-only", FIXTURE_MODULE).status, 0);
 	assert.equal(runCli().status, 2, "usage");
+	const untouched = fs.readFileSync(file, "utf8");
+	for (const args of [[file], [file, "--audit"], [file, "--check"]]) assert.equal(runCli(...args).status, 2, `no in-place document mode: ${args.slice(1).join(" ")}`);
+	assert.equal(fs.readFileSync(file, "utf8"), untouched, "the CLI never rewrites a document");
 
-	// Unmatched markers are a validation error (exit 1, file untouched), never "no regions"; build.mjs delegates.
+	// Unmatched markers are a validation error (file untouched), never "no regions".
 	const START = '<!-- vpk-anatomy-hero:start id="carriage" src="_figures/carriage.hero.mjs" -->';
 	const END = '<!-- vpk-anatomy-hero:end id="carriage" -->';
 	const broken = [
-		["start without end", START, /✗ anatomy hero carriage: H6 start marker without a matching <!-- vpk-anatomy-hero:end id="carriage" -->/],
+		["start without end", START, /anatomy hero carriage: H6 start marker without a matching <!-- vpk-anatomy-hero:end id="carriage" -->/],
 		["misspelled end", `${START}<!-- vpk-anatomy-hero:stop id="carriage" -->`, /H6 unknown marker <!-- vpk-anatomy-hero:stop[\s\S]*✗ anatomy hero carriage: H6 start marker without a matching/],
-		["end without start", END, /✗ anatomy hero carriage: H6 end marker without a start marker/],
+		["end without start", END, /anatomy hero carriage: H6 end marker without a start marker/],
 		["nested start", `${START}${START}${END}${END}`, /H6 start marker inside the unclosed region carriage[\s\S]*H6 end marker without a start marker/],
-		["duplicate id", `${START}${END}\n${START}${END}`, /✗ anatomy hero carriage: H2 more than one region with id "carriage"/],
+		["duplicate id", `${START}${END}\n${START}${END}`, /anatomy hero carriage: H2 more than one region with id "carriage"/],
 	];
 	for (const [label, body, message] of broken) {
 		const target = tempArtifact(page(body));
 		const before = fs.readFileSync(target, "utf8");
-		for (const args of [[target], [target, "--check"], [target, "--audit"]]) {
-			const result = runCli(...args);
-			assert.equal(result.status, 1, `${label} ${args.slice(1).join(" ")}: ${result.stdout}${result.stderr}`);
-			assert.match(result.stderr, message, label);
-			assert.doesNotMatch(result.stdout, /no vpk-anatomy-hero regions/, label);
-		}
-		const delegated = spawnSync(process.execPath, [path.join(HERE, "..", "build.mjs"), "--build-hero", target], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
-		assert.equal(delegated.status, 1, `${label} via build.mjs: ${delegated.stdout}${delegated.stderr}`);
+		for (const audit of [false, true]) await assert.rejects(buildHeroFile(target, { audit }), message, `${label} audit=${audit}`);
 		const figures = spawnSync(process.execPath, [path.join(HERE, "..", "figures", "check-figures.mjs"), target, "--strict"], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
 		assert.equal(figures.status, 1, `${label} --check-figures --strict: ${figures.stdout}`);
 		assert.match(figures.stdout, /H6 /, label);
@@ -740,37 +703,33 @@ test("T10 build-hero CLI: idempotent insert, stale detection and ws1 id carry-ov
 	}
 });
 
-test("T10b build-hero --audit: a failing audit writes nothing and prints no check mark (decision 18b)", async () => {
+test("T10b buildHeroFile audit: a failing audit writes nothing; --audit-only reports it (decision 18b)", async () => {
 	const { buildHeroFile } = await load("build-hero.mjs");
 	// The probe arm lifted off its post: the audit reports one unsupported solid, and the SVG is unchanged.
 	const source = fs.readFileSync(FIXTURE_MODULE, "utf8");
 	const lifted = source.replace('A.slab(arm, 32, 4, { name: "probe" }, 3)', 'A.slab(arm, 60, 4, { name: "probe" }, 3)');
 	assert.notEqual(lifted, source, "the mutation applies");
 	const file = tempArtifact(page(EMPTY_REGION));
-	fs.writeFileSync(path.join(path.dirname(file), "_figures", "carriage.hero.mjs"), lifted);
+	const liftedModule = path.join(path.dirname(file), "_figures", "carriage.hero.mjs");
+	fs.writeFileSync(liftedModule, lifted);
 	const before = fs.readFileSync(file, "utf8");
 	const failed = await buildHeroFile(file, { audit: true });
 	assert.equal(failed.ok, false);
 	assert.equal(failed.written, false);
 	assert.ok(failed.auditFailures > 0, "the lifted arm fails the audit");
 	assert.equal(fs.readFileSync(file, "utf8"), before, "the document is untouched");
-	for (const args of [[file, "--audit"], [file, "--audit", "--json"]]) {
+	for (const args of [["--audit-only", liftedModule], ["--audit-only", liftedModule, "--json"]]) {
 		const run = runCli(...args);
 		assert.equal(run.status, 1, run.stdout + run.stderr);
-		assert.doesNotMatch(run.stdout, /✓/, "no check mark on a failed audit");
-		assert.equal(fs.readFileSync(file, "utf8"), before, `${args.slice(1).join(" ")}: nothing written`);
+		assert.doesNotMatch(run.stdout, /✓|audit passed/, "no pass on a failed audit");
 	}
-	assert.match(runCli(file, "--audit").stdout, /✗ .*fixture\.html: not written \(audit failed: \d+ problems?\)/);
-	const delegated = spawnSync(process.execPath, [path.join(HERE, "..", "build.mjs"), "--build-hero", file, "--audit"], { encoding: "utf8", env: { ...process.env, OPENSSL_CONF: "/dev/null" } });
-	assert.equal(delegated.status, 1, delegated.stdout + delegated.stderr);
-	assert.doesNotMatch(delegated.stdout, /✓/);
-	assert.equal(fs.readFileSync(file, "utf8"), before, "build.mjs --build-hero --audit: nothing written");
-	// Without --audit the audit never runs, so the same module still builds, and a clean --audit still writes.
+	assert.match(runCli("--audit-only", liftedModule).stdout, /audit failed: \d+ problems?/);
+	// Without the audit the same module still builds, and a clean audited build still writes.
 	assert.equal((await buildHeroFile(file)).written, true);
 	const clean = tempArtifact(page(EMPTY_REGION));
-	const ok = runCli(clean, "--audit");
-	assert.equal(ok.status, 0, ok.stdout + ok.stderr);
-	assert.match(ok.stdout, /audit passed[\s\S]*✓ wrote /);
+	const ok = await buildHeroFile(clean, { audit: true });
+	assert.equal(ok.ok, true);
+	assert.equal(ok.written, true);
 	assert.match(fs.readFileSync(clean, "utf8"), /vpk-anatomy-hero:start/);
 });
 
@@ -779,7 +738,7 @@ test("T11 runtime step: in place, idempotent, removed with the last hero, and wi
 	const { anatomyHeroStep } = await import(pathToFileURL(path.join(HERE, "..", "runtime", "anatomy-hero.mjs")).href);
 	const { validateHtmlString } = await import(pathToFileURL(path.join(HERE, "..", "check-html.mjs")).href);
 	const { collectFigureEngineIssues } = await import(pathToFileURL(path.join(HERE, "..", "figures", "check-figures.mjs")).href);
-	assert.deepEqual([anatomyHeroStep.id, [...anatomyHeroStep.kinds], anatomyHeroStep.budgetBytes], ["anatomy-hero", ["template", "demo", "illustration", "artifact"], 40960]);
+	assert.deepEqual([anatomyHeroStep.id, [...anatomyHeroStep.kinds], anatomyHeroStep.budgetBytes], ["anatomy-hero", ["demo", "illustration", "artifact"], 40960]);
 	assert.equal("build" in anatomyHeroStep, false, "two blocks, not one marked block (pipeline T-P5 skips it)");
 	// Every flag pair a hero can reach (kit L(…, { flow: true }) and D(…, { pulse: true })); the worst case is both.
 	for (const flags of [{}, { flow: true }, { pulse: true }, { flow: true, pulse: true }]) {
@@ -804,27 +763,18 @@ test("T11 runtime step: in place, idempotent, removed with the last hero, and wi
 	assert.equal(refreshAnatomyRuntime(page("")), page(""), "inert without heroes");
 });
 
-test("T12 ws1 round trip: a block comment on the hero root resolves exact after a rebuild", async t => {
-	const stampPath = path.join(HERE, "..", "review", "stamp.mjs");
-	if (!fs.existsSync(stampPath)) return t.skip("ws1 review/stamp.mjs is not present yet");
-	const { stampBlocks, parseDocument } = await import(pathToFileURL(stampPath).href);
-	const { buildTextIndex, createBlockAnchor, resolveAnchor } = await import(pathToFileURL(path.join(HERE, "..", "review", "anchor.mjs")).href);
-	const { buildHeroFile } = await load("build-hero.mjs");
-	const file = tempArtifact(page(EMPTY_REGION));
-	await buildHeroFile(file);
-	const stamped = stampBlocks(fs.readFileSync(file, "utf8"), { seed: "anatomy-t12" });
-	const rootTag = stamped.html.match(/<div data-vpk-engine="anatomy-hero"[^>]*>/)[0];
-	const id = rootTag.match(/data-vpk-id="([^"]+)"/)?.[1];
-	assert.ok(id, "ws1 stamps the hero root (data-vpk-block / data-vpk-engine)");
-	const region = stamped.html.match(/<!-- vpk-anatomy-hero:start[\s\S]*?<!-- vpk-anatomy-hero:end[^>]*-->/)[0];
-	assert.equal(count(region, "data-vpk-id="), 1, "data-vpk-review-ignore keeps the plate, SVG and legend unstamped");
-	const doc = parseDocument(stamped.html);
-	const anchor = createBlockAnchor(buildTextIndex(doc.querySelector("main")), doc.querySelector(`[data-vpk-id="${id}"]`));
-	fs.writeFileSync(file, stamped.html);
-	assert.equal((await buildHeroFile(file)).changed, false, "rebuild keeps the stamped root byte-exact");
-	const rebuilt = fs.readFileSync(file, "utf8");
-	const restamped = stampBlocks(rebuilt, { seed: "anatomy-t12-again", ledger: { blocks: stamped.blocks } });
-	assert.equal(restamped.html.match(/<div data-vpk-engine="anatomy-hero"[^>]*>/)[0], rootTag, "re-stamping is a no-op for the root id");
-	const after = parseDocument(restamped.html);
-	assert.equal(resolveAnchor(buildTextIndex(after.querySelector("main")), anchor).status, "exact");
+// K13 in dark: a hero solid stands on the page, so every side it shows is at or above the page tone (it was the sunken surface,
+// below the page, which read as a hole), in the light order: top > near (shade-3) > far (shade-2) > shade-1 > deepest (shade-0).
+test("T2c dark sides: every anatomy side is at or above the page in dark, stepping down from the top in the light order", async () => {
+	const { ANATOMY_TOKEN_MAP, ANATOMY_DARK_TOKEN_MAP, FIGURE_FACE_ROLES } = await load("tokens.mjs");
+	for (const theme of ["light", "dark"]) {
+		const map = theme === "dark" ? { ...ANATOMY_TOKEN_MAP, ...ANATOMY_DARK_TOKEN_MAP } : ANATOMY_TOKEN_MAP;
+		const steps = ["top", "shade-3", "shade-2", "shade-1", "shade-0"].map(name => [name, themeValue(map[name], theme)]);
+		for (let i = 1; i < steps.length; i++) assert.ok(luminance(steps[i - 1][1]) > luminance(steps[i][1]), `${theme}: ${steps[i - 1][0]} ${steps[i - 1][1]} > ${steps[i][0]} ${steps[i][1]}`);
+		if (theme === "dark") {
+			const page = themeColor("--paper", "dark");
+			for (const [name, hex] of steps) assert.ok(luminance(hex) >= luminance(page), `dark: ${name} ${hex} is at or above the page ${page}`);
+			for (const role of ["sideFar", "sideDeep"]) assert.ok(luminance(themeValue(FIGURE_FACE_ROLES.dark[role], "dark")) >= luminance(page), `dark ${role} is at or above the page`);
+		}
+	}
 });

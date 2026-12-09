@@ -1,8 +1,8 @@
 # Anti-patterns
 
-Owner of document and figure failure modes for [SKILL.md](../SKILL.md). Load when you draft any document, and again before you show a figure.
+Owner of content and figure failure modes for [SKILL.md](../SKILL.md). Load when you draft steps, and again before you show a figure.
 
-Contents: [1. Emptiness: every paragraph does work](#1-emptiness-every-paragraph-does-work) · [2. Fabrication: every number has a source](#2-fabrication-every-number-has-a-source) · [3. Mimicry: inherit the genre’s substance, not its surface](#3-mimicry-inherit-the-genres-substance-not-its-surface) · [4. Excess: a template slot is permission, not a requirement](#4-excess-a-template-slot-is-permission-not-a-requirement) · [5. Source gaps: date every currentness claim](#5-source-gaps-date-every-currentness-claim) · [6. Tone contamination: hold the genre’s register](#6-tone-contamination-hold-the-genres-register) · [7. Figure failures: the corrections users have had to make](#7-figure-failures-the-corrections-users-have-had-to-make) · [Ship only when every row below holds](#ship-only-when-every-row-below-holds)
+Contents: [1. Emptiness: every paragraph does work](#1-emptiness-every-paragraph-does-work) · [2. Fabrication: every number has a source](#2-fabrication-every-number-has-a-source) · [3. Mimicry: inherit the genre’s substance, not its surface](#3-mimicry-inherit-the-genres-substance-not-its-surface) · [4. Excess: a step is permission, not a requirement](#4-excess-a-step-is-permission-not-a-requirement) · [5. Source gaps: date every currentness claim](#5-source-gaps-date-every-currentness-claim) · [6. Tone contamination: hold the genre’s register](#6-tone-contamination-hold-the-genres-register) · [7. Figure failures: the corrections users have had to make](#7-figure-failures-the-corrections-users-have-had-to-make) · [Ship only when every row below holds](#ship-only-when-every-row-below-holds)
 
 
 ## 1. Emptiness: every paragraph does work
@@ -36,17 +36,17 @@ Who supplied a claim decides whether you verify it, render it as given or mark a
 | --- | --- |
 | A status report where every metric is up | Report what slipped and why. |
 | “Drove cross-functional alignment” | Action, scope, result: “Led 3 people migrating 142 tables from pg15 to pg16 in 47 minutes.” |
-| An architecture diagram with every box in the darkest ink | One focal node, the rest demoted ([diagrams](diagrams.md)). |
+| An architecture diagram with every box in the darkest ink | One focal node in the accent, the rest white or the lightest tone ([diagrams](diagrams.md)). |
 | A post-mortem with “Action: improve monitoring” and no root cause | Contributing factors, then root cause, then actions. |
 
 The tell: it passes “looks like the right shape” and fails “is this useful”.
 
-## 4. Excess: a template slot is permission, not a requirement
+## 4. Excess: a step is permission, not a requirement
 
 | Wrong | Right |
 | --- | --- |
-| A resume with 5 projects when 3 are real | Use the 3 real projects. |
-| A one-sentence “Background” section | Merge it into its neighbour or delete it. |
+| Ten steps when the material makes four points | Four steps. |
+| A one-sentence “Background” step | Merge it into its neighbour or delete it. |
 | A 9-item list where 3 matter | Keep the 3. |
 | A 200-line code block | Show the diff or the 10 relevant lines and link the file. |
 
@@ -68,7 +68,7 @@ Who supplied a claim decides whether you verify it, render it as given or mark a
 | Wrong | Right |
 | --- | --- |
 | “Dear Sir/Madam, We’re SO excited…” | One register throughout. |
-| “I’m passionate about delighting customers!” in a resume | Facts and results. |
+| “We’re thrilled to share these amazing results!” in an operations review | Facts and results. |
 | “The on-call engineer should have…” | Describe what the process allowed. |
 | “This stock will moon” | Evidence and targets. |
 | “In the rapidly evolving landscape of…” | Cut it. |
@@ -107,7 +107,7 @@ Spot these in captured light and dark frames before the user does. [Verification
 | Every paragraph does work | [§ 1](#1-emptiness-every-paragraph-does-work) |
 | Every number you added has a primary source; supplied numbers render as given | [§ 2](#2-fabrication-every-number-has-a-source) |
 | It reads like a real example of its genre | [§ 3](#3-mimicry-inherit-the-genres-substance-not-its-surface) |
-| Every slot earns its space | [§ 4](#4-excess-a-template-slot-is-permission-not-a-requirement) |
+| Every step earns its place | [§ 4](#4-excess-a-step-is-permission-not-a-requirement) |
 | Currentness claims you added carry a version or a check date | [§ 5](#5-source-gaps-date-every-currentness-claim) |
 | The register holds end to end | [§ 6](#6-tone-contamination-hold-the-genres-register) |
 | No figure failure shows in light or dark frames | [§ 7](#7-figure-failures-the-corrections-users-have-had-to-make) |

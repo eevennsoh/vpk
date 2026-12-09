@@ -8,14 +8,14 @@ const {
 test("GET /api/vpk-html/notes forwards the page query param", async (t) => {
 	const { GET } = await loadBundledRoute(t, "notes/route.ts");
 	const requests = mockBackendFetch(t, () => new Response(
-		JSON.stringify({ notes: "Presenter reminder" }),
+		JSON.stringify({ notes: "Presenter reminder", revision: 4 }),
 		{ headers: { "Content-Type": "application/json" }, status: 200 },
 	));
 
 	const response = await GET(new Request("http://localhost/api/vpk-html/notes?page=assets%2Fdemos%2Fdemo.html"));
 
 	assert.equal(response.status, 200);
-	assert.deepEqual(await response.json(), { notes: "Presenter reminder" });
+	assert.deepEqual(await response.json(), { notes: "Presenter reminder", revision: 4 });
 	assert.deepEqual(requests, [{
 		body: "",
 		contentType: "application/json",
@@ -44,13 +44,14 @@ test("PUT /api/vpk-html/notes rejects malformed JSON before proxying", async (t)
 	assert.equal(requests.length, 0);
 });
 
-test("PUT /api/vpk-html/notes forwards the page query param and body", async (t) => {
+test("PUT /api/vpk-html/notes forwards the page query param, the text and its revision, and the host's answer", async (t) => {
 	const { PUT } = await loadBundledRoute(t, "notes/route.ts");
+	const answer = { stored: false, notes: "Newer text", revision: 5 };
 	const requests = mockBackendFetch(t, () => new Response(
-		JSON.stringify({ ok: true }),
+		JSON.stringify(answer),
 		{ headers: { "Content-Type": "application/json" }, status: 200 },
 	));
-	const body = { notes: "Presenter reminder" };
+	const body = { notes: "Presenter reminder", revision: 4 };
 
 	const response = await PUT(new Request("http://localhost/api/vpk-html/notes?page=assets%2Fdemos%2Fdemo.html", {
 		body: JSON.stringify(body),
@@ -59,7 +60,7 @@ test("PUT /api/vpk-html/notes forwards the page query param and body", async (t)
 	}));
 
 	assert.equal(response.status, 200);
-	assert.deepEqual(await response.json(), { ok: true });
+	assert.deepEqual(await response.json(), answer);
 	assert.deepEqual(requests, [{
 		body: JSON.stringify(body),
 		contentType: "application/json",

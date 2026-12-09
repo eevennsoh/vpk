@@ -6,9 +6,8 @@
 // `figure { display: flex !important; align-items: center !important; … }`) would otherwise shrink
 // the stage to the SVG's 300 px intrinsic width. `!important` at (0,2,0) beats both, and the
 // stretched children keep the stage full width even if a stronger host rule keeps the plate a
-// flex column. The SVG rule stays at zero specificity, so a host may cap it: slides.html's
-// `svg { max-height: 105mm; width: auto }` makes it narrower than the stage, and `margin-inline:
-// auto` centres it there (the runtime's deck fit then sizes it to the slide). The reduced-motion rule is the other deliberate
+// flex column. The SVG rule stays at zero specificity, so a host may cap it, and `margin-inline:
+// auto` centres it when a cap makes it narrower than the stage. The reduced-motion rule is the other deliberate
 // exception: styles.css sets `body[data-vpk-motion] * { transition-duration: 200ms !important }`
 // under reduce, and with the initial `transition-property: all` that would glide every SMIL landing
 // and runtime transform/d write for 200 ms. Same specificity, also !important, later in the
@@ -21,15 +20,14 @@
 // --muted-text alone is 4.44:1 in light, so the plate colour is --muted-text pulled 20% towards
 // --ink (5.4:1 light, 9.8:1 dark). That is the anatomy plate's muted colour: ws4b tokens.mjs mixes
 // towards --body-text, which has the same value as --ink in both themes.
-// Narrow stages (G2 J4): the SVG scales with its box, so the 11-unit callout text renders near 4 px on a
-// phone. At up to 720 px wide a figure that carries `data-vpk-iso-narrow` hides its callouts (the labels and the
-// dimension notes, whose text moves to the legend; arrow annotations stay), shows the
-// numbered tags and the HTML legend, and widens the svg by the crop the emitter wrote (`--vpk-iso-crop-w`,
-// `--vpk-iso-crop-x`) inside the clipped stage, so the empty label gutters fall outside it and the scene is
-// drawn about twice as large. The rules are scoped to `.vpk-iso-stage` (the lightbox clone keeps its
-// labels), gated on `screen` (print keeps them), and keyed on the attribute (a figure built before tags
-// existed keeps its labels). A viewport query, not a container query: containment on the stage would
-// collapse a plate that a host lays out shrink-to-fit. The kit's one style draws no chrome corners: the frame holds the
+// Narrow stages (G2 J4): the SVG scales with its box, so the 11-unit callout text renders under 11 px once the stage is
+// narrower than the viewBox width. The runtime (runtime.mjs fit, from emit.mjs narrowAttr) marks such a stage `data-vpk-iso-fit` and writes the
+// sizes on it: the callouts hide (the labels, the dimension notes and the scale bar, whose text moves to the legend; arrow
+// annotations stay), the numbered tags and the HTML legend show, the svg takes `--vpk-iso-fw` and `--vpk-iso-fx` inside
+// the clipped stage (the crop the emitter wrote, so the empty label gutters fall outside it, held at the scale where the labels
+// just fit), and the tag discs scale by `--vpk-iso-ftag` so their 16-unit numerals render at 11.5 px (a mark disc's 11-unit
+// numeral 16/11 times more). The rules are scoped to the stage (the lightbox clone keeps its labels) and gated on `screen` (print keeps them).
+// The stage's width, not the viewport's, decides, so the swap follows the label floor in any document layout. The kit's one style draws no chrome corners: the frame holds the
 // drawing, its labels and the readout only (illustrations.md § Style, rule 12).
 // The figcaption keeps the house figcaption style. Author CSS
 // beats presentation attributes, so the dark tone overrides and the active stroke win over the
@@ -60,7 +58,7 @@
 // never gains one, and a landed or printed figure is the neutral art.
 
 import { ACCENT_FACES, ENTRY, NEUTRAL_LINES, REST_MOTION as R, SHADOW } from "./accent.mjs";
-import { DARK_CUT_OVERRIDES, DARK_INK_OVERRIDES, DARK_RECESS_OVERRIDES, DARK_TONE_OVERRIDES, ISO_PRESET } from "./palette.mjs";
+import { DARK_ACCENT_OVERRIDES, DARK_CUT_OVERRIDES, DARK_INK_OVERRIDES, DARK_RECESS_OVERRIDES, DARK_TONE_OVERRIDES, DARK_TURNED_OVERRIDES, ISO_PRESET, TURNED_ACCENT } from "./palette.mjs";
 
 // The sine in-out curve, so the drift and the bob read as a slow pendulum (the 3D sway is a sine too).
 const SINE = "cubic-bezier(0.37, 0, 0.63, 1)";
@@ -91,9 +89,11 @@ const accentCss = [
 
 // Ink parts in dark (palette DARK_INK_OVERRIDES): the top and the far side swap, so the top stays the lightest face. Recesses in
 // dark (DARK_RECESS_OVERRIDES) take tone 1 pulled into the sunken surface, so a well still reads darker than its face; a cutaway's
-// section faces (DARK_CUT_OVERRIDES) the sunken surface pulled towards tone 3. Glow gradients and spectrum rays need no override:
-// their stops and strokes are tokens that the theme switch already repaints.
-const inkCss = Object.entries({ ...DARK_INK_OVERRIDES, ...DARK_RECESS_OVERRIDES, ...DARK_CUT_OVERRIDES }).map(([tone, fill]) => `[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="${tone}"]) { fill: ${fill}; }`).join("\n");
+// section faces (DARK_CUT_OVERRIDES) the sunken surface pulled towards tone 3; a turned part's shine, end and turned accent faces
+// (DARK_TURNED_OVERRIDES) their own dark values; an accent part's near and far sides (DARK_ACCENT_OVERRIDES) a step and two below
+// its top. Glow gradients and spectrum rays need no override: their stops and strokes are
+// tokens that the theme switch already repaints.
+const inkCss = Object.entries({ ...DARK_INK_OVERRIDES, ...DARK_RECESS_OVERRIDES, ...DARK_CUT_OVERRIDES, ...DARK_TURNED_OVERRIDES, ...DARK_ACCENT_OVERRIDES }).map(([tone, fill]) => `[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="${tone}"]) { fill: ${fill}; }`).join("\n");
 
 // A figure with emphasis "ink" or "none" (data-vpk-iso-emphasis on the root) paints no accent: the hovered or selected part and
 // an owned arrow take the ink instead. (0,4,1) and later, so they beat the accent rules above and the blink rule.
@@ -102,6 +102,19 @@ const emphasisCss = [
 	'[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }',
 ].join("\n");
 
+// A turned piece (data-vpk-iso-turned) painted in the accent while it drops or is the tour's step takes the turned accent
+// (palette TURNED_ACCENT), as its focal rest art does: the stripe the paler tint, a flat top a step below it, the flank the accent,
+// the shade and the end the deeper accent, each with its dark value. One set serves the drop and the tour step (an :is() of the
+// two, in tourCss); its turned attribute out-ranks the three face rules wherever it sits. A stripe (tone `shine` or
+// `accent-shine`) out-ranks the flat top rule by its tone; a lit flat face (`face`, `accent-face`) is left to the box rule.
+const turnedAccentCss = on => [
+	`${on} > [data-vpk-iso-role="fill"]:not([data-vpk-iso-tone$=face]) { fill: ${TURNED_ACCENT.flank}; }`,
+	`${on} > [data-vpk-iso-role="shade"] { fill: ${TURNED_ACCENT.shade}; }`,
+	`${on} > [data-vpk-iso-role="top"] { fill: ${TURNED_ACCENT.top}; }`,
+	`${on} > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: ${TURNED_ACCENT.shine}; }`,
+	`[data-theme="dark"] ${on} > [data-vpk-iso-role="top"] { fill: ${DARK_TURNED_OVERRIDES["accent-top"]}; }`,
+	`[data-theme="dark"] ${on} > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: ${DARK_TURNED_OVERRIDES["accent-shine"]}; }`,
+];
 const DROP = ".vpk-iso-drop[data-vpk-iso-enter] > *";
 const entryCss = [
 	// A layer that has not started dropping is hidden, with its shadows.
@@ -130,6 +143,10 @@ const OFF = `${TOUR}:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-t
 const FACES = [["top", "top"], ["fill", "light"], ["shade", "dark"]];
 const tourCss = [
 	...FACES.map(([role, face]) => `${ON} > [data-vpk-iso-role="${role}"] { fill: ${ACCENT_FACES[face]}; }`),
+	// In dark the accent's near side and far side take their dark values (DARK_ACCENT_OVERRIDES), boxes and turned parts alike: a
+	// turned flank out-ranks the near side rule by its turned attribute and tone.
+	...[["fill", "accent-face"], ["shade", "accent-shade"]].map(([role, tone]) => `[data-theme="dark"] :is(${DROP}, ${ON}) > [data-vpk-iso-role="${role}"] { fill: ${DARK_ACCENT_OVERRIDES[tone]}; }`),
+	...turnedAccentCss(`:is(${DROP}, ${ON})[data-vpk-iso-turned]`),
 	`${ON} > [data-vpk-iso-received] { fill: ${SHADOW.RECEIVED_ACCENT}; }`,
 	`${ON}${FACELESS} > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }`,
 	`${TOUR} [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }`,
@@ -159,7 +176,7 @@ export const ISO_CSS = `:where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso
 :where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
 [data-vpk-iso-weight="2"] path { stroke-width: 2; }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
-[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: ${DARK_TONE_OVERRIDES.dark}; }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
 [data-theme="dark"] [data-vpk-iso-shadows] { fill: ${SHADOW.DARK_TONE}; }
 [data-theme="dark"] :where([data-vpk-iso-received]) { fill: ${SHADOW.DARK_RECEIVED}; }
@@ -172,9 +189,9 @@ ${entryCss}
 [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
 .vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
 .vpk-iso-plate > * { align-self: stretch; }
-:where(.vpk-iso-plate) { position: relative; padding: 40px 28px 20px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate) { position: relative; color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
 :where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
-:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
 :where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
 :where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
 :where(.vpk-iso-control input) { accent-color: var(--ink); }
@@ -186,21 +203,20 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 :where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
 ${emphasisCss}
-:where(.vpk-iso-plate--manual) { padding: 0; border: 0; border-radius: 0; background: none; }
 :where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
 .vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
+[data-vpk-iso].vpkh-lightbox__visual { width: min(var(--vpk-iso-w), 100% - 48px); }
 :where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
-:where(.vpk-iso-plate--manual > .vpk-iso-plate__foot) { margin-top: 10px; }
 @media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
-@media screen and (max-width: 720px) {
-.vpk-iso-stage svg[data-vpk-iso-narrow] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"]) { display: none; }
-.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag] { display: inline; }
-.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-mark-disc] { transform: scale(var(--vpk-iso-mark-scale, 1.5)); transform-box: fill-box; transform-origin: center; }
-.vpk-iso-stage svg[data-vpk-iso-narrow] [data-vpk-iso-tag-disc] { transform: scale(var(--vpk-iso-tag-scale, 1)); transform-box: fill-box; transform-origin: center; }
-.vpk-iso-stage > svg[data-vpk-iso-narrow] { width: var(--vpk-iso-crop-w, 100%); max-width: none; margin-inline: var(--vpk-iso-crop-x, 0) 0; }
-.vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
-.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: 11px/1.4 var(--font-mono) !important; }
-.vpk-iso-legend span { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; letter-spacing: 0; line-height: 1 !important; }
+@media screen {
+[data-vpk-iso-fit] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { display: none; }
+[data-vpk-iso-fit] [data-vpk-iso-tag] { display: inline; }
+[data-vpk-iso-fit] :is([data-vpk-iso-tag-disc], [data-vpk-iso-mark-disc]) { transform: scale(var(--vpk-iso-ftag)); transform-box: fill-box; transform-origin: center; }
+[data-vpk-iso-fit] [data-vpk-iso-mark-disc] { scale: 1.4545; }
+[data-vpk-iso-fit] > svg[data-vpk-iso] { width: var(--vpk-iso-fw); max-width: none; margin-inline: var(--vpk-iso-fx) 0; }
+[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: inherit !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; letter-spacing: 0; line-height: 1 !important; }
 }
 ${tourCss}
 ${restCss}

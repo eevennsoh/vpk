@@ -53,7 +53,6 @@ export const BLOCK_DEMOS: Record<string, ComponentType> = {
 	gallery: dynamic(() => import("../demos/blocks/gallery-demo"), { ssr: false }),
 	"generative-card": dynamic(() => import("../demos/blocks/generative-card-demo"), { ssr: false }),
 	generative: dynamic(() => import("../demos/blocks/generative-demo"), { ssr: false }),
-	"html-selector": dynamic(() => import("../demos/blocks/html-selector-demo"), { ssr: false }),
 	"jira-activity": dynamic(() => import("../demos/blocks/jira-activity-demo"), { ssr: false }),
 	"jira-at-mention": dynamic(() => import("../demos/blocks/jira-at-mention-demo"), { ssr: false }),
 	"jira-backlog": dynamic(() => import("../demos/blocks/jira-backlog-demo"), { ssr: false }),

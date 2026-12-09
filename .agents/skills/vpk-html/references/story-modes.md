@@ -1,8 +1,8 @@
 # Story modes
 
-The four reading modes of the story explainer. Load when you build, change or test a mode. Back to [SKILL.md](../SKILL.md).
+Owner of the four modes and the document actions: what each mode shows, what it hides, and the values the kit implements. Load when you change or test a mode, or check a mode’s capture. Writing steps that read well in every mode is [authoring detail](authoring-detail.md#write-steps-that-work-in-every-mode). Back to [SKILL.md](../SKILL.md).
 
-Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#copy-the-kit-then-rename-its-mode-ids) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
+Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [live step figures](#live-step-figures-a-flat-chart-answers-like-its-page) · [kit](#the-kit) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
 
 ## One figure, one clock, four ways to read it
 
@@ -13,51 +13,51 @@ Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [kit](#copy-the
 | X Threads | `lifeline` | Lifeline vertical timeline of every step; figure pinned right from 1024px, stacked above the timeline below (the kit does not hide it) | vertical rail |
 | Video | `theater` | one viewport, no scrollbars; Page’s columns from 1024px, figure and timeline only below | horizontal ruler centred at the bottom |
 
-From 1024px every mode shares the columns of [paper system](paper-system.md) § 3; all share its rail and tooltips (§ 5). Switching modes keeps the exact player time. Slides, X Threads and wide Video hide the intro header.
+From 1024px every mode shares the columns of [paper system](paper-system.md) § 3; all share its rail and tooltips (§ 5). Switching modes keeps the exact player time, with one exception: entering Video when the time has run past the player’s `duration` (a hero’s `loop` keeps the clock going after it) seeks to 0, so Video always starts inside its timeline (`video-view.js`). Slides, X Threads and wide Video hide the intro header.
+
+Every mode also carries the document actions in the rail’s tools group, after Sources and before the theme (`story-actions.js`, `story-actions.css`):
+
+| Action | Does | `file://` | http(s) without a host | VPK host (`/api/vpk-html/<page>` answers its notes route) |
+| --- | --- | --- | --- | --- |
+| Notes | toggles a floating panel: the current step’s authored `notes`, following the step in every mode, and the reader’s own notes | shown; reader notes in `localStorage` | shown; `localStorage` | shown; `localStorage` plus `GET`/`PUT /api/vpk-html/notes` |
+| Export to PDF | `window.print()`; the print layer reads every step with a figure still | shown | shown | shown |
+| Download | saves the file as served (a filled Video export island is blanked), named after the file | hidden, inert | shown | shown |
+| Publish to Gist | confirms, posts to `/api/vpk-html/publish-gist`, shows the link or the preflight findings | hidden, inert | hidden, inert | shown |
+
+The notes panel floats beside the control stack (a bottom sheet at 760px and below), so it never moves the figure or the reading line; Escape inside it closes it and returns focus to Notes. Authored notes render as `<aside class="speaker-notes" aria-hidden="true" hidden>` in their step and never show on the page or in print. At 760px and below the controls take two rows: the tools above the modes.
 
 | Use exactly | Avoid |
 | --- | --- |
 | Page, Slides, X Threads, Video (labels); `page`, `carousel`, `lifeline`, `theater` (ids) | Story mode, Deck, Twitter, Thread view, Player; the label as an id; a fifth mode |
-| A mode, when the user asks for a mode | a [presentation](presentation.md) deck, an [x-thread](x-thread.md) post or a [video-export](video-export.md) MP4 |
+| A mode, when the user asks for slides, a thread or a video to watch | a second document, or a [video-export](video-export.md) MP4 nobody asked for |
 
-## Copy the kit, then rename its mode ids
+## Live step figures: a flat chart answers like its page
 
-The kit is repo-only: it lives in `artifacts/vpk-html/eu26-animation-explained/` and `build-explorer.mjs` imports VPK app code (`components/ui-custom/hooks/magnetic-proximity-model.ts`). When that folder is missing, as in a copy installed outside the VPK repository, say a story explainer needs the VPK repository, offer a template page instead, and stop before Phase C.
+A step figure in the flat chart look (a library chart or diagram, or an inline redraw that keeps the flat root) is live on the visible step: the shared chart runtime ([charts § Wire interaction](charts.md#wire-interaction-through-the-inline-chart-runtime)) mounts on it, so pointing at a mark turns it amber with the ink edge and shows its tooltip at the pointer, a tap does the same on touch, and leaving, a tap elsewhere or Escape clears it. Nothing fades and nothing else in the story moves. Iso-kit illustrations and other inline SVG stay stills; an iso still keeps the label floor below all the same (Label size). Wiring: [kit README § Step figures](../scripts/story/README.md#step-figures).
 
-Two rules hold throughout: never edit the originals in `eu26-animation-explained/`, and never run a blanket `sed s/story/page/`, which rewrites `data-vpk-layout="story"`, `layout === 'story'`, class names and APIs. The script below touches only quoted mode ids on lines that name a mode; the kit predates the ids above and still says `story`, `slides`, `twitter`, `video`.
+| Where | The shown flat figure |
+| --- | --- |
+| Page, Slides, X Threads, Video (paused or playing) | live: hover, focus and tap highlight; when the drawing changes (scroll, a slide, the clock) the highlight clears with the drawing it was on |
+| Keyboard | the figure is one Tab stop, the point focused last; Arrow keys walk its points, Home and End jump, Escape clears, Tab leaves. While a point has focus the arrows belong to the figure; anywhere else the story’s arrows change steps as before. A hidden step’s points are `tabindex="-1"` and `aria-hidden`; focus left on a departed drawing moves to the shown one’s point |
+| Assistive technology | the stage is `role="group"` named after the drawing, each point a button named by its `aria-label`, its tooltip its description; a still figure’s stage stays `role="img"` |
+| Label size | the shown drawing’s smallest label renders at 11 px or more at every width, as on its chart page; an iso-kit still is held the same way, by the same scroll region, opening on its accent part and that part’s label, with no Tab stop but the region’s and the stage still `role="img"`. From 1024px the figure card sits 8px clear of the rail lane and the figure column holds a 720px drawing at 11 px whole while the text keeps its 380px, the card’s inline padding giving way from 22px to 4px first, so every step fits from a 1248px window in every mode that sets text beside the figure (1280 × 720 included); narrower, and on phones, the stage scrolls the drawing sideways with the chart runtime’s own scroll region: named “<drawing>, scrolls sideways”, one more Tab stop, arrow keys scroll it, the hint above, the focal mark in view, a keyboard-reached mark brought into view, the offset reset at each step. The hint sits directly above the shown drawing; a phone stage grows to the hint plus the story’s tallest scrolling drawing at 11 px and no more (a chart’s viewBox height, an iso’s painted art plus 2 px either side, the art moved to the band’s middle), so stepping keeps one height |
+| Slides thumbnails, rail thumbnails, print and PDF, video frames | stills: copies taken without `.is-active`, the hit and edge layers or a focus stop; `beforeprint` clears the highlight and print hides every tooltip; a frame rendered by seeking the paused player has no pointer, so no highlight |
+| Reduced motion | unchanged: the figure snaps to each drawing; the highlight is instant |
+| JavaScript off | nothing is live; the story reads exactly as a set of stills |
 
-1. Copy the seven code files (`*.mjs`, `*.js`, `*.css`) in `artifacts/vpk-html/eu26-animation-explained/_layout/` into your artifact’s `_layout/`, and `_figures/build-explorer.mjs` and `_figures/story-content.mjs` into its `_figures/`.
-2. Point the build at your hero module and steps.
-3. From `artifacts/vpk-html/<slug>/`, run the rename script below once.
-4. Add any figure script that reads `dataset.storyMode` or `detail.mode` outside `_figures/`.
-5. Run `node artifacts/vpk-html/<slug>/_figures/build-explorer.mjs` after every edit; it inlines `_layout/*`, the hero region, the accent and code CSS into `<slug>.html`.
-6. Run the [accessibility](accessibility.md#hidden-chrome-is-hidden-and-inert) checks in every mode.
+The tooltip only adds detail: every label and value a step needs is on the drawing at rest.
 
-```sh
-find _layout _figures -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.css' \) -print0 | xargs -0 node -e '
-const fs = require("fs"), ids = { story: "page", slides: "carousel", twitter: "lifeline", video: "theater" };
-const ctx = /\bmodes?\b|[sS]toryMode|setMode|timelineView|data-story-mode|data-timeline-view/;
-for (const f of process.argv.slice(1)) {
-	const src = fs.readFileSync(f, "utf8"), out = src.split("\n").map(l => ctx.test(l) ? l.replace(/(?<!data-vpk-layout=)(["\x27])(story|slides|twitter|video)\1/g, (m, q, id) => q + ids[id] + q) : l).join("\n");
-	if (out !== src) { fs.writeFileSync(f, out); console.log("renamed", f); }
-}'
-find _layout _figures -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.css' \) -print0 | xargs -0 grep -nE "['\"](story|slides|twitter|video)['\"]" | grep -v 'data-vpk-layout="story"'
-# check: a second run prints no "renamed" line; the grep lists only non-mode strings (layout === 'story', piece kinds, as="video")
-# find skips a missing folder or extension with a warning instead of failing on an unmatched glob in zsh or bash
-# proof on a scratch EU26 copy, from the repo root: both suites pass after the rename
-#   cp -R artifacts/vpk-html/eu26-animation-explained output/vpk-html/eu26-renamed && cd output/vpk-html/eu26-renamed  # then run the rename
-#   node _figures/build-explorer.mjs && node --test --test-concurrency=1 _figures/story-layout.behavior.test.mjs _figures/slides-timeline.behavior.test.mjs
-```
+| Wrong | Right | The tell |
+| --- | --- | --- |
+| A second highlight or tooltip written for the story | The chart runtime mounted on the step figure | the story’s amber or tooltip differs from the chart page’s |
+| Every point a Tab stop | One Tab stop per shown figure, arrows inside | Tab walks dozens of marks before the next chapter |
+| The highlight caught in a thumbnail or print still | Copies without `.is-active`; print clears first | an amber mark in the Slides strip or the PDF |
 
-```js
-// <body data-vpk-layout="story" data-vpk-docnav="off" data-vpk-enhancements="off">
-renderStoryShell({ title, description, eyebrow, hero, controls, appearance, sourcesHref, icons, steps });
-// step: { id, title, description, body, time, seconds?, href?, source?, code? }; time is the renderer’s authored position
-root.addEventListener('vpk:story-frame', ({ detail: { index, time, reason, mode } }) => figure.seek(time)); // scroll seeks an exact pose
-root.story.follow();                                                    // once the renderer is ready
-root.story.reflect(index, time, { scroll, previewIndex, playing });     // the figure reports its chapter back
-root.story.getState(); // { mode, index, time, displayIndex, progress, following, reducedMotion, readingLine, stepCount, stepId, suspendedReason }
-```
+## The kit
+
+The kit lives at `.agents/skills/vpk-html/scripts/story/` and is imported, never copied; its [README](../scripts/story/README.md) is the full contract: `buildStory()` fields, step figures, the figure protocol (`vpk:figure-seek`, `vpk:figure-capture`, `vpk:figure-variant`), the layout API (`window.__vpkStory`) and the player (`window.__vpkStoryPlayer`). It is repo-only, because the timeline inlines `components/ui-custom/hooks/magnetic-proximity-model.ts` from the VPK app.
+
+Mode ids are values, not names to search and replace: `data-vpk-layout="story"`, `layout === 'story'`, class names and APIs are not mode ids, so never run a blanket rename over kit or story code.
 
 ## Carousel (Slides): Page above a centred thumbnail strip
 
@@ -79,7 +79,7 @@ CSS blocks here and in [paper system](paper-system.md) hold values only: diff th
 }
 ```
 
-| Part (source footer-timeline.css:555-641) | Value |
+| Part (source story-timeline.css:555-641) | Value |
 | --- | --- |
 | Strip | fixed and centred, bottom `max(16px, env(safe-area-inset-bottom))`, `inline-size: min(var(--story-stage-width), calc(100dvw - 32px))`, `scroll-snap-type: x proximity`, 24px edge fade mask, gap 10px |
 | Item | 120px wide (96px at 760px and below), thumbnail `aspect-ratio: 8 / 5`, radius 5px inside an 8px button |
@@ -127,7 +127,7 @@ Below 1024px the reading column hides and the figure fills the viewport above th
 [data-story-mode="theater"] .story-layout { box-sizing: border-box; block-size: 100svh; padding-block: 16px 12px; display: flex; flex-direction: column; }
 [data-story-mode="theater"] .story-stage { flex: 1 1 0; min-block-size: 220px; }
 @media (min-width: 1024px) {
-	[data-story-mode="theater"] .story-layout { display: grid; grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr); grid-template-rows: minmax(0, 1fr) auto; padding-block: var(--story-figure-inset) 12px; --story-video-centre-shift: calc((var(--eu26-dock-reserve, 0px) + var(--story-rail-room, 0px)) / 2); }
+	[data-story-mode="theater"] .story-layout { display: grid; grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr); grid-template-rows: minmax(0, 1fr) auto; padding-block: var(--story-figure-inset) 12px; --story-video-centre-shift: calc((var(--story-dock-reserve, 0px) + var(--story-rail-room, 0px)) / 2); }
 	[data-story-mode="theater"] .story-reading { grid-column: 1; grid-row: 1; align-self: safe center; max-block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 	[data-story-mode="theater"] .story-stage { grid-column: 2; grid-row: 1; min-block-size: 0; }
 	[data-story-mode="theater"] .story-video-timeline { grid-column: 1 / -1; grid-row: 2; justify-self: center; box-sizing: border-box; inline-size: min(960px, calc(100% - 2 * var(--story-video-centre-shift))); translate: var(--story-video-centre-shift) 0; }
@@ -137,7 +137,7 @@ Below 1024px the reading column hides and the figure fills the viewport above th
 | Part | Value |
 | --- | --- |
 | Ruler | 84px tall; ticks 14px, intermediate ticks 8px (every 4th is full); mono 10px stamps every 5 seconds; elapsed/total mono 11px, `aria-hidden` |
-| Generate video | inside the timeline row after Fullscreen; `--ill-accent` fill, `--ill-accent-ink` text, 44px tall, 14px inline padding, its own progress label |
+| Generate video | only when the served copy’s `data-vpk-video-export` island names an endpoint, otherwise `hidden` and `inert` with its status and download; inside the timeline row after Fullscreen; `--ill-accent` fill, `--ill-accent-ink` text, 44px tall, 14px inline padding, its own progress label |
 | Removed | title bar, chapter line, visible status line; `aria-valuetext` names time and chapter, `role="status"` is visually hidden |
 | Below 880px height | step padding 12px, h2 28px, summary 15px/1.55, body 13px/1.65, code 11px/1.55, code caption hidden; every chapter fits beside the figure from 1280 × 720 |
 

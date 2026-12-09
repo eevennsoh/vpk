@@ -53,7 +53,7 @@ test("block size: one block within ISO_BUDGET_BYTES, built by the registry step"
 });
 
 test("the block carries the style's CSS and runtime: frame, tags, marks, pale tone and the select blink", () => {
-	for (const piece of ["vpk-iso-plate--manual", "vpk-iso-frame", "data-vpk-iso-blink", "vpk-iso-tag-scale", "vpk-iso-mark-scale", "iso-tone=\"pale\"", "blink"]) assert.ok(BLOCK.includes(piece), piece);
+	for (const piece of ["vpk-iso-plate--manual", "vpk-iso-frame", "data-vpk-iso-blink", "--vpk-iso-ftag", "data-vpk-iso-fit", "iso-tone=\"pale\"", "blink"]) assert.ok(BLOCK.includes(piece), piece);
 	assert.ok(BLOCK.includes(isoStyleTag()));
 	assert.ok(isoStyleTag().includes(ISO_CSS));
 });
@@ -71,7 +71,6 @@ test("only the kit scope is renamed: the frame loop keeps its names (the spec's 
 	for (const kept of ["function createFrameLoop(", "function getFrameLoop(", "gen&&run()", "window.vpkIso??=kit.createIsoRuntime(window,getFrameLoop(window),kit)"]) assert.ok(SCRIPT.includes(kept), kept);
 	assert.equal(count(SCRIPT, "function createIsoRuntime("), 0, "kit locals are renamed");
 	assert.match(SCRIPT, /return\{createIsoRuntime:[\w$]+,hull:[\w$]+,padHull:[\w$]+,parsePolyPath:[\w$]+,parseVec:[\w$]+,topmostHit:[\w$]+,blink:[\w$]+,tagLines:[\w$]+,mountStates:[\w$]+,mountTour:[\w$]+,partPoly:[\w$]+\}/);
-	assert.ok(SCRIPT.includes('querySelectorAll(".slide")') && SCRIPT.includes("maxHeight"), "the deck fit ships in the block");
 });
 
 function fakeWindow() {

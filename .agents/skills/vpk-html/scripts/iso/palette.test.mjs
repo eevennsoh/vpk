@@ -49,7 +49,8 @@ function allPaints() {
 	const preset = ISO_PRESET;
 	const values = [];
 	for (const focal of [false, true]) for (const active of [false, true]) {
-		for (const role of Object.values(rolesFor({ focal, active }))) values.push(role.fill ?? role.stroke);
+		// A role is one paint, or (the cavity steps, the turned faces) a map of faces, each one paint.
+		for (const role of Object.values(rolesFor({ focal, active }))) values.push(...(typeof (role.fill ?? role.stroke) === "string" ? [role.fill ?? role.stroke] : Object.values(role).map(step => step.fill)));
 	}
 	values.push(preset.edge, preset.crease, preset.mark, preset.guide.stroke, preset.leader, preset.label.fill, ACCENT_FACES.edge, preset.ink, preset.paper);
 	return values;
@@ -124,7 +125,7 @@ test("DARK_TONE_OVERRIDES are the CSS dark rules, keyed by data-vpk-iso-tone", (
 		// Also on a bare svg[data-vpk-iso] (the lightbox shows the SVG outside its plate).
 		assert.ok(ISO_CSS.includes(`[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="${tone}"]) { fill: ${value}; }`), tone);
 	}
-	assert.deepEqual(DARK_TONE_OVERRIDES, { top: "var(--ill-tone2)", dark: "var(--surface-sunken)" });
+	assert.deepEqual(DARK_TONE_OVERRIDES, { top: "var(--ill-tone2)", dark: "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))" });
 });
 
 test("stroke set and roles (R3, rule 4): 1 px edges, a 1.5 px paper ring; the accent focal keeps the neutral line work at rest", () => {
@@ -269,4 +270,64 @@ test("ink emphasis: a focal part keeps its faces with a 2 px ink outline; no acc
 	for (const role of Object.values(ink)) assert.equal(isAccentPaint(role.fill ?? role.stroke), false);
 	assert.deepEqual(rolesFor({ focal: true, emphasis: "accent" }), rolesFor({ focal: true }), "accent is the default");
 	assert.match(ISO_CSS, /svg\[data-vpk-iso-emphasis\] \.is-active > \[data-vpk-iso-role="edge"\] \{ stroke: var\(--ill-line\); \}/);
+});
+
+// The fill a face with `fill` and `tone` resolves to in a theme: in dark, the CSS override keyed on its tone name when there is one.
+function themedFill({ fill, tone }, tokens, dark) {
+	const rule = dark ? ISO_CSS.match(new RegExp(`\\[data-theme="dark"\\] :where\\(\\[data-vpk-engine="iso-kit"\\], svg\\[data-vpk-iso\\]\\) :where\\(\\[data-vpk-iso-tone="${tone}"\\]\\) \\{ fill: ([^;]+); \\}`)) : null;
+	return cssColor(rule ? rule[1] : fill, tokens);
+}
+
+test("cutaway inner wall: three steps in each theme, each a visible step from its neighbour, the lit one off the outside's faces, the deepest off the page", async () => {
+	const { CAVITY_STEPS } = await import("./palette.mjs");
+	const light = tokenBlock(":root");
+	const dark = { ...light, ...tokenBlock("[data-theme=\"dark\"]") };
+	const outside = rolesFor({});
+	for (const [theme, tokens, isDark] of [["light", light, false], ["dark", dark, true]]) {
+		const [lit, mid, deep] = ["lit", "mid", "deep"].map(step => themedFill(CAVITY_STEPS[step], tokens, isDark));
+		assert.ok(luminance(lit) > luminance(mid) && luminance(mid) > luminance(deep), `${theme}: lit > mid > deep (${lit} ${mid} ${deep})`);
+		assert.ok(contrast(lit, mid) >= 1.1 && contrast(mid, deep) >= 1.1, `${theme}: each step is visible (${lit} ${mid} ${deep})`);
+		for (const face of [outside.top, outside.fill]) assert.ok(contrast(lit, themedFill(face, tokens, isDark)) >= 1.1, `${theme}: lit ${lit} is off the outside's ${face.tone} face`);
+		assert.ok(contrast(deep, tokens["--paper"]) > 1.05, `${theme}: the deep step ${deep} stands off the page`);
+	}
+});
+
+// A solid standing on the page reads as a solid in dark: its far side (a box's, a prism's, a turned part's shade, and a turned part's
+// end turned the same way) is a tone at or above the page, not a hole below it, and its three faces keep the light order.
+test("dark: a solid's far side stands at or above the page, its three faces run top > near > far, and a turned part's shade and end agree with it", () => {
+	const light = tokenBlock(":root");
+	const dark = { ...light, ...tokenBlock("[data-theme=\"dark\"]") };
+	const plain = rolesFor({});
+	const [top, near, far] = [plain.top, plain.fill, plain.shade].map(face => themedFill(face, dark, true));
+	const page = dark["--paper"];
+	assert.ok(luminance(far) >= luminance(page), `the far side ${far} is at or above the page ${page}`);
+	assert.ok(luminance(top) > luminance(near) && luminance(near) > luminance(far), `top ${top} > near ${near} > far ${far}`);
+	assert.ok(contrast(near, far) >= 1.05, `the far side is a visible step below the near side (${contrast(near, far).toFixed(2)}:1)`);
+	for (const face of [plain.end, plain.turned.shade, plain.turned.end]) assert.equal(themedFill(face, dark, true), far, `a turned ${face.tone} face agrees with the box's far side`);
+	// The tour hands a focal part that is not the step back to the same far side.
+	assert.ok(ISO_CSS.includes(`[data-vpk-iso-role="shade"] { fill: ${DARK_TONE_OVERRIDES.dark}; }`), "the tour's neutral far side");
+	// A hollow's deep inner wall is below the surface and stays below the page.
+	assert.ok(luminance(themedFill({ fill: "var(--ill-tone3)", tone: "deep" }, dark, true)) < luminance(page), "a hollow's deep wall is below the page");
+});
+
+// The accent box turns the same way as its neighbours in dark: the top the saturated accent, the near side a step below it and the far
+// side its darkest face, at rest and while it drops or is the tour's step.
+test("dark: an accent box's top is the saturated accent and its far side its darkest face, at rest and in the drop and tour", () => {
+	const light = { ...tokenBlock(":root"), "--ill-accent": ACCENT.light.accent };
+	const dark = { ...light, ...tokenBlock("[data-theme=\"dark\"]"), "--ill-accent": ACCENT.dark.accent };
+	const focal = rolesFor({ focal: true });
+	for (const [theme, tokens, isDark] of [["light", light, false], ["dark", dark, true]]) {
+		const [top, near, far] = [focal.top, focal.fill, focal.shade].map(face => themedFill(face, tokens, isDark));
+		assert.equal(top, tokens["--ill-accent"], `${theme}: the top is the saturated accent`);
+		assert.ok(luminance(far) < luminance(top) && luminance(far) < luminance(near), `${theme}: the far side ${far} is the darkest face (top ${top}, near ${near})`);
+		if (isDark) assert.ok(luminance(top) > luminance(near) && luminance(near) > luminance(far), `dark: top ${top} > near ${near} > far ${far}`);
+		// An accent recess, cut face or inner wall is the far side's tone, below the faces it is cut into.
+		for (const face of [focal.recess, focal.cut, focal.cavity.deep]) assert.equal(themedFill(face, tokens, isDark), far, `${theme}: an accent ${face.tone} is the far side`);
+	}
+	// The drop and the tour paint the same dark near and far sides by role.
+	for (const [role, face] of [["fill", focal.fill], ["shade", focal.shade]]) {
+		const rule = ISO_CSS.split("\n").find(line => line.startsWith('[data-theme="dark"] :is(.vpk-iso-drop') && line.includes(`> [data-vpk-iso-role="${role}"] { fill:`) && !line.includes("turned"));
+		assert.ok(rule, `a dark drop and tour rule for ${role}`);
+		assert.equal(cssColor(/fill: ([^;]+);/.exec(rule)[1], dark), themedFill(face, dark, true), `the dropping ${role} matches the rest art`);
+	}
 });

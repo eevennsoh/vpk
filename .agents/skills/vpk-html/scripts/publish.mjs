@@ -3,7 +3,7 @@
  * preflight that --github also runs (ws6 §5.5, integration K24).
  *
  *   node scripts/build.mjs --publish <artifacts|gist> <file> [--confirm] [--access private|open|shared]
- *     [--name <t>] [--description <t>] [--new] [--public|--private] [--include-review] [--allow-local-paths]
+ *     [--name <t>] [--description <t>] [--new] [--public|--private] [--allow-local-paths]
  *
  * Without --confirm nothing is published: the preflight, the viewer check (Artifacts) and
  * the plan are printed. Every side effect goes through `deps` (C15), so tests never launch
@@ -90,7 +90,7 @@ export function readDocumentMeta(html) {
 }
 
 // P1–P6 on the HTML with data: URIs blanked (length-preserving, so offsets stay true).
-export function prepublishScan(html, { includeReview = false, allowLocalPaths = false, label = "document", weightWarnings = null } = {}) {
+export function prepublishScan(html, { allowLocalPaths = false, label = "document", weightWarnings = null } = {}) {
 	const findings = [];
 	const add = (id, rule, severity, message) => findings.push({ id, rule, severity, message });
 	const stripped = String(html).replace(/\bdata:[^"')\s]+/g, blank);
@@ -106,12 +106,10 @@ export function prepublishScan(html, { includeReview = false, allowLocalPaths = 
 	const reviewRaw = extractJsonScript(String(html), "data-vpk-review");
 	if (reviewRaw !== null) {
 		let comments = null;
-		try { comments = parseJsonIsland(reviewRaw)?.comments; } catch { add("P4", "review-data", includeReview ? "warning" : "error", "the data-vpk-review island is not valid JSON"); }
-		if (Array.isArray(comments) && comments.length > 0) {
-			add("P4", "review-data", includeReview ? "warning" : "error", includeReview
-				? `publishing ${comments.length} embedded review comment${comments.length === 1 ? "" : "s"} (--include-review)`
-				: `${comments.length} embedded review comment${comments.length === 1 ? "" : "s"} would be published; strip them (--strip-review) or pass --include-review`);
-		}
+		// Documents from the retired review runtime can still carry this island; nothing publishes it.
+		const refuse = detail => add("P4", "review-data", "error", `${detail}; remove the <script type="application/json" data-vpk-review> island from the document before publishing`);
+		try { comments = parseJsonIsland(reviewRaw)?.comments; } catch { refuse("the data-vpk-review island is not valid JSON"); }
+		if (Array.isArray(comments) && comments.length > 0) refuse(`${comments.length} embedded review comment${comments.length === 1 ? "" : "s"} would be published`);
 	}
 	const gaps = String(html).split("[DATA NEEDED:").length - 1;
 	if (gaps > 0) add("P5", "data-needed", "warning", `${gaps} [DATA NEEDED: …] marker${gaps === 1 ? "" : "s"} remain`);
@@ -120,7 +118,7 @@ export function prepublishScan(html, { includeReview = false, allowLocalPaths = 
 }
 
 // --publish runs steps 1–4; --github has already run step 1 (target "github").
-export async function runPreflight(file, { target = null, includeReview = false, allowLocalPaths = false } = {}, deps = {}) {
+export async function runPreflight(file, { target = null, allowLocalPaths = false } = {}, deps = {}) {
 	const d = { ...defaultPublishDeps(), ...deps };
 	const abs = path.resolve(file);
 	const label = relPath(abs);
@@ -154,7 +152,7 @@ export async function runPreflight(file, { target = null, includeReview = false,
 	let sizeMessages = [];
 	try { sizeMessages = (await d.weightWarnings(html, { label })) ?? []; }
 	catch (problem) { add("P6", "size", "warning", `size budget unavailable (${problem?.code ?? problem?.message ?? problem})`); }
-	findings.push(...prepublishScan(html, { includeReview, allowLocalPaths, label, weightWarnings: () => sizeMessages }));
+	findings.push(...prepublishScan(html, { allowLocalPaths, label, weightWarnings: () => sizeMessages }));
 	return { ok: findings.every(item => item.severity !== "error"), findings, skipped };
 }
 
@@ -286,7 +284,7 @@ export async function runPublish(args = {}, deps = {}) {
 	if (!args.file || !d.fs.existsSync(path.resolve(args.file))) { d.error(`--publish ${args.target} needs an existing file (got ${args.file ?? "nothing"})`); return 2; }
 	if (args.access && !ACCESS_LEVELS.includes(args.access)) { d.error(`--access must be one of ${ACCESS_LEVELS.join(", ")}`); return 2; }
 	const file = path.resolve(args.file);
-	const preflight = await runPreflight(file, { target: args.target, includeReview: args.includeReview, allowLocalPaths: args.allowLocalPaths }, d);
+	const preflight = await runPreflight(file, { target: args.target, allowLocalPaths: args.allowLocalPaths }, d);
 	d.log(formatPreflight(preflight));
 	if (!preflight.ok) return 1;
 	const html = String(d.fs.readFileSync(file, "utf8"));

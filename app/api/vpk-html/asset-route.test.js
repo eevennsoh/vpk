@@ -58,14 +58,14 @@ test("GET /api/vpk-html/*assetPath preserves nested asset path and query", async
 	));
 
 	const response = await GET(
-		new Request("http://localhost/api/vpk-html/assets/demos/demo-one-pager.html?theme=dark"),
-		{ params: Promise.resolve({ assetPath: ["assets", "demos", "demo-one-pager.html"] }) },
+		new Request("http://localhost/api/vpk-html/assets/demos/demo-diagram-tree.html?theme=dark"),
+		{ params: Promise.resolve({ assetPath: ["assets", "demos", "demo-diagram-tree.html"] }) },
 	);
 
 	assert.equal(response.status, 200);
 	assert.match(await response.text(), /Demo/u);
 	assert.deepEqual(requests, [{
 		method: "GET",
-		url: "http://backend.local/api/vpk-html/assets/demos/demo-one-pager.html?theme=dark",
+		url: "http://backend.local/api/vpk-html/assets/demos/demo-diagram-tree.html?theme=dark",
 	}]);
 });

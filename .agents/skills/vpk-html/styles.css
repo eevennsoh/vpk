@@ -40,10 +40,10 @@
 	--meta-text: #6b6e76;
 	--review-meta: #6b6e76;
 	--heat0: #f0f1f2;
-	--heat1: #dddee1;
-	--heat2: #8c8f97;
-	--heat3: #6b6e76;
-	--heat4: #505258;
+	--heat1: #b7b9be;
+	--heat2: #505258;
+	--heat3: #3b3d42;
+	--heat4: #1e1f21;
 	--link: #292a2e;
 	--link-pressed: #292a2e;
 	--selected: #e9f2fe;
@@ -150,11 +150,11 @@
 	--search-focus: #8fb8f6;
 	--meta-text: #96999e;
 	--review-meta: #96999e;
-	--heat0: #303134;
-	--heat1: #4b4d51;
-	--heat2: #63666b;
-	--heat3: #96999e;
-	--heat4: #a9abaf;
+	--heat0: #2b2b2e;
+	--heat1: #3d3f43;
+	--heat2: #a9abaf;
+	--heat3: #bfc1c4;
+	--heat4: #e2e3e4;
 	--link: #cecfd2;
 	--link-pressed: #cecfd2;
 	--selected: #1c2b42;
@@ -252,22 +252,6 @@
 	}
 }
 
-@keyframes vpk-slide-in {
-	from {
-		opacity: 0;
-		transform: var(--vpk-slide-enter-from, translateX(24px));
-	}
-	to {
-		opacity: 1;
-		transform: var(--vpk-slide-enter-to, translateX(0));
-	}
-}
-
-@keyframes vpk-slide-out {
-	from { opacity: 1; }
-	to { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 	from { stroke-dashoffset: var(--vpk-draw-length, 1); }
 	to { stroke-dashoffset: 0; }
@@ -359,9 +343,147 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
+}
+
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
+/* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
+   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
+   outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
+   hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
+   leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
+   drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+	transition:
+		fill 140ms var(--ease-out),
+		stroke 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
+	fill: var(--ill-accent);
+	pointer-events: visibleFill;
+	stroke: var(--ill-line);
+	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
+	stroke-width: 1;
+	stroke-linejoin: round;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+	stroke-width: 2.5;
+}
+
+/* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
+.vpk-chart [data-vpk-casing] {
+	fill: none;
+	pointer-events: none;
+	stroke: transparent;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
+	stroke: var(--ill-line);
+	stroke-width: 4.5;
+}
+
+/* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
+   of that point's ink edge, or of a line's or cell's casing and accent stroke, so a mark drawn later never covers half of the
+   cue where marks touch. Geometry and stroke width come from the mark; the paint is set here, never a fill or the pointer. */
+.vpk-chart [data-vpk-edge] {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--ill-line);
+}
+
+.vpk-chart [data-vpk-edge="accent"] {
+	stroke: var(--ill-accent);
+}
+
+/* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
+   neighbours leave, without ever covering a mark. */
+.vpk-chart [data-vpk-hit-area] {
+	fill: transparent;
+	pointer-events: all;
+	stroke: none;
+}
+
+/* The pressed-button scale is for HTML buttons; a chart point is an SVG mark and never moves when pressed. */
+.vpk-chart [data-vpk-point]:active {
+	transform: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
+	fill: var(--ill-accent-ink);
+}
+
+/* Everything drawn outside the points (labels, axes, grid, bands, focal outlines) passes the pointer to the marks and hit areas
+   below, so only a point or its hit area ever answers it: a decoration painted over the hit layer would cut a point's target.
+   The hit layer itself passes it too; its areas take it back (pointer-events: all above). */
+.vpk-chart[data-vpk-chart-look="flat"] :not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point]), [data-vpk-hit-area]) {
+	pointer-events: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+
+/* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
+   (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
+   drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
+.chart-figure[data-vpk-scroll]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+.chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
+	align-self: stretch;
+	left: 0;
+	max-width: none;
+	position: sticky;
+}
+
+.vpk-chart-scroll-hint {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 0 0 8px;
+	text-align: left;
+}
+
+.vpk-chart-scroll-hint[hidden],
+.chart-figure[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back,
+.chart-figure[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on {
+	display: none;
 }
 
 .vpk-chart-draw {
@@ -399,10 +521,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -444,9 +568,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 a,
 button,
 summary,
-[role="button"],
-.toc a,
-.demo-row {
+[role="button"] {
 	transition:
 		background-color var(--vpk-dur-fast) var(--ease-out),
 		border-color var(--vpk-dur-fast) var(--ease-out),
@@ -458,8 +580,7 @@ summary,
 }
 
 button:active,
-[role="button"]:active,
-.demo-row:active {
+[role="button"]:active {
 	transform: scale(0.97);
 }
 
@@ -475,11 +596,6 @@ button:active,
 	body[data-vpk-motion] *::after {
 		animation-duration: 200ms !important;
 		transition-duration: 200ms !important;
-	}
-
-	body[data-vpk-motion] .slide.is-active,
-	body[data-vpk-motion] .slide.is-leaving {
-		transform: var(--vpk-slide-enter-to, none) !important;
 	}
 
 	.vpk-chart-draw {
@@ -518,17 +634,7 @@ button:active,
 }
 
 /* algebrica component vocabulary */
-/* Prose rhythm scale: base 8px. Eyebrow gap 40, heading after content 48/40/32,
-   heading bottom 32/24/16, paragraph gap 24, section gap 56. */
-.post-header {
-	margin-bottom: 56px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
+.eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
 	font-size: 12px;
@@ -537,117 +643,6 @@ button:active,
 	line-height: 1.4;
 	margin-bottom: 40px;
 	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 28px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 56px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 56px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 26px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 32px;
-	text-align: left;
-}
-
-.post-section h3 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 19px;
-	font-weight: 500;
-	line-height: 1.35;
-	margin: 0 0 24px;
-	text-align: left;
-}
-
-.post-section h4,
-.post-section h5,
-.post-section h6 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 16px;
-	text-align: left;
-}
-
-.post-section > * + h2 {
-	margin-top: 48px;
-}
-
-.post-section > * + h3 {
-	margin-top: 40px;
-}
-
-.post-section > * + h4,
-.post-section > * + h5,
-.post-section > * + h6 {
-	margin-top: 32px;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 24px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
 }
 
 a,
@@ -663,15 +658,8 @@ a:hover {
 	color: var(--ink);
 }
 
-.post-content a,
-.post-section a,
-.prose a,
 article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
+.module-index-post__title a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
@@ -679,62 +667,32 @@ article a,
 	text-underline-offset: 4px;
 }
 
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
 article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
+.module-index-post__title a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
 article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
+.module-index-post__title a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
 .eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
 .sidebar-list a,
 .sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
+footer a {
 	text-decoration-line: none;
 }
 
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
 .eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
 .sidebar-list a:hover,
 .sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
+footer a:hover {
 	color: var(--muted-text);
 }
 
@@ -746,8 +704,7 @@ button:focus-visible,
 	outline: 0;
 }
 
-table,
-.kami-table {
+table {
 	border: 1px solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
@@ -759,9 +716,7 @@ table,
 }
 
 th,
-td,
-.kami-table th,
-.kami-table td {
+td {
 	border: 1px solid var(--rule);
 	padding: 8px 12px;
 	text-align: center;
@@ -769,27 +724,21 @@ td,
 	white-space: nowrap;
 }
 
-th,
-.kami-table th {
+th {
 	background: var(--table-header);
 	font-weight: 500;
 }
 
-figure,
-.pb-svg {
+figure {
+	align-items: center;
 	display: flex;
+	flex-direction: column;
 	justify-content: center;
 	margin: 0 0 30px;
 	text-align: center;
 }
 
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
+figure > svg {
 	display: block;
 	height: auto;
 	max-width: 100%;
@@ -802,20 +751,6 @@ figcaption {
 	margin-top: 12px;
 	max-width: 62ch;
 	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
 }
 
 .module-index__title {
@@ -892,134 +827,6 @@ blockquote .MathJax {
 	white-space: nowrap;
 }
 
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
 button {
 	align-items: center;
 	background: transparent;
@@ -1038,129 +845,18 @@ button {
 		opacity var(--vpk-dur-fast) var(--ease-out);
 }
 
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 40px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
 /* vpk compact page tier */
 @media screen and (max-width: 840px) {
 	html {
 		background: var(--paper-background);
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+	/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+	html body:not([data-vpk-chrome]) {
 		max-width: 100% !important;
 		min-width: 0 !important;
 		overflow-x: hidden;
 		padding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-		width: 100% !important;
-	}
-
-	body[data-vpk-motion="deck"] {
-		max-width: 100% !important;
 		width: 100% !important;
 	}
 
@@ -1173,10 +869,10 @@ button {
 		min-width: 0 !important;
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+	html body:not([data-vpk-chrome]) .page,
+	html body:not([data-vpk-chrome]) .sheet,
+	html body:not([data-vpk-chrome]) .doc-page,
+	html body:not([data-vpk-chrome]) .document-page {
 		padding-left: var(--page-pad-x-compact) !important;
 		padding-right: var(--page-pad-x-compact) !important;
 	}
@@ -1193,11 +889,6 @@ button {
 	pre,
 	code {
 		overflow-wrap: anywhere;
-	}
-
-	.post-section,
-	.post-paragraph-content {
-		text-align: left;
 	}
 }
 

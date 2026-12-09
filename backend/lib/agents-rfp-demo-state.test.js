@@ -46,66 +46,39 @@ test("default RFP demo backend state seeds the current board", () => {
 	assert.equal(state.schedule, null);
 });
 
-test("backend normalization preserves RFP attachment comments", () => {
+test("backend normalization drops legacy qualification exports and keeps drafting output", () => {
+	const state = createDefaultAgentsRfpDemoState();
+	const draft = {
+		id: "generated-rfp-101-response-draft-html",
+		displayName: "RFP-101 response draft.html",
+		ext: "html",
+		source: "generated",
+		previewHtml: "<p>Existing draft</p>",
+	};
+	const legacyExport = {
+		id: "generated-rfp-response-strategy-pdf",
+		displayName: "Acmecorp RFP qualification DACI.pdf",
+		ext: "pdf",
+		source: "generated",
+	};
+	state.workItems["RFP-101"].attachments.push(legacyExport, draft);
+	state.workItems["RFP-101"].attachmentComment = { id: "maya-comment-rfp-101-report-attached" };
+	state.workItems["RFP-101"].generatedAttachment = draft;
+	state.toasts.push({ id: "report-attached", message: "Added PDF to RFP-101." });
+
 	const normalized = normalizeAgentsRfpDemoState({
-		...createDefaultAgentsRfpDemoState(),
-		workItems: {
-			"RFP-101": {
-				status: "RFP Intake",
-				attachments: [],
-				agentAssignmentIds: [],
-				attachmentComment: {
-					id: "maya-comment-rfp-101-report-attached",
-					authorName: "Maya Chen",
-					authorAvatarSrc: "/avatar-user/andrea-wilson/color/asow-service-yellow.png",
-					timestampLabel: "Now",
-					content: "Rovo drafted this comment\nRovo added Acmecorp RFP qualification DACI.pdf back to RFP-101.",
-					attachmentId: "generated-rfp-response-strategy-pdf",
-					attachmentLabel: "Open attachment in Rovo Canvas",
-					attachmentHref: "#rovo-canvas-generated-rfp-response-strategy-pdf",
-				},
-			},
-		},
+		...state,
+		canvas: { open: true },
+		report: { stage: "attached" },
 	});
-	const comment = normalized.workItems["RFP-101"].attachmentComment;
-
-	assert.equal(comment.authorName, "Maya Chen");
-	assert.match(comment.content, /^Rovo drafted this comment\n/u);
-	assert.equal(comment.attachmentHref, "#rovo-canvas-generated-rfp-response-strategy-pdf");
-});
-
-test("backend normalization only keeps valid RFP report versions for canvas handoff", () => {
-	const normalized = normalizeAgentsRfpDemoState({
-		...createDefaultAgentsRfpDemoState(),
-		report: {
-			stage: "refined",
-			currentVersionId: "missing-version",
-			previewHtml: "  <!doctype html><html><body>Report</body></html>  ",
-			versions: [
-				{
-					id: " refined-current-report ",
-					label: "Refined current report",
-					summary: "",
-					createdBy: "Maya",
-					timestampLabel: "",
-				},
-				{ id: "", label: "Broken version" },
-				"not-a-version",
-			],
-		},
-	});
-
-	assert.deepEqual(normalized.report.versions, [
-		{
-			id: "refined-current-report",
-			label: "Refined current report",
-			summary: "Refined current report",
-			createdBy: "Maya",
-			timestampLabel: "Now",
-		},
-	]);
-	assert.equal(normalized.report.currentVersionId, undefined);
-	assert.equal(normalized.report.previewHtml, "<!doctype html><html><body>Report</body></html>");
+	const workItem = normalized.workItems["RFP-101"];
+	assert.equal(Object.hasOwn(normalized, "canvas"), false);
+	assert.equal(Object.hasOwn(normalized, "report"), false);
+	assert.equal(Object.hasOwn(workItem, "attachmentComment"), false);
+	assert.equal(workItem.attachments.some((attachment) => attachment.id === legacyExport.id), false);
+	assert.equal(workItem.generatedAttachment.previewHtml, draft.previewHtml);
+	assert.equal(workItem.attachments.find((attachment) => attachment.id === draft.id).previewHtml, draft.previewHtml);
+	assert.deepEqual(normalized.toasts, []);
 });
 
 test("backend normalization promotes completed Review tickets latest first", () => {
@@ -236,6 +209,16 @@ test("advancing due tickets completes them at staggered speeds with unique HTML"
 	);
 });
 
+test("the HTML draft renders a ticket code as text", async () => {
+	const ticketCode = "RFP-200 <em>draft</em> & review";
+	const state = moveTicketToColumn(createDefaultAgentsRfpDemoState(), ticketCode, RFP_DRAFTING_COLUMN_NAME);
+	const queued = runRfpDraftingAgent(state, { now: RUN_NOW, ticketCodes: [ticketCode] });
+	const completed = await advanceAll(queued.state);
+	const { previewHtml } = completed.state.workItems[ticketCode].generatedAttachment;
+
+	assert.ok(previewHtml.includes("<h1>RFP-200 &lt;em&gt;draft&lt;/em&gt; &amp; review response draft</h1>"));
+});
+
 test("rerunning skips completed tickets with generated draft output", async () => {
 	const initial = runRfpDraftingAgent(createDefaultAgentsRfpDemoState(), {
 		jobId: "job-rfp-drafting",
@@ -267,8 +250,8 @@ test("normalization drops stale no-work RFP agent toasts", () => {
 					message: "RFP Drafter found no new Drafting tickets to process.",
 				},
 			{
-				id: "report-attached",
-				message: "Added PDF to RFP-101.",
+				id: "rfp-agent-created",
+				message: "Rovo created RFP Drafter.",
 			},
 		],
 	};
@@ -276,8 +259,8 @@ test("normalization drops stale no-work RFP agent toasts", () => {
 
 	assert.deepEqual(normalized.toasts, [
 		{
-			id: "report-attached",
-			message: "Added PDF to RFP-101.",
+			id: "rfp-agent-created",
+			message: "Rovo created RFP Drafter.",
 		},
 	]);
 });

@@ -12,6 +12,7 @@
 //   Solid = { fill, top?, shade?, edge, crease? }   (path strings; fill uses only M/L/Z)
 
 import {
+	circleRing,
 	cylinder,
 	depthOf,
 	iso,
@@ -21,11 +22,10 @@ import {
 	ringOf,
 	slabOf,
 } from "../anatomy/vendor/kit/iso-kit.mjs";
-import * as A from "../anatomy/vendor/kit/audit.mjs";
 import { hull } from "./core.mjs";
 import { SHADOW } from "./accent.mjs";
 import { detailFor } from "./detail.mjs";
-import { bodyShadows, boundsOf, castsShadow, flatPrism, footprint, isLegacy, trayWall } from "./geometry.mjs";
+import { bodyShadows, boundsOf, castsShadow, flatPrism, footprint, isLegacy, legacyShapes, shadowSteps, trayWall } from "./geometry.mjs";
 import { newKindPieces } from "./kinds.mjs";
 import { isOpenTray, openTrayPieces, openTrayTop, trayOpening, wallOf } from "./tray.mjs";
 
@@ -94,21 +94,9 @@ export function traySplit(part, P, { r, bevel, shading }) {
 	};
 }
 
-// The vendored signed-distance shapes of a legacy piece (painter.mjs): boxes for slabs and tray walls, a disc for a cylinder.
-const boxShape = (x, y, z, w, d, h) => A.box([x, y, z], [x + w, y + d, z + h]);
-function legacyShapes(part, half) {
-	const [x, y, z] = part.at;
-	const [w, d, h] = part.size;
-	if (part.kind === "cylinder") return [A.cylinder(x, y, w, z, h)];
-	if (part.kind !== "tray") return ["ring", "gap"].includes(part.kind) ? [] : [boxShape(x, y, z, w, d, h)];
-	const t = trayWall(w, d);
-	if (half === "back") return [boxShape(x, y, z, w, d, t), boxShape(x, y, z, w, t, h), boxShape(x, y, z, t, d, h)];
-	return [boxShape(x + w - t, y, z, t, d, h), boxShape(x, y + d - t, z, w, t, h)];
-}
-
-// One brief part → one or more pieces; its detail rides on the first.
-export function solidFor(part, P, style) {
-	const pieces = isLegacy(part) ? legacyPieces(part, P, style) : newKindPieces(part, P, style);
+// One brief part → one or more pieces; its detail rides on the first. `others` are the figure's other parts (newKindPieces).
+export function solidFor(part, P, style, others = []) {
+	const pieces = isLegacy(part) ? legacyPieces(part, P, style) : newKindPieces(part, P, style, others);
 	const detail = detailFor(part, P);
 	// Detail rides on the first piece, or on a cutaway's front shell (it is cut with the shell).
 	if (detail) (pieces.find(piece => piece.detailHost) ?? pieces[0]).detail = detail;
@@ -233,7 +221,8 @@ export function supportZs(part) {
 export function castShadow(part, P, { ground = 0, r = 0, step = shadowStep() } = {}) {
 	if (!isLegacy(part)) return hull(castShadows(part, P, { ground, r, step }).flat());
 	const [z0, z1] = [part.at[2], part.at[2] + part.size[2]];
-	const ring = footprint(part, r);
+	// A cylinder's outline is resampled finely (shadowSteps), so its shadow's round end draws as a curve, not the footprint's 32 chords.
+	const ring = part.kind === "cylinder" ? circleRing(part.at[0], part.at[1], part.size[0], shadowSteps(part.size[0], P)) : footprint(part, r);
 	const points = [z0, z1].flatMap(z => ring.map(([x, y]) => iso([x + (z - ground) * step[0], y + (z - ground) * step[1], ground], P)));
 	return hull(points);
 }

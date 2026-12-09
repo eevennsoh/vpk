@@ -11,7 +11,6 @@ const test = require("node:test");
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 const PUBLISH_ARTIFACT = path.join(REPO_ROOT, "scripts", "publish-artifact.mjs");
-const REVIEW_CLI = path.join(__dirname, "review", "cli.mjs");
 const TOKEN = () => "gh" + "p_" + "x".repeat(36);
 
 async function load() {
@@ -79,7 +78,7 @@ function world(t, { html = doc(), artifactRegistry = null, gistRegistry = null, 
 	return { dir, file, repoRoot, deps, store, writes, spawns, execs, logs, errors };
 }
 
-const args = (target, file, extra = {}) => ({ target, file, confirm: false, access: null, name: null, description: null, forceNew: false, includeReview: false, allowLocalPaths: false, visibility: "public", visibilityExplicit: false, ...extra });
+const args = (target, file, extra = {}) => ({ target, file, confirm: false, access: null, name: null, description: null, forceNew: false, allowLocalPaths: false, visibility: "public", visibilityExplicit: false, ...extra });
 
 test("P1–P6 each fire, and P2 ignores URLs and data: URIs", async () => {
 	const { prepublishScan } = await load();
@@ -97,7 +96,8 @@ test("P1–P6 each fire, and P2 ignores URLs and data: URIs", async () => {
 	assert.deepEqual(ids(doc("<p>http://localhost:3000/x and https://app.localhost</p>")), ["P3:warning"]);
 	const island = comments => `<script type="application/json" data-vpk-review>${JSON.stringify({ schema: "vpk-review/1", comments })}</script>`;
 	assert.deepEqual(ids(doc(island([{ id: "c1", body: "fix" }]))), ["P4:error"]);
-	assert.deepEqual(ids(doc(island([{ id: "c1" }])), { includeReview: true }), ["P4:warning"]);
+	assert.deepEqual(ids(doc(island([{ id: "c1" }])), { includeReview: true }), ["P4:error"], "no option publishes review comments");
+	assert.match(prepublishScan(doc(island([{ id: "c1" }]))).find(item => item.id === "P4").message, /^1 embedded review comment would be published; remove the <script type="application\/json" data-vpk-review> island from the document before publishing$/);
 	assert.deepEqual(ids(doc(island([]))), [], "an empty comments array is clean");
 	assert.deepEqual(ids(doc(`<script type="application/json" data-vpk-review-runtime>{"comments":[1]}</script>`)), [], "only the exact island name counts");
 	assert.deepEqual(ids(doc(`<script type="application/json" data-vpk-review>{oops</script>`)), ["P4:error"]);
@@ -258,9 +258,4 @@ test("runPreflight awaits checkContent and the standard checks; --github skips t
 	assert.match(formatPreflight(throwing), /✗ content: file not found: x/);
 	const sizeless = await runPreflight(file, {}, { ...deps, weightWarnings: async () => { throw Object.assign(new Error("missing"), { code: "ERR_MODULE_NOT_FOUND" }); } });
 	assert.match(formatPreflight(sizeless), /⚠ P6 size: size budget unavailable \(ERR_MODULE_NOT_FOUND\)/);
-});
-
-test("the review CLI never mistakes --include-review for a review command", { skip: !fs.existsSync(REVIEW_CLI) && "review/cli.mjs lands with ws1 M1" }, async () => {
-	const { isReviewCommand } = await import(REVIEW_CLI);
-	assert.equal(isReviewCommand(["--publish", "gist", "x.html", "--include-review"]), false);
 });

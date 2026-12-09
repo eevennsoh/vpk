@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { ANATOMY_GL_FIGURES } from "./figures.mjs";
-import { ANATOMY_GL_BOOT, ANATOMY_GL_LIT_CSS, ANATOMY_GL_MAX_RECOVERIES, ANATOMY_GL_MOUNT_MARGIN, ANATOMY_GL_TOKENS, ANATOMY_GL_UNMOUNT_MARGIN, anatomyGlPlate, anatomyGlRuntimeBlock, anatomyGlStyleTag, vendoredElementExists } from "./inline.mjs";
+import { ANATOMY_GL_BOOT, ANATOMY_GL_CORNER_CSS, ANATOMY_GL_LIT_CSS, ANATOMY_GL_MAX_RECOVERIES, ANATOMY_GL_MOUNT_MARGIN, ANATOMY_GL_TOKENS, ANATOMY_GL_UNMOUNT_MARGIN, anatomyGlPlate, anatomyGlRuntimeBlock, anatomyGlStyleTag, vendoredElementExists } from "./inline.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VENDOR = path.join(HERE, "vendor");
@@ -38,6 +38,13 @@ test("a lit solid's edge is neutral at rest and takes the accent only on hover o
 	assert.match(ANATOMY_GL_LIT_CSS, /:is\(\.iso-solid, \.ab-plate\)\[data-lit\] > \.iso-edge\.iso-line\[data-tone="hi"\] \{ stroke: var\(--anatomy-hi\); \}/);
 	for (const rule of ANATOMY_GL_LIT_CSS.split("\n").filter(line => line.includes("--anatomy-lit"))) assert.match(rule, /:is\(:hover, :focus-within\)/, `accent only on hover: ${rule}`);
 	assert.match(ANATOMY_GL_BOOT, /adoptLitCss\(host\.shadowRoot\)/, "every mount adopts the sheet");
+});
+
+test("the adopted sheet lifts upstream's 10.5px plate corners to the 11px figure text floor and wraps them on a narrow plate", () => {
+	assert.match(ANATOMY_GL_CORNER_CSS, /^\.iso-plate-corner \{ font-size: 11px; \}$/m);
+	assert.match(ANATOMY_GL_CORNER_CSS, /^\.iso-plate\[data-narrow\] \.iso-plate-corner\[data-corner="hint"\] \{ grid-area: hint; white-space: normal; \}$/m);
+	assert.match(ANATOMY_GL_CORNER_CSS, /^\.iso-plate\[data-narrow\] \.iso-plate-corner\[data-corner="readout"\] \{[^}]*white-space: normal;/m);
+	assert.ok(ANATOMY_GL_BOOT.includes(JSON.stringify(`${ANATOMY_GL_LIT_CSS}\n${ANATOMY_GL_CORNER_CSS}`)), "the boot adopts the corner rule with the lit rules");
 });
 
 test("the plate is an anatomy-gl root with an accessible host, opted out of the lightbox", () => {

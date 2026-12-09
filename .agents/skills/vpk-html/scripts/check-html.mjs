@@ -5,7 +5,6 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { collectFaviconIssues, cssVarName, loadTokens } from "./shared.mjs";
-import { isDeck } from "./presentation.mjs";
 import { collectFigureEngineIssues } from "./figures/check-figures.mjs";
 import { collectFontFaceIssues } from "./font-faces.mjs";
 import { collectStoryExplainerIssues } from "./check-html-story.mjs";
@@ -25,8 +24,7 @@ function collectMatches(regex, source) {
 	return matches;
 }
 
-export function collectColorTokenIssues(source, label = "document") {
-	if (/[/\\]assets[/\\]html-effectiveness[/\\]/.test(label)) return [];
+export function collectColorTokenIssues(source) {
 	if (/data-vpk-raw-colors-allowed=["']true["']/.test(source)) return [];
 
 	const stripped = source
@@ -79,8 +77,14 @@ function normalizeColorDeclarationValue(value) {
 // Token values that earlier releases shipped and later changed. Documents built before the change keep an
 // inline copy of the shared token block, so they stay valid here; new builds always use references/tokens.json.
 // B2 decision 16: light --muted-text moved from #706e6e (4.44:1 on --paper) to a value that clears AA.
+// 2026-12-08: the heat ramp left the mid band so every label on it reaches 7:1 (references/quality-gates.md § Flat chart AAA).
 const LEGACY_TOKEN_DECLARATIONS = {
 	"--muted-text": ["#706e6e"],
+	"--heat0": ["#303134"],
+	"--heat1": ["#dddee1", "#4b4d51"],
+	"--heat2": ["#8c8f97", "#63666b"],
+	"--heat3": ["#6b6e76", "#96999e"],
+	"--heat4": ["#505258", "#a9abaf"],
 };
 
 function buildAllowedTokenDeclarations() {
@@ -236,6 +240,128 @@ function collectSvgColorIssues(svg, baseLine) {
 	return issues;
 }
 
+// Flat-look charts (references/charts.md § the chart look). In a chart (a data-vpk-chart root) the accent pair paints only the
+// focal mark, and only when the chart is marked data-vpk-chart-look="flat": every accent-painted element (fill or stroke)
+// carries data-vpk-focal, all with one value (one resting accent role; the hover highlight comes from the shared stylesheet,
+// not the markup). A flat chart's faces are white or the lightest tones; a leader dot (a circle of r ≤ 2.5) is line work, not
+// a face. A line (data-vpk-line) is never filled and never painted in a dark ink. A ramp chart (data-vpk-chart-ramp="heat")
+// may also paint faces --heat0 to --heat4, outlines each ramp cell (data-vpk-cell), and never fills a face with the accent:
+// its focal is an accent outline or label. A line is never dashed in a data chart. A flat diagram (data-vpk-diagram on a flat
+// root, references/diagrams.md) has three allowances a data chart never gets: arrowheads (a <polygon data-vpk-arrowhead> of
+// three points within 12 units), the filled dot of a start or end marker (a <circle data-vpk-terminal> of r ≤ 7), both filled
+// with the part edge or, on the focal path, the accent; and one dash pattern shared by every dashed line (one second
+// connector meaning). Other SVG is out of scope: an iso root has its own audit, and a story stage is a
+// plain <svg> wrapping nested figures that keep their accent.
+const ACCENT_PAINT = /var\(--ill-accent(?:-ink)?\)/;
+export const FLAT_CHART_FACES = Object.freeze(["none", "transparent", "var(--paper)", "var(--surface-raised)", "var(--ill-tone1)", "var(--ill-tone2)", "var(--ill-fill-alt)", "var(--ill-accent)"]);
+export const FLAT_CHART_RAMP = Object.freeze(["var(--heat0)", "var(--heat1)", "var(--heat2)", "var(--heat3)", "var(--heat4)"]);
+// The ink a label printed on a ramp cell takes, by the cell's step, the same in both themes: the two quiet steps take the
+// dark-on-light ink, the three strong steps --inverse-text; each pair clears 7:1 (references/charts.md § The chart look).
+export const RAMP_LABEL_INK = Object.freeze({
+	"var(--heat0)": Object.freeze(["var(--ill-line)", "var(--focal)"]),
+	"var(--heat1)": Object.freeze(["var(--focal)"]),
+	"var(--heat2)": Object.freeze(["var(--inverse-text)"]),
+	"var(--heat3)": Object.freeze(["var(--inverse-text)"]),
+	"var(--heat4)": Object.freeze(["var(--inverse-text)"]),
+});
+const PART_EDGE ="color-mix(in srgb, var(--ill-line) 60%, var(--paper))";
+const DARK_LINE_INKS = new Set(["var(--focal)", "var(--ink)", "var(--ill-line)"]);
+const FACE_TAGS = new Set(["rect", "circle", "ellipse", "polygon", "path"]);
+const ARROWHEAD_SIZE = 12;
+const TERMINAL_RADIUS = 7;
+const hasHook = (attrs, hook) => new RegExp(`\\s${hook}(?=[\\s=/]|$)`).test(attrs);
+
+// Why an arrowhead is not the one a flat diagram may draw, or null when it is.
+function arrowheadIssue(name, attrs, fill, stroke) {
+	if (name.toLowerCase() !== "polygon") return `<${name} data-vpk-arrowhead> is not a <polygon>; an arrowhead is a small filled triangle`;
+	if (fill !== PART_EDGE && fill !== "var(--ill-accent)") return `<polygon data-vpk-arrowhead> fill="${fill}"; an arrowhead takes its connector's colour, the part edge (${PART_EDGE}) or, on the focal path, var(--ill-accent)`;
+	if (stroke !== undefined && stroke !== "none") return `<polygon data-vpk-arrowhead> has a stroke; an arrowhead is a fill only`;
+	const numbers = (/\spoints=["']([^"']*)["']/.exec(attrs)?.[1] ?? "").trim().split(/[\s,]+/).filter(Boolean).map(Number);
+	const xs = numbers.filter((_, index) => index % 2 === 0);
+	const ys = numbers.filter((_, index) => index % 2 === 1);
+	if (numbers.length !== 6 || numbers.some(Number.isNaN)) return `<polygon data-vpk-arrowhead> has ${numbers.length / 2} points; an arrowhead is a triangle`;
+	if (Math.max(...xs) - Math.min(...xs) > ARROWHEAD_SIZE || Math.max(...ys) - Math.min(...ys) > ARROWHEAD_SIZE) return `<polygon data-vpk-arrowhead> is larger than ${ARROWHEAD_SIZE} units; an arrowhead is a small head, not a face`;
+	return null;
+}
+
+// Why a start or end marker's filled dot is not the one a flat diagram may draw, or null when it is.
+function terminalIssue(name, attrs, fill) {
+	if (name.toLowerCase() !== "circle") return `<${name} data-vpk-terminal> is not a <circle>; a start or end marker is a filled dot`;
+	if (fill !== PART_EDGE && fill !== "var(--ill-accent)") return `<circle data-vpk-terminal> fill="${fill}"; a marker dot takes the connector colour, the part edge (${PART_EDGE}) or, on the focal path, var(--ill-accent)`;
+	const r = Number(/\sr=["']([\d.]+)["']/.exec(attrs)?.[1]);
+	if (!(r <= TERMINAL_RADIUS)) return `<circle data-vpk-terminal> r="${r}"; a marker dot is at most r ${TERMINAL_RADIUS}, not a face`;
+	return null;
+}
+
+function collectChartLookIssues(svg, baseLine) {
+	const root = svgRoot(svg);
+	if (isIsoRoot(svg) || !/\sdata-vpk-chart[\s>=]/.test(root)) return [];
+	const flat = /\sdata-vpk-chart-look=["']flat["']/.test(root);
+	const ramp = flat && /\sdata-vpk-chart-ramp=["']heat["']/.test(root);
+	const diagram = flat && /\sdata-vpk-diagram[\s>=]/.test(root);
+	const issues = [];
+	const roles = new Set();
+	const dashes = new Set();
+	const number = (attrs, key) => Number(new RegExp(`\\s${key}=["']([-\\d.]+)["']`).exec(attrs)?.[1]);
+	const cells = ramp ? [...svg.matchAll(/<rect\b([^>]*)>/g)].filter(([, attrs]) => hasHook(attrs, "data-vpk-cell")).map(([, attrs]) => ({ box: ["x", "y", "width", "height"].map(key => number(attrs, key)), fill: /\sfill=["']([^"']+)["']/.exec(attrs)?.[1].trim() })).filter(cell => cell.box.every(Number.isFinite)) : [];
+	for (const match of svg.matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
+		const [, name, attrs] = match;
+		if (/^(?:animate|animateTransform|animateMotion|set)$/i.test(name)) continue;
+		const at = `line ${baseLine + findLineNumber(svg, match.index) - 1}`;
+		const paints = [...attrs.matchAll(/\b(fill|stroke)=["']([^"']+)["']/gi), ...[...attrs.matchAll(/\bstyle=["']([^"']+)["']/gi)].flatMap(style => [...style[1].matchAll(/\b(fill|stroke)\s*:\s*([^;]+)/gi)])].map(([, property, value]) => [property.toLowerCase(), value.trim().replace(/\s+/g, " ")]);
+		const fill = paints.filter(([property]) => property === "fill").at(-1)?.[1];
+		const stroke = paints.filter(([property]) => property === "stroke").at(-1)?.[1];
+		if (paints.some(([, value]) => ACCENT_PAINT.test(value))) {
+			const role = /\sdata-vpk-focal=["']([^"']*)["']/.exec(attrs);
+			if (!flat) issues.push(`${at}: --ill-accent in a chart paints only a flat chart's focal mark (data-vpk-chart-look="flat", data-vpk-focal)`);
+			else if (!role) issues.push(`${at}: <${name}> paints the accent without data-vpk-focal; a flat chart's accent is its one focal role`);
+			else roles.add(role[1]);
+		}
+		if (!flat) continue;
+		if (hasHook(attrs, "data-vpk-arrowhead")) {
+			const problem = diagram ? arrowheadIssue(name, attrs, fill, stroke) : `<${name} data-vpk-arrowhead> in a data chart; arrowheads are a diagram's (root data-vpk-diagram), a directed link in a chart ends in a leader dot`;
+			if (problem) issues.push(`${at}: ${problem}`);
+			continue;
+		}
+		if (hasHook(attrs, "data-vpk-terminal")) {
+			const problem = diagram ? terminalIssue(name, attrs, fill) : `<${name} data-vpk-terminal> in a data chart; start and end markers are a diagram's (root data-vpk-diagram)`;
+			if (problem) issues.push(`${at}: ${problem}`);
+			continue;
+		}
+		if (hasHook(attrs, "data-vpk-line")) {
+			if (fill !== undefined && fill !== "none" && fill !== "transparent") issues.push(`${at}: <${name} data-vpk-line> fill="${fill}"; a line is a stroke and is never filled (fill="none")`);
+			if (DARK_LINE_INKS.has(stroke)) issues.push(`${at}: <${name} data-vpk-line> stroke="${stroke}" is a dark ink; a non-focal line is a grey hairline (${PART_EDGE})`);
+			const dash = /\sstroke-dasharray=["']([^"']+)["']/.exec(attrs)?.[1].trim().replace(/[\s,]+/g, " ");
+			if (dash && dash !== "none") {
+				if (diagram) dashes.add(dash);
+				else issues.push(`${at}: <${name} data-vpk-line> is dashed; a data chart tells lines apart by direct labels, never a dash code`);
+			}
+		}
+		if (ramp && /\sdata-vpk-cell(?=[\s=/]|$)/.test(attrs) && (stroke === undefined || stroke === "none")) issues.push(`${at}: <${name} data-vpk-cell> has no outline; a ramp cell carries the hairline stroke`);
+		if (ramp && name.toLowerCase() === "text") {
+			// A label is on a cell when its anchor, lifted to the middle of an 11 px line, falls inside the cell's box.
+			const [x, y] = [number(attrs, "x"), number(attrs, "y") - 4];
+			const cell = cells.findLast(({ box: [left, top, width, height] }) => x >= left && x <= left + width && y >= top && y <= top + height);
+			const inks = cell && RAMP_LABEL_INK[cell.fill];
+			if (inks && !inks.includes(fill)) issues.push(`${at}: <text> on a ${cell.fill} cell has fill="${fill}"; a label on that step takes ${inks.join(" or ")}, the ink that reads at 7:1 on it in both themes`);
+		}
+		if (!FACE_TAGS.has(name.toLowerCase())) continue;
+		if (fill === undefined) continue;
+		if (ramp && ACCENT_PAINT.test(fill)) {
+			issues.push(`${at}: <${name}> fill="${fill}" repaints a face in a ramp chart; there the tone is the data, so mark the focal with an accent outline or label`);
+			continue;
+		}
+		if (FLAT_CHART_FACES.includes(fill) || (ramp && FLAT_CHART_RAMP.includes(fill))) continue;
+		const r = Number(/\sr=["']([\d.]+)["']/.exec(attrs)?.[1]);
+		if (name.toLowerCase() === "circle" && r <= 2.5) continue;
+		if (FLAT_CHART_RAMP.includes(fill)) issues.push(`${at}: <${name}> fill="${fill}" is a ramp tone; a flat chart paints ramp faces only when its root says data-vpk-chart-ramp="heat"`);
+		else issues.push(`${at}: <${name}> fill="${fill}" is a mid or dark face; a flat chart paints marks white or the lightest tones (${FLAT_CHART_FACES.slice(2, 6).join(", ")})`);
+	}
+	if (roles.size > 1) issues.push(`line ${baseLine}: flat chart has ${roles.size} resting accent roles (${[...roles].join(", ")}); keep one focal role`);
+	if (dashes.size > 1) issues.push(`line ${baseLine}: flat diagram has ${dashes.size} dash patterns (${[...dashes].join("; ")}); one dashed connector meaning per diagram`);
+	return issues;
+}
+
 const SMIL_PAINT_ATTRIBUTES = new Set(["fill", "stroke", "stop-color", "color", "flood-color", "lighting-color"]);
 
 // SMIL paint animations (locked decision 2): every values item and from/to/by use grayscale figure tokens.
@@ -312,6 +438,7 @@ export function collectSvgGrammarIssues(source) {
 		}
 		issues.push(...collectSvgColorIssues(svg, baseLine));
 		issues.push(...collectSmilPaintIssues(svg, baseLine));
+		issues.push(...collectChartLookIssues(svg, baseLine));
 		issues.push(...collectSvgFontIssues(svg, baseLine));
 		issues.push(...collectSvgStrokeWidthIssues(svg, baseLine));
 		if (issues.length >= 12) return [`SVG grammar violations (${issues.slice(0, 12).join("; ")})`];
@@ -416,158 +543,12 @@ export function collectBorderStripeIssues(source) {
 	return [];
 }
 
-export function collectPresentationIssues(source) {
-	if (!isDeck(source)) return [];
-	const issues = [];
-	if (!/<script\b[^>]*\bdata-vpk-presentation-runtime\b/i.test(source)) {
-		issues.push("deck is missing the shared presentation runtime script");
-	}
-	if (!/\.speaker-notes\s*\{[\s\S]*?display:\s*none\s*!important/i.test(source)) {
-		issues.push("deck does not hide .speaker-notes by default");
-	}
-	if (!/@media\s+print\s*\{[\s\S]*?(?:animation|transition|transform):\s*none\s*!important/i.test(source)) {
-		issues.push("deck is missing the print motion neutralizer");
-	}
-	return issues;
-}
-
-// ws1 review markup (ws1 §4.16; integration K6 collector 4). Static markup only: comments are
-// dropped and <template>, <script> and <style> contents are blanked (their tags stay, so
-// script attributes still count). Attribute names match exactly (data-vpk-review never
-// matches data-vpk-review-runtime). Inert without review markup.
-const REVIEW_MARKER_IDS = ["review", "review-data", "revisions", "review-content"];
-
-function reviewStaticMarkup(source) {
-	return source
-		.replace(/<!--[\s\S]*?-->/g, "")
-		.replace(/<template\b[\s\S]*?<\/template\s*>/gi, "")
-		.replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2\s*>)/gi, "$1$3");
-}
-
-function reviewIslands(source, attribute) {
-	const islands = [];
-	const pattern = /<script\b((?:[^"'>]|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\s*>/gi;
-	const named = new RegExp(`(?:^|\\s)${attribute}(?=[\\s>=/]|$)`, "i");
-	let match;
-	while ((match = pattern.exec(source)) !== null) {
-		if (/\btype\s*=\s*["']?application\/json/i.test(match[1]) && named.test(match[1])) islands.push(match[2]);
-	}
-	return islands;
-}
-
-function reviewMetaContent(markup, name) {
-	for (const tag of markup.match(/<meta\b[^>]*>/gi) ?? []) {
-		if (!new RegExp(`\\bname\\s*=\\s*["']?${name}["'\\s>]`, "i").test(tag)) continue;
-		const content = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
-		return content ? (content[1] ?? content[2] ?? content[3] ?? "") : "";
-	}
-	return null;
-}
-
-// Review blocks are indexed and stamped only inside <main>. Returns the visible text of the
-// block elements that sit in <body> outside <main> (headings, paragraphs, list items, cells).
-const OUTSIDE_MAIN_BLOCKS = /<(h[1-6]|p|li|td|th|dt|dd|blockquote|figcaption)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi;
-const REVIEW_IGNORED_ATTRIBUTE = /data-vpk-review-ignore|data-vpk-generated|data-vpk-review-ui|speaker-notes/;
-
-function textOutsideMain(markup) {
-	const open = markup.search(/<main\b/i);
-	const close = markup.toLowerCase().lastIndexOf("</main");
-	const body = markup.search(/<body\b/i);
-	if (open < 0 || close < open || body < 0) return [];
-	const outside = (markup.slice(body, open) + markup.slice(close))
-		.replace(/<(svg|nav|noscript|script|style|template|select|button)\b[\s\S]*?<\/\1\s*>/gi, "");
-	const found = [];
-	for (const [, , attrs, inner] of outside.matchAll(OUTSIDE_MAIN_BLOCKS)) {
-		if (REVIEW_IGNORED_ATTRIBUTE.test(attrs)) continue;
-		const text = inner.replace(/<[^>]*>/g, "").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
-		if (text) found.push(text);
-	}
-	return found;
-}
-
-export function collectReviewIssues(source) {
-	const failures = [];
-	const warnings = [];
-	if (!/data-vpk-|vpk-doc-|<!-- vpk-review/.test(source)) return { failures, warnings };
-	const markup = reviewStaticMarkup(source);
-	const hasRuntime = /<script\b[^>]*\bdata-vpk-review-runtime(?=[\s>=/])/i.test(markup);
-	if (hasRuntime || reviewMetaContent(markup, "vpk-doc-id") !== null || /\sdata-vpk-id\s*=/i.test(markup)) {
-		const outside = textOutsideMain(markup);
-		if (outside.length) {
-			const sample = outside.slice(0, 3).map(text => `"${text.length > 40 ? `${text.slice(0, 37)}...` : text}"`).join(", ");
-			warnings.push(`${outside.length} text block${outside.length === 1 ? "" : "s"} outside <main> cannot take review comments (the review loop indexes and stamps only <main>): ${sample}. Move them inside <main>.`);
-		}
-	}
-	if (/<fieldset\b[^>]*\bdata-vpk-decision\s*=/i.test(markup) && !hasRuntime) {
-		warnings.push("decision blocks are inert without the review runtime (answers are not captured); run build.mjs --inject-review");
-	}
-	const docId = reviewMetaContent(markup, "vpk-doc-id");
-	if (hasRuntime && !/^[a-z0-9]{8,32}$/.test(docId ?? "")) failures.push("review runtime present without a valid vpk-doc-id meta");
-	const counts = new Map();
-	for (const match of markup.matchAll(/<[a-zA-Z][^\s/>]*\b[^>]*?\sdata-vpk-id\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-		const id = match[1] ?? match[2];
-		counts.set(id, (counts.get(id) ?? 0) + 1);
-	}
-	const duplicates = [...counts].filter(([, count]) => count > 1).map(([id]) => id);
-	if (duplicates.length) failures.push(`duplicate data-vpk-id values: ${duplicates.slice(0, 12).join(", ")}${duplicates.length > 12 ? ` and ${duplicates.length - 12} more` : ""}`);
-	let registry = null;
-	for (const attribute of ["data-vpk-review", "data-vpk-revisions"]) {
-		for (const text of reviewIslands(source, attribute)) {
-			if (text.includes("<")) {
-				failures.push(`${attribute} island contains a raw "<" (write it with serializeJsonIsland)`);
-				continue;
-			}
-			try {
-				const value = JSON.parse(text);
-				if (attribute === "data-vpk-revisions") registry = value;
-			} catch (error) {
-				failures.push(`${attribute} island is not valid JSON (${error.message})`);
-			}
-		}
-	}
-	const entries = registry && Array.isArray(registry.entries) ? registry.entries : [];
-	if (entries.length) {
-		const last = entries[entries.length - 1]?.id;
-		const revision = reviewMetaContent(markup, "vpk-doc-revision");
-		if (revision !== last) failures.push(`vpk-doc-revision meta (${revision ?? "missing"}) does not match the last revision entry (${last})`);
-	}
-	for (const id of REVIEW_MARKER_IDS) {
-		const start = source.split(`<!-- vpk-${id}:start -->`).length - 1;
-		const end = source.split(`<!-- vpk-${id}:end -->`).length - 1;
-		if (start > 1 || end > 1) failures.push(`duplicated vpk-${id} markers`);
-		else if (start !== end || (start === 1 && source.indexOf(`<!-- vpk-${id}:end -->`) < source.indexOf(`<!-- vpk-${id}:start -->`))) failures.push(`unbalanced vpk-${id} markers`);
-	}
-	return { failures, warnings };
-}
-
-// Templates stay review-free (ws1 §4.16 template guard; build.mjs --check-templates).
-export function collectTemplateReviewIssues(source) {
-	if (!/data-vpk-|vpk-doc-|<!-- vpk-review/.test(source)) return [];
-	const markup = reviewStaticMarkup(source);
-	const issues = [];
-	if (/\sdata-vpk-id\s*=/i.test(markup)) issues.push("template carries data-vpk-id (stamp copies, never templates)");
-	if (/\sdata-vpk-revision\s*=/i.test(markup)) issues.push("template carries data-vpk-revision marks");
-	if (reviewMetaContent(markup, "vpk-doc-id") !== null || reviewMetaContent(markup, "vpk-doc-revision") !== null) issues.push("template carries a vpk-doc-id or vpk-doc-revision meta");
-	if (reviewIslands(source, "data-vpk-review").length || reviewIslands(source, "data-vpk-revisions").length) issues.push("template carries a review or revisions island");
-	if (/<script\b[^>]*\bdata-vpk-review-runtime(?=[\s>=/])/i.test(markup)) issues.push("template carries the review runtime");
-	if (/<style\b[^>]*\bdata-vpk-review-content(?=[\s>=/])/i.test(markup) || source.includes("<!-- vpk-review-content:start -->")) issues.push("template carries the review-content block");
-	return issues;
-}
-
 function hasAttribute(tag, attribute) {
 	return new RegExp(`\\s${attribute}(?:\\s*=|\\s|>)`, "i").test(tag);
 }
 
 export function validateHtmlString(html, label = "document") {
 	const failures = [];
-
-	// Landing/product-site mode (opt-in, parallels data-vpk-upstream-demo): a
-	// screen-first page may legitimately load remote assets (analytics, OG images)
-	// and link companion files (sitemap, canonical). This loosens ONLY the
-	// remote-asset + external-stylesheet rules; every other offline invariant
-	// (embedded fonts, dark block, a11y, main landmark, no unresolved {{...}})
-	// still applies.
-	const isLanding = /<html\b[^>]*\bdata-vpk-landing=["']true["']/i.test(html);
 
 	if (/{{[^}]+}}/.test(html) && !/data-vpk-literal-double-braces="true"/.test(html)) {
 		failures.push("contains unresolved {{...}} placeholder tokens");
@@ -580,12 +561,10 @@ export function validateHtmlString(html, label = "document") {
 		/url\(\s*["']?https?:\/\//gi,
 		/@import\s+(?:url\()?["']?https?:\/\//gi,
 	];
-	if (!isLanding) {
-		for (const pattern of remotePatterns) {
-			const matches = collectMatches(pattern, html);
-			if (matches.length > 0) {
-				failures.push(`contains remote runtime asset reference: ${matches[0]}`);
-			}
+	for (const pattern of remotePatterns) {
+		const matches = collectMatches(pattern, html);
+		if (matches.length > 0) {
+			failures.push(`contains remote runtime asset reference: ${matches[0]}`);
 		}
 	}
 
@@ -594,7 +573,7 @@ export function validateHtmlString(html, label = "document") {
 	}
 	failures.push(...collectFontFaceIssues(html));
 
-	if (!isLanding && /<link\b[^>]*rel=["'][^"']*stylesheet/i.test(html)) {
+	if (/<link\b[^>]*rel=["'][^"']*stylesheet/i.test(html)) {
 		failures.push("contains an external stylesheet link instead of inline CSS");
 	}
 
@@ -606,17 +585,14 @@ export function validateHtmlString(html, label = "document") {
 		failures.push("does not contain inline CSS");
 	}
 
-	failures.push(...collectColorTokenIssues(html, label));
+	failures.push(...collectColorTokenIssues(html));
 	failures.push(...collectSelfReferentialCustomPropertyIssues(html));
 	failures.push(...collectBorderStripeIssues(html));
 	failures.push(...collectFaviconIssues(html));
-	failures.push(...collectPresentationIssues(html));
 	failures.push(...collectSmilMotionIssues(html));
 	failures.push(...collectSvgGrammarIssues(html));
 	// Story explainers only (body data-vpk-layout="story"): rail-title, duplicate-id, straight-apostrophe, inline-script-syntax.
 	failures.push(...collectStoryExplainerIssues(html));
-	const reviewIssues = collectReviewIssues(html);
-	failures.push(...reviewIssues.failures);
 	// Figure engines (ws4b, K6 row 5): engine record E1–E3 and anatomy hero H1–H8; inert without their markup.
 	const figureIssues = collectFigureEngineIssues(html);
 	failures.push(...figureIssues.failures);
@@ -671,7 +647,7 @@ export function validateHtmlString(html, label = "document") {
 	}
 
 	// Advisory only: warnings never change `ok` or the exit code.
-	const warnings = [...reviewIssues.warnings, ...figureIssues.warnings];
+	const warnings = [...figureIssues.warnings];
 
 	return {
 		ok: failures.length === 0,
@@ -689,9 +665,9 @@ export function validateHtmlFile(filePath) {
 export function auditColorTokensFile(filePath) {
 	const html = fs.readFileSync(filePath, "utf8");
 	return {
-		ok: collectColorTokenIssues(html, filePath).length === 0,
+		ok: collectColorTokenIssues(html).length === 0,
 		label: filePath,
-		failures: collectColorTokenIssues(html, filePath),
+		failures: collectColorTokenIssues(html),
 	};
 }
 

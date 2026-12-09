@@ -84,7 +84,9 @@ test("A7 audits the narrow-stage tags: one per label, on its target, with the ro
 	// A figure built before tags existed: warns (the labels render near 4 px on a phone), never errors.
 	const TAG = /<g data-vpk-iso-tag="\d"[^>]*>[\s\S]*?<\/g><\/g>/g;
 	const tagOf = n => new RegExp(`<g data-vpk-iso-tag="${n}"[^>]*>[\\s\\S]*?<\\/g><\\/g>`).exec(r)[0];
-	const old = r.replace(TAG, "").replace(" data-vpk-iso-narrow", "");
+	const NARROW = / data-vpk-iso-narrow="[^"]*"/;
+	assert.match(r, NARROW);
+	const old = r.replace(TAG, "").replace(NARROW, "");
 	const warned = auditHtml(old).findings;
 	assert.deepEqual(warned.map(f => [f.rule, f.severity]), [["A7", "warning"]]);
 	assert.match(warned[0].message, /4 label\(s\) but no numbered narrow-stage tags; the labels render near 4 px/);
@@ -93,7 +95,7 @@ test("A7 audits the narrow-stage tags: one per label, on its target, with the ro
 	const onFigure = tagOf(1).replace(/<circle cx="[\d.]+" cy="[\d.]+"/, '<circle cx="360" cy="300"');
 	assert.match(errors(r.replace(tagOf(1), onFigure)).join("\n"), /tag 1 disc sits on the figure; it belongs in the gutter/);
 	assert.match(errors(r.replace(tagOf(1), tagOf(1).replace('data-vpk-iso-tag-for="shell"', 'data-vpk-iso-tag-for="base"'))).join("\n"), /tag 1 is for "base", its label is for "shell"/);
-	assert.match(errors(r.replace(" data-vpk-iso-narrow", "")).join("\n"), /without data-vpk-iso-narrow on the root <svg>/);
+	assert.match(errors(r.replace(NARROW, "")).join("\n"), /without data-vpk-iso-narrow on the root <svg>/);
 	// A tag moved into a part group: gutter tags belong to the labels layer.
 	const moved = r.replace(tagOf(1), "").replace(/(<g data-vpk-iso-part="base"[^>]*>)/, `$1${tagOf(1)}`);
 	assert.match(errors(moved).join("\n"), /tag 1 sits inside part "base"; gutter tags belong to the labels layer/);

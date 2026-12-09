@@ -24,7 +24,6 @@ function createThreadRecord(id = "thread-1") {
 function createHarness({
 	advanceRfpDraftingAgentProcessing,
 	collectRovoAppUploadIdsFromMessages,
-	generateWorkItemVpkHtmlReport,
 	runRfpDraftingAgent,
 	state = { agent: null },
 	threads = [],
@@ -61,10 +60,6 @@ function createHarness({
 		destroyMirrorBrowser: async (mirrorId) => {
 			calls.push(["destroyMirror", mirrorId]);
 		},
-		generateWorkItemVpkHtmlReport: generateWorkItemVpkHtmlReport ?? (async (input) => {
-			calls.push(["generateHtmlReport", input]);
-			return { html: "<main>Report</main>", skill: "vpk-html" };
-		}),
 		rovoAppDocumentManager: {
 			deleteDocumentsByThread: async (threadId) => {
 				calls.push(["deleteDocuments", threadId]);
@@ -326,22 +321,17 @@ test("an RFP demo thread created with no starting caller has no owner", async ()
 	assert.equal(harness.threadRecords.get("rfp-thread-2").owner, null);
 });
 
-test("advance persists result threads, history and report generation", async () => {
+test("advance persists result threads and run history", async () => {
 	const thread = createThreadRecord();
 	const harness = createHarness({
 		state: { agent: { jobId: "agents-rfp-demo", jobRunSummaries: [{ id: "r1", status: "running" }] } },
-		advanceRfpDraftingAgentProcessing: async (current, { createHtmlReport }) => {
-			const report = await createHtmlReport({ contextDescription: "Work item", fields: { title: "RFP" } });
-			assert.equal(report.html, "<main>Report</main>");
+		advanceRfpDraftingAgentProcessing: async (current) => {
 			return { changed: true, state: { ...current, agent: { ...current.agent, jobRunSummaries: [{ id: "r1", status: "completed" }] } }, threadRecords: [thread] };
 		},
 	});
 	const state = await harness.owner.advanceAgentsRfpDemoProcessing();
 	assert.equal(state.agent.jobRunSummaries[0].status, "completed");
 	assert.equal(harness.threadRecords.get("thread-1").title, thread.title);
-	const reportCall = harness.calls.find(([name]) => name === "generateHtmlReport")[1];
-	assert.deepEqual(JSON.parse(await reportCall.generateText()), { title: "RFP" });
-	assert.equal(reportCall.runSkillValidation, false);
 });
 
 test("chat state updater waits for advance and reset, then applies to the fresh reset state", async () => {

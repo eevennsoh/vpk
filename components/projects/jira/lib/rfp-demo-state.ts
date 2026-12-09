@@ -22,7 +22,6 @@ export const RFP_DRAFTING_SCHEDULE_ID = "rfp-drafting-weekday-0900";
 export const RFP_DRAFTING_BOARD_NAME = "Enterprise RFP Response";
 export const RFP_DRAFTING_COLUMN_NAME = "Drafting";
 export const RFP_DRAFTING_EVENT_TRIGGER_LABEL = "On event: ticket enters Drafting";
-export const GENERATED_RFP_REPORT_ATTACHMENT_ID = "generated-rfp-response-strategy-pdf";
 export const RFP_DRAFTING_AGENT_AVATAR_SRC = "/avatar-agent-new/lime/feature-flag.svg";
 export const RFP_DRAFTING_AGENT_AVATAR_SRCS = [
 	"/avatar-agent-new/lime/feature-flag.svg",
@@ -71,27 +70,6 @@ export const RFP_DRAFTING_AGENT_AVATAR_SRCS = [
 	"/avatar-agent-new/purple/customer-insight.svg",
 ] as const;
 
-export type AgentsRfpDemoReportStage =
-	| "none"
-	| "generating"
-	| "generated"
-	| "refined"
-	| "approved"
-	| "pdf-exported"
-	| "attached";
-
-const REPORT_STAGES = new Set<AgentsRfpDemoReportStage>([
-	"none",
-	"generating",
-	"generated",
-	"refined",
-	"approved",
-	"pdf-exported",
-	"attached",
-]);
-
-export type AgentsRfpDemoCanvasViewId = "report";
-
 export interface AgentsRfpDemoBoardColumnState {
 	title: string;
 	cardCodes: string[];
@@ -103,7 +81,7 @@ export interface AgentsRfpDemoAttachment {
 	ext: "html" | "pdf" | string;
 	source: "fixture" | "generated";
 	approved?: boolean;
-	previewKind?: "html-report" | "pdf-preview";
+	previewKind?: "html-report";
 	kind?: string | null;
 	previewHtml?: string | null;
 }
@@ -116,17 +94,6 @@ export interface AgentsRfpDemoAgentComment {
 	authorAvatarSrc: string;
 	timestampLabel: string;
 	content: string;
-}
-
-export interface AgentsRfpDemoAttachmentComment {
-	id: string;
-	authorName: string;
-	authorAvatarSrc: string;
-	timestampLabel: string;
-	content: string;
-	attachmentId: string;
-	attachmentLabel: string;
-	attachmentHref: string;
 }
 
 export interface AgentsRfpDemoWorkItemState {
@@ -142,17 +109,8 @@ export interface AgentsRfpDemoWorkItemState {
 	agentJobRunId?: string | null;
 	generatedAttachment?: AgentsRfpDemoAttachment | null;
 	agentComment?: AgentsRfpDemoAgentComment | null;
-	attachmentComment?: AgentsRfpDemoAttachmentComment | null;
 	completedAt?: string | null;
 	lastError?: string | null;
-}
-
-export interface AgentsRfpDemoReportVersion {
-	id: string;
-	label: string;
-	summary: string;
-	createdBy: "Rovo" | "Maya";
-	timestampLabel: string;
 }
 
 export interface AgentsRfpDemoAgent {
@@ -232,20 +190,9 @@ export interface AgentsRfpDemoState {
 		columns: AgentsRfpDemoBoardColumnState[];
 	};
 	workItems: Record<string, AgentsRfpDemoWorkItemState>;
-	report: {
-		stage: AgentsRfpDemoReportStage;
-		currentVersionId?: string;
-		previewHtml?: string;
-		versions: AgentsRfpDemoReportVersion[];
-	};
 	agent: AgentsRfpDemoAgent | null;
 	schedule: AgentsRfpDemoSchedule | null;
 	customAgentActivity: AgentsRfpDemoActivityItem[];
-	canvas: {
-		open: boolean;
-		activeViewId: AgentsRfpDemoCanvasViewId;
-		mode: "editable" | "read-only";
-	};
 	chat: {
 		selectedAgentId: "rovo" | typeof RFP_DRAFTING_AGENT_ID;
 		lastRfp101AnswerSummary?: string;
@@ -262,41 +209,6 @@ const RFP_101_FIXTURE_ATTACHMENTS: readonly AgentsRfpDemoAttachment[] = [
 		source: "fixture",
 	},
 ];
-
-const GENERATED_REPORT_ATTACHMENTS: readonly AgentsRfpDemoAttachment[] = [
-	{
-		id: GENERATED_RFP_REPORT_ATTACHMENT_ID,
-		displayName: "Acmecorp RFP qualification DACI.pdf",
-		ext: "pdf",
-		source: "generated",
-		approved: true,
-		previewKind: "pdf-preview",
-	},
-];
-
-const INITIAL_REPORT_VERSION: AgentsRfpDemoReportVersion = {
-	id: "initial-generated-report",
-	label: "Initial generated report",
-	summary: "First offline HTML qualification DACI from RFP-101 context.",
-	createdBy: "Rovo",
-	timestampLabel: "Now",
-};
-
-const REFINED_REPORT_VERSION: AgentsRfpDemoReportVersion = {
-	id: "refined-current-report",
-	label: "Refined current report",
-	summary: "Qualification DACI with stronger budget, stakeholder, and review-risk notes.",
-	createdBy: "Maya",
-	timestampLabel: "Now",
-};
-
-const ATLASSIAN_LOGO_REPORT_VERSION: AgentsRfpDemoReportVersion = {
-	id: "atlassian-logo-report",
-	label: "Added Atlassian logo",
-	summary: "Updated report with Atlassian branding in the document header.",
-	createdBy: "Rovo",
-	timestampLabel: "Now",
-};
 
 export const RFP_DRAFTING_AGENT: JiraKanbanAgentData = {
 	id: RFP_DRAFTING_AGENT_ID,
@@ -362,7 +274,6 @@ function withRfpDraftingAgentProfileMetadata(agent: AgentsRfpDemoAgent): AgentsR
 export function normalizeAgentsRfpDemoProfileMetadata(state: AgentsRfpDemoState): AgentsRfpDemoState {
 	return {
 		...state,
-		report: normalizeAgentsRfpDemoReport(state.report),
 		agent: state.agent
 			? withRfpDraftingAgentProfileMetadata(state.agent)
 			: state.agent,
@@ -411,7 +322,6 @@ function createDefaultWorkItems(): Record<string, AgentsRfpDemoWorkItemState> {
 				agentJobRunId: null,
 				generatedAttachment: null,
 				agentComment: null,
-				attachmentComment: null,
 				completedAt: null,
 				lastError: null,
 			};
@@ -426,18 +336,9 @@ export function createDefaultAgentsRfpDemoState(): AgentsRfpDemoState {
 		version: AGENTS_RFP_DEMO_VERSION,
 		board: createDefaultBoardState(),
 		workItems: createDefaultWorkItems(),
-		report: {
-			stage: "none",
-			versions: [],
-		},
 		agent: null,
 		schedule: null,
 		customAgentActivity: [],
-		canvas: {
-			open: false,
-			activeViewId: "report",
-			mode: "editable",
-		},
 		chat: {
 			selectedAgentId: "rovo",
 			selectedRfpKnowledge: null,
@@ -452,58 +353,6 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function hasString(value: unknown): value is string {
 	return typeof value === "string" && value.length > 0;
-}
-
-function getNonEmptyString(value: unknown): string | null {
-	return typeof value === "string" && value.trim().length > 0
-		? value.trim()
-		: null;
-}
-
-function isReportStage(value: unknown): value is AgentsRfpDemoReportStage {
-	return typeof value === "string" && REPORT_STAGES.has(value as AgentsRfpDemoReportStage);
-}
-
-function normalizeReportVersion(value: unknown): AgentsRfpDemoReportVersion | null {
-	if (!isObject(value)) {
-		return null;
-	}
-
-	const id = getNonEmptyString(value.id);
-	const label = getNonEmptyString(value.label);
-	if (!id || !label) {
-		return null;
-	}
-
-	return {
-		id,
-		label,
-		summary: getNonEmptyString(value.summary) ?? label,
-		createdBy: value.createdBy === "Maya" ? "Maya" : "Rovo",
-		timestampLabel: getNonEmptyString(value.timestampLabel) ?? "Now",
-	};
-}
-
-function normalizeAgentsRfpDemoReport(value: unknown): AgentsRfpDemoState["report"] {
-	if (!isObject(value)) {
-		return createDefaultAgentsRfpDemoState().report;
-	}
-
-	const versions = Array.isArray(value.versions)
-		? value.versions.map(normalizeReportVersion).filter((version): version is AgentsRfpDemoReportVersion => Boolean(version))
-		: [];
-	const currentVersionId = getNonEmptyString(value.currentVersionId);
-	const selectedVersionId = currentVersionId && versions.some((version) => version.id === currentVersionId)
-		? currentVersionId
-		: null;
-	const previewHtml = getNonEmptyString(value.previewHtml);
-
-	return {
-		stage: isReportStage(value.stage) ? value.stage : "none",
-		versions,
-		...(selectedVersionId ? { currentVersionId: selectedVersionId } : {}),
-		...(previewHtml ? { previewHtml } : {}),
-	};
 }
 
 function isValidBoard(value: unknown): value is AgentsRfpDemoState["board"] {
@@ -532,14 +381,6 @@ function isValidWorkItems(value: unknown): value is AgentsRfpDemoState["workItem
 	));
 }
 
-function isValidReport(value: unknown): value is AgentsRfpDemoState["report"] {
-	if (!isObject(value) || !hasString(value.stage) || !Array.isArray(value.versions)) {
-		return false;
-	}
-
-	return isReportStage(value.stage);
-}
-
 export function isValidAgentsRfpDemoState(value: unknown): value is AgentsRfpDemoState {
 	if (!isObject(value) || value.version !== AGENTS_RFP_DEMO_VERSION) {
 		return false;
@@ -548,11 +389,9 @@ export function isValidAgentsRfpDemoState(value: unknown): value is AgentsRfpDem
 	return (
 		isValidBoard(value.board) &&
 		isValidWorkItems(value.workItems) &&
-		isValidReport(value.report) &&
 		(value.agent === null || isObject(value.agent)) &&
 		(value.schedule === null || isObject(value.schedule)) &&
 		Array.isArray(value.customAgentActivity) &&
-		isObject(value.canvas) &&
 		isObject(value.chat) &&
 		Array.isArray(value.toasts)
 	);
@@ -591,15 +430,6 @@ function appendToast(
 	};
 }
 
-function clearReportAttachmentToasts(state: AgentsRfpDemoState): AgentsRfpDemoState {
-	const reportToastIds = new Set(["report-approved", "report-pdf-exported", "report-attached"]);
-
-	return {
-		...state,
-		toasts: state.toasts.filter((toast) => !reportToastIds.has(toast.id)),
-	};
-}
-
 function appendUniqueActivity(
 	state: AgentsRfpDemoState,
 	item: AgentsRfpDemoActivityItem,
@@ -632,196 +462,6 @@ function updateWorkItem(
 			[code]: updater(currentWorkItem),
 		},
 	};
-}
-
-function createRfp101AttachmentComment(): AgentsRfpDemoAttachmentComment {
-	const attachment = GENERATED_REPORT_ATTACHMENTS[0];
-
-	return {
-		id: "maya-comment-rfp-101-report-attached",
-		authorName: "Maya Chen",
-		authorAvatarSrc: "/avatar-user/andrea-wilson/color/asow-service-yellow.png",
-		timestampLabel: "Now",
-		content: [
-			"Rovo drafted this comment",
-			`Rovo prepared the Acmecorp qualification DACI, exported the approved PDF, and added ${attachment.displayName} back to RFP-101.`,
-		].join("\n"),
-		attachmentId: attachment.id,
-		attachmentLabel: "Open attachment in Rovo Canvas",
-		attachmentHref: `#rovo-canvas-${attachment.id}`,
-	};
-}
-
-export function generateRfpReport(state: AgentsRfpDemoState): AgentsRfpDemoState {
-	return {
-		...state,
-		report: {
-			stage: "generated",
-			currentVersionId: INITIAL_REPORT_VERSION.id,
-			versions: [INITIAL_REPORT_VERSION],
-		},
-		canvas: {
-			open: true,
-			activeViewId: "report",
-			mode: "editable",
-		},
-	};
-}
-
-export function refineRfpReport(state: AgentsRfpDemoState): AgentsRfpDemoState {
-	const generatedState = state.report.versions.length > 0
-		? state
-		: generateRfpReport(state);
-
-	return {
-		...generatedState,
-		report: {
-			stage: "refined",
-			currentVersionId: REFINED_REPORT_VERSION.id,
-			versions: [
-				INITIAL_REPORT_VERSION,
-				REFINED_REPORT_VERSION,
-			],
-		},
-		canvas: {
-			open: true,
-			activeViewId: "report",
-			mode: "editable",
-		},
-	};
-}
-
-export function addRfpReportLogoVersion(state: AgentsRfpDemoState): AgentsRfpDemoState {
-	const generatedState = state.report.versions.length > 0
-		? state
-		: generateRfpReport(state);
-	const versions = [
-		INITIAL_REPORT_VERSION,
-		...generatedState.report.versions.filter((version) => (
-			version.id !== INITIAL_REPORT_VERSION.id &&
-			version.id !== ATLASSIAN_LOGO_REPORT_VERSION.id
-		)),
-		ATLASSIAN_LOGO_REPORT_VERSION,
-	];
-
-	return {
-		...generatedState,
-		report: {
-			...generatedState.report,
-			stage: "refined",
-			currentVersionId: ATLASSIAN_LOGO_REPORT_VERSION.id,
-			versions,
-		},
-		canvas: {
-			open: true,
-			activeViewId: "report",
-			mode: "editable",
-		},
-	};
-}
-
-export function recordRfpReportArtifactUpdate(state: AgentsRfpDemoState): AgentsRfpDemoState {
-	return addRfpReportLogoVersion(state);
-}
-
-export function selectRfpReportVersion(
-	state: AgentsRfpDemoState,
-	versionId: string,
-): AgentsRfpDemoState {
-	if (!state.report.versions.some((version) => version.id === versionId)) {
-		return state;
-	}
-
-	return {
-		...state,
-		report: {
-			...state.report,
-			currentVersionId: versionId,
-		},
-	};
-}
-
-export function approveRfpReport(state: AgentsRfpDemoState): AgentsRfpDemoState {
-	const reportState = state.report.stage === "none"
-		? generateRfpReport(state)
-		: state;
-
-	return appendToast(
-		{
-			...reportState,
-			report: {
-				...reportState.report,
-				stage: "approved",
-			},
-		},
-		"PDF approved for RFP-101.",
-		"report-approved",
-	);
-}
-
-export function exportRfpReportPdf(state: AgentsRfpDemoState): AgentsRfpDemoState {
-	const approvedState = state.report.stage === "approved"
-		? state
-		: approveRfpReport(state);
-
-	return appendToast(
-		{
-			...approvedState,
-			report: {
-				...approvedState.report,
-				stage: "pdf-exported",
-			},
-		},
-		"Staged PDF export created for browser preview.",
-		"report-pdf-exported",
-	);
-}
-
-export function attachRfpReportToWorkItem(
-	state: AgentsRfpDemoState,
-	reportPreviewHtml?: string,
-): AgentsRfpDemoState {
-	const reportState = state.report.stage === "none"
-		? generateRfpReport(state)
-		: state;
-	const exportedState = clearReportAttachmentToasts({
-		...reportState,
-		report: {
-			...reportState.report,
-			stage: reportState.report.stage === "attached" ? "attached" : "pdf-exported",
-		},
-	});
-	const attachedState = updateWorkItem(exportedState, "RFP-101", (workItem) => {
-		const preservedAttachments = workItem.attachments.filter((attachment) => attachment.source !== "generated");
-
-		return {
-			...workItem,
-			attachments: [
-				...preservedAttachments,
-				...GENERATED_REPORT_ATTACHMENTS.map((attachment) => ({ ...attachment })),
-			],
-			attachmentComment: createRfp101AttachmentComment(),
-		};
-	});
-
-	return appendToast(
-		{
-			...attachedState,
-			report: {
-				...attachedState.report,
-				stage: "attached",
-				previewHtml: reportPreviewHtml ?? attachedState.report.previewHtml,
-			},
-			canvas: {
-				...attachedState.canvas,
-				open: false,
-				activeViewId: "report",
-				mode: "read-only",
-			},
-		},
-		"Added PDF to RFP-101.",
-		"report-attached",
-	);
 }
 
 export function createRfpDraftingAgent(state: AgentsRfpDemoState): AgentsRfpDemoState {
@@ -1028,34 +668,6 @@ export function setRfp101AnswerSummary(
 	};
 }
 
-export function setRfpDemoCanvasOpen(
-	state: AgentsRfpDemoState,
-	open: boolean,
-	mode: "editable" | "read-only" = state.canvas.mode,
-): AgentsRfpDemoState {
-	return {
-		...state,
-		canvas: {
-			...state.canvas,
-			open,
-			mode,
-		},
-	};
-}
-
-export function setRfpDemoCanvasView(
-	state: AgentsRfpDemoState,
-	activeViewId: AgentsRfpDemoCanvasViewId,
-): AgentsRfpDemoState {
-	return {
-		...state,
-		canvas: {
-			...state.canvas,
-			activeViewId,
-		},
-	};
-}
-
 export function dismissRfpDemoToast(
 	state: AgentsRfpDemoState,
 	toastId: string,
@@ -1221,7 +833,6 @@ export function formatRfpDemoContext(state: AgentsRfpDemoState): string {
 	return [
 		"[Agents RFP Demo Local State]",
 		"Source: backend-persisted /jira RFP demo state.",
-		`Report stage: ${state.report.stage}.`,
 		generatedAttachments ? `Generated attachments on RFP-101: ${generatedAttachments}.` : "Generated attachments on RFP-101: none.",
 		`RFP-101 status: ${rfp101?.status ?? "unknown"}.`,
 		`RFP-102 status: ${rfp102?.status ?? "unknown"}.`,

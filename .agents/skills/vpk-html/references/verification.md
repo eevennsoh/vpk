@@ -1,36 +1,34 @@
 # Verification
 
-Owner of how you prove a vpk-html artifact for [SKILL.md](../SKILL.md). Load when you validate a figure (Phase E), port a production video or its source, or hear “too detailed”, “too dark” or “not true to production”.
+Owner of how you prove a story document for [SKILL.md](../SKILL.md): the check order, reference frames, captures of every mode, print and reduced motion, the error filter, hero-only scroll and sweep tests, test baselines, the contact sheets you show, and the complaint map. Load in Phase B when a hero has a production reference, in Phase E, and when the user says “too detailed”, “too dark” or “not true to production”.
 
-Contents: [Set these first](#set-these-constants-before-you-copy-a-fence) · [1 Order](#1-prove-the-work-in-this-order) · [2 Reference frames](#2-extract-reference-frames-before-you-draw) · [3 Your frames](#3-capture-your-frames-at-the-reference-times) · [4 Dark theme](#4-check-dark-theme-at-the-same-times) · [5 Error filter](#5-filter-every-command-on-error) · [6 Wheel scroll](#6-scroll-to-the-end-with-the-wheel-not-seek) · [7 Time sweeps](#7-sweep-time-for-invariants) · [8 Baselines](#8-keep-test-baselines-honest) · [9 Show frames](#9-show-frames-before-you-claim-done) · [10 Complaints](#10-map-each-user-complaint-to-its-cause)
+Contents: [Set these first](#set-these-constants-before-you-copy-a-fence) · [1 Order](#1-prove-the-work-in-this-order) · [2 Reference frames](#2-extract-reference-frames-before-you-draw) · [3 Capture](#3-capture-every-mode-at-three-steps) · [4 Dark theme](#4-check-dark-theme-at-the-same-times) · [5 Error filter](#5-filter-every-command-on-error) · [6 Wheel scroll](#6-scroll-to-the-end-with-the-wheel-not-seek) · [7 Time sweeps](#7-sweep-time-for-invariants) · [8 Baselines](#8-keep-test-baselines-honest) · [9 Show frames](#9-show-frames-before-you-claim-done) · [10 Complaints](#10-map-each-user-complaint-to-its-cause)
 
 ## Set these constants before you copy a fence
 
-Set these first: every fence in § 2–7 reads them by name and holds nothing else to swap. The last column is the worked EU26 example; § 7’s sweep sets its own constants in its table. `<slug>` in a path is your artifact’s slug.
+Every fence in § 2–7 reads these by name. `<slug>` in a path is your story’s slug. The last column is the EU26 hero, the worked example for § 2, § 4, § 6 and § 7; a step-figure story sets only `STEPS` and the paths.
 
 | Name | Fences | Set to | EU26 worked example |
 | --- | --- | --- | --- |
 | `ROUTE` | § 2 | the production route you port | `"/jira-team-eu26-end"` |
 | `SEEK_QUERY` | § 2 | a function of `t` returning the route’s query that freezes it at `t` seconds; with none, the route is not a reference (§ 2) | ``t => `?finale=${t}&hold` `` |
-| `TIMES`, `MOVES` | § 2, § 3 | your reference times and your camera-move starts, in seconds; the sheet’s tile count is the number of `TIMES` | `[2, 13, 27]`, `[22]` (sh: `"2 13 27"`, `"22"`) |
-| frame name | § 2, § 3 | fixed, never swapped: `t` plus the time in tenths of a second, 3 digits, so names sort in time order. js `pad(t)`, sh `frame $t` | `t020.png`, `t130.png`, `t270.png` |
-| `VIEWPORTS` | § 3 | the capture sizes; the sheet fence takes their widths as `WIDTHS` | `[[1440, 900], [390, 844]]` (sh: `"1440 390"`) |
+| `TIMES`, `MOVES` | § 2, § 3 | your reference times and your camera-move starts, in seconds; a hero with a reference captures at `TIMES` | `[2, 13, 27]`, `[22]` (sh: `"2 13 27"`, `"22"`) |
+| `STEPS` | § 3 | three step indices to capture when there is no reference: first, middle, last | `[0, 4, 9]` |
+| frame name | § 2, § 3 | fixed, never swapped: `t` plus the time in tenths of a second, 3 digits (`s` plus the step index for `STEPS`), so names sort in order | `t020.png`, `s04.png` |
 | `CO`, `CR` | § 3 | one surface’s rectangle as ffmpeg `crop=w:h:x:y` fractions of the image, `CO` in yours and `CR` in the reference; pick both once on the first time’s pair | `"crop=iw*.40:ih*.20:iw*.30:ih*.45"`, `"crop=iw*.30:ih*.25:iw*.50:ih*.40"` |
-| `MODES` | § 3 | your page’s mode ids, page mode first (the figure crops come from it): `page, carousel, lifeline, theater` after the [story modes](story-modes.md) rename | `story, slides, twitter, video` (the EU26 page predates the rename) |
-| `SEEK_FN` | § 3, § 7 | the name of the window global with a synchronous `seek(seconds)` and `getState()`; the copied kit (`_layout/`, `build-explorer.mjs`, per [story modes](story-modes.md)) keeps the EU26 name, so only a hand-built page changes it | `"__eu26Explorer"` |
-| `ROOT_SELECTOR` | § 3, § 4, § 6, § 7 | `[data-vpk-figure="<your hero id>"]`, the id your build writes on the hero root | `'[data-vpk-figure="eu26-hero"]'` |
+| `ROOT_SELECTOR` | § 4, § 6, § 7 | `[data-vpk-figure="<your hero id>"]`, the id your build writes on the hero root | `'[data-vpk-figure="eu26-hero"]'` |
 | `CHAPTERS`, `TRANSITIONS` | § 7 | your steps’ `time` values, and the instants either side of each hand-off | `[0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25]`, `[14.1, 14.15, 20.4]` |
 
-`window.__vpkStory.setMode(m)` is the kit’s mode switch; keep it. § 4’s printed shade values are EU26’s; compare your figure’s own print against the rule there.
+The kit’s page APIs are fixed: `window.__vpkStory` (`setMode(id)`, `select(index)`, `getState()`) and `window.__vpkStoryPlayer` (`seek(seconds)`, `getState()`). The mode ids are `page`, `carousel`, `lifeline`, `theater`. § 4’s printed shade values are EU26’s; compare your hero’s own values against the rule there.
 
 ## 1. Prove the work in this order
 
 ```
-1 reference frames on disk, before you draw; show them with your plan     § 2  (no reference: skip; page sheets still pair light and dark)
-2 --verify + check-html, Error-filtered                                     § 5
-3 figure beside reference, crops, 0.1 s strips; a page sheet per touched mode (story explainer) or the page sheets (template document); light and dark   § 3-4, § 9
-4 wheel-scroll test to the end of the page; time-sweep invariants (pages with a scroll-driven figure only)   § 6-7
-5 show the sheets, then stop and wait for the user’s call                  § 9
+1 hero with a reference: reference frames on disk before you draw; show them with your plan   § 2
+2 --check-placeholders, --verify, check-html, --check-content (+ --check-figures for a hero), Error-filtered   § 5
+3 every mode at three steps, light and dark, 1440 and 390; print; reduced motion; a hero beside its reference   § 3-4
+4 hero only: wheel-scroll to the end of the page; time-sweep invariants                         § 6-7
+5 show the sheets, then stop and wait for the user’s call                                       § 9
 ```
 
 ## 2. Extract reference frames before you draw
@@ -82,89 +80,135 @@ Start the dev server first (`pnpm run dev:tmux:start`). A route with no seek que
 
 The tell: you can’t name the reference timestamp a shape came from. The video or route decides what appears and the source supplies the numbers ([figure motion § Match the production video first](figure-motion.md#match-the-production-video-first)). Use Homebrew `ffmpeg`; Playwright’s bundled ffmpeg has no `fps` or `tile` filter. Evidence lives under `output/vpk-html/<slug>/`, never inside `artifacts/`.
 
-## 3. Capture your frames at the reference times
+## 3. Capture every mode at three steps
 
-This script is for story explainers (it loops over modes); a template document uses `build.mjs --screenshot` per § 9. Run headless Playwright outside the sandbox: inside it Chromium dies with an AppKit SIGTRAP, and a hidden desktop Browser pane throttles `requestAnimationFrame` to about 1 Hz. Save as `output/vpk-html/<slug>/capture.mjs` and run it from the repository root.
+Run headless Playwright outside the sandbox, from the repository root: inside the sandbox Chromium dies with an AppKit SIGTRAP, and a hidden desktop Browser pane throttles `requestAnimationFrame` to about 1 Hz. Save the script as `output/vpk-html/<slug>/capture.mjs` and run `OPENSSL_CONF=/dev/null node output/vpk-html/<slug>/capture.mjs`.
+
+It captures every mode at three steps in light and dark at 1440 and 390 wide, the print layer, and reduced motion, and it prints the [accessibility](accessibility.md#hidden-chrome-is-hidden-and-inert) counts for each mode (both must be 0). A hero with a reference also gets a figure crop at each reference time.
 
 ```js
+import fs from "node:fs";
 import { chromium } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 
-// Set first (EU26 values shown):
-const MODES = ["story", "slides", "twitter", "video"];
-const TIMES = [2, 13, 27]; // the § 2 times, in seconds
-const VIEWPORTS = [[1440, 900], [390, 844]]; // 2 columns from 1024 px, stacked below
-const SEEK_FN = "__eu26Explorer";
-const ROOT_SELECTOR = '[data-vpk-figure="eu26-hero"]';
+// Set first:
 const FILE = "artifacts/vpk-html/<slug>/<slug>.html";
 const OUT = "output/vpk-html/<slug>/frames/ours";
-const pad = (t) => String(Math.round(t * 10)).padStart(3, "0"); // frame name, as in § 2
-const painted = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+const STEPS = [0, 2, 4]; // first, middle and last step index
+const TIMES = []; // a hero with a reference: the § 2 times in seconds, for figure crops beside the reference
+const MODES = ["page", "carousel", "lifeline", "theater"];
+const VIEWPORTS = [[1440, 900], [390, 844]];
+const pad = t => String(Math.round(t * 10)).padStart(3, "0");
+const stepName = i => `s${String(i).padStart(2, "0")}`;
 
+fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
+const open = async (width, height, theme, reducedMotion = "no-preference") => {
+	const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion });
+	await context.addInitScript(value => localStorage.setItem("vpk-html-theme", value), theme);
+	const page = await context.newPage();
+	page.on("pageerror", error => console.log(`pageerror ${theme} Error: ${error.message}`));
+	page.on("console", message => { if (message.type() === "error") console.log(`console Error: ${message.text()}`); });
+	await page.goto(pathToFileURL(FILE).href);
+	await page.waitForFunction(() => window.__vpkStory && window.__vpkStoryPlayer && document.querySelector("#story-player-controls")?.dataset.mounted);
+	return { context, page };
+};
+const setMode = (page, mode) => page.evaluate(async mode => {
+	window.__vpkStory.setMode(mode);
+	if (window.__vpkStory.getState().mode !== mode) throw new Error(`mode ${mode} did not apply`);
+	await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+}, mode);
+const selectStep = (page, index) => page.evaluate(async index => {
+	window.__vpkStory.select(index);
+	const settled = () => { const p = window.__vpkStoryPlayer.getState(); return p.selectedIndex === index && !p.transitioning && window.__vpkStory.getState().index === index; };
+	for (let frame = 0; frame < 600 && !settled(); frame++) await new Promise(r => requestAnimationFrame(r));
+	if (!settled()) throw new Error(`step ${index} did not settle`);
+	await new Promise(r => setTimeout(r, 300)); // let smooth scrolling and the thumbnail strip come to rest
+}, index);
+const chrome = page => page.evaluate(() => ({
+	visibleHiddenControls: [...document.querySelectorAll("[data-vpk-story] [hidden]")].filter(el => !el.inert && el.querySelector("a, button, input, summary, [tabindex]")).length,
+	unnamedTips: document.querySelectorAll("[data-tip]:not([aria-label]):not(:has([aria-label]))").length,
+}));
+
 for (const [width, height] of VIEWPORTS) {
 	for (const theme of ["light", "dark"]) {
-		const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme });
-		await context.addInitScript(value => localStorage.setItem("vpk-html-theme", value), theme);
-		const page = await context.newPage();
-		page.on("pageerror", error => console.log(`pageerror ${theme} Error: ${error.message}`));
-		await page.goto(pathToFileURL(FILE).href);
+		const { context, page } = await open(width, height, theme);
 		for (const mode of MODES) {
-			for (const t of TIMES) {
-				await page.evaluate(([m, s, fn]) => {
-					window.__vpkStory.setMode(m);
-					if (document.querySelector('[data-vpk-story]').dataset.storyMode !== m) throw new Error(`mode ${m} did not apply`);
-					window[fn].seek(s);
-				}, [mode, t, SEEK_FN]);
-				await page.evaluate(painted);
-				await page.screenshot({ path: `${OUT}/page-${mode}-w${width}-${theme}-t${pad(t)}.png` });
-				if (mode === MODES[0] && width === VIEWPORTS[0][0]) { // figure crops come from the first mode at the first viewport
-					const figure = page.locator(ROOT_SELECTOR);
-					await figure.screenshot({ path: `${OUT}/fig-${theme}-t${pad(t)}.png` });
-				}
+			await setMode(page, mode);
+			for (const index of STEPS) {
+				await selectStep(page, index);
+				await page.screenshot({ path: `${OUT}/page-${mode}-w${width}-${theme}-${stepName(index)}.png` });
 			}
+			if (width === VIEWPORTS[0][0] && theme === "light") console.log(mode, JSON.stringify(await chrome(page)));
+		}
+		if (width === VIEWPORTS[0][0]) {
+			await setMode(page, "page");
+			for (const t of TIMES) {
+				await page.evaluate(t => window.__vpkStoryPlayer.seek(t), t);
+				await page.locator("#story-hero").screenshot({ path: `${OUT}/fig-${theme}-t${pad(t)}.png` });
+			}
+			await page.evaluate(() => window.dispatchEvent(new Event("beforeprint"))); // the print layer builds one still per step
+			await page.emulateMedia({ media: "print" });
+			await page.screenshot({ path: `${OUT}/print-${theme}.png`, fullPage: true });
 		}
 		await context.close();
 	}
 }
+const { context, page } = await open(VIEWPORTS[0][0], VIEWPORTS[0][1], "light", "reduce");
+for (const mode of ["page", "carousel"]) {
+	await setMode(page, mode);
+	for (const index of STEPS) {
+		await selectStep(page, index);
+		await page.screenshot({ path: `${OUT}/reduced-${mode}-${stepName(index)}.png` });
+	}
+}
+await context.close();
 await browser.close();
 ```
 
-Build the contact sheets next. Pick one surface’s rectangle once on the first time’s pair, as fractions of each image (`CO`, `CR`), and reuse both at every time. Each sheet row is one theme, light over dark, times left to right.
+Build the contact sheets next: one per mode and width, light over dark, steps left to right.
+
+```sh
+cd output/vpk-html/<slug>/frames
+N=3  # the number of STEPS
+for m in page carousel lifeline theater; do
+	for w in 1440 390; do
+		for th in light dark; do
+			ffmpeg -v error -y -pattern_type glob -i "ours/page-$m-w$w-$th-s*.png" -vf "scale=-2:480,tile=${N}x1" -frames:v 1 "row-$th.png"
+		done
+		ffmpeg -v error -y -i row-light.png -i row-dark.png -filter_complex vstack "sheet-$m-w$w.png"
+	done
+done
+ffmpeg -v error -y -pattern_type glob -i "ours/reduced-*.png" -vf "scale=-2:480,tile=${N}x2" -frames:v 1 sheet-reduced.png
+rm -f row-light.png row-dark.png
+```
+
+A hero with a reference also pairs its figure crops with the reference frames. Pick one surface’s rectangle once on the first time’s pair, as fractions of each image (`CO`, `CR`), and reuse both at every time.
 
 ```sh
 # set first; EU26 values shown
-TIMES="2 13 27"; MODES="story slides twitter video"; WIDTHS="1440 390"
+TIMES="2 13 27"
 CO="crop=iw*.40:ih*.20:iw*.30:ih*.45"   # the surface in ours
 CR="crop=iw*.30:ih*.25:iw*.50:ih*.40"   # the same surface in the reference
 cd output/vpk-html/<slug>/frames
 frame() { awk -v t="$1" 'BEGIN { printf "t%03d", t * 10 + 0.5 }'; }  # as in § 2
-N=$(echo $TIMES | wc -w | tr -d ' ')  # one tile per reference time
+N=$(echo $TIMES | wc -w | tr -d ' ')
 for th in light dark; do
 	for t in $TIMES; do
 		f=$(frame "$t")
-		ffmpeg -v error -y -i "ours/fig-$th-$f.png" -i "ref/$f.png" \
-			-filter_complex "[0]scale=-2:480[a];[1]scale=-2:480[b];[a][b]hstack" "pair-$th-$f.png"
-		ffmpeg -v error -y -i "ours/fig-$th-$f.png" -i "ref/$f.png" \
-			-filter_complex "[0]$CO,scale=-2:480[a];[1]$CR,scale=-2:480[b];[a][b]hstack" "crop-$th-$f.png"
+		ffmpeg -v error -y -i "ours/fig-$th-$f.png" -i "ref/$f.png" -filter_complex "[0]scale=-2:480[a];[1]scale=-2:480[b];[a][b]hstack" "pair-$th-$f.png"
+		ffmpeg -v error -y -i "ours/fig-$th-$f.png" -i "ref/$f.png" -filter_complex "[0]$CO,scale=-2:480[a];[1]$CR,scale=-2:480[b];[a][b]hstack" "crop-$th-$f.png"
 	done
 done
-sheet() {
-	for th in light dark; do
-		ffmpeg -v error -y -pattern_type glob -i "$1-$th-t*.png" -vf "tile=${N}x1" -frames:v 1 "row-$th.png"
-	done
-	ffmpeg -v error -y -i row-light.png -i row-dark.png -filter_complex vstack "sheet-$2.png"
-}
-sheet pair reference
-sheet crop crops
-for m in $MODES; do
-	for w in $WIDTHS; do sheet "ours/page-$m-w$w" "$m-w$w"; done
+for kind in pair:reference crop:crops; do
+	for th in light dark; do ffmpeg -v error -y -pattern_type glob -i "${kind%%:*}-$th-t*.png" -vf "tile=${N}x1" -frames:v 1 "row-$th.png"; done
+	ffmpeg -v error -y -i row-light.png -i row-dark.png -filter_complex vstack "sheet-${kind##*:}.png"
 done
 ```
 
 ## 4. Check dark theme at the same times
 
-Measure the shading tokens in each theme and compare them with the light and dark rows of [figure fidelity § 3](figure-fidelity.md#3-shading-after-the-reference-video). Run it in `capture.mjs` after `goto`. It reads the green channel, which is exact for neutral ink and paper; for a tinted `--paper`, average the three channels.
+A hero with product-UI shading only. Measure the shading tokens in each theme and compare them with the light and dark rows of [figure fidelity § 3](figure-fidelity.md#3-shading-after-the-reference-video). Run it in `capture.mjs` after `open()`, with `ROOT_SELECTOR` set. It reads the green channel, which is exact for neutral ink and paper; for a tinted `--paper`, average the three channels.
 
 ```js
 console.log(theme, await page.evaluate(root => {
@@ -201,7 +245,7 @@ run node --test <suites>
 
 ## 6. Scroll to the end with the wheel, not `seek()`
 
-Run this only on a page with a scroll-driven figure; a template document skips it. Scroll-driven figures clamp time at the last chapter; the EU26 endless wall froze there, and every `seek()` test still passed. The tell: the behaviour suite never calls `mouse.wheel` or scrolls the page. For a figure with an idle clock, also assert the timeline holds while render time advances ([figure motion § An idle clock](figure-motion.md#an-idle-clock-runs-on-top-of-scrolled-time)).
+Run this on a hero only; step figures hold still drawings and need nothing more than § 3. Scroll-driven figures clamp time at the last chapter; the EU26 endless wall froze there, and every `seek()` test still passed. The tell: the behaviour suite never calls `mouse.wheel` or scrolls the page. For a figure with an idle clock, also assert the timeline holds while render time advances ([figure motion § An idle clock](figure-motion.md#an-idle-clock-runs-on-top-of-scrolled-time)).
 
 ```js
 const stage = `${ROOT_SELECTOR} svg.iso-svg`; // the live stage, not a thumbnail
@@ -218,7 +262,7 @@ if ((await frame()) === before) throw new Error("figure stopped moving at the en
 
 ## 7. Sweep time for invariants
 
-Motion is a pure function of time, so sweep the model in Node at 0.05 s and assert what must always hold. Save as `output/vpk-html/<slug>/sweep.mjs`; the import resolves from there. The example is the EU26 wall invariant, so set its constants before you run it (`SEEK_FN`, `ROOT_SELECTOR`, `CHAPTERS` and `TRANSITIONS` are in [Set these first](#set-these-constants-before-you-copy-a-fence)):
+Motion is a pure function of time, so sweep the model in Node at 0.05 s and assert what must always hold. Save as `output/vpk-html/<slug>/sweep.mjs`; the import resolves from there. The example is the EU26 wall invariant, so set its constants before you run it (`ROOT_SELECTOR`, `CHAPTERS` and `TRANSITIONS` are in [Set these first](#set-these-constants-before-you-copy-a-fence)):
 
 | Constant | EU26 value | Substitute |
 | --- | --- | --- |
@@ -248,14 +292,14 @@ for (let k = 0; k <= Math.round((END - START) / 0.05); k++) {
 console.log(`${airborneSamples} airborne samples, 0 uncarried`);
 ```
 
-Test the property, not raw position: the EU26 wall scrolls every card, so “position changed” flags thousands of settled cards. On EU26 the sweep prints a count of airborne samples and 0 uncarried; on your figure, 0 samples where the property’s condition applies means the window or the property is wrong. Depth sorting lives in the renderer, so sample it in the page: chapter times, 36 even times and hand-picked transitions. `seek()` renders synchronously; add this to `capture.mjs`.
+Test the property, not raw position: the EU26 wall scrolls every card, so “position changed” flags thousands of settled cards. On EU26 the sweep prints a count of airborne samples and 0 uncarried; on your figure, 0 samples where the property’s condition applies means the window or the property is wrong. Depth sorting lives in the renderer, so sample it in the page: chapter times, 36 even times and hand-picked transitions. `window.__vpkStoryPlayer.seek()` renders synchronously; add this to `capture.mjs`.
 
 ```js
 // Set first (EU26 values shown):
 const CHAPTERS = [0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25];
 const TRANSITIONS = [14.1, 14.15, 20.4];
-const cycles = await page.evaluate(([fn, root, chapters, transitions]) => {
-	const { seek, getState } = window[fn];
+const cycles = await page.evaluate(([root, chapters, transitions]) => {
+	const { seek, getState } = window.__vpkStoryPlayer;
 	const hero = document.querySelector(root);
 	const d = getState().duration;
 	const even = Array.from({ length: 36 }, (_, i) => d * (i + 1) / 37);
@@ -263,7 +307,7 @@ const cycles = await page.evaluate(([fn, root, chapters, transitions]) => {
 		seek(t);
 		return hero.dataset.heroDepthCycles !== "0";
 	});
-}, [SEEK_FN, ROOT_SELECTOR, CHAPTERS, TRANSITIONS]);
+}, [ROOT_SELECTOR, CHAPTERS, TRANSITIONS]);
 if (cycles.length) throw new Error(`depth-sort cycles at ${cycles.join(", ")} s`);
 ```
 
@@ -284,20 +328,24 @@ node --test --test-concurrency=1 <file>   # run a long real-time suite alone: a 
 
 ## 9. Show frames before you claim done
 
-**Stop.** Show each mode’s sheet and the 0.1 s strip of every move you changed, then wait for the user’s call. Done means `frames/` holds the sheets of the row below that matches the page, you looked at each pair at 1× and at a crop, and every check you report ran in this session.
+**Stop.** Show the sheets below, then wait for the user’s call. Done means `frames/` holds them, you looked at each frame at full size, and every check you report ran in this session.
 
-| Page | Sheets in `output/vpk-html/<slug>/frames/` |
+| Sheet in `output/vpk-html/<slug>/frames/` | Look for |
 | --- | --- |
-| Story explainer (modes and chapters) | `sheet-reference.png` and `sheet-crops.png` when a reference exists, plus `sheet-<mode>-w1440.png` and `sheet-<mode>-w390.png` for every touched mode, each in light and dark at the 3 reference times or, with no reference, 3 chapter starts |
-| Template document (no modes, no chapters) | The output of `build.mjs --screenshot artifacts/vpk-html/<slug>/<slug>.html --out output/vpk-html/<slug>/frames`: `<slug>-light-<W>.png`, `<slug>-dark-<W>.png`, `<slug>-light-390.png` and `<slug>-dark-390.png`, where `<W>` is the width of `brief.viewport` (default 1440) |
+| `sheet-<mode>-w1440.png`, `sheet-<mode>-w390.png` for `page`, `carousel`, `lifeline`, `theater` | each step’s text beside its own figure; nothing clipped or overlapping; Slides shows one step centred over the thumbnail strip; X Threads starts at step 01 with the figure beside or above; Video fits one viewport with no reading column below 1024px; dark rows legible, with thumbnails as dark as the live figure |
+| `ours/print-light.png`, `ours/print-dark.png` | no rail, controls or notes; every step with a still of its own figure |
+| `sheet-reduced.png` | each step on one settled figure, never two drawings blended |
+| hero with a reference: `sheet-reference.png`, `sheet-crops.png`, the 0.1 s strip of every move you changed | the same objects and shading as production at each time ([figure fidelity](figure-fidelity.md)) |
 
-For either page: if the user says they will verify it, or `VPK_VERIFY=manual` is set, stop browser checks and report NOT VERIFIED with each skipped step. Without rendered frames in both themes at both widths, close with “build verified, visuals unconfirmed” plus each skipped step, never “done”.
+The capture log must print 0 for both counts in every mode; any `pageerror` or `console Error` line is a failure.
+
+If the user says they will verify it, or `VPK_VERIFY=manual` is set, stop browser checks and report NOT VERIFIED with each skipped step. Without rendered frames in both themes at both widths, close with “build verified, visuals unconfirmed” plus each skipped step, never “done”.
 
 Verdict words: VERIFIED when the user saw every sheet above; NOT VERIFIED when the build passed but visuals are unconfirmed, including a user or `VPK_VERIFY=manual` opt-out and an unattended run with nobody to ask (list the sheet paths under Frames shown and “no user review” under Not verified); INCONCLUSIVE when a check could not run.
 
 | Wrong | Right |
 | --- | --- |
-| “Done, all checks pass.” | “Sheets at `output/vpk-html/<slug>/frames/sheet-*.png`; strips for the 22 s move; waiting for your call.” |
+| “Done, all checks pass.” | “Sheets at `output/vpk-html/<slug>/frames/sheet-*.png`, print at `frames/ours/print-*.png`; waiting for your call.” |
 
 The tell: a done claim with no frame path in it.
 

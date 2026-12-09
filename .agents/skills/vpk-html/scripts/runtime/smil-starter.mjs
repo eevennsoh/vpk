@@ -214,7 +214,7 @@ export function buildSmilStarterBlock() {
 
 export const smilStarterStep = defineMarkedRuntime({
 	id: "smil-starter",
-	kinds: ["template", "demo", "index", "diagram", "illustration", "landing", "artifact"],
+	kinds: ["demo", "index", "diagram", "illustration", "artifact"],
 	normalize: normalizeSmilBegin,
 	appliesTo: html => listSmilElements(html).some(element => isGatedBegin(element.attrs)),
 	legacy: /\n?<script\b[^>]*\bdata-vpk-smil-starter\b[^>]*>[\s\S]*?<\/script>/gi,
@@ -258,7 +258,7 @@ export function collectSmilMotionIssues(source) {
 	}
 	if (gated) {
 		const starters = [...source.matchAll(STARTER_SCRIPT)];
-		if (starters.length === 0) push("SMIL animations require a data-vpk-smil-starter script (run build.mjs --inject-runtime <file>)");
+		if (starters.length === 0) push("SMIL animations require a data-vpk-smil-starter script (rebuild the story with its _figures/build.mjs, or run build.mjs --refresh-library for skill assets)");
 		else if (starters.some(match => !match[1].includes("prefers-reduced-motion"))) push("data-vpk-smil-starter must return early under prefers-reduced-motion: reduce");
 	}
 	const ranges = smilMaskedRanges(source);

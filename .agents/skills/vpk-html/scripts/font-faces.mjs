@@ -17,7 +17,7 @@ const STYLE_BLOCK = /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi;
 const FONT_FACE_RULE = /@font-face\s*\{[^{}]*\}/g;
 const CORRUPT_DECLARATION = /(font-family\s*:\s*)(var\(--[\w-]+\))\s*(["'])[^"'\n;{}<>]*\3[^;}]*/g;
 const FAMILY_DESCRIPTOR = /font-family\s*:\s*([^;}]*)/i;
-const REMEDY = "run build.mjs --inject-runtime <file> (artifacts) or --refresh-library (skill assets)";
+const REMEDY = "rebuild the story with its _figures/build.mjs (stories) or run build.mjs --refresh-library (skill assets)";
 
 function styleBlocks(html) {
 	return [...html.matchAll(STYLE_BLOCK)].map(match => ({

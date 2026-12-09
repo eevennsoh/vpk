@@ -121,10 +121,12 @@ export function prismSolids(body, P, { shading = true, glass = false } = {}) {
 		const edges = [];
 		const creases = [];
 		for (let j = 0; j < n; j++) (facing[j] ? creases : edges).push(capLine(seen, j));
-		const cap = { top: b === 4 ? capPath : null, shade: b <= 1 && shading ? capPath : null, edge: joined(edges) || null, crease: joined(creases) || null };
+		// A cap turned from the light is the prism's end face (palette rolesFor().end), not its away side: in dark the away side lies
+		// below the page, and an end in it read as a hole (illustrations.md § 4 "Turned parts").
+		const cap = { top: b === 4 ? capPath : null, end: b <= 1 && shading ? capPath : null, edge: joined(edges) || null, crease: joined(creases) || null };
 		if (solids.length === 1) {
 			const [only] = solids;
-			solids[0] = { fill: only.fill, top: joined([only.top, cap.top]) || null, shade: joined([only.shade, cap.shade]) || null, edge: joined([only.edge, cap.edge]) || null, crease: joined([only.crease, cap.crease]) || null };
+			solids[0] = { fill: only.fill, top: joined([only.top, cap.top]) || null, shade: only.shade, end: cap.end, edge: joined([only.edge, cap.edge]) || null, crease: joined([only.crease, cap.crease]) || null };
 		} else solids.push({ fill: null, ...cap });
 	}
 	return solids;

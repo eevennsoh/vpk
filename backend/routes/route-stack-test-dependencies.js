@@ -97,7 +97,6 @@ function createRuntimeRouteStackTestDependencies() {
 		peekDeferredToolCall: () => ({ active: null, paused: null }),
 		ensureThreadBrowserWorkspace: noop,
 		generateAgentDataFlowText: noop,
-		generateAgentsRfpDemoReportPreview: noop,
 		generatedFilesManager: createMethodBag(["deleteGeneratedFilesForThreads", "deleteLegacyRootFiles"]),
 		generatedMediaOwnerStore: createMethodBag(["claim", "ownerOf"]),
 		generateSuggestedQuestions: noop,

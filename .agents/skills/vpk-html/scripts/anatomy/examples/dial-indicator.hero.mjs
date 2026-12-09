@@ -190,7 +190,6 @@ export function build(kit, { state, data }) {
 		L(dialTicks.minor, { tone: "lo" }),
 		L(dialTicks.major, { tone: "mid" }),
 		L(k.ring(dialX, dialY, 1.6, dialTop, P, 16), { tone: "mid" }),
-		kit.faceTextSvg(k.topMatrix([dialX, dialY + 9], dialTop, P, "x"), "0.01", { size: 2.4, tone: "lo", anchor: "middle" }),
 	].join(""), A.cylinder(dialX, dialY, dialR, dialZ, dialTop - dialZ, { owner: "dial" }));
 	[45, 135, 225, 315].forEach((degrees, index) => {
 		const angle = (degrees * Math.PI) / 180;

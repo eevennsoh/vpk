@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { jsonIsland } from "../_layout/story-shell.mjs";
+import { jsonIsland } from "../../../../.agents/skills/vpk-html/scripts/story/story-shell.mjs";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const variants = new Set(["paper"]);

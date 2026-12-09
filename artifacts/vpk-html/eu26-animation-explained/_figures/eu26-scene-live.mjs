@@ -670,9 +670,9 @@ export function live(ctx) {
 		ctx.root.dataset.heroPhase = state.phase;
 		ctx.show(state);
 	};
-	ctx.root.addEventListener("eu26:seek", event => render(event.detail?.time ?? 0, event.detail?.transition ?? null));
-	ctx.root.addEventListener("eu26:capture", event => { event.detail.state = currentState; });
-	ctx.root.addEventListener("eu26:variant", event => {
+	ctx.root.addEventListener("vpk:figure-seek", event => render(event.detail?.time ?? 0, event.detail?.transition ?? null));
+	ctx.root.addEventListener("vpk:figure-capture", event => { event.detail.state = currentState; });
+	ctx.root.addEventListener("vpk:figure-variant", event => {
 		if (!data.variants.some(each => each.id === event.detail?.variant)) return;
 		variant = event.detail.variant;
 		skin();
@@ -690,5 +690,5 @@ export function live(ctx) {
 	ctx.svg.ownerDocument.defaultView.addEventListener("pagehide", () => resize.disconnect(), { once: true });
 	skin();
 	render(0);
-	return { tick() { if (sizeChanged) { sizeChanged = false; render(currentTime, currentTransition); ctx.root.dispatchEvent(new CustomEvent("eu26:resized")); } return false; }, rest() { render(0); } };
+	return { tick() { if (sizeChanged) { sizeChanged = false; render(currentTime, currentTransition); ctx.root.dispatchEvent(new CustomEvent("vpk:figure-resized")); } return false; }, rest() { render(0); } };
 }

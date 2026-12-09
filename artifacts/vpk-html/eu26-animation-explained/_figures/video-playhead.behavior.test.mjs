@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 
-const session=`eu26-video-playhead-${process.pid}`;
+const session=`story-video-playhead-${process.pid}`;
 const run=(...args)=>execFileSync('agent-browser',['--session',session,...args],{encoding:'utf8',timeout:30000});
 const evaluate=source=>JSON.parse(run('eval','-b',Buffer.from(source).toString('base64')));
 const scenario=source=>evaluate(`(async()=>{
-	const story=window.__vpkStory,explorer=window.__eu26Explorer,dock=document.querySelector('#eu26-explorer-controls');
-	const ruler=dock.querySelector('.eu26-timeline-ruler'),input=dock.querySelector('input[type="range"]'),head=dock.querySelector('.eu26-video-playhead');
+	const story=window.__vpkStory,explorer=window.__vpkStoryPlayer,dock=document.querySelector('#story-player-controls');
+	const ruler=dock.querySelector('.story-timeline-ruler'),input=dock.querySelector('input[type="range"]'),head=dock.querySelector('.story-video-playhead');
 	const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 	const until=async condition=>{for(let i=0;i<180;i++){if(condition())return;await wait(16);}throw new Error('Playback did not reach expected state');};
 	const sample=()=>{const r=ruler.getBoundingClientRect(),h=head.getBoundingClientRect(),s=explorer.getState();return {left:r.left,right:r.right,width:r.width,headLeft:h.left,headRight:h.right,x:(h.left+h.right)/2,time:s.time,seconds:Number(head.dataset.playbackSeconds),playing:s.playing};};
@@ -22,15 +22,15 @@ const aligned=(s,seconds)=>{
 
 test('Video playhead uses playback time independently of ruler ticks and magnetic previews',{timeout:60000},async t=>{
 	run('set','viewport','1440','1000');run('set','media','light');run('open',new URL('../eu26-animation-explained.html',import.meta.url).href);
-	run('wait','--fn','Boolean(window.__eu26Explorer && window.__vpkStory)');
+	run('wait','--fn','Boolean(window.__vpkStoryPlayer && window.__vpkStory)');
 	try{
 		await t.test('one separate playhead is visible only in Video',()=>{
-			const result=scenario(`const hidden=[];for(const mode of ['story','slides','twitter']){story.setMode(mode);hidden.push(head.getBoundingClientRect().width===0);}story.setMode('video');explorer.pause();explorer.seek(0);input.scrollIntoView({block:'center',behavior:'instant'});await wait(120);return {hidden,visible:head.getBoundingClientRect().width===2,separate:head.parentElement===ruler&&!dock.querySelector('.eu26-timeline-ticks').contains(head),count:dock.querySelectorAll('.eu26-video-playhead').length};`);
+			const result=scenario(`const hidden=[];for(const mode of ['page','carousel','lifeline']){story.setMode(mode);hidden.push(head.getBoundingClientRect().width===0);}story.setMode('theater');explorer.pause();explorer.seek(0);input.scrollIntoView({block:'center',behavior:'instant'});await wait(120);return {hidden,visible:head.getBoundingClientRect().width===2,separate:head.parentElement===ruler&&!dock.querySelector('.story-timeline-ticks').contains(head),count:dock.querySelectorAll('.story-video-playhead').length};`);
 			assert.deepEqual(result.hidden,[true,true,true]);assert.equal(result.visible,true);assert.equal(result.separate,true);assert.equal(result.count,1);
 		});
 
 		await t.test('fractional times move between ticks and both endpoints are bounded',()=>{
-			const result=scenario(`const frames=[];for(const seconds of [0,1.234,4.123,9.876,19.99,20,30]){explorer.seek(seconds*1.7);const s=sample(),ticks=[...dock.querySelectorAll('.eu26-timeline-tick')].map(tick=>{const r=tick.getBoundingClientRect();return(r.left+r.right)/2;});frames.push({requestedSeconds:seconds,...s,distance:Math.min(...ticks.map(x=>Math.abs(x-s.x)))});}return frames;`);
+			const result=scenario(`const frames=[];for(const seconds of [0,1.234,4.123,9.876,19.99,20,30]){explorer.seek(seconds*1.7);const s=sample(),ticks=[...dock.querySelectorAll('.story-timeline-tick')].map(tick=>{const r=tick.getBoundingClientRect();return(r.left+r.right)/2;});frames.push({requestedSeconds:seconds,...s,distance:Math.min(...ticks.map(x=>Math.abs(x-s.x)))});}return frames;`);
 			for(const s of result)aligned(s,s.requestedSeconds);
 			assert.ok(result.some(s=>s.distance>2),'the playhead is not snapped to the nearest ruler tick');
 		});
@@ -39,7 +39,7 @@ test('Video playhead uses playback time independently of ruler ticks and magneti
 			run('mouse','move','8','40');
 			const before=scenario(`explorer.seek(5.678*1.7);const r=input.getBoundingClientRect();return {...sample(),xTarget:r.left+r.width*.8,yTarget:(r.top+r.bottom)/2};`);
 			run('mouse','move',String(Math.round(before.xTarget)),String(Math.round(before.yTarget)));
-			const after=scenario(`await wait(240);return {...sample(),render:explorer.getState().renderTime,elapsed:dock.querySelector('.eu26-video-elapsed').textContent};`);
+			const after=scenario(`await wait(240);return {...sample(),render:explorer.getState().renderTime,elapsed:dock.querySelector('.story-video-elapsed').textContent};`);
 			aligned(after,5.678);assert.equal(after.time,before.time);assert.ok(Math.abs(after.render-after.time)>1);assert.ok(Math.abs(after.x-before.x)<.05);assert.equal(after.elapsed,'0:05 / 0:20');
 			run('mouse','move','8','40');
 		});

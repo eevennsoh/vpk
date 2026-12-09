@@ -10,7 +10,7 @@ const test = require("node:test");
 
 const SKILL_ROOT = path.join(__dirname, "..");
 const FAKE_CHROME = "/fake/chromium/chrome";
-const C2_IDS = ["node", "skill-files", "fonts", "styles-sync", "playwright", "chromium", "chromium-launch", "git", "gh", "twg", "artifact-scripts", "ffmpeg", "ffprobe"];
+const C2_IDS = ["node", "skill-files", "fonts", "styles-sync", "playwright", "chromium", "chromium-launch", "git", "gh", "twg", "artifact-scripts"];
 
 async function load() {
 	return import("./doctor.mjs");

@@ -5,6 +5,7 @@ import { collectColorTokenIssues, collectSvgGrammarIssues } from "../check-html.
 import { renderFigure, renderRegion } from "./emit.mjs";
 import { buildScene, validateBrief } from "./scene.mjs";
 import { ISO_PRESET } from "./palette.mjs";
+import { ACCENT_FACES } from "./accent.mjs";
 
 const EXEMPLAR = JSON.parse(fs.readFileSync(new URL("./briefs/exploded-stack.json", import.meta.url), "utf8"));
 const KINDS = {
@@ -156,12 +157,16 @@ test("arrow annotations draw with their own arrowhead; label leaders end in the 
 test("narrow-stage CSS hides labels and dimension notes only, and pins the legend type", async () => {
 	const { ISO_CSS } = await import("./runtime-css.mjs");
 	const rule = selector => ISO_CSS.split("\n").find(line => line.startsWith(selector));
-	const hide = rule(".vpk-iso-stage svg[data-vpk-iso-narrow] :is(");
+	const hide = rule("[data-vpk-iso-fit] :is([data-vpk-iso-label-for]");
 	assert.ok(hide, "a narrow-stage hide rule exists");
 	assert.match(hide, /\[data-vpk-iso-label-for\]/);
 	assert.match(hide, /\[data-vpk-iso-annotation="dimension"\]/);
+	assert.match(hide, /\[data-vpk-iso-annotation="scale"\]/);
 	assert.doesNotMatch(ISO_CSS, /\[data-vpk-iso-labels\]/, "the label group is never hidden as a whole: it also holds the arrows");
-	assert.match(rule(".vpk-iso-legend li"), /font: 11px\/1\.4 var\(--font-mono\) !important;/);
+	assert.match(rule("[data-vpk-iso-fit] + .vpk-iso-legend"), /font: 11px\/1\.4 var\(--font-mono\);/);
+	assert.match(rule(".vpk-iso-legend li"), /font: inherit !important;/);
+	// The digit disc sets no size of its own: it inherits the legend's 11 px, so it can never fall under the floor alone.
+	assert.doesNotMatch(rule(".vpk-iso-legend span"), /font(-size)?:/);
 	assert.match(rule(".vpk-iso-legend span"), /line-height: 1 !important;/);
 	assert.match(rule("[data-vpk-iso-weight=\"2\"] path"), /stroke-width: 2;/);
 });
@@ -238,8 +243,11 @@ test("focal faces take the accent with the neutral line work at rest (the accent
 	// The part group closes at its own indent (a received-shadow group nests inside it); its line work is outside that group.
 	const focalGroup = /(\t*)<g data-vpk-iso-part="module"[^>]*data-vpk-iso-focal>([\s\S]*?)\n\1<\/g>/.exec(MANUAL_EXEMPLAR);
 	const focal = focalGroup[2];
-	assert.equal(tags(focal, /data-vpk-iso-tone="accent"/g).length, 3, "left, right and top faces take the accent");
+	// Each accent face carries the tone name of its paint, which its dark rule keys on (palette DARK_ACCENT_OVERRIDES).
+	assert.equal(tags(focal, /data-vpk-iso-tone="accent(?:-face|-shade)?"/g).length, 3, "left, right and top faces take the accent");
 	assert.match(focal, /data-vpk-iso-role="top" data-vpk-iso-tone="accent" d="[^"]+" fill="var\(--ill-accent\)"/, "the top is the accent itself");
+	assert.ok(focal.includes(`data-vpk-iso-role="fill" data-vpk-iso-tone="accent-face"`) && focal.includes(`fill="${ACCENT_FACES.light}"`), "the near side");
+	assert.ok(focal.includes(`data-vpk-iso-role="shade" data-vpk-iso-tone="accent-shade"`) && focal.includes(`fill="${ACCENT_FACES.dark}"`), "the far side");
 	assert.doesNotMatch(focal, /data-vpk-iso-tone="(?:light|dark|top)"/);
 	// Every line on the focal at rest (edge, crease, mark) is the neutral line work of every part: no accent stroke, no 2 px.
 	const lines = tags(focal, /<path data-vpk-iso-role="(?:edge|crease|mark)"[^>]*>/g);

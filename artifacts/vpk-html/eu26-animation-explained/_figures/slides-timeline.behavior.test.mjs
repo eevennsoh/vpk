@@ -5,9 +5,9 @@ import test from 'node:test';
 const session = `eu26-slides-bottom-test-${process.pid}`;
 const run = (...args) => execFileSync('agent-browser', ['--session', session, ...args], { encoding: 'utf8', timeout: 30000 });
 const probe = source => JSON.parse(run('eval', '-b', Buffer.from(`(async () => {
-	const story=window.__vpkStory,explorer=window.__eu26Explorer,ui=window.__eu26Timeline;
-	const root=document.querySelector('[data-vpk-story]'),dock=document.querySelector('#eu26-explorer-controls');
-	const carousel=dock.querySelector('.eu26-slide-carousel'),slides=[...carousel.querySelectorAll('[data-eu26-slide-index]')];
+	const story=window.__vpkStory,explorer=window.__vpkStoryPlayer,ui=window.__vpkStoryTimeline;
+	const root=document.querySelector('[data-vpk-story]'),dock=document.querySelector('#story-player-controls');
+	const carousel=dock.querySelector('.story-slide-carousel'),slides=[...carousel.querySelectorAll('[data-story-slide-index]')];
 	const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 	const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
 	const rect=el=>el.getBoundingClientRect().toJSON();
@@ -20,17 +20,17 @@ test('Slides navigates with a left-to-right thumbnail carousel at the bottom', {
 	run('set','viewport','1440','1000');
 	run('set','media','light');
 	run('open',new URL('../eu26-animation-explained.html',import.meta.url).href);
-	run('wait','--fn','Boolean(window.__vpkStory && window.__eu26Timeline)');
+	run('wait','--fn','Boolean(window.__vpkStory && window.__vpkStoryTimeline)');
 	try {
 		await t.test('twelve thumbnails replace the tick ruler, centred on the screen', () => {
 			const result=probe(`
-				explorer.pause();root.querySelector('button[data-story-mode="slides"]').click();await settle();await wait(120);
+				explorer.pause();root.querySelector('button[data-story-mode="carousel"]').click();await settle();await wait(120);
 				const boxes=slides.map(rect),stage=rect(document.querySelector('[data-story-stage]')),card=rect(document.querySelector('.story-figure'));
 				return {state:ui.getState(),count:slides.length,carouselShown:getComputedStyle(carousel).display==='flex',
-					rulerShown:getComputedStyle(dock.querySelector('.eu26-dock-bar')).display!=='none',
+					rulerShown:getComputedStyle(dock.querySelector('.story-dock-bar')).display!=='none',
 					position:getComputedStyle(dock).position,dock:rect(dock),stage,card,width:innerWidth,height:innerHeight,
 					order:boxes.every((box,index)=>!index||box.left>boxes[index-1].right-1),sameRow:boxes.every(box=>Math.abs(box.top-boxes[0].top)<1),
-					images:slides.every(slide=>slide.querySelector('.eu26-state-thumb svg')),labels:slides.map(slide=>slide.getAttribute('aria-label')),
+					images:slides.every(slide=>slide.querySelector('.story-state-thumb svg')),labels:slides.map(slide=>slide.getAttribute('aria-label')),
 					current:current(),scroll:document.documentElement.scrollHeight-innerHeight};
 			`);
 			assert.equal(result.state.orientation,'horizontal');assert.equal(result.state.navigation,'pages');
@@ -46,7 +46,7 @@ test('Slides navigates with a left-to-right thumbnail carousel at the bottom', {
 		await t.test('clicking a thumbnail and the arrow keys synchronize the slide, text and model', () => {
 			const clicked=probe(`slides[9].click();await settle();await wait(60);return {index:explorer.getState().selectedIndex,time:explorer.getState().time,text:active(),current:current()};`);
 			assert.deepEqual(clicked,{index:9,time:22,text:9,current:9});
-			run('focus','.eu26-slide-carousel [data-eu26-slide-index="9"]');
+			run('focus','.story-slide-carousel [data-story-slide-index="9"]');
 			run('press','ArrowRight');
 			assert.deepEqual(probe(`await settle();return {index:explorer.getState().selectedIndex,time:explorer.getState().time,text:active(),current:current(),focused:document.activeElement===slides[10]};`),{index:10,time:25,text:10,current:10,focused:true});
 			run('press','ArrowLeft');
@@ -61,16 +61,16 @@ test('Slides navigates with a left-to-right thumbnail carousel at the bottom', {
 			const target=probe(`const r=rect(slides[7]),c=rect(carousel);if(r.left<c.left||r.right>c.right)throw new Error('slide 7 is outside the visible strip');return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2};`);
 			run('mouse','move',String(Math.round(target.x)),String(Math.round(target.y)));
 			run('mouse','move',String(Math.round(target.x)+2),String(Math.round(target.y)+1));
-			run('wait','--fn','window.__eu26Explorer.getState().previewIndex===7');
+			run('wait','--fn','window.__vpkStoryPlayer.getState().previewIndex===7');
 			assert.deepEqual(probe(`return {preview:explorer.getState().previewIndex,text:active(),selected:explorer.getState().selectedIndex,current:current()};`),{preview:7,text:7,selected:9,current:9});
 			run('mouse','move','8','40');
-			run('wait','--fn','window.__eu26Explorer.getState().previewIndex===null');
+			run('wait','--fn','window.__vpkStoryPlayer.getState().previewIndex===null');
 			assert.deepEqual(probe(`return {text:active(),selected:explorer.getState().selectedIndex,time:explorer.getState().time};`),{text:9,selected:9,time:22});
 		});
 		await t.test('switching through Video and Page retains the selected frame and restores the carousel', () => {
 			const result=probe(`
 				const held=explorer.getState().time,states=[];
-				for(const mode of ['video','slides','story','slides']) {
+				for(const mode of ['theater','carousel','page','carousel']) {
 					story.setMode(mode);await settle();
 					states.push({mode,orientation:ui.getState().orientation,kind:ui.getState().navigation,time:explorer.getState().time,variant:explorer.getState().variant,
 						carousel:getComputedStyle(carousel).display==='flex',current:current(),inVideo:Boolean(dock.closest('[data-story-video]'))});

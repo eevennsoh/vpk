@@ -18,7 +18,7 @@ async function withServer(overrides, run, { env } = {}) {
 	}
 	app.use(express.json());
 	const calls = {
-		advance: 0, events: [], classify: [], getClaim: [], htmlReport: [], postClaim: [], deleteClaim: [], resetCallers: [], resetState: 0, runJob: [], standup: [], writeState: [],
+		advance: 0, events: [], classify: [], getClaim: [], postClaim: [], deleteClaim: [], resetCallers: [], resetState: 0, runJob: [], standup: [], writeState: [],
 	};
 	const stateManager = {
 		readState: async () => ({}),
@@ -36,10 +36,6 @@ async function withServer(overrides, run, { env } = {}) {
 		classifyTicketsFn: async (input) => {
 			calls.classify.push(input);
 			return { tickets: [{ key: "RFP-1" }] };
-		},
-		generateAgentsRfpDemoReportPreview: async (input) => {
-			calls.htmlReport.push(input);
-			return { html: "<main>Report</main>", skill: "vpk-html", variant: "initial" };
 		},
 		generateStandupSummaryFn: async (input) => {
 			calls.standup.push(input);
@@ -103,7 +99,7 @@ test("demos router validates required dependencies", () => {
 	assert.throws(() => createDemosRouter(), /advanceAgentsRfpDemoProcessing/u);
 	assert.throws(() => createDemosRouter({
 		advanceAgentsRfpDemoProcessing: async () => ({}),
-	}), /generateAgentsRfpDemoReportPreview/u);
+	}), /runAgentsRfpDemoJob/u);
 });
 
 test("ticket classification, claim-test, and standup routes preserve request mapping", async () => {
@@ -184,30 +180,6 @@ test("ticket classification and standup reject a siteUrl that is not an Atlassia
 		}
 		assert.deepEqual(calls.classify, []);
 		assert.deepEqual(calls.standup, []);
-	});
-});
-
-test("vpk-html report preview route delegates to the existing preview generator", async () => {
-	await withServer({}, async (baseUrl, calls) => {
-		const response = await fetch(`${baseUrl}/api/agents/rfp-demo/vpk-html-report`, {
-			body: JSON.stringify({
-				contextDescription: "Work item context",
-				variant: "branded",
-			}),
-			headers: { "content-type": "application/json" },
-			method: "POST",
-		});
-
-		assert.equal(response.status, 200);
-		assert.deepEqual(await response.json(), {
-			html: "<main>Report</main>",
-			skill: "vpk-html",
-			variant: "initial",
-		});
-		assert.deepEqual(calls.htmlReport, [{
-			contextDescription: "Work item context",
-			variant: "branded",
-		}]);
 	});
 });
 
@@ -361,9 +333,6 @@ test("demo routes preserve error mapping for service failures", async () => {
 			error.statusCode = 401;
 			throw error;
 		},
-		generateAgentsRfpDemoReportPreview: async () => {
-			throw new Error("contextDescription is required");
-		},
 		generateStandupSummaryFn: async () => {
 			const error = new Error("standup failed");
 			error.statusCode = 400;
@@ -379,16 +348,6 @@ test("demo routes preserve error mapping for service failures", async () => {
 		assert.deepEqual(await ticketResponse.json(), {
 			error: "Failed to classify tickets",
 			details: "classification denied",
-		});
-
-		const reportResponse = await fetch(`${baseUrl}/api/agents/rfp-demo/vpk-html-report`, {
-			body: "{}",
-			headers: { "content-type": "application/json" },
-			method: "POST",
-		});
-		assert.equal(reportResponse.status, 400);
-		assert.deepEqual(await reportResponse.json(), {
-			error: "contextDescription is required",
 		});
 
 		const standupResponse = await fetch(`${baseUrl}/api/standup`, {

@@ -1,0 +1,338 @@
+{
+	"schema": "vpk-iso-brief/1",
+	"id": "exploded-assembly",
+	"figId": "FIG_001",
+	"title": "Anatomy of a keyboard key",
+	"label": "One keyboard key pulled apart along its press axis: keycap, switch stem, spring, switch housing, mounting plate and circuit board, with dashed guides. The switch stem is accented.",
+	"caption": "The stem is the only part that moves: the keycap pushes it down through the housing, and the spring pushes it back up.",
+	"camera": {
+		"preset": "dimetric",
+		"scale": "fit"
+	},
+	"parts": [
+		{
+			"id": "pcb",
+			"kind": "slab",
+			"at": [
+				0,
+				0,
+				0
+			],
+			"size": [
+				60,
+				60,
+				3
+			],
+			"r": 1,
+			"detail": [
+				{
+					"type": "line",
+					"face": "top",
+					"points": [
+						[
+							6,
+							8
+						],
+						[
+							30,
+							8
+						],
+						[
+							30,
+							20
+						]
+					]
+				},
+				{
+					"type": "line",
+					"face": "top",
+					"points": [
+						[
+							6,
+							52
+						],
+						[
+							22,
+							52
+						]
+					]
+				},
+				{
+					"type": "dots",
+					"face": "top",
+					"at": [
+						42,
+						46
+					],
+					"grid": [
+						2,
+						1
+					],
+					"gap": 8,
+					"size": 1.4
+				}
+			],
+			"label": "Circuit board"
+		},
+		{
+			"id": "plate",
+			"kind": "plate",
+			"at": [
+				2,
+				2,
+				14.4
+			],
+			"size": [
+				56,
+				56,
+				2
+			],
+			"r": 1,
+			"detail": [
+				{
+					"type": "recess",
+					"face": "top",
+					"shape": "rect",
+					"at": [
+						28,
+						28
+					],
+					"size": [
+						28,
+						28
+					],
+					"depth": 1.5
+				}
+			],
+			"label": "Plate",
+			"explode": [
+				0,
+				0,
+				12
+			]
+		},
+		{
+			"id": "housing",
+			"kind": "slab",
+			"at": [
+				16,
+				16,
+				26.2
+			],
+			"size": [
+				28,
+				28,
+				16
+			],
+			"r": 2,
+			"bevel": 1.2,
+			"label": "Housing",
+			"explode": [
+				0,
+				0,
+				26
+			]
+		},
+		{
+			"id": "spring",
+			"kind": "spring",
+			"from": [
+				30,
+				30,
+				52.0
+			],
+			"to": [
+				30,
+				30,
+				66.0
+			],
+			"radius": 5,
+			"wire": 0.6,
+			"turns": 7,
+			"label": "Spring",
+			"explode": [
+				0,
+				0,
+				40
+			]
+		},
+		{
+			"id": "stem",
+			"kind": "prism",
+			"at": [
+				30,
+				30,
+				71.8
+			],
+			"polygon": [
+				[
+					-2,
+					-7
+				],
+				[
+					2,
+					-7
+				],
+				[
+					2,
+					-2
+				],
+				[
+					7,
+					-2
+				],
+				[
+					7,
+					2
+				],
+				[
+					2,
+					2
+				],
+				[
+					2,
+					7
+				],
+				[
+					-2,
+					7
+				],
+				[
+					-2,
+					2
+				],
+				[
+					-7,
+					2
+				],
+				[
+					-7,
+					-2
+				],
+				[
+					-2,
+					-2
+				]
+			],
+			"depth": 12,
+			"label": "Stem",
+			"explode": [
+				0,
+				0,
+				54
+			]
+		},
+		{
+			"id": "cap",
+			"kind": "slab",
+			"at": [
+				8,
+				8,
+				93.0
+			],
+			"size": [
+				44,
+				44,
+				12
+			],
+			"r": 5,
+			"bevel": 2.2,
+			"detail": [
+				{
+					"type": "recess",
+					"face": "top",
+					"shape": "circle",
+					"at": [
+						22,
+						22
+					],
+					"size": [
+						28,
+						28
+					],
+					"depth": 0.8
+				}
+			],
+			"label": "Keycap",
+			"explode": [
+				0,
+				0,
+				70
+			]
+		}
+	],
+	"focal": "stem",
+	"labels": [
+		{
+			"text": "Keycap",
+			"target": "cap",
+			"side": "left"
+		},
+		{
+			"text": "Stem",
+			"target": "stem",
+			"side": "right",
+			"anchor": [
+				37,
+				30,
+				77.8
+			]
+		},
+		{
+			"text": "Spring",
+			"target": "spring",
+			"side": "left"
+		},
+		{
+			"text": "Housing",
+			"target": "housing",
+			"side": "right"
+		},
+		{
+			"text": "Plate",
+			"target": "plate",
+			"side": "left"
+		},
+		{
+			"text": "Circuit board",
+			"target": "pcb",
+			"side": "right"
+		}
+	],
+	"assemble": {
+		"layers": [
+			[
+				"pcb"
+			],
+			[
+				"plate"
+			],
+			[
+				"housing"
+			],
+			[
+				"spring"
+			],
+			[
+				"stem"
+			],
+			[
+				"cap"
+			]
+		]
+	},
+	"interact": {
+		"behavior": "explode",
+		"explode": {
+			"rest": 0.7,
+			"min": 0.7,
+			"max": 1,
+			"step": 0.1,
+			"unit": "gap"
+		}
+	},
+	"meta": {
+		"margin": "[ ONE KEY ]",
+		"corner": "VPK-HTML"
+	}
+}

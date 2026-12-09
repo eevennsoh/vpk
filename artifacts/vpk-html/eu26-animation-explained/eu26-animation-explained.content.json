@@ -2,7 +2,6 @@
   "type": "document",
   "lang": "en",
   "brief": {
-    "template": "code-understanding.html",
     "reader_job": {
       "quick_read": "Understand the six visible stages from a card drop to the endless mega bento.",
       "deep_audit": "Trace each effect to the exact Bitbucket commit, timing cues, shaders and DOM handoffs."
@@ -28,16 +27,13 @@
         "job": "One anchored animation follows the reader through twelve states in Page, Slides, X Threads and Video views."
       }
     ],
-    "review": {
-      "runtime": false
-    },
     "acceptance_checks": [
       "check-placeholders",
       "verify",
       "check-html",
       "check-content",
-      "build-hero --audit",
-      "build-hero --check",
+      "buildStory audits the hero during the build (audit: true)",
+      "build-hero.mjs --audit-only _figures/eu26-hero.hero.mjs",
       "check-figures --strict",
       "check-layout --strict",
       "seven browser/model suites",
@@ -47,7 +43,7 @@
       "pnpm run typecheck"
     ],
     "assumptions": [
-      "This artifact demonstrates the proposed reusable layout before a future consolidation of the entire template catalog.",
+      "This artifact is the first document built on the vpk-html story kit (.agents/skills/vpk-html/scripts/story/).",
       "Page, Slides, X Threads and Video share the same hero and state model; switching modes preserves the selected step.",
       "X Threads is a local reading view. It does not publish or post anything."
     ],

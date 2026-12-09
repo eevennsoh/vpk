@@ -81,10 +81,10 @@
 	--meta-text: #6b6e76;
 	--review-meta: #6b6e76;
 	--heat0: #f0f1f2;
-	--heat1: #dddee1;
-	--heat2: #8c8f97;
-	--heat3: #6b6e76;
-	--heat4: #505258;
+	--heat1: #b7b9be;
+	--heat2: #505258;
+	--heat3: #3b3d42;
+	--heat4: #1e1f21;
 	--link: #292a2e;
 	--link-pressed: #292a2e;
 	--selected: #e9f2fe;
@@ -191,11 +191,11 @@
 	--search-focus: #8fb8f6;
 	--meta-text: #96999e;
 	--review-meta: #96999e;
-	--heat0: #303134;
-	--heat1: #4b4d51;
-	--heat2: #63666b;
-	--heat3: #96999e;
-	--heat4: #a9abaf;
+	--heat0: #2b2b2e;
+	--heat1: #3d3f43;
+	--heat2: #a9abaf;
+	--heat3: #bfc1c4;
+	--heat4: #e2e3e4;
 	--link: #cecfd2;
 	--link-pressed: #cecfd2;
 	--selected: #1c2b42;
@@ -293,22 +293,6 @@
 	}
 }
 
-@keyframes vpk-slide-in {
-	from {
-		opacity: 0;
-		transform: var(--vpk-slide-enter-from, translateX(24px));
-	}
-	to {
-		opacity: 1;
-		transform: var(--vpk-slide-enter-to, translateX(0));
-	}
-}
-
-@keyframes vpk-slide-out {
-	from { opacity: 1; }
-	to { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 	from { stroke-dashoffset: var(--vpk-draw-length, 1); }
 	to { stroke-dashoffset: 0; }
@@ -400,9 +384,147 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
+}
+
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
+/* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
+   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
+   outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
+   hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
+   leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
+   drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+	transition:
+		fill 140ms var(--ease-out),
+		stroke 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
+	fill: var(--ill-accent);
+	pointer-events: visibleFill;
+	stroke: var(--ill-line);
+	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
+	stroke-width: 1;
+	stroke-linejoin: round;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+	stroke-width: 2.5;
+}
+
+/* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
+.vpk-chart [data-vpk-casing] {
+	fill: none;
+	pointer-events: none;
+	stroke: transparent;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
+	stroke: var(--ill-line);
+	stroke-width: 4.5;
+}
+
+/* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
+   of that point's ink edge, or of a line's or cell's casing and accent stroke, so a mark drawn later never covers half of the
+   cue where marks touch. Geometry and stroke width come from the mark; the paint is set here, never a fill or the pointer. */
+.vpk-chart [data-vpk-edge] {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--ill-line);
+}
+
+.vpk-chart [data-vpk-edge="accent"] {
+	stroke: var(--ill-accent);
+}
+
+/* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
+   neighbours leave, without ever covering a mark. */
+.vpk-chart [data-vpk-hit-area] {
+	fill: transparent;
+	pointer-events: all;
+	stroke: none;
+}
+
+/* The pressed-button scale is for HTML buttons; a chart point is an SVG mark and never moves when pressed. */
+.vpk-chart [data-vpk-point]:active {
+	transform: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
+	fill: var(--ill-accent-ink);
+}
+
+/* Everything drawn outside the points (labels, axes, grid, bands, focal outlines) passes the pointer to the marks and hit areas
+   below, so only a point or its hit area ever answers it: a decoration painted over the hit layer would cut a point's target.
+   The hit layer itself passes it too; its areas take it back (pointer-events: all above). */
+.vpk-chart[data-vpk-chart-look="flat"] :not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point]), [data-vpk-hit-area]) {
+	pointer-events: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+
+/* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
+   (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
+   drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
+.chart-figure[data-vpk-scroll]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+.chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
+	align-self: stretch;
+	left: 0;
+	max-width: none;
+	position: sticky;
+}
+
+.vpk-chart-scroll-hint {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 0 0 8px;
+	text-align: left;
+}
+
+.vpk-chart-scroll-hint[hidden],
+.chart-figure[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back,
+.chart-figure[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on {
+	display: none;
 }
 
 .vpk-chart-draw {
@@ -440,10 +562,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -485,9 +609,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 a,
 button,
 summary,
-[role="button"],
-.toc a,
-.demo-row {
+[role="button"] {
 	transition:
 		background-color var(--vpk-dur-fast) var(--ease-out),
 		border-color var(--vpk-dur-fast) var(--ease-out),
@@ -499,8 +621,7 @@ summary,
 }
 
 button:active,
-[role="button"]:active,
-.demo-row:active {
+[role="button"]:active {
 	transform: scale(0.97);
 }
 
@@ -516,11 +637,6 @@ button:active,
 	body[data-vpk-motion] *::after {
 		animation-duration: 200ms !important;
 		transition-duration: 200ms !important;
-	}
-
-	body[data-vpk-motion] .slide.is-active,
-	body[data-vpk-motion] .slide.is-leaving {
-		transform: var(--vpk-slide-enter-to, none) !important;
 	}
 
 	.vpk-chart-draw {
@@ -559,17 +675,7 @@ button:active,
 }
 
 /* algebrica component vocabulary */
-/* Prose rhythm scale: base 8px. Eyebrow gap 40, heading after content 48/40/32,
-   heading bottom 32/24/16, paragraph gap 24, section gap 56. */
-.post-header {
-	margin-bottom: 56px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
+.eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
 	font-size: 12px;
@@ -578,117 +684,6 @@ button:active,
 	line-height: 1.4;
 	margin-bottom: 40px;
 	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 28px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 56px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 56px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 26px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 32px;
-	text-align: left;
-}
-
-.post-section h3 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 19px;
-	font-weight: 500;
-	line-height: 1.35;
-	margin: 0 0 24px;
-	text-align: left;
-}
-
-.post-section h4,
-.post-section h5,
-.post-section h6 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 16px;
-	text-align: left;
-}
-
-.post-section > * + h2 {
-	margin-top: 48px;
-}
-
-.post-section > * + h3 {
-	margin-top: 40px;
-}
-
-.post-section > * + h4,
-.post-section > * + h5,
-.post-section > * + h6 {
-	margin-top: 32px;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 24px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
 }
 
 a,
@@ -704,15 +699,8 @@ a:hover {
 	color: var(--ink);
 }
 
-.post-content a,
-.post-section a,
-.prose a,
 article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
+.module-index-post__title a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
@@ -720,62 +708,32 @@ article a,
 	text-underline-offset: 4px;
 }
 
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
 article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
+.module-index-post__title a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
 article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
+.module-index-post__title a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
 .eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
 .sidebar-list a,
 .sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
+footer a {
 	text-decoration-line: none;
 }
 
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
 .eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
 .sidebar-list a:hover,
 .sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
+footer a:hover {
 	color: var(--muted-text);
 }
 
@@ -787,8 +745,7 @@ button:focus-visible,
 	outline: 0;
 }
 
-table,
-.kami-table {
+table {
 	border: 1px solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
@@ -800,9 +757,7 @@ table,
 }
 
 th,
-td,
-.kami-table th,
-.kami-table td {
+td {
 	border: 1px solid var(--rule);
 	padding: 8px 12px;
 	text-align: center;
@@ -810,27 +765,21 @@ td,
 	white-space: nowrap;
 }
 
-th,
-.kami-table th {
+th {
 	background: var(--table-header);
 	font-weight: 500;
 }
 
-figure,
-.pb-svg {
+figure {
+	align-items: center;
 	display: flex;
+	flex-direction: column;
 	justify-content: center;
 	margin: 0 0 30px;
 	text-align: center;
 }
 
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
+figure > svg {
 	display: block;
 	height: auto;
 	max-width: 100%;
@@ -843,20 +792,6 @@ figcaption {
 	margin-top: 12px;
 	max-width: 62ch;
 	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
 }
 
 .module-index__title {
@@ -933,134 +868,6 @@ blockquote .MathJax {
 	white-space: nowrap;
 }
 
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
 button {
 	align-items: center;
 	background: transparent;
@@ -1079,129 +886,18 @@ button {
 		opacity var(--vpk-dur-fast) var(--ease-out);
 }
 
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 40px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
 /* vpk compact page tier */
 @media screen and (max-width: 840px) {
 	html {
 		background: var(--paper-background);
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+	/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+	html body:not([data-vpk-chrome]) {
 		max-width: 100% !important;
 		min-width: 0 !important;
 		overflow-x: hidden;
 		padding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-		width: 100% !important;
-	}
-
-	body[data-vpk-motion="deck"] {
-		max-width: 100% !important;
 		width: 100% !important;
 	}
 
@@ -1214,10 +910,10 @@ button {
 		min-width: 0 !important;
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+	html body:not([data-vpk-chrome]) .page,
+	html body:not([data-vpk-chrome]) .sheet,
+	html body:not([data-vpk-chrome]) .doc-page,
+	html body:not([data-vpk-chrome]) .document-page {
 		padding-left: var(--page-pad-x-compact) !important;
 		padding-right: var(--page-pad-x-compact) !important;
 	}
@@ -1234,11 +930,6 @@ button {
 	pre,
 	code {
 		overflow-wrap: anywhere;
-	}
-
-	.post-section,
-	.post-paragraph-content {
-		text-align: left;
 	}
 }
 
@@ -1312,7 +1003,6 @@ body {
     line-height: 14px;
     letter-spacing: 0;
     margin-bottom: 12px;
-    
   }
 
   h1 {
@@ -1322,11 +1012,15 @@ body {
     line-height: 1.8;
     font-weight: 500;
     letter-spacing: 0;
-    
+
     margin-bottom: 24px;
   }
 
-  svg { display: block; min-width: 860px; width: 100%; }
+  .chart-figure > svg { display: block; min-width: 560px; width: 100%; height: auto; }
+
+  .chart-figure { overflow-x: auto; }
+
+  .chart-figure > svg { align-self: flex-start; }
 
   .caption {
     border-top: 1px solid var(--rule);
@@ -2202,162 +1896,629 @@ section,
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
     <p class="eyebrow">annotated line · vpk-html diagram</p>
-    <h1>Checkout recovery held above 90% after assisted prompts shipped.</h1>
+    <h1>Checkout recovery reached 91% in December, five months after assisted prompts shipped.</h1>
 
     <!-- ============================================================
          DATA START
-         Worked scaffold for Phase E chart templates.
-         Static SVG is complete without JavaScript; classes add optional
-         draw/reveal motion, and data-* hooks add progressive interaction.
+         Monthly checkout completion, 50–100%, for two queues; dashed rules mark the April pilot and the July launch.
+         One accent: the assisted-recovery line and its points, labelled with its December value.
          ============================================================ -->
     <figure class="chart-figure">
-      <svg id="annotated-line-chart" class="vpk-chart" data-vpk-chart aria-label="Annotated line chart showing checkout recovery passing 90 percent after assisted prompts shipped" viewBox="0 0 820 460" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="var(--paper)"/>
-
-        <g aria-hidden="true">
-          <line x1="70" y1="320" x2="642" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-          <line x1="70" y1="250" x2="642" y2="250" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="180" x2="642" y2="180" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="110" x2="642" y2="110" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="40" x2="642" y2="40" stroke="var(--ill-guide-dashed)" stroke-width="0.6"/>
-          <line x1="70" y1="40" x2="70" y2="320" stroke="var(--ill-guide)" stroke-width="0.8"/>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="62" y="324" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">50%</text>
-          <text x="62" y="254" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">60</text>
-          <text x="62" y="184" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">70</text>
-          <text x="62" y="114" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">80</text>
-          <text x="62" y="44" fill="var(--ill-ink50)" font-size="10" font-family="Geist Mono, monospace" text-anchor="end">90</text>
-          <text x="18" y="178" fill="var(--ill-ink50)" font-size="9" font-family="Geist Mono, monospace" letter-spacing="0" transform="rotate(-90 18 178)" text-anchor="middle">CHECKOUT COMPLETION</text>
-          <line x1="70" y1="320" x2="642" y2="320" stroke="var(--ill-line)" stroke-width="0.9"/>
-        </g>
-
-        <g class="vpk-chart-series" data-series="legacy" aria-label="Legacy queue">
-          <polyline points="70,278 122,271 174,264 226,264 278,257 330,250 382,243 434,236 486,236 538,229 590,222 642,222" fill="none" stroke="var(--ill-ink50)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 2;" x="67" y="275" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Jan 56 percent" data-tooltip="Legacy queue · Jan · 56%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 3;" x="119" y="268" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Feb 57 percent" data-tooltip="Legacy queue · Feb · 57%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 4;" x="171" y="261" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Mar 58 percent" data-tooltip="Legacy queue · Mar · 58%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 5;" x="223" y="261" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Apr 58 percent" data-tooltip="Legacy queue · Apr · 58%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 6;" x="275" y="254" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue May 59 percent" data-tooltip="Legacy queue · May · 59%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 7;" x="327" y="247" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Jun 60 percent" data-tooltip="Legacy queue · Jun · 60%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 8;" x="379" y="240" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Jul 61 percent" data-tooltip="Legacy queue · Jul · 61%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 9;" x="431" y="233" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Aug 62 percent" data-tooltip="Legacy queue · Aug · 62%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 10;" x="483" y="233" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Sep 62 percent" data-tooltip="Legacy queue · Sep · 62%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 11;" x="535" y="226" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Oct 63 percent" data-tooltip="Legacy queue · Oct · 63%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 12;" x="587" y="219" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Nov 64 percent" data-tooltip="Legacy queue · Nov · 64%"/>
-          <rect class="vpk-chart-reveal" data-vpk-point data-series="legacy" style="--vpk-stagger-index: 13;" x="639" y="219" width="6" height="6" fill="var(--paper)" stroke="var(--ill-ink50)" stroke-width="1.2" aria-label="Legacy queue Dec 64 percent" data-tooltip="Legacy queue · Dec · 64%"/>
-          <text class="vpk-chart-reveal" x="650" y="225" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" style="--vpk-stagger-index: 14;">Legacy queue 64%</text>
-        </g>
-
-        <g class="vpk-chart-series" data-series="assisted" aria-label="Assisted recovery">
-          <polyline class="vpk-chart-draw" style="--vpk-draw-length: 710; --vpk-stagger-index: 1;" points="70,292 122,285 174,271 226,250 278,229 330,201 382,152 434,124 486,96 538,75 590,54 642,33" fill="none" stroke="var(--focal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 2;" cx="70" cy="292" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Jan 54 percent" data-tooltip="Assisted recovery · Jan · 54%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 3;" cx="122" cy="285" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Feb 55 percent" data-tooltip="Assisted recovery · Feb · 55%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 4;" cx="174" cy="271" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Mar 57 percent" data-tooltip="Assisted recovery · Mar · 57%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 5;" cx="226" cy="250" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Apr 60 percent" data-tooltip="Assisted recovery · Apr · 60%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 6;" cx="278" cy="229" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery May 63 percent" data-tooltip="Assisted recovery · May · 63%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 7;" cx="330" cy="201" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Jun 67 percent" data-tooltip="Assisted recovery · Jun · 67%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 8;" cx="382" cy="152" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Jul 74 percent" data-tooltip="Assisted recovery · Jul · 74%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 9;" cx="434" cy="124" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Aug 78 percent" data-tooltip="Assisted recovery · Aug · 78%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 10;" cx="486" cy="96" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Sep 82 percent" data-tooltip="Assisted recovery · Sep · 82%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 11;" cx="538" cy="75" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Oct 85 percent" data-tooltip="Assisted recovery · Oct · 85%"/>
-          <circle class="vpk-chart-reveal" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 12;" cx="590" cy="54" r="3.8" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Nov 88 percent" data-tooltip="Assisted recovery · Nov · 88%"/>
-          <circle class="vpk-chart-focal-pulse" data-vpk-point data-series="assisted" style="--vpk-stagger-index: 13;" cx="642" cy="33" r="5.5" fill="var(--focal)" stroke="var(--paper)" stroke-width="1.4" aria-label="Assisted recovery Dec 91 percent focal value" data-tooltip="Assisted recovery · Dec · 91% · focal value"/>
-          <text class="vpk-chart-reveal" x="650" y="37" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500" style="--vpk-stagger-index: 14;">Assisted recovery 91%</text>
-        </g>
-
-        <g aria-hidden="true">
-          <text x="70" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
-          <text x="226" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Apr</text>
-          <text x="382" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
-          <text x="538" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Oct</text>
-          <text x="642" y="342" fill="var(--ill-line)" font-size="10" font-family="Geist Mono, monospace" text-anchor="middle">Dec</text>
-        </g>
-
-        <g aria-label="chart annotations">
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 15;">
-            <path d="M250 236 L226 250" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-            <text x="254" y="228" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">pilot removes</text>
-            <text x="254" y="242" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">handoff delay</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 16;">
-            <path d="M402 128 L382 152" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-            <text x="406" y="110" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">assisted prompts</text>
-            <text x="406" y="124" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">lift recovery</text>
-          </g>
-          <g class="vpk-chart-reveal" style="--vpk-stagger-index: 17;">
-            <path d="M610 76 L642 33" fill="none" stroke="var(--ill-ink50)" stroke-width="0.8"/>
-            <text x="504" y="76" fill="var(--focal)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">holds above 90%</text>
-          </g>
-        </g>
+      <svg id="annotated-line-chart" class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" role="group" aria-label="Annotated line chart of monthly checkout completion for assisted recovery and the legacy queue, January to December 2026, with the April handoff pilot and the July assisted-prompt launch marked" viewBox="0 0 720 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g aria-hidden="true">
+        <line x1="64" y1="316" x2="556" y2="316" stroke="var(--ill-guide)" stroke-width="1"/>
+        <text x="54" y="320" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">50</text>
+        <line x1="64" y1="268" x2="556" y2="268" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="272" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">60</text>
+        <line x1="64" y1="220" x2="556" y2="220" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="224" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">70</text>
+        <line x1="64" y1="172" x2="556" y2="172" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="176" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">80</text>
+        <line x1="64" y1="124" x2="556" y2="124" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="128" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">90</text>
+        <line x1="64" y1="76" x2="556" y2="76" stroke="var(--ill-guide)" stroke-width="0.5"/>
+        <text x="54" y="80" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="end">100</text>
+        <text x="54" y="56" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Checkout completion, %</text>
+        <text x="64" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jan</text>
+        <text x="196" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Apr</text>
+        <text x="328" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Jul</text>
+        <text x="460" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Oct</text>
+        <text x="548" y="336" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">Dec</text>
+        <line x1="196" y1="70" x2="196" y2="316" stroke="var(--ill-guide)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="328" y1="70" x2="328" y2="316" stroke="var(--ill-guide)" stroke-width="1" stroke-dasharray="3 3"/>
+      </g>
+      <g data-series="legacy" data-vpk-point aria-label="Legacy queue: 56% in January to 64% in December" data-tooltip="Legacy queue · Jan 56% → Dec 64% (+8 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 2;" data-vpk-line points="64,287.2 108,282.4 152,277.6 196,277.6 240,272.8 284,268 328,263.2 372,258.4 416,258.4 460,253.6 504,248.8 548,248.8" fill="none" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="64" cy="287.2" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, January: 56%" data-tooltip="Legacy queue · Jan · 56%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="108" cy="282.4" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, February: 57%" data-tooltip="Legacy queue · Feb · 57%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="152" cy="277.6" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, March: 58%" data-tooltip="Legacy queue · Mar · 58%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="196" cy="277.6" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, April: 58%" data-tooltip="Legacy queue · Apr · 58%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="240" cy="272.8" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, May: 59%" data-tooltip="Legacy queue · May · 59%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="284" cy="268" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, June: 60%" data-tooltip="Legacy queue · Jun · 60%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="328" cy="263.2" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, July: 61%" data-tooltip="Legacy queue · Jul · 61%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="372" cy="258.4" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, August: 62%" data-tooltip="Legacy queue · Aug · 62%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="416" cy="258.4" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, September: 62%" data-tooltip="Legacy queue · Sep · 62%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="460" cy="253.6" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, October: 63%" data-tooltip="Legacy queue · Oct · 63%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="504" cy="248.8" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, November: 64%" data-tooltip="Legacy queue · Nov · 64%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 3;" data-series="legacy" data-vpk-point cx="548" cy="248.8" r="3.5" fill="var(--surface-raised)" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" aria-label="Legacy queue, December: 64%" data-tooltip="Legacy queue · Dec · 64%"/>
+      <g data-series="assisted" data-vpk-point aria-label="Assisted recovery: 54% in January to 91% in December" data-tooltip="Assisted recovery · Jan 54% → Dec 91% (+37 pts)">
+        <polyline class="vpk-chart-draw" style="--vpk-draw-length: 560; --vpk-stagger-index: 1;" data-vpk-line points="64,296.8 108,292 152,282.4 196,268 240,253.6 284,234.4 328,200.8 372,181.6 416,162.4 460,148 504,133.6 548,119.2" fill="none" stroke="var(--ill-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" data-vpk-focal="assisted"/>
+      </g>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="64" cy="296.8" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, January: 54%" data-tooltip="Assisted recovery · Jan · 54%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="108" cy="292" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, February: 55%" data-tooltip="Assisted recovery · Feb · 55%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="152" cy="282.4" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, March: 57%" data-tooltip="Assisted recovery · Mar · 57%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="196" cy="268" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, April: 60%" data-tooltip="Assisted recovery · Apr · 60%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="240" cy="253.6" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, May: 63%" data-tooltip="Assisted recovery · May · 63%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="284" cy="234.4" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, June: 67%" data-tooltip="Assisted recovery · Jun · 67%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="328" cy="200.8" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, July: 74%" data-tooltip="Assisted recovery · Jul · 74%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="372" cy="181.6" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, August: 78%" data-tooltip="Assisted recovery · Aug · 78%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="416" cy="162.4" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, September: 82%" data-tooltip="Assisted recovery · Sep · 82%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="460" cy="148" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, October: 85%" data-tooltip="Assisted recovery · Oct · 85%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="504" cy="133.6" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, November: 88%" data-tooltip="Assisted recovery · Nov · 88%"/>
+      <circle class="vpk-chart-reveal" style="--vpk-stagger-index: 2;" data-series="assisted" data-vpk-point cx="548" cy="119.2" r="3.5" fill="var(--ill-accent)" stroke="var(--ill-accent)" stroke-width="1" data-vpk-focal="assisted" aria-label="Assisted recovery, December: 91%" data-tooltip="Assisted recovery · Dec · 91%"/>
+      <g class="vpk-chart-reveal" style="--vpk-stagger-index: 4;" aria-hidden="true">
+        <text x="560" y="123.2" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace" font-weight="500">Assisted recovery 91%</text>
+        <text x="560" y="252.8" fill="var(--ill-ink50)" font-size="11" font-family="Geist Mono, monospace">Legacy queue 64%</text>
+        <text x="202" y="74" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Handoff pilot</text>
+        <text x="334" y="74" fill="var(--ill-line)" font-size="11" font-family="Geist Mono, monospace">Assisted prompts ship</text>
+      </g>
       </svg>
-
-      <div class="vpk-chart-legend" aria-label="Annotated line series controls">
-        <button type="button" data-vpk-legend-toggle data-series="assisted" aria-controls="annotated-line-chart" aria-pressed="true"><span class="vpk-chart-swatch is-focal" aria-hidden="true"></span>Assisted recovery</button>
-        <button type="button" data-vpk-legend-toggle data-series="legacy" aria-controls="annotated-line-chart" aria-pressed="true"><span class="vpk-chart-swatch is-muted" aria-hidden="true"></span>Legacy queue</button>
-      </div>
-      <figcaption>Source: VPK sample product analytics, Jan-Dec 2026. Note: completion is the share of started checkout sessions that reached receipt.</figcaption>
+      <figcaption><strong>Assisted recovery climbed from 74% in July to 91% in December, while the legacy queue reached 64%.</strong> Each line is one queue’s monthly share of started checkout sessions that reached receipt, and the dashed rules mark the two changes that preceded the climb.<span class="source-label" style="display:block; margin-top:6px;">Source: VPK sample product analytics, January–December 2026.</span></figcaption>
     </figure>
     <script data-vpk-chart-runtime>
 (() => {
-	const charts = document.querySelectorAll("[data-vpk-chart]");
-	if (!charts.length) return;
+	// One copy per page: a page that inlines the runtime twice keeps the first.
+	if (window.vpkChartRuntime) return;
+	const SVG_NS = "http://www.w3.org/2000/svg";
+	// WCAG 2.5.5: each point gets at least a TARGET px square to point at, where its neighbours leave the room.
+	const TARGET = 44;
+	// Narrow screens: a scrolling figure's drawing is never so small that its smallest label renders under MIN_LABEL px.
+	const MIN_LABEL = 11;
 
+	// The tooltip lives on <body>: inside the page, an ancestor left with a transform by the entry motion (main > * keeps
+	// translateY(0) after vpk-enter) becomes the containing block of a fixed element and shifts it by that ancestor's offset.
 	function ensureTooltip(chart, index) {
-		let tooltip = chart.parentElement && chart.parentElement.querySelector(".vpk-chart-tooltip");
-		if (tooltip) return tooltip;
-		tooltip = document.createElement("div");
+		const tooltip = document.createElement("div");
 		tooltip.className = "vpk-chart-tooltip";
 		tooltip.id = chart.id ? chart.id + "-tooltip" : "vpk-chart-tooltip-" + index;
 		tooltip.setAttribute("role", "tooltip");
 		tooltip.hidden = true;
-		(chart.parentElement || document.body).appendChild(tooltip);
+		document.body.appendChild(tooltip);
 		return tooltip;
 	}
 
-	function moveTooltip(tooltip, event, target) {
-		const rect = target.getBoundingClientRect();
-		const left = event && "clientX" in event ? event.clientX + 12 : rect.left + rect.width / 2 + 12;
-		const top = event && "clientY" in event ? event.clientY + 12 : rect.top + rect.height / 2 + 12;
-		tooltip.style.left = Math.min(left, window.innerWidth - 240) + "px";
-		tooltip.style.top = Math.max(8, top) + "px";
+	// With a pointer the tooltip's near corner sits 10 px below and right of it, flipping to the other side at the right or
+	// bottom edge; with keyboard focus it sits 10 px above the mark (below it when there is no room). Coordinates are the
+	// viewport's (the frame's own viewport inside an iframe); a measured residue from any containing block is undone.
+	function placeTooltip(tooltip, at, target) {
+		const root = document.documentElement;
+		const width = root.clientWidth;
+		const height = root.clientHeight;
+		const w = tooltip.offsetWidth;
+		const h = tooltip.offsetHeight;
+		const gap = 10;
+		const edge = 8;
+		const clampX = x => Math.max(edge, Math.min(x, width - edge - w));
+		let left;
+		let top;
+		if (at) {
+			left = at.x + gap + w <= width - edge ? at.x + gap : at.x - gap - w >= edge ? at.x - gap - w : clampX(at.x + gap);
+			top = at.y + gap + h <= height - edge || at.y - gap - h < edge ? at.y + gap : at.y - gap - h;
+		} else {
+			const rect = target.getBoundingClientRect();
+			left = clampX(rect.left + rect.width / 2 - w / 2);
+			top = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
+		}
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+		const box = tooltip.getBoundingClientRect();
+		if (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
+			tooltip.style.left = 2 * left - box.left + "px";
+			tooltip.style.top = 2 * top - box.top + "px";
+		}
 	}
 
-	charts.forEach((chart, index) => {
-		const tooltip = ensureTooltip(chart, index);
+	// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
+	// (data-vpk-hit) at the end of that group, so pointing near the line points at its series.
+	function addHitStrokes(chart) {
+		chart.querySelectorAll("[data-vpk-point] [data-vpk-line]").forEach(line => {
+			const hit = line.cloneNode(false);
+			for (const name of ["class", "style", "id", "data-vpk-line", "data-vpk-focal", "aria-label"]) hit.removeAttribute(name);
+			hit.setAttribute("data-vpk-hit", "");
+			hit.setAttribute("aria-hidden", "true");
+			line.closest("[data-vpk-point]").appendChild(hit);
+		});
+	}
+
+	// The pointed mark's ink edge (references/charts.md): a line or ramp cell gets a copy drawn just under it (data-vpk-casing),
+	// invisible until its point is active, when it shows as ink either side of the accent stroke. A copy of a point that is
+	// itself the line or cell is returned so the highlight can switch it with its point.
+	function addCasings(chart) {
+		const strip = ["class", "style", "id", "tabindex", "role", "aria-label", "aria-describedby", "data-tooltip", "data-series", "data-vpk-point", "data-vpk-line", "data-vpk-cell", "data-vpk-face", "data-vpk-focal"];
+		const make = mark => {
+			const casing = mark.cloneNode(false);
+			for (const name of strip) casing.removeAttribute(name);
+			casing.setAttribute("data-vpk-casing", "");
+			casing.setAttribute("aria-hidden", "true");
+			mark.before(casing);
+			return casing;
+		};
+		chart.querySelectorAll("[data-vpk-point] :is([data-vpk-line], [data-vpk-cell])").forEach(make);
+		const own = new Map();
+		chart.querySelectorAll("[data-vpk-point]:is([data-vpk-line], [data-vpk-cell]):not(g)").forEach(point => own.set(point, make(point)));
+		return own;
+	}
+
+	// The matrix from a chart's own units to the screen. An outermost svg's getScreenCTM() is that in every engine; a nested
+	// svg's (a story's stage) is not: Chromium and WebKit include the svg's own viewBox, Firefox leaves it out. So a nested
+	// chart is read through an untransformed child, whose matrix includes it everywhere.
+	function chartScreenCTM(chart) {
+		if (!chart.ownerSVGElement) return chart.getScreenCTM();
+		const probe = chart.appendChild(document.createElementNS(SVG_NS, "g"));
+		const matrix = probe.getScreenCTM();
+		probe.remove();
+		return matrix;
+	}
+
+	// The pointed mark's cue on top (references/charts.md): a mark drawn later paints its hairline over half of the pointed
+	// mark's ink edge where marks touch, so while a point is active its edges are drawn again in a layer after every mark
+	// (data-vpk-edge-layer, empty at rest): a face's or arrowhead's ink edge, a line's or cell's casing and accent stroke.
+	// Copies of the geometry only, placed by the mark's own transform, never filled, never taking the pointer.
+	const EDGE_STROKE = ["strokeWidth", "strokeLinejoin", "strokeLinecap", "strokeMiterlimit", "strokeDasharray", "strokeDashoffset"];
+	function paintEdges(chart, layer, point, ownCasing) {
+		layer.replaceChildren();
+		const toChart = chartScreenCTM(chart);
+		if (!toChart) return;
+		const fromChart = toChart.inverse();
+		const targets = point.matches("g") ? [...point.querySelectorAll("[data-vpk-face], [data-vpk-arrowhead], [data-vpk-line], [data-vpk-cell]")] : [point];
+		const copy = (source, kind) => {
+			const ctm = source && source.getScreenCTM && source.getScreenCTM();
+			if (!ctm) return;
+			const edge = source.cloneNode(false);
+			for (const name of edge.getAttributeNames()) if (/^(?:class|style|id|transform|tabindex|role|aria-.*|data-.*)$/.test(name)) edge.removeAttribute(name);
+			const m = fromChart.multiply(ctm);
+			edge.setAttribute("transform", "matrix(" + [m.a, m.b, m.c, m.d, m.e, m.f].join(" ") + ")");
+			const style = getComputedStyle(source);
+			for (const name of EDGE_STROKE) edge.style[name] = style[name];
+			edge.setAttribute("data-vpk-edge", kind);
+			edge.setAttribute("aria-hidden", "true");
+			layer.appendChild(edge);
+		};
+		for (const target of targets) {
+			if (target.matches("[data-vpk-line], [data-vpk-cell]")) {
+				const casing = target === point ? ownCasing.get(point) : target.previousElementSibling;
+				if (casing && casing.matches("[data-vpk-casing]")) copy(casing, "ink");
+				copy(target, "accent");
+			} else copy(target, "ink");
+		}
+	}
+
+	// Hit areas (WCAG 2.5.5), drawn in a layer under every mark so a mark always keeps the pointer: on a grid of cells a
+	// twelfth of TARGET wide, each cell goes to the point whose marks are nearest, out to TARGET from them across and down
+	// (a square reach, not a radius: a round reach leaves a mark boxed in on two sides a quarter disc that cannot hold the
+	// square), so a TARGET square fits beside a mark even where neighbours close in on its other sides. Neighbours split the
+	// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
+	function buildHitAreas(chart, points, layer, wire) {
+		const box = chart.viewBox && chart.viewBox.baseVal;
+		const screen = chartScreenCTM(chart);
+		if (!box || !box.width || !screen) return 0;
+		const scale = Math.hypot(screen.a, screen.b);
+		if (!scale) return 0;
+		const target = TARGET / scale;
+		const reach = target;
+		const cell = target / 12;
+		const cols = Math.ceil(box.width / cell);
+		const rows = Math.ceil(box.height / cell);
+		const owner = new Int32Array(cols * rows).fill(-1);
+		const dist = new Float32Array(cols * rows).fill(Infinity);
+		const seedCol = new Int32Array(cols * rows);
+		const seedRow = new Int32Array(cols * rows);
+		const toRoot = screen.inverse();
+		const seed = (index, x, y) => {
+			const c = Math.floor((x - box.x) / cell);
+			const r = Math.floor((y - box.y) / cell);
+			if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+			owner[r * cols + c] = index;
+			dist[r * cols + c] = 0;
+			seedCol[r * cols + c] = c;
+			seedRow[r * cols + c] = r;
+		};
+		const skip = "[data-vpk-hit], [data-vpk-casing], g, title, desc, tspan, animate, animateTransform, animateMotion, set";
+		points.forEach((point, index) => {
+			const marks = point.matches("g") ? [...point.querySelectorAll("*")].filter(mark => !mark.matches(skip)) : [point];
+			for (const mark of marks) {
+				const ctm = mark.getScreenCTM && mark.getScreenCTM();
+				if (!ctm || getComputedStyle(mark).display === "none") continue;
+				let own;
+				try {
+					own = mark.getBBox();
+				} catch {
+					continue;
+				}
+				if (!own.width && !own.height) continue;
+				const toMark = ctm.inverse().multiply(screen);
+				const fromMark = toRoot.multiply(ctm);
+				const corners = [[own.x, own.y], [own.x + own.width, own.y], [own.x, own.y + own.height], [own.x + own.width, own.y + own.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(fromMark));
+				const c0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.x)) - box.x) / cell));
+				const c1 = Math.min(cols - 1, Math.floor((Math.max(...corners.map(p => p.x)) - box.x) / cell));
+				const r0 = Math.max(0, Math.floor((Math.min(...corners.map(p => p.y)) - box.y) / cell));
+				const r1 = Math.min(rows - 1, Math.floor((Math.max(...corners.map(p => p.y)) - box.y) / cell));
+				const geometry = typeof mark.isPointInFill === "function";
+				const stroked = geometry && (mark.matches("[data-vpk-line], polyline, line") || getComputedStyle(mark).fill === "none");
+				for (let r = r0; r <= r1; r += 1) {
+					for (let c = c0; c <= c1; c += 1) {
+						const x = box.x + (c + 0.5) * cell;
+						const y = box.y + (r + 0.5) * cell;
+						if (!geometry || (!stroked && mark.isPointInFill(new DOMPoint(x, y).matrixTransform(toMark)))) seed(index, x, y);
+					}
+				}
+				if (!geometry) continue;
+				const length = mark.getTotalLength();
+				const step = Math.max(cell / 2, length / 4000);
+				for (let at = 0; at <= length; at += step) {
+					const p = mark.getPointAtLength(at).matrixTransform(fromMark);
+					seed(index, p.x, p.y);
+				}
+			}
+		});
+		// Two sweeps carry each cell's nearest seed from its neighbours (a vector distance transform): the owner is the point
+		// of the nearest seed, and the reach is measured to that seed across and down.
+		const relax = (i, j, c, r) => {
+			if (owner[j] < 0) return;
+			const d = Math.hypot(c - seedCol[j], r - seedRow[j]);
+			if (d < dist[i]) {
+				dist[i] = d;
+				owner[i] = owner[j];
+				seedCol[i] = seedCol[j];
+				seedRow[i] = seedRow[j];
+			}
+		};
+		for (let r = 0; r < rows; r += 1) {
+			for (let c = 0; c < cols; c += 1) {
+				const i = r * cols + c;
+				if (c > 0) relax(i, i - 1, c, r);
+				if (r > 0) {
+					relax(i, i - cols, c, r);
+					if (c > 0) relax(i, i - cols - 1, c, r);
+					if (c < cols - 1) relax(i, i - cols + 1, c, r);
+				}
+			}
+			for (let c = cols - 2; c >= 0; c -= 1) relax(r * cols + c, r * cols + c + 1, c, r);
+		}
+		for (let r = rows - 1; r >= 0; r -= 1) {
+			for (let c = cols - 1; c >= 0; c -= 1) {
+				const i = r * cols + c;
+				if (c < cols - 1) relax(i, i + 1, c, r);
+				if (r < rows - 1) {
+					relax(i, i + cols, c, r);
+					if (c < cols - 1) relax(i, i + cols + 1, c, r);
+					if (c > 0) relax(i, i + cols - 1, c, r);
+				}
+			}
+			for (let c = 1; c < cols; c += 1) relax(r * cols + c, r * cols + c - 1, c, r);
+		}
+		// Runs of one owner on a row, merged down the rows into rectangles, become each point's path. Corners are rounded as
+		// absolute grid lines, so rectangles that meet share an edge exactly and leave no seam between them.
+		const paths = points.map(() => []);
+		// The reach is the distance across or down to the nearest seed of the cell's own point (not of the nearest seed, which
+		// on a slanted mark is not the one nearest across and down): two more sweeps carry it between cells of one owner.
+		const reachTo = new Float32Array(cols * rows);
+		for (let i = 0; i < cols * rows; i += 1) reachTo[i] = owner[i] < 0 ? Infinity : Math.max(Math.abs((i % cols) - seedCol[i]), Math.abs(Math.floor(i / cols) - seedRow[i]));
+		const carry = (i, j) => {
+			if (owner[i] === owner[j] && reachTo[j] + 1 < reachTo[i]) reachTo[i] = reachTo[j] + 1;
+		};
+		for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) {
+			const i = r * cols + c;
+			if (c > 0) carry(i, i - 1);
+			if (r > 0) {
+				carry(i, i - cols);
+				if (c > 0) carry(i, i - cols - 1);
+				if (c < cols - 1) carry(i, i - cols + 1);
+			}
+		}
+		for (let r = rows - 1; r >= 0; r -= 1) for (let c = cols - 1; c >= 0; c -= 1) {
+			const i = r * cols + c;
+			if (c < cols - 1) carry(i, i + 1);
+			if (r < rows - 1) {
+				carry(i, i + cols);
+				if (c < cols - 1) carry(i, i + cols + 1);
+				if (c > 0) carry(i, i + cols - 1);
+			}
+		}
+		// One cell over the reach, so a seed cell's partial width never leaves the square a cell short.
+		const span = Math.ceil(reach / cell) + 1;
+		const at = i => (owner[i] >= 0 && reachTo[i] <= span ? owner[i] : -1);
+		const n = value => Math.round(value * 10) / 10;
+		let open = new Map();
+		for (let r = 0; r <= rows; r += 1) {
+			const next = new Map();
+			for (let c = 0; r < rows && c < cols; ) {
+				const o = at(r * cols + c);
+				let e = c + 1;
+				while (e < cols && at(r * cols + e) === o) e += 1;
+				if (o >= 0) {
+					const key = o + ":" + c + ":" + e;
+					next.set(key, open.get(key) || { o, c, e, r });
+					open.delete(key);
+				}
+				c = e;
+			}
+			for (const run of open.values()) {
+				paths[run.o].push("M" + n(box.x + run.c * cell) + " " + n(box.y + run.r * cell) + "H" + n(box.x + run.e * cell) + "V" + n(box.y + r * cell) + "H" + n(box.x + run.c * cell) + "z");
+			}
+			open = next;
+		}
+		layer.replaceChildren();
+		paths.forEach((d, index) => {
+			if (!d.length) return;
+			const area = document.createElementNS(SVG_NS, "path");
+			area.setAttribute("d", d.join(""));
+			area.setAttribute("data-vpk-hit-area", String(index));
+			area.vpkPoint = points[index];
+			wire(area, points[index]);
+			layer.appendChild(area);
+		});
+		return scale;
+	}
+
+	// The drawing's least width (references/charts.md § Narrow screens): the page CSS's min-width, raised to what puts the
+	// chart's smallest label (font size times its own transforms, in viewBox units) at MIN_LABEL px, so a narrow figure
+	// scrolls a little further instead of shrinking its labels. Worked out per chart from its viewBox and labels; a figure
+	// that is already wider than this is unchanged. A chart nested in its frame's own svg (a story's stage) is measured in
+	// that svg's units, so the frame's least width comes out the same whatever size the stage is drawn at now.
+	function leastWidth(chart, frame) {
+		const box = chart.viewBox && chart.viewBox.baseVal;
+		if (!box || !box.width) return 0;
+		let smallest = Infinity;
+		for (const text of chart.querySelectorAll("text, tspan")) {
+			if (!text.getClientRects().length || !text.textContent.trim()) continue;
+			let scale = 1;
+			for (let element = text; element && element !== chart; element = element.parentNode) {
+				const own = element.transform && element.transform.baseVal.consolidate();
+				if (own) scale *= Math.hypot(own.matrix.a, own.matrix.b);
+			}
+			const size = parseFloat(getComputedStyle(text).fontSize) * scale;
+			if (size > 0) smallest = Math.min(smallest, size);
+		}
+		if (smallest === Infinity) return 0;
+		if (frame === chart) return Math.ceil((box.width * MIN_LABEL) / smallest);
+		const outer = chart.ownerSVGElement;
+		const inner = chartScreenCTM(chart);
+		const at = outer && outer.getScreenCTM();
+		const width = outer && outer.viewBox.baseVal && outer.viewBox.baseVal.width;
+		if (!inner || !at || !width) return 0;
+		return Math.ceil((width * MIN_LABEL) / (smallest * (Math.hypot(inner.a, inner.b) / Math.hypot(at.a, at.b))));
+	}
+	function fitLabels(chart, frame) {
+		const least = leastWidth(chart, frame);
+		if (least > (parseFloat(getComputedStyle(frame).minWidth) || 0)) frame.style.minWidth = least + "px";
+	}
+
+	// A figure narrower than its chart scrolls sideways (references/charts.md § Narrow screens): it becomes a named region that
+	// takes focus, a hint above the drawing says there is more to the side and which way, and the focal marks (or, with no
+	// focal, the whole drawing when it fits) are scrolled into view on load. The hint is a div, never a <p>: the page's prose
+	// rule sets every p to 17 px body type. On a chart page the figure is the chart's own .chart-figure and the frame (the
+	// box whose min-width is raised) the chart. A story passes { figure, frame, focal? }: its drawings share one figure (the
+	// stage) and its hint, the frame is the box around the stage svg, and only the drawing that takes the figure (take(true),
+	// as it shows) widens the frame, names the region and aims (at focal, by default [data-vpk-focal]); take(false) by that
+	// drawing gives the figure back at rest.
+	function setupScroll(chart, shared) {
+		const figure = shared ? shared.figure : chart.parentElement;
+		const frame = shared ? shared.frame : chart;
+		if (!figure || !frame || (!shared && !figure.classList.contains("chart-figure"))) return { update() {}, take() {}, reveal() {} };
+		let active = !shared;
+		if (active) fitLabels(chart, frame);
+		let hint = shared ? figure.querySelector(":scope > .vpk-chart-scroll-hint") : null;
+		if (!hint) {
+			hint = document.createElement("div");
+			hint.className = "vpk-chart-scroll-hint";
+			hint.setAttribute("aria-hidden", "true");
+			hint.hidden = true;
+			const back = document.createElement("span");
+			back.className = "vpk-chart-scroll-hint__back";
+			back.textContent = "← ";
+			const on = document.createElement("span");
+			on.className = "vpk-chart-scroll-hint__on";
+			on.textContent = " →";
+			hint.append(back, "Scroll sideways for more", on);
+			figure.insertBefore(hint, frame);
+		}
+		const named = () => (chart.getAttribute("aria-label") || (chart.ownerSVGElement && chart.ownerSVGElement.getAttribute("aria-label")) || "Chart") + ", scrolls sideways";
+		let aimed = false;
+		let frameRequest = 0;
+		function aim() {
+			const visible = figure.getBoundingClientRect();
+			const focal = [...chart.querySelectorAll((shared && shared.focal) || "[data-vpk-focal]")].map(mark => mark.getBoundingClientRect()).filter(box => box.width || box.height);
+			const boxes = focal.length ? focal : [...chart.querySelectorAll("[data-vpk-point]")].map(point => point.getBoundingClientRect());
+			if (!boxes.length) return;
+			const mark = { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) };
+			const room = visible.width - (mark.right - mark.left);
+			// With no focal, the whole drawing is aimed at only when it fits; a focal wider than the figure shows its start.
+			if (room < 0) {
+				if (focal.length) figure.scrollLeft += mark.left - visible.left;
+				return;
+			}
+			// The least scroll that brings every focal mark in, with up to 24 px to spare, so as much as possible of the start of
+			// the reading order stays.
+			const margin = Math.min(24, room / 2);
+			if (mark.right > visible.right - margin) figure.scrollLeft += mark.right - visible.right + margin;
+			else if (mark.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - mark.left;
+		}
+
+		// A story's point reached by keyboard comes fully into view (the least scroll, with up to 24 px to spare): focus alone
+		// leaves a mark that is partly in view where it is.
+		function reveal(mark) {
+			if (!shared || !active || !figure.hasAttribute("data-vpk-scroll")) return;
+			const visible = figure.getBoundingClientRect();
+			const box = mark.getBoundingClientRect();
+			const margin = Math.max(0, Math.min(24, (visible.width - box.width) / 2));
+			if (box.width > visible.width) figure.scrollLeft += box.left - visible.left;
+			else if (box.right > visible.right - margin) figure.scrollLeft += box.right - visible.right + margin;
+			else if (box.left < visible.left + margin) figure.scrollLeft -= visible.left + margin - box.left;
+		}
+		function rest() {
+			for (const attribute of ["data-vpk-scroll", "tabindex", "role", "aria-label"]) figure.removeAttribute(attribute);
+			hint.hidden = true;
+		}
+		function update() {
+			frameRequest = 0;
+			if (!active) return;
+			const room = figure.scrollWidth - figure.clientWidth;
+			if (room <= 1) {
+				if (figure.hasAttribute("data-vpk-scroll")) rest();
+				return;
+			}
+			// The region's layout (data-vpk-scroll) applies before the first aim, so the aim measures the drawing as it is then
+			// drawn: a story's stage switches to its 8:5 scrolling frame under that attribute.
+			if (!figure.hasAttribute("data-vpk-scroll")) {
+				figure.setAttribute("tabindex", "0");
+				figure.setAttribute("role", "region");
+				figure.setAttribute("aria-label", named());
+				figure.setAttribute("data-vpk-scroll", "start");
+				hint.hidden = false;
+			}
+			if (!aimed) {
+				aimed = true;
+				aim();
+			}
+			figure.setAttribute("data-vpk-scroll", figure.scrollLeft <= 1 ? "start" : figure.scrollLeft >= room - 1 ? "end" : "middle");
+		}
+		figure.addEventListener("scroll", () => {
+			if (active && !frameRequest) frameRequest = requestAnimationFrame(update);
+		}, { passive: true });
+		update();
+		// A drawing that takes the figure starts it from the left, with no offset left from the drawing before, widens the frame
+		// to its own least width and renames the region (focus on the region stays put); giving it back leaves no trace.
+		function take(on) {
+			if (!shared) return;
+			if (on) {
+				active = true;
+				figure.vpkScrollOwner = chart;
+				aimed = false;
+				frame.style.minWidth = "";
+				figure.scrollLeft = 0;
+				fitLabels(chart, frame);
+				if (figure.hasAttribute("data-vpk-scroll")) figure.setAttribute("aria-label", named());
+				update();
+				return;
+			}
+			active = false;
+			if (figure.vpkScrollOwner !== chart) return;
+			figure.vpkScrollOwner = null;
+			frame.style.minWidth = "";
+			figure.scrollLeft = 0;
+			rest();
+		}
+		return { update, take, reveal };
+	}
+
+	// Mounts the runtime on one chart root. A page mounts every [data-vpk-chart] root as it loads; a story mounts each flat
+	// step figure itself (scripts/story/story-figure-points.js) with { roving: true }: then the chart is one Tab stop, the
+	// point focused last, and the arrow keys walk its points. The handle rebuilds the hit areas (refresh, for a drawing that
+	// was not laid out when it mounted), clears the highlight (clear) and takes the chart out of the Tab order (tabbable). A story
+	// also passes scroll: { figure, frame } (setupScroll): the handle's least() is the frame width that holds the chart's
+	// labels at MIN_LABEL px, and scroll(on) makes the chart the one that owns that figure's scrolling, or gives it back.
+	let mounted = 0;
+	function mount(chart, { roving = false, scroll = null } = {}) {
+		const tooltip = ensureTooltip(chart, mounted++);
+		addHitStrokes(chart);
+		const ownCasing = addCasings(chart);
 		const points = Array.from(chart.querySelectorAll("[data-vpk-point]"));
+		const edges = document.createElementNS(SVG_NS, "g");
+		edges.setAttribute("data-vpk-edge-layer", "");
+		edges.setAttribute("aria-hidden", "true");
+		chart.appendChild(edges);
+		let stop = points[0];
+		let tabbable = true;
+		const syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));
 		const toggles = Array.from((chart.parentElement || chart).querySelectorAll("[data-vpk-legend-toggle][data-series]"));
 
+		// One highlight for every chart: the pointed, focused or tapped point gets .is-active and nothing else changes
+		// (references/charts.md). A touch tap keeps its point shown until the next tap elsewhere; Escape clears it.
+		let active = null;
+		let hovered = null;
+		let pending = null;
+		let frame = 0;
+		const pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
+		// A point owns its marks and its hit area; moving between them is not leaving the point.
+		const owns = (point, target) => !!target && (point.contains(target) || target.vpkPoint === point);
+		function mark(point, on) {
+			point.classList.toggle("is-active", on);
+			ownCasing.get(point)?.classList.toggle("is-active", on);
+			if (on) paintEdges(chart, edges, point, ownCasing);
+			else edges.replaceChildren();
+		}
+		function show(point, at) {
+			if (active && active !== point) mark(active, false);
+			active = point;
+			mark(point, true);
+			const text = point.getAttribute("data-tooltip");
+			if (!text) return;
+			tooltip.textContent = text;
+			tooltip.hidden = false;
+			point.setAttribute("aria-describedby", tooltip.id);
+			placeTooltip(tooltip, at, point);
+		}
+		function hide(point) {
+			if (point !== active) return;
+			active = null;
+			mark(point, false);
+			tooltip.hidden = true;
+			point.removeAttribute("aria-describedby");
+		}
+		function follow(point, event) {
+			if (point !== active || tooltip.hidden) return;
+			pending = pointerAt(event);
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
+			});
+		}
+		document.addEventListener("pointerdown", event => {
+			if (active && !owns(active, event.target)) hide(active);
+		});
+		function enter(point, event) {
+			hovered = point;
+			show(point, pointerAt(event));
+		}
+		function leave(point, event) {
+			if (owns(point, event.relatedTarget)) return;
+			if (hovered === point) hovered = null;
+			if (event.pointerType !== "touch") hide(point);
+		}
+		function wire(area, point) {
+			area.addEventListener("pointerenter", event => enter(point, event));
+			area.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			area.addEventListener("pointermove", event => follow(point, event));
+			area.addEventListener("pointerleave", event => leave(point, event));
+		}
+
+		if (roving) syncStops();
 		points.forEach((point, pointIndex) => {
-			if (!point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
+			if (!roving && !point.hasAttribute("tabindex")) point.setAttribute("tabindex", "0");
 			if (!point.hasAttribute("role")) point.setAttribute("role", "button");
-			point.addEventListener("pointerenter", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
+			point.addEventListener("pointerenter", event => enter(point, event));
+			point.addEventListener("pointerdown", event => show(point, pointerAt(event)));
+			point.addEventListener("pointermove", event => follow(point, event));
+			point.addEventListener("pointerleave", event => leave(point, event));
+			// Focus from a click keeps the tooltip at the pointer; keyboard focus places it above the mark.
+			point.addEventListener("focus", () => {
+				if (roving && stop !== point) {
+					stop = point;
+					syncStops();
+				}
+				if (hovered === point && active === point) return;
+				scroller.reveal(point);
+				show(point, null);
 			});
-			point.addEventListener("pointermove", event => moveTooltip(tooltip, event, point));
-			point.addEventListener("pointerleave", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
-			point.addEventListener("focus", event => {
-				const text = point.getAttribute("data-tooltip");
-				if (!text) return;
-				tooltip.textContent = text;
-				tooltip.hidden = false;
-				point.setAttribute("aria-describedby", tooltip.id);
-				moveTooltip(tooltip, event, point);
-			});
-			point.addEventListener("blur", () => {
-				tooltip.hidden = true;
-				point.removeAttribute("aria-describedby");
-			});
+			point.addEventListener("blur", () => hide(point));
 			point.addEventListener("keydown", event => {
+				if (event.key === "Escape") {
+					hide(point);
+					return;
+				}
 				const keyMap = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 				let nextIndex = pointIndex;
 				if (event.key in keyMap) nextIndex = (pointIndex + keyMap[event.key] + points.length) % points.length;
@@ -2368,6 +2529,32 @@ section,
 				points[nextIndex].focus();
 			});
 		});
+
+		// The hit-area layer is built once the entry motion has settled (a mark mid-reveal is not where it rests) and again
+		// whenever the drawing's scale changes by more than a tenth.
+		const layer = document.createElementNS(SVG_NS, "g");
+		layer.setAttribute("data-vpk-hit-layer", "");
+		layer.setAttribute("aria-hidden", "true");
+		chart.insertBefore(layer, chart.firstChild);
+		let builtAt = 0;
+		let timer = 0;
+		const build = () => {
+			builtAt = buildHitAreas(chart, points, layer, wire) || builtAt;
+		};
+		const settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
+		(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
+		const scroller = setupScroll(chart, scroll);
+		if (typeof ResizeObserver === "function") {
+			new ResizeObserver(() => {
+				scroller.update();
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					const screen = chartScreenCTM(chart);
+					const scale = screen ? Math.hypot(screen.a, screen.b) : 0;
+					if (builtAt && scale && Math.abs(scale - builtAt) / builtAt > 0.1) build();
+				}, 150);
+			}).observe(scroll ? scroll.figure : chart.parentElement || chart);
+		}
 
 		toggles.forEach(toggle => {
 			toggle.addEventListener("click", () => {
@@ -2381,7 +2568,32 @@ section,
 				});
 			});
 		});
-	});
+		return Object.freeze({
+			refresh: build,
+			clear() {
+				hovered = null;
+				if (active) hide(active);
+			},
+			tabbable(on) {
+				tabbable = !!on;
+				if (roving) syncStops();
+			},
+			least: () => leastWidth(chart, scroll ? scroll.frame : chart),
+			scroll: on => scroller.take(!!on),
+		});
+	}
+
+	// A story's still drawing with labels (an iso illustration) has no points, but the stage shrinks its labels as it does a
+	// chart's, so it shares the stage's scroll region through the same handle a mounted chart gives a story, and nothing else:
+	// least() and scroll(on), aimed at scroll.focal. It adds no Tab stop, layer or listener to the drawing itself.
+	function still(chart, { scroll }) {
+		const scroller = setupScroll(chart, scroll);
+		if (typeof ResizeObserver === "function") new ResizeObserver(() => scroller.update()).observe(scroll.figure);
+		return Object.freeze({ least: () => leastWidth(chart, scroll.frame), scroll: on => scroller.take(!!on) });
+	}
+
+	window.vpkChartRuntime = Object.freeze({ mount, still });
+	document.querySelectorAll("[data-vpk-chart]").forEach(chart => mount(chart));
 })();
 </script>
   </div>

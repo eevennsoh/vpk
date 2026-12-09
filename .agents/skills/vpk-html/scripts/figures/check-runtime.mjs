@@ -36,6 +36,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { islandTour } from "../anatomy/hero.mjs";
 import { verifyRegisteredFonts } from "../font-faces.mjs";
 import { ACCENT_FACES } from "../iso/accent.mjs";
+import { DARK_ACCENT_OVERRIDES } from "../iso/palette.mjs";
 import { anatomyMarkers, anatomyRegions, engineRoots } from "./check-figures.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -321,9 +322,10 @@ function rgbOf(value) {
 }
 
 // The iso kit's one accent (iso/accent.mjs): the focal part's three faces, the hovered part, the focal label chip, its ink
-// text and the accent leader dot. Those colours are resolved inside the figure (so the theme's aliases apply) and are the
-// only non-grey values B12 iso accepts; anything else outside the grey ramp still fails.
-const ISO_ACCENT_PAINTS = [...Object.values(ACCENT_FACES), "var(--ill-accent-ink)"];
+// text and the accent leader dot, with the near and far sides' dark values (iso/palette.mjs DARK_ACCENT_OVERRIDES). Those colours
+// are resolved inside the figure (so the theme's aliases apply) and are the only non-grey values B12 iso accepts; anything else
+// outside the grey ramp still fails.
+const ISO_ACCENT_PAINTS = [...Object.values(ACCENT_FACES), ...Object.values(DARK_ACCENT_OVERRIDES), "var(--ill-accent-ink)"];
 
 async function grayscaleIssues(page, id, root = sel(id).root, { accent = false } = {}) {
 	const { colors, allowed } = await page.evaluate(({ selector, paints }) => {

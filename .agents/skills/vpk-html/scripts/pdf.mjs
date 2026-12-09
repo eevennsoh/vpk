@@ -41,8 +41,6 @@ export async function exportPdf(htmlPath, outPath) {
 		try { await page.waitForLoadState("networkidle", { timeout: 4_000 }); } catch { /* fine */ }
 		// Ensure embedded fonts are resolved before snapshotting to PDF.
 		await page.evaluate(async () => { try { await document.fonts.ready; } catch { /* noop */ } });
-		// vpk-lab documents: wait for the kit's ready signal (labs drawn, runtime thumbnails done), capped at 5 s.
-		await page.evaluate(() => Promise.race([window.vpkLab?.ready, new Promise(resolve => setTimeout(resolve, 5000))]));
 		await page.pdf({
 			path: out,
 			printBackground: true,

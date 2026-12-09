@@ -24,33 +24,28 @@ test("T-P1 classifyTarget maps every kind row, symlinked paths and outside paths
 	const { classifyTarget } = await load("runtime/pipeline.mjs");
 	const rows = [
 		["index.html", "index"],
-		["assets/templates/one-pager.html", "template"],
-		["assets/demos/demo-one-pager.html", "demo"],
+		["assets/demos/demo-diagram-gantt.html", "demo"],
 		["assets/diagrams/gantt.html", "diagram"],
 		["assets/illustrations/exploded-assembly.html", "illustration"],
-		["assets/landing/docs-site.html", "landing"],
-		["assets/html-effectiveness/10-svg-illustrations.html", "skip"],
-		["assets/video/landing-demo-separation/index.html", "skip"],
-		["assets/lab/fixtures/rehearsal-target.html", "skip"],
 		["assets/demos/media/nested.html", "artifact"],
-		["assets/templates/not-yet-created.html", "template"],
+		["assets/demos/not-yet-created.html", "demo"],
+		["assets/examples/page-read-path/page-read-path.html", "artifact"],
 	];
 	for (const [rel, kind] of rows) assert.equal(classifyTarget(path.join(SKILL_ROOT, rel)), kind, rel);
 	assert.equal(classifyTarget(path.join(REPO_ROOT, "artifacts/vpk-html/x/x.html")), "artifact");
 	assert.equal(classifyTarget(path.join(os.tmpdir(), "outside", "x.html")), "artifact");
-	assert.equal(classifyTarget(path.join(REPO_ROOT, ".claude/skills/vpk-html/assets/templates/one-pager.html")), "template", "symlinked skill path");
+	assert.equal(classifyTarget(path.join(REPO_ROOT, ".claude/skills/vpk-html/assets/demos/demo-diagram-gantt.html")), "demo", "symlinked skill path");
 	const virtualRoot = path.join(os.tmpdir(), "vpk-virtual-skill");
 	assert.equal(classifyTarget(path.join(virtualRoot, "assets/demos/x.html"), { root: virtualRoot }), "demo");
 });
 
-test("T-P2 the pipeline is idempotent for artifact, template, diagram, landing and index kinds", async () => {
+test("T-P2 the pipeline is idempotent for artifact, demo, diagram and index kinds", async () => {
 	const { runRuntimePipeline } = await load("runtime/pipeline.mjs");
 	const corrupt = ARTIFACT_PAGE.replace("<style>", "<style>@font-face { font-family: var(--font-mono)\"Geist Mono\"; src: url(data:font/woff2;base64,AA==); } body { font-family: var(--font-mono)\"Geist\", var(--font-sans); } ");
 	const fixtures = [
 		[path.join(REPO_ROOT, "artifacts/vpk-html/x/x.html"), "artifact"],
-		[path.join(SKILL_ROOT, "assets/templates/__fixture.html"), "template"],
+		[path.join(SKILL_ROOT, "assets/demos/__fixture.html"), "demo"],
 		[path.join(SKILL_ROOT, "assets/diagrams/__fixture.html"), "diagram"],
-		[path.join(SKILL_ROOT, "assets/landing/__fixture.html"), "landing"],
 		[path.join(SKILL_ROOT, "index.html"), "index"],
 	];
 	for (const [filePath, kind] of fixtures) {
@@ -122,12 +117,13 @@ test("T-P5 every marked runtime block fits its budget, carries its markers and v
 	}
 });
 
-test("T-P6 --inject-runtime output for an artifact is complete, valid, and drops the starter with the SVG", async () => {
+test("T-P6 the pipeline output for an artifact (what buildStory writes) is complete, valid, carries no docnav, and drops the starter with the SVG", async () => {
 	const { applyRuntimePipeline } = await load("runtime/pipeline.mjs");
 	const { validateHtmlString } = await load("check-html.mjs");
 	const filePath = path.join(REPO_ROOT, "artifacts/vpk-html/x/x.html");
 	const out = applyRuntimePipeline(ARTIFACT_PAGE, { filePath });
-	for (const marker of ["data-vpk-theme-init", "data-vpk-theme-runtime", "data-vpk-docnav-runtime"]) assert.match(out, new RegExp(marker));
+	for (const marker of ["data-vpk-theme-init", "data-vpk-theme-runtime"]) assert.match(out, new RegExp(marker));
+	assert.doesNotMatch(out, /data-vpk-docnav-runtime/, "the story layout carries its own navigation");
 	assert.equal(count(out, "<!-- vpkh-enhance:begin -->"), 1);
 	assert.match(out, /begin="indefinite" data-vpk-begin="80ms"/);
 	assert.equal(count(out, "<!-- vpk-smil-starter:start -->"), 1);
@@ -139,7 +135,7 @@ test("T-P6 --inject-runtime output for an artifact is complete, valid, and drops
 });
 
 test("T-P7 every module imports cleanly as a fresh process entry, with no output", () => {
-	const modules = ["check-html.mjs", "runtime/smil-starter.mjs", "runtime/define.mjs", "runtime/registry.mjs", "runtime/pipeline.mjs", "font-faces.mjs", "media/size-budget.mjs", "build-index.mjs", "retrofit.mjs", "inject-enhancements.mjs", "runtime/blocks.mjs", "theme.mjs", "pdf.mjs", "port-kami.mjs", "migrate-identity.mjs"];
+	const modules = ["check-html.mjs", "runtime/smil-starter.mjs", "runtime/define.mjs", "runtime/registry.mjs", "runtime/pipeline.mjs", "font-faces.mjs", "media/size-budget.mjs", "build-index.mjs", "retrofit.mjs", "inject-enhancements.mjs", "runtime/blocks.mjs", "theme.mjs", "pdf.mjs", "docnav.mjs", "layout-audit.mjs"];
 	for (const name of modules) {
 		const href = pathToFileURL(path.join(SCRIPTS, name)).href;
 		const result = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(href)});`], { encoding: "utf8", cwd: os.tmpdir() });
@@ -180,6 +176,26 @@ test("T-P9 marker helpers: function replacers, last-body insertion, head upsert"
 	assert.throws(() => upsertMarkedHeadBlock("<body></body>", { start, end, block: tricky }), /missing <\/head>/);
 	assert.deepEqual(markedRanges(`a${start}b${end}c<!-- vpkh-enhance:begin -->d<!-- vpkh-enhance:end -->`).length, 2);
 	assert.equal(insertBeforeBodyEnd("<BODY></BODY>", "x"), "<BODY>x\n</BODY>");
+});
+
+test("T-P10 the retrofit gives a chart page the current runtime, adding it when missing, and leaves <body> text in a script alone", async () => {
+	const { retrofitHtml, hasChartRoot } = await load("retrofit.mjs");
+	const { buildChartInteractionScriptBlock } = await load("chart-runtime.mjs");
+	const runtime = buildChartInteractionScriptBlock();
+	const diagram = path.join(SKILL_ROOT, "assets/diagrams/__fixture.html");
+	const chart = `<figure class="chart-figure">\n      <svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" aria-label="x"><rect data-vpk-point aria-label="a" data-tooltip="a · 1" width="1" height="1"/></svg>\n    </figure>`;
+	const page = `<!doctype html><html><head><style>.vpk-chart[data-vpk-chart] { overflow: visible; }</style></head><body data-vpk-motion="document"><main>\n  <div class="frame">\n    ${chart}\n  </div>\n</main></body></html>`;
+	const once = retrofitHtml(page, diagram);
+	assert.equal(count(once, "<script data-vpk-chart-runtime>"), 1, "a missing runtime is added");
+	assert.ok(once.includes(`</figure>\n    ${runtime}\n`), "after the chart's figure, at the figure's indent");
+	assert.ok(once.includes(runtime), "the current runtime, byte for byte, including its comment about <body>");
+	assert.equal(retrofitHtml(once, diagram), once, "idempotent");
+	const stale = page.replace("</figure>", `</figure>\n<script data-vpk-chart-runtime>/* old */</script>`);
+	assert.equal(count(retrofitHtml(stale, diagram), runtime), 1, "an old runtime is replaced in place");
+	const cssOnly = `<!doctype html><html><head><style>[data-vpk-chart] { x: 1; }</style></head><body><main><p>no chart</p><script>const q = "<svg data-vpk-chart>";</script></main></body></html>`;
+	assert.equal(hasChartRoot(cssOnly), false, "CSS and script text are not chart roots");
+	assert.ok(!retrofitHtml(cssOnly, diagram).includes("data-vpk-chart-runtime"), "no runtime without a chart root");
+	assert.match(retrofitHtml(cssOnly, diagram), /<body data-vpk-motion="document">/, "the page's own body still gets the motion attribute");
 });
 
 test("T-X2 PDF export renders with reduced motion", async () => {

@@ -1,18 +1,16 @@
 #!/usr/bin/env node
 /*
  * anatomy/build-hero — rebuild every anatomy hero region of a document from its hero module
- * (ws4b spec section 6.4; integration K11, K20, R4, R20).
+ * (ws4b spec section 6.4; integration K11, K20, R4, R20). buildStory() runs it on its staging file.
  *
- *   node .agents/skills/vpk-html/scripts/anatomy/build-hero.mjs <artifact.html> [--audit] [--check] [--json]
- *   node .agents/skills/vpk-html/scripts/anatomy/build-hero.mjs --audit-only <hero.mjs>
- *   node .agents/skills/vpk-html/scripts/build.mjs --build-hero <artifact.html> [--audit] [--check] [--json]
+ *   node .agents/skills/vpk-html/scripts/anatomy/build-hero.mjs --audit-only <hero.mjs> [--json]
  *
  * A region is <!-- vpk-anatomy-hero:start id="<id>" src="_figures/<id>.hero.mjs" --> … <!-- vpk-anatomy-hero:end id="<id>" -->;
  * `src` resolves against the document's folder and must be relative. Each region is rebuilt in place, the
  * root's ws1 data-vpk-id/data-vpk-revision are carried over byte-exact, <meta name="vpk-figure-engine"> is
  * inserted when absent (never overwritten), and the anatomy CSS and runtime blocks are refreshed. Idempotent.
- * --check writes nothing and exits 1 when the rebuilt bytes differ. Exit codes: 0 ok; 1 audit, sanitizer,
- * validation or stale --check; 2 usage. Writing under .agents/skills/ needs the unsandboxed shell.
+ * --audit-only builds one hero module and prints its audit without touching a document. Exit codes: 0 ok;
+ * 1 audit, sanitizer or validation failure; 2 usage.
  */
 
 import fs from "node:fs";
@@ -85,56 +83,37 @@ export async function rebuildHeroRegions(html, { baseDir, audit = false } = {}) 
 	return { html: refreshAnatomyRuntime(out), heroes: results };
 }
 
-export async function buildHeroFile(filePath, { audit = false, check = false } = {}) {
+export async function buildHeroFile(filePath, { audit = false } = {}) {
 	const abs = path.resolve(filePath);
 	if (!fs.existsSync(abs)) throw new HeroBuildError(`File not found: ${abs}`);
 	const before = fs.readFileSync(abs, "utf8");
 	const { html, heroes } = await rebuildHeroRegions(before, { baseDir: path.dirname(abs), audit });
 	const changed = html !== before;
 	const auditFailures = heroes.reduce((sum, hero) => sum + (hero.audit?.failures ?? 0), 0);
-	// A failed audit writes nothing (decision 18b): the document stays as it was, like build-figure --inject.
-	const written = !check && changed && auditFailures === 0;
+	// A failed audit writes nothing (decision 18b): the document stays as it was.
+	const written = changed && auditFailures === 0;
 	if (written) fs.writeFileSync(abs, html, "utf8");
-	return { file: abs, heroes, changed, written, stale: check && changed, auditFailures, ok: auditFailures === 0 && !(check && changed) };
+	return { file: abs, heroes, changed, written, auditFailures, ok: auditFailures === 0 };
 }
 
 function usage() {
-	console.error("Usage: build-hero.mjs <artifact.html> [--audit] [--check] [--json]");
-	console.error("       build-hero.mjs --audit-only <hero.mjs>");
+	console.error("Usage: build-hero.mjs --audit-only <hero.mjs> [--json]");
 	return 2;
 }
 
-export async function runBuildHero({ file, audit = false, check = false, json = false, auditOnly = null } = {}) {
+async function runAuditOnly(file, { json = false } = {}) {
 	try {
-		if (auditOnly) {
-			const abs = path.resolve(auditOnly);
-			if (!fs.existsSync(abs)) throw new HeroBuildError(`Hero module not found: ${abs}`);
-			const result = await buildHero(await loadHeroModule(abs), { audit: true });
-			if (json) console.log(JSON.stringify({ ...result, fragment: undefined }, null, 2));
-			else {
-				console.log(result.audit.report);
-				console.log(summaryLine(result));
-				for (const warning of result.warnings) console.log(`  ⚠ ${warning}`);
-				console.log(result.audit.failures ? `audit failed: ${result.audit.failures} problem${result.audit.failures === 1 ? "" : "s"}` : "audit passed");
-			}
-			return result.audit.failures ? 1 : 0;
-		}
-		if (!file) return usage();
-		const result = await buildHeroFile(file, { audit, check });
-		if (json) console.log(JSON.stringify({ ...result, heroes: result.heroes.map(hero => ({ ...hero, fragment: undefined })) }, null, 2));
+		const abs = path.resolve(file);
+		if (!fs.existsSync(abs)) throw new HeroBuildError(`Hero module not found: ${abs}`);
+		const result = await buildHero(await loadHeroModule(abs), { audit: true });
+		if (json) console.log(JSON.stringify({ ...result, fragment: undefined }, null, 2));
 		else {
-			const rel = path.relative(process.cwd(), result.file);
-			if (!result.heroes.length) console.log(`${rel}: no vpk-anatomy-hero regions`);
-			for (const hero of result.heroes) {
-				console.log(summaryLine(hero));
-				for (const warning of hero.warnings) console.log(`  ⚠ ${warning}`);
-				if (hero.audit?.failures) console.log(hero.audit.report);
-			}
-			if (result.auditFailures) console.log(`✗ ${rel}: not ${check ? "checked clean" : "written"} (audit failed: ${result.auditFailures} problem${result.auditFailures === 1 ? "" : "s"})`);
-			else if (check) console.log(result.stale ? `✗ ${rel} is stale: rebuild with node .agents/skills/vpk-html/scripts/build.mjs --build-hero ${rel}` : `✓ ${rel} is up to date`);
-			else console.log(result.changed ? `✓ wrote ${rel}` : `✓ ${rel} unchanged`);
+			console.log(result.audit.report);
+			console.log(summaryLine(result));
+			for (const warning of result.warnings) console.log(`  ⚠ ${warning}`);
+			console.log(result.audit.failures ? `audit failed: ${result.audit.failures} problem${result.audit.failures === 1 ? "" : "s"}` : "audit passed");
 		}
-		return result.ok ? 0 : 1;
+		return result.audit.failures ? 1 : 0;
 	} catch (error) {
 		if (!(error instanceof HeroBuildError) && !/^anatomy hero /.test(error.message)) throw error;
 		console.error(`✗ ${error.message}`);
@@ -143,19 +122,15 @@ export async function runBuildHero({ file, audit = false, check = false, json = 
 }
 
 async function main(argv) {
-	const args = { file: null, audit: false, check: false, json: false, auditOnly: null };
+	let file = null;
+	let json = false;
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
-		if (arg === "--audit") args.audit = true;
-		else if (arg === "--check") args.check = true;
-		else if (arg === "--json") args.json = true;
-		else if (arg === "--audit-only") {
-			args.auditOnly = argv[++i];
-			if (!args.auditOnly) return usage();
-		} else if (!arg.startsWith("--") && !args.file) args.file = arg;
+		if (arg === "--json") json = true;
+		else if (arg === "--audit-only" && !file && argv[i + 1]) file = argv[++i];
 		else return usage();
 	}
-	return runBuildHero(args);
+	return file ? runAuditOnly(file, { json }) : usage();
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {

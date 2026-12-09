@@ -3,27 +3,25 @@
  *
  * Commands:
  *   node .agents/skills/vpk-html/scripts/build.mjs --refresh-library [--check]   # the committed skill library
- *   node .agents/skills/vpk-html/scripts/build.mjs --inject-runtime <file…>      # user artifacts (kind by path)
- * Both write under .agents/skills/ or artifacts/, so run them unsandboxed. retrofit.mjs,
- * inject-enhancements.mjs and build-index.mjs are aliases of --refresh-library.
+ * It writes under .agents/skills/, so run it unsandboxed. inject-enhancements.mjs and build-index.mjs
+ * are aliases of --refresh-library. Story documents (kind artifact) get the pipeline from buildStory(),
+ * which writes the whole file; no command patches an existing story.
  *
  * Kinds (classifyTarget, first match wins, relative to the realpathed skill root):
- *   index.html → index · assets/templates/*.html → template · assets/demos/*.html → demo
+ *   index.html → index · assets/demos/*.html → demo
  *   assets/diagrams/*.html → diagram · assets/illustrations/*.html → illustration
- *   assets/landing/*.html → landing · assets/html-effectiveness/**, assets/video/**, assets/lab/** → skip
  *   anything else, including paths outside the skill → artifact
  * New asset directories add a row here; until then they classify as artifact.
  *
  * Steps, in this fixed order (a step not listed for a kind is skipped):
- *   retrofit      template demo index diagram illustration   retrofitHtml (shared CSS, chart runtime, favicons, deck/docnav)
- *   font-faces    every kind except skip                      repairFontFaces (invalid faces, corrupted font-family declarations)
- *   theme         template demo index landing artifact        retrofitThemeRuntime
- *   nav           artifact                                    retrofitDeck | retrofitDocumentNav (library kinds get it inside retrofit)
+ *   retrofit      demo index diagram illustration            retrofitHtml (shared CSS, chart runtime, favicons, docnav)
+ *   font-faces    every kind                                  repairFontFaces (invalid faces, corrupted font-family declarations)
+ *   theme         demo index artifact                         retrofitThemeRuntime
  *   RUNTIME_STEPS each step's own `kinds`                     runtime/registry.mjs, in registry order
- *   enhancements  template demo index artifact               injectEnhancements, ALWAYS LAST
- * Diagram and illustration primitives get no theme, nav, or enhancement chrome: they are copy
- * sources pasted into documents that already carry it. Landing gets no retrofit/nav/enhancements
- * because landing.mjs owns its shells.
+ *   enhancements  demo index artifact                         injectEnhancements, ALWAYS LAST
+ * Diagram and illustration primitives get no theme, docnav, or enhancement chrome: they are copy
+ * sources pasted into documents that already carry it. Artifacts (story documents) get no docnav:
+ * the story layout carries its own navigation.
  *
  * Fixed-point rules: registry steps replace their block in place and insert before the last
  * </body> only when absent (never move a block). Enhancements strip and re-append, so they must
@@ -45,34 +43,29 @@ import { ROOT } from "../shared.mjs";
 import { buildIndexHtml } from "../build-index.mjs";
 import { repairFontFaces } from "../font-faces.mjs";
 import { injectEnhancements } from "../inject-enhancements.mjs";
-import { isDeck, retrofitDeck, retrofitDocumentNav } from "../presentation.mjs";
 import { retrofitHtml } from "../retrofit.mjs";
 import { retrofitThemeRuntime } from "../theme.mjs";
 import { RUNTIME_STEPS } from "./registry.mjs";
 
-export const KINDS = ["template", "demo", "index", "diagram", "illustration", "landing", "artifact", "skip"];
+export const KINDS = ["demo", "index", "diagram", "illustration", "artifact"];
 
-const LIBRARY_KINDS = ["template", "demo", "index", "diagram", "illustration", "landing"];
-const LIBRARY_DIRECTORIES = ["assets/templates", "assets/demos", "assets/diagrams", "assets/illustrations", "assets/landing"];
+const LIBRARY_KINDS = ["demo", "index", "diagram", "illustration"];
+const LIBRARY_DIRECTORIES = ["assets/demos", "assets/diagrams", "assets/illustrations"];
 
 const KIND_ROWS = [
 	[/^index\.html$/, "index"],
-	[/^assets\/templates\/[^/]+\.html$/, "template"],
 	[/^assets\/demos\/[^/]+\.html$/, "demo"],
 	[/^assets\/diagrams\/[^/]+\.html$/, "diagram"],
 	[/^assets\/illustrations\/[^/]+\.html$/, "illustration"],
-	[/^assets\/landing\/[^/]+\.html$/, "landing"],
-	[/^assets\/(?:html-effectiveness|video|lab)\//, "skip"],
 ];
 
 const CLASSIC_STEPS = [
-	{ id: "retrofit", kinds: ["template", "demo", "index", "diagram", "illustration"], apply: (html, ctx) => retrofitHtml(html, ctx.filePath) },
-	{ id: "font-faces", kinds: ["template", "demo", "index", "diagram", "illustration", "landing", "artifact"], apply: html => repairFontFaces(html) },
-	{ id: "theme", kinds: ["template", "demo", "index", "landing", "artifact"], apply: html => retrofitThemeRuntime(html) },
-	{ id: "nav", kinds: ["artifact"], apply: html => (isDeck(html) ? retrofitDeck(html) : retrofitDocumentNav(html)) },
+	{ id: "retrofit", kinds: ["demo", "index", "diagram", "illustration"], apply: (html, ctx) => retrofitHtml(html, ctx.filePath) },
+	{ id: "font-faces", kinds: ["demo", "index", "diagram", "illustration", "artifact"], apply: html => repairFontFaces(html) },
+	{ id: "theme", kinds: ["demo", "index", "artifact"], apply: html => retrofitThemeRuntime(html) },
 ];
 
-const ENHANCEMENTS_STEP = { id: "enhancements", kinds: ["template", "demo", "index", "artifact"], apply: (html, ctx) => injectEnhancements(html, ctx.filePath) };
+const ENHANCEMENTS_STEP = { id: "enhancements", kinds: ["demo", "index", "artifact"], apply: (html, ctx) => injectEnhancements(html, ctx.filePath) };
 
 // Realpath of the longest existing prefix plus the remaining segments, so symlinked
 // (.claude/skills → .agents/skills) and virtual test paths classify like real ones.
@@ -100,7 +93,6 @@ export function classifyTarget(absPath, { root = ROOT } = {}) {
 }
 
 export function pipelineStepsFor(kind, { steps = RUNTIME_STEPS } = {}) {
-	if (kind === "skip") return [];
 	return [...CLASSIC_STEPS, ...steps, ENHANCEMENTS_STEP]
 		.filter(step => step.kinds.includes(kind))
 		.map(({ id, apply }) => ({ id, apply }));
@@ -205,28 +197,7 @@ export function formatRefreshReport(result, { check = false } = {}) {
 	return lines.join("\n");
 }
 
-// --inject-runtime body: one pipeline run per file, kind chosen by path.
-export async function injectRuntimeFiles(filePaths) {
-	if (!filePaths || filePaths.length === 0) throw new Error("--inject-runtime requires at least one file path");
-	let changed = 0;
-	let unchanged = 0;
-	for (const filePath of filePaths) {
-		const abs = path.resolve(filePath);
-		if (!fs.existsSync(abs)) throw new Error(`File not found: ${abs}`);
-		const before = fs.readFileSync(abs, "utf8");
-		const after = applyRuntimePipeline(before, { filePath: abs });
-		if (after === before) {
-			unchanged += 1;
-			continue;
-		}
-		fs.writeFileSync(abs, after, "utf8");
-		changed += 1;
-	}
-	console.log(`✓ injected runtime into ${changed} changed, ${unchanged} unchanged file${filePaths.length === 1 ? "" : "s"}`);
-	return { ok: true, changed, unchanged };
-}
-
-// Shared body of the alias CLIs (retrofit.mjs, inject-enhancements.mjs, build-index.mjs). → exit code
+// Shared body of the alias CLIs (inject-enhancements.mjs, build-index.mjs). → exit code
 export async function runLibraryRefreshCli({ script, argv = [] } = {}) {
 	const unknown = argv.filter(arg => arg !== "--check");
 	if (unknown.length > 0) {

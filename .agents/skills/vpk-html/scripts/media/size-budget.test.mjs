@@ -12,7 +12,6 @@ import {
 	URL_CAP_CHARS,
 	dataUrlLength,
 	formatMB,
-	liteFilmTargetBytes,
 	measureHtmlWeight,
 	weightRemedy,
 	weightWarnings,
@@ -84,35 +83,27 @@ test("T-B4 check-html stays ok on an over-budget file and prints no size warning
 	}
 });
 
-// ---- ws4a P4: lite film target and composition-specific remedy ----
+// ---- weightRemedy: what to do about an over-budget document ----
 
 const weightOf = (bytes, dataUrls) => ({ bytes, dataUrls, nonMediaBytes: 0, largest: [], runtimeBlocks: [] });
 
-test("T-B5 liteFilmTargetBytes: the EU26 worked example and the defaults", () => {
-	assert.equal(liteFilmTargetBytes({ htmlBytes: 4428225, filmDataUrlChars: 3596258, marginBytes: 16384 }), 543371);
-	assert.equal(liteFilmTargetBytes({ htmlBytes: 4428225, filmDataUrlChars: 3596258 }), 543371, "16 KB margin and the 1,572,846 B budget by default");
-	assert.equal(liteFilmTargetBytes({ htmlBytes: 600000, filmDataUrlChars: 200000, budgetBytes: 500000, marginBytes: 0 }), 75000);
-	assert.ok(liteFilmTargetBytes({ htmlBytes: 3000000, filmDataUrlChars: 100 }) < 0, "a non-film excess cannot be fixed by the film");
-});
-
-test("T-B6 weightRemedy picks film, fonts, images or the generic split by the 40% rule", () => {
-	assert.equal(weightRemedy(weightOf(4428225, { "video/mp4": 3596258, "image/webp": 250000 }), { slug: "report" }), "Ship report.lite.html (scripts/media/embed.mjs writes it automatically).");
-	assert.match(weightRemedy(weightOf(3000000, { "font/otf": 900000, "font/ttf": 600000 })), /^Fonts are 1\.50 MB: run build\.mjs --inject-runtime <file>/);
-	assert.match(weightRemedy(weightOf(2000000, { "image/png": 900000 })), /^Images are 0\.90 MB: re-encode them \(encode\.mjs stills, WebP q60–72\)/);
-	assert.equal(weightRemedy(weightOf(2000000, { "video/mp4": 700000, "image/png": 700000 })), "Split the document or move media out of the HTML.");
-	assert.equal(weightRemedy(weightOf(2000000, {})), "Split the document or move media out of the HTML.");
-	assert.match(weightRemedy(weightOf(1, { "video/mp4": 1 })), /<slug>\.lite\.html/, "default slug");
+test("T-B6 weightRemedy picks fonts, images or the generic split by the 40% rule", () => {
 	const generic = "Split the document or move media out of the HTML.";
-	for (const [mime, remedy] of [["video/mp4", /^Ship <slug>\.lite\.html/], ["font/woff2", /^Fonts are 0\.40 MB/], ["image/webp", /^Images are 0\.40 MB/]]) {
+	assert.match(weightRemedy(weightOf(3000000, { "font/otf": 900000, "font/ttf": 600000 })), /^Fonts are 1\.50 MB: rebuild the story with its _figures\/build\.mjs/);
+	assert.match(weightRemedy(weightOf(2000000, { "image/png": 900000 })), /^Images are 0\.90 MB: re-encode them \(WebP q60–72\)/);
+	assert.equal(weightRemedy(weightOf(4428225, { "video/mp4": 3596258 })), generic, "video has no dedicated remedy");
+	assert.equal(weightRemedy(weightOf(2000000, { "font/woff2": 700000, "image/png": 700000 })), generic);
+	assert.equal(weightRemedy(weightOf(2000000, {})), generic);
+	for (const [mime, remedy] of [["font/woff2", /^Fonts are 0\.40 MB/], ["image/webp", /^Images are 0\.40 MB/]]) {
 		assert.match(weightRemedy(weightOf(1000000, { [mime]: 400000 })), remedy, `${mime} at exactly 40% picks its remedy`);
 		assert.equal(weightRemedy(weightOf(1000000, { [mime]: 399999 })), generic, `${mime} just under 40% falls through`);
 	}
 });
 
-test("T-B7 weightWarnings appends the remedy, naming the lite copy after the file", () => {
+test("T-B7 weightWarnings appends the remedy", () => {
 	const film = `<video src="data:video/mp4;base64,${"A".repeat(3000)}"></video>`;
 	const [warning] = weightWarnings(film, { label: "artifacts/vpk-html/report/report.html", budgetBytes: 1000 });
 	assert.match(warning, /^artifacts\/vpk-html\/report\/report\.html: 0\.00 MB exceeds the 0\.00 MB data-URL viewer budget \(video\/mp4 0\.00 MB\)\./);
-	assert.match(warning, /percent-encoded viewers fail earlier\. Ship report\.lite\.html \(scripts\/media\/embed\.mjs writes it automatically\)\.$/);
+	assert.match(warning, /percent-encoded viewers fail earlier\. Split the document or move media out of the HTML\.$/);
 	assert.deepEqual(weightWarnings(film, { budgetBytes: 10000 }), []);
 });

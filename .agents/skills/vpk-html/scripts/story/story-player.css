@@ -1,0 +1,93 @@
+/* The story player’s appearance controls (one button per figure variant) and its screen-reader announcement. */
+#story-variant-controls {
+	margin: 28px 0 12px;
+	color: var(--ink);
+}
+#story-variant-controls .story-variant-label {
+	margin: 0 0 10px;
+	font-size: 12px !important;
+	line-height: 1.5 !important;
+	color: var(--muted-text);
+}
+.story-variant-options {
+	display: inline-flex;
+	align-items: stretch;
+	max-width: 100%;
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid var(--rule);
+	border-radius: 5px;
+	background: var(--surface-sunken);
+}
+#story-variant-controls .story-variant-choice {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-block-size: 44px;
+	height: auto;
+	min-inline-size: 0;
+	padding: 10px 16px;
+	border: 1px solid transparent;
+	border-radius: 3px;
+	background: transparent;
+	color: var(--muted-text);
+	font: 13px/1.4 var(--font-body);
+	box-shadow: none;
+	cursor: pointer;
+	transition: background-color var(--vpk-dur-fast) var(--ease-out), color var(--vpk-dur-fast) var(--ease-out);
+}
+#story-variant-controls .story-variant-choice:hover {
+	background: var(--accent-soft);
+	color: var(--ink);
+}
+#story-variant-controls .story-variant-choice[aria-pressed="true"] {
+	background: var(--accent-orange);
+	color: var(--ink);
+}
+.story-variant-marker {
+	flex: 0 0 auto;
+	width: 7px;
+	height: 7px;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+}
+.story-variant-choice[aria-pressed="true"] .story-variant-marker {
+	background: currentColor;
+}
+.story-variant-choice > span {
+	hyphens: none;
+	word-break: normal;
+	overflow-wrap: normal;
+}
+#story-variant-controls .story-variant-description {
+	min-block-size: 3em;
+	margin: 12px 0 0;
+	max-width: 640px;
+	color: var(--muted-text);
+	font-size: 13px !important;
+	line-height: 1.5 !important;
+}
+#story-variant-controls button:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 4px;
+}
+.story-player-announcement {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+@media (max-width: 720px) {
+	.story-variant-options { display: flex; }
+	#story-variant-controls .story-variant-choice { flex: 1 1 0; padding: 10px 6px; gap: 5px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	#story-variant-controls .story-variant-choice { transition: none; }
+}
+@media print { #story-variant-controls { display: none !important; } }

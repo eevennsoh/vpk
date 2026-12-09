@@ -16,7 +16,7 @@ Write the concept on one line before you draw; two lines means two ideas.
 | Rest pose | Compose the still frame unevenly with one accent, never a flat grid | it is the thumbnail and the print |
 | Readout | Mono characters naming what is under the pointer | `card 4 of 23`, `gap 0.60`, `rest` |
 
-Story-explainer figures and product-UI scenes carry no readout: the reading column states the moment ([paper system § 1](paper-system.md#1-one-look-paper-ink-one-orange-accent-rings-instead-of-borders), [figure fidelity § 2](figure-fidelity.md#2-no-text-in-product-ui-scenes-except-named-exceptions)). Readouts belong to iso-kit and anatomy figures in other templates.
+A story’s figure carries no readout: the reading column states the moment ([paper system § 1](paper-system.md#1-one-look-paper-ink-one-orange-accent-rings-instead-of-borders)), and product-UI scenes carry no text at all ([figure fidelity § 2](figure-fidelity.md#2-no-text-in-product-ui-scenes-except-named-exceptions)). Readouts belong to iso-kit and anatomy figures shown on their own, as in the asset demos.
 
 Drop the concept when it is dead at rest, needs words, gives the pointer no reason to touch it, or fails at 240px.
 

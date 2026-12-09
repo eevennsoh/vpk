@@ -29,9 +29,6 @@ const {
 	registerVpkHtmlRoutes,
 } = require("./routes/vpk-html");
 const {
-	registerHtmlSelectorRoutes,
-} = require("./routes/html-selector");
-const {
 	registerMediaRoutes,
 } = require("./routes/media");
 const {
@@ -148,7 +145,6 @@ function registerBackendAppRoutes(app, dependencies = {}) {
 		detachPausedRovoToolCall,
 		ensureThreadBrowserWorkspace,
 		generateAgentDataFlowText,
-		generateAgentsRfpDemoReportPreview,
 		generatedFilesManager,
 		generatedMediaOwnerStore,
 		generateSuggestedQuestions,
@@ -201,13 +197,11 @@ function registerBackendAppRoutes(app, dependencies = {}) {
 	});
 
 	registerVpkHtmlRoutes(app);
-	registerHtmlSelectorRoutes(app);
 
 	registerDemosRoutes(app, {
 		advanceAgentsRfpDemoProcessing,
 		agentsRfpDemoStateManager,
 		deleteAgentsRfpDemoThread,
-		generateAgentsRfpDemoReportPreview,
 		runAgentsRfpDemoJob,
 		resetAgentsRfpDemo,
 		saveAgentsRfpDemoState,

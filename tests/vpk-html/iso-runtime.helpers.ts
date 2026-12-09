@@ -70,11 +70,6 @@ export function fragment(brief: Record<string, unknown>, name: string): string {
 	return execFileSync(process.execPath, [BUILD_FIGURE, "--brief", briefPath, "--fragment"], { env: NODE_ENV, encoding: "utf8" });
 }
 
-// The documented --inject path (ws3 §4.9) on a host page that already carries region markers.
-export function inject(target: string) {
-	execFileSync(process.execPath, [BUILD_FIGURE, "--inject", target], { env: NODE_ENV, stdio: "pipe" });
-}
-
 // A copy of a page with a tall spacer, so the figure starts below the fold.
 export function belowFold(source: string, name: string): string {
 	const out = file(`${name}.html`);

@@ -78,7 +78,7 @@ test("POST /api/agents/rfp-demo/state forwards persisted state payload", async (
 		JSON.stringify({ state: { version: 1, agent: null } }),
 		{ headers: { "Content-Type": "application/json" }, status: 200 },
 	));
-	const body = { state: { version: 1, report: { stage: "attached" } } };
+	const body = { state: { version: 1 } };
 
 	const response = await POST(new Request("http://localhost/api/agents/rfp-demo/state", {
 		body: JSON.stringify(body),
@@ -109,10 +109,8 @@ test("GET /api/agents/rfp-demo/state falls back to default state when backend is
 	assert.equal(payload.backendUnavailable, true);
 	assert.equal(payload.error, "Cannot connect to backend server");
 	assert.equal(payload.state.version, 1);
-	assert.deepEqual(payload.state.report, {
-		stage: "none",
-		versions: [],
-	});
+	assert.equal(payload.state.agent, null);
+	assert.equal(payload.state.board.columns[0].title, "RFP Intake");
 });
 
 test("POST /api/agents/rfp-demo/state echoes valid state when backend is unavailable", async (t) => {
@@ -140,23 +138,13 @@ test("POST /api/agents/rfp-demo/state echoes valid state when backend is unavail
 					agentJobRunId: null,
 					generatedAttachment: null,
 					agentComment: null,
-					attachmentComment: null,
 					completedAt: null,
 					lastError: null,
 				},
 			},
-			report: {
-				stage: "generated",
-				versions: [],
-			},
 			agent: null,
 			schedule: null,
 			customAgentActivity: [],
-			canvas: {
-				open: false,
-				activeViewId: "report",
-				mode: "editable",
-			},
 			chat: {
 				selectedAgentId: "rovo",
 				selectedRfpKnowledge: null,
@@ -175,7 +163,7 @@ test("POST /api/agents/rfp-demo/state echoes valid state when backend is unavail
 	assert.equal(response.status, 200);
 	assert.equal(payload.backendUnavailable, true);
 	assert.equal(payload.error, "Cannot connect to backend server");
-	assert.equal(payload.state.report.stage, "generated");
+	assert.equal(payload.state.workItems["RFP-101"].status, "Drafting");
 	assert.deepEqual(payload.state.board.columns, [
 		{ id: "drafting", title: "Drafting", cardCodes: ["RFP-101"] },
 	]);

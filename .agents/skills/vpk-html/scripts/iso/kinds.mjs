@@ -5,49 +5,65 @@
 // vendored anatomy kit (MIT © 2026 Ryan, scripts/anatomy/vendor/LICENSE); the kit is imported, never edited.
 
 import { iso, pathOf } from "../anatomy/vendor/kit/iso-kit.mjs";
-import { dot3, lathe, pointOf, sphereOf, viewOf } from "../anatomy/vendor/kit/lathe.mjs";
+import { dot3, lathe, pointOf, scaleOf, sphereOf, stepsFor, viewOf } from "../anatomy/vendor/kit/lathe.mjs";
 import { tubePieces } from "../anatomy/vendor/kit/tube.mjs";
 import * as A from "../anatomy/vendor/kit/audit.mjs";
-import { bodiesOf, boundsOf, TUBE_KINDS } from "./geometry.mjs";
+import { bodiesOf, bodyShape, boundsOf, TUBE_KINDS } from "./geometry.mjs";
 import { prismPieces } from "./prism.mjs";
 import { cutawayPieces } from "./cutaway.mjs";
+import { highlightOf, splitFlat } from "./light.mjs";
 
 const joined = paths => paths.filter(Boolean).join("");
 
-// lathe() → one solid: buckets 2–3 are the light side the fill already paints, 0–1 the shade (the legacy toneBuckets rule).
+// lathe() → one solid: buckets 2–3 are the light side the fill already paints, 0–1 the shade (the legacy toneBuckets rule). The
+// highlight is light.mjs's (band 4 near the row's brightest), not all of band 4, so a lying cylinder turns from light to shade: the
+// stripe of the rows along the axis is `shine`, the band 4 of a row that faces up like a top `top`; a smoothed (soft) profile keeps
+// the vendored band 4 as its top, drawn on its smoothed sheets. A flat row (an end, a disc's face) is lit as a box face: in band 0–1
+// it is `end`, a face of the solid, not part of the away side; in band 2–3 `face`, over the turned flank the fill paints (splitFlat).
+// `turned` gives the solid the turned faces (palette rolesFor).
 function latheSolid(body, P, { shading, bevel = 0, steps }) {
 	let hole = body.hole;
 	if (hole === "auto") {
 		const s1 = body.meridian.at(-1)[0];
 		hole = [dot3(body.F.a, viewOf(P)) > 0 ? s1 : body.meridian[0][0], body.rIn];
 	}
-	const paths = lathe(body.meridian, body.F, P, { hole, bevel, ...(steps ? { steps } : {}) });
+	const n = steps ?? stepsFor(Math.max(...body.meridian.map(([, r]) => r)), 32, 160, scaleOf(P));
+	const paths = lathe(body.meridian, body.F, P, { hole, bevel, steps: n });
+	const lit = paths.seamless ? { top: paths.top, shine: null } : highlightOf(body.meridian, body.F, P, n);
+	const away = shading ? splitFlat(joined(paths.shades.slice(0, 2)), body.meridian, body.F, P, n) : { flat: null, curved: null };
+	const face = splitFlat(joined(paths.shades.slice(2, 4)), body.meridian, body.F, P, n).flat;
 	return {
+		turned: true,
 		fill: paths.fill,
-		top: paths.top || null,
-		shade: shading ? joined(paths.shades.slice(0, 2)) || null : null,
+		face,
+		top: lit.top || null,
+		shine: lit.shine || null,
+		shade: away.curved,
+		end: away.flat,
 		edge: paths.outline,
 		crease: joined([paths.crease, paths.bevel]) || null,
 		evenodd: Boolean(hole),
 	};
 }
 
-// sphereOf's nested caps: the whole disc dark, the lit cap light, the brightest cap the top; the outline last, over both.
+// sphereOf's nested caps: the whole disc dark, the lit cap light, the brightest cap its shine; the outline last, over both.
 function ballSolids(body, P) {
 	const paths = sphereOf(body.centre, body.r, P);
 	return [
-		{ fill: paths.outline, top: null, shade: paths.outline, edge: null, crease: null },
-		{ fill: paths.shades[1] || null, top: paths.shades[3] || null, shade: null, edge: paths.outline, crease: null },
+		{ turned: true, fill: paths.outline, top: null, shade: paths.outline, edge: null, crease: null },
+		{ turned: true, fill: paths.shades[1] || null, top: null, shine: paths.shades[3] || null, shade: null, edge: paths.outline, crease: null },
 	];
 }
 
-// A tube chunk: body → the light fill, shine → the top, shade → the shade (both only on a tube wide enough on screen), edges.
+// A tube chunk: body → the light fill, shine → the shine, shade → the shade (both only on a tube wide enough on screen), edges.
 // Corrugation rings come back from the kit with per-ring opacity; they are re-emitted as plain mark strokes (no opacity, A11),
 // keeping the rings that face the viewer.
 function tubeSolid(chunk, { shading }) {
 	return {
+		turned: true,
 		fill: chunk.body,
-		top: chunk.wide ? chunk.shine : null,
+		top: null,
+		shine: chunk.wide ? chunk.shine : null,
 		shade: chunk.wide && shading ? chunk.shade : null,
 		edge: chunk.edges,
 		crease: null,
@@ -57,19 +73,13 @@ function tubeSolid(chunk, { shading }) {
 
 const chunksOf = (body, P) => tubePieces(body.points, body.radius, P, { closed: body.closed, caps: body.caps, ...(body.spacing ? { spacing: body.spacing } : {}), rings: body.corrugate ? { pitch: body.corrugate.every } : null });
 
-function shapeOfBody(body) {
-	if (body.type === "lathe") return body.closed ? A.body(body.F, body.meridian) : A.solid(body.F, body.meridian);
-	if (body.type === "ball") return A.ball(body.centre, body.r);
-	if (body.type === "tube") return A.tube(body.points, body.radius);
-	return A.tube(body.points, 0.3);
-}
-
 // One new-kind part → its pieces (same shape as solids.mjs pieces: { id, of, kind, solids, plan, depthPoint, bottom, top,
-// shapes, chunk?, chunks?, loop? }).
-export function newKindPieces(part, P, style) {
+// shapes, chunk?, chunks?, loop? }). `others`: the figure's other parts, which a cutaway checks its open end against and is shaded
+// inside by.
+export function newKindPieces(part, P, style, others = []) {
 	const bodies = bodiesOf(part);
 	if (bodies.length === 1 && bodies[0].type === "prism") return prismPieces(part, bodies[0], P, style);
-	if (part.cutaway && bodies.length === 1 && bodies[0].type === "lathe") return cutawayPieces(part, bodies[0], P, style, { shape: shapeOfBody(bodies[0]), solidOf: latheSolid });
+	if (part.cutaway && bodies.length === 1 && bodies[0].type === "lathe") return cutawayPieces(part, bodies[0], P, style, { shape: bodyShape(bodies[0]), solidOf: latheSolid, others });
 	const bounds = boundsOf(part);
 	const base = { kind: part.kind, plan: [bounds.plan], bottom: bounds.bottom, top: bounds.top };
 	const shading = style.shading;
@@ -105,5 +115,5 @@ export function newKindPieces(part, P, style) {
 		else solids.push({ fill: null, top: null, shade: null, edge: pathOf(body.points.map(point => iso(point, P))), crease: null });
 	}
 	// A glow is light, not a solid: it hides nothing, so it carries no painter shape and keeps its depth-point order.
-	return [{ ...base, id: part.id, of: undefined, solids, depthPoint: bounds.centre, shapes: part.kind === "glow" ? [] : bodies.map(shapeOfBody) }];
+	return [{ ...base, id: part.id, of: undefined, solids, depthPoint: bounds.centre, shapes: part.kind === "glow" ? [] : bodies.map(bodyShape) }];
 }

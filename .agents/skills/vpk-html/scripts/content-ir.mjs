@@ -5,7 +5,7 @@
  * algorithm is adapted from kami's content.py (MIT). CLI: build.mjs --check-content.
  * Sidecar <slug>.content.json = { type, lang, brief, content? }; the in-file island
  * <script type="application/json" data-vpk-content="<type>"> holds the same `content`.
- * `type` is a stem of references/schemas/*.json; each schema belongs to its template owner.
+ * `type` is a stem of references/schemas/*.json.
  */
 
 import fs from "node:fs";
@@ -13,7 +13,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findJsonIslands, parseJsonIsland } from "./json-island.mjs";
-import { caseStudyContentIssues } from "./lab/render-case-study.mjs";
+import { elementEnd, parseAttributes, scanTags, STORY_FIGURES_ID } from "./story/story-figures.mjs";
 
 const SKILL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -32,14 +32,14 @@ const choice = (...values) => ({ type: "string", enum: values });
 const int = (minimum, maximum) => ({ type: "integer", minimum, maximum });
 const record = (properties, required = []) => ({ type: "object", additionalProperties: false, required, properties });
 
-export const FIGURE_ENGINE_IDS = Object.freeze(["none", "iso-kit", "anatomy-hero", "both"]);
+// A story shows one figure kind (buildStory() throws on a hero with step figures), so there is no "both".
+export const FIGURE_ENGINE_IDS = Object.freeze(["none", "iso-kit", "anatomy-hero"]);
 export const FIGURE_ROOT_ENGINES = Object.freeze(["static", "iso-kit", "anatomy-hero"]);
-export const BRIEF_FORMATS = Object.freeze(["html", "pdf", "landing", "github", "artifacts", "gist", "mp4"]);
+export const BRIEF_FORMATS = Object.freeze(["html", "pdf", "github", "artifacts", "gist", "mp4"]);
 
 export const BRIEF_SCHEMA = deepFreeze(record({
 	reader_job: record({ quick_read: text(240), deep_audit: text(240) }, ["quick_read", "deep_audit"]),
-	template: text(80),
-	formats: { type: "array", minItems: 1, maxItems: 7, items: choice(...BRIEF_FORMATS) },
+	formats: { type: "array", minItems: 1, maxItems: 6, items: choice(...BRIEF_FORMATS) },
 	acceptance_checks: { type: "array", minItems: 1, maxItems: 100, items: text(240) },
 	audience: text(240),
 	length_target: text(120),
@@ -51,20 +51,12 @@ export const BRIEF_SCHEMA = deepFreeze(record({
 		id: { type: "string", pattern: "^[a-z][a-z0-9-]{0,39}$" }, kind: choice("chart", "diagram", "illustration", "explainer", "film", "lab"),
 		engine: choice(...FIGURE_ROOT_ENGINES), job: text(240), tier: choice("figure", "hero"),
 	}, ["id", "kind", "engine", "job"]) },
-	review: record({ runtime: { type: "boolean" } }, ["runtime"]),
 	publish: { type: "array", maxItems: 2, items: choice("artifacts", "gist") },
 	narrative: text(800),
 	required_facts: textList(100, 240), preserve: textList(100, 240), assumptions: textList(100, 240), explicit_deviations: textList(100, 240),
 	required_assets: textList(100, 500), evidence: textList(100, 500),
 	target: record({ surface: text(240), viewport: text(40), theme: choice("light", "dark"), state: text(240), element: text(240) }),
-}, ["reader_job", "template", "formats", "acceptance_checks"]));
-
-// In-file rules beyond the schema, owned by the template's workstream (R8). A hook module
-// is required once its template exists; until then the island gets schema checks only.
-export const CONTENT_TYPE_HOOKS = deepFreeze({
-	"x-thread": { template: "x-thread.html", module: "./x-thread/check.mjs", check: "checkThreadHtml" },
-	"motion-case-study": { template: "motion-case-study.html", module: "./lab/render-case-study.mjs", check: "checkCaseStudyHtml" },
-});
+}, ["reader_job", "formats", "acceptance_checks"]));
 
 // Sidecar `content` rules beyond the schema: (content) → [{ severity, path, message }].
 export const CONTRACT_HOOKS = Object.freeze({
@@ -78,7 +70,6 @@ export const CONTRACT_HOOKS = Object.freeze({
 		}
 		return findings;
 	},
-	"motion-case-study": caseStudyContentIssues,
 });
 
 export const SCHEMA_KEYWORDS = Object.freeze(["type", "enum", "required", "properties", "additionalProperties", "items", "minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum", "pattern", "x-coverage", "$comment", "$schema", "$id", "title", "description"]);
@@ -163,7 +154,23 @@ export function readFigureEngineMeta(html) {
 	return tag === undefined ? null : (/\bcontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1].trim() ?? "");
 }
 
-export function briefContractIssues(brief, { type = "document", skillRoot = SKILL_ROOT, fileSystem = fs, html = null } = {}) {
+// A step-figure story as buildStory() writes it: the kit's story-figures container holding its stage SVG, and no engine
+// root (no element carries data-vpk-engine) anywhere in the document. A stage outside the container does not count.
+export function isStepFigureStory(html) {
+	const tags = scanTags(String(html));
+	let containerEnd = -1, stage = false;
+	for (const [index, tag] of tags.entries()) {
+		if (tag.close) continue;
+		const attributes = new Map(parseAttributes(tag).map(({ name, value }) => [name.toLowerCase(), value]));
+		if (attributes.has("data-vpk-engine")) return false;
+		const classes = (attributes.get("class") ?? "").split(/\s+/);
+		if (tag.name === "div" && attributes.get("data-vpk-figure") === STORY_FIGURES_ID && classes.includes("story-figures")) containerEnd = Math.max(containerEnd, elementEnd(tags, index) ?? -1);
+		else if (tag.start < containerEnd && tag.name === "svg" && attributes.has("data-story-figures") && classes.includes("story-figures-svg")) stage = true;
+	}
+	return stage;
+}
+
+export function briefContractIssues(brief, { html = null } = {}) {
 	const issues = [];
 	const error = (at, message) => issues.push(finding("content.brief", "error", at, message));
 	if (!isPlainObject(brief)) return issues;
@@ -171,19 +178,13 @@ export function briefContractIssues(brief, { type = "document", skillRoot = SKIL
 	const engines = new Set(figures.map(figure => figure.engine));
 	const formats = Array.isArray(brief.formats) ? brief.formats : [];
 	const engine = brief.figure_engine;
-	if (typeof brief.template === "string") {
-		const file = brief.template.endsWith(".html") ? brief.template : `${brief.template}.html`;
-		if (path.basename(file) !== file || !fileSystem.existsSync(path.join(skillRoot, "assets", "templates", file))) error("brief.template", `B1: template ${file} does not exist in assets/templates/`);
-		if (type !== "document" && file.slice(0, -5) !== type) error("brief.template", `B8: a "${type}" sidecar must use ${type}.html, not ${file}`);
-	}
 	if (!formats.includes("html")) error("brief.formats", "B2: formats must include html");
 	for (const target of Array.isArray(brief.publish) ? brief.publish : []) if (!formats.includes(target)) error("brief.publish", `B3: publish target ${target} is missing from formats`);
 	const hasEngineFigures = [...engines].some(id => ENGINE_FIGURES.has(id));
-	if (hasEngineFigures && (engine === undefined || engine === "none")) error("brief.figure_engine", "B4: iso-kit or anatomy-hero figures need figure_engine iso-kit, anatomy-hero or both");
+	if (hasEngineFigures && (engine === undefined || engine === "none")) error("brief.figure_engine", "B4: iso-kit or anatomy-hero figures need figure_engine iso-kit or anatomy-hero");
 	const excluded = { "iso-kit": "anatomy-hero", "anatomy-hero": "iso-kit" }[engine];
 	if (excluded && engines.has(excluded)) error("brief.figure_engine", `B5: figure_engine ${engine} excludes ${excluded} figures`);
-	if (engine === "both" && !(engines.has("iso-kit") && engines.has("anatomy-hero"))) error("brief.figure_engine", "B5: figure_engine both needs at least one iso-kit and one anatomy-hero figure");
-	// B6 is retired: a document may carry several anatomy heroes.
+	// B6 is retired from the checker; buildStory() takes one hero.
 	if (brief.figure_engine_source === "default" && !(Array.isArray(brief.assumptions) && brief.assumptions.length > 0)) {
 		issues.push(finding("content.brief", "warning", "brief.assumptions", "B7: a defaulted figure engine must be listed in assumptions"));
 	}
@@ -196,7 +197,9 @@ export function briefContractIssues(brief, { type = "document", skillRoot = SKIL
 	if (typeof html === "string") {
 		const meta = readFigureEngineMeta(html);
 		if (meta !== null && (engine ?? "none") !== meta) error("brief.figure_engine", `B9: brief.figure_engine is "${engine ?? "none"}" but the HTML records <meta name="vpk-figure-engine" content="${meta}">`);
-		if (meta === null && hasEngineFigures) error("brief.figure_engine", "B9: the brief plans engine figures; record the engine: <meta name=\"vpk-figure-engine\" content=\"…\">");
+		// Step figures are stills in the kit's story-figures container, with no engine root and so no meta; an iso brief
+		// drawn as a step figure needs none.
+		if (meta === null && hasEngineFigures && !(engine === "iso-kit" && isStepFigureStory(html))) error("brief.figure_engine", "B9: the brief plans engine figures; record the engine: <meta name=\"vpk-figure-engine\" content=\"…\">");
 	}
 	return issues;
 }
@@ -213,7 +216,7 @@ export function validateEnvelope(envelope, { skillRoot = SKILL_ROOT, fileSystem 
 	if (Object.hasOwn(envelope, "lang") && !(typeof envelope.lang === "string" && LANG_PATTERN.test(envelope.lang))) contract("lang", "must be a language tag such as en or en-GB");
 	if (Object.hasOwn(envelope, "brief")) {
 		for (const issue of validateNode(envelope.brief, BRIEF_SCHEMA, "brief")) findings.push(finding("content.brief", "error", issue.path, issue.message));
-		findings.push(...briefContractIssues(envelope.brief, { type: type ?? "document", skillRoot, fileSystem, html }));
+		findings.push(...briefContractIssues(envelope.brief, { html }));
 	}
 	const { schema = null, issues = [] } = type ? loadSchema(type, { skillRoot, fileSystem }) : {};
 	issues.forEach(issue => contract("type", issue));
@@ -310,26 +313,7 @@ function canonicalJson(value) {
 	return JSON.stringify(value);
 }
 
-async function runHook(type, hook, html, { skillRoot, fileSystem, importModule }) {
-	const at = `island[${type}]`;
-	const moduleFile = path.resolve(skillRoot, "scripts", hook.module);
-	if (!fileSystem.existsSync(moduleFile)) {
-		return fileSystem.existsSync(path.join(skillRoot, "assets", "templates", hook.template))
-			? [finding("content.island", "error", at, `validator ${hook.module} not found for ${type}`)]
-			: [finding("content.island", "info", at, `validator ${hook.module} lands with ${hook.template}; schema checks only`)];
-	}
-	const check = (await importModule(moduleFile))?.[hook.check];
-	if (typeof check !== "function") return [finding("content.island", "error", at, `${hook.module} does not export ${hook.check}`)];
-	const result = (await check(String(html))) ?? {};
-	const findings = [
-		...(result.errors ?? []).map(message => finding("content.island", "error", at, String(message))),
-		...(result.warnings ?? []).map(message => finding("content.island", "warning", at, String(message))),
-	];
-	if (result.ok === false && !hasError(findings)) findings.push(finding("content.island", "error", at, `${hook.check} reported a failure`));
-	return findings;
-}
-
-export async function checkIslands(html, { sidecar = null, skillRoot = SKILL_ROOT, fileSystem = fs, hooks = CONTENT_TYPE_HOOKS, importModule = file => import(pathToFileURL(file).href) } = {}) {
+export function checkIslands(html, { sidecar = null, skillRoot = SKILL_ROOT, fileSystem = fs } = {}) {
 	const findings = [];
 	const islands = [];
 	const known = contentSchemaTypes(skillRoot, fileSystem);
@@ -353,12 +337,6 @@ export async function checkIslands(html, { sidecar = null, skillRoot = SKILL_ROO
 		}
 		findings.push(...own);
 		islands.push({ type, ok: !hasError(own) });
-	}
-	for (const type of new Set(islands.map(island => island.type))) {
-		if (!Object.hasOwn(hooks, type)) continue;
-		const own = await runHook(type, hooks[type], html, { skillRoot, fileSystem, importModule });
-		findings.push(...own);
-		if (hasError(own)) islands.filter(island => island.type === type).forEach(island => { island.ok = false; });
 	}
 	return { islands, findings };
 }
@@ -411,7 +389,7 @@ export async function checkContent(target, second, options = {}) {
 		findings.push(finding("content.contract", "info", "sidecar", `no ${relPath(expectedSidecar)}; new documents record their contract there`));
 	}
 	const sidecar = isPlainObject(envelope) ? envelope : null;
-	const { islands = [], findings: islandFindings = [] } = html === null ? {} : await checkIslands(html, { ...settings, skillRoot, fileSystem, sidecar });
+	const { islands = [], findings: islandFindings = [] } = html === null ? {} : checkIslands(html, { skillRoot, fileSystem, sidecar });
 	findings.push(...islandFindings);
 	let coverage = { checked: 0, skipped: 0, findings: [] };
 	if (html !== null && sidecar && Object.hasOwn(sidecar, "content") && validated.schema) coverage = coverageIssues(sidecar.content, validated.schema, html);

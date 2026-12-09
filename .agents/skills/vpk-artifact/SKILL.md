@@ -19,7 +19,7 @@ HTML file, prove it survives the viewer's sandbox, then publish or update it.
 
 Do not use it for prototypes that need the VPK backend, chat, AI, or WebSockets at runtime
 (use `vpk-deploy`), for Jira or Confluence attachments (use the product commands), or to
-write an editorial document (write it with `vpk-html`, then publish it here).
+build a document from supplied material (build it with `vpk-html`, then publish it here).
 
 ## Preconditions
 

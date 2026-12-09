@@ -3,30 +3,30 @@
 Reuse the existing `vpk-html` resources directly for explanation artifacts.
 This resource reuse does not change that skill's explicit invocation policy.
 Do not copy its production machinery into `vpk-explain` or alter its shared
-templates merely to create one explanation.
+kit merely to create one explanation.
 
 ## Shared resources
 
 Read [authoring detail](../../vpk-html/references/authoring-detail.md),
-[design](../../vpk-html/references/design.md),
+[paper system](../../vpk-html/references/paper-system.md),
 [source policy](../../vpk-html/references/source-policy.md),
 [accessibility](../../vpk-html/references/accessibility.md), and
 [anti-patterns](../../vpk-html/references/anti-patterns.md) for saved HTML.
 For diagrams, also read [diagrams](../../vpk-html/references/diagrams.md) and
 [SVG style](../../vpk-html/references/svg-style.md).
 Use [quality gates](../../vpk-html/references/quality-gates.md) to select
-additional checks relevant to the artifact.
+additional checks relevant to the artifact, and
+[verification](../../vpk-html/references/verification.md) to capture its modes.
 
-Choose a shipped template based on the learning job. Useful starting points
-under `.agents/skills/vpk-html/assets/templates/` include
-`code-understanding.html`, `research-concept-explainer.html`,
-`research-feature-explainer.html`, `flowchart-diagram.html`, and
-`prototype-interaction.html`. Reuse matching SVG primitives from
-`.agents/skills/vpk-html/assets/diagrams/` before drawing another implementation.
+vpk-html builds one layout, the story document, with `buildStory()` from
+`.agents/skills/vpk-html/scripts/story/build-story.mjs`; the worked examples are
+under `.agents/skills/vpk-html/assets/examples/`. Reuse matching chart, diagram and
+illustration assets from `.agents/skills/vpk-html/assets/` as step figures
+([CHEATSHEET](../../vpk-html/CHEATSHEET.md)) before drawing another implementation.
 
-Copy and fill the template at
-`artifacts/vpk-html/<slug>/<slug>.html`, preserving its Algebrica identity,
-semantic structure, and runtime hooks. Keep required assets inline so the
+Build the document at
+`artifacts/vpk-html/<slug>/<slug>.html` from a build file that calls
+`buildStory()`, so the kit supplies the paper look, semantic structure, and runtime hooks. Keep required assets inline so the
 deliverable opens offline. Keep source attribution and essential caveats
 available in the artifact itself. When revising, edit only the requested
 artifact; choose a new slug for a different explanation.
@@ -38,7 +38,7 @@ For example, a cache explainer could show a hit, a miss, and expiration for a
 small deterministic request sequence. Label simulated behavior and invented
 values; do not suggest that a toy model measures the real system.
 
-Reuse existing template controls and runtime seams. Keep custom logic local
+Reuse existing story-kit controls and runtime seams. Keep custom logic local
 to the artifact and add only what the example requires. Make initial values,
 units, limits, output changes, and reset behavior clear. Provide keyboard
 access, accessible names, and a static textual explanation of the same idea.

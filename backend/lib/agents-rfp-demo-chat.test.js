@@ -1,8 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-	RFP_DEMO_REPORT_PREVIEW_SUMMARY,
-	RFP_DEMO_REPORT_TITLE,
 	RFP_DEMO_QUESTION_SESSION_ID,
 	RFP_DEMO_QUESTION_TOOL_CALL_ID,
 	buildAgentsRfpDemoAnswerTrace,
@@ -11,7 +9,6 @@ const {
 	buildAgentsRfpDemoAgentResultPayload,
 	buildAgentsRfpDemoQualificationTrace,
 	buildAgentsRfpDemoQuestionCardPayload,
-	buildAgentsRfpDemoReportConfirmationText,
 	extractAgentsRfpDemoSelectedKnowledge,
 	getAgentsRfpDemoToolCallDelayMs,
 	getAgentsRfpDemoPreloadDelayMs,
@@ -38,8 +35,7 @@ const RFP_REVIEW_COMPLETE_PROMPT = "Should Atlassian respond to this RFP?";
 const RFP_AGENT_CREATION_CONTEXT = [
 	"[Agents RFP Demo Local State]",
 	"Source: backend-persisted /jira RFP demo state.",
-	"Report stage: attached.",
-	"Generated attachments on RFP-101: Acmecorp RFP qualification DACI.pdf.",
+	"Generated attachments on RFP-101: none.",
 	"Custom agent: not created.",
 	"Trigger: none.",
 	"[End Agents RFP Demo Local State]",
@@ -47,7 +43,7 @@ const RFP_AGENT_CREATION_CONTEXT = [
 
 const RFP_AGENT_CREATION_PROMPT = [
 	"Create an RFP Drafter for the Drafting column on the Enterprise RFP Response board.",
-	"The agent should read each RFP work item and stage reusable report work.",
+	"The agent should read each RFP work item and draft the response.",
 ].join("\n");
 
 test("detects the real RFP-101 floating-chat qualification turn from active context", () => {
@@ -125,7 +121,7 @@ test("does not trigger the RFP demo turn for passive RFP questions", () => {
 	}
 });
 
-test("detects the RFP demo agent creation turn from attached report state", () => {
+test("detects the RFP demo agent creation turn from the board state", () => {
 	const turn = resolveAgentsRfpDemoChatTurn({
 		contextDescription: RFP_AGENT_CREATION_CONTEXT,
 		creationMode: "agent",
@@ -254,7 +250,7 @@ test("qualification trace leaves ask_user_questions awaiting a question card", (
 	assert.equal(finalStep.outputPreview, undefined);
 });
 
-test("answer trace produces completed qualification DACI steps", () => {
+test("answer trace applies preferences and prepares a bid recommendation with review gates", () => {
 	const trace = buildAgentsRfpDemoAnswerTrace();
 
 	assert.deepEqual(
@@ -263,18 +259,12 @@ test("answer trace produces completed qualification DACI steps", () => {
 			"rfp.apply_qualification_answers",
 			"rfp.build_bid_recommendation",
 			"rfp.flag_reviews",
-			"agent_skill.load",
-			"generate_pdf.distill_fields",
-			"generate_pdf.render_document",
-			"generate_pdf.validate_artifact",
 		],
 	);
-	assert.equal(trace.find((step) => step.toolName === "agent_skill.load")?.label, "Using generate-pdf skill");
-	assert.equal(trace.find((step) => step.toolName === "agent_skill.load")?.input.skill, "generate-pdf");
 	assert.ok(trace.every((step) => typeof step.outputPreview === "string" && step.outputPreview.length > 0));
 });
 
-test("agent creation trace creates an agent instead of rendering another report", () => {
+test("agent creation trace configures the Drafting trigger, knowledge, and Jira work", () => {
 	const trace = buildAgentsRfpDemoAgentCreationTrace({
 		selectedKnowledge: "Product and security evidence",
 	});
@@ -323,7 +313,7 @@ test("agent creation trace creates an agent instead of rendering another report"
 	]);
 	assert.match(result.summary, /similar RFP work items/u);
 	assert.match(result.trigger, /ticket enters Drafting/u);
-	assert.match(result.tools.join(" "), /PDF draft attachment/u);
+	assert.ok(result.tools.includes("HTML draft attachment"));
 	assert.match(result.guardrail, /Skips completed tickets/u);
 	assert.match(
 		trace.find((step) => step.toolName === "agent.write_instructions")?.content ?? "",
@@ -335,24 +325,8 @@ test("agent creation trace creates an agent instead of rendering another report"
 	);
 	assert.match(buildAgentsRfpDemoAgentCreationConfirmationText(result), /Created \*\*RFP Drafter\*\*/u);
 	assert.match(buildAgentsRfpDemoAgentCreationConfirmationText(result), /added it to the Enterprise RFP Response project/u);
-	assert.match(buildAgentsRfpDemoAgentCreationConfirmationText(result), /PDF draft/u);
-	assert.doesNotMatch(
-		trace.map((step) => step.toolName).join("\n"),
-		/generate_pdf\.render_document/u,
-	);
+	assert.match(buildAgentsRfpDemoAgentCreationConfirmationText(result), /attaches an HTML draft/u);
 	assert.doesNotMatch(buildAgentsRfpDemoAgentCreationConfirmationText(result), /approval/u);
-});
-
-test("report confirmation points the user at Rovo Canvas", () => {
-	assert.equal(RFP_DEMO_REPORT_TITLE, "Acmecorp RFP qualification DACI");
-	assert.match(RFP_DEMO_REPORT_PREVIEW_SUMMARY, /PDF-ready one-pager/u);
-	assert.match(
-		buildAgentsRfpDemoReportConfirmationText({
-			documentId: "doc-123",
-			title: RFP_DEMO_REPORT_TITLE,
-		}),
-		/Generated \*\*Acmecorp RFP qualification DACI\*\* with the generate-pdf skill[\s\S]*\[Open it in Rovo Canvas\]\(#rovo-canvas-doc-123\)[\s\S]*qualification DACI/u,
-	);
 });
 
 test("extracts the latest user message text from AI SDK UI parts", () => {

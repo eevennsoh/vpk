@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Isometric Pipeline · vpk-html illustration</title>
+<title>A three-stage content pipeline · vpk-html illustration</title>
 <meta name="author" content="vpk-html">
-<meta name="description" content="A remixable architecture-pipeline illustration with modules, flow arrows, and shaded joins.">
+<meta name="description" content="Three modules on a rail: a source holding a stack of files, a transform module and a deliver module with the packed bundle on top, joined by arrows. Hover a module to lift it; the transform module is the part to watch.">
 <meta name="keywords" content="vpk-html, technical illustration, isometric-pipeline">
 <meta name="generator" content="vpk-html">
+<meta name="vpk-figure-engine" content="iso-kit">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%225%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23121212%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2223%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22white%22%20stroke%3D%22%23121212%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E">
@@ -106,10 +107,10 @@
 	--meta-text: #6b6e76;
 	--review-meta: #6b6e76;
 	--heat0: #f0f1f2;
-	--heat1: #dddee1;
-	--heat2: #8c8f97;
-	--heat3: #6b6e76;
-	--heat4: #505258;
+	--heat1: #b7b9be;
+	--heat2: #505258;
+	--heat3: #3b3d42;
+	--heat4: #1e1f21;
 	--link: #292a2e;
 	--link-pressed: #292a2e;
 	--selected: #e9f2fe;
@@ -216,11 +217,11 @@
 	--search-focus: #8fb8f6;
 	--meta-text: #96999e;
 	--review-meta: #96999e;
-	--heat0: #303134;
-	--heat1: #4b4d51;
-	--heat2: #63666b;
-	--heat3: #96999e;
-	--heat4: #a9abaf;
+	--heat0: #2b2b2e;
+	--heat1: #3d3f43;
+	--heat2: #a9abaf;
+	--heat3: #bfc1c4;
+	--heat4: #e2e3e4;
 	--link: #cecfd2;
 	--link-pressed: #cecfd2;
 	--selected: #1c2b42;
@@ -318,22 +319,6 @@
 	}
 }
 
-@keyframes vpk-slide-in {
-	from {
-		opacity: 0;
-		transform: var(--vpk-slide-enter-from, translateX(24px));
-	}
-	to {
-		opacity: 1;
-		transform: var(--vpk-slide-enter-to, translateX(0));
-	}
-}
-
-@keyframes vpk-slide-out {
-	from { opacity: 1; }
-	to { opacity: 0; }
-}
-
 @keyframes vpk-chart-draw {
 	from { stroke-dashoffset: var(--vpk-draw-length, 1); }
 	to { stroke-dashoffset: 0; }
@@ -425,9 +410,147 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	outline: none;
 }
 
-.vpk-chart [data-vpk-point]:focus-visible {
+.vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
 	stroke-width: 2.5;
+}
+
+/* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
+.vpk-chart [data-vpk-hit] {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 14px;
+	pointer-events: stroke;
+}
+
+/* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
+   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
+   outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
+   hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
+   leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
+   drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
+.vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+
+[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
+	cursor: default;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+	transition:
+		fill 140ms var(--ease-out),
+		stroke 140ms var(--ease-out);
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-face], [data-vpk-arrowhead]) {
+	fill: var(--ill-accent);
+	pointer-events: visibleFill;
+	stroke: var(--ill-line);
+	stroke-width: 2.5;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
+	stroke-width: 1;
+	stroke-linejoin: round;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
+	stroke: var(--ill-accent);
+	stroke-width: 2.5;
+}
+
+/* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
+.vpk-chart [data-vpk-casing] {
+	fill: none;
+	pointer-events: none;
+	stroke: transparent;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
+	stroke: var(--ill-line);
+	stroke-width: 4.5;
+}
+
+/* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
+   of that point's ink edge, or of a line's or cell's casing and accent stroke, so a mark drawn later never covers half of the
+   cue where marks touch. Geometry and stroke width come from the mark; the paint is set here, never a fill or the pointer. */
+.vpk-chart [data-vpk-edge] {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--ill-line);
+}
+
+.vpk-chart [data-vpk-edge="accent"] {
+	stroke: var(--ill-accent);
+}
+
+/* The runtime's hit areas: a layer under every mark that gives each point at least 44 by 44 CSS px to point at, or as much as its
+   neighbours leave, without ever covering a mark. */
+.vpk-chart [data-vpk-hit-area] {
+	fill: transparent;
+	pointer-events: all;
+	stroke: none;
+}
+
+/* The pressed-button scale is for HTML buttons; a chart point is an SVG mark and never moves when pressed. */
+.vpk-chart [data-vpk-point]:active {
+	transform: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-label] {
+	fill: var(--ill-accent-ink);
+}
+
+/* Everything drawn outside the points (labels, axes, grid, bands, focal outlines) passes the pointer to the marks and hit areas
+   below, so only a point or its hit area ever answers it: a decoration painted over the hit layer would cut a point's target.
+   The hit layer itself passes it too; its areas take it back (pointer-events: all above). */
+.vpk-chart[data-vpk-chart-look="flat"] :not([data-vpk-point], [data-vpk-point] *, :has([data-vpk-point]), [data-vpk-hit-area]) {
+	pointer-events: none;
+}
+
+.vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+
+/* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
+   (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
+   drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
+.chart-figure[data-vpk-scroll]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+.chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
+	align-self: stretch;
+	left: 0;
+	max-width: none;
+	position: sticky;
+}
+
+.vpk-chart-scroll-hint {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 0 0 8px;
+	text-align: left;
+}
+
+.vpk-chart-scroll-hint[hidden],
+.chart-figure[data-vpk-scroll="start"] .vpk-chart-scroll-hint__back,
+.chart-figure[data-vpk-scroll="end"] .vpk-chart-scroll-hint__on {
+	display: none;
 }
 
 .vpk-chart-draw {
@@ -465,10 +588,12 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.35;
-	max-width: 220px;
+	left: 0;
+	max-width: min(220px, calc(100vw - 16px));
 	padding: 8px 10px;
 	pointer-events: none;
 	position: fixed;
+	top: 0;
 	z-index: 100000;
 }
 
@@ -510,9 +635,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 a,
 button,
 summary,
-[role="button"],
-.toc a,
-.demo-row {
+[role="button"] {
 	transition:
 		background-color var(--vpk-dur-fast) var(--ease-out),
 		border-color var(--vpk-dur-fast) var(--ease-out),
@@ -524,8 +647,7 @@ summary,
 }
 
 button:active,
-[role="button"]:active,
-.demo-row:active {
+[role="button"]:active {
 	transform: scale(0.97);
 }
 
@@ -541,11 +663,6 @@ button:active,
 	body[data-vpk-motion] *::after {
 		animation-duration: 200ms !important;
 		transition-duration: 200ms !important;
-	}
-
-	body[data-vpk-motion] .slide.is-active,
-	body[data-vpk-motion] .slide.is-leaving {
-		transform: var(--vpk-slide-enter-to, none) !important;
 	}
 
 	.vpk-chart-draw {
@@ -584,17 +701,7 @@ button:active,
 }
 
 /* algebrica component vocabulary */
-/* Prose rhythm scale: base 8px. Eyebrow gap 40, heading after content 48/40/32,
-   heading bottom 32/24/16, paragraph gap 24, section gap 56. */
-.post-header {
-	margin-bottom: 56px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
+.eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
 	font-size: 12px;
@@ -603,117 +710,6 @@ button:active,
 	line-height: 1.4;
 	margin-bottom: 40px;
 	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 28px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 56px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 56px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 26px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 32px;
-	text-align: left;
-}
-
-.post-section h3 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 19px;
-	font-weight: 500;
-	line-height: 1.35;
-	margin: 0 0 24px;
-	text-align: left;
-}
-
-.post-section h4,
-.post-section h5,
-.post-section h6 {
-	color: var(--ink);
-	font-family: var(--font-display);
-	font-size: 15px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 16px;
-	text-align: left;
-}
-
-.post-section > * + h2 {
-	margin-top: 48px;
-}
-
-.post-section > * + h3 {
-	margin-top: 40px;
-}
-
-.post-section > * + h4,
-.post-section > * + h5,
-.post-section > * + h6 {
-	margin-top: 32px;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 24px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
 }
 
 a,
@@ -729,15 +725,8 @@ a:hover {
 	color: var(--ink);
 }
 
-.post-content a,
-.post-section a,
-.prose a,
 article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
+.module-index-post__title a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
@@ -745,62 +734,32 @@ article a,
 	text-underline-offset: 4px;
 }
 
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
 article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
+.module-index-post__title a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
 article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
+.module-index-post__title a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
 .eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
 .sidebar-list a,
 .sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
+footer a {
 	text-decoration-line: none;
 }
 
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
 .eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
 .sidebar-list a:hover,
 .sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
+footer a:hover {
 	color: var(--muted-text);
 }
 
@@ -812,8 +771,7 @@ button:focus-visible,
 	outline: 0;
 }
 
-table,
-.kami-table {
+table {
 	border: 1px solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
@@ -825,9 +783,7 @@ table,
 }
 
 th,
-td,
-.kami-table th,
-.kami-table td {
+td {
 	border: 1px solid var(--rule);
 	padding: 8px 12px;
 	text-align: center;
@@ -835,27 +791,21 @@ td,
 	white-space: nowrap;
 }
 
-th,
-.kami-table th {
+th {
 	background: var(--table-header);
 	font-weight: 500;
 }
 
-figure,
-.pb-svg {
+figure {
+	align-items: center;
 	display: flex;
+	flex-direction: column;
 	justify-content: center;
 	margin: 0 0 30px;
 	text-align: center;
 }
 
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
+figure > svg {
 	display: block;
 	height: auto;
 	max-width: 100%;
@@ -868,20 +818,6 @@ figcaption {
 	margin-top: 12px;
 	max-width: 62ch;
 	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
 }
 
 .module-index__title {
@@ -958,134 +894,6 @@ blockquote .MathJax {
 	white-space: nowrap;
 }
 
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
 button {
 	align-items: center;
 	background: transparent;
@@ -1104,129 +912,18 @@ button {
 		opacity var(--vpk-dur-fast) var(--ease-out);
 }
 
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 40px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
 /* vpk compact page tier */
 @media screen and (max-width: 840px) {
 	html {
 		background: var(--paper-background);
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) {
+	/* The html prefix keeps these above a page's own body[attr] rules (the story's overflow-x: clip). */
+	html body:not([data-vpk-chrome]) {
 		max-width: 100% !important;
 		min-width: 0 !important;
 		overflow-x: hidden;
 		padding: var(--page-pad-y-compact) var(--page-pad-x-compact) !important;
-		width: 100% !important;
-	}
-
-	body[data-vpk-motion="deck"] {
-		max-width: 100% !important;
 		width: 100% !important;
 	}
 
@@ -1239,10 +936,10 @@ button {
 		min-width: 0 !important;
 	}
 
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .sheet,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .doc-page,
-	body:not([data-vpk-chrome]):not([data-vpk-motion="deck"]) .document-page {
+	html body:not([data-vpk-chrome]) .page,
+	html body:not([data-vpk-chrome]) .sheet,
+	html body:not([data-vpk-chrome]) .doc-page,
+	html body:not([data-vpk-chrome]) .document-page {
 		padding-left: var(--page-pad-x-compact) !important;
 		padding-right: var(--page-pad-x-compact) !important;
 	}
@@ -1259,11 +956,6 @@ button {
 	pre,
 	code {
 		overflow-wrap: anywhere;
-	}
-
-	.post-section,
-	.post-paragraph-content {
-		text-align: left;
 	}
 }
 
@@ -1337,7 +1029,7 @@ main {
 	font-family: var(--font-body);
 	font-size: 13px;
 	letter-spacing: 0;
-	
+	text-transform: none;
 }
 
 h1 {
@@ -1383,909 +1075,9 @@ svg[data-vpk-illustration] {
 	body { background: var(--paper); padding: 18mm; }
 	.figure-frame { break-inside: avoid; }
 }
-/* vpk-algebrica-v2:start */
-/* algebrica component vocabulary */
-.post-header {
-	margin-bottom: 50px;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text);
-	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 2px;
-	line-height: 1.4;
-	margin-bottom: 60px;
-	text-transform: uppercase;
-}
-
-.post-header-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.4;
-	margin: 0 0 20px;
-}
-
-.post-header-meta {
-	color: var(--muted-text);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.4;
-}
-
-.post-content {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-}
-
-.post-section {
-	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	font-size: 17px;
-	hyphens: auto;
-	line-height: 23px;
-	overflow-wrap: break-word;
-	padding-bottom: 60px;
-	text-align: justify;
-}
-
-.post-section:not(:last-child) {
-	border-bottom: 1px solid var(--rule-strong);
-	margin-bottom: 50px;
-}
-
-.post-section h2 {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 24px;
-	font-weight: 500;
-	line-height: 1.3;
-	margin: 0 0 20px;
-	text-align: left;
-}
-
-.post-section p:not(:last-child),
-.post-content p:not(:last-child) {
-	margin-bottom: 25px;
-}
-
-.post-paragraph {
-	position: relative;
-}
-
-.post-paragraph-content {
-	hyphens: auto;
-	overflow-wrap: break-word;
-	text-align: justify;
-}
-
-.post-paragraph-number {
-	color: var(--subtlest-text);
-	font-size: 17px;
-	left: -56px;
-	position: absolute;
-	text-align: right;
-	top: 0;
-	transform: translateY(1px);
-	width: 26px;
-}
-
-a,
-a:visited {
-	color: var(--link);
-	text-decoration-line: none;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-a:hover {
-	color: var(--ink);
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	color: var(--link);
-	text-decoration-line: underline;
-	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover {
-	color: var(--ink);
-	text-decoration-color: currentColor;
-}
-
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none;
-}
-
-.post-header-breadcrumb a:hover,
-.breadcrumb-eyebrow a:hover,
-.eyebrow a:hover,
-.kicker a:hover,
-.cover-eyebrow a:hover,
-.post-header-meta a:hover,
-.sidebar-list a:hover,
-.sidebar__bottom-links a:hover,
-.docnav-controls a:hover,
-.docnav-controls button:hover,
-footer a:hover,
-.footer-list-vertical a:hover {
-	color: var(--muted-text);
-}
-
-a:focus-visible,
-button:focus-visible,
-[role="button"]:focus-visible {
-	border-radius: 2px;
-	box-shadow: 0 0 0 2px var(--focus-ring);
-	outline: 0;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule);
-	border-collapse: collapse;
-	border-radius: 0;
-	box-shadow: none;
-	font-family: var(--font-body);
-	font-size: 12px;
-	margin: 0 auto 30px;
-	width: auto;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule);
-	padding: 8px 12px;
-	text-align: center;
-	vertical-align: middle;
-	white-space: nowrap;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header);
-	font-weight: 500;
-}
-
-figure,
-.pb-svg {
-	display: flex;
-	justify-content: center;
-	margin: 0 0 30px;
-	text-align: center;
-}
-
-figure {
-	align-items: center;
-	flex-direction: column;
-}
-
-figure > svg,
-.pb-svg > svg {
-	display: block;
-	height: auto;
-	max-width: 100%;
-}
-
-figcaption {
-	color: var(--muted-text);
-	font-size: 13px;
-	line-height: 1.4;
-	margin-top: 12px;
-	max-width: 62ch;
-	text-align: center;
-}
-
-.MathJax {
-	font-size: 17px !important;
-}
-
-.post-section .MathJax {
-	margin: 0 !important;
-	text-align: center !important;
-}
-
-table .MathJax,
-blockquote .MathJax {
-	font-size: 13px !important;
-}
-
-.module-index__title {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-	padding-top: 40px;
-}
-
-.module-index-section {
-	margin-bottom: 50px;
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: 32px;
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font-size: 15px;
-	font-weight: 600;
-	padding-bottom: 6px;
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: 15px;
-	gap: 5px;
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: 13px;
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.35;
-	white-space: nowrap;
-}
-
-.module-index-post__views {
-	color: var(--muted-text);
-	font-weight: 500;
-	min-width: 32px;
-	text-align: right;
-}
-
-.in-review {
-	border: 1px solid var(--rule);
-	border-radius: 12px;
-	margin-top: 40px;
-	overflow: hidden;
-}
-
-.in-review-item {
-	align-items: center;
-	border-top: 1px solid var(--rule);
-	display: flex;
-	font-size: 15px;
-	gap: 20px;
-	justify-content: space-between;
-	line-height: 1.35;
-	padding: 14px;
-}
-
-.in-review-item:first-child {
-	border-top: 0;
-}
-
-.in-review-item__title {
-	color: var(--ink);
-}
-
-.reviews-vote-count,
-.vote-chip {
-	border: 1px solid var(--chip-border);
-	border-radius: 4px;
-	color: var(--chip-text);
-	display: inline-block;
-	font-size: 13px;
-	font-weight: 700;
-	height: 22px;
-	line-height: 22px;
-	min-width: 22px;
-	overflow: hidden;
-	text-align: center;
-}
-
-.is-voted .reviews-vote-count,
-.vote-chip.is-active {
-	background: var(--chip-border);
-	color: var(--chip-selected);
-}
-
-.module-contributions {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--ink);
-	font-size: 12px;
-	line-height: 1.2;
-	margin: 20px 0 30px;
-	padding: 40px 0 30px;
-}
-
-.module-contributions__title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-}
-
-.module-contributions__total {
-	color: var(--ink);
-	font-size: 14px;
-	font-weight: 500;
-	margin-bottom: 20px;
-	min-height: 18px;
-}
-
-.module-contributions table {
-	border: 0;
-	border-collapse: separate;
-	border-spacing: 4px;
-	margin-bottom: 0;
-	table-layout: fixed;
-}
-
-.module-contributions td {
-	border: 0;
-	height: 10px;
-	line-height: 10px;
-	padding: 0;
-}
-
-.heat-dot,
-.module-contributions__cell {
-	border-radius: 50%;
-	display: inline-block;
-	height: 10px;
-	margin: 0 auto;
-	width: 10px;
-}
-
-.heat-0 { background: var(--heat0); }
-.heat-1 { background: var(--heat1); }
-.heat-2 { background: var(--heat2); }
-.heat-3 { background: var(--heat3); }
-.heat-4 { background: var(--heat4); }
-
-.review-code,
-.code-card {
-	background: var(--code-surface);
-	border: 0;
-	border-radius: 8px;
-	color: var(--code-ink);
-	font-family: var(--font-mono);
-	font-size: 14px;
-	font-weight: 500;
-	margin: 0 auto;
-	max-width: 547px;
-	padding: 30px;
-}
-
-.header-users-btn,
-.pill-button,
-.button,
-.btn,
-button {
-	align-items: center;
-	background: transparent;
-	border: 2px solid var(--pill-border);
-	border-radius: 24px;
-	color: var(--muted-text);
-	display: inline-flex;
-	font-family: var(--font-body);
-	font-size: 13px;
-	font-weight: 500;
-	height: 34px;
-	justify-content: center;
-	padding: 0 14px;
-	transition: background-color 180ms ease, opacity 180ms ease;
-}
-
-.support-button,
-.pill-button.is-filled,
-.button.primary,
-.btn.primary {
-	background: var(--pill-fill);
-	border-color: var(--pill-fill);
-	color: var(--inverse-text);
-}
-
-.support-button:hover,
-.pill-button.is-filled:hover,
-.button.primary:hover,
-.btn.primary:hover {
-	background: var(--pill-fill-hover);
-	border-color: var(--pill-fill-hover);
-}
-
-.in-review-head,
-.centered-section-head {
-	margin: 0 auto 20px;
-	max-width: 500px;
-	text-align: center;
-}
-
-.in-review-head-title,
-.centered-section-title {
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.25;
-	margin-bottom: 20px;
-}
-
-.in-review-head-content,
-.centered-section-lede {
-	color: var(--meta-text);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.pb-steps-community ul,
-.steps-list {
-	font-size: 14px;
-	list-style: none;
-	margin: 0 0 30px;
-	overflow: hidden;
-	padding-left: 30px;
-	position: relative;
-}
-
-.pb-steps-community ul::before,
-.steps-list::before {
-	border-left: 1px solid var(--rule-strong);
-	content: "";
-	height: 1000px;
-	left: 10px;
-	position: absolute;
-	top: 0;
-}
-
-.pb-steps-community li,
-.steps-list li {
-	position: relative;
-}
-
-.pb-steps-community li:not(:last-child),
-.steps-list li:not(:last-child) {
-	margin-bottom: 10px;
-}
-
-.pb-steps-community li::before,
-.steps-list li::before {
-	background: var(--subtlest-text);
-	border: 2px solid var(--paper-background);
-	border-radius: 50%;
-	content: "";
-	height: 8px;
-	left: -37px;
-	position: absolute;
-	top: 8px;
-	width: 8px;
-}
-
-@media (max-width: 1130px) {
-	.post-header-breadcrumb,
-	.breadcrumb-eyebrow,
-	.eyebrow,
-	.kicker,
-	.cover-eyebrow {
-		margin-bottom: 60px;
-	}
-
-	.post-paragraph-number {
-		display: none;
-	}
-
-	.in-review {
-		padding: 14px;
-	}
-
-	.in-review-item {
-		align-items: flex-start;
-		gap: 6px;
-	}
-}
-
-html,
-body {
-	background: var(--paper-background) !important;
-	color: var(--ink) !important;
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	line-height: 23px !important;
-	letter-spacing: 0 !important;
-}
-
-body {
-	min-height: 100vh;
-}
-
-p,
-li,
-dd,
-dt,
-blockquote {
-	font-family: "Geist Mono Numeric", var(--font-body) !important;
-	font-size: 17px !important;
-	hyphens: auto !important;
-	line-height: 23px !important;
-	overflow-wrap: break-word !important;
-}
-
-.post-content p,
-.post-section p,
-.prose p,
-article p {
-	text-align: justify !important;
-}
-
-h1,
-.cover-title,
-.doc-title,
-.resume-name,
-.deck-cover .title,
-.hero h1,
-.title-block h1,
-.letter-subject,
-.masthead-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 36px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-h2,
-.section-title,
-.module-title,
-.panel-title {
-	color: var(--headline) !important;
-	font-family: var(--font-display) !important;
-	font-size: 24px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.3 !important;
-}
-
-h3,
-.card-title,
-.metric-title {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 19px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.28 !important;
-}
-
-h4,
-h5,
-h6 {
-	color: var(--ink) !important;
-	font-family: var(--font-display) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.35 !important;
-}
-
-.post-header-breadcrumb,
-.breadcrumb-eyebrow,
-.eyebrow,
-.kicker,
-.cover-eyebrow {
-	color: var(--muted-text) !important;
-	font-family: var(--font-mono) !important;
-	font-size: 12px !important;
-	font-weight: 600 !important;
-	letter-spacing: 2px !important;
-	line-height: 1.4 !important;
-	text-transform: uppercase !important;
-}
-
-.label,
-.meta,
-.meta-mono,
-.figure-tag,
-.fig-num,
-.gutter-tag,
-.margin-label,
-.section-kicker,
-.source-label,
-.caption,
-.tag,
-.badge,
-.pill,
-.chip,
-.stat-label,
-.vpk-presenter-kicker {
-	color: var(--muted-text) !important;
-	font-family: var(--font-body) !important;
-	font-size: 13px !important;
-	font-weight: 400 !important;
-	letter-spacing: 0 !important;
-	line-height: 1.4 !important;
-}
-
-code,
-kbd,
-samp,
-pre,
-.mono,
-.meta-mono,
-.fig-num,
-.gutter-tag,
-svg text {
-	font-family: var(--font-mono) !important;
-}
-
-a,
-a:visited {
-	color: var(--link) !important;
-	text-decoration-line: none !important;
-	text-decoration-color: transparent !important;
-	text-decoration-thickness: 1px !important;
-	text-underline-offset: 4px !important;
-}
-
-a:hover {
-	color: var(--ink) !important;
-}
-
-.post-content a,
-.post-section a,
-.prose a,
-article a,
-.toc a,
-.toc-item,
-.module-index-post__title a,
-.demo-row,
-.in-review-item__title {
-	text-decoration-line: underline !important;
-	text-decoration-color: transparent !important;
-}
-
-.post-content a:hover,
-.post-section a:hover,
-.prose a:hover,
-article a:hover,
-.toc a:hover,
-.toc-item:hover,
-.module-index-post__title a:hover,
-.demo-row:hover,
-.in-review-item__title:hover,
-.post-content a:focus-visible,
-.post-section a:focus-visible,
-.prose a:focus-visible,
-article a:focus-visible,
-.toc a:focus-visible,
-.toc-item:focus-visible,
-.module-index-post__title a:focus-visible,
-.demo-row:focus-visible,
-.in-review-item__title:focus-visible {
-	text-decoration-color: currentColor !important;
-}
-
-.post-header-breadcrumb a,
-.breadcrumb-eyebrow a,
-.eyebrow a,
-.kicker a,
-.cover-eyebrow a,
-.post-header-meta a,
-.sidebar-list a,
-.sidebar__bottom-links a,
-.docnav-controls a,
-.docnav-controls button,
-footer a,
-.footer-list-vertical a,
-.header-users-btn,
-.pill-button,
-.button,
-.btn {
-	text-decoration-line: none !important;
-}
-
-table,
-.kami-table {
-	border: 1px solid var(--rule) !important;
-	border-collapse: collapse !important;
-	border-radius: 0 !important;
-	box-shadow: none !important;
-	font-family: var(--font-body) !important;
-	font-size: 12px !important;
-	margin: 0 auto 30px !important;
-	width: auto !important;
-}
-
-th,
-td,
-.kami-table th,
-.kami-table td {
-	border: 1px solid var(--rule) !important;
-	padding: 8px 12px !important;
-	text-align: center !important;
-	vertical-align: middle !important;
-	white-space: nowrap !important;
-}
-
-th,
-.kami-table th {
-	background: var(--table-header) !important;
-	font-weight: 500 !important;
-}
-
-figure,
-.pb-svg {
-	display: flex !important;
-	justify-content: center !important;
-	margin: 0 0 30px !important;
-	text-align: center !important;
-}
-
-figure {
-	align-items: center !important;
-	flex-direction: column !important;
-}
-
-.review-code,
-.code-card {
-	background: var(--code-surface) !important;
-	border-radius: 8px !important;
-	font-family: var(--font-mono) !important;
-	font-size: 14px !important;
-	font-weight: 500 !important;
-	padding: 30px !important;
-}
-
-.frame,
-.page,
-section,
-.card,
-.metric,
-.metric-card,
-.header,
-.hero,
-.cover,
-.doc-cover,
-.quote,
-.pull-quote,
-.callout,
-.verdict,
-.panel {
-	box-shadow: none !important;
-}
-/* vpk-algebrica-v2:end */
 
 /* vpk presentation mode */
-.speaker-notes {
-	display: none !important;
-}
-
 @media screen {
-	body[data-vpk-motion="deck"] {
-		background: var(--paper-background);
-		overflow: hidden;
-	}
-
-	body[data-vpk-motion="deck"] main {
-		height: 100vh;
-		padding: 0;
-		position: relative;
-		width: 100vw;
-	}
-
-	body[data-vpk-motion="deck"] .slide {
-		--vpk-slide-rest-transform: translate(-50%, -50%) scale(var(--vpk-slide-scale, 1));
-		--vpk-slide-enter-from: translate(calc(-50% + 24px), -50%) scale(var(--vpk-slide-scale, 1));
-		--vpk-slide-enter-to: var(--vpk-slide-rest-transform);
-		display: none;
-		left: 50%;
-		position: absolute;
-		top: 50%;
-		transform: var(--vpk-slide-rest-transform);
-		transform-origin: center center;
-	}
-
-	body[data-vpk-motion="deck"]:not([data-vpk-deck-ready="true"]) .slide:first-of-type,
-	body[data-vpk-motion="deck"] .slide.is-active {
-		display: block;
-	}
-
-	body[data-vpk-motion="deck"] .slide.is-active {
-		animation: vpk-slide-in var(--vpk-dur-enter) var(--ease-out) both;
-	}
-
-	body[data-vpk-motion="deck"] .slide.is-leaving {
-		animation: vpk-slide-out var(--vpk-dur-slide-out) var(--ease-out) both;
-	}
-
-	.vpk-slide-counter,
 	.docnav-controls {
 		align-items: center;
 		backdrop-filter: blur(10px);
@@ -2305,7 +1097,6 @@ section,
 		z-index: 2147483001;
 	}
 
-	.vpk-slide-counter button,
 	.docnav-controls button {
 		align-items: center;
 		background: transparent;
@@ -2323,13 +1114,10 @@ section,
 		width: 24px;
 	}
 
-	.vpk-slide-counter button svg,
 	.docnav-controls button svg {
 		display: block;
 	}
 
-	.vpk-slide-counter button:hover,
-	.vpk-slide-counter button:focus-visible,
 	.docnav-controls button:hover,
 	.docnav-controls button:focus-visible {
 		background: var(--vpk-control-surface-hover, var(--accent-soft));
@@ -2337,13 +1125,11 @@ section,
 		outline: none;
 	}
 
-	.vpk-slide-counter button:disabled,
 	.docnav-controls button:disabled {
 		cursor: default;
 		opacity: 0.35;
 	}
 
-	.vpk-nav-counter,
 	.docnav-counter {
 		color: var(--vpk-control-text, var(--muted-text));
 		font-family: var(--font-mono);
@@ -2377,14 +1163,11 @@ section,
 
 	.vpk-nav-progress__arc {
 		fill: none;
-		stroke-width: 1;
-	}
-
-	.vpk-nav-progress__arc {
 		stroke: var(--ink);
 		stroke-dasharray: var(--vpk-progress-circumference, 72.26);
 		stroke-dashoffset: var(--vpk-progress-offset, 72.26);
 		stroke-linecap: round;
+		stroke-width: 1;
 		opacity: 0;
 		transition: stroke-dashoffset 180ms var(--ease-out);
 	}
@@ -2407,78 +1190,6 @@ section,
 		filter: none !important;
 		transform: translateY(-2px) !important;
 	}
-
-	html[data-vpk-presenter="true"],
-	html[data-vpk-presenter="true"] body {
-		height: 100%;
-		overflow: hidden;
-	}
-
-	body.vpk-presenter-window {
-		background: var(--paper-background);
-		color: var(--ink);
-		font-family: var(--font-body);
-	}
-
-	.vpk-presenter {
-		display: grid;
-		gap: 24px;
-		grid-template-columns: minmax(0, 1fr) minmax(280px, 0.44fr);
-		height: 100vh;
-		padding: 24px;
-	}
-
-	.vpk-presenter-preview,
-	.vpk-presenter-notes {
-		background: var(--surface-raised);
-		border: 1px solid var(--rule);
-		box-shadow: var(--shadow);
-		min-width: 0;
-		padding: 18px;
-	}
-
-	.vpk-presenter-preview-frame {
-		align-items: center;
-		aspect-ratio: 280 / 158;
-		background: var(--paper);
-		border: 1px solid var(--rule);
-		display: flex;
-		justify-content: center;
-		overflow: hidden;
-	}
-
-	.vpk-presenter-preview-frame .slide {
-		display: block !important;
-		position: static !important;
-		transform: scale(0.28) !important;
-		transform-origin: center center !important;
-	}
-
-	.vpk-presenter-kicker {
-		color: var(--muted-text);
-		font-family: var(--font-body);
-		font-size: 13px;
-		letter-spacing: 0;
-		margin-bottom: 10px;
-		text-transform: none;
-	}
-
-	.vpk-presenter-notes-text {
-		font-size: 22px;
-		line-height: 1.45;
-		white-space: pre-wrap;
-	}
-
-	.vpk-presenter-timer {
-		color: var(--muted-text);
-		font-family: var(--font-mono);
-		font-size: 14px;
-		margin-top: 20px;
-	}
-
-	body.vpk-presenter-window .vpk-theme-toggle {
-		display: none !important;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2488,21 +1199,14 @@ section,
 }
 
 @media print {
-	.speaker-notes,
-	.vpk-slide-counter,
-	.docnav-controls,
-	.vpk-presenter {
+	.docnav-controls {
 		display: none !important;
 	}
 
-	body[data-vpk-motion="deck"] .slide,
 	body[data-vpk-docnav] main > section {
 		animation: none !important;
 		transition: none !important;
 		transform: none !important;
-	}
-
-	body[data-vpk-docnav] main > section {
 		opacity: 1 !important;
 		filter: none !important;
 	}
@@ -2512,26 +1216,220 @@ section,
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main>
 	<p class="eyebrow">technical illustration · isometric-pipeline</p>
-	<h1>Isometric Pipeline</h1>
-	<p class="summary">A remixable architecture-pipeline illustration with modules, flow arrows, and shaded joins.</p>
-	<figure class="figure-frame">
-		<svg data-vpk-illustration viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric pipeline connecting source, transform, model, and delivery modules.">
-			<defs><marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--ill-line)"/></marker></defs>
-			<path d="M90 170 174 132 258 170 174 210Z" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-			<path d="M280 170 364 132 448 170 364 210Z" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-			<path d="M470 170 554 132 638 170 554 210Z" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-			<path d="M174 210v58L90 226v-56M174 268l84-42v-56" fill="var(--ill-tone2)" stroke="var(--ill-line)"/>
-			<path d="M364 210v58l-84-42v-56M364 268l84-42v-56" fill="var(--ill-tone3)" stroke="var(--ill-line)"/>
-			<path d="M554 210v58l-84-42v-56M554 268l84-42v-56" fill="var(--ill-tone1)" stroke="var(--ill-line)"/>
-			<path d="M248 204h58M438 204h58" stroke="var(--ill-line)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
-			<path d="M136 226h78M326 226h78M516 226h78" stroke="var(--ill-hatch)" stroke-width="2" stroke-dasharray="12 10"/>
-			<text x="174" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">source</text>
-			<text x="364" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">transform</text>
-			<text x="554" y="118" text-anchor="middle" fill="var(--ill-ink50)" font-family="Geist Mono, monospace" font-size="10" letter-spacing="0">deliver</text>
-		</svg>
-		<figcaption class="caption">A remixable architecture-pipeline illustration with modules, flow arrows, and shaded joins.</figcaption>
+	<h1>A three-stage content pipeline</h1>
+	<p class="summary">Three modules on a rail: a source holding a stack of files, a transform module and a deliver module with the packed bundle on top, joined by arrows. Hover a module to lift it; the transform module is the part to watch.</p>
+	<!-- vpk-figure:begin engine="iso-kit" id="isometric-pipeline" -->
+	<figure class="vpk-iso-plate vpk-iso-plate--manual" id="vpk-iso-isometric-pipeline" data-vpk-engine="iso-kit" data-vpk-figure="isometric-pipeline" data-vpk-fig-id="FIG_001" data-vpk-camera="45 30" data-vpk-block data-vpkh-no-lightbox>
+		<div class="vpk-iso-frame" data-vpk-review-ignore>
+			<div class="vpk-iso-stage" data-vpk-iso-stage data-vpk-iso-behavior="select" role="group" aria-roledescription="interactive figure" aria-label="A three-stage content pipeline. Move the pointer over a part, or focus the figure and use the arrow keys, to lift it and read its name; Escape returns it to rest." tabindex="0" data-vpk-review-ignore>
+				<svg data-vpk-illustration data-vpk-iso data-vpk-iso-id="isometric-pipeline" data-vpk-iso-style="manual" data-vpk-iso-blink data-vpk-iso-zdepth="0.5" data-vpk-iso-lift-z="8" data-vpk-smil-arm data-vpk-smil-stagger="0" data-vpk-iso-narrow="720 1 0.5 517.5" viewBox="0 0 720 413" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric pipeline of three modules on a rail: a source module holding a stack of files, a transform module, and a deliver module with a packed bundle on top, joined by arrows. The transform module is accented." style="--vpk-iso-w: 1080px">
+					<defs>
+						<marker id="vpk-iso-isometric-pipeline-arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-line)"/>
+						</marker>
+						<marker id="vpk-iso-isometric-pipeline-arrow-accent" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+							<circle cx="4" cy="4" r="3" fill="var(--ill-accent)" stroke="var(--ill-line)" stroke-width="1"/>
+						</marker>
+						<marker id="vpk-iso-isometric-pipeline-flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+							<path d="M0 0L8 4L0 8Z" fill="color-mix(in srgb, var(--ill-line) 60%, var(--paper))"/>
+						</marker>
+						<clipPath id="vpk-iso-isometric-pipeline-recv-rail">
+							<path d="M639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1L642.1 316.2L641.4 317.2L640.4 318.2L639 319L528.9 374.1L527.2 374.8L525.3 375.3L523.2 375.6L521 375.7L518.9 375.6L516.8 375.3L514.9 374.8L513.2 374.1L72.6 153.8L71.3 153L70.2 152L69.6 151L69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-isometric-pipeline-recv-source">
+							<path d="M271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8L273.6 105.6L273.1 106.4L272.3 107.1L271.3 107.7L212.3 137.2L211 137.7L209.6 138.1L208 138.3L206.4 138.4L204.7 138.3L203.2 138.1L201.7 137.7L200.5 137.2L121.8 97.9L120.8 97.2L120 96.5L119.5 95.7L119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5Z"/>
+						</clipPath>
+						<clipPath id="vpk-iso-isometric-pipeline-recv-deliver">
+							<path d="M589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1L592.1 264.9L591.7 265.7L590.9 266.4L589.9 267L530.9 296.5L529.6 297L528.2 297.4L526.6 297.6L525 297.7L523.3 297.6L521.8 297.4L520.3 297L519.1 296.5L440.4 257.2L439.4 256.5L438.6 255.8L438.1 255L438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8Z"/>
+						</clipPath>
+					</defs>
+					<g data-vpk-iso-scene>
+						<g data-vpk-iso-shadows fill="color-mix(in srgb, var(--ill-line) 12%, var(--paper))">
+							<g data-vpk-iso-shadow-enter="0">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="rail" d="M69.4 159.5L69.6 158.4L70.2 157.4L71.3 156.4L72.6 155.6L182.8 100.5L184.5 99.8L186.4 99.3L188.5 99L190.6 98.9L192.8 99L194.9 99.3L196.8 99.8L198.5 100.5L639 320.8L640.4 321.6L642.1 322.8L643.2 323.8L643.8 324.8L644 325.9L643.8 327L643.2 328.1L642.1 329L640.7 329.9L530.6 384.9L528.9 385.6L527 386.1L524.9 386.5L522.7 386.6L520.6 386.5L518.5 386.1L516.6 385.6L514.9 384.9L74.4 164.7L73 163.8L71.3 162.6L70.2 161.6L69.6 160.6Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;0 0;0 0" keyTimes="0;0.565;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="1">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="source" data-vpk-iso-cast="3.4 2.4" d="M121.1 158.8L121.2 158L121.7 157.2L122.5 156.5L123.5 155.8L182.5 126.3L183.8 125.8L185.2 125.4L186.8 125.2L188.4 125.1L190 125.2L191.6 125.4L193.1 125.8L194.3 126.3L273 165.7L274 166.3L283.4 173L284.2 173.7L284.7 174.5L284.8 175.3L284.7 176.1L284.2 176.9L283.4 177.6L282.4 178.3L223.4 207.8L222.1 208.3L220.7 208.7L219.1 208.9L217.5 209L215.9 208.9L214.3 208.7L212.9 208.3L211.6 207.8L132.9 168.4L131.9 167.8L122.5 161.1L121.7 160.4L121.2 159.6Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="files" data-vpk-iso-cast="3.4 2.4" d="M153.7 166.5L153.8 166.2L154 165.9L154.2 165.7L154.6 165.5L197.8 143.9L198.2 143.7L198.7 143.5L199.2 143.5L199.8 143.4L200.3 143.5L200.9 143.5L201.3 143.7L201.8 143.9L260.8 173.4L261.1 173.6L263.7 175.4L263.9 175.6L264.1 175.9L264.1 176.2L264.1 176.4L263.9 176.7L263.7 176.9L263.3 177.1L220.1 198.8L219.6 199L219.1 199.1L218.6 199.2L218.1 199.2L217.5 199.2L217 199.1L216.5 199L216.1 198.8L157.1 169.3L156.8 169.1L154.2 167.2L154 167L153.8 166.7Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="2">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="transform" data-vpk-iso-cast="3.4 2.4" d="M280.4 238.4L280.5 237.6L281 236.8L281.8 236.1L282.8 235.5L341.8 206L343.1 205.4L344.5 205.1L346.1 204.8L347.7 204.7L349.3 204.8L350.9 205.1L352.3 205.4L353.6 206L432.3 245.3L433.3 245.9L444.4 253.9L445.2 254.6L445.7 255.4L445.8 256.2L445.7 257L445.2 257.8L444.4 258.5L443.4 259.1L384.4 288.6L383.1 289.2L381.7 289.5L380.1 289.8L378.5 289.9L376.9 289.8L375.3 289.5L373.9 289.2L372.6 288.6L293.9 249.3L292.9 248.7L281.8 240.7L281 240L280.5 239.2Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+							</g>
+							<g data-vpk-iso-shadow-enter="3">
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="deliver" data-vpk-iso-cast="3.4 2.4" d="M439.7 318.1L439.8 317.3L440.3 316.5L441.1 315.7L442.1 315.1L501.1 285.6L502.4 285.1L503.8 284.7L505.4 284.5L507 284.4L508.6 284.5L510.2 284.7L511.6 285.1L512.9 285.6L591.6 324.9L592.6 325.6L602 332.3L602.8 333L603.3 333.8L603.4 334.6L603.3 335.4L602.8 336.2L602 336.9L601 337.6L542 367.1L540.7 367.6L539.3 368L537.7 368.2L536.1 368.3L534.5 368.2L532.9 368L531.4 367.6L530.2 367.1L451.5 327.7L450.5 327.1L441.1 320.4L440.3 319.7L439.8 318.9Z"/>
+								<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="bundle" data-vpk-iso-cast="3.4 2.4" d="M486.1 328.7L486.2 328.4L486.3 328.2L486.6 327.9L486.9 327.7L522.3 310L522.7 309.9L523.2 309.7L523.7 309.7L524.3 309.6L524.8 309.7L525.3 309.7L525.8 309.9L526.2 310L565.6 329.7L565.9 329.9L571.9 334.2L572.2 334.4L572.3 334.7L572.4 335L572.3 335.2L572.2 335.5L571.9 335.7L571.6 335.9L536.2 353.6L535.7 353.8L535.3 353.9L534.7 354L534.2 354L533.7 354L533.1 353.9L532.7 353.8L532.2 353.6L492.9 334L492.6 333.8L486.6 329.5L486.3 329.2L486.2 329Z"/>
+								<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+								<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+							</g>
+						</g>
+						<g data-vpk-iso-enter="0">
+							<g data-vpk-iso-part="rail" data-vpk-iso-depth="91.6" data-vpk-iso-fixed data-vpk-iso-label="Rail">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9L639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1L642.3 324.7L642.1 325.8L641.4 326.8L640.4 327.8L639 328.6L528.9 383.7L527.2 384.4L525.3 384.9L523.2 385.2L521 385.3L518.9 385.2L516.8 384.9L514.9 384.4L513.2 383.7L72.6 163.4L71.3 162.6L70.2 161.6L69.6 160.6L69.4 159.5Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M642.3 324.7L642.1 325.8L642.1 316.2L642.3 315.1ZM642.1 325.8L641.4 326.8L641.4 317.2L642.1 316.2ZM641.4 326.8L640.4 327.8L640.4 318.2L641.4 317.2ZM640.4 327.8L639 328.6L639 319L640.4 318.2ZM639 328.6L528.9 383.7L528.9 374.1L639 319ZM528.9 383.7L527.2 384.4L527.2 374.8L528.9 374.1ZM527.2 384.4L525.3 384.9L525.3 375.3L527.2 374.8ZM525.3 384.9L523.2 385.2L523.2 375.6L525.3 375.3ZM523.2 385.2L521 385.3L521 375.7L523.2 375.6Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1L642.1 316.2L641.4 317.2L640.4 318.2L639 319L528.9 374.1L527.2 374.8L525.3 375.3L523.2 375.6L521 375.7L518.9 375.6L516.8 375.3L514.9 374.8L513.2 374.1L72.6 153.8L71.3 153L70.2 152L69.6 151L69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-isometric-pipeline-recv-rail)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="source" data-vpk-iso-cast="3.4 2.4" d="M119.4 147.9L119.5 147.1L120 146.3L120.8 145.6L121.8 145L180.8 115.5L182.1 114.9L183.5 114.6L185.1 114.3L186.7 114.2L188.3 114.3L189.9 114.6L191.3 114.9L192.6 115.5L271.3 154.8L272.3 155.4L281.7 162.1L282.5 162.9L283 163.6L283.1 164.5L283 165.3L282.5 166.1L281.7 166.8L280.7 167.4L221.7 196.9L220.4 197.4L219 197.8L217.4 198.1L215.8 198.1L214.1 198.1L212.6 197.8L211.1 197.4L209.9 196.9L131.2 157.6L130.2 156.9L120.8 150.2L120 149.5L119.5 148.7Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="files" data-vpk-iso-cast="3.4 2.4" d="M152 155.6L152.1 155.3L152.2 155.1L152.5 154.8L152.8 154.6L196.1 133L196.5 132.8L197 132.7L197.5 132.6L198.1 132.6L198.6 132.6L199.1 132.7L199.6 132.8L200 133L259 162.5L259.4 162.7L262 164.5L262.2 164.8L262.4 165L262.4 165.3L262.4 165.6L262.2 165.8L262 166.1L261.6 166.3L218.3 187.9L217.9 188.1L217.4 188.2L216.9 188.3L216.4 188.3L215.8 188.3L215.3 188.2L214.8 188.1L214.4 187.9L155.4 158.4L155.1 158.2L152.5 156.4L152.2 156.1L152.1 155.9Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="2">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="transform" data-vpk-iso-cast="3.4 2.4" d="M278.7 227.6L278.8 226.7L279.3 226L280.1 225.2L281.1 224.6L340.1 195.1L341.4 194.6L342.8 194.2L344.4 194L346 193.9L347.6 194L349.2 194.2L350.6 194.6L351.9 195.1L430.6 234.4L431.6 235.1L442.7 243L443.5 243.7L444 244.5L444.1 245.3L444 246.1L443.5 246.9L442.7 247.6L441.7 248.3L382.7 277.8L381.4 278.3L380 278.7L378.4 278.9L376.8 279L375.2 278.9L373.6 278.7L372.1 278.3L370.9 277.8L292.2 238.4L291.2 237.8L280.1 229.9L279.3 229.2L278.8 228.4Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.29" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="deliver" data-vpk-iso-cast="3.4 2.4" d="M438 307.2L438.1 306.4L438.6 305.6L439.4 304.9L440.4 304.3L499.4 274.8L500.7 274.2L502.1 273.9L503.7 273.6L505.3 273.5L506.9 273.6L508.5 273.9L509.9 274.2L511.2 274.8L589.9 314.1L590.9 314.7L600.3 321.4L601.1 322.2L601.6 322.9L601.7 323.8L601.6 324.6L601.1 325.4L600.3 326.1L599.3 326.7L540.3 356.2L539 356.7L537.6 357.1L536 357.3L534.4 357.4L532.7 357.3L531.2 357.1L529.7 356.7L528.5 356.2L449.8 316.9L448.8 316.2L439.4 309.5L438.6 308.8L438.1 308Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="bundle" data-vpk-iso-cast="3.4 2.4" d="M484.4 317.9L484.4 317.6L484.6 317.3L484.9 317.1L485.2 316.9L520.6 299.2L521 299L521.5 298.9L522 298.8L522.6 298.8L523.1 298.8L523.6 298.9L524.1 299L524.5 299.2L563.9 318.8L564.2 319.1L570.2 323.3L570.5 323.6L570.6 323.8L570.7 324.1L570.6 324.4L570.5 324.6L570.2 324.9L569.9 325.1L534.5 342.8L534 343L533.6 343.1L533 343.2L532.5 343.2L531.9 343.2L531.4 343.1L530.9 343L530.5 342.8L491.2 323.1L490.8 322.9L484.9 318.6L484.6 318.4L484.4 318.1Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M642.3 315.1L642.1 316.2L641.4 317.2L640.4 318.2L639 319L528.9 374.1L527.2 374.8L525.3 375.3L523.2 375.6L521 375.7L518.9 375.6L516.8 375.3L514.9 374.8L513.2 374.1L72.6 153.8L71.3 153L70.2 152L69.6 151L69.4 149.9" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M69.4 149.9L69.6 148.8L70.2 147.8L71.3 146.8L72.6 145.9L182.8 90.9L184.5 90.2L186.4 89.7L188.5 89.4L190.6 89.3L192.8 89.4L194.9 89.7L196.8 90.2L198.5 90.9L639 311.1L640.4 312L641.4 312.9L642.1 314L642.3 315.1M642.3 324.7L642.1 325.8L641.4 326.8L640.4 327.8L639 328.6L528.9 383.7L527.2 384.4L525.3 384.9L523.2 385.2L521 385.3L518.9 385.2L516.8 384.9L514.9 384.4L513.2 383.7L72.6 163.4L71.3 162.6L70.2 161.6L69.6 160.6L69.4 159.5M642.3 315.1L642.3 324.7M69.4 149.9L69.4 159.5" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 0;0 0" keyTimes="0;0.565;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="1">
+							<g data-vpk-iso-part="source" data-vpk-iso-depth="91.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="12 14 58 50" data-vpk-iso-label="Source">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5L271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8L273.7 157.7L273.6 158.6L273.1 159.3L272.3 160.1L271.3 160.7L212.3 190.2L211 190.7L209.6 191.1L208 191.3L206.4 191.4L204.7 191.3L203.2 191.1L201.7 190.7L200.5 190.2L121.8 150.9L120.8 150.2L120 149.5L119.5 148.7L119.4 147.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M273.7 157.7L273.6 158.6L273.6 105.6L273.7 104.8ZM273.6 158.6L273.1 159.3L273.1 106.4L273.6 105.6ZM273.1 159.3L272.3 160.1L272.3 107.1L273.1 106.4ZM272.3 160.1L271.3 160.7L271.3 107.7L272.3 107.1ZM271.3 160.7L212.3 190.2L212.3 137.2L271.3 107.7ZM212.3 190.2L211 190.7L211 137.7L212.3 137.2ZM211 190.7L209.6 191.1L209.6 138.1L211 137.7ZM209.6 191.1L208 191.3L208 138.3L209.6 138.1ZM208 191.3L206.4 191.4L206.4 138.4L208 138.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8L273.6 105.6L273.1 106.4L272.3 107.1L271.3 107.7L212.3 137.2L211 137.7L209.6 138.1L208 138.3L206.4 138.4L204.7 138.3L203.2 138.1L201.7 137.7L200.5 137.2L121.8 97.9L120.8 97.2L120 96.5L119.5 95.7L119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-isometric-pipeline-recv-source)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="1">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="files" data-vpk-iso-cast="3.4 2.4" data-vpk-iso-cast-on="3.4 2.4" d="M142.6 95.9L142.7 95.6L142.8 95.4L143.1 95.1L143.4 94.9L186.7 73.3L187.1 73.1L187.6 73L188.1 72.9L188.7 72.9L189.2 72.9L189.7 73L190.2 73.1L190.6 73.3L249.6 102.8L250 103L252.5 104.8L252.8 105.1L253 105.3L253 105.6L253 105.9L252.8 106.1L252.5 106.4L252.2 106.6L208.9 128.2L208.5 128.4L208 128.5L207.5 128.6L207 128.6L206.4 128.6L205.9 128.5L205.4 128.4L205 128.2L146 98.7L145.7 98.5L143.1 96.7L142.8 96.4L142.7 96.2Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.145" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M273.7 104.8L273.6 105.6L273.1 106.4L272.3 107.1L271.3 107.7L212.3 137.2L211 137.7L209.6 138.1L208 138.3L206.4 138.4L204.7 138.3L203.2 138.1L201.7 137.7L200.5 137.2L121.8 97.9L120.8 97.2L120 96.5L119.5 95.7L119.4 94.9" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M119.4 94.9L119.5 94.1L120 93.3L120.8 92.6L121.8 92L180.8 62.5L182.1 62L183.5 61.6L185.1 61.3L186.7 61.3L188.3 61.3L189.9 61.6L191.3 62L192.6 62.5L271.3 101.8L272.3 102.4L273.1 103.2L273.6 103.9L273.7 104.8M273.7 157.7L273.6 158.6L273.1 159.3L272.3 160.1L271.3 160.7L212.3 190.2L211 190.7L209.6 191.1L208 191.3L206.4 191.4L204.7 191.3L203.2 191.1L201.7 190.7L200.5 190.2L121.8 150.9L120.8 150.2L120 149.5L119.5 148.7L119.4 147.9M273.7 104.8L273.7 157.7M119.4 94.9L119.4 147.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="files" data-vpk-iso-depth="91.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="19 20 51 44" data-vpk-iso-label="Files">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M142.6 81.5L142.7 81.2L142.8 80.9L143.1 80.7L143.4 80.5L186.7 58.8L187.1 58.7L187.6 58.5L188.1 58.5L188.7 58.4L189.2 58.5L189.7 58.5L190.2 58.7L190.6 58.8L249.6 88.3L250 88.5L250.2 88.8L250.4 89.1L250.5 89.3L250.5 103.8L250.4 104L250.2 104.3L250 104.5L249.6 104.8L206.4 126.4L206 126.6L205.5 126.7L204.9 126.8L204.4 126.8L203.9 126.8L203.3 126.7L202.9 126.6L202.4 126.4L143.4 96.9L143.1 96.7L142.8 96.4L142.7 96.2L142.6 95.9Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M250.5 103.8L250.4 104L250.4 89.6L250.5 89.3ZM250.4 104L250.2 104.3L250.2 89.9L250.4 89.6ZM250.2 104.3L250 104.5L250 90.1L250.2 89.9ZM250 104.5L249.6 104.8L249.6 90.3L250 90.1ZM249.6 104.8L206.4 126.4L206.4 111.9L249.6 90.3ZM206.4 126.4L206 126.6L206 112.1L206.4 111.9ZM206 126.6L205.5 126.7L205.5 112.2L206 112.1ZM205.5 126.7L204.9 126.8L204.9 112.3L205.5 112.2ZM204.9 126.8L204.4 126.8L204.4 112.3L204.9 112.3Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M249.6 88.3L250 88.5L250.2 88.8L250.4 89.1L250.5 89.3L250.4 89.6L250.2 89.9L250 90.1L249.6 90.3L206.4 111.9L206 112.1L205.5 112.2L204.9 112.3L204.4 112.3L203.9 112.3L203.3 112.2L202.9 112.1L202.4 111.9L143.4 82.4L143.1 82.2L142.8 82L142.7 81.7L142.6 81.5L142.7 81.2L142.8 80.9L143.1 80.7L143.4 80.5L186.7 58.8L187.1 58.7L187.6 58.5L188.1 58.5L188.7 58.4L189.2 58.5L189.7 58.5L190.2 58.7L190.6 58.8Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="crease" d="M250.5 89.3L250.4 89.6L250.2 89.9L250 90.1L249.6 90.3L206.4 111.9L206 112.1L205.5 112.2L204.9 112.3L204.4 112.3L203.9 112.3L203.3 112.2L202.9 112.1L202.4 111.9L143.4 82.4L143.1 82.2L142.8 82L142.7 81.7L142.6 81.5" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M142.6 81.5L142.7 81.2L142.8 80.9L143.1 80.7L143.4 80.5L186.7 58.8L187.1 58.7L187.6 58.5L188.1 58.5L188.7 58.4L189.2 58.5L189.7 58.5L190.2 58.7L190.6 58.8L249.6 88.3L250 88.5L250.2 88.8L250.4 89.1L250.5 89.3M250.5 103.8L250.4 104L250.2 104.3L250 104.5L249.6 104.8L206.4 126.4L206 126.6L205.5 126.7L204.9 126.8L204.4 126.8L203.9 126.8L203.3 126.7L202.9 126.6L202.4 126.4L143.4 96.9L143.1 96.7L142.8 96.4L142.7 96.2L142.6 95.9M250.5 89.3L250.5 103.8M142.6 81.5L142.6 95.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="mark" d="M251.6 99L204.4 122.6M251.6 94.1L204.4 117.7" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 -72.3;0 0;0 0" keyTimes="0;0.145;0.71;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.145;0.29" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="2">
+							<g data-vpk-iso-part="transform" data-vpk-iso-depth="99.1" data-vpk-iso-lift="0 -19.3" data-vpk-iso-label="Transform" data-vpk-iso-focal>
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="accent-face" d="M278.7 164.9L278.8 164.1L279.3 163.3L280.1 162.6L281.1 162L340.1 132.5L341.4 132L342.8 131.6L344.4 131.3L346 131.3L347.6 131.3L349.2 131.6L350.6 132L351.9 132.5L430.6 171.8L431.6 172.5L432.4 173.2L432.9 174L433 174.8L433 237.4L432.9 238.2L432.4 239L431.6 239.7L430.6 240.3L371.6 269.8L370.3 270.4L368.9 270.7L367.3 271L365.7 271.1L364 271L362.5 270.7L361 270.4L359.8 269.8L281.1 230.5L280.1 229.9L279.3 229.2L278.8 228.4L278.7 227.6Z" fill="color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised))"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="accent-shade" d="M433 237.4L432.9 238.2L432.9 175.6L433 174.8ZM432.9 238.2L432.4 239L432.4 176.4L432.9 175.6ZM432.4 239L431.6 239.7L431.6 177.1L432.4 176.4ZM431.6 239.7L430.6 240.3L430.6 177.7L431.6 177.1ZM430.6 240.3L371.6 269.8L371.6 207.2L430.6 177.7ZM371.6 269.8L370.3 270.4L370.3 207.7L371.6 207.2ZM370.3 270.4L368.9 270.7L368.9 208.1L370.3 207.7ZM368.9 270.7L367.3 271L367.3 208.4L368.9 208.1ZM367.3 271L365.7 271.1L365.7 208.4L367.3 208.4Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="accent" d="M430.6 171.8L431.6 172.5L432.4 173.2L432.9 174L433 174.8L432.9 175.6L432.4 176.4L431.6 177.1L430.6 177.7L371.6 207.2L370.3 207.7L368.9 208.1L367.3 208.4L365.7 208.4L364 208.4L362.5 208.1L361 207.7L359.8 207.2L281.1 167.9L280.1 167.3L279.3 166.5L278.8 165.8L278.7 164.9L278.8 164.1L279.3 163.3L280.1 162.6L281.1 162L340.1 132.5L341.4 132L342.8 131.6L344.4 131.3L346 131.3L347.6 131.3L349.2 131.6L350.6 132L351.9 132.5Z" fill="var(--ill-accent)"/>
+								<path data-vpk-iso-role="crease" d="M433 174.8L432.9 175.6L432.4 176.4L431.6 177.1L430.6 177.7L371.6 207.2L370.3 207.7L368.9 208.1L367.3 208.4L365.7 208.4L364 208.4L362.5 208.1L361 207.7L359.8 207.2L281.1 167.9L280.1 167.3L279.3 166.5L278.8 165.8L278.7 164.9" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M278.7 164.9L278.8 164.1L279.3 163.3L280.1 162.6L281.1 162L340.1 132.5L341.4 132L342.8 131.6L344.4 131.3L346 131.3L347.6 131.3L349.2 131.6L350.6 132L351.9 132.5L430.6 171.8L431.6 172.5L432.4 173.2L432.9 174L433 174.8M433 237.4L432.9 238.2L432.4 239L431.6 239.7L430.6 240.3L371.6 269.8L370.3 270.4L368.9 270.7L367.3 271L365.7 271.1L364 271L362.5 270.7L361 270.4L359.8 269.8L281.1 230.5L280.1 229.9L279.3 229.2L278.8 228.4L278.7 227.6M433 174.8L433 237.4M278.7 164.9L278.7 227.6" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="recess" data-vpk-iso-tone="accent-shade" d="M375.5 179.7L372.2 181.1L368.5 182.2L364.4 183.1L360.2 183.6L355.8 183.8L351.5 183.6L347.2 183.1L343.2 182.2L339.5 181.1L336.2 179.7L333.3 178L331.1 176.2L329.4 174.2L328.4 172L328 169.9L328.4 167.7L329.4 165.6L331.1 163.5L333.3 161.7L336.2 160L339.5 158.6L343.2 157.5L347.2 156.6L351.5 156.1L355.8 155.9L360.2 156.1L364.4 156.6L368.5 157.5L372.2 158.6L375.5 160L378.3 161.7L380.6 163.5L382.3 165.6L383.3 167.7L383.6 169.9L383.3 172L382.3 174.2L380.6 176.2L378.3 178Z" fill="color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line))"/>
+								<path data-vpk-iso-role="mark" d="M375.5 179.7L372.2 181.1L368.5 182.2L364.4 183.1L360.2 183.6L355.8 183.8L351.5 183.6L347.2 183.1L343.2 182.2L339.5 181.1L336.2 179.7L333.3 178L331.1 176.2L329.4 174.2L328.4 172L328 169.9L328.4 167.7L329.4 165.6L331.1 163.5L333.3 161.7L336.2 160L339.5 158.6L343.2 157.5L347.2 156.6L351.5 156.1L355.8 155.9L360.2 156.1L364.4 156.6L368.5 157.5L372.2 158.6L375.5 160L378.3 161.7L380.6 163.5L382.3 165.6L383.3 167.7L383.6 169.9L383.3 172L382.3 174.2L380.6 176.2L378.3 178ZM328.4 172.5L329.4 170.4L331.1 168.4L333.3 166.5L336.2 164.8L339.5 163.4L343.2 162.3L347.2 161.4L351.5 160.9L355.8 160.8L360.2 160.9L364.4 161.4L368.5 162.3L372.2 163.4L375.5 164.8L378.3 166.5L380.6 168.4L382.3 170.4L383.3 172.5" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 -72.3;0 0;0 0" keyTimes="0;0.29;0.855;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.29;0.435" calcMode="discrete" fill="freeze"/>
+						</g>
+						<g data-vpk-iso-enter="3">
+							<g data-vpk-iso-part="deliver" data-vpk-iso-depth="147.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="174 14 220 50" data-vpk-iso-label="Deliver">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8L589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1L592.3 317L592.1 317.9L591.7 318.6L590.9 319.4L589.9 320L530.9 349.5L529.6 350L528.2 350.4L526.6 350.6L525 350.7L523.3 350.6L521.8 350.4L520.3 350L519.1 349.5L440.4 310.2L439.4 309.5L438.6 308.8L438.1 308L438 307.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M592.3 317L592.1 317.9L592.1 264.9L592.3 264.1ZM592.1 317.9L591.7 318.6L591.7 265.7L592.1 264.9ZM591.7 318.6L590.9 319.4L590.9 266.4L591.7 265.7ZM590.9 319.4L589.9 320L589.9 267L590.9 266.4ZM589.9 320L530.9 349.5L530.9 296.5L589.9 267ZM530.9 349.5L529.6 350L529.6 297L530.9 296.5ZM529.6 350L528.2 350.4L528.2 297.4L529.6 297ZM528.2 350.4L526.6 350.6L526.6 297.6L528.2 297.4ZM526.6 350.6L525 350.7L525 297.7L526.6 297.6Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1L592.1 264.9L591.7 265.7L590.9 266.4L589.9 267L530.9 296.5L529.6 297L528.2 297.4L526.6 297.6L525 297.7L523.3 297.6L521.8 297.4L520.3 297L519.1 296.5L440.4 257.2L439.4 256.5L438.6 255.8L438.1 255L438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8Z" fill="var(--surface-raised)"/>
+								<g data-vpk-iso-received clip-path="url(#vpk-iso-isometric-pipeline-recv-deliver)" fill="color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised))">
+									<g data-vpk-iso-shadow-enter="3">
+										<path data-vpk-iso-role="shadow" data-vpk-iso-shadow-for="bundle" data-vpk-iso-cast="3.4 2.4" data-vpk-iso-cast-on="3.4 2.4" d="M475 258.2L475 257.9L475.2 257.6L475.5 257.4L475.8 257.2L511.2 239.5L511.6 239.3L512.1 239.2L512.6 239.1L513.2 239.1L513.7 239.1L514.2 239.2L514.7 239.3L515.1 239.5L554.5 259.1L554.8 259.3L560.8 263.6L561.1 263.9L561.2 264.1L561.3 264.4L561.2 264.7L561.1 264.9L560.8 265.2L560.5 265.4L525.1 283.1L524.6 283.2L524.1 283.4L523.6 283.5L523.1 283.5L522.5 283.5L522 283.4L521.5 283.2L521.1 283.1L481.8 263.4L481.4 263.2L475.5 258.9L475.2 258.7L475 258.4Z"/>
+										<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="12.8 9.2;12.8 9.2;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+										<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-set" keyTimes="0;0.435" calcMode="discrete" fill="freeze"/>
+									</g>
+								</g>
+								<path data-vpk-iso-role="crease" d="M592.3 264.1L592.1 264.9L591.7 265.7L590.9 266.4L589.9 267L530.9 296.5L529.6 297L528.2 297.4L526.6 297.6L525 297.7L523.3 297.6L521.8 297.4L520.3 297L519.1 296.5L440.4 257.2L439.4 256.5L438.6 255.8L438.1 255L438 254.2" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M438 254.2L438.1 253.4L438.6 252.6L439.4 251.9L440.4 251.3L499.4 221.8L500.7 221.3L502.1 220.9L503.7 220.6L505.3 220.5L506.9 220.6L508.5 220.9L509.9 221.3L511.2 221.8L589.9 261.1L590.9 261.7L591.7 262.5L592.1 263.2L592.3 264.1M592.3 317L592.1 317.9L591.7 318.6L590.9 319.4L589.9 320L530.9 349.5L529.6 350L528.2 350.4L526.6 350.6L525 350.7L523.3 350.6L521.8 350.4L520.3 350L519.1 349.5L440.4 310.2L439.4 309.5L438.6 308.8L438.1 308L438 307.2M592.3 264.1L592.3 317M438 254.2L438 307.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+							</g>
+							<g data-vpk-iso-part="bundle" data-vpk-iso-depth="156.7" data-vpk-iso-lift="0 -19.3" data-vpk-iso-plan="186 22 208 42" data-vpk-iso-label="Bundle">
+								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M475 224.4L475 224.2L475.2 223.9L475.5 223.7L475.8 223.5L511.2 205.8L511.6 205.6L512.1 205.4L512.6 205.4L513.2 205.3L513.7 205.4L514.2 205.4L514.7 205.6L515.1 205.8L554.5 225.4L554.8 225.6L555.1 225.9L555.2 226.1L555.3 226.4L555.3 260.1L555.2 260.4L555.1 260.7L554.8 260.9L554.5 261.1L519.1 278.8L518.6 279L518.2 279.1L517.6 279.2L517.1 279.2L516.6 279.2L516 279.1L515.6 279L515.1 278.8L475.8 259.1L475.5 258.9L475.2 258.7L475 258.4L475 258.2Z" fill="var(--ill-tone1)"/>
+								<path data-vpk-iso-role="shade" data-vpk-iso-tone="dark" d="M555.3 260.1L555.2 260.4L555.2 226.7L555.3 226.4ZM555.2 260.4L555.1 260.7L555.1 226.9L555.2 226.7ZM555.1 260.7L554.8 260.9L554.8 227.2L555.1 226.9ZM554.8 260.9L554.5 261.1L554.5 227.4L554.8 227.2ZM554.5 261.1L519.1 278.8L519.1 245.1L554.5 227.4ZM519.1 278.8L518.6 279L518.6 245.3L519.1 245.1ZM518.6 279L518.2 279.1L518.2 245.4L518.6 245.3ZM518.2 279.1L517.6 279.2L517.6 245.5L518.2 245.4ZM517.6 279.2L517.1 279.2L517.1 245.5L517.6 245.5Z" fill="var(--ill-tone2)"/>
+								<path data-vpk-iso-role="top" data-vpk-iso-tone="top" d="M554.5 225.4L554.8 225.6L555.1 225.9L555.2 226.1L555.3 226.4L555.2 226.7L555.1 226.9L554.8 227.2L554.5 227.4L519.1 245.1L518.6 245.3L518.2 245.4L517.6 245.5L517.1 245.5L516.6 245.5L516 245.4L515.6 245.3L515.1 245.1L475.8 225.4L475.5 225.2L475.2 225L475 224.7L475 224.4L475 224.2L475.2 223.9L475.5 223.7L475.8 223.5L511.2 205.8L511.6 205.6L512.1 205.4L512.6 205.4L513.2 205.3L513.7 205.4L514.2 205.4L514.7 205.6L515.1 205.8Z" fill="var(--surface-raised)"/>
+								<path data-vpk-iso-role="crease" d="M555.3 226.4L555.2 226.7L555.1 226.9L554.8 227.2L554.5 227.4L519.1 245.1L518.6 245.3L518.2 245.4L517.6 245.5L517.1 245.5L516.6 245.5L516 245.4L515.6 245.3L515.1 245.1L475.8 225.4L475.5 225.2L475.2 225L475 224.7L475 224.4" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="edge" d="M475 224.4L475 224.2L475.2 223.9L475.5 223.7L475.8 223.5L511.2 205.8L511.6 205.6L512.1 205.4L512.6 205.4L513.2 205.3L513.7 205.4L514.2 205.4L514.7 205.6L515.1 205.8L554.5 225.4L554.8 225.6L555.1 225.9L555.2 226.1L555.3 226.4M555.3 260.1L555.2 260.4L555.1 260.7L554.8 260.9L554.5 261.1L519.1 278.8L518.6 279L518.2 279.1L517.6 279.2L517.1 279.2L516.6 279.2L516 279.1L515.6 279L515.1 278.8L475.8 259.1L475.5 258.9L475.2 258.7L475 258.4L475 258.2M555.3 226.4L555.3 260.1M475 224.4L475 258.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
+								<path data-vpk-iso-role="mark" d="M534.8 215.6L495.5 235.3" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
+							</g>
+							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1240ms" values="0 -72.3;0 -72.3;0 0" keyTimes="0;0.435;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1240ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.435;0.581" calcMode="discrete" fill="freeze"/>
+						</g>
+					</g>
+					<g data-vpk-iso-labels>
+						<g data-vpk-iso-label-for="source">
+							<path data-vpk-iso-role="leader" d="M67.3 128.2L129.5 128.2" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="22.7" y="120.7" width="45.6" height="15" rx="2" fill="none"/>
+							<text x="65.3" y="132.1" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Source</text>
+						</g>
+						<g data-vpk-iso-label-for="files">
+							<path data-vpk-iso-role="leader" d="M99.1 93.4L150.9 93.4" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="61.1" y="85.9" width="39" height="15" rx="2" fill="none"/>
+							<text x="97.1" y="97.3" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Files</text>
+						</g>
+						<g data-vpk-iso-label-for="transform" data-vpk-iso-accent>
+							<path data-vpk-iso-role="leader" d="M518.4 193.5L371.6 193.5" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow-accent)"/>
+							<rect data-vpk-iso-chip x="517.4" y="186" width="65.4" height="15" rx="2" fill="none"/>
+							<text x="520.4" y="197.3" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Transform</text>
+						</g>
+						<g data-vpk-iso-label-for="deliver">
+							<path data-vpk-iso-role="leader" d="M646 295.9L585.1 295.9" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="645" y="288.4" width="52.2" height="15" rx="2" fill="none"/>
+							<text x="648" y="299.7" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Deliver</text>
+						</g>
+						<g data-vpk-iso-label-for="bundle">
+							<path data-vpk-iso-role="leader" d="M596.9 246.2L550.5 246.2" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/>
+							<rect data-vpk-iso-chip x="595.9" y="238.7" width="45.6" height="15" rx="2" fill="none"/>
+							<text x="598.9" y="250.1" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Bundle</text>
+						</g>
+						<g data-vpk-iso-annotation="arrow" data-vpk-iso-arrow-for="transform" data-vpk-iso-accent data-vpk-iso-weight="2">
+							<path d="M233.9 163.2L277.7 185.1" stroke="var(--ill-accent)" stroke-width="1"/>
+							<path data-vpk-iso-role="arrowhead" d="M284 188.2L278.6 181L275 188.2Z" fill="var(--ill-accent)"/>
+						</g>
+						<g data-vpk-iso-annotation="arrow" data-vpk-iso-weight="2">
+							<path d="M393.2 242.8L442.4 267.4" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-flow)"/>
+						</g>
+						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="source" display="none"><path data-vpk-iso-role="leader" d="M35.5 153.2L129.5 128.2" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="35.5" cy="153.2" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="35.5" y="158.8" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">1</text></g></g>
+						<g data-vpk-iso-tag="2" data-vpk-iso-tag-for="files" display="none"><path data-vpk-iso-role="leader" d="M60.6 93.4L150.9 93.4" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="60.6" cy="93.4" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="60.6" y="99" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">2</text></g></g>
+						<g data-vpk-iso-tag="3" data-vpk-iso-tag-for="transform" display="none"><path data-vpk-iso-role="leader" d="M580.2 193.5L371.6 193.5" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="580.2" cy="193.5" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="580.2" y="199.1" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">3</text></g></g>
+						<g data-vpk-iso-tag="4" data-vpk-iso-tag-for="deliver" display="none"><path data-vpk-iso-role="leader" d="M676.2 313L585.1 295.9" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="676.2" cy="313" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="676.2" y="318.6" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">4</text></g></g>
+						<g data-vpk-iso-tag="5" data-vpk-iso-tag-for="bundle" display="none"><path data-vpk-iso-role="leader" d="M643.9 253.2L550.5 246.2" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-isometric-pipeline-arrow)"/><g data-vpk-iso-tag-disc><circle cx="643.9" cy="253.2" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="643.9" y="258.8" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">5</text></g></g>
+						<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1240ms" values="0;0;1" keyTimes="0;0.85;1" fill="freeze"/>
+					</g>
+				</svg>
+			</div>
+			<ol class="vpk-iso-legend" hidden data-vpk-review-ignore>
+				<li><span aria-hidden="true">1</span>Source</li>
+				<li><span aria-hidden="true">2</span>Files</li>
+				<li><span aria-hidden="true">3</span>Transform</li>
+				<li><span aria-hidden="true">4</span>Deliver</li>
+				<li><span aria-hidden="true">5</span>Bundle</li>
+			</ol>
+			<div class="vpk-iso-plate__foot" data-vpk-review-ignore>
+				<output class="vpk-iso-readout" data-vpk-iso-readout data-vpk-iso-rest="Pipeline at rest" aria-live="off">Pipeline at rest</output>
+				<p class="vpk-iso-live" data-vpk-iso-live aria-live="polite"></p>
+			</div>
+		</div>
+		<figcaption data-vpk-review-ignore>Files enter at the source, the transform module turns them into one bundle, and the deliver module hands that bundle on; each arrow is one handoff.</figcaption>
 	</figure>
+	<!-- vpk-figure:end id="isometric-pipeline" -->
 </main>
+
 <script data-vpk-docnav-runtime>
 (() => {
 	if (!document.body.matches('[data-vpk-docnav]:not([data-vpk-docnav="off"])')) return;
@@ -2542,115 +1440,15 @@ section,
 		: [...document.querySelectorAll('main h1, main h2, main section[id]')]
 			.filter(el => el.getBoundingClientRect().height > 0);
 	if (targets.length < 2) return;
-	const channel = (() => {
-		try { return new BroadcastChannel('vpk-deck'); }
-		catch { return null; }
-	})();
-	let activeIndex = readPresenterIndex();
+	let activeIndex = 0;
 	let focusTimer = 0;
 	let manualTimer = 0;
-	let presenterWindow = null;
-	let startedAt = Date.now();
-	let controls = null;
-	let lastBroadcastIndex = -1;
-
-	function readPresenterIndex() {
-		const match = location.hash.match(/presenter-section-(\d+)/);
-		if (!match) return 0;
-		return Math.max(0, Math.min(targets.length - 1, Number(match[1]) - 1));
-	}
-
-	function sectionTitle(section) {
-		return (section.querySelector('h1,h2,h3,.title')?.textContent || 'Section').trim();
-	}
-
-	function sectionNotes(section) {
-		return (section.querySelector('.speaker-notes')?.textContent || '').trim() || 'No speaker notes for this section.';
-	}
 
 	function progressSvg() {
 		return '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
 	}
 
-	function clonePreview(section) {
-		const clone = section?.cloneNode(true);
-		clone?.querySelectorAll('.speaker-notes').forEach(note => note.remove());
-		return clone;
-	}
-
-	function broadcast() {
-		if (activeIndex === lastBroadcastIndex) return;
-		lastBroadcastIndex = activeIndex;
-		const payload = { type: 'state', index: activeIndex, total: targets.length, title: sectionTitle(targets[activeIndex]), notes: sectionNotes(targets[activeIndex]) };
-		try { channel?.postMessage(payload); } catch { /* noop */ }
-		try { presenterWindow?.postMessage({ source: 'vpk-deck', ...payload }, '*'); } catch { /* noop */ }
-	}
-
-	function updateControls() {
-		if (!controls) return;
-		const prevButton = controls.querySelector('[data-docnav-prev]');
-		const nextButton = controls.querySelector('[data-docnav-next]');
-		const counter = controls.querySelector('.docnav-counter');
-		const arc = controls.querySelector('[data-vpk-progress-arc]');
-		if (prevButton) prevButton.disabled = activeIndex === 0;
-		if (nextButton) nextButton.disabled = activeIndex === targets.length - 1;
-		if (counter) counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
-		if (arc) {
-			const radius = Number(arc.getAttribute('r') || 11.5);
-			const circumference = 2 * Math.PI * radius;
-			const progress = targets.length <= 1 ? 0 : activeIndex / (targets.length - 1);
-			arc.style.setProperty('--vpk-progress-circumference', String(circumference));
-			arc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
-			arc.style.opacity = progress <= 0 ? '0' : '1';
-		}
-	}
-
-	function buildPresenter() {
-		document.documentElement.dataset.vpkPresenter = 'true';
-		document.body.className = (document.body.className + ' vpk-presenter-window').trim();
-		document.body.innerHTML = '<main class="vpk-presenter"><section class="vpk-presenter-preview"><p class="vpk-presenter-kicker">Next section</p><div class="vpk-presenter-preview-frame" data-vpk-next-preview></div></section><section class="vpk-presenter-notes"><p class="vpk-presenter-kicker" data-vpk-presenter-title></p><div class="vpk-presenter-notes-text" data-vpk-presenter-notes contenteditable="true" role="textbox" aria-label="Speaker notes" spellcheck="false"></div><p class="vpk-presenter-timer" data-vpk-presenter-timer></p></section></main>';
-		const title = document.querySelector('[data-vpk-presenter-title]');
-		const notes = document.querySelector('[data-vpk-presenter-notes]');
-		const timer = document.querySelector('[data-vpk-presenter-timer]');
-		const preview = document.querySelector('[data-vpk-next-preview]');
-		function render(payload = {}) {
-			const current = payload.index ?? activeIndex;
-			const bounded = Math.max(0, Math.min(targets.length - 1, current));
-			const next = clonePreview(targets[Math.min(targets.length - 1, bounded + 1)]);
-			if (title) title.textContent = 'Section ' + String(bounded + 1) + ' / ' + targets.length + ' - ' + (payload.title || sectionTitle(targets[bounded]));
-			if (notes) notes.textContent = payload.notes || sectionNotes(targets[bounded]);
-			if (preview) {
-				preview.textContent = '';
-				if (next) preview.append(next);
-			}
-		}
-		render();
-		setInterval(() => {
-			const elapsed = Math.floor((Date.now() - startedAt) / 1000);
-			if (timer) timer.textContent = Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0');
-		}, 500);
-		channel?.addEventListener('message', event => {
-			if (event.data?.type === 'state') render(event.data);
-		});
-		window.addEventListener('message', event => {
-			if (event.data?.source === 'vpk-deck' && event.data?.type === 'state') render(event.data);
-		});
-		document.addEventListener('keydown', event => {
-			if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-				if (channel) channel.postMessage({ type: 'request', delta: 1 });
-			}
-			if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-				if (channel) channel.postMessage({ type: 'request', delta: -1 });
-			}
-		});
-	}
-
-	if (location.hash.startsWith('#presenter')) {
-		buildPresenter();
-		return;
-	}
-
-	controls = document.createElement('nav');
+	const controls = document.createElement('nav');
 	controls.className = 'docnav-controls';
 	controls.setAttribute('aria-label', 'Document section navigation');
 	controls.innerHTML = '<button type="button" data-docnav-prev aria-label="Previous section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 15V3.56l3.72 3.72 1.06-1.06-5-5a.75.75 0 0 0-1.06 0l-5 5 1.06 1.06 3.72-3.72V15z\" clip-rule=\"evenodd\"/></svg>" + '</button><span class="docnav-counter" aria-live="polite"></span><span class="vpk-nav-next-wrap"><button type="button" data-docnav-next aria-label="Next section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 1v11.44l3.72-3.72 1.06 1.06-5 5a.75.75 0 0 1-1.06 0l-5-5 1.06-1.06 3.72 3.72V1z\" clip-rule=\"evenodd\"/></svg>" + '</button>' + progressSvg() + '</span>';
@@ -2658,15 +1456,28 @@ section,
 
 	const prevButton = controls.querySelector('[data-docnav-prev]');
 	const nextButton = controls.querySelector('[data-docnav-next]');
+	const counter = controls.querySelector('.docnav-counter');
+	const arc = controls.querySelector('[data-vpk-progress-arc]');
 
-	function setActive(index, shouldBroadcast = true) {
+	function updateControls() {
+		prevButton.disabled = activeIndex === 0;
+		nextButton.disabled = activeIndex === targets.length - 1;
+		counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
+		const radius = Number(arc.getAttribute('r') || 11.5);
+		const circumference = 2 * Math.PI * radius;
+		const progress = activeIndex / (targets.length - 1);
+		arc.style.setProperty('--vpk-progress-circumference', String(circumference));
+		arc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
+		arc.style.opacity = progress <= 0 ? '0' : '1';
+	}
+
+	function setActive(index) {
 		activeIndex = Math.max(0, Math.min(targets.length - 1, index));
 		targets.forEach((target, targetIndex) => {
 			target.classList.toggle('is-docnav-active', targetIndex === activeIndex);
 		});
 		updateControls();
 		document.body.dataset.docnavReady = 'true';
-		if (shouldBroadcast) broadcast();
 	}
 
 	function setFocusMode() {
@@ -2712,23 +1523,11 @@ section,
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
 		const editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
 		if (editable) return;
-		if (event.key.toLowerCase() === 'p') { event.preventDefault(); openPresenter(); return; }
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 		event.preventDefault();
-		const delta = event.key === 'ArrowDown' ? 1 : -1;
-		go(delta);
+		go(event.key === 'ArrowDown' ? 1 : -1);
 	});
 
-	function openPresenter() {
-		const url = new URL(location.href);
-		url.hash = 'presenter-section-' + String(activeIndex + 1);
-		try { presenterWindow = window.open(url.href, 'vpk-presenter', 'popup,width=1180,height=760'); }
-		catch { /* noop */ }
-	}
-
-	channel?.addEventListener('message', event => {
-		if (event.data?.type === 'request') go(Number(event.data.delta || 0));
-	});
 	document.addEventListener('scroll', () => setActive(currentIndex()), { passive: true });
 	document.addEventListener('wheel', releaseFocusModeSoon, { passive: true });
 	document.addEventListener('touchstart', releaseFocusModeSoon, { passive: true });
@@ -2816,6 +1615,237 @@ section,
 })();
 </script>
 <!-- vpk-theme-runtime:end -->
+<!-- vpk-smil-starter:start -->
+<script data-vpk-smil-starter>
+(() => {
+	if (window.vpkSmil) return;
+	const SELECTOR = 'animate[begin="indefinite"], animateTransform[begin="indefinite"], animateMotion[begin="indefinite"], set[begin="indefinite"]';
+	const EXTERNAL = "svg[data-vpk-external-asset]";
+	const media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+	const calm = () => !media || media.matches;
+	const state = new WeakMap();
+	const seconds = value => {
+		const match = /^(-?\d*\.?\d+)(ms|s)?$/.exec(String(value ?? "").trim());
+		return match ? Number(match[1]) / (match[2] === "ms" ? 1000 : 1) : null;
+	};
+	const stagger = svg => {
+		const raw = svg.getAttribute("data-vpk-smil-stagger");
+		const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
+		return (Number.isFinite(ms) && ms >= 0 ? ms : 70) / 1000;
+	};
+	const animations = svg => [...svg.querySelectorAll(SELECTOR)].filter(animation => !animation.closest(EXTERNAL));
+	const offset = (svg, animation, index) => seconds(animation.getAttribute("data-vpk-begin")) ?? index * stagger(svg);
+	const figures = [...document.querySelectorAll("svg")].filter(svg => !svg.parentElement?.closest("svg") && !svg.matches(EXTERNAL) && animations(svg).length > 0);
+	const schedule = svg => animations(svg).forEach((animation, index) => {
+		try { animation.beginElementAt(offset(svg, animation, index)); } catch { /* not an SVGAnimationElement */ }
+	});
+	const duration = svg => Math.max(0, ...animations(svg).map((animation, index) => offset(svg, animation, index) + (seconds(animation.getAttribute("dur")) ?? 0) * (Number(animation.getAttribute("repeatCount")) || 1)));
+	const begin = svg => {
+		if (!state.has(svg)) {
+			state.set(svg, { t0: svg.getCurrentTime(), mode: "playing" });
+			schedule(svg);
+		}
+		return state.get(svg);
+	};
+	const arm = svg => {
+		svg.pauseAnimations();
+		svg.setCurrentTime(0);
+		state.set(svg, { t0: 0, mode: "armed" });
+		schedule(svg);
+	};
+	const start = svg => {
+		if (calm()) return;
+		const entry = state.get(svg);
+		if (!entry) begin(svg);
+		else if (entry.mode === "armed") { entry.mode = "playing"; svg.unpauseAnimations(); }
+	};
+	const land = svg => {
+		const entry = state.get(svg);
+		if (!entry) return;
+		svg.setCurrentTime(1e6);
+		svg.unpauseAnimations();
+		entry.mode = "landed";
+	};
+	const hold = (t, svg) => {
+		const entry = begin(svg);
+		svg.pauseAnimations();
+		svg.setCurrentTime(entry.t0 + Math.max(0, Number(t) || 0));
+		entry.mode = "held";
+	};
+	const each = (fn, svg) => (svg ? [svg] : figures).forEach(fn);
+	window.vpkSmil = {
+		version: 1,
+		figures: () => figures.slice(),
+		start: svg => each(start, svg),
+		land: svg => each(land, svg),
+		hold: (t, svg) => each(target => hold(t, target), svg),
+		duration: svg => Math.max(0, ...(svg ? [svg] : figures).map(duration)),
+	};
+	window.addEventListener("beforeprint", () => each(land));
+	if (media) {
+		const onChange = () => { if (media.matches) each(land); };
+		if (media.addEventListener) media.addEventListener("change", onChange);
+		else if (media.addListener) media.addListener(onChange);
+	}
+	if (calm()) return;
+	figures.filter(svg => svg.hasAttribute("data-vpk-smil-arm")).forEach(arm);
+	if (!("IntersectionObserver" in window)) { each(start); return; }
+	const observer = new IntersectionObserver(entries => {
+		for (const entry of entries) {
+			if (!entry.isIntersecting) continue;
+			observer.unobserve(entry.target);
+			start(entry.target);
+		}
+	}, { rootMargin: "0px 0px -15% 0px" });
+	figures.forEach(svg => observer.observe(svg));
+})();
+</script>
+<!-- vpk-smil-starter:end -->
+<!-- vpk-iso:start -->
+<style data-vpk-iso-css>
+/* the one accent alias pair (iso/accent.mjs): ADS orange bold background, inverse text on it (AA in both themes) */
+:root {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+}
+[data-theme="dark"] {
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+}
+/* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
+:root {
+	--ill-ray-r: #c9372c;
+	--ill-ray-g: #22a06b;
+	--ill-ray-b: #357de8;
+}
+[data-theme="dark"] {
+	--ill-ray-r: #e2483d;
+	--ill-ray-g: #2abb7f;
+	--ill-ray-b: #4688ec;
+}
+:where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso]) :where(path, line, polyline, polygon, ellipse, circle, rect) { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
+[data-vpk-iso-weight="2"] path { stroke-width: 2; }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
+[data-theme="dark"] [data-vpk-iso-shadows] { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-iso-received]) { fill: var(--ill-tone1); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-top"]) { fill: color-mix(in srgb, var(--ill-line) 90%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="ink-dark"]) { fill: color-mix(in srgb, var(--ill-line) 62%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="recess"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="deep"]) { fill: var(--surface-sunken); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="cut"]) { fill: color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="shine"]) { fill: var(--ill-tone2); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="end"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-shine"]) { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--focal)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-top"]) { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--focal)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-end"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-face"]) { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised)); }
+[data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-shade"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
+svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+:where([data-vpk-engine="iso-kit"]) .is-active:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > [data-vpk-iso-role="dot"] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
+[data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+:is([data-vpk-iso-enter], [data-vpk-iso-shadow-enter]).vpk-iso-wait { visibility: hidden; }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > *:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
+[data-vpk-iso-enter][class] [data-vpk-iso-part] > * { transition: fill 300ms var(--ease-out); }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage) { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 4px; }
+[data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
+.vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
+.vpk-iso-plate > * { align-self: stretch; }
+:where(.vpk-iso-plate) { position: relative; color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
+:where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
+:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
+:where(.vpk-iso-control input) { accent-color: var(--ink); }
+svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-fade]) { visibility: hidden; }
+:where(.vpk-iso-switch) { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-switch button) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted-text); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-switch button[aria-pressed="true"]) { background: var(--surface-sunken); color: var(--ink); }
+:where(.vpk-iso-switch button:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }
+:where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+.vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
+[data-vpk-iso].vpkh-lightbox__visual { width: min(var(--vpk-iso-w), 100% - 48px); }
+:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+@media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
+@media screen {
+[data-vpk-iso-fit] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { display: none; }
+[data-vpk-iso-fit] [data-vpk-iso-tag] { display: inline; }
+[data-vpk-iso-fit] :is([data-vpk-iso-tag-disc], [data-vpk-iso-mark-disc]) { transform: scale(var(--vpk-iso-ftag)); transform-box: fill-box; transform-origin: center; }
+[data-vpk-iso-fit] [data-vpk-iso-mark-disc] { scale: 1.4545; }
+[data-vpk-iso-fit] > svg[data-vpk-iso] { width: var(--vpk-iso-fw); max-width: none; margin-inline: var(--vpk-iso-fx) 0; }
+[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: inherit !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; letter-spacing: 0; line-height: 1 !important; }
+}
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour) > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour) > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="fill"]:not([data-vpk-iso-tone$=face]) { fill: var(--ill-accent); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"] { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--surface-raised)); }
+:is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"] { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--focal)); }
+[data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--focal)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
+[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: 2; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--surface-raised); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="fill"] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--ill-tone2); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised)); }
+[data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-tone1); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); stroke-width: 1; }
+[data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for][data-vpk-iso-accent]:not(.is-tour) > path { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); fill: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); }
+[data-vpk-iso-touring] > svg :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { visibility: hidden; }
+[data-vpk-iso-tour] [data-vpk-iso-part] > * { transition: fill 400ms var(--ease-out); }
+@keyframes vpk-iso-tour-fade-1 { from { color: var(--muted-text); } to { color: var(--ink); } }
+@keyframes vpk-iso-tour-fade-2 { from { color: var(--muted-text); } to { color: var(--ink); } }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="1"] { animation: vpk-iso-tour-fade-1 400ms var(--ease-out) both; }
+.vpk-iso-tour__title[data-vpk-iso-tour-fade="2"] { animation: vpk-iso-tour-fade-2 400ms var(--ease-out) both; }
+:where(.vpk-iso-tour__caption) { flex: 1 1 100%; min-width: 0; }
+:where(.vpk-iso-tour__title) { margin: 0; font: 500 13px/1.4 var(--font-sans, var(--font-body)); color: var(--ink); }
+:where(.vpk-iso-tour__text) { margin: 2px 0 0; max-width: 72ch; font: 13px/1.5 var(--font-body); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
+:where(.vpk-iso-tour__go) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-tour__go:hover) { background: var(--surface-sunken); }
+:where(.vpk-iso-tour__go[aria-disabled="true"]) { color: var(--muted-text); background: none; cursor: default; }
+:where(.vpk-iso-tour__go:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
+:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--muted-text); }
+@keyframes vpk-iso-drift-x { 0%, 100% { translate: 0 0; } 25% { translate: 1.5px 0; } 75% { translate: -1.5px 0; } }
+@keyframes vpk-iso-drift-y { 0%, 100% { transform: none; } 25% { transform: translateY(1.5px); } 75% { transform: translateY(-1.5px); } }
+@keyframes vpk-iso-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+.vpk-iso-stage[data-vpk-iso-rest] > svg { animation: vpk-iso-drift-x 8000ms cubic-bezier(0.37, 0, 0.63, 1) infinite, vpk-iso-drift-y 11000ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest] > svg [data-vpk-iso-focal] { animation: vpk-iso-bob 2500ms cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.vpk-iso-stage[data-vpk-iso-rest="paused"] > svg, .vpk-iso-stage[data-vpk-iso-rest="paused"] > svg [data-vpk-iso-focal] { animation-play-state: paused; }
+}
+[data-vpk-iso-touring] > svg [data-vpk-iso-focal] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) { .vpk-iso-plate[data-vpk-engine="iso-kit"], .vpk-iso-plate[data-vpk-engine="iso-kit"] * { transition: none !important; } .vpk-iso-tour__title { animation-name: none !important; } }
+</style>
+<script data-vpk-iso-runtime>
+/* vpk iso runtime v1 · motion clocks and behaviours ported from hairline (MIT, Copyright (c) 2026 Lucas Marques, github.com/lucasmarkes/hairline) · see scripts/iso/NOTICE.md in the vpk-html skill */
+(()=>{"use strict";function createFrameLoop(env={}){const g=env.global||globalThis,later=env.setTimeout||((fn,ms)=>g.setTimeout(fn,ms)),now=env.now||(()=>g.performance?g.performance.now():Date.now()),raf=env.raf||(fn=>g.requestAnimationFrame(fn)),caf=env.caf||(!env.raf&&g.cancelAnimationFrame?id=>g.cancelAnimationFrame(id):null),IO="IO"in env?env.IO:g.IntersectionObserver,mm="matchMedia"in env?env.matchMedia:g.matchMedia&&(q=>g.matchMedia(q)),mql=mm?mm("(prefers-reduced-motion: reduce)"):null,boards=new Set,stages=new Map,listeners=new Set;let io=null,pending=!1,handle=null,gen=0,frames=0,override=null;const rethrow=error=>later(()=>{throw error},0),safely=(fn,arg)=>{try{return fn(arg)}catch(error){rethrow(error)}},reducedMotion=()=>override===null?!!mql?.matches:override,due=()=>[...boards].some(b=>b.awake&&b.visible),count=key=>[...boards].filter(b=>b[key]).length;let calm=reducedMotion();function schedule(){if(pending||!due())return;pending=!0;const mine=++gen;handle=raf(()=>mine===gen&&run())}function cancel(){pending&&(pending=!1,gen+=1,caf&&handle!=null&&caf(handle))}function run(){pending=!1,frames+=1;const t=now(),c=reducedMotion();for(const b of[...boards]){if(!b.awake||!b.visible)continue;const dt=Math.min(.05,Math.max(0,(t-b.last)/1e3));b.last=t,safely(()=>b.tick(dt,t,c))||(b.awake=!1)}schedule()}function update(){const next=reducedMotion();if(next===calm)return;calm=next;const t=now();for(const b of boards)b.awake||(b.last=t),b.awake=!0;for(const fn of[...listeners])safely(fn,next);schedule()}mql?.addEventListener?.("change",update);function onEntries(entries){const t=now();for(const entry of entries){const visible=!!(entry.isIntersecting||entry.intersectionRatio>0);for(const b of stages.get(entry.target)||[])visible&&!b.visible&&(b.last=t),b.visible=visible}due()?schedule():cancel()}function onPrint(){for(const b of[...boards])b.rest&&safely(b.rest)}function listenPrint(on){typeof g.addEventListener=="function"&&g[on?"addEventListener":"removeEventListener"]("beforeprint",onPrint)}function register(stage,tick,opts){if(!stage||typeof tick!="function")throw new TypeError("vpkFrameLoop.register: stage and tick required");const rest=opts&&typeof opts.rest=="function"?opts.rest:null,board={tick,rest,visible:!IO,awake:!1,last:0,live:!0};let peers=stages.get(stage);return peers?board.visible=[...peers][0].visible:(stages.set(stage,peers=new Set),IO&&(io||=new IO(onEntries,{rootMargin:"120px 0px"})).observe(stage)),peers.add(board),boards.add(board),boards.size===1&&listenPrint(!0),Object.freeze({wake(){!board.live||board.awake||(board.awake=!0,board.last=now(),schedule())},unregister(){board.live&&(board.live=board.awake=!1,boards.delete(board),peers.delete(board),peers.size||(stages.delete(stage),io?.unobserve(stage)),boards.size||(io?.disconnect(),io=null,listenPrint(!1)),due()||cancel())}})}return Object.freeze({version:1,register,reducedMotion,setReducedMotion(on){override=on==null?null:!!on,update()},onReducedMotionChange(fn){if(typeof fn!="function")throw new TypeError("vpkFrameLoop.onReducedMotionChange: fn required");return listeners.add(fn),()=>{listeners.delete(fn)}},stats:()=>({boards:boards.size,visible:count("visible"),awake:count("awake"),frames})})}function getFrameLoop(win=globalThis){return win.vpkFrameLoop??=createFrameLoop({global:win})}const kit=(()=>{"use strict";const Le=(t,e,o)=>Math.min(o,Math.max(e,t)),Te=(t,e,o)=>t+(e-t)*o;function Lt(t){const e=t.slice().sort((r,a)=>r[0]-a[0]||r[1]-a[1]);if(e.length<3)return e;const o=(r,a,u)=>(a[0]-r[0])*(u[1]-r[1])-(a[1]-r[1])*(u[0]-r[0]),s=[],i=[];for(const r of e){for(;s.length>1&&o(s[s.length-2],s[s.length-1],r)<=0;)s.pop();s.push(r)}for(let r=e.length-1;r>=0;r--){const a=e[r];for(;i.length>1&&o(i[i.length-2],i[i.length-1],a)<=0;)i.pop();i.push(a)}return s.pop(),i.pop(),s.concat(i)}function Ot([t,e],o){let s=!1;for(let i=0,r=o.length-1;i<o.length;r=i++){const[a,u]=o[i],[h,$]=o[r];u>e!=$>e&&t<(h-a)*(e-u)/($-u)+a&&(s=!s)}return s}function Ne(t,e,o=1e-6){if(t.length<3||e.length<3)return!1;for(const s of[t,e])for(let i=0;i<s.length;i++){const[r,a]=s[i],[u,h]=s[(i+1)%s.length],$=a-h,H=u-r;let M=1/0,q=-1/0,z=1/0,rt=-1/0;for(const[Z,E]of t){const X=Z*$+E*H;M=Math.min(M,X),q=Math.max(q,X)}for(const[Z,E]of e){const X=Z*$+E*H;z=Math.min(z,X),rt=Math.max(rt,X)}const G=Math.hypot($,H)||1;if(q<=z+o*G||rt<=M+o*G)return!1}return!0}function Kt(t){if(typeof t!="string")return null;const e=t.trim();if(!/^M/.test(e)||/[^MLZ0-9.,\s+-]/.test(e))return null;const o=[],s=/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;for(const i of e.split(/[MLZ]/).filter(r=>r.trim()!=="")){if(i.replace(s,"").replace(/[\s,]/g,"")!=="")return null;const r=(i.match(s)||[]).map(Number);if(r.length%2||r.some(a=>!Number.isFinite(a)))return null;for(let a=0;a<r.length;a+=2)o.push([r[a],r[a+1]])}return o.length?o:null}function le(t){const e=String(t??"").trim().split(/[\s,]+/);if(e.length!==2)return null;const o=e.map(Number);return o.every(Number.isFinite)&&e.every(s=>/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s))?o:null}function Ut(t,e=2){return Lt(t.flatMap(([o,s])=>[[o-e,s-e],[o+e,s-e],[o+e,s+e],[o-e,s+e]]))}function ae(t,e){for(let o=t.length-1;o>=0;o--){const s=t[o];if(s&&!(s.window&&Ot(e,s.window))&&(s.solids?s.solids.some(i=>Ot(e,i)):Ot(e,s)))return o}return-1}function ce(t){const e=a=>[...t.querySelectorAll(`[data-vpk-iso-role="${a}"]`)].map(u=>Kt(u.getAttribute("d"))||[]).filter(u=>u.length);let o=e("fill");o.length||(o=e("edge"));const s=o.flat();let i=Lt(s);i.length<3&&s.length&&(i=Ut(s)),t.getAttribute("data-vpk-iso-hit")==="solids"&&(i.solids=o.map(Lt).filter(a=>a.length>=3));const r=(t.getAttribute("data-vpk-iso-window")||"").trim().split(/\s+/).map(Number);return r.length>=6&&r.length%2===0&&r.every(Number.isFinite)&&(i.window=r.reduce((a,u,h)=>h%2?a:[...a,[u,r[h+1]]],[])),i}function Rt(t,e={}){return{x:t,v:0,t,k:e.k??100,c:e.c??18,m:e.m??1,eps:e.eps??.01}}function qt(t,e,o=!1){if(o)return t.x=t.t,t.v=0,!1;const s=Math.max(1,Math.ceil(e*240)),i=e/s;for(let r=0;r<s;r++){const a=(-t.k*(t.x-t.t)-t.c*t.v)/t.m;t.v+=a*i,t.x+=t.v*i}return Math.abs(t.x-t.t)<t.eps&&Math.abs(t.v)<t.eps*10?(t.x=t.t,t.v=0,!1):!0}function Ht(t,e,o,s){const i=(r,a,u)=>3*r*u*(1-u)*(1-u)+3*a*u*u*(1-u)+u*u*u;return r=>{if(r<=0)return 0;if(r>=1)return 1;let a=0,u=1;for(let h=0;h<30;h++){const $=(a+u)/2;i(t,o,$)<r?a=$:u=$}return i(e,s,(a+u)/2)}}const Vt=Ht(.32,.72,0,1),Tt=(t,e=700)=>({from:t,to:t,t0:-1e9,dur:e}),ue=180,wt=(t,e,o=!1)=>t.from+(t.to-t.from)*(o?1:Vt(Math.min(1,Math.max(0,(e-t.t0)/t.dur))));function Ct(t,e,o,s=0,i=!1){t.to!==e&&(t.from=wt(t,o,i),t.to=e,t.t0=o+s)}const Et=(t,e,o=!1)=>o||e>=t.t0+t.dur,fe=(t,e)=>e==null?0:Math.abs(t-e)*10;function kt(t,e){const o=t.count;let s=t.active,i=!0;if(e.type==="hover")s=e.unit>=0?e.unit:null;else if(e.type==="leave")s=null;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"?s=s===null?0:Math.min(o-1,s+1):r==="ArrowLeft"||r==="ArrowUp"?s=s===null?o-1:Math.max(0,s-1):r==="Home"?s=0:r==="End"?s=o-1:r==="Escape"&&s!==null?s=null:i=!1}else i=!1;return{count:o,active:s,last:s??t.active??t.last??null,handled:i,changed:s!==t.active}}function Nt(t,e,o){const s={...t,live:null};return e.type==="hover"?s.preview=o.max:e.type==="toggle"?s.preview=t.preview===null?o.max:null:e.type==="leave"?s.preview=null:(e.type==="input"||e.type==="change")&&(s.committed=e.value,s.preview=null,e.type==="change"&&(s.live=`${o.unit} ${e.value.toFixed(2)}`)),s}const de=t=>t.preview??t.committed,jt=3e3,pe=1500,ve=t=>(parseFloat(t)||0)*(/ms\s*$/.test(t)?1:/s\s*$/.test(t)?1e3:0);function me(t,e,o){const s=t.document,i=new WeakSet,r=()=>t.performance?t.performance.now():Date.now(),a=c=>Math.round(c*10)/10,u=c=>{c.classList.remove("is-active"),c.classList.length||c.removeAttribute("class")},h=(c,L)=>{const w=c.firstChild;w&&w.nodeType===3&&c.childNodes.length===1?w.data=L:c.textContent=L},$=new WeakMap,H=(c,L)=>{t.clearTimeout($.get(c)),h(c,L),$.set(c,t.setTimeout(()=>h(c,""),pe))},M=(c,L)=>c.getAttribute(`data-vpk-iso-${L}`),q=(c,L)=>c.querySelector(`[data-vpk-iso-${L}]`),z=c=>`[data-vpk-iso-role="${c}"]`,rt=(c,L,w,x)=>({el:c,d0:c.getAttribute("d"),d:c.getAttribute("d"),pts:L,pairs:w,movers:x}),G=/(-?[\d.]+) (-?[\d.]+)/g;function Z(c){const L=c.querySelector(z("top"));if(!L)return null;const w=new Set(L.getAttribute("d").match(G));return[...c.children].map(x=>/^(fill|shade|top|crease|edge)$/.test(M(x,"role"))?{el:x,d:x.getAttribute("d"),keys:w}:{el:x})}function E(c,L){for(const w of c.grow){if(!w.d){L?w.el.setAttribute("transform",L):w.el.removeAttribute("transform");continue}w.el.setAttribute("d",L?w.d.replace(G,(x,F,nt)=>w.keys.has(x)?`${a(+F+c.dx)} ${a(+nt+c.dy)}`:x):w.d)}}function X(c){let L=[];const w=c.closest("[data-vpk-engine]")||c,x=q(c,"id"),F=M(c,"behavior"),nt=()=>(x.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number),ot=x?nt():[];if(!x||ot.length!==4||!ot.every(Number.isFinite)||!["select","explode","teardown","step","scrub","tour"].includes(F))throw new Error("stage");const N=F==="teardown";let J=null;const D=()=>J=J||x.getBoundingClientRect(),y=()=>{J=null};t.addEventListener("scroll",y,{passive:!0,capture:!0}),t.ResizeObserver&&new t.ResizeObserver(y).observe(c),c.addEventListener("pointerenter",y);const f=(n,v)=>{const m=D(),g=nt(),T=Math.min(m.width/g[2],m.height/g[3])||1;return[(n-m.left-(m.width-g[2]*T)/2)/T+g[0],(v-m.top-(m.height-g[3]*T)/2)/T+g[1]]},O=c.hasAttribute("data-vpk-iso-tour")?o.mountTour({win:t,loop:e,core:o,stage:c,root:w,svg:x,attr:M,find:q,setText:h,speak:H,now:r,keys:F==="tour",clocks:{tween:Tt,tval:wt,tdone:Et}}):null;if(O&&at.push(O.pose),F==="tour"){if(!O)throw new Error("tour");return dt(c,w,x,O.still)}if(F==="step"||F==="scrub"){const n=o.mountStates({win:t,loop:e,core:o,stage:c,root:w,svg:x,attr:M,find:q,role:z,setText:h,speak:H,restore:u,now:r,line:rt,measure:D,toView:f,clocks:{tween:Tt,tset:Ct,tval:wt,tdone:Et,spring:Rt,stepS:qt}});at.push(m=>{n.pose(m),ut.forEach(g=>g())});const v=s.querySelector("script[data-vpkh-enhance]");return v&&!v.textContent.includes("vpkh-no-lightbox")&&c.addEventListener("click",m=>m.stopPropagation()),dt(c,w,x,n.still)}const B=Number(M(x,"zdepth"))||0,et=Number(M(x,"lift-z"))||0,ft=x.hasAttribute("data-vpk-iso-blink"),Y=q(w,"readout"),st=q(w,"live"),K=q(w,"control"),Dt=F==="select"?"lift":"explode",pt=[],yt=new Map,V=[...x.querySelectorAll("[data-vpk-iso-part]")].map((n,v)=>{const m=M(n,"part"),g=M(n,"of")||m,T=o.partPoly(n),I=(M(n,"plan")||"").split(";").map(P=>P.trim().split(/\s+/).map(Number)).filter(P=>P.length===4&&P.every(Number.isFinite)),A={el:n,i:v,id:m,name:g,poly:T,plan:I,depth:Number(M(n,"depth"))||0,depth0:Number(M(n,"depth0"))||0,group:n.parentNode,tw:Tt(0,ue),lv:0,k:0,dx:0,dy:0,tf:null,on:!1};if(n.hasAttribute("data-vpk-iso-fixed"))return T.solids??=[...n.querySelectorAll(z("fill"))].map(P=>o.hull(o.parsePolyPath(P.getAttribute("d"))||[])).filter(P=>P.length>=3),{...A,unit:-1,vec:[0,0]};const Q=o.parseVec(M(n,Dt));if(!Q)throw new Error("vector");return yt.has(g)||(yt.set(g,pt.length),pt.push({name:g,label:M(n,"label")||g})),{...A,unit:yt.get(g),vec:Q,grow:n.hasAttribute("data-vpk-iso-grow")&&Z(n)}});if(!pt.length||V.some(n=>n.poly.length<3))throw new Error("polygon");const Bt=V.map(n=>n.poly),l=new Map(V.map(n=>[n.id,n])),b=[...x.querySelectorAll(z("shadow"))].map(n=>{const v=n.closest("[data-vpk-iso-part]"),m=n.closest("[data-vpk-iso-cast]");return{el:n,vec:m&&o.parseVec(M(m,"cast")),less:o.parseVec(M(n,"cast-on")),on:v&&V.find(g=>g.el===v),of:V.find(g=>g.name===M(n,"shadow-for"))}}).filter(n=>n.vec&&n.of),R=[];for(const n of x.querySelectorAll(z("guide"))){const v=o.parsePolyPath(n.getAttribute("d")),m=I=>l.get(I)||V.find(A=>A.name===I),g=m(M(n,"from")),T=m(M(n,"to"));v&&g&&T&&R.push(rt(n,v,!0,v.map((I,A)=>A%2?T:g)))}for(const n of x.querySelectorAll("[data-vpk-iso-label-for]")){const v=n.querySelector(z("leader")),m=M(n,"label-for"),g=V.find(I=>I.id===m||I.name===m),T=v&&o.parsePolyPath(v.getAttribute("d"));T&&g&&R.push(rt(v,T,!1,T.map((I,A)=>A===T.length-1?g:null)))}x.querySelector("[data-vpk-iso-tag-for]")&&R.push(...o.tagLines(o.parsePolyPath,x,V,rt));const d=new Map;for(const n of V)d.has(n.group)||d.set(n.group,[]),d.get(n.group).push(n);const C=(n,v)=>n.plan.some(m=>v.plan.some(g=>m[0]<g[2]&&g[0]<m[2]&&m[1]<g[3]&&g[1]<m[3]));for(const n of d.values())n.order=n.slice(),n.tail=n[n.length-1].el.nextElementSibling,n.over=n.map(v=>n.map(m=>v!==m&&C(v,m)));const k=(F==="explode"||N)&&K?{rest:Number(K.defaultValue||K.value),min:Number(K.min),max:Number(K.max),unit:N?"spread":Y&&Y.textContent.trim().split(" ")[0]||"gap"}:null;if((F==="explode"||N)&&!k)throw new Error("control");N&&K.hasAttribute("data-vpk-iso-start")&&(K.value=K.getAttribute("data-vpk-iso-start"));const j=N?[...w.querySelectorAll("[data-vpk-iso-pose]")]:[],U=n=>n>=k.max-1e-6?"exploded":n<=k.min+1e-6?"assembled":`spread ${n.toFixed(2)}`;N&&K.setAttribute("aria-valuetext",U(Number(K.value)));const lt=Y?M(Y,"rest")||Y.textContent:"",p={sel:{count:pt.length,active:null,last:null},ex:k?{committed:Number(K.value),preview:null}:null,gap:Rt(k?Number(K.value):0),text:Y?Y.textContent:"",said:null,liveText:null,leaveAt:null,apart:!0,closed:!1};let gt=null;const bt=()=>gt&&gt.wake(),At=(n,v)=>{p.sel=n;const m=n.active===null?n.last:n.active,g=e.reducedMotion();for(const T of V)Ct(T.tw,T.unit===n.active?1:0,v,T.unit===n.active?0:fe(T.unit,m),g);n.changed&&n.active!==null&&(p.liveText=pt[n.active].label),bt()},te=(n,v)=>{N?v?p.leaveAt=n+1400:At(kt(p.sel,{type:"leave"}),n):k?v||(p.ex=Nt(p.ex,{type:"leave"},k)):v?p.leaveAt=n+1400:At(kt(p.sel,{type:"leave"}),n),bt()},Ae=new Map(V.map(n=>[n.el,n])),Me=n=>{const v=[...x.querySelectorAll("[data-vpk-iso-part]")].map(m=>Ae.get(m)).filter(Boolean);for(let m=v.length-1;m>=0;m--){const g=v[m];if(o.topmostHit([g.poly],[n[0]-g.dx,n[1]-g.dy])===0)return g.unit}return-1},ee=n=>{if(k&&!N){p.ex=Nt(p.ex,{type:n.pointerType==="mouse"?"hover":"toggle"},k),bt();return}p.leaveAt=null;const v=f(n.clientX,n.clientY),m=N?Me(v):(g=>g<0?-1:V[g].unit)(o.topmostHit(Bt,v));(m<0?null:m)!==p.sel.active&&At(kt(p.sel,{type:"hover",unit:m}),r())};if(c.addEventListener("pointerdown",n=>{y(),n.pointerType!=="mouse"&&ee(n)}),c.addEventListener("pointermove",n=>{(!k||N||n.pointerType==="mouse")&&ee(n)}),c.addEventListener("pointerleave",n=>te(r(),n.pointerType==="touch")),c.addEventListener("pointercancel",n=>te(r(),n.pointerType==="touch")),k){K.addEventListener("input",()=>{p.ex=Nt(p.ex,{type:"input",value:Number(K.value)},k),bt()}),K.addEventListener("change",()=>{p.ex=Nt(p.ex,{type:"change",value:Number(K.value)},k),p.liveText=N?U(p.ex.committed):p.ex.live,N&&K.setAttribute("aria-valuetext",U(p.ex.committed)),bt()});for(const n of j)n.addEventListener("click",()=>{K.value=n.getAttribute("data-vpk-iso-pose"),K.dispatchEvent(new t.Event("input",{bubbles:!0})),K.dispatchEvent(new t.Event("change",{bubbles:!0}))})}(N||!k)&&c.addEventListener("keydown",n=>{if(n.altKey||n.ctrlKey||n.metaKey)return;const v=kt(p.sel,{type:"key",key:n.key});v.handled&&(n.preventDefault(),n.stopPropagation(),At(v,r()))});const ne=s.querySelector("script[data-vpkh-enhance]");ne&&!ne.textContent.includes("vpkh-no-lightbox")&&c.addEventListener("click",n=>n.stopPropagation());function Ee(){const n=v=>v.depth+v.lv*et*B;for(const[v,m]of d){const g=m.length;if(g<2)continue;const T=m.map(()=>[]),I=m.map(()=>0);for(let P=0;P<g;P++)for(let _=P+1;_<g;_++){const[ct,xt]=m.over[P][_]&&n(m[_])<n(m[P])?[_,P]:[P,_];T[ct].push(xt),I[xt]++}const A=m.map(()=>!1),Q=[];for(;Q.length<g;){let P=I.findIndex((_,ct)=>!A[ct]&&_<=0);P<0&&(P=A.indexOf(!1)),A[P]=!0,Q.push(m[P]);for(const _ of T[P])I[_]--}if(!Q.every((P,_)=>P===m.order[_])){m.order=Q;for(const P of Q)v.insertBefore(P.el,m.tail)}}}const oe=(n,v,m)=>{const g=Math.abs(v)>=.05||Math.abs(m)>=.05?`translate(${a(v)} ${a(m)})`:null;if(g!==n.tf){if(n.tf=g,n.grow)return E(n,g);g?n.el.setAttribute("transform",g):n.el.removeAttribute("transform")}};function se(){for(const n of V)ft&&o.blink(n),oe(n,n.dx,n.dy);for(const n of b){const v=n.less&&n.on?n.on.k:0;oe(n,n.vec[0]*n.of.k-(n.less?n.less[0]*v:0),n.vec[1]*n.of.k-(n.less?n.less[1]*v:0))}for(const n of R){const m=n.movers.some(g=>g&&g.tf)?n.pts.map(([g,T],I)=>{const A=n.movers[I]&&n.movers[I].tf?n.movers[I]:null;return`${n.pairs?I%2?"L":"M":I?"L":"M"}${a(g+(A?A.dx:0))} ${a(T+(A?A.dy:0))}`}).join(""):n.d0;m!==n.d&&(n.d=m,n.el.setAttribute("d",m))}et&&B&&Ee()}let Ft=!1;const re=n=>{if(Ft=n,ut.forEach(v=>v()),!n)return bt();for(const v of V){v.dx=v.dy=v.lv=v.k=0,v.on=!1;for(const m of[v.el,...L[v.i]])u(m)}if(N){for(const[v,m]of d)if(m.orig)for(const g of m.orig)v.appendChild(g);p.closed=!1,p.apart=!0,x.classList.remove("vpk-iso-assembling"),x.classList.length||x.removeAttribute("class")}se()};at.push(re);function Se(n,v,m){if(Ft)return!1;const g=m===void 0?e.reducedMotion():m;let T=!1,I;if(k){p.gap.t=de(p.ex),T=qt(p.gap,n,g);for(const A of V)A.k=p.gap.x-k.rest,A.dx=A.vec[0]*A.k,A.dy=A.vec[1]*A.k;if(I=`${k.unit} ${p.gap.x.toFixed(2)}`,N){p.leaveAt!==null&&v>=p.leaveAt&&(p.leaveAt=null,At(kt(p.sel,{type:"leave"}),v)),T=T||p.leaveAt!==null;for(const _ of V){_.lv=wt(_.tw,v,g),T=T||!Et(_.tw,v,g);const ct=_.unit===p.sel.active;if(ct!==_.on){_.on=ct;for(const xt of[_.el,...L[_.i]])ct?xt.classList.add("is-active"):u(xt)}}const A=Math.abs(p.gap.x-p.gap.t)<.005?p.gap.t:p.gap.x,Q=A>=k.max-1e-6,P=p.gap.x<(k.min+k.max)/2;if(P!==p.closed){p.closed=P;for(const[_,ct]of d){if(ct.orig??=[..._.childNodes],!P){for(const Mt of ct.orig)_.appendChild(Mt);continue}const xt=ct.slice().sort((Mt,ie)=>Mt.depth0-ie.depth0||Mt.i-ie.i);for(const Mt of xt)_.insertBefore(Mt.el,ct.tail)}}Q!==p.apart&&(p.apart=Q,x.classList.toggle("vpk-iso-assembling",!Q),x.classList.length||x.removeAttribute("class")),I=p.sel.active===null?U(A):pt[p.sel.active].label;for(const _ of j)_.setAttribute("aria-pressed",String(Math.abs(Number(_.getAttribute("data-vpk-iso-pose"))-p.ex.committed)<1e-6))}}else{p.leaveAt!==null&&v>=p.leaveAt&&(p.leaveAt=null,At(kt(p.sel,{type:"leave"}),v)),T=p.leaveAt!==null;for(const A of V){A.lv=A.k=wt(A.tw,v,g),A.dx=A.vec[0]*A.lv,A.dy=A.vec[1]*A.lv,T=T||!Et(A.tw,v,g);const Q=A.unit===p.sel.active;if(Q!==A.on){A.on=Q;for(const P of[A.el,...L[A.i]])Q?P.classList.add("is-active"):u(P)}}I=p.sel.active===null?lt:pt[p.sel.active].label}return se(),Y&&I!==p.text&&(p.text=I,h(Y,I)),st&&p.liveText!==null&&(p.liveText!==p.said&&H(st,p.liveText),p.said=p.liveText,p.liveText=null),T}L=V.map(n=>[...x.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].filter(v=>[n.id,n.name].includes(M(v,"label-for")||M(v,"arrow-for")))),gt=e.register(c,Se,{rest:()=>re(!0)}),N&&Math.abs(p.gap.x-k.rest)>1e-6&&bt(),dt(c,w,x,()=>Ft)}function dt(c,L,w,x){let F=r()+jt+Math.max(0,...[...w.querySelectorAll("[dur]")].map(D=>ve(D.getAttribute("dur")))),nt=!t.IntersectionObserver,ot=0;const N=()=>{t.clearTimeout(ot);const D=F-r();D>0&&(ot=t.setTimeout(N,D+20));const y=nt&&!x()&&!s.hidden&&!e.reducedMotion();y&&D<=0?c.setAttribute("data-vpk-iso-rest",""):y&&c.hasAttribute("data-vpk-iso-rest")?c.setAttribute("data-vpk-iso-rest","paused"):c.removeAttribute("data-vpk-iso-rest")},J=()=>{F=Math.max(F,r()+jt),N()};for(const D of["pointerdown","pointermove","wheel","keydown","focusin","input"])L.addEventListener(D,J,{passive:!0});nt||new t.IntersectionObserver(D=>{nt=D[D.length-1].isIntersecting,N()}).observe(c),s.addEventListener("visibilitychange",N),e.onReducedMotionChange&&e.onReducedMotionChange(N),ut.push(N),N()}const at=[],ut=[],vt=t.matchMedia?.("print"),tt=()=>at.forEach(c=>c(!!vt?.matches));t.addEventListener("afterprint",tt),vt?.addEventListener?.("change",tt);function mt(c,L){const[w,x,F,nt]=M(L,"narrow").split(" ").map(Number),ot=(J,D)=>c.style.setProperty(`--vpk-iso-f${J}`,D),N=()=>{const J=c.clientWidth,D=Math.min(x,w/J);c.toggleAttribute("data-vpk-iso-fit",J>0&&J<w)&&(ot("w",`${100*D}%`),ot("x",`${50-100*D*F}%`),ot("tag",nt/D/J))};N(),t.ResizeObserver&&new t.ResizeObserver(N).observe(c)}function S(){for(const c of s.querySelectorAll('[data-vpk-engine="iso-kit"] [data-vpk-iso-stage]')){if(i.has(c))continue;i.add(c);const L=q(c,"narrow");if(L&&mt(c,L),!!M(c,"behavior"))try{X(c)}catch(w){t.console&&t.console.warn("vpk iso: figure left static:",w&&w.message?w.message:w)}}}const it=()=>[...s.querySelectorAll("svg[data-vpk-iso-id]")].filter(c=>c.querySelector("animate, animateTransform"));let W=0;const ht={hold(c){if(W=Math.max(0,Number(c)||0),t.vpkSmil)for(const L of it())t.vpkSmil.hold(W,L)},release(){if(t.vpkSmil)for(const c of it())t.vpkSmil.land(c)},time:()=>W,get duration(){return t.vpkSmil?Math.max(0,...it().map(c=>t.vpkSmil.duration(c))):0}};return t.__vpkIsoRehearsal=ht,t.__vpkRehearsal||(t.__vpkRehearsal=ht),s.readyState==="loading"?s.addEventListener("DOMContentLoaded",S,{once:!0}):S(),{version:1,spring:Rt,stepS:qt,tween:Tt,tset:Ct,tval:wt,tdone:Et,bezier:Ht,EASE_LIFT:Vt,scan:S,rehearsal:ht}}function he(t){const e=Math.round((t.tw.to===1&&t.lv<1?1-.55*Math.sin(Math.PI*t.lv):1)*20)/20;e!==(t.op??1)&&(t.op=e,e<1?t.el.setAttribute("opacity",e):t.el.removeAttribute("opacity"))}function ge(t,e,o,s){const i=[];for(const r of e.querySelectorAll("[data-vpk-iso-tag-for]")){const a=r.querySelector('[data-vpk-iso-role="leader"]'),u=r.getAttribute("data-vpk-iso-tag-for"),h=o.find(H=>H.id===u||H.name===u),$=a&&t(a.getAttribute("d"));$&&h&&i.push(s(a,$,!1,$.map((H,M)=>M===$.length-1?h:null)))}return i}const Pt=[0,0,0,0];function zt(t,e,o={}){return String(t).replace(/\{([A-Za-z]\w*)(?::(\d+)(?:\.(\d+))?)?\}/g,(s,i,r,a)=>{const u={name:e.name,n:e.n,count:e.count,t:e.t},h=i in u?u[i]:e.values&&i in e.values?e.values[i]:void 0;if(h==null)return s;if(typeof h=="string")return h;const $=r!==void 0?a?a.length:0:i==="t"?2:i==="n"||i==="count"?0:o[i]||0,H=h.toFixed($);return/^-0\.?0*$/.test(H)?H.slice(1):H})}function Pe(t,e){const o=t.states[e];return o.readout?o.readout:t.template?zt(t.template,{name:o.name,n:e+1,count:t.states.length,t:t.states.length>1?e/(t.states.length-1):0,values:o.values||{}},t.d||{}):o.name}function Zt(t,e,o){const s=o.count;let i=t.at,r=!0;const a=()=>i+1<s?i+1:o.loop===!1?i:0,u=()=>i>0?i-1:o.loop===!1?i:s-1;if(e.type==="click")i=a();else if(e.type==="key"){const h=e.key;h==="ArrowRight"||h==="ArrowDown"||h==="PageDown"||h==="Enter"||h===" "?i=a():h==="ArrowLeft"||h==="ArrowUp"||h==="PageUp"?i=u():h==="Home"?i=0:h==="End"?i=s-1:h==="Escape"?i=o.rest:r=!1}else r=!1;return{at:i,handled:r,changed:i!==t.at}}function Xt(t,e,o){const s=o.count-1,i=u=>Math.min(s,Math.max(0,u)),r={...t,commit:!1,handled:!0},a=t.preview===null?t.committed:t.preview;if(e.type==="hover")!t.drag&&o.input==="pointer-x"&&(r.preview=i(e.x*s));else if(e.type==="down")r.drag=!0,r.preview=i(e.x*s);else if(e.type==="move")(t.drag||o.input==="pointer-x")&&(r.preview=i(e.x*s));else if(e.type==="up")t.drag&&(r.drag=!1,r.committed=a,r.preview=null,r.commit=!0);else if(e.type==="leave")t.drag||(r.preview=null);else if(e.type==="cancel")r.drag=!1,r.preview=null;else if(e.type==="input"||e.type==="change")r.committed=i(e.value),r.preview=null,r.commit=e.type==="change";else if(e.type==="key"){const u=e.key;let h=null;u==="ArrowRight"||u==="ArrowUp"||u==="PageUp"?h=Math.min(s,Math.floor(a+1e-6)+1):u==="ArrowLeft"||u==="ArrowDown"||u==="PageDown"?h=Math.max(0,Math.ceil(a-1e-6)-1):u==="Home"?h=0:u==="End"?h=s:u==="Escape"&&(h=o.rest),h===null?r.handled=!1:(r.committed=h,r.preview=null,r.drag=!1,r.commit=!0)}else r.handled=!1;return r}const Wt=t=>t.preview===null?t.committed:t.preview;function St(t,e){const o=t.states[e],s={};for(const i in t.turns||{})s[i]=o.p&&o.p[i]&&o.p[i].r!==void 0?o.p[i].r:t.turns[i][0];return{vec:o.m||{},values:o.values||{},turn:s,near:e,t:e,exact:!0}}const _t=(t,e,o,s)=>{const i={};for(const r of new Set([...Object.keys(t),...Object.keys(e)])){const a=r in t?t[r]:s(e[r]),u=r in e?e[r]:s(t[r]);i[r]=Array.isArray(a)?a.map((h,$)=>h+(u[$]-h)*o):a+(u-a)*o}return i};function Jt(t,e,o){return o<=0?t:o>=1?e:{vec:_t(t.vec,e.vec,o,()=>Pt),values:_t(t.values,e.values,o,s=>s),turn:_t(t.turn,e.turn,o,s=>s),near:o<.5?t.near:e.near,t:t.t+(e.t-t.t)*o,exact:!1}}function $t(t,e){const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e))),s=Math.min(t.states.length-1,o+1);return Jt(St(t,o),St(t,s),e-o)}function It(t,e){if(e.exact||!t.template)return t.states[e.near].text;const o=t.states.length;return zt(t.template,{name:t.states[e.near].name,n:e.near+1,count:o,t:o>1?e.t/(o-1):0,values:e.values},t.d||{})}function ye(t,e){if(e.exact)return t.states[e.near].o;const o=Math.max(0,Math.min(t.states.length-1,Math.floor(e.t))),s=t.states[o].s;if(!s||!s.length)return t.states[e.near].o;const i=e.t-o;let r=s[0][1];for(const[a,u]of s)a<=i&&(r=u);return r}function Yt(t,e,o){const s=(t.states[e.near].p||{})[o]||{};if(s.h)return{hidden:!0,variant:null};const i=t.turns&&t.turns[o];if(i){const r=e.turn[o];let a=0;return i.forEach((u,h)=>{Math.abs(u-r)<Math.abs(i[a]-r)-1e-9&&(a=h)}),{hidden:!1,variant:`turn-${a}`}}return{hidden:!1,variant:s.v||"base"}}function be(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,role:h,setText:$,speak:H,restore:M,now:q,line:z,measure:rt,toView:G,clocks:Z}=t,E=JSON.parse(a(s,"states")||"null");if(!E||!Array.isArray(E.states)||E.states.length<2)throw new Error("states");const X=a(s,"behavior")==="step",dt=E.states.length,at={count:dt,rest:E.rest,loop:E.loop,input:E.input},ut=u(i,"readout"),vt=u(i,"live"),tt=u(i,"control"),mt=l=>Math.round(l*10)/10,S=[],it=new Map,W=[...r.querySelectorAll("[data-vpk-iso-part]")].map((l,b)=>{const R=a(l,"part"),d=a(l,"of")||R;it.has(d)||(it.set(d,S.length),S.push({name:d,label:a(l,"label")||d}));const C=o.partPoly(l);return{el:l,i:b,id:R,name:d,unit:it.get(d),variant:a(l,"variant"),poly:C,group:l.parentNode,dx:0,dy:0,tf:null,on:!1,shown:!l.hasAttribute("display")}});if(E.states.some(l=>l.o.split(" ").length!==W.length||(l.s||[]).some(([,b])=>b.split(" ").length!==W.length)))throw new Error("order");const ht=[...r.querySelectorAll(h("shadow"))].map(l=>{const b=l.closest("[data-vpk-iso-part]");return{el:l,of:a(l,"shadow-for"),on:b?a(b,"of")||a(b,"part"):null,variant:a(l,"variant"),tf:null,shown:!l.hasAttribute("display")}}),c=[],L=[...r.querySelectorAll("[data-vpk-iso-label-for], [data-vpk-iso-arrow-for]")].map(l=>({el:l,name:a(l,"label-for")||a(l,"arrow-for"),shown:!l.hasAttribute("display")}));for(const l of L){const b=l.el.querySelector(h("leader")),R=W.find(C=>C.id===l.name||C.name===l.name),d=b&&o.parsePolyPath(b.getAttribute("d"));d&&R&&c.push(z(b,d,!1,d.map((C,k)=>k===d.length-1?R:null)))}r.querySelector("[data-vpk-iso-tag-for]")&&c.push(...o.tagLines(o.parsePolyPath,r,W,z));const w=new Map;for(const l of W)w.has(l.group)||w.set(l.group,[]),w.get(l.group).push(l);for(const l of w.values())l.tail=l[l.length-1].el.nextSibling;let x=E.states[E.rest].o,F=W.slice();const nt=(l,b,R)=>{const d=b.previousSibling;d&&d.nodeType===3&&!d.data.trim()&&l.insertBefore(d,R),l.insertBefore(b,R)},ot=l=>{if(l===x)return;x=l;const b=new Map(l.split(" ").map((R,d)=>[Number(R),d]));F=W.slice().sort((R,d)=>b.get(R.i)-b.get(d.i));for(const[R,d]of w)for(const C of d.slice().sort((k,j)=>b.get(k.i)-b.get(j.i)))nt(R,C.el,d.tail)},N=(l,b,R)=>{const d=Math.abs(b)>=.05||Math.abs(R)>=.05?`translate(${mt(b)} ${mt(R)})`:null;d!==l.tf&&(l.tf=d,d?l.el.setAttribute("transform",d):l.el.removeAttribute("transform"))},J=(l,b)=>{b!==l.shown&&(l.shown=b,b?l.el.removeAttribute("display"):l.el.setAttribute("display","none"))};function D(l){const b=S.map(d=>Yt(E,l,d.name)),R=d=>it.has(d)?b[it.get(d)]:null;for(const d of W){const C=l.vec[d.name];d.dx=C?C[0]:0,d.dy=C?C[1]:0,N(d,d.dx,d.dy);const k=b[d.unit];J(d,!k.hidden&&(d.variant===null||d.variant===k.variant))}for(const d of ht){const C=l.vec[d.of]||Pt,k=d.on&&l.vec[d.on]||Pt;N(d,C[2]-k[2],C[3]-k[3]);const j=R(d.of);j&&J(d,!j.hidden&&(d.variant===null||d.variant===j.variant))}for(const d of L){const C=R(d.name);J(d,!(C&&C.hidden))}for(const d of c){const k=d.movers.some(j=>j&&j.tf)?d.pts.map(([j,U],lt)=>{const p=d.movers[lt]&&d.movers[lt].tf?d.movers[lt]:null;return`${lt?"L":"M"}${mt(j+(p?p.dx:0))} ${mt(U+(p?p.dy:0))}`}).join(""):d.d0;k!==d.d&&(d.d=k,d.el.setAttribute("d",k))}ot(ye(E,l))}const y=St(E,E.rest),f={at:E.rest,from:y,cur:y,tw:Z.tween(1),sc:{committed:E.rest,preview:null,drag:!1},sp:Z.spring(E.rest),text:ut?ut.textContent:"",said:null,liveText:null,hover:null,block:null};let O=null;const B=()=>O&&O.wake(),et=()=>X?St(E,f.at):$t(E,Wt(f.sc)),ft=()=>{tt&&(tt.value=String(f.sc.committed),tt.setAttribute("aria-valuetext",It(E,$t(E,f.sc.committed))))},Y=l=>{l.changed&&(f.from=f.cur,f.at=l.at,f.tw=Z.tween(0),Z.tset(f.tw,1,q(),0,e.reducedMotion()),f.liveText=E.states[f.at].text,f.hover=null,B())},st=l=>{const b=Xt(f.sc,l,at);return f.sc=b,b.commit&&(f.liveText=It(E,$t(E,b.committed)),l.type!=="input"&&l.type!=="change"&&ft()),B(),b},K=l=>{const b=rt();return b.width?Math.min(1,Math.max(0,(l.clientX-b.left)/b.width)):0},Dt=l=>{const b=et(),[R,d]=G(l.clientX,l.clientY);let C=null;for(let j=F.length-1;j>=0;j--){const U=F[j],lt=Yt(E,b,U.name);if(lt.hidden||U.variant!==null&&U.variant!==lt.variant||U.poly.length<3)continue;const p=b.vec[U.name]||Pt;if(o.topmostHit([U.poly],[R-p[0],d-p[1]])>=0){C=U.unit;break}}C!==f.block&&(f.block=null);const k=f.block===null?C:null;k!==f.hover&&(f.hover=k,B())},pt=X||E.input!=="pointer-x";s.addEventListener("pointermove",l=>{if(!X){if(f.sc.drag)return void st({type:"move",x:K(l)});l.pointerType==="mouse"&&E.input==="pointer-x"&&st({type:"hover",x:K(l)})}pt&&l.pointerType==="mouse"&&Dt(l)}),s.addEventListener("pointerleave",()=>{f.hover=null,f.block=null,X||st({type:"leave"}),B()}),X?s.addEventListener("click",()=>{f.block=f.hover,Y(Zt({at:f.at},{type:"click"},at))}):(s.addEventListener("pointerdown",l=>{if(!(E.input==="keys"||l.pointerType==="mouse"&&l.button)){if(s.setPointerCapture&&l.pointerId!==void 0)try{s.setPointerCapture(l.pointerId)}catch{}f.hover=null,st({type:"down",x:K(l)})}}),s.addEventListener("pointerup",()=>st({type:"up"})),s.addEventListener("pointercancel",()=>st({type:"cancel"})),tt&&(tt.addEventListener("input",()=>st({type:"input",value:Number(tt.value)})),tt.addEventListener("change",()=>st({type:"change",value:Number(tt.value)})))),s.addEventListener("keydown",l=>{if(!(l.altKey||l.ctrlKey||l.metaKey))if(X){const b=Zt({at:f.at},{type:"key",key:l.key},at);if(!b.handled)return;l.preventDefault(),l.stopPropagation(),Y(b)}else{if(!Xt(f.sc,{type:"key",key:l.key},at).handled)return;l.preventDefault(),l.stopPropagation(),st({type:"key",key:l.key})}});let yt=!1;const V=l=>{if(yt=l,!l)return B();for(const b of W)b.on=!1,M(b.el);for(const b of L)M(b.el);D(y)};function Bt(l,b,R){if(yt)return!1;const d=R===void 0?e.reducedMotion():R;let C,k;if(X){const U=Z.tval(f.tw,b,d);k=Jt(f.from,St(E,f.at),U),C=!Z.tdone(f.tw,b,d)}else f.sp.t=Wt(f.sc),C=Z.stepS(f.sp,l,d),k=$t(E,Math.min(dt-1,Math.max(0,f.sp.x)));f.cur=k,D(k);for(const U of W){const lt=U.unit===f.hover;if(lt!==U.on){U.on=lt;for(const p of[U.el,...L.filter(gt=>gt.name===U.name||gt.name===U.id).map(gt=>gt.el)])lt?p.classList.add("is-active"):M(p)}}const j=f.hover!==null?S[f.hover].label:It(E,k);return ut&&j!==f.text&&(f.text=j,$(ut,j)),vt&&f.liveText!==null&&(f.liveText!==f.said&&H(vt,f.liveText),f.said=f.liveText,f.liveText=null),C}return O=e.register(s,Bt,{rest:()=>V(!0)}),{pose:V,still:()=>yt}}const Gt=600,$e=400,Qt=4;function xe(t,e,o){let s=t,i=!0;if(e.type==="go")s=t+e.by;else if(e.type==="key"){const r=e.key;r==="ArrowRight"||r==="ArrowDown"||r==="PageDown"?s=t+1:r==="ArrowLeft"||r==="ArrowUp"||r==="PageUp"?s=t-1:r==="Home"||r==="Escape"?s=0:r==="End"?s=o:i=!1}else i=!1;return s=Math.min(o,Math.max(0,s)),{at:s,handled:i,changed:s!==t}}function we(t,e,o){if(!t.length)return o.slice();const s=t.map(q=>q[0]),i=t.map(q=>q[1]);let r=Math.min(...s)-e,a=Math.min(...i)-e,u=Math.max(...s)+e-r,h=Math.max(...i)+e-a;const $=o[2]/o[3],H=r+u/2,M=a+h/2;return u/h<$?u=h*$:h=u/$,u<o[2]/Qt&&(u=o[2]/Qt,h=u/$),u>=o[2]?o.slice():(r=Math.min(o[0]+o[2]-u,Math.max(o[0],H-u/2)),a=Math.min(o[1]+o[3]-h,Math.max(o[1],M-h/2)),[r,a,u,h])}function ke(t){const{loop:e,core:o,stage:s,root:i,svg:r,attr:a,find:u,setText:h,speak:$,keys:H,clocks:M}=t,q=JSON.parse(a(s,"tour")||"null");if(!q||!Array.isArray(q.s)||!q.s.length)throw new Error("tour");const z=q.s.length,rt=r.getAttribute("viewBox"),G=rt.trim().split(/[\s,]+/).map(Number),Z=u(i,"tour-title"),E=u(i,"tour-text"),X=u(i,"tour-count"),dt=u(i,"live"),at=[...i.querySelectorAll("[data-vpk-iso-tour-go]")],ut=u(i,"tour-controls"),vt=[...r.querySelectorAll("[data-vpk-iso-part]")].map(y=>({el:y,names:[a(y,"part"),a(y,"of")].filter(Boolean)})),tt=new Set,mt=[...r.querySelectorAll("[data-vpk-iso-arrow-for]")],S={at:0,shown:-1,box:G.slice(),from:G.slice(),to:G.slice(),cam:M.tween(1,Gt),fade:0,liveText:null};let it=null,W=!1;const ht=()=>it&&it.wake(),c=y=>{const f=/translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)\s*\)/.exec(y.getAttribute("transform")||"");return f?[Number(f[1]),Number(f[2])]:[0,0]},L=y=>{if(!y)return G.slice();const f=new Set(q.s[y-1].p),O=[];for(const B of vt){if(!B.names.some(Y=>f.has(Y))||B.el.hasAttribute("display"))continue;const[et,ft]=c(B.el);for(const[Y,st]of o.partPoly(B.el))O.push([Y+et,st+ft])}return we(O,q.s[y-1].d,G)},w=(y,f)=>{if(f!==tt.has(y)){if(f){tt.add(y),y.classList.add("is-tour");return}tt.delete(y),y.classList.remove("is-tour"),y.classList.length||y.removeAttribute("class")}},x=y=>{const f=new Set(y?q.s[y-1].p:[]);for(const O of vt)w(O.el,O.names.some(B=>f.has(B)));for(const O of mt)w(O,f.has(a(O,"arrow-for")));y?s.setAttribute("data-vpk-iso-touring",""):s.removeAttribute("data-vpk-iso-touring")},F=y=>{const f=et=>Math.round(et*10)/10,B=y.every((et,ft)=>Math.abs(et-G[ft])<.05)?rt:y.map(f).join(" ");r.getAttribute("viewBox")!==B&&r.setAttribute("viewBox",B)},nt=(y,f)=>{const O=y?q.s[y-1]:null;Z&&(h(Z,O?O.t:"Overview"),S.fade=f?0:S.fade===1?2:1,S.fade?Z.setAttribute("data-vpk-iso-tour-fade",String(S.fade)):Z.removeAttribute("data-vpk-iso-tour-fade")),E&&h(E,O?O.x:q.o),X&&h(X,`${y} / ${z}`);for(const B of at){const et=Number(B.getAttribute("data-vpk-iso-tour-go"));B.setAttribute("aria-disabled",String(y+et<0||y+et>z))}},ot=y=>{const f=xe(S.at,y,z);if(!f.handled)return f;if(f.changed){S.at=f.at;const O=f.at?q.s[f.at-1]:null;S.liveText=O?`Step ${f.at} of ${z}: ${O.t}. ${O.x}`:`Overview. ${q.o}`,ht()}return f};for(const y of at)y.addEventListener("click",()=>{ot({type:"go",by:Number(y.getAttribute("data-vpk-iso-tour-go"))})});const N=y=>{y.altKey||y.ctrlKey||y.metaKey||ot({type:"key",key:y.key}).handled&&(y.preventDefault(),y.stopPropagation())};ut&&ut.addEventListener("keydown",N),H&&s.addEventListener("keydown",N);function J(y,f,O){if(W)return!1;const B=O===void 0?e.reducedMotion():O;S.at!==S.shown&&(S.shown=S.at,S.from=S.box.slice(),S.to=L(S.at),S.cam={from:0,to:1,t0:f,dur:Gt},x(S.at),nt(S.at,B));const et=M.tval(S.cam,f,B);return S.box=S.from.map((ft,Y)=>ft+(S.to[Y]-ft)*et),F(S.box),dt&&S.liveText!==null&&($(dt,S.liveText),S.liveText=null),!M.tdone(S.cam,f,B)}const D=y=>{if(W=y,!y)return S.shown=-1,S.box=G.slice(),ht();x(0),F(G)};return it=e.register(s,J,{rest:()=>D(!0)}),{pose:D,still:()=>W}}return{createIsoRuntime:me,hull:Lt,padHull:Ut,parsePolyPath:Kt,parseVec:le,topmostHit:ae,blink:he,tagLines:ge,mountStates:be,mountTour:ke,partPoly:ce}})();window.vpkIso??=kit.createIsoRuntime(window,getFrameLoop(window),kit)})();
+</script>
+<!-- vpk-iso:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 /*

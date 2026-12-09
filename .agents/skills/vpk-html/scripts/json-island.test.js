@@ -97,8 +97,8 @@ test("unserializable values and non-whitespace space arguments throw TypeError",
 test("an island built with the C1 set passes validateHtmlString; a less-than-only island fails (V30)", async () => {
 	const { serializeJsonIsland } = await load();
 	const { validateHtmlString } = await import("./check-html.mjs");
-	const demo = fs.readFileSync(path.join(SKILL_ROOT, "assets", "demos", "demo-one-pager.html"), "utf8");
-	assert.equal(validateHtmlString(demo, "demo-one-pager").ok, true, "baseline demo must pass check-html");
+	const demo = fs.readFileSync(path.join(SKILL_ROOT, "assets", "demos", "demo-diagram-bump-chart.html"), "utf8");
+	assert.equal(validateHtmlString(demo, "demo-diagram-bump-chart").ok, true, "baseline demo must pass check-html");
 
 	const value = { facts: ["#cafe #feed {{x}}", "url(https://x.example/a.png)", "@import https://x.example/s.css", "rgb(1,2,3)", "</script><svg>"] };
 	const embed = body => demo.replace(/<\/body>/i, `<script type="application/json" data-vpk-content="document">${body}</script>\n</body>`);
@@ -199,7 +199,7 @@ test("serializeJsonIsland and parseJsonIsland are self-contained and serializer-
 
 test("a page that inlines the whole module still passes validateHtmlString (ws5 bundle rule)", async () => {
 	const { validateHtmlString } = await import("./check-html.mjs");
-	const demo = fs.readFileSync(path.join(SKILL_ROOT, "assets", "demos", "demo-one-pager.html"), "utf8");
+	const demo = fs.readFileSync(path.join(SKILL_ROOT, "assets", "demos", "demo-diagram-bump-chart.html"), "utf8");
 	const bundled = fs.readFileSync(MODULE_PATH, "utf8").replace(/^export /gm, "");
 	const page = demo.replace(/<\/body>/i, `<script>\n(() => {\n${bundled}\n})();\n</script>\n</body>`);
 	assert.deepEqual(validateHtmlString(page, "bundled").failures, []);

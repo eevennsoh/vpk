@@ -9,10 +9,10 @@ const artifact = fileURLToPath(new URL('../eu26-animation-explained.html', impor
 const run = (...args) => execFileSync('agent-browser', ['--session', session, ...args], { encoding: 'utf8', timeout: 45000 });
 const evaluate = source => JSON.parse(run('eval', '-b', Buffer.from(source).toString('base64')));
 const scenario = source => evaluate(`(async () => {
-	const explorer = window.__eu26Explorer;
+	const explorer = window.__vpkStoryPlayer;
 	const hero = document.querySelector('[data-vpk-figure="eu26-hero"]');
 	const svg = hero.querySelector('svg');
-	const timeline = document.querySelector('#eu26-explorer-timeline');
+	const timeline = document.querySelector('#story-player-timeline');
 	const playbackRate = explorer.getState().playbackRate;
 	const durationSeconds = explorer.getState().durationSeconds;
 	const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -24,14 +24,14 @@ const scenario = source => evaluate(`(async () => {
 		}
 		throw new Error(message + ': ' + JSON.stringify(explorer.getState()));
 	};
-	const draw = time => hero.dispatchEvent(new CustomEvent('eu26:seek', { detail: { time } }));
+	const draw = time => hero.dispatchEvent(new CustomEvent('vpk:figure-seek', { detail: { time } }));
 	const piece = name => hero.querySelector('[data-eu26-piece="' + name + '"]');
 	const visible = element => element && getComputedStyle(element).display !== 'none' && Number(getComputedStyle(element).opacity) > .5;
 	const bounds = element => {
 		const box = element.getBBox();
 		return { x: box.x, y: box.y, w: box.width, h: box.height };
 	};
-	if (window.__eu26Timeline && !window.__eu26Timeline.getState().expanded) { window.__eu26Timeline.setExpanded(true); await wait(220); }
+	if (window.__vpkStoryTimeline && !window.__vpkStoryTimeline.getState().expanded) { window.__vpkStoryTimeline.setExpanded(true); await wait(220); }
 	window.__vpkStory?.suspendFollowing();
 	explorer.pause();
 	explorer.clearPreview();
@@ -42,7 +42,7 @@ test('refined offline EU26 motion renders its geometry and keeps the final wall 
 	run('set', 'viewport', '1440', '900');
 	run('set', 'media', 'light');
 	run('open', `file://${artifact}`);
-	run('wait', '--fn', 'Boolean(window.__eu26Explorer)');
+	run('wait', '--fn', 'Boolean(window.__vpkStoryPlayer)');
 	try {
 		await t.test('the intro keeps previous cards and the complete landing face', () => {
 			const retained = data.cards.flatMap((card, index) => card.row < 3 && index !== 15 ? [index] : []);
@@ -307,7 +307,7 @@ test('refined offline EU26 motion renders its geometry and keeps the final wall 
 					explorer.setVariant(variant);
 					// The page's own model (its frame aspect) decides when teammates ride cards: find every ride, then check the
 					// drawn contact on four early and four late ones.
-					const capture = () => { const event = new CustomEvent('eu26:capture', { detail: {} }); hero.dispatchEvent(event); return event.detail.state; };
+					const capture = () => { const event = new CustomEvent('vpk:figure-capture', { detail: {} }); hero.dispatchEvent(event); return event.detail.state; };
 					const samples = [], seen = new Set();
 					for (let time = 34; time < 200; time += 0.25) {
 						explorer.seek(time);
@@ -353,7 +353,7 @@ test('refined offline EU26 motion renders its geometry and keeps the final wall 
 				explorer.setVariant('paper');
 				const members = ${JSON.stringify(members)};
 				const after = (a, b) => Boolean(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
-				const capture = () => { const event = new CustomEvent('eu26:capture', { detail: {} }); hero.dispatchEvent(event); return event.detail.state; };
+				const capture = () => { const event = new CustomEvent('vpk:figure-capture', { detail: {} }); hero.dispatchEvent(event); return event.detail.state; };
 				// Every carry on this frame's own clock: a coarse sweep finds each one, then it is sampled every 0.025 s from grab to release.
 				const carries = new Map();
 				for (let time = 34; time < 176; time += 0.25) {
@@ -415,7 +415,7 @@ test('refined offline EU26 motion renders its geometry and keeps the final wall 
 					draw(time + .001);
 					const after = snapshot();
 					// A card a teammate is carrying in moves fast by design; only resting cards can show a recycle jump.
-					const captured = new CustomEvent('eu26:capture', { detail: {} }); hero.dispatchEvent(captured);
+					const captured = new CustomEvent('vpk:figure-capture', { detail: {} }); hero.dispatchEvent(captured);
 					const carried = new Set((captured.detail.state?.wall ?? []).map((pose, index) => pose?.arrival && (captured.detail.state.time ?? time) < pose.arrival.touchdown ? 'wall.' + index : null).filter(Boolean));
 					let moving = 0;
 					for (const [key, previous] of before) {
@@ -492,7 +492,7 @@ test('refined offline EU26 motion renders its geometry and keeps the final wall 
 				timeline.value = 8;
 				timeline.dispatchEvent(new Event('input', { bubbles: true }));
 				const scrubbed = explorer.getState().time === 19 && Number(hero.dataset.heroTime) === 19;
-				const replay = document.querySelector('[data-eu26-action="replay"]');
+				const replay = document.querySelector('[data-timeline-action="replay"]');
 				if (replay) replay.click();
 				else { explorer.seek(0); explorer.play(); }
 				await until(() => explorer.getState().playing && explorer.getState().time > 0 && explorer.getState().time < .5, 'replay did not restart');
@@ -521,7 +521,7 @@ test('refined offline EU26 motion renders its geometry and keeps the final wall 
 
 		run('set', 'media', 'dark', 'reduced-motion');
 		run('reload');
-		run('wait', '--fn', 'Boolean(window.__eu26Explorer)');
+		run('wait', '--fn', 'Boolean(window.__vpkStoryPlayer)');
 		await t.test('reduced motion holds the looping wall still and preserves manual scrubbing', () => {
 			const result = scenario(`
 				hero.scrollIntoView({ block: 'center', behavior: 'instant' });

@@ -1,295 +1,222 @@
 #!/usr/bin/env node
 /*
- * build-index — the catalog index generator. index.html is regenerated only by the library
- * refresh (`build.mjs --refresh-library`), which passes buildIndexHtml() through the runtime
- * pipeline (docnav, fonts, theme, runtimes, enhancements) with sizes of the refreshed demos.
- * Running this script directly is an alias of that refresh. Edit SECTIONS, not index.html.
+ * build-index — the vpk-html gallery (index.html): finished example documents built with the story layout, then the
+ * asset library they draw from (charts, diagrams, illustrations and the iso kit's generated illustrations).
+ * index.html is regenerated only by the library refresh (`build.mjs --refresh-library`), which passes
+ * buildIndexHtml() through the runtime pipeline (docnav, fonts, theme, runtimes, enhancements). Running this script
+ * directly is an alias of that refresh. Edit EXAMPLES and ASSET_GROUPS, not index.html.
  */
 
 import fs from "node:fs";
-import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { buildFaviconLinkBlock, buildSharedCssBlock, ROOT } from "./shared.mjs";
+import { story as pageReadPath } from "../assets/examples/page-read-path/content.mjs";
+import { story as supportAutomationReview } from "../assets/examples/support-automation-review/content.mjs";
+import { buildFaviconLinkBlock, buildSharedCssBlock } from "./shared.mjs";
 import { retrofitThemeRuntime } from "./theme.mjs";
 
-const DEMOS_DIR = path.join(ROOT, "assets", "demos");
-
-const SECTIONS = [
-	{
-		id: "document-types",
-		title: "Document types",
-		items: [
-			["demo-one-pager.html", "One-Pager"],
-			["demo-long-doc.html", "Long Document"],
-			["demo-letter.html", "Letter"],
-			["demo-kaku.html", "Portfolio"],
-			["demo-musk-resume.html", "Resume"],
-			["demo-slides.html", "Slides"],
-			["demo-tesla.html", "Equity Report"],
-			["demo-changelog.html", "Changelog"],
-			["demo-broadsheet.html", "Broadsheet Front Page"],
-			["demo-annual-report.html", "Annual Report"],
-			["demo-interview.html", "Interview"],
-			["demo-lookbook.html", "Lookbook"],
-			["demo-feature-essay.html", "Feature Essay"],
-			["demo-motion-case-study.html", "Motion Case Study"],
-			["demo-x-thread.html", "X Thread"],
-		],
-	},
-	{
-		id: "video",
-		title: "Video",
-		items: [
-			["demo-video-landing-demo-separation.html", "Landing Demo Separation"],
-		],
-	},
-	{
-		id: "exploration",
-		title: "Exploration and planning",
-		items: [
-			["demo-exploration-code-approaches.html", "Code Approaches"],
-			["demo-exploration-visual-designs.html", "Visual Designs"],
-			["demo-implementation-plan.html", "Implementation Plan"],
-		],
-	},
-	{
-		id: "review",
-		title: "Code review and understanding",
-		items: [
-			["demo-code-review-pr.html", "Code Review"],
-			["demo-pr-writeup.html", "PR Writeup"],
-			["demo-code-understanding.html", "Code Understanding"],
-			["demo-postgres-migration.html", "Postgres Migration"],
-		],
-	},
-	{
-		id: "design",
-		title: "Design",
-		items: [
-			["demo-design-system.html", "Design System"],
-			["demo-component-variants.html", "Component Variants"],
-		],
-	},
-	{
-		id: "prototyping",
-		title: "Prototyping",
-		items: [
-			["demo-prototype-animation.html", "Animation Prototype"],
-			["demo-prototype-interaction.html", "Interaction Prototype"],
-		],
-	},
+// Asset groups as the catalog grouped them. Paths are relative to assets/; diagrams/ and illustrations/ files are the
+// ones a story step can name as its figure ({ asset: "<path>" }). The iso kit's collection pages live in demos/.
+export const ASSET_GROUPS = [
 	{
 		id: "illustrations",
-		title: "Illustrations and diagrams",
+		title: "Illustrations",
 		items: [
-			["demo-svg-illustrations.html", "SVG Illustrations"],
-			["demo-flowchart-diagram.html", "Flowchart Diagram"],
-			["demo-illustration-isometric-device.html", "Isometric Device"],
-			["demo-illustration-exploded-assembly.html", "Exploded Assembly"],
-			["demo-illustration-annotated-mechanism.html", "Annotated Mechanism"],
-			["demo-illustration-hatched-cross-section.html", "Hatched Cross Section"],
-			["demo-illustration-isometric-pipeline.html", "Isometric Pipeline"],
-			["demo-illustration-iso-exploded-stack.html", "Exploded Stack (iso kit)"],
-			["demo-anatomy-hero.html", "Anatomy Hero"],
-			["demo-figure-engines.html", "Figure Engines"],
+			["illustrations/isometric-device.html", "Handheld device"],
+			["illustrations/exploded-assembly.html", "Keyboard key anatomy"],
+			["illustrations/annotated-mechanism.html", "Belt drive"],
+			["illustrations/cutaway-section.html", "Power cable cutaway"],
+			["illustrations/isometric-pipeline.html", "Content pipeline"],
 		],
 	},
 	{
 		id: "generated-illustrations",
 		title: "Generated illustrations (iso kit)",
 		items: [
-			["demo-illustration-gallery.html", "Illustration Gallery"],
-			["demo-illustration-gallery-hairline-interfaces.html", "Hairline: Interfaces"],
-			["demo-illustration-gallery-hairline-data.html", "Hairline: Data"],
-			["demo-illustration-gallery-hairline-machines.html", "Hairline: Machines"],
-			["demo-illustration-gallery-hairline-devices.html", "Hairline: Devices"],
-			["demo-illustration-gallery-hairline-coding.html", "Hairline: Coding"],
-			["demo-illustration-gallery-hairline-security.html", "Hairline: Security"],
-			["demo-illustration-gallery-hairline-connectivity.html", "Hairline: Connectivity"],
-			["demo-illustration-gallery-hairline-empty.html", "Hairline: Empty States"],
-			["demo-illustration-gallery-hairline-marks.html", "Hairline: Marks"],
-			["demo-illustration-gallery-anatomy-1.html", "Anatomy Collection, Part 1"],
-			["demo-illustration-gallery-anatomy-2.html", "Anatomy Collection, Part 2"],
-			["demo-illustration-gallery-anatomy-3.html", "Anatomy Collection, Part 3"],
-			["demo-illustration-gallery-anatomy-4.html", "Anatomy Collection, Part 4"],
-			["demo-illustration-gallery-anatomy-webgl.html", "Anatomy Collection, WebGL"],
-			["demo-illustration-gallery-teardown.html", "Teardowns"],
-			["demo-illustration-iso-flatpack-shelf.html", "Flat-pack Shelf"],
-			["demo-illustration-iso-phone-anatomy.html", "Phone Anatomy"],
-			["demo-illustration-iso-cache-shelves.html", "Cache Tiers"],
-			["demo-illustration-iso-parcel-tray.html", "Parcel Tray"],
-			["demo-illustration-iso-turntable-anatomy.html", "Turntable Anatomy"],
-			["demo-illustration-iso-card-stack-ui.html", "Card Anatomy"],
-		],
-	},
-	{
-		id: "decks",
-		title: "Decks",
-		items: [
-			["demo-slide-deck.html", "Engineering Slide Deck"],
-			["demo-agent-slides.html", "Agent Keynote"],
-		],
-	},
-	{
-		id: "research",
-		title: "Research and learning",
-		items: [
-			["demo-research-feature-explainer.html", "Feature Explainer"],
-			["demo-research-concept-explainer.html", "Concept Explainer"],
-			["demo-rag-explainer.html", "RAG Explainer"],
-		],
-	},
-	{
-		id: "reports",
-		title: "Reports",
-		items: [
-			["demo-status-report.html", "Weekly Status"],
-			["demo-incident-report.html", "Incident Timeline"],
-			["demo-q2-status.html", "Q2 Status Report"],
-			["demo-auth-incident.html", "Auth Incident"],
-		],
-	},
-	{
-		id: "editors",
-		title: "Custom editing interfaces",
-		items: [
-			["demo-editor-triage-board.html", "Ticket Triage Board"],
-			["demo-editor-feature-flags.html", "Feature Flag Editor"],
-			["demo-editor-prompt-tuner.html", "Prompt Tuner"],
-			["demo-review-loop.html", "Review Loop"],
+			["illustrations/iso-exploded-stack.html", "Exploded stack"],
+			["illustrations/iso-flatpack-shelf.html", "Flat-pack shelf"],
+			["illustrations/iso-phone-anatomy.html", "Phone anatomy"],
+			["illustrations/iso-cache-shelves.html", "Cache tiers"],
+			["illustrations/iso-parcel-tray.html", "Parcel tray"],
+			["illustrations/iso-turntable-anatomy.html", "Turntable anatomy"],
+			["illustrations/iso-card-stack-ui.html", "Card anatomy"],
+			["demos/demo-illustration-gallery.html", "Illustration gallery"],
+			["demos/demo-illustration-gallery-hairline-interfaces.html", "Hairline: interfaces"],
+			["demos/demo-illustration-gallery-hairline-data.html", "Hairline: data"],
+			["demos/demo-illustration-gallery-hairline-machines.html", "Hairline: machines"],
+			["demos/demo-illustration-gallery-hairline-devices.html", "Hairline: devices"],
+			["demos/demo-illustration-gallery-hairline-coding.html", "Hairline: coding"],
+			["demos/demo-illustration-gallery-hairline-security.html", "Hairline: security"],
+			["demos/demo-illustration-gallery-hairline-connectivity.html", "Hairline: connectivity"],
+			["demos/demo-illustration-gallery-hairline-empty.html", "Hairline: empty states"],
+			["demos/demo-illustration-gallery-hairline-marks.html", "Hairline: marks"],
+			["demos/demo-illustration-gallery-anatomy-1.html", "Anatomy collection, part 1"],
+			["demos/demo-illustration-gallery-anatomy-2.html", "Anatomy collection, part 2"],
+			["demos/demo-illustration-gallery-anatomy-3.html", "Anatomy collection, part 3"],
+			["demos/demo-illustration-gallery-anatomy-4.html", "Anatomy collection, part 4"],
+			["demos/demo-illustration-gallery-anatomy-webgl.html", "Anatomy collection, WebGL"],
+			["demos/demo-illustration-gallery-teardown.html", "Teardowns"],
 		],
 	},
 	{
 		id: "diagrams",
 		title: "Diagrams",
 		items: [
-			["demo-diagram-architecture.html", "Architecture"],
-			["demo-diagram-flowchart.html", "Flowchart"],
-			["demo-diagram-swimlane.html", "Swimlane"],
-			["demo-diagram-state-machine.html", "State Machine"],
-			["demo-diagram-timeline.html", "Timeline"],
-			["demo-diagram-tree.html", "Tree"],
-			["demo-diagram-layer-stack.html", "Layer Stack"],
-			["demo-diagram-quadrant.html", "Quadrant"],
-			["demo-diagram-venn.html", "Venn"],
+			["diagrams/architecture.html", "Architecture"],
+			["diagrams/flowchart.html", "Flowchart"],
+			["diagrams/swimlane.html", "Swimlane"],
+			["diagrams/state-machine.html", "State machine"],
+			["diagrams/timeline.html", "Timeline"],
+			["diagrams/tree.html", "Tree"],
+			["diagrams/layer-stack.html", "Layer stack"],
+			["diagrams/quadrant.html", "Quadrant"],
+			["diagrams/venn.html", "Venn"],
 		],
 	},
 	{
 		id: "charts-distribution",
-		title: "Charts - distributions",
+		title: "Charts: distributions",
 		items: [
-			["demo-diagram-box-plot.html", "Box Plot"],
-			["demo-diagram-histogram.html", "Histogram"],
-			["demo-diagram-ridgeline.html", "Ridgeline"],
-			["demo-diagram-beeswarm.html", "Beeswarm"],
-			["demo-diagram-dot-strip.html", "Dot Strip"],
-			["demo-diagram-violin-plot.html", "Violin Plot"],
+			["diagrams/box-plot.html", "Box plot"],
+			["diagrams/histogram.html", "Histogram"],
+			["diagrams/ridgeline.html", "Ridgeline"],
+			["diagrams/beeswarm.html", "Beeswarm"],
+			["diagrams/dot-strip.html", "Dot strip"],
+			["diagrams/violin-plot.html", "Violin plot"],
 		],
 	},
 	{
 		id: "charts-comparison",
-		title: "Charts - comparison",
+		title: "Charts: comparison",
 		items: [
-			["demo-diagram-bar-chart.html", "Bar Chart"],
-			["demo-diagram-slope-chart.html", "Slope Chart"],
-			["demo-diagram-dumbbell.html", "Dumbbell"],
-			["demo-diagram-lollipop.html", "Lollipop"],
-			["demo-diagram-bullet.html", "Bullet"],
-			["demo-diagram-population-pyramid.html", "Population Pyramid"],
-			["demo-diagram-bump-chart.html", "Bump Chart"],
-			["demo-diagram-isotype.html", "Isotype"],
+			["diagrams/bar-chart.html", "Bar chart"],
+			["diagrams/slope-chart.html", "Slope chart"],
+			["diagrams/dumbbell.html", "Dumbbell"],
+			["diagrams/lollipop.html", "Lollipop"],
+			["diagrams/bullet.html", "Bullet"],
+			["diagrams/population-pyramid.html", "Population pyramid"],
+			["diagrams/bump-chart.html", "Bump chart"],
+			["diagrams/isotype.html", "Isotype"],
 		],
 	},
 	{
 		id: "charts-time-series",
-		title: "Charts - time series",
+		title: "Charts: time series",
 		items: [
-			["demo-diagram-line-chart.html", "Line Chart"],
-			["demo-diagram-annotated-line.html", "Annotated Line"],
-			["demo-diagram-index-chart.html", "Index Chart"],
-			["demo-diagram-small-multiples.html", "Small Multiples"],
-			["demo-diagram-band-chart.html", "Band Chart"],
-			["demo-diagram-stacked-area.html", "Stacked Area"],
-			["demo-diagram-candlestick.html", "Candlestick"],
-			["demo-diagram-waterfall.html", "Waterfall"],
-			["demo-diagram-streamgraph.html", "Streamgraph"],
-			["demo-diagram-horizon-chart.html", "Horizon Chart"],
-			["demo-diagram-fan-chart.html", "Fan Chart"],
-			["demo-diagram-priestley-timeline.html", "Priestley Timeline"],
-			["demo-diagram-seismogram.html", "Seismogram"],
-			["demo-diagram-gantt.html", "Gantt"],
+			["diagrams/line-chart.html", "Line chart"],
+			["diagrams/annotated-line.html", "Annotated line"],
+			["diagrams/index-chart.html", "Index chart"],
+			["diagrams/small-multiples.html", "Small multiples"],
+			["diagrams/band-chart.html", "Band chart"],
+			["diagrams/stacked-area.html", "Stacked area"],
+			["diagrams/candlestick.html", "Candlestick"],
+			["diagrams/waterfall.html", "Waterfall"],
+			["diagrams/streamgraph.html", "Streamgraph"],
+			["diagrams/horizon-chart.html", "Horizon chart"],
+			["diagrams/fan-chart.html", "Fan chart"],
+			["diagrams/priestley-timeline.html", "Priestley timeline"],
+			["diagrams/seismogram.html", "Seismogram"],
+			["diagrams/gantt.html", "Gantt"],
 		],
 	},
 	{
 		id: "charts-parts-intensity",
-		title: "Charts - parts and intensity",
+		title: "Charts: parts and intensity",
 		items: [
-			["demo-diagram-donut-chart.html", "Donut Chart"],
-			["demo-diagram-calendar-heatmap.html", "Calendar Heatmap"],
-			["demo-diagram-matrix-heatmap.html", "Matrix Heatmap"],
-			["demo-diagram-waffle.html", "Waffle"],
-			["demo-diagram-grid-choropleth.html", "Grid Choropleth"],
-			["demo-diagram-treemap.html", "Treemap"],
-			["demo-diagram-marimekko.html", "Marimekko"],
-			["demo-diagram-polar-area.html", "Polar Area"],
-			["demo-diagram-sunburst.html", "Sunburst"],
-			["demo-diagram-circle-packing.html", "Circle Packing"],
-			["demo-diagram-hexbin.html", "Hexbin"],
-			["demo-diagram-voronoi-treemap.html", "Voronoi Treemap"],
-			["demo-diagram-contour-density.html", "Contour Density"],
-			["demo-diagram-grid-cartogram.html", "Grid Cartogram"],
+			["diagrams/donut-chart.html", "Donut chart"],
+			["diagrams/calendar-heatmap.html", "Calendar heatmap"],
+			["diagrams/matrix-heatmap.html", "Matrix heatmap"],
+			["diagrams/waffle.html", "Waffle"],
+			["diagrams/grid-choropleth.html", "Grid choropleth"],
+			["diagrams/treemap.html", "Treemap"],
+			["diagrams/marimekko.html", "Marimekko"],
+			["diagrams/polar-area.html", "Polar area"],
+			["diagrams/sunburst.html", "Sunburst"],
+			["diagrams/circle-packing.html", "Circle packing"],
+			["diagrams/hexbin.html", "Hexbin"],
+			["diagrams/voronoi-treemap.html", "Voronoi treemap"],
+			["diagrams/contour-density.html", "Contour density"],
+			["diagrams/grid-cartogram.html", "Grid cartogram"],
 		],
 	},
 	{
 		id: "charts-relationships",
-		title: "Charts - relationships",
+		title: "Charts: relationships",
 		items: [
-			["demo-diagram-sankey.html", "Sankey"],
-			["demo-diagram-arc-diagram.html", "Arc Diagram"],
-			["demo-diagram-scatter.html", "Scatter"],
-			["demo-diagram-connected-scatter.html", "Connected Scatter"],
-			["demo-diagram-icicle.html", "Icicle"],
-			["demo-diagram-parallel-coordinates.html", "Parallel Coordinates"],
-			["demo-diagram-chord-diagram.html", "Chord Diagram"],
-			["demo-diagram-upset-plot.html", "UpSet Plot"],
-			["demo-diagram-edge-bundling.html", "Edge Bundling"],
-			["demo-diagram-force-network.html", "Force Network"],
+			["diagrams/sankey.html", "Sankey"],
+			["diagrams/arc-diagram.html", "Arc diagram"],
+			["diagrams/scatter.html", "Scatter"],
+			["diagrams/connected-scatter.html", "Connected scatter"],
+			["diagrams/icicle.html", "Icicle"],
+			["diagrams/parallel-coordinates.html", "Parallel coordinates"],
+			["diagrams/chord-diagram.html", "Chord diagram"],
+			["diagrams/upset-plot.html", "UpSet plot"],
+			["diagrams/edge-bundling.html", "Edge bundling"],
+			["diagrams/force-network.html", "Force network"],
 		],
 	},
 ];
 
+const ASSET_NAMES = new Map(ASSET_GROUPS.flatMap(group => group.items));
+const KIND_OF_GROUP = new Map(ASSET_GROUPS.flatMap(group => group.items.map(([asset]) => [asset, group.id.startsWith("charts") ? "Charts" : group.id === "diagrams" ? "Diagrams" : "Illustrations"])));
+
+// "a, b and c"
+const listOf = words => (words.length < 3 ? words.join(" and ") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
+
+// The line under an example: the library assets its steps name, read from the example's own content and grouped by
+// kind, e.g. "Diagrams: architecture and swimlane. Illustrations: isometric pipeline."
+export function assetsLine(steps) {
+	const byKind = new Map();
+	for (const asset of new Set(steps.map(step => step.figure?.asset).filter(Boolean))) {
+		if (!ASSET_NAMES.has(asset)) throw new Error(`build-index: ${asset} is not in ASSET_GROUPS`);
+		const kind = KIND_OF_GROUP.get(asset);
+		byKind.set(kind, [...(byKind.get(kind) ?? []), ASSET_NAMES.get(asset).toLowerCase()]);
+	}
+	return ["Charts", "Diagrams", "Illustrations"].filter(kind => byKind.has(kind)).map(kind => `${kind}: ${listOf(byKind.get(kind))}.`).join(" ");
+}
+
+const example = (slug, story) => ({
+	href: `assets/examples/${slug}/${slug}.html`,
+	title: story.title,
+	line: assetsLine(story.steps),
+	meta: `${story.steps.length} steps`,
+});
+
+// Finished documents built with the story kit. EU26 lives under artifacts/, which only a development host serves
+// (backend/routes/vpk-html.js local/ pages), so its row stays hidden until the host answers for it.
+export const EXAMPLES = [
+	example("support-automation-review", supportAutomationReview),
+	example("page-read-path", pageReadPath),
+	{
+		href: "local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html",
+		title: "From Done to an endless wall.",
+		line: "Figure: one anatomy-hero drawing that the story player scrubs through twelve states. Shown when a VPK development host serves local artifacts.",
+		meta: "12 steps",
+		local: true,
+	},
+];
+
 function escapeHtml(value) {
-	return value
+	return String(value)
 		.replace(/&/g, "&amp;")
 		.replace(/</g, "&lt;")
 		.replace(/>/g, "&gt;")
 		.replace(/"/g, "&quot;");
 }
 
-// sizeOf(fileName) → bytes | null lets the library refresh label demos with their refreshed sizes.
-function fileSizeMeta(fileName, sizeOf) {
-	const filePath = path.join(DEMOS_DIR, fileName);
-	const bytes = sizeOf ? sizeOf(fileName) : (fs.existsSync(filePath) ? fs.statSync(filePath).size : null);
-	if (bytes == null) return "missing";
-	return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
+const SECTIONS = [{ id: "examples", title: "Examples" }, ...ASSET_GROUPS];
 
 function renderSidebar() {
-	const nav = SECTIONS.map((section, index) => {
-		const number = `${index + 1}.`;
-		return `<a href="#${section.id}"><span>${number}</span>${escapeHtml(section.title)}</a>`;
-	}).join("\n\t\t\t\t");
-
-	return `<aside id="site-sidebar-right" aria-label="Catalog navigation">
+	const nav = SECTIONS.map((section, index) => `<a href="#${section.id}"><span>${index + 1}.</span>${escapeHtml(section.title)}</a>`).join("\n\t\t\t\t");
+	return `<aside id="site-sidebar-right" aria-label="Gallery navigation">
 	<div class="sidebar">
 		<div class="sidebar__brand">
 			<div>
 				<div class="sidebar__title">vpk-html</div>
-				<p>Offline editorial HTML artifacts.</p>
+				<p>One story layout and the assets it draws.</p>
 			</div>
 		</div>
-		<nav class="sidebar__section" aria-label="Catalog sections">
+		<nav class="sidebar__section" aria-label="Gallery sections">
 			<div class="sidebar-list">
 				${nav}
 			</div>
@@ -303,41 +230,61 @@ function renderSidebar() {
 </aside>`;
 }
 
-function renderSections(sizeOf) {
-	return SECTIONS.map((section, sectionIndex) => {
-		const rows = section.items.map(([fileName, label], itemIndex) => {
-			const number = `${sectionIndex + 1}.${itemIndex + 1}`;
-			const href = `assets/demos/${fileName}`;
-			const meta = fileSizeMeta(fileName, sizeOf);
-			return `<div class="module-index-post">
+function renderRow({ number, href, title, line = "", meta, local = false }) {
+	return `<div class="module-index-post"${local ? " data-gallery-local hidden" : ""}>
 					<span class="module-index-number module-index-post__number">${number}</span>
-					<div class="module-index-post__title"><a class="demo-row" href="${href}">${escapeHtml(label)}</a></div>
-					<div class="in-review-item__count"><span class="module-index-post__views">${meta}</span></div>
+					<div class="module-index-post__title"><a class="gallery-row" href="${escapeHtml(href)}">${escapeHtml(title)}</a>${line ? `<p class="gallery-row__uses">${escapeHtml(line)}</p>` : ""}</div>
+					<div class="in-review-item__count"><span class="gallery-row__meta">${escapeHtml(meta)}</span></div>
 				</div>`;
-		}).join("\n");
+}
 
-		return `<section class="module-index-section demo-category" id="${section.id}" aria-labelledby="${section.id}-title">
-			<div class="module-index-section-header demo-category-head">
+function renderSection(section, sectionIndex, rows) {
+	return `<section class="module-index-section gallery-section" id="${section.id}" aria-labelledby="${section.id}-title">
+			<div class="module-index-section-header">
 				<div class="module-index-heading">
 					<span class="module-index-number">${sectionIndex + 1}.</span>
 					<h2 class="module-index-heading__title" id="${section.id}-title">${escapeHtml(section.title)}</h2>
 				</div>
 			</div>
 			<div class="module-index-posts">
-				${rows}
+				${rows.join("\n")}
 			</div>
 		</section>`;
-	}).join("\n");
 }
 
-export function buildIndexHtml({ sizeOf } = {}) {
+function renderSections() {
+	const examples = renderSection(SECTIONS[0], 0, EXAMPLES.map((item, index) => renderRow({ ...item, number: `1.${index + 1}` })));
+	const assets = ASSET_GROUPS.map((group, groupIndex) => renderSection(group, groupIndex + 1, group.items.map(([asset, title], index) => renderRow({
+		number: `${groupIndex + 2}.${index + 1}`,
+		href: `assets/${asset}`,
+		title,
+		meta: asset.startsWith("demos/") ? "collection" : asset,
+	}))));
+	return `${examples}
+				<p class="gallery-part">Assets</p>
+				${assets.join("\n")}`;
+}
+
+// A local example row appears only when the host serves its file (a VPK development host); file:// and production
+// hosts never answer, so the row stays hidden there.
+const LOCAL_ROWS_SCRIPT = `<script data-gallery-local-rows>
+(() => {
+	if (!/^https?:$/.test(location.protocol)) return;
+	for (const row of document.querySelectorAll("[data-gallery-local]")) {
+		const link = row.querySelector("a[href]");
+		fetch(link.href, { method: "HEAD", cache: "no-store" }).then(response => { if (response.ok) row.hidden = false; }).catch(() => {});
+	}
+})();
+</script>`;
+
+export function buildIndexHtml() {
 	return retrofitThemeRuntime(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>vpk-html · Index</title>
+<title>vpk-html · Gallery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="vpk-html reference index for offline Algebrica editorial HTML artifacts.">
+<meta name="description" content="vpk-html gallery: example documents built with the story layout, then the charts, diagrams and illustrations they draw from.">
 <meta name="generator" content="vpk-html">
 ${buildFaviconLinkBlock()}
 <style>
@@ -486,18 +433,23 @@ main {
 	padding: 54px 0 70px;
 }
 
-.hero {
-}
-
 .hero-intro {
 	color: var(--muted-text);
 	font-size: 15px;
 	line-height: 1.5;
 	margin: 0 0 50px;
-	max-width: 500px;
+	max-width: 540px;
 }
 
-.demo-contents {
+.gallery-part {
+	color: var(--muted-text);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .12em;
+	line-height: 32px;
+	margin: 48px 0 0;
+	text-transform: uppercase;
 }
 
 .module-index__title {
@@ -509,12 +461,6 @@ main {
 	line-height: 1.2;
 	margin: 0 0 30px;
 	padding-top: 0;
-}
-
-.demo-category {
-}
-
-.demo-category:last-child {
 }
 
 .module-index-heading__title {
@@ -533,7 +479,35 @@ main {
 	border-top: 0;
 }
 
-.demo-row {
+.module-index-post[hidden] {
+	display: none;
+}
+
+.module-index-post:has(.gallery-row__uses) {
+	align-items: baseline;
+	padding-top: 6px;
+}
+
+.module-index-post__title {
+	min-width: 0;
+}
+
+.gallery-row__uses {
+	color: var(--muted-text);
+	font-size: 13px;
+	line-height: 1.45;
+	margin: 2px 0 10px;
+	max-width: 56ch;
+}
+
+.gallery-row__meta {
+	color: var(--subtlest-text);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.gallery-row {
 	color: var(--ink);
 	display: inline;
 	text-decoration-line: underline;
@@ -542,12 +516,12 @@ main {
 	text-underline-offset: 4px;
 }
 
-.demo-row:hover,
-.demo-row:focus-visible {
+.gallery-row:hover,
+.gallery-row:focus-visible {
 	text-decoration-color: currentColor;
 }
 
-.demo-row:focus-visible {
+.gallery-row:focus-visible {
 	border-radius: 2px;
 	box-shadow: 0 0 0 2px var(--focus-ring);
 	outline: 0;
@@ -612,17 +586,18 @@ main {
 <div class="container">
 	<div class="site-container">
 		${renderSidebar()}
-		<main class="site-column-main" aria-labelledby="catalog-title">
+		<main class="site-column-main" aria-labelledby="gallery-title">
 			<div class="module-index">
-				<div class="module-index__title" id="catalog-title">Index</div>
-				<p class="hero-intro">A compact catalog of document templates, technical diagrams, demos, and editing surfaces.</p>
-				<div class="demo-contents" aria-label="Catalog groups">
-					${renderSections(sizeOf)}
+				<h1 class="module-index__title" id="gallery-title">Gallery</h1>
+				<p class="hero-intro">Finished documents built with the vpk-html story layout, then the charts, diagrams and illustrations they draw from. Open an example to read it as Page, Slides, X Threads or Video. Open an asset to see a drawing that a story step can name as its figure.</p>
+				<div class="gallery-contents" aria-label="Gallery groups">
+				${renderSections()}
 				</div>
 			</div>
 		</main>
 	</div>
 </div>
+${LOCAL_ROWS_SCRIPT}
 </body>
 </html>
 `);

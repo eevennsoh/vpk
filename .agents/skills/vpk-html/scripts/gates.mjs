@@ -9,23 +9,18 @@
  *
  *   density        per-section trailing whitespace (a section padded with empty
  *                  space rather than content)
- *   resume-balance content spilling slightly onto a near-empty extra page
- *   rhythm         >=N consecutive slides with an identical layout fingerprint
  *   orphans        widowed last lines (a single short word ending a paragraph)
  *   focal          ordinary SVG diagrams with too many darkest-ink focal elements
  *   motion-budget  long authored CSS durations that make artifacts feel slow
  *   caption-echo   figure captions that restate the nearby title
  *   layout         sideways page overflow, clipped text or controls, and overlapping text
- *                  at the gate viewport (review/layout-audit.mjs, the same audit as the review
- *                  runtime's Layout tab)
+ *                  at the gate viewport (layout-audit.mjs)
  *
  * Thresholds: references/checks-thresholds.json
  * Semantics:  references/quality-gates.md
  *
  * CLI is exposed through scripts/build.mjs:
  *   node scripts/build.mjs --check-density <file> [--strict]
- *   node scripts/build.mjs --check-resume-balance <file> [--strict]
- *   node scripts/build.mjs --check-rhythm <file> [--strict]
  *   node scripts/build.mjs --check-orphans <file> [--strict]
  *   node scripts/build.mjs --check-focal <file> [--strict]
  *   node scripts/build.mjs --check-motion-budget <file> [--strict]
@@ -37,7 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { measureLayout } from "./review/layout-audit.mjs";
+import { measureLayout } from "./layout-audit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,39 +62,6 @@ function measureDensity(t) {
 			findings.push(`section #${i + 1} (${sec.className || sec.tagName.toLowerCase()}): ${Math.round(ratio * 100)}% trailing empty space`);
 		}
 	});
-	return findings;
-}
-
-function measureResumeBalance(t) {
-	const contentHeight = document.body.scrollHeight;
-	const pages = contentHeight / t.pageHeightPx;
-	if (pages < t.onlyWhenPagesAtLeast) return [];
-	const lastPageFill = pages - Math.floor(pages);
-	// A near-empty trailing page (small remainder) means a little content spilled over.
-	if (lastPageFill > 0 && lastPageFill < t.minLastPageFill) {
-		return [`content is ${pages.toFixed(2)} pages — the last page is only ${Math.round(lastPageFill * 100)}% full (tighten to fit ${Math.floor(pages)} page${Math.floor(pages) === 1 ? "" : "s"})`];
-	}
-	return [];
-}
-
-function measureRhythm(t) {
-	const slides = [...document.querySelectorAll('.slide, section.slide, [class*="slide"], .deck-slide, section[data-slide]')];
-	if (slides.length < t.maxIdenticalConsecutive) return [];
-	const fingerprint = (el) => {
-		const kids = [...el.children];
-		const headings = el.querySelectorAll("h1,h2,h3,h4,h5,h6").length;
-		return `${kids.length}:${headings}:${kids.map(c => c.tagName).join(",")}`;
-	};
-	const fps = slides.map(fingerprint);
-	const findings = [];
-	let run = 1;
-	for (let i = 1; i <= fps.length; i++) {
-		if (i < fps.length && fps[i] === fps[i - 1]) { run++; continue; }
-		if (run >= t.maxIdenticalConsecutive) {
-			findings.push(`${run} consecutive slides share an identical layout (slides ${i - run + 1}–${i})`);
-		}
-		run = 1;
-	}
 	return findings;
 }
 
@@ -278,8 +240,6 @@ export function measureCaptionEcho(t) {
 
 const GATES = {
 	density: { label: "density", key: "density" },
-	"resume-balance": { label: "resume-balance", key: "resumeBalance" },
-	rhythm: { label: "rhythm", key: "rhythm" },
 	orphans: { label: "orphans", key: "orphans" },
 	focal: { label: "focal", key: "focal" },
 	"motion-budget": { label: "motion-budget", key: "motionBudget" },
@@ -288,8 +248,6 @@ const GATES = {
 };
 const MEASURERS = {
 	density: measureDensity,
-	"resume-balance": measureResumeBalance,
-	rhythm: measureRhythm,
 	orphans: measureOrphans,
 	focal: measureFocal,
 	"motion-budget": measureMotionBudget,
@@ -341,7 +299,7 @@ async function main() {
 	const flagGates = argv.filter(a => a.startsWith("--check-")).map(a => a.replace("--check-", ""));
 	const file = positional[0];
 	if (!file) {
-		console.error("Usage: gates.mjs <file.html> [--check-density|--check-resume-balance|--check-rhythm|--check-orphans|--check-focal|--check-motion-budget|--check-caption-echo|--check-layout] [--strict]");
+		console.error("Usage: gates.mjs <file.html> [--check-density|--check-orphans|--check-focal|--check-motion-budget|--check-caption-echo|--check-layout] [--strict]");
 		process.exitCode = 1;
 		return;
 	}

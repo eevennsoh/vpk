@@ -1,4 +1,4 @@
-// Story-explainer checks in check-html (references/quality-gates.md § Story-explainer checks): one red and one green case each.
+// Story checks in check-html (references/quality-gates.md § Story checks): one red and one green case each.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateHtmlString } from "./check-html.mjs";

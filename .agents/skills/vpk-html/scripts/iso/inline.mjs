@@ -60,7 +60,7 @@ const read = ([label, url]) => inlineSource(fs.readFileSync(url, "utf8"), label)
 
 // iso/core + iso/runtime in their own function scope, returning what the boot line needs. The
 // scope lets the minifier rename the kit's locals (about 3 KB, which keeps the block inside
-// ISO_BUDGET_BYTES with the deck fit) while the frame loop stays outside under its own names: it is
+// ISO_BUDGET_BYTES) while the frame loop stays outside under its own names: it is
 // the shared window.vpkFrameLoop instance, and the browser spec's rAF probe recognises its frame
 // callback by source text (`gen && run()`).
 export function isoKitSource() {

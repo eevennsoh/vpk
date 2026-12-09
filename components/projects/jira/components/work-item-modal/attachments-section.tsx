@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Image from "next/image";
 
 import { token } from "@/lib/tokens";
@@ -53,8 +52,6 @@ const ATTACHMENT_FILES: WorkItemAttachment[] = [
 
 interface AttachmentCardProps {
 	file: WorkItemAttachment;
-	isHighlighted?: boolean;
-	highlightedAttachmentKey?: number;
 	onOpen?: (file: WorkItemAttachment) => void;
 }
 
@@ -158,17 +155,13 @@ function renderAttachmentPreview(file: WorkItemAttachment, title: string) {
 
 function AttachmentCard({
 	file,
-	isHighlighted = false,
-	highlightedAttachmentKey,
 	onOpen,
 }: Readonly<AttachmentCardProps>) {
 	const title = getAttachmentTitle(file);
-	const canOpenPreview = Boolean(file.previewKind && onOpen);
+	const openPreview = file.previewKind && file.previewHtml && onOpen ? () => onOpen(file) : undefined;
 	return (
 		<AttachmentPreviewCard
-			highlightedKey={highlightedAttachmentKey}
-			isHighlighted={isHighlighted}
-			onOpen={canOpenPreview ? () => onOpen?.(file) : undefined}
+			onOpen={openPreview}
 			preview={renderAttachmentPreview(file, title)}
 			previewBackgroundColor={file.previewSrc || file.previewHtml ? "transparent" : getAttachmentColor(file)}
 			title={title}
@@ -181,22 +174,8 @@ export function AttachmentsSection() {
 	const { meta } = useWorkItemModal();
 	const workItem = meta.workItem;
 	const attachmentFiles = workItem.attachments?.length ? workItem.attachments : ATTACHMENT_FILES;
-	const sectionRef = useRef<HTMLElement | null>(null);
-
-	useEffect(() => {
-		if (!meta.highlightedAttachmentId) {
-			return;
-		}
-
-		sectionRef.current?.scrollIntoView({
-			behavior: "smooth",
-			block: "center",
-		});
-	}, [meta.highlightedAttachmentId, meta.highlightedAttachmentKey]);
-
 	return (
 		<section
-			ref={sectionRef}
 			style={{
 				display: "grid",
 				rowGap: token("space.100"),
@@ -237,8 +216,6 @@ export function AttachmentsSection() {
 					<AttachmentCard
 						key={file.id ?? `${file.name}-${i}`}
 						file={file}
-						isHighlighted={file.id === meta.highlightedAttachmentId}
-						highlightedAttachmentKey={meta.highlightedAttachmentKey}
 						onOpen={meta.onAttachmentOpen}
 					/>
 				))}

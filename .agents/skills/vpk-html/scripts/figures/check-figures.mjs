@@ -38,7 +38,7 @@ export const DEFAULT_FIGURE_THRESHOLDS = Object.freeze({
 	hairline: Object.freeze({ runtimeWarnBytes: Infinity, pageWarnBytes: Infinity }),
 });
 const THRESHOLDS_URL = new URL("../../references/checks-thresholds.json", import.meta.url);
-const STALE_RUNTIME = "run build.mjs --inject-runtime (or --build-hero) on this file";
+const STALE_RUNTIME = "rebuild the story with its _figures/build.mjs (buildStory writes the whole file)";
 
 const TAG = "(?:[^>\"']|\"[^\"]*\"|'[^']*')*";
 const bytes = text => Buffer.byteLength(text ?? "", "utf8");
@@ -85,7 +85,7 @@ const START_MARKER = /^<!-- vpk-anatomy-hero:start\b([^>]*?)-->$/;
 const END_MARKER = /^<!-- vpk-anatomy-hero:end\b([^>]*?)-->$/;
 const snippet = text => (text.length > 72 ? `${text.slice(0, 66)} … -->` : text);
 
-// H6 marker scan (build-hero reads regions through it too): every <!-- vpk-anatomy-hero… --> comment outside
+// H6 marker scan (the hero builder reads regions through it too): every <!-- vpk-anatomy-hero… --> comment outside
 // script and style text, paired in document order. A start without its end, an end without its start, a start
 // inside an open region, a misspelled marker, or a pair without one shared id is an issue, so a broken region
 // never reads as "no hero". → { pairs: [{ id, src, endId, text, start, end }], issues: [{ id, message }] }
@@ -253,7 +253,7 @@ export function collectAnatomyHeroIssues(html) {
 		if (!hasAttr(root.tag, "data-vpkh-no-lightbox")) say("H5 root without data-vpkh-no-lightbox");
 		const figure = root.element.match(/<figure\b[^>]*\bclass\s*=\s*["'][^"']*\biso-figure\b[^>]*>/i)?.[0];
 		if (!figure || !hasAttr(figure, "data-vpk-review-ignore")) say("H5 inner <figure class=\"iso-figure\"> without data-vpk-review-ignore");
-		if (!root.region) say("H6 anatomy figure without markers: rebuild with build.mjs --build-hero");
+		if (!root.region) say("H6 anatomy figure without markers: pass the empty region to buildStory() as the hero and rebuild");
 		else {
 			if (root.region.id !== root.id) say(`H6 markers name ${root.region.id}/${root.region.endId}, not ${id}`);
 			if (root.region.src !== null && (/^\//.test(root.region.src) || /^[a-z][a-z0-9+.-]*:/i.test(root.region.src))) say(`H6 src "${root.region.src}" must be relative to the artifact folder`);

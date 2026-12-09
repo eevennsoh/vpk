@@ -4,16 +4,10 @@ const { getAiSdk } = require("./ai-sdk-runtime");
 const {
 	inferRovoAppArtifactKindFromContent,
 } = require("./rovo-app-artifact-kind");
-const {
-	deriveRovoAppArtifactDeltaType,
-	shouldUseWorkItemVpkHtmlReportGenerator,
-} = require("./rovo-app-artifact-generation");
+const { deriveRovoAppArtifactDeltaType } = require("./rovo-app-artifact-generation");
 const {
 	generateAndPersistRovoAppArtifact: defaultGenerateAndPersistRovoAppArtifact,
 } = require("./rovo-app-artifact-runner");
-const {
-	generateWorkItemVpkHtmlReport: defaultGenerateWorkItemVpkHtmlReport,
-} = require("./work-item-vpk-html-report-generator");
 const { createRouteDecisionPart } = require("./route-decision");
 
 function requireFunction(name, value) {
@@ -30,8 +24,6 @@ function createRovoAppArtifactToolResponseStreamer({
 	generateRovoAppArtifactText,
 	generateRovoAppArtifactTitleFromContent,
 	generateSuggestedQuestions,
-	generateTextViaGateway,
-	generateWorkItemVpkHtmlReport = defaultGenerateWorkItemVpkHtmlReport,
 	inferArtifactKindFromContent = inferRovoAppArtifactKindFromContent,
 	logger = console,
 	rovoAppDocumentManager,
@@ -49,8 +41,6 @@ function createRovoAppArtifactToolResponseStreamer({
 	requireFunction("generateRovoAppArtifactText", generateRovoAppArtifactText);
 	requireFunction("generateRovoAppArtifactTitleFromContent", generateRovoAppArtifactTitleFromContent);
 	requireFunction("generateSuggestedQuestions", generateSuggestedQuestions);
-	requireFunction("generateTextViaGateway", generateTextViaGateway);
-	requireFunction("generateWorkItemVpkHtmlReport", generateWorkItemVpkHtmlReport);
 	requireFunction("inferArtifactKindFromContent", inferArtifactKindFromContent);
 	requireFunction("logger.warn", logger?.warn);
 	requireFunction("rovoAppDocumentManager.appendDocumentVersion", rovoAppDocumentManager?.appendDocumentVersion);
@@ -141,35 +131,6 @@ function createRovoAppArtifactToolResponseStreamer({
 								onTextDelta(deterministicArtifactContent);
 							}
 							return deterministicArtifactContent;
-						}
-
-						const shouldUseWorkItemVpkHtmlSkill = shouldUseWorkItemVpkHtmlReportGenerator({
-							artifactKind: artifactDocument.kind,
-							contextDescription,
-							latestUserMessage,
-						});
-						if (shouldUseWorkItemVpkHtmlSkill) {
-							const report = await generateWorkItemVpkHtmlReport({
-								contextDescription,
-								generateText: (options) =>
-									generateTextViaGateway({
-										...options,
-										backendPreference: "ai-gateway",
-										provider: options?.provider || provider,
-										signal: options?.signal || signal,
-									}),
-								provider,
-								signal,
-							});
-							writer.write({
-								type: deltaType,
-								data: report.html,
-								transient: true,
-							});
-							if (typeof onTextDelta === "function") {
-								onTextDelta(report.html);
-							}
-							return report.html;
 						}
 
 						return generateRovoAppArtifactText({
