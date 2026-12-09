@@ -953,6 +953,12 @@
 		},
 		{
 			"method": "POST",
+			"nextPath": "/api/butter-v2/preview",
+			"source": "app/api/butter-v2/preview/route.ts",
+			"targets": []
+		},
+		{
+			"method": "POST",
 			"nextPath": "/api/chat-cancel",
 			"source": "app/api/chat-cancel/route.ts",
 			"targets": [

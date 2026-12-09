@@ -10,7 +10,7 @@
 	},
 	"routes": {
 		"summary": {
-			"ownerCount": 96
+			"ownerCount": 97
 		},
 		"owners": [
 			{
@@ -1144,6 +1144,18 @@
 								"source": "app/api/browser-workspaces/route.ts"
 							}
 						]
+					}
+				]
+			},
+			{
+				"kind": "next-api",
+				"owner": "app/api/butter-v2/preview/route.ts",
+				"routes": [
+					{
+						"method": "POST",
+						"path": "/api/butter-v2/preview",
+						"source": "app/api/butter-v2/preview/route.ts",
+						"targets": []
 					}
 				]
 			},

@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 
 import ButterV2 from "@/components/projects/butter-v2";
+import { readButterV2Preview } from "@/components/projects/butter-v2/preview-server";
 import { isLocalButterV2Request, resolveButterV2FrameSrc, type ButterV2SearchParams } from "@/lib/butter-v2-runtime";
 
 interface ButterV2WorkspaceProps {
@@ -31,11 +32,14 @@ export async function ButterV2Workspace({ searchParams, projectHref, inCatalog }
 		);
 	}
 
+	const preview = isLocalDevelopment ? await readButterV2Preview(runtimeSetting) : undefined;
 	return (
 		<ButterV2
 			inCatalog={inCatalog}
 			projectHref={projectHref}
-			runtimeUnavailable={Boolean(runtimeSetting)}
+			runtimeUnavailable
+			canStartPreview={Boolean(preview?.gallery)}
+			protoboxHref={preview?.protoboxHref}
 			teamPreview={isLocalDevelopment ? process.env.VPK_BUTTER_V2_TEAM_PREVIEW_URL : undefined}
 			personalPreview={isLocalDevelopment ? process.env.VPK_BUTTER_V2_PERSONAL_PREVIEW_URL : undefined}
 		/>

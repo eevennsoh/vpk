@@ -23,6 +23,10 @@ const SERVER_ROUTE_FILES = [
 
 const LOCAL_NEXT_API_ROUTES = new Map([
 	[
+		"POST /api/butter-v2/preview",
+		"Starts the saved Butter gallery for the VPK checkout that owns the development preview routing.",
+	],
+	[
 		"GET /api/realtime/ws-url",
 		"Route-local dev helper: resolves the direct backend WebSocket URL because the Next proxy cannot proxy WebSocket upgrades.",
 	],

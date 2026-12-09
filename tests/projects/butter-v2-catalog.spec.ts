@@ -3,6 +3,29 @@ import { expect, test } from "@playwright/test";
 
 import { appUrl } from "../helpers/origin";
 
+test("Butter v2 shows offline status without sample content", async ({ page }) => {
+	const url = appUrl("/butter-v2");
+	await page.route(url, (route) => route.continue({
+		headers: { ...route.request().headers(), "x-forwarded-host": "example.test" },
+	}));
+
+	await page.goto(url);
+	await expect(page.getByRole("heading", { name: "Project Butter v2", exact: true })).toBeVisible();
+	await expect(page.locator('iframe[title="Full Butter"]')).toHaveCount(0);
+	await expect(page.getByRole("heading", { name: "List summary", exact: true })).toHaveCount(0);
+	await expect(page.getByText("DEMO-101", { exact: true })).toHaveCount(0);
+	await expect(page.getByText("The local Full Butter workspace is offline.", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Start preview", exact: true })).toHaveCount(0);
+});
+
+test("the Butter v2 launcher refuses requests from another origin", async ({ request }) => {
+	const response = await request.post(appUrl("/api/butter-v2/preview"), {
+		headers: { origin: "https://example.test", "sec-fetch-site": "cross-site" },
+		ignoreHTTPSErrors: true,
+	});
+	expect([403, 404]).toContain(response.status());
+});
+
 test("the Butter v2 catalog shows the Full Butter workspace inline and fullscreen", async ({ page }) => {
 	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
 	test.setTimeout(90_000);
