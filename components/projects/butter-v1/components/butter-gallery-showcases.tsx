@@ -21,7 +21,7 @@ function ButterGalleryWorkingState({ galleryOpen }: Readonly<{ galleryOpen: bool
 	return (
 		<div className={cn("pointer-events-none absolute inset-x-0 top-12 flex justify-center overflow-y-auto px-4", galleryOpen ? "bottom-56" : "bottom-0")}>
 			<div className="pointer-events-auto my-auto w-full max-w-3xl">
-				<AgentSessionDemoCloudAnimation />
+				<AgentSessionDemoCloudAnimation stateOrder="working-before-needs-input" />
 			</div>
 		</div>
 	);

@@ -20,7 +20,7 @@ test("Butter v1 opens Working state from the Agent sessions header in a short wi
 	await expect(workingState).toHaveAttribute("aria-pressed", "true");
 	await expect(page.getByRole("button", { name: "Select Working state", exact: true })).toHaveCount(0);
 	const states = page.getByRole("group", { name: "Cloud session state" });
-	await expect(states.getByRole("button")).toHaveText(["Idle", "Needs input", "Working", "Complete"]);
+	await expect(states.getByRole("button")).toHaveText(["Idle", "Working", "Needs input", "Complete"]);
 	await states.getByRole("button", { name: "Working", exact: true }).click();
 	const session = page.getByRole("region", { name: "Manual cloud session" });
 	await expect(session.getByText("Reading suspension code", { exact: true })).toBeVisible();
