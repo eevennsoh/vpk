@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import {
 	Dialog,
 	DialogContent,
@@ -17,17 +18,25 @@ export function RfpAttachmentPreviewDialog({
 	attachment,
 	onOpenChange,
 }: Readonly<RfpAttachmentPreviewDialogProps>) {
+	const titleRef = useRef<HTMLHeadingElement>(null);
 	const title = attachment?.displayName ?? attachment?.name ?? "Draft attachment";
 
 	return (
 		<Dialog open={Boolean(attachment)} onOpenChange={onOpenChange}>
 			<DialogContent
 				className="z-[503]"
+				initialFocus={titleRef}
 				overlayProps={{ className: "z-[503]" }}
 				size="lg"
 			>
 				<DialogHeader>
-					<DialogTitle className="pr-8">{title}</DialogTitle>
+					<DialogTitle
+						ref={titleRef}
+						className="mr-8 w-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focused"
+						tabIndex={-1}
+					>
+						{title}
+					</DialogTitle>
 				</DialogHeader>
 				<iframe
 					className="block h-[60dvh] w-full border-0 bg-surface"

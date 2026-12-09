@@ -121,7 +121,7 @@ test("clicking the backdrop still closes the modal, and the backdrop is not a fo
 	assert.equal(document.body.textContent.includes(TITLE), false, "the modal closed");
 });
 
-test("the HTML attachment opens its own draft and closes back to the work item", async () => {
+test("the HTML attachment opens with focus on its title and closes back to the work item", async () => {
 	const draftName = "RFP-101 response draft.html";
 	const previewHtml = "<!doctype html><h1>Draft response for RFP-101</h1>";
 	const { opener, view } = await renderModalWithOpener({
@@ -139,6 +139,8 @@ test("the HTML attachment opens its own draft and closes back to the work item",
 	await view.click(attachmentButton);
 	await settle();
 	const preview = view.getByRole("dialog", { name: draftName });
+	const heading = view.getByRole("heading", { name: draftName });
+	assert.equal(view.isFocused(heading), true, "focus starts at the preview title");
 	assert.equal(preview.querySelector("iframe")?.getAttribute("srcdoc"), previewHtml);
 	assert.equal(preview.querySelector("iframe")?.getAttribute("sandbox"), "");
 
@@ -146,6 +148,7 @@ test("the HTML attachment opens its own draft and closes back to the work item",
 	await settle();
 	assert.equal(view.queryByRole("dialog", { name: draftName }) === null, true);
 	assert.equal(accessibleName(view.getByRole("dialog", { name: TITLE })), TITLE);
+	assert.equal(view.isFocused(attachmentButton), true, "focus returns to the attachment");
 });
 
 // Surfaces that float above the modal (the Rovo chat, an attachment preview) live outside its
