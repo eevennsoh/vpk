@@ -118,6 +118,13 @@ const CLOUD_ANIMATION_STATES = [
 	{ value: "complete", label: "Complete" },
 ] as const;
 
+const CLOUD_ANIMATION_STATES_WORKING_FIRST = [
+	CLOUD_ANIMATION_STATES[0],
+	CLOUD_ANIMATION_STATES[2],
+	CLOUD_ANIMATION_STATES[1],
+	CLOUD_ANIMATION_STATES[3],
+] as const;
+
 const CLOUD_ANIMATION_SESSION: AgentSessionItem = { ...AGENT_SESSION_CLOUD_ITEMS[0], id: "cloud-session-animation", role: "owner" };
 
 function CloudSessionAnimationRow({ label, showPullRequest = true, state }: Readonly<{ label: string; showPullRequest?: boolean; state?: AgentSessionItem["state"] }>) {
@@ -139,7 +146,8 @@ function CloudSessionAnimationRow({ label, showPullRequest = true, state }: Read
 	);
 }
 
-export function AgentSessionDemoCloudAnimation() {
+export function AgentSessionDemoCloudAnimation({ stateOrder = "default" }: Readonly<{ stateOrder?: "default" | "working-before-needs-input" }> = {}) {
+	const stateOptions = stateOrder === "working-before-needs-input" ? CLOUD_ANIMATION_STATES_WORKING_FIRST : CLOUD_ANIMATION_STATES;
 	const [state, setState] = useState<(typeof CLOUD_ANIMATION_STATES)[number]["value"]>("idle");
 	return (
 		<div className="flex w-full min-w-0 flex-col items-center gap-6 bg-surface p-6">
@@ -147,14 +155,14 @@ export function AgentSessionDemoCloudAnimation() {
 				aria-label="Cloud session state"
 				className="max-w-full flex-wrap justify-center"
 				onValueChange={([value]) => {
-					const option = CLOUD_ANIMATION_STATES.find((candidate) => candidate.value === value);
+					const option = stateOptions.find((candidate) => candidate.value === value);
 					if (option) setState(option.value);
 				}}
 				size="sm"
 				value={[state]}
 				variant="outline"
 			>
-				{CLOUD_ANIMATION_STATES.map((option) => (
+				{stateOptions.map((option) => (
 					<ToggleGroupItem key={option.value} value={option.value}>
 						{option.label}
 					</ToggleGroupItem>
