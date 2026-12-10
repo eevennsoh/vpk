@@ -327,8 +327,13 @@ const eslintConfig = defineConfig([
 			// declare (`text-danger`, `shadow-raised`), renders nothing, so these catch silent no-ops.
 			"shadcn/no-raw-colors": "error",
 			// The rich-text editor styles these hooks in its own stylesheets
-			// (components/ui-custom/rich-text-editor/*.css), which the linter does not read.
-			"shadcn/no-unknown-classes": ["error", { allow: ["rich-text-*", "tiptap-*", "*-tiptap-*"] }],
+			// (components/ui-custom/rich-text-editor/*.css), which the linter does not read. The
+			// Project Butter activity does the same for its thread rails
+			// (components/blocks/jira-work-item/project-butter/activity-thread-rails.css).
+			"shadcn/no-unknown-classes": ["error", { allow: [
+				"rich-text-*", "tiptap-*", "*-tiptap-*",
+				"butter-activity-rows", "butter-pinned-thread-rail", "butter-session-thread-rail", "butter-summary-transition", "butter-thread-disclosure", "butter-thread-rail",
+			] }],
 			"shadcn/require-static-classes": "error",
 			// AGENTS.md: no `bg-[var(--ds-...)]` / `text-[#hex]`; use semantic token classes. Only
 			// colors are policy; arbitrary layout sizes (`w-[360px]`, `z-[502]`) stay allowed.

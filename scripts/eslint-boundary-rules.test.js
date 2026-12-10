@@ -350,12 +350,16 @@ export const Tokens = ({ tone }: { tone: string }) => (
 		<Button className={\`bg-\${tone}\`} />
 		<div className="text-text-danger bg-surface-hovered shadow-md w-[360px] z-[502] text-[11px]" />
 		<div className="rich-text-command-menu tiptap-editor agent-instructions-tiptap-editor" />
+		<div className="butter-activity-rows butter-pinned-thread-rail butter-session-thread-rail butter-summary-transition butter-thread-disclosure butter-thread-rail" />
+		<div className="butter-thread-rails" />
 	</>
 );
 `, "components/blocks/demo/lint-contract-fixture.tsx", rules);
 	const byRule = (ruleId) => [...new Set(findings.filter((finding) => finding.ruleId === ruleId).map(({ line }) => line))];
 	assert.deepEqual(byRule("shadcn/no-raw-colors"), [5, 6]);
-	assert.deepEqual(byRule("shadcn/no-unknown-classes"), [7]);
+	// Line 12 holds the hook classes of the Project Butter thread-rail stylesheet, allowed by exact
+	// name; line 13 is a near miss, so the allowance is not a butter-* wildcard.
+	assert.deepEqual(byRule("shadcn/no-unknown-classes"), [7, 13]);
 	assert.deepEqual(byRule("shadcn/no-arbitrary-values"), [8]);
 	assert.deepEqual(byRule("shadcn/require-static-classes"), [9]);
 	assert.ok(findings.every(({ severity }) => severity === 2), "theme-token rules are errors");

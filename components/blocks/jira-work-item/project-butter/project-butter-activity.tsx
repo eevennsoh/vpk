@@ -53,6 +53,7 @@ import {
 	ProjectButterHistoryChange,
 	ProjectButterReferenceCommentBody,
 } from "@/components/blocks/jira-work-item/project-butter/reference-activity-body";
+import "./activity-thread-rails.css";
 
 const HISTORY = new Map(PROJECT_BUTTER_REFERENCE_HISTORY.map((item) => [item.id, item]));
 const ACTIVITY_EVENT_TEXT = "text-xs text-text [&_[data-jira-activity-agent-mention]]:align-[-0.2em] [&_[data-jira-activity-user-mention]]:align-[-0.2em]";
