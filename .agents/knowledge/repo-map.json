@@ -10,7 +10,7 @@
 	},
 	"routes": {
 		"summary": {
-			"ownerCount": 97
+			"ownerCount": 98
 		},
 		"owners": [
 			{
@@ -1144,6 +1144,18 @@
 								"source": "app/api/browser-workspaces/route.ts"
 							}
 						]
+					}
+				]
+			},
+			{
+				"kind": "next-api",
+				"owner": "app/api/butter-v2/[preview]/[buildId]/[...asset]/route.ts",
+				"routes": [
+					{
+						"method": "GET",
+						"path": "/api/butter-v2/:preview/:buildId/*asset",
+						"source": "app/api/butter-v2/[preview]/[buildId]/[...asset]/route.ts",
+						"targets": []
 					}
 				]
 			},
@@ -7807,7 +7819,7 @@
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-html"
 			},
 			{
-				"description": "Connect Protobox projects to VPK, troubleshoot previews, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.",
+				"description": "Connect Protobox projects to VPK, troubleshoot previews, add synced native component or design previews with --add, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.",
 				"name": "vpk-protobox",
 				"path": ".agents/skills/vpk-protobox/SKILL.md",
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-protobox"

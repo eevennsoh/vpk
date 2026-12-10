@@ -34,7 +34,7 @@ function clearProjectButterDetailField(id: ProjectButterDetailFieldId, content: 
 	}
 }
 
-export function ProjectButterDetailsFields({ agentField, agentFieldHasSessions = false, animateExpansion = true, content, expanded, cursor = null, fieldReveals, reflow = false }: Readonly<{ agentField?: ReactNode; agentFieldHasSessions?: boolean; animateExpansion?: boolean; content: ProjectButterContent; empty: boolean; expanded: boolean; cursor?: FillCursorPosition | null; fieldReveals?: ProjectButterSuggestionFill["fieldReveals"]; reflow?: boolean }>) {
+export function ProjectButterDetailsFields({ agentField, agentFieldHasSessions = false, animateExpansion = true, collapsedFieldCount = 2, content, expanded, cursor = null, fieldReveals, reflow = false }: Readonly<{ agentField?: ReactNode; agentFieldHasSessions?: boolean; animateExpansion?: boolean; collapsedFieldCount?: number; content: ProjectButterContent; empty: boolean; expanded: boolean; cursor?: FillCursorPosition | null; fieldReveals?: ProjectButterSuggestionFill["fieldReveals"]; reflow?: boolean }>) {
 	const id = useId();
 	const rootRef = useRef<HTMLDivElement>(null);
 	const heightRef = useRef<number | null>(null);
@@ -89,7 +89,7 @@ export function ProjectButterDetailsFields({ agentField, agentFieldHasSessions =
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 	const fields = content.detailFields;
 	const order = fields.order.filter((field) => field !== "status" && (field === "agents" ? Boolean(agentField) : !fields.hidden.includes(field)));
-	const collapsed = new Set(order.filter((field) => field !== "agents").slice(0, 2));
+	const collapsed = new Set(order.filter((field) => field !== "agents").slice(0, collapsedFieldCount));
 	const visible = expanded ? order : order.filter((field) => field === "agents" || collapsed.has(field));
 	useLayoutEffect(() => {
 		const drop = dropRef.current;

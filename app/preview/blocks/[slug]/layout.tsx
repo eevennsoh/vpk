@@ -10,7 +10,6 @@ const CHAT_CAPABLE_BLOCK_PREVIEWS = new Set([
 	"rovo-button-demo-proactive",
 	"rovo-button-demo-insights",
 	"rovo-button-demo-onboarding",
-	"jira-work-item",
 	"jira-work-item-demo-standard",
 	"jira-work-item-demo-experimental",
 	"jira-work-item-demo-experimental-v2",

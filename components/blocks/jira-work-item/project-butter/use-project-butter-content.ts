@@ -56,6 +56,7 @@ function createContent(
 	defaultReporter?: WorkItemPerson,
 	defaultAssignee?: WorkItemPerson,
 	initialRelatedGroupsOpen = false,
+	layout: "default" | "v2" = "default",
 ) {
 	const empty = preset === "empty" || preset === "blank";
 	const placeholder = empty || !placeholders || !workItem?.code ? undefined : placeholders[workItem.code];
@@ -132,7 +133,7 @@ function createContent(
 	return {
 		suggestionAudit: null as { label: string; mode: "accept" | "undo" } | null,
 		attachmentEditor: createProjectButterAttachmentEditor(),
-		relatedGroupsOpen: { attachments: initialRelatedGroupsOpen, children: initialRelatedGroupsOpen, linked: initialRelatedGroupsOpen },
+		relatedGroupsOpen: { attachments: initialRelatedGroupsOpen, children: initialRelatedGroupsOpen || layout === "v2", linked: initialRelatedGroupsOpen },
 		/** Groups hidden for the session through their empty-state Dismiss button. */
 		relatedDismissed,
 		activityView,
@@ -182,13 +183,13 @@ export function useProjectButterContent(
 	initialSessions?: readonly ProjectButterSessionItem[],
 	placeholders?: ProjectButterPlaceholderMap,
 	defaultReporter?: WorkItemPerson,
-	activityContext?: Readonly<{ currentUser?: WorkItemPerson; showAuditInActivity?: boolean; defaultAssignee?: WorkItemPerson; initialRelatedGroupsOpen?: boolean }>,
+	activityContext?: Readonly<{ currentUser?: WorkItemPerson; showAuditInActivity?: boolean; defaultAssignee?: WorkItemPerson; initialRelatedGroupsOpen?: boolean; layout?: "default" | "v2" }>,
 ) {
 	const person = activityContext?.currentUser;
 	const currentUser = useMemo<JiraActivityActor>(() => person ? { id: `butter-person-${person.name}`, name: person.name, kind: "person", avatarSrc: person.avatarUrl } : PROJECT_BUTTER_CURRENT_USER, [person]);
 	const initialState = useMemo<ProjectButterContentState>(
-		() => createContent(preset, workItem, initialSessions, placeholders, defaultReporter, activityContext?.defaultAssignee, activityContext?.initialRelatedGroupsOpen),
-		[activityContext?.defaultAssignee, activityContext?.initialRelatedGroupsOpen, defaultReporter, initialSessions, placeholders, preset, workItem],
+		() => createContent(preset, workItem, initialSessions, placeholders, defaultReporter, activityContext?.defaultAssignee, activityContext?.initialRelatedGroupsOpen, activityContext?.layout),
+		[activityContext?.defaultAssignee, activityContext?.initialRelatedGroupsOpen, activityContext?.layout, defaultReporter, initialSessions, placeholders, preset, workItem],
 	);
 	const { state, fieldSetter, updateState } = useProjectButterItemState(
 		workItem?.code ?? "reference",

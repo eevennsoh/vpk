@@ -106,6 +106,19 @@ export default async function ComponentDetailPage({ params, searchParams }: Page
 		notFound();
 	}
 
+	if (process.env.NODE_ENV === "development" && category === "blocks") {
+		const { ButterCatalogPreview, resolveButterCatalogPreview } = await import("@/components/projects/butter-v2/catalog-preview");
+		const preview = await resolveButterCatalogPreview(slug, searchParams);
+		if (preview) {
+			return (
+				<ComponentDoc component={component} preview={{
+					content: <ButterCatalogPreview name={preview.name} frameSrc={preview.frameSrc} inCatalog />,
+					fullscreenHref: preview.fullscreenHref,
+				}} />
+			);
+		}
+	}
+
 	if (process.env.NODE_ENV === "development" && category === "projects" && slug === "butter-v2") {
 		const { ButterV2Workspace } = await import("@/components/projects/butter-v2/workspace");
 		const projectHref = `/butter-v2${getButterV2QueryString(await searchParams)}`;

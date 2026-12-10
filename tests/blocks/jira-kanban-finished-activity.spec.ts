@@ -2,8 +2,16 @@ import { expect, test } from "@playwright/test";
 
 import { appUrl } from "@/tests/helpers/origin";
 
+const catalogUrl = appUrl("/components/blocks/jira-kanban");
+
+test.beforeEach(async ({ page }) => {
+	await page.route(catalogUrl, (route) => route.continue({
+		headers: { ...route.request().headers(), "x-forwarded-host": "example.test" },
+	}));
+});
+
 test("finished agent activity dismisses while the work item and active sessions remain", async ({ page }) => {
-	await page.goto(appUrl("/components/blocks/jira-kanban"));
+	await page.goto(catalogUrl);
 	const preview = page.locator("#preview");
 	const finished = preview.getByRole("button", { name: "Claude: Complete", exact: true });
 	await expect(finished).toHaveCount(1);
@@ -45,7 +53,7 @@ test("finished agent activity dismisses while the work item and active sessions 
 
 test("finished agent activity dismisses with reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto(appUrl("/components/blocks/jira-kanban"));
+	await page.goto(catalogUrl);
 	const preview = page.locator("#preview");
 	const finished = preview.getByRole("button", { name: "Claude: Complete", exact: true });
 	await expect(finished).toHaveCount(1);

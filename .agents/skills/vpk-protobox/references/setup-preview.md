@@ -83,6 +83,12 @@ The helper listens on IPv4 loopback and prints its actual origin. Use that origi
 
 For Butter, follow [the gallery build recipe](../../vpk-verify/features/butter-v2.md#gotchas). Save the absolute `buildDirectory`, `buildRevision`, and `buildIncludesUncommittedEdits` in `output/protobox/butter-v2/connection.json`. With the same runtime URL, VPK can start the saved gallery build on the existing port after that preview listener stops. A different VPK checkout can use `VPK_BUTTER_V2_CONNECTION_FILE` to share the record when its `VPK_BUTTER_V2_RUNTIME_ORIGIN` matches `nativeEntryUrl`.
 
+## Register harvested component previews
+
+When adding a VPK component preview that serves a native build, register its build in `components/projects/<vpk-slug>/harvested-previews.json`. Follow [Butter's registration](../../../../components/projects/butter-v2/harvested-previews.json). List every catalog and fullscreen route that uses the build under the same entry so one build refreshes them together.
+
+The build script takes the verified native checkout path as its first argument. It writes the versioned entry under `output/protobox/<vpk-slug>/<directory>/builds/<buildId>/index.html`, then publishes `latest.json` in that preview directory with `buildId`, `branch`, `revision`, and `buildIncludesUncommittedEdits`. Publish the record after a successful build so a failed refresh keeps the previous preview available. The pull workflow discovers these registrations and refreshes them together with the project preview.
+
 ## Compare team and VPK behavior
 
 Check the working team preview's served revision against the fetched team tip. Then check what the configured VPK frame serves against the synced checkout. Refresh a stale frame and replay the reported interaction. If it still differs, inspect the affected source on the team and selected revisions, then try the same interaction directly in the selected native runtime and in VPK. This locates the failure in the prototype source or the frame and its asset routing before making a code change.

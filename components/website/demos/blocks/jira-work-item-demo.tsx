@@ -57,7 +57,11 @@ function JiraWorkItemPresetDemo({
 }
 
 export default function JiraWorkItemDemo() {
-	return <JiraWorkItemPage projectButterWorkItem={ProjectButterChatWorkItem} />;
+	return (
+		<div className="h-dvh [#preview_&]:h-[calc(100dvh-7rem)] [#preview_&]:max-h-[1000px]">
+			<JiraWorkItem variant="project-butter-v2" />
+		</div>
+	);
 }
 
 export function JiraWorkItemDemoStandard() {
@@ -107,6 +111,10 @@ export function JiraWorkItemDemoTeamEu26Empty() {
 
 export function JiraWorkItemDemoProjectButter() {
 	return <ProjectButterDemo />;
+}
+
+export function JiraWorkItemDemoSessionPicker() {
+	return <JiraWorkItemPage projectButterWorkItem={ProjectButterChatWorkItem} />;
 }
 
 export function JiraWorkItemDemoExperimentalV3Empty() {

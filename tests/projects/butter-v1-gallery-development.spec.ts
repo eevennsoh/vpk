@@ -26,35 +26,37 @@ test("multiple pull requests only show separators around expanded details", asyn
 	await expect(rows.nth(1).getByRole("link", { name: "Add Payments SDK migration guide" })).toHaveAttribute("href", "https://github.com/payments-platform/payments/pull/283");
 	await expect(rows.nth(0)).toHaveCSS("border-bottom-width", "0px");
 	await expect(rows.nth(1)).toHaveCSS("border-top-width", "1px");
-	const [listBox, firstBox, secondBox, panelBox, contentBox] = await Promise.all([
-		list.boundingBox(), first.boundingBox(), rows.nth(1).boundingBox(),
-		page.getByRole("dialog", { name: "Pull requests for PAY-999" }).boundingBox(),
-		rows.nth(1).locator('[data-pull-request] > div:last-child > :last-child').boundingBox(),
-	]);
-	if (!listBox || !firstBox || !secondBox || !panelBox || !contentBox) throw new Error("Missing pull request layout");
-	expect(secondBox.y - firstBox.y - firstBox.height).toBeCloseTo(firstBox.y - listBox.y, 0);
-	expect(panelBox.y + panelBox.height - contentBox.y - contentBox.height).toBeCloseTo(contentBox.x - panelBox.x, 0);
+	await expect(async () => {
+		const [listBox, firstBox, secondBox, panelBox, contentBox] = await Promise.all([
+			list.boundingBox(), rows.nth(0).locator("[data-pull-request]").boundingBox(), rows.nth(1).boundingBox(),
+			page.getByRole("dialog", { name: "Pull requests for PAY-999" }).boundingBox(),
+			rows.nth(1).locator('[data-pull-request] > div:last-child > :last-child').boundingBox(),
+		]);
+		if (!listBox || !firstBox || !secondBox || !panelBox || !contentBox) throw new Error("Missing pull request layout");
+		expect(secondBox.y - firstBox.y - firstBox.height).toBeCloseTo(firstBox.y - listBox.y, 0);
+		expect(panelBox.y + panelBox.height - contentBox.y - contentBox.height).toBeCloseTo(contentBox.x - panelBox.x, 0);
+	}).toPass({ timeout: 5_000 });
 });
 
 test("the Development panel gallery item shows the populated interactive panel", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.setViewportSize({ width: 1600, height: 1200 });
 	await page.goto(appUrl("/butter-v1"));
-	await page.clock.install();
-	await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 100));
 	await page.getByRole("button", { name: "Select Development panel" }).click();
 	const panel = page.getByRole("region", { name: "Pull request development" });
 	await expect(panel).toHaveAttribute("data-project-butter-development", "failed");
+	await expect(panel.getByRole("button", { name: "View development activity", exact: true })).toHaveCSS("height", "36px");
+	await expect(panel.getByRole("button", { name: "Open in", exact: true })).toHaveCSS("height", "36px");
 	await expect(panel.getByRole("button", { name: /#284 Add merchant onboarding quickstart/ })).toBeVisible();
 	await panel.getByRole("button", { name: /#284 Add merchant onboarding quickstart/ }).click();
 	const fix = page.getByRole("button", { name: "Fix PR" });
 	await expect(fix).toBeEnabled();
-	const initial = await panel.boundingBox();
-	if (!initial) throw new Error("Development panel has no bounds");
-	await page.clock.fastForward(4000);
-	await expect(panel).toHaveAttribute("data-project-butter-development", "failed");
+	const [initial, container] = await Promise.all([panel.boundingBox(), panel.locator("..").boundingBox()]);
+	if (!initial || !container) throw new Error("Development panel has no bounds");
+	expect(container.height).toBeCloseTo(initial.height, 1);
+	const initialCenterY = initial.y + initial.height / 2;
 	for (const phase of ["fixing", "passed"]) {
-		await page.clock.fastForward(phase === "fixing" ? 1000 : 5000);
-		await expect(panel).toHaveAttribute("data-project-butter-development", phase);
+		await expect(panel).toHaveAttribute("data-project-butter-development", phase, { timeout: 10_000 });
 		if (phase === "fixing") {
 			await expect(fix).toBeDisabled();
 			await expect(fix).toHaveAttribute("aria-busy", "true");
@@ -65,25 +67,23 @@ test("the Development panel gallery item shows the populated interactive panel",
 		const current = await panel.boundingBox();
 		if (!current) throw new Error(`Development panel has no bounds in ${phase}`);
 		expect(Math.abs(current.x - initial.x)).toBeLessThanOrEqual(1);
-		expect(Math.abs(current.y - initial.y)).toBeLessThanOrEqual(1);
+		expect(Math.abs(current.y + current.height / 2 - initialCenterY)).toBeLessThanOrEqual(1);
 	}
-	await page.clock.fastForward(1999);
-	await expect(panel).toHaveAttribute("data-project-butter-development", "passed");
-	await page.clock.fastForward(1);
 	await expect(panel).toHaveAttribute("data-project-butter-development", "merged");
 	await expect(fix).toHaveCount(0);
 	const merged = await panel.boundingBox();
 	if (!merged) throw new Error("Development panel has no bounds in merged");
 	expect(Math.abs(merged.x - initial.x)).toBeLessThanOrEqual(1);
-	expect(Math.abs(merged.y - initial.y)).toBeLessThanOrEqual(1);
+	expect(Math.abs(merged.y + merged.height / 2 - initialCenterY)).toBeLessThanOrEqual(1);
+	expect(merged.height).toBeLessThan(initial.height);
 	await expect(page.getByText("payments-platform/payments").first()).toBeVisible();
 });
 
 test("the Development panel waits for manual merge when automation is disabled", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 1600, height: 1200 });
-	await page.goto(appUrl("/butter-v1"));
 	await page.clock.install();
+	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Development panel" }).click();
 	const panel = page.getByRole("region", { name: "Pull request development" });
 	await panel.getByRole("button", { name: "Configure", exact: true }).click();

@@ -199,6 +199,14 @@ export const BLOCK_VARIANT_DEMO_ENTRIES: Record<string, ComponentType> = {
 			})),
 		{ ssr: false },
 	),
+	"butter-v2-demo-workspace": dynamic(
+		() => import("../demos/projects/butter-v2-demo").then((mod) => mod.ButterV2WorkspaceDemo),
+		{ ssr: false },
+	),
+	"butter-v2-demo-work-item-workspace": dynamic(
+		() => import("../demos/projects/butter-v2-demo").then((mod) => mod.ButterV2WorkItemWorkspaceDemo),
+		{ ssr: false },
+	),
 	"jira-kanban-demo-project-butter": dynamic(
 		() =>
 			import("../demos/blocks/jira-kanban-demo").then((mod) => ({
@@ -322,6 +330,10 @@ export const BLOCK_VARIANT_DEMO_ENTRIES: Record<string, ComponentType> = {
 		() => import("../demos/blocks/jira-work-item-demo").then((mod) => ({
 			default: mod.JiraWorkItemDemoProjectButter,
 		})),
+		{ ssr: false },
+	),
+	"jira-work-item-demo-session-picker": dynamic(
+		() => import("../demos/blocks/jira-work-item-demo").then((mod) => mod.JiraWorkItemDemoSessionPicker),
 		{ ssr: false },
 	),
 	"jira-work-item-demo-team-eu26-empty": dynamic(

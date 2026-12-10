@@ -952,6 +952,12 @@
 			]
 		},
 		{
+			"method": "GET",
+			"nextPath": "/api/butter-v2/:preview/:buildId/*asset",
+			"source": "app/api/butter-v2/[preview]/[buildId]/[...asset]/route.ts",
+			"targets": []
+		},
+		{
 			"method": "POST",
 			"nextPath": "/api/butter-v2/preview",
 			"source": "app/api/butter-v2/preview/route.ts",

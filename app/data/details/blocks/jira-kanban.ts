@@ -2,7 +2,7 @@ import type { ComponentDetail } from "@/app/data/component-detail-types";
 
 export const JIRA_KANBAN_DETAIL: ComponentDetail = {
 	description:
-		"Jira kanban board with Project Butter work-item cards, agent sessions, selection, and drag-and-drop. Includes the earlier standard and experimental variants.",
+		"Jira kanban board with Project Butter work-item cards, agent sessions, selection, and drag-and-drop. The local Preview uses the saved Project Butter v2 Board when available.",
 	demoLayout: { previewHeight: "fit", examplesContentWidth: "bleed" },
 	importStatement: `import { JiraKanban } from "@/components/blocks/jira-kanban";`,
 	usage: `import { JiraKanban } from "@/components/blocks/jira-kanban";
@@ -10,6 +10,11 @@ export const JIRA_KANBAN_DETAIL: ComponentDetail = {
 <JiraKanban boardColumns={columns} />
 <JiraKanban variant="standard" boardColumns={columns} />`,
 	examples: [
+		{
+			title: "Project Butter v2",
+			description: "Drag work items between columns in the full workspace.",
+			demoSlug: "butter-v2-demo-workspace",
+		},
 		{
 			id: "project-butter",
 			title: "Project butter",

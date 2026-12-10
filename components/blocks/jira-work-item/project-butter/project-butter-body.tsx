@@ -29,7 +29,8 @@ function AcceptanceCriteria({ items }: Readonly<{ items: readonly string[] }>) {
 	);
 }
 
-export function ProjectButterBody({ active, compact, sidePanel, content, descriptionReveal, detailsSlotRef, empty, inlineSessionReplies = false, onDescriptionRevealComplete, onOpenSession, onPreviewSession, onStartAgent, onStartedSessionRevealed, openRelatedItem, previewSessionId, startedSessionId, relatedScope, sessions, sessionActivityView = false, showAgentReplyProgress = false, singleActivityView = false, workItemKey }: Readonly<{
+export function ProjectButterBody({ active, compact, sidePanel, content, descriptionReveal, detailsSlotRef, empty, inlineSessionReplies = false, onDescriptionRevealComplete, onOpenSession, onPreviewSession, onStartAgent, onStartedSessionRevealed, openRelatedItem, previewSessionId, startedSessionId, relatedScope, sessions, sessionActivityView = false, showAgentReplyProgress = false, singleActivityView = false, v2Layout = false, workItemKey }: Readonly<{
+	v2Layout?: boolean;
 	active: boolean;
 	compact?: boolean;
 	sidePanel: boolean;
@@ -89,12 +90,12 @@ export function ProjectButterBody({ active, compact, sidePanel, content, descrip
 	return (
 		<div className={cn("flex min-w-0 flex-col", compact ? "gap-4" : "gap-6", activityRows === "feed" && "min-h-full")}>
 			<div className={empty ? "group/empty-actions -mb-4 flex flex-col" : undefined}>
-				<ProjectButterDescription content={content} empty={empty} onRevealComplete={onDescriptionRevealComplete} reveal={descriptionReveal} />
+				<ProjectButterDescription content={content} empty={empty} onRevealComplete={onDescriptionRevealComplete} reveal={descriptionReveal} showHeading={!v2Layout} />
 				{empty && !sidePanel ? <ProjectButterEmptyActions content={content} /> : null}
 			</div>
 			<AcceptanceCriteria items={content.detailFields.acceptanceCriteria} />
 			<div className={sidePanel ? undefined : "@[860px]/butter:hidden"} ref={detailsSlotRef} />
-			<ProjectButterRelatedWork active={active} content={content} empty={empty} openRelatedItem={openRelatedItem} scope={relatedScope} workItemKey={workItemKey} />
+			<ProjectButterRelatedWork active={active} content={content} empty={empty} openRelatedItem={openRelatedItem} scope={relatedScope} showSectionLabels={v2Layout} workItemKey={workItemKey} />
 			<ProjectButterActivity content={content} onOpenSession={onOpenSession} onSelectReply={selectReply} selectedReply={replyTarget} onStartedSessionRevealed={onStartedSessionRevealed} previewSessionId={previewSessionId} startedSessionId={startedSessionId} sessions={sessions} sidePanel={sidePanel} singleView={singleActivityView} sessionView={sessionActivityView} showAgentReplyProgress={showAgentReplyProgress} latestReplyEntryIds={latestReplyEntryIds} onDraftSessionInstruction={({ entry }, text) => {
 				if (replyTarget?.entryId !== entry.id || instructionDraft === null) setInstructionDraft(text);
 				setReplyTarget({ entryId: entry.id, targetId: entry.id, actor: entry.actor, mentionAgent: true });

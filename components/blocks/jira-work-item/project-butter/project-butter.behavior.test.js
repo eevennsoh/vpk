@@ -141,15 +141,15 @@ test("one catalog demo opens each presentation directly and keeps its Empty sett
 	}
 });
 
-test("the catalog's top preview opens Project butter with its Rovo chat host", async () => {
+test("the catalog session picker opens Project butter with its Rovo chat host", async () => {
 	const workItemMock = `import React from "react";
 		export default function JiraWorkItem({ variant, projectButterChat, onIssueClose }) {
 			return <div role="dialog" aria-label={variant}>{projectButterChat ? <p>Hosted chat</p> : null}{projectButterChat?.panel}<button type="button" onClick={onIssueClose}>Close work item</button></div>;
 		}`;
 	const view = await renderComponent({
 		entry: "components/website/demos/blocks/jira-work-item-demo.tsx",
+		exportName: "JiraWorkItemDemoSessionPicker",
 		mocks: {
-			// The page imports "./index"; both specifiers resolve to the mocked block.
 			"@/components/blocks/jira-work-item": workItemMock,
 			"@/components/blocks/jira-work-item/index": workItemMock,
 			"@/components/projects/sidebar-chat/page": `export default function ChatPanel() { return null; }`,
@@ -157,7 +157,7 @@ test("the catalog's top preview opens Project butter with its Rovo chat host", a
 	});
 	await view.click(view.getByRole("button", { name: "Open Project butter session" }));
 	assert.equal(view.queryByRole("dialog", { name: "project-butter" }) !== null, true);
-	assert.equal(view.queryByText("Hosted chat") !== null, true, "the top preview must give Project butter its chat host so Ask Rovo shows");
+	assert.equal(view.queryByText("Hosted chat") !== null, true, "the session picker gives Project butter its chat host so Ask Rovo shows");
 	await view.click(view.getByRole("button", { name: "Close work item" }));
 	await view.click(view.getByRole("button", { name: "Open experimental session" }));
 	assert.equal(view.queryByRole("dialog", { name: "experimental" }) !== null, true);

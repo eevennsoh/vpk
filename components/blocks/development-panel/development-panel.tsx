@@ -154,7 +154,15 @@ export function DevelopmentPanel({ pullRequests = [], workItem, pullRequestSetti
 			headerActions={<div className="flex items-center gap-1 opacity-0 group-hover/rail-panel:opacity-100 group-focus-within/rail-panel:opacity-100 has-[[aria-expanded=true]]:opacity-100">{hasPullRequests ? <StartCodingMenu /> : null}<DevelopmentSettings {...pullRequestSettings} connections={<DevelopmentConnections />} />{headerExtra}</div>}
 			surface={surface}
 			title="Development"
-			footer={hasPullRequests ? <div className="border-t border-border-disabled px-2 py-2"><button className={`${DEVELOPMENT_ROW_CLASS} h-8`} type="button"><IconTile aria-hidden as="span" className="text-icon-subtle" icon={<ListBulletedIcon label="" size="medium" />} iconSize="medium" label="" size="small" variant="transparent" /><span>View development activity</span></button>{openIn}</div> : null}
+			footer={hasPullRequests ? (
+				<div className="border-t border-border-disabled px-2 py-2">
+					<button className={`${DEVELOPMENT_ROW_CLASS} min-h-9 py-1.5`} type="button">
+						<IconTile aria-hidden as="span" className="text-icon-subtle" icon={<ListBulletedIcon label="" size="medium" />} iconSize="medium" label="" size="small" variant="transparent" />
+						<span>View development activity</span>
+					</button>
+					{openIn}
+				</div>
+			) : null}
 		>
 			<div className={hasPullRequests ? "px-2 pb-2" : "px-4 pb-4"}>
 				{hasPullRequests ? pullRequests.map((request) => {

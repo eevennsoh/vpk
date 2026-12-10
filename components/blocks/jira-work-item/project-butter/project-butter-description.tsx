@@ -16,7 +16,7 @@ import type { RichTextEditorExtensionOptions } from "@/components/ui-custom/rich
 const DESCRIPTION_EDITOR_CLASS = "relative min-w-0 rounded-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring data-[pointer-focused]:ring-0!";
 const DESCRIPTION_TRAILING_NODE = { notAfter: ["bulletList", "orderedList", "taskList"] } satisfies NonNullable<RichTextEditorExtensionOptions["trailingNode"]>;
 
-export function ProjectButterDescription({ content, empty, onRevealComplete, reveal }: Readonly<{ content: ProjectButterContent; empty: boolean; onRevealComplete?: () => void; reveal?: { id: number; text: string; delay?: number } | null }>) {
+export function ProjectButterDescription({ content, empty, onRevealComplete, reveal, showHeading = true }: Readonly<{ content: ProjectButterContent; empty: boolean; onRevealComplete?: () => void; reveal?: { id: number; text: string; delay?: number } | null; showHeading?: boolean }>) {
 	const id = useId();
 	const pointerIntent = useRef(false);
 	const [pointerFocused, setPointerFocused] = useState(false);
@@ -88,8 +88,8 @@ export function ProjectButterDescription({ content, empty, onRevealComplete, rev
 		<section aria-label="Description" className="-mx-1 px-1 pt-1">{editor}</section>
 	) : (
 		<section aria-labelledby={`${id}-description`}>
-			<h2 className="text-sm font-medium text-text" id={`${id}-description`}>Description</h2>
-			<div className="pt-2">
+			<h2 className={showHeading ? "text-sm font-medium text-text" : "sr-only"} id={`${id}-description`}>Description</h2>
+			<div className={showHeading ? "pt-2" : undefined}>
 				<ProjectButterContentPreview expanded={expanded} forceExpanded={content.editingDescription || Boolean(reveal)} label="description" onExpandedChange={setExpanded}>{editor}</ProjectButterContentPreview>
 			</div>
 		</section>

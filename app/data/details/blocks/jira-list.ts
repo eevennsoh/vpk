@@ -2,7 +2,7 @@ import type { ComponentDetail } from "@/app/data/component-detail-types";
 
 export const JIRA_LIST_DETAIL: ComponentDetail = {
 	description:
-		"Jira list view with the default borderless Project Butter presentation and the earlier Classic table with row and column separators. Both support hierarchical work rows, editable fields, agent sessions, and sticky footer actions.",
+		"Jira list view with hierarchical work rows, editable fields, agent sessions, and sticky footer actions. The local Preview uses the saved Project Butter v2 List when available.",
 	demoLayout: { previewHeight: "fit", examplesContentWidth: "bleed" },
 	importStatement: `import { JiraList } from "@/components/blocks/jira-list";`,
 	usage: `import { JiraList, type JiraListRowData } from "@/components/blocks/jira-list";
@@ -21,6 +21,11 @@ const rows: JiraListRowData[] = [
 <JiraList rows={rows} />
 <JiraList variant="classic" rows={rows} />`,
 	examples: [
+		{
+			title: "Project Butter v2",
+			description: "Use the List tab in the full workspace to edit, group, and reorder work items.",
+			demoSlug: "butter-v2-demo-workspace",
+		},
 		{ id: "project-butter", title: "Project Butter", description: "The current Butter v1 list, without an outer frame or cell separators.", demoSlug: "jira-list-demo-project-butter" },
 		{ id: "classic", title: "Classic", description: "The earlier Jira table with an outer frame and horizontal and vertical cell separators.", demoSlug: "jira-list-demo-classic" },
 	],

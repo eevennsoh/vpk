@@ -699,7 +699,7 @@ test("the block index resolves every experimental surface from one map", () => {
 
 	assert.match(
 		indexSource,
-		/export type JiraWorkItemVariant = "default" \| "experimental" \| "experimental-v2" \| "experimental-v3" \| "experimental-v4" \| "experimental-v5" \| "team-eu26" \| "project-butter";/u,
+		/export type JiraWorkItemVariant = "default" \| "experimental" \| "experimental-v2" \| "experimental-v3" \| "experimental-v4" \| "experimental-v5" \| "team-eu26" \| "project-butter" \| "project-butter-v2";/u,
 	);
 	assert.match(
 		indexSource,

@@ -162,6 +162,7 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/browser-workspaces/:workspaceId/tabs` | `POST /api/browser-workspaces/:workspaceId/tabs` | `app/api/browser-workspaces/[workspaceId]/tabs/route.ts` |
 | `DELETE` | `/api/browser-workspaces/:workspaceId/tabs/:tabIndex` | `DELETE /api/browser-workspaces/:workspaceId/tabs/:tabIndex` | `app/api/browser-workspaces/[workspaceId]/tabs/[tabIndex]/route.ts` |
 | `POST` | `/api/browser-workspaces/:workspaceId/tabs/:tabIndex/activate` | `POST /api/browser-workspaces/:workspaceId/tabs/:tabIndex/activate` | `app/api/browser-workspaces/[workspaceId]/tabs/[tabIndex]/activate/route.ts` |
+| `GET` | `/api/butter-v2/:preview/:buildId/*asset` |  | `app/api/butter-v2/[preview]/[buildId]/[...asset]/route.ts` |
 | `POST` | `/api/butter-v2/preview` |  | `app/api/butter-v2/preview/route.ts` |
 | `POST` | `/api/chat-cancel` | `POST /api/chat-cancel` | `app/api/chat-cancel/route.ts` |
 | `POST` | `/api/chat-sdk` | `POST /api/chat-sdk` | `app/api/chat-sdk/route.ts` |

@@ -93,8 +93,8 @@ test("a new comment reveals elapsed seconds while its timestamp reads Just now",
 test("event and grouped update timestamps reveal long-form tooltips on hover", async ({ page }) => {
 	await page.setViewportSize({ width: 1800, height: 1100 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto(appUrl("/components/blocks/jira-work-item"));
-	await page.getByRole("button", { name: "Open Project butter session" }).click();
+	await page.goto(appUrl("/components/blocks/jira-work-item#project-butter"));
+	await page.locator("#project-butter").getByRole("button", { name: "Full screen", exact: true }).click();
 
 	const activity = page.getByRole("region", { name: "Activity" });
 	const filter = activity.getByRole("button", { name: "Filter activity" });
@@ -106,7 +106,7 @@ test("event and grouped update timestamps reveal long-form tooltips on hover", a
 	if (await filter.getAttribute("aria-expanded") === "true") await page.keyboard.press("Escape");
 
 	const rows = [
-		{ body: activity.locator('[data-jira-activity-entry-id="butter-source-created"] p'), label: "21d", expandable: false },
+		{ body: activity.getByRole("paragraph").filter({ hasText: "Dev Rana created this work item" }), label: "21d", expandable: false },
 		{ body: activity.getByRole("button", { name: /Dev Rana updated the status/ }).first().locator(".."), label: /^\d+d$/u, expandable: true },
 		{ body: activity.locator("[data-project-butter-update-group] > div").first(), label: /^\d+d$/u, expandable: true },
 	];
