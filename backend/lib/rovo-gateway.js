@@ -164,7 +164,7 @@ async function acquirePort({
  * @param {number} [params.timeoutMs] - Max time to wait for chat-turn acquisition before timeout
  * @param {string} [params.sessionId] - Optional Serve session to restore before streaming
  * @param {AbortSignal} [params.signal] - Optional signal to abort the stream (e.g. on client disconnect)
- * @param {(port: number) => void} [params.onPortAcquired] - Called once with the resolved port after acquisition
+ * @param {(port: number) => void | Promise<unknown>} [params.onPortAcquired] - Called once with the resolved port after acquisition; awaited before the message is queued
  * @param {boolean} [params.failOnError] - Reject on non-409 stream errors instead of writing inline warning text
  * @param {(stage: string, details?: object) => void} [params.onTimingStage] - Optional callback for low-level timing milestones
  * @param {number} [params.port] - Reuse an existing reserved port instead of acquiring one
@@ -252,7 +252,8 @@ async function streamViaRovo({
 		}
 
 		if (typeof onPortAcquired === "function") {
-			onPortAcquired(handle.port);
+			// Awaited: the caller may prepare the port (the thread's session) before the message is queued.
+			await onPortAcquired(handle.port);
 		}
 	} catch (callbackError) {
 		// Thrown before the stream's own cleanup is in place: the lease still ends.

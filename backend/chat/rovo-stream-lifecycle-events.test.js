@@ -21,14 +21,14 @@ function createStageTraceHarness() {
 	};
 }
 
-test("handleRovoStreamPortAcquired records port state, syncs the thread, and marks trace", () => {
+test("handleRovoStreamPortAcquired records port state, syncs the thread, and marks trace", async () => {
 	const activeRequests = new Map();
 	const abortController = new AbortController();
 	const syncCalls = [];
 	const { marks, stageTrace } = createStageTraceHarness();
 	let resolvedPort = null;
 
-	const handled = handleRovoStreamPortAcquired(43123, {
+	const handled = await handleRovoStreamPortAcquired(43123, {
 		abortController,
 		activeRequests,
 		onResolvedRovoPort: (port) => {
@@ -49,19 +49,19 @@ test("handleRovoStreamPortAcquired records port state, syncs the thread, and mar
 		abortController,
 	});
 	assert.deepEqual(syncCalls, [
-		["thread-1", 43123, { sessionMode: "persistent" }],
+		["thread-1", 43123, { beforeTurn: true, sessionMode: "persistent" }],
 	]);
 	assert.deepEqual(marks, [
 		{ stage: "stream_port_acquired", details: { port: 43123 } },
 	]);
 });
 
-test("handleRovoStreamPortAcquired ignores invalid ports", () => {
+test("handleRovoStreamPortAcquired ignores invalid ports", async () => {
 	const activeRequests = new Map();
 	const { marks, stageTrace } = createStageTraceHarness();
 	let resolvedPort = null;
 
-	const handled = handleRovoStreamPortAcquired(0, {
+	const handled = await handleRovoStreamPortAcquired(0, {
 		activeRequests,
 		onResolvedRovoPort: (port) => {
 			resolvedPort = port;
@@ -79,13 +79,13 @@ test("handleRovoStreamPortAcquired ignores invalid ports", () => {
 	assert.deepEqual(marks, []);
 });
 
-test("handleRovoStreamPortAcquired marks trace without syncing when no thread is active", () => {
+test("handleRovoStreamPortAcquired marks trace without syncing when no thread is active", async () => {
 	const activeRequests = new Map();
 	const syncCalls = [];
 	const { marks, stageTrace } = createStageTraceHarness();
 	let resolvedPort = null;
 
-	const handled = handleRovoStreamPortAcquired(43124, {
+	const handled = await handleRovoStreamPortAcquired(43124, {
 		activeRequests,
 		onResolvedRovoPort: (port) => {
 			resolvedPort = port;
@@ -111,7 +111,7 @@ test("handleRovoStreamPortAcquired logs thread sync failures without throwing", 
 	const warnCalls = [];
 	const { stageTrace } = createStageTraceHarness();
 
-	const handled = handleRovoStreamPortAcquired(43125, {
+	const handled = await handleRovoStreamPortAcquired(43125, {
 		abortController: new AbortController(),
 		activeRequests: new Map(),
 		logger: {
@@ -125,7 +125,6 @@ test("handleRovoStreamPortAcquired logs thread sync failures without throwing", 
 		},
 		threadId: "thread-1",
 	});
-	await Promise.resolve();
 
 	assert.equal(handled, true);
 	assert.deepEqual(warnCalls, [
@@ -137,6 +136,60 @@ test("handleRovoStreamPortAcquired logs thread sync failures without throwing", 
 				error: "sync failed",
 			},
 		],
+	]);
+});
+
+test("a new turn waits for the thread's session before the message is queued", async () => {
+	// Regression: the sync was fire-and-forget, so the message was queued into whichever
+	// session the port still had, the previous thread's.
+	const { stageTrace } = createStageTraceHarness();
+	const order = [];
+	let finishSync;
+
+	const acquired = handleRovoStreamPortAcquired(43127, {
+		abortController: new AbortController(),
+		activeRequests: new Map(),
+		onResolvedRovoPort: () => {},
+		sessionMode: "persistent",
+		stageTrace,
+		syncRovoAppThreadSessionFromCurrentPort: () =>
+			new Promise((resolve) => {
+				finishSync = () => {
+					order.push("session ready");
+					resolve();
+				};
+			}),
+		threadId: "thread-1",
+	}).then(() => order.push("port handed to the turn"));
+
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(order, []);
+	finishSync();
+	await acquired;
+	assert.deepEqual(order, ["session ready", "port handed to the turn"]);
+});
+
+test("a turn continuing a paused tool call keeps the port's session and does not wait", async () => {
+	const { stageTrace } = createStageTraceHarness();
+	const syncCalls = [];
+
+	const handled = await handleRovoStreamPortAcquired(43128, {
+		abortController: new AbortController(),
+		activeRequests: new Map(),
+		continuesPausedTurn: true,
+		onResolvedRovoPort: () => {},
+		sessionMode: "persistent",
+		stageTrace,
+		syncRovoAppThreadSessionFromCurrentPort: (...args) => {
+			syncCalls.push(args);
+			return new Promise(() => {});
+		},
+		threadId: "thread-1",
+	});
+
+	assert.equal(handled, true);
+	assert.deepEqual(syncCalls, [
+		["thread-1", 43128, { beforeTurn: false, sessionMode: "persistent" }],
 	]);
 });
 

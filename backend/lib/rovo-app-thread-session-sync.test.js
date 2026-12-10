@@ -214,6 +214,50 @@ test("syncRovoAppThreadSessionFromCurrentPort persists the current session and r
 	]);
 });
 
+test("before a turn, a thread without a session gets its own instead of the port's current one", async () => {
+	// Regression: a new thread adopted the port's current session, the previous thread's,
+	// so its first Rovo turn saw that thread's history.
+	const { calls, sync } = createHarness({
+		threads: [["thread-2", { id: "thread-2", title: "Second chat" }]],
+		ensureRovoSessionResult: { sessionId: "fresh-session" },
+		getCurrentRovoSessionResult: { sessionId: "previous-thread-session" },
+	});
+
+	const result = await sync.syncRovoAppThreadSessionFromCurrentPort("thread-2", 8002, {
+		beforeTurn: true,
+	});
+
+	assert.equal(result.sessionId, "fresh-session");
+	assert.deepEqual(calls, [
+		["getThread", "thread-2"],
+		[
+			"ensureRovoSession",
+			8002,
+			{ sessionId: null, customTitle: "Second chat", timeoutMs: 5_000 },
+		],
+		[
+			"updateThread",
+			"thread-2",
+			{ sessionId: "fresh-session", sessionMode: "persistent" },
+		],
+	]);
+});
+
+test("before a turn, a thread with a session keeps it whatever the port's current session is", async () => {
+	const thread = { id: "thread-1", sessionId: "own-session", sessionMode: "persistent" };
+	const { calls, sync } = createHarness({
+		threads: [["thread-1", thread]],
+		getCurrentRovoSessionResult: { sessionId: "previous-thread-session" },
+	});
+
+	const result = await sync.syncRovoAppThreadSessionFromCurrentPort("thread-1", 8002, {
+		beforeTurn: true,
+	});
+
+	assert.deepEqual(result, thread);
+	assert.deepEqual(calls, [["getThread", "thread-1"]]);
+});
+
 test("syncRovoAppThreadSessionFromCurrentPort falls back to ensure when reading current session fails", async () => {
 	const failure = new Error("session endpoint down");
 	const { calls, sync } = createHarness({
