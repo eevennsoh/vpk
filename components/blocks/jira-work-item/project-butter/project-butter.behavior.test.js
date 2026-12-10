@@ -6,9 +6,9 @@ const { renderComponent } = require("../../../../scripts/lib/render-component.js
 const { JIRA_WORK_ITEM_DETAIL } = require("../../../../app/data/details/blocks/jira-work-item.ts");
 const { reorderProjectButterPanels, PROJECT_BUTTER_PANEL_ORDER } = require("./panel-order.ts");
 
-test("continuing an agent sends the selected session and draft to its reply", async () => {
+test("mentioning an agent lists its sessions newest first and routes the draft directly", async () => {
 	const opened = [], previews = [];
-	const sessions = ["First session", "Second session"].map((title, index) => ({ id: `session-${index}`, title, agent: { id: "claude", name: "Claude" }, host: "cloud", state: "complete", timeLabel: "2h" }));
+	const sessions = ["Older session", "Latest session"].map((title, index) => ({ id: `session-${index}`, title, agent: { id: "claude", name: "Claude" }, host: "cloud", state: "complete", timeLabel: "2h", invokedAtMs: index + 1 }));
 	const view = await renderComponent({
 		entry: "components/blocks/jira-work-item/project-butter/project-butter-comment-bar.tsx",
 		exportName: "ProjectButterCommentBar",
@@ -22,16 +22,16 @@ test("continuing an agent sends the selected session and draft to its reply", as
 			"@/components/blocks/jira-work-item/project-butter/use-comment-bar-visibility": `import { useRef } from "react"; export function useCommentBarVisibility() { return { barRef: useRef(null), elevated: false, inActivity: true, revealActivity() {} }; }`,
 		},
 	});
+	const choices = () => Array.from(view.getByRole("list", { name: "Choose a session" }).children, (row) => row.querySelector("button")?.textContent.trim());
 	await view.click(view.getByRole("button", { name: "Mention Claude" }));
-	assert.deepEqual([view.queryByRole("option", { name: /Continue in existing session/u }) === null, previews.at(-1)], [true, "session-0"], "one session needs no picker, and highlighting it previews it in the feed");
-	await view.click(view.getByRole("option", { name: "Continue in “First session”" }));
-	assert.equal(view.container.querySelector('[data-testid="agent-session-row-session-0"]') === null, true);
+	assert.deepEqual(choices(), ["Older session", "Start a new session"]);
+	assert.equal(previews.at(-1), "session-0");
+	await view.click(view.getByRole("button", { name: "Older session" }));
 	assert.deepEqual(opened, [["session-0", "@Claude follow up"]]);
-
 	await view.rerender({ active: true, activityRows: "feed", content: { commentDraft: "@Claude follow up", setCommentDraft() {} }, empty: true, onReplyToSession: (session, draft) => { opened.push([session.id, draft]); return true; }, onPreviewSession() {}, onStartAgent() {}, sessions, sidePanel: false });
 	await view.click(view.getByRole("button", { name: "Mention Claude" }));
-	await view.click(view.getByRole("option", { name: /Continue in existing session/u }));
-	await view.click(view.getByRole("button", { name: /Second session/u }));
+	assert.deepEqual(choices(), ["Latest session", "Older session", "Start a new session"]);
+	await view.click(view.getByRole("button", { name: "Latest session" }));
 	assert.deepEqual(opened[1], ["session-1", "@Claude follow up"]);
 });
 

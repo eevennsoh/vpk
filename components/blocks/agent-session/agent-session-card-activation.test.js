@@ -281,6 +281,8 @@ test("session cards show the correct hover and selection surfaces", async () => 
 		assert.equal(article().classList.contains("bg-bg-selected"), true);
 		await render({ item, onView() {}, hoverTone: "menu" });
 		assert.equal(article().classList.contains("hover:bg-bg-neutral-subtle-hovered"), true);
+		await render({ item, onView() {}, hoverTone: "menu", isSelected: false });
+		assert.equal(article().classList.contains("hover:bg-bg-neutral-subtle-hovered"), false);
 	});
 });
 

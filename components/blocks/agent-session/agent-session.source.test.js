@@ -813,7 +813,7 @@ test("a card body click toggles a single selected session on the selected token"
 	assert.match(INDEX_SOURCE, /isSelected=\{item\.id === selectedItemId\}/u);
 	assert.match(
 		CARD_SOURCE,
-		/const showSelectedFill = isMarked \|\| \(isSelected && mark == null\);/u,
+		/const showSelectedFill = isMarked \|\| \(isSelected === true && mark == null\);/u,
 	);
 	assert.match(CARD_SOURCE, /data-selected=\{isSelected \|\| undefined\}/u);
 	assert.match(CARD_SOURCE, /aria-current=\{isSelected \? "true" : undefined\}/u);

@@ -25,7 +25,6 @@ test("session replies render without uncached promise warnings", async ({ page }
 	page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
 	const editor = await openGalleryCommentEditor(page);
 	await mentionGalleryClaude(page);
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await expect(page.getByRole("list", { name: "Choose a session" })).toBeVisible();
 	await editor.press("Enter");
 	const reply = editor;
@@ -36,16 +35,14 @@ test("session replies render without uncached promise warnings", async ({ page }
 	expect(errors.filter((message) => message.includes("uncached promise"))).toEqual([]);
 });
 
-test("gallery Claude mentions offer the existing completed session", async ({ page }) => {
+test("gallery Claude mentions list existing sessions newest first, then offer a new session", async ({ page }) => {
 	const editor = await openGalleryCommentEditor(page);
 	await mentionGalleryClaude(page);
-	const choices = page.getByRole("listbox", { name: "Choose agent session" });
-	await expect(choices.getByRole("option")).toHaveText(["Continue in existing session", "Start a new session"]);
+	const choices = page.getByRole("list", { name: "Choose a session" });
+	await expect(choices.getByRole("listitem")).toHaveCount(3);
+	await expect(choices.getByRole("button", { name: /Summarize onboarding feedback|Rewrite the incident postmortem|Start a new session/ })).toHaveText(["Summarize onboarding feedback", "Rewrite the incident postmortem", "Start a new session"]);
 	await editor.pressSequentially(" Review the remaining action items");
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	const sessions = page.getByRole("list", { name: "Choose a session" });
-	await expect(sessions.getByRole("button", { name: /Summarize onboarding feedback/ })).toBeVisible();
-	await sessions.getByRole("button", { name: /Rewrite the incident postmortem/ }).click();
+	await choices.getByRole("button", { name: /Rewrite the incident postmortem/ }).click();
 	await expect(editor).toContainText("Review the remaining action items");
 	await expect(page.getByTestId("reply-target-chip")).toContainText("Rewrite the incident postmortem");
 });
@@ -55,7 +52,6 @@ test("continuing a session retains the draft in the bottom composer", async ({ p
 	const editor = await openGalleryCommentEditor(page);
 	await mentionGalleryClaude(page);
 	await editor.pressSequentially(" Review the action items");
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await expect(page.getByRole("list", { name: "Choose a session" })).toBeVisible();
 	await editor.press("Enter");
 	await expect(editor).toBeFocused();
@@ -78,7 +74,6 @@ test("session previews match comment hover and mask the timeline behind reply co
 	await page.keyboard.press("m");
 	await page.getByRole("textbox", { name: "Comment editor" }).pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	const session = page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Rewrite the incident postmortem/ });
 	await session.hover();
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-claude-postmortem"]');
@@ -106,7 +101,6 @@ test("session preview scroll moves smoothly to the selected activity", async ({ 
 	await page.keyboard.press("m");
 	await page.getByRole("textbox", { name: "Comment editor" }).pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	const session = page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Rewrite the incident postmortem/ });
 	const samples = page.evaluate(() => new Promise<number[]>((resolve) => {
 		const feed = document.querySelector<HTMLElement>("[data-project-butter-activity-feed]");
@@ -139,64 +133,43 @@ test("session preview scroll moves smoothly to the selected activity", async ({ 
 	expect(stopped.after).toBe(stopped.before);
 });
 
-test("gallery Claude session choices support multiple sessions and Back", async ({ page }) => {
+test("the keyboard can start a new session and select it from the top of the picker", async ({ page }) => {
 	const editor = await openGalleryCommentEditor(page);
 	await mentionGalleryClaude(page);
-	const choices = page.getByRole("listbox", { name: "Choose agent session" });
-	await choices.getByRole("option", { name: "Start a new session" }).click();
+	const choices = page.getByRole("list", { name: "Choose a session" });
+	await choices.getByRole("button", { name: "Summarize onboarding feedback" }).hover();
+	await editor.press("ArrowUp");
+	await expect(choices.getByRole("button", { name: "Start a new session" })).toHaveAttribute("aria-current", "true");
+	await editor.press("Enter");
+	await expect(choices).toHaveCount(0);
+	await expect(editor).toBeFocused();
 	await editor.pressSequentially(" A second Claude review");
 	await editor.press("Enter");
 	await page.keyboard.press("m");
 	await mentionGalleryClaude(page);
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	const sessions = page.getByRole("list", { name: "Choose a session" });
-	await expect(sessions.locator("article")).toHaveCount(3);
-	await expect(sessions.locator("article").filter({ hasText: "Rewrite the incident postmortem" })).toContainText("Complete");
-	const targetMenu = page.locator("[data-project-butter-session-target-menu]");
-	const back = targetMenu.getByRole("button", { name: "Back", exact: true });
-	await sessions.locator("article").first().hover();
-	await expect(sessions.locator("article").first()).toHaveAttribute("data-selected", "true");
-	await editor.focus();
-	await editor.press("ArrowUp");
-	await expect(back).toBeFocused();
-	await page.keyboard.press("ArrowDown");
-	await expect(editor).toBeFocused();
-	await expect(sessions.locator("article").first()).toHaveAttribute("data-selected", "true");
-	await editor.press("ArrowUp");
-	await page.keyboard.press("Enter");
-	await expect(choices).toBeVisible();
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await targetMenu.getByRole("button", { name: "Back", exact: true }).click();
-	await expect(choices).toBeVisible();
-	await expect(editor).toContainText("Claude");
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await targetMenu.getByRole("button", { name: "Back", exact: true }).focus();
-	await page.keyboard.press("Enter");
-	await expect(choices).toBeVisible();
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await editor.press("ArrowLeft");
-	await expect(choices).toBeVisible();
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await editor.press("Escape");
-	await expect(choices).toBeVisible();
-	await expect(editor).toContainText("Claude");
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await sessions.getByRole("button", { name: /A second Claude review/ }).click();
-	await expect(page.getByTestId("reply-target-chip")).toContainText("A second Claude review");
+	await expect(choices.getByRole("listitem")).toHaveCount(4);
+	await expect(choices.getByRole("listitem").first()).toContainText("A second Claude review");
+	await expect(choices.locator("article").filter({ hasText: "Rewrite the incident postmortem" })).toContainText("Complete");
+	await choices.getByRole("button", { name: "Start a new session" }).hover();
+	await editor.press("ArrowDown");
+	await expect(choices.locator('article[data-selected="true"]')).toContainText("A second Claude review");
+	await editor.press("Enter");
+	await expect(choices).toHaveCount(0);
+	await expect(page.getByTestId("reply-target-chip")).toBeVisible();
 });
 
 test("keyboard navigation scrolls the selected session into view", async ({ page }) => {
 	const editor = await openGalleryCommentEditor(page);
 	for (let index = 0; index < 5; index++) {
 		await mentionGalleryClaude(page);
-		await page.getByRole("option", { name: "Start a new session" }).click();
+		await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: "Start a new session" }).click();
 		await editor.pressSequentially(` Review item ${index}`);
 		await editor.press("Enter");
 		await page.keyboard.press("m");
 	}
 	await mentionGalleryClaude(page);
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	const sessions = page.getByRole("list", { name: "Choose a session" });
+	await sessions.getByRole("button").first().hover();
 	await expect(sessions.locator("article")).toHaveCount(7);
 	for (let index = 0; index < 6; index++) await editor.press("ArrowDown");
 	const selected = sessions.locator('article[data-selected="true"]');
@@ -433,12 +406,11 @@ test("agent mentions open an existing session or create a separate session", asy
 	await editor.press("Enter");
 	await expect(workItem.getByText("Check the timeout path", { exact: false }).first()).toBeVisible();
 	await mentionClaude();
-	const choices = workItem.getByRole("listbox", { name: "Choose agent session" });
-	await expect(workItem.locator("[data-project-butter-session-target-menu]").getByRole("button", { name: "Back" })).toHaveCount(0);
+	const choices = workItem.getByRole("list", { name: "Choose a session" });
+	const earlierSession = choices.getByRole("button", { name: "Check the timeout path" });
 	await expect(editor).toBeFocused();
 	await editor.pressSequentially(" What should I check next?");
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await page.getByRole("list", { name: "Choose a session" }).getByRole("button").first().click();
+	await earlierSession.click();
 	const chat = workItem.locator('[data-rovo-chat-placement="floating"]');
 	await expect(chat.getByText("@Claude Check the timeout path")).toBeVisible();
 	await expect(chat.getByRole("textbox", { name: "Chat message input" })).toHaveText("What should I check next?");
@@ -448,23 +420,22 @@ test("agent mentions open an existing session or create a separate session", asy
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
 	await editor.pressSequentially(" More context");
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await page.getByRole("list", { name: "Choose a session" }).getByRole("button").first().click();
+	await earlierSession.click();
 	await expect(chat.getByRole("textbox", { name: "Chat message input" })).toContainText("Existing chat draft");
 	await expect(chat.getByRole("textbox", { name: "Chat message input" })).toContainText("More context");
 	await expect(chat.getByRole("log").getByText("More context", { exact: true })).toHaveCount(0);
 	await revealComposer();
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await page.getByRole("list", { name: "Choose a session" }).getByRole("button").first().click();
+	await earlierSession.click();
 	await expect(chat.getByRole("textbox", { name: "Chat message input" })).toContainText("Existing chat draft");
 	await expect(chat.getByRole("textbox", { name: "Chat message input" })).toContainText("More context");
 	await chat.getByRole("button", { name: "Close", exact: true }).click();
 	if (await editor.isVisible()) await editor.press("Escape");
 	await mentionClaude();
 	await expect(choices).toBeVisible();
-	if (await choices.getByRole("option", { name: "Continue in existing session" }).getAttribute("aria-selected") === "true") await editor.press("ArrowDown");
+	await earlierSession.hover();
+	await editor.press("ArrowUp");
 	await editor.press("Enter");
 	await expect(editor).toBeFocused();
 	await editor.pressSequentially("Inspect retry behavior");
@@ -472,11 +443,9 @@ test("agent mentions open an existing session or create a separate session", asy
 	await expect(workItem.getByText("Inspect retry behavior", { exact: false }).first()).toBeVisible();
 	await mentionClaude();
 	await editor.pressSequentially(" Please revisit this");
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	const sessions = workItem.getByRole("list", { name: "Choose a session" });
-	await expect(sessions.locator("article")).toHaveCount(2);
-	const earlier = sessions.locator("article").filter({ hasText: "Check the timeout path" });
-	const later = sessions.locator("article").filter({ hasText: "Inspect retry behavior" });
+	await expect(choices.locator("article")).toHaveCount(2);
+	const earlier = choices.locator("article").filter({ hasText: "Check the timeout path" });
+	const later = choices.locator("article").filter({ hasText: "Inspect retry behavior" });
 	await expect(earlier).toContainText("Working");
 	await expect(earlier.getByRole("group", { name: "Claude, used by Venn" })).toBeVisible();
 	await earlier.hover();
@@ -520,7 +489,7 @@ for (const suffix of ["", " later"]) test(`Escape converts the mention to plain 
 	await page.keyboard.press("m");
 	await editor.pressSequentially("Please ask ");
 	await insertClaude();
-	const choices = workItem.getByRole("listbox", { name: "Choose agent session" });
+	const choices = workItem.getByRole("list", { name: "Choose a session" });
 	await expect(choices).toBeVisible();
 	if (suffix) await editor.pressSequentially(suffix);
 	await editor.press("Escape");
@@ -558,8 +527,7 @@ test("Enter sends the prefilled chat draft only after the user presses it", asyn
 	await editor.press("Enter");
 	await mentionClaude();
 	await editor.pressSequentially(" Please check status");
-	await workItem.getByRole("option", { name: "Continue in existing session" }).click();
-	await page.getByRole("list", { name: "Choose a session" }).getByRole("button").first().click();
+	await workItem.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: "First task" }).click();
 	const chatInput = workItem.locator('[data-rovo-chat-placement="floating"]').getByRole("textbox", { name: "Chat message input" });
 	await expect(chatInput).toContainText("Please check status");
 	expect(sentBody).toBe("");
@@ -593,11 +561,8 @@ test("continuing a mention-only session opens chat without starting a turn", asy
 	await mentionCursor();
 	await editor.press("Enter");
 	await mentionCursor();
-	const choices = workItem.getByRole("listbox", { name: "Choose agent session" });
-	const continueOption = choices.getByRole("option", { name: "Continue in existing session" });
-	await expect(continueOption).toBeVisible();
-	if (await continueOption.getAttribute("aria-selected") !== "true") await editor.press("ArrowUp");
-	await editor.press("Enter");
+	const choices = workItem.getByRole("list", { name: "Choose a session" });
+	await choices.getByRole("button").first().hover();
 	await editor.press("Enter");
 	const chat = workItem.locator('[data-rovo-chat-placement="floating"]');
 	await expect(chat.getByRole("textbox", { name: "Chat message input" })).toBeVisible();
@@ -640,8 +605,8 @@ test("a resumed session keeps its conversation after the user sends and reopens 
 	await mentionCursor();
 	await editor.press("Enter");
 	await mentionCursor();
-	await workItem.getByRole("option", { name: "Continue in existing session" }).click();
-	await page.getByRole("list", { name: "Choose a session" }).getByRole("button").first().click();
+	const choices = workItem.getByRole("list", { name: "Choose a session" });
+	await choices.getByRole("button").first().click();
 	const chat = workItem.locator('[data-rovo-chat-placement="floating"]');
 	const chatInput = chat.getByRole("textbox", { name: "Chat message input" });
 	await expect(chatInput).toBeVisible();
@@ -652,14 +617,13 @@ test("a resumed session keeps its conversation after the user sends and reopens 
 	const firstSaveResponse = await saved;
 	await chat.getByRole("button", { name: "Close", exact: true }).click();
 	await mentionCursor();
-	await workItem.getByRole("option", { name: "Start a new session" }).click();
+	await choices.getByRole("button", { name: "Start a new session" }).click();
 	await expect(workItem.getByText("New session", { exact: true })).toHaveCount(0);
-	await expect(workItem.getByRole("button", { name: "Choose agent session" })).toHaveCount(0);
+	await expect(choices).toHaveCount(0);
 	await editor.pressSequentially(" Second session task");
 	await editor.press("Enter");
 	await mentionCursor();
-	await workItem.getByRole("option", { name: "Continue in existing session" }).click();
-	await workItem.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Second session task/ }).click();
+	await choices.getByRole("button", { name: /Second session task/ }).click();
 	await expect(chat.getByRole("log").getByText("Please investigate the timeout")).toHaveCount(0);
 	await chatInput.fill("Second session message");
 	const secondSaved = page.waitForResponse((response) => response.request().method() === "PUT" && /\/api\/rovo\/threads\//u.test(response.url()) && (response.request().postData() ?? "").includes("Second session message") && response.ok());
@@ -672,9 +636,8 @@ test("a resumed session keeps its conversation after the user sends and reopens 
 	await editor.pressSequentially("@Cursor");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Cursor", exact: true }).click();
 	await editor.pressSequentially(" Follow up later");
-	await workItem.getByRole("option", { name: "Continue in existing session" }).click();
 	delayThread(firstThreadId);
-	await workItem.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Port confirmPaymentIntent/ }).click();
+	await choices.getByRole("button", { name: /Port confirmPaymentIntent/ }).click();
 	await expect.poll(() => openedThreads.at(-1)).toBe(firstThreadId);
 	await expect(chat).toHaveAttribute("inert", "");
 	await expect(page.getByRole("status").filter({ hasText: "Opening session" })).toBeVisible();
@@ -732,8 +695,7 @@ test("PAY-999 keeps Claude follow-ups in Venn's existing cloud session", async (
 		await editor.pressSequentially("@Claude");
 		await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
 		await editor.pressSequentially(` ${followUp}`);
-		await workItem.getByRole("option", { name: "Continue in existing session" }).click();
-		await page.getByRole("list", { name: "Choose a session" }).getByRole("button").first().click();
+		await workItem.getByRole("list", { name: "Choose a session" }).getByRole("button").first().click();
 		await expect(chatInput).toHaveText(followUp);
 		await expect(chat.getByRole("log").getByText(followUp, { exact: true })).toHaveCount(0);
 		expect(chatRequests).toHaveLength(index);
@@ -770,7 +732,7 @@ test("the work-item agent picker offers existing sessions and starts a separate 
 	await editor.pressSequentially(" Check timeout behavior");
 	await editor.press("Enter");
 	await mentionClaude();
-	await workItem.getByRole("option", { name: "Start a new session" }).click();
+	await workItem.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: "Start a new session" }).click();
 	await editor.pressSequentially(" Review retry behavior");
 	await editor.press("Enter");
 	// The Agents field picker expands Claude into its existing sessions, oldest first, then "Start a new session".
@@ -859,7 +821,7 @@ test("the board card picker continues a chosen session or creates a separate emp
 		await page.keyboard.press("m");
 		await editor.pressSequentially("@Claude");
 		await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-		if (index) await workItem.getByRole("option", { name: "Start a new session" }).click();
+		if (index) await workItem.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: "Start a new session" }).click();
 		await editor.pressSequentially(` ${prompt}`);
 		await editor.press("Enter");
 	}

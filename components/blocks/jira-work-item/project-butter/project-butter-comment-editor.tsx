@@ -26,6 +26,14 @@ function getTextWithoutAgentMention(editor: Editor, name: string): string {
 	}).trim();
 }
 
+function isBlankAgentInstruction(editor: Editor, name: string | undefined): boolean {
+	if (!name || editor.isEmpty) return false;
+	const { doc } = editor.state;
+	return doc.childCount === 1
+		&& !doc.firstChild?.content.content.some((node) => node.type.name === "hardBreak")
+		&& !getTextWithoutAgentMention(editor, name);
+}
+
 function removeReplyMention(tr: Transaction, previous: InsertedReplyMention) {
 	tr.doc.descendants((node, position) => {
 		if (node !== previous.node) return;
@@ -149,7 +157,14 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 				return false;
 			},
 			handleDOMEvents: {
-				beforeinput: () => { if (mentionHandoffPending) onHandoffInterrupt?.(); return false; },
+				beforeinput: (view, event) => {
+					if (mentionHandoffPending) onHandoffInterrupt?.();
+					if (
+						event.inputType === "insertText" && !event.isComposing && event.data?.trim() === ""
+						&& view.state.selection.empty && editor && isBlankAgentInstruction(editor, placeholderAgent)
+					) event.preventDefault();
+					return event.defaultPrevented;
+				},
 				paste: () => { if (mentionHandoffPending) onHandoffInterrupt?.(); return false; },
 				compositionstart: () => { if (mentionHandoffPending) onHandoffInterrupt?.(); return false; },
 			},
@@ -185,7 +200,7 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 			return {
 				isEmpty: editor.isEmpty,
 				canSubmit: Boolean(replyAgent ? getTextWithoutAgentMention(editor, replyAgent.name) : editor.getText().trim()),
-				showInstructionPlaceholder: Boolean(!editor.isEmpty && placeholderAgent && !getTextWithoutAgentMention(editor, placeholderAgent) && editor.state.doc.childCount === 1 && !editor.state.doc.firstChild?.content.content.some((node) => node.type.name === "hardBreak")),
+				showInstructionPlaceholder: isBlankAgentInstruction(editor, placeholderAgent),
 			};
 		},
 	});

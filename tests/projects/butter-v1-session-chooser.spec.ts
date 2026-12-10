@@ -10,7 +10,6 @@ test("the leading session mention is selected from the keyboard and removing it 
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
 	await editor.pressSequentially(" Please check this");
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Summarize onboarding feedback/ }).click();
 	await expect(page.getByTestId("reply-target-chip")).toBeVisible();
 	await expect(editor).toBeFocused();
@@ -62,7 +61,6 @@ test("owned session replies progress privately and can be added publicly", async
 	const editor = page.getByRole("textbox", { name: "Comment editor" });
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Summarize onboarding feedback/ }).click();
 	await editor.pressSequentially(" Please check this");
 	await editor.press("Enter");
@@ -127,7 +125,6 @@ test("session choices use the shared dropdown hover color for pointer and keyboa
 	const editor = page.getByRole("textbox", { name: "Comment editor" });
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	const sessions = page.getByRole("list", { name: "Choose a session" });
 	const activity = page.locator('[data-jira-activity-entry-id="invocation-butter-claude-onboarding-feedback"]');
 	await expect(activity).toHaveAttribute("data-active", "");
@@ -165,7 +162,6 @@ test("selecting a session keeps the draft in the sticky composer", async ({ page
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
 	await editor.pressSequentially(" Please check this");
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await editor.press("Enter");
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-claude-onboarding-feedback"]');
 	await expect(editor).toBeFocused();
@@ -188,7 +184,6 @@ test("selecting an existing session keeps the mention without enabling an empty 
 	const editor = page.getByRole("textbox", { name: "Comment editor" });
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Summarize onboarding feedback/ }).click();
 	await expect(editor.locator('[data-mention-category="subagent"]')).toHaveCount(1);
 	await expect(editor.locator('[data-mention-category="subagent"]')).toContainText("Claude");
@@ -213,7 +208,6 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) test(`an ackno
 	const editor = page.getByRole("textbox", { name: "Comment editor" });
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Summarize onboarding feedback/ }).click();
 	const reply = editor;
 	await reply.pressSequentially(" Please check this");
@@ -271,7 +265,6 @@ test("a submitted handoff does not prefill later manual replies", async ({ page 
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
 	await editor.pressSequentially(" Please check this instruction once");
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Rewrite the incident postmortem/ }).click();
 	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-claude-postmortem"]');
 	const reply = editor;
@@ -307,8 +300,8 @@ test("Backspace returns to session choices at the agent mention", async ({ page 
 	const editor = page.getByRole("textbox", { name: "Comment editor" });
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	const choices = page.getByRole("listbox", { name: "Choose agent session" });
-	await choices.getByRole("option", { name: "Start a new session" }).click();
+	const choices = page.getByRole("list", { name: "Choose a session" });
+	await choices.getByRole("button", { name: "Start a new session" }).click();
 	await editor.pressSequentially("abc");
 	await editor.press("Backspace");
 	await expect(editor).toContainText("ab");
@@ -319,11 +312,7 @@ test("Backspace returns to session choices at the agent mention", async ({ page 
 	await expect(choices).toBeVisible();
 	await expect(editor).toContainText("Claude");
 	await expect(editor).toBeFocused();
-	await choices.getByRole("option", { name: "Continue in existing session" }).click();
-	await expect(page.getByRole("list", { name: "Choose a session" })).toBeVisible();
-	await editor.press("Backspace");
-	await expect(choices).toBeVisible();
-	await expect(editor).toContainText("Claude");
+	await expect(choices.getByRole("button", { name: "Summarize onboarding feedback" })).toBeVisible();
 });
 
 test("duplicative sessions opens the work item directly", async ({ page }) => {
@@ -364,7 +353,6 @@ test("duplicative sessions opens the work item directly", async ({ page }) => {
 	const editor = workItem.getByRole("textbox", { name: "Comment editor" });
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await expect(page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Summarize onboarding feedback/ })).toBeVisible();
 	await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Rewrite the incident postmortem/ }).hover();
 	await expect(workItem.locator('[data-jira-activity-entry-id="invocation-butter-claude-postmortem"]')).toHaveAttribute("data-active", "");
@@ -380,10 +368,7 @@ test("duplicative sessions opens the work item directly", async ({ page }) => {
 		while (parent && !/(auto|scroll)/u.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
 		return parent?.scrollTop ?? 0;
 	})).toBeLessThan(olderPosition);
-	const back = workItem.getByRole("button", { name: "Back", exact: true });
-	await expect(back).toHaveCSS("height", "36px");
-	await expect(back).toHaveCSS("border-bottom-left-radius", "0px");
-	await expect(back).toHaveCSS("border-bottom-right-radius", "0px");
+	await expect(workItem.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: "Back", exact: true })).toHaveCount(0);
 	await page.getByRole("button", { name: "Open gallery" }).click();
 	await page.getByRole("button", { name: "Select Work item" }).click();
 	await expect(page.getByRole("region", { name: "Work item full screen view" }).getByRole("button", { name: "Expand Related work" })).toHaveAttribute("aria-expanded", "false");
@@ -398,7 +383,6 @@ test("hovering sessions animates the activity scroll in the duplicative sessions
 	const editor = page.getByRole("textbox", { name: "Comment editor" });
 	await editor.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	const chooser = page.getByRole("list", { name: "Choose a session" });
 	const sampleScroll = () => page.evaluate(() => new Promise<number[]>((resolve) => {
 		let root = document.querySelector<HTMLElement>("[data-project-butter-activity-feed]")?.parentElement;
