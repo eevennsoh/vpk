@@ -36,8 +36,8 @@ turns to Rovo when available and otherwise falls back to AI Gateway.
 
 - `app/` - Next.js App Router routes, providers, and dev proxy handlers
 - `backend/` - Express production runtime and API handlers
-- `components/projects/` - ADS-themed feature surfaces (admin, agents, confluence, jira, rovo, rovo-button, rovo-floating-chat, search, sidebar-chat)
-- `components/blocks/` - standalone block surfaces (agent-progress, answer-card, approval-card, chat, chat-composer, chatbot, chatgpt, cursor, dashboard, data-table, discovery-gallery, figma-demo, generative, generative-card, kanban-sprint, login, make-artifact, make-gallery, make-grid, make-item, make-page, product-sidebar, prompt-gallery, question-card, setting-dialog, sidebar, sidebar-rail, signup, terminal-switch, time-tracker, top-navigation, visual-waveform, work-item-detail, work-item-widget, workflow)
+- `components/projects/` - ADS-themed feature surfaces (current list: `.agents/knowledge/repo-map.json`)
+- `components/blocks/` - standalone block surfaces (current list: `.agents/knowledge/repo-map.json`)
 - `components/charts/` - chart components (area, bar, data, line, pie, radar, radial, tooltip)
 - `components/ui/` - shared shadcn/Base UI primitives
 - `components/website/` - component documentation and demo site
@@ -47,7 +47,7 @@ turns to Rovo when available and otherwise falls back to AI Gateway.
 - `.agents/` - canonical source for rules, skills, agents, docs, and hooks
 - `.cursor/`, `.claude/`, `.codex/`, `.rovo/` - provider config plus symlinks to the `.agents/` folders each provider reads
 
-See `## Appendix -> Detailed Directory Structure` for expanded layout.
+Generated directory map: `.agents/knowledge/repo-map.json`.
 
 ## Component Topology
 
@@ -85,4 +85,4 @@ Common routes:
 - `/preview/projects/[slug]` -> `app/preview/projects/[slug]/`
 - `/[category]` -> `app/[category]/page.tsx`
 
-See `## Appendix -> Full Route Mapping` for the complete table.
+Full route ownership: `.agents/knowledge/repo-map.json` (`appPages.pages[].primaryOwner`), or `pnpm control-vpk where <path|slug>`.

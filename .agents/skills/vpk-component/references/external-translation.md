@@ -95,4 +95,5 @@ relevant ADS accessibility analysis. Finish with a residual import search for
 the removed source component or package.
 
 All project directories, including `components/ui-custom/**`, are type-checked;
-the repository TypeScript configuration excludes only `node_modules`.
+the repository TypeScript configuration excludes only dependencies, build
+output and vendored code (`tsconfig.json` lists them).

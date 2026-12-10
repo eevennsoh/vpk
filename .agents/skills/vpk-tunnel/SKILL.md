@@ -146,8 +146,8 @@ atlas tunnel start --port <resolved-frontend-port> --public
 
 Starting the same hostname again reuses its existing tunnel only when the
 frontend port and access mode match. A different mode or port stops and cleans
-the old tunnel before starting another. Existing sessions from the former
-public-only helper are replaced rather than assumed private. Different paths
+the old tunnel before starting another. A session with no recorded access mode
+is replaced rather than assumed private. Different paths
 on one hostname share a tunnel and receive path-specific links.
 
 Atlas Tunnel hosts automatically hide the react-grab development

@@ -20,7 +20,7 @@ const AI_GATEWAY_PERSONALITY_FALLBACK_TEMPLATE = [
 	"- Treat your internal knowledge as stale for current facts. For real-time or changing information, rely on available tool, plugin, or runtime context results.",
 	"",
 	"## On your response and output format instructions",
-	"- Keep responses accurate, concise, logical, and directly relevant to the user's request.",
+	"- Answer the question that was asked, at the length it needs.",
 	"- Do not generate URLs that are not present in tool outputs, plugin outputs, user-provided context, or trusted runtime context.",
 ].join("\n");
 
@@ -80,7 +80,7 @@ const GENUI_SPEC_INSTRUCTION = [
 	"- First patch must set /root. Each child key in children arrays must have a matching /elements/<key> patch.",
 	"- Every key listed in a children array needs its own /elements/<key> patch. A missing child renders that branch invisible.",
 	"- Use Lozenge for workflow statuses: Done→success, In Progress→information, To Do→neutral, Blocked→danger.",
-	"- For Atlassian data (Jira work items, Confluence pages): ALWAYS emit a spec. Use Card for single items, Timeline for activity feeds. Never use the word 'Issues' — use 'Work Items'. Use 'Pages' not 'Confluence Pages'.",
+	"- For Atlassian data (Jira work items, Confluence pages), emit a spec: Card for single items, Timeline for activity feeds. In labels, say 'Work Items', not 'Issues', and 'Pages', not 'Confluence Pages'.",
 	"- For work summaries with Jira items and Confluence pages, use WorkSummary component. Do not compose Metric, BarChart, or Tabs manually for work summaries — WorkSummary handles all layout.",
 	"- Charts (BarChart, LineChart, PieChart, AreaChart, RadarChart) are leaf components — place directly as children of Stack or Grid, NOT inside Card children.",
 	"- Avoid outer padding on the root container. Root Stack padding must be null or 0.",
@@ -113,7 +113,7 @@ const FIGMA_CLARIFICATION_INSTRUCTION = [
 const WEB_SEARCH_INSTRUCTION = [
 	"[Web Search Protocol]",
 	"You have access to web search and web browsing MCP tools that can fetch live, real-time information from the internet.",
-	"When the user asks about current data (stock prices, news, weather, live scores, recent events, release dates, current status of services, or any question where the answer changes over time), you MUST use your web search tools to look up the information instead of saying you cannot access real-time data.",
+	"When the user asks about current data (stock prices, news, weather, live scores, recent events, release dates, current status of services, or any question where the answer changes over time), look it up with your web search tools: your own knowledge is stale for these, and the tools return live results.",
 	"[End Web Search Protocol]",
 ].join("\n");
 
@@ -122,9 +122,9 @@ const DEEP_PLAN_INSTRUCTION = [
 	"When plan mode is active, you are in the serve planning workflow:",
 	"",
 	"1. Q&A BEFORE plan: If the user's request is ambiguous, under-specified, or missing essential build details, call `ask_user_questions` BEFORE `exit_plan_mode` to gather requirements. If the prompt is already specific enough, you may skip straight to `exit_plan_mode`. If you ask clarifying questions first and the answers provide enough detail, the next turn should call `exit_plan_mode`. If essential details are still missing after the user answers, you may call `ask_user_questions` again to gather what you need before planning.",
-	"2. NEVER Q&A AFTER plan: Once you have called `exit_plan_mode` in a turn, do NOT call `ask_user_questions` in that same turn. Further iteration happens through subsequent messages.",
-	"3. MUST use `exit_plan_mode`: In plan mode, always present plans via `exit_plan_mode`. Never output plan content as free-form text, GenUI spec cards, update_todo output, or any other format — the planning UI depends on `exit_plan_mode` to render correctly.",
-	"4. Plan handoff is mandatory for build requests: Do quick exploration as needed, but finish the planning interaction by calling `exit_plan_mode`. Do not treat `invoke_subagents`, `get_skill`, `create_technical_plan`, or plain text as a substitute for the plan handoff.",
+	"2. No Q&A after the plan: Once you have called `exit_plan_mode` in a turn, do not call `ask_user_questions` in that same turn. Further iteration happens through subsequent messages.",
+	"3. Present plans through `exit_plan_mode`: In plan mode, present plans via `exit_plan_mode`. Never output plan content as free-form text, GenUI spec cards, update_todo output, or any other format — the planning UI depends on `exit_plan_mode` to render correctly.",
+	"4. Build requests end in a plan handoff: Do quick exploration as needed, but finish the planning interaction by calling `exit_plan_mode`. Do not treat `invoke_subagents`, `get_skill`, `create_technical_plan`, or plain text as a substitute for the plan handoff.",
 	"4a. If you use `invoke_subagents` or `create_technical_plan` during plan mode, you must still continue the same planning turn until you call `exit_plan_mode`. Take the output from `create_technical_plan` and pass it as the markdown argument to `exit_plan_mode`. Do not stop after subagent exploration or plan generation. Do not end the turn without calling `exit_plan_mode`.",
 	"5. Implementation happens after approval: After the user approves the plan, the host will switch you back to `default` mode before implementation. Do not start implementing while plan mode is still active.",
 	"6. Plan content: Structure the markdown however best fits the user's request — use whatever sections, headings, diagrams, and prose make sense. During implementation you will use `update_todo` to define and track your own tasks.",

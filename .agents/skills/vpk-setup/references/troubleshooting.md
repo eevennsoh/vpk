@@ -1,6 +1,6 @@
 # Setup Troubleshooting
 
-Moved from `SKILL.md`: the full symptom-to-fix table for first-time setup, Rovo Serve, AI Gateway, ports, and voice mode.
+The full symptom-to-fix table for first-time setup, Rovo Serve, AI Gateway, ports, and voice mode.
 
 ## Symptom Table
 
@@ -20,7 +20,7 @@ Moved from `SKILL.md`: the full symptom-to-fix table for first-time setup, Rovo 
 | "Missing credentials" when curling port 8000 | Port 8000 is Rovo Serve (not the VPK backend). Use `curl -H "Authorization: Bearer $ROVO_SESSION_TOKEN" http://localhost:8000/...` or use the backend port from `.dev-backend-port` instead. |
 | No AI response (Rovo) | Verify `pnpm run rovo` is running and Rovo Serve started successfully |
 | No AI response (AI Gateway-backed route) | Verify the AI Gateway URLs, ASAP credentials, and use case fields are set in `.env.local` |
-| **Mismatched ASAP KID** | **You generated timestamp twice! Regenerate with single timestamp** |
+| Mismatched ASAP KID | `key generate` and `key save` used different timestamps. Regenerate both with one `TIMESTAMP`. |
 | "Model Id [X] not found" | Model not whitelisted. Run `atlas ml aigateway usecase view --id YOUR-USE-CASE-ID -e stg-west` |
 | Bedrock 403 while OpenAI works | Pull latest branch and confirm `backend/lib/ai-gateway-helpers.js` does **not** rewrite Bedrock URL; restart backend |
 | Want to switch models | See [Model Switching Guide](guide-model-switch.md) |

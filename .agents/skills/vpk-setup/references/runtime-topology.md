@@ -1,6 +1,6 @@
 # Runtime Topology and Ports
 
-Moved from `SKILL.md`: how `pnpm run rovo` and the tmux launchers lay out Rovo Serve, Express, and Next.js, how Rovo instances are reused, and how dev-server ports are discovered per worktree.
+How `pnpm run rovo` and the tmux launchers lay out Rovo Serve, Express, and Next.js, how Rovo instances are reused, and how dev-server ports are discovered per worktree.
 
 ## Runtime Topology
 

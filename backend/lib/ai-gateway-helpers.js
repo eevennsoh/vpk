@@ -552,6 +552,8 @@ async function streamBedrockGatewayManualSse({ gatewayUrl, envVars, system, prom
 	let buffer = "";
 	let fullText = "";
 	const usage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
+	// Recorded so truncated (max_tokens) and refused turns can be counted apart from end_turn.
+	let stopReason = null;
 
 	const processLine = (line) => {
 		const trimmed = line.trim();
@@ -579,6 +581,9 @@ async function streamBedrockGatewayManualSse({ gatewayUrl, envVars, system, prom
 		}
 		if (parsed.type === "message_delta" && parsed.usage?.output_tokens) {
 			usage.outputTokens = parsed.usage.output_tokens;
+		}
+		if (parsed.type === "message_delta" && typeof parsed.delta?.stop_reason === "string") {
+			stopReason = parsed.delta.stop_reason;
 		}
 
 		if (parsed.type === "content_block_delta" && parsed.delta?.type === "text_delta") {
@@ -616,7 +621,16 @@ async function streamBedrockGatewayManualSse({ gatewayUrl, envVars, system, prom
 		"BEDROCK_SSE",
 		`Stream complete - ${fullText.length} chars, in=${usage.inputTokens} out=${usage.outputTokens} cacheRead=${usage.cacheReadTokens} cacheWrite=${usage.cacheWriteTokens}`,
 	);
-	return { text: fullText, usage };
+	// One line per call, always on: tokens by billing class plus stop reason, no content.
+	console.info("[AI_GATEWAY_USAGE]", JSON.stringify({
+		route: "bedrock",
+		model: getModelId(gatewayUrl, envVars),
+		stopReason,
+		maxTokens: payload.max_tokens,
+		...usage,
+		textChars: fullText.length,
+	}));
+	return { text: fullText, usage, stopReason };
 }
 
 async function streamGoogleGatewayManualSse({

@@ -125,8 +125,8 @@ descriptor image and SSM identity, and checks the service and every required
 stash before any build, push, or deployment. An existing service with no stack
 is a valid initial-deploy state. It then produces and verifies the static export
 through `corepack pnpm run build:export`, builds and pushes the `linux/amd64`
-image, and invokes Micros. Initial deployment can take 10–20 minutes or longer;
-the Team EU26 run took about 18 minutes. Follow events rather than a fixed timer.
+image, and invokes Micros. Initial deployment can take 10–20 minutes or longer.
+Follow events rather than a fixed timer.
 When a deployment ID is returned, follow events to a final state:
 
 ```bash

@@ -34,7 +34,7 @@ Bare `portless run` already produces the first two automatically from the curren
 
 ## Don't
 
-- Don't hand-roll a prefix or use named mode (`portless <prefix> pnpm run dev`) — that was the old `vpk-portless` wrapper era. Use vanilla `portless run` + the helper above.
+- Don't hand-roll a prefix or use named mode (`portless <prefix> pnpm run dev`). Use vanilla `portless run` + the helper above.
 - Don't autonomously kill or `--force` over an active route. Ask first.
 - Don't add `--script rovo` — `pnpm run dev` (two processes, no OAuth) is the default for visual review. Only pull in Rovo Serve when the surface under test actually invokes Rovo tools.
 - Don't run in the foreground.

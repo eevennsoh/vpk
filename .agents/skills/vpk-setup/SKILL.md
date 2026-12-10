@@ -75,7 +75,7 @@ Required for the default setup path.
 ### AI Gateway Credential Commands
 
 ```bash
-# Generate ASAP credentials (CRITICAL: generate timestamp ONCE!)
+# Generate ASAP credentials. Set TIMESTAMP once: key generate and key save must use the same key ID.
 # Replace YOUR-USE-CASE-ID with the user's provided use case ID
 TIMESTAMP=$(date +%s)
 echo "Using timestamp: $TIMESTAMP"
@@ -116,7 +116,7 @@ For full model switching details, see [references/guide-model-switch.md](referen
 
 ## Setup Checklist
 
-- [ ] Node.js 18+ installed
+- [ ] Node.js 22+ installed (`engines.node` in `package.json`)
 - [ ] **Preflight cleanup** (if `node_modules` exists: remove `.next/dev/lock` and `.next/`)
 - [ ] Dependencies installed (skip if `node_modules` already exists)
 - [ ] **User info collected** (email, use case ID)
@@ -137,7 +137,7 @@ For full model switching details, see [references/guide-model-switch.md](referen
 | ----- | --------- |
 | Chat returns 503 | Rovo Serve not running — use `pnpm run rovo` to start all processes |
 | "Missing credentials" from Rovo Serve | `ROVO_SESSION_TOKEN` not set in `.env.local`. Copy the token from Serve's first-launch output, then restart the dev stack. |
-| **Mismatched ASAP KID** | **You generated timestamp twice! Regenerate with single timestamp** |
+| Mismatched ASAP KID | `key generate` and `key save` used different timestamps. Regenerate both with one `TIMESTAMP`. |
 | "ASAP_PRIVATE_KEY: MISSING" | Check .env.local format - private key must be quoted and escaped |
 | Next.js lock error / Turbopack cache corrupted | `rm -f .next/dev/lock` or `rm -rf .next`, then restart |
 
