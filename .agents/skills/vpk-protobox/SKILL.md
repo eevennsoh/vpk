@@ -37,7 +37,7 @@ Save the working connection under ignored `output/protobox/<vpk-slug>/connection
 
 ## Pull team changes
 
-Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch and refresh VPK from its configured checkout. Keep the sync local. Use `--ship` or an explicitly requested push to send commits to the remote.
+Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch. The pull is complete when the configured VPK route serves the synced source and the relevant interaction passes inside its frame. Keep the sync local. Use `--ship` or an explicitly requested push to send commits to the remote.
 
 For a standalone branch refresh, follow [Refresh the selected checkout](references/branch-sync.md#refresh-the-selected-checkout). To make a change from VPK, edit the native source and verify it in the connected preview. Use the VPK shipping skills for changes to the VPK host itself.
 

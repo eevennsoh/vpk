@@ -5,6 +5,7 @@ Project Butter v2 opens the locally built Full Butter workspace inside VPK. Its 
 ## Sub-features
 
 - `butter-v2-workspace` opens the complete local Board, List, and Work Item flow inside the project page.
+- `butter-v2-board-drag` moves a work item between Board columns inside the Full Butter frame.
 - `butter-v2-previews` opens Team Butter and My Butter when their local preview URLs are configured.
 - `butter-v2-list-summary` reveals the edit action on row hover or keyboard focus and lets you edit the summary.
 
@@ -28,6 +29,7 @@ Preconditions:
 - Hover the first summary or tab into its row. Confirm that the edit action appears and the summary has room again after the pointer and focus leave.
 - Activate the edit action, change the summary and press Enter. Confirm the row displays the edited text.
 - Run `pnpm control-vpk capture /butter-v2` for the light-theme screenshot and accessibility results.
+- Run `VPK_BUTTER_V2_E2E=1 pnpm exec playwright test tests/projects/butter-v2.spec.ts --grep 'moves a Board work item'` to drag R1S-14 from Backlog to Planning inside the frame and verify its new column. Set `PLAYWRIGHT_BASE_URL` to the verified VPK origin when another checkout serves the reported URL.
 - Run `VPK_BUTTER_V2_E2E=1 pnpm exec playwright test tests/projects/butter-v2.spec.ts` to verify Grab can target a Board card, switch views, and open a Work Item deep link inside the local frame.
 
 ## Gotchas

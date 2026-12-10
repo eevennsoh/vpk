@@ -25,7 +25,7 @@ test("VPK Grab targets a card inside the Full Butter frame", async ({ page }) =>
 	await page.waitForFunction(() => Boolean((window as GrabWindow).__REACT_GRAB__), undefined, { timeout: 20_000 });
 
 	await page.evaluate(() => (window as GrabWindow).__REACT_GRAB__?.activate());
-	await card.hover({ force: true });
+	await card.hover({ force: true, position: { x: 96, y: 56 } });
 	await expect.poll(() => page.evaluate(({ selector, expectedLabel }) => {
 		const target = (window as GrabWindow).__REACT_GRAB__?.getState().targetElement;
 		const frame = document.querySelector<HTMLIFrameElement>(selector);
@@ -53,6 +53,34 @@ test("Full Butter switches views and opens a work item inside VPK", async ({ pag
 	await page.goto(itemUrl);
 	await expect(workspace.getByRole("region", { name: `Work item ${item}`, exact: true })).toBeVisible({ timeout: 30_000 });
 	await expect(page).toHaveURL(itemUrl);
+});
+
+test("Full Butter moves a Board work item between columns by dragging its card face", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the locally built Full Butter workspace.");
+	test.setTimeout(90_000);
+	await page.setViewportSize({ width: 1540, height: 900 });
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
+	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	const backlog = workspace.locator('[data-column-id="Backlog"]');
+	const planning = workspace.locator('[data-column-id="Planning"]');
+	const workItemName = /\. R1S-14\./u;
+	const source = backlog.getByRole("button", { name: workItemName });
+	const target = planning.getByRole("button", { name: /\. R1S-15\./u });
+	await expect(source).toBeVisible({ timeout: 30_000 });
+	const sourceBox = await source.boundingBox();
+	const targetBox = await target.boundingBox();
+	assert.ok(sourceBox && targetBox);
+
+	const x = sourceBox.x + sourceBox.width / 3;
+	const y = sourceBox.y + 56;
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x + 38, y + 6, { steps: 6 });
+	await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + 74, { steps: 18 });
+	await page.mouse.up();
+
+	await expect(planning.getByRole("button", { name: workItemName })).toBeVisible();
+	await expect(source).toHaveCount(0);
 });
 
 test("Full Butter resets the Details panel width on double-click", async ({ page }) => {
