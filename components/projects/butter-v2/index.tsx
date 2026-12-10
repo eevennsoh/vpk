@@ -3,7 +3,8 @@
 import LinkExternalIcon from "@atlaskit/icon/core/link-external";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
@@ -63,8 +64,16 @@ export default function ButterV2({ inCatalog, projectHref, runtimeUnavailable, c
 
 				{runtimeUnavailable ? (
 					<div className="flex flex-col items-start gap-3">
-						<p className="text-sm text-text-subtle">The local Full Butter workspace is offline.</p>
-						<PreviewActions canStartPreview={canStartPreview} protoboxHref={protoboxHref} />
+						{canStartPreview ? (
+							<StartPreview />
+						) : (
+							<>
+								<p className="text-sm text-text-subtle">The local Full Butter workspace is offline.</p>
+								{protoboxHref ? (
+									<a className={buttonVariants()} href={protoboxHref}>Open in Protobox</a>
+								) : null}
+							</>
+						)}
 					</div>
 				) : (
 					<section className="flex min-w-0 flex-col gap-3">
@@ -86,39 +95,42 @@ export default function ButterV2({ inCatalog, projectHref, runtimeUnavailable, c
 	);
 }
 
-function PreviewActions({ canStartPreview, protoboxHref }: Readonly<Pick<ButterV2Props, "canStartPreview" | "protoboxHref">>) {
-	const [state, setState] = useState<"idle" | "starting" | "failed">("idle");
-	const isStarting = state === "starting";
+function StartPreview() {
+	const router = useRouter();
+	const [attempt, setAttempt] = useState(0);
+	const [completedAttempt, setCompletedAttempt] = useState<number | null>(null);
+	const [isRefreshing, startRefresh] = useTransition();
+	const isStarting = completedAttempt !== attempt || isRefreshing;
 
-	async function startPreview() {
-		setState("starting");
-		const response = await fetch("/api/butter-v2/preview", { method: "POST" }).catch(() => null);
-		if (!response?.ok) {
-			setState("failed");
-			return;
+	useEffect(() => {
+		const controller = new AbortController();
+
+		async function startPreview() {
+			const response = await fetch("/api/butter-v2/preview", { method: "POST", signal: controller.signal }).catch(() => null);
+			if (controller.signal.aborted) return;
+			if (!response?.ok) {
+				setCompletedAttempt(attempt);
+				return;
+			}
+
+			startRefresh(() => {
+				router.refresh();
+				setCompletedAttempt(attempt);
+			});
 		}
-		window.location.reload();
-	}
 
-	if (!canStartPreview && !protoboxHref) return null;
+		void startPreview();
+		return () => controller.abort();
+	}, [attempt, router]);
 
 	return (
 		<>
-			<div className="flex flex-wrap gap-2">
-				{canStartPreview ? (
-					<Button type="button" isLoading={isStarting} disabled={isStarting} onClick={startPreview}>
-						{isStarting ? "Starting preview…" : "Start preview"}
-					</Button>
-				) : null}
-				{protoboxHref ? (
-					<a className={buttonVariants({ variant: canStartPreview ? "outline" : "default" })} href={protoboxHref}>
-						Open in Protobox
-					</a>
-				) : null}
-			</div>
-			<p className="text-sm text-text-danger empty:sr-only" role="status">
-				{state === "failed" ? "Couldn’t start Full Butter. Try again or open it in Protobox." : null}
+			<p className="text-sm text-text-subtle" role="status">
+				{isStarting ? "Starting Full Butter…" : "Couldn’t start Full Butter."}
 			</p>
+			{isStarting ? null : (
+				<Button type="button" onClick={() => setAttempt((previous) => previous + 1)}>Try again</Button>
+			)}
 		</>
 	);
 }

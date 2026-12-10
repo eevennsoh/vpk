@@ -20,7 +20,7 @@ export async function POST(request: Request) {
 	}
 
 	if (!await startButterV2Preview(gallery)) {
-		return Response.json({ error: "Couldn’t start Full Butter. Try again or open it in Protobox." }, { status: 503 });
+		return Response.json({ error: "Couldn’t start Full Butter. Try again." }, { status: 503 });
 	}
 
 	return new Response(null, { status: 204 });

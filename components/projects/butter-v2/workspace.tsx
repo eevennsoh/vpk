@@ -11,7 +11,8 @@ interface ButterV2WorkspaceProps {
 }
 
 export async function ButterV2Workspace({ searchParams, projectHref, inCatalog }: Readonly<ButterV2WorkspaceProps>) {
-	const isLocalDevelopment = process.env.NODE_ENV === "development" && isLocalButterV2Request(await headers());
+	const requestHeaders = process.env.NODE_ENV === "development" ? await headers() : null;
+	const isLocalDevelopment = requestHeaders !== null && isLocalButterV2Request(requestHeaders);
 	const runtimeSetting = isLocalDevelopment ? process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN : undefined;
 	const frameSrc = runtimeSetting ? await resolveButterV2FrameSrc(runtimeSetting, await searchParams) : undefined;
 	if (frameSrc) {
@@ -33,12 +34,14 @@ export async function ButterV2Workspace({ searchParams, projectHref, inCatalog }
 	}
 
 	const preview = isLocalDevelopment ? await readButterV2Preview(runtimeSetting) : undefined;
+	const canStartPreview = Boolean(preview?.gallery)
+		&& (requestHeaders?.get("sec-fetch-site") !== "cross-site" || requestHeaders.get("sec-fetch-user") === "?1");
 	return (
 		<ButterV2
 			inCatalog={inCatalog}
 			projectHref={projectHref}
 			runtimeUnavailable
-			canStartPreview={Boolean(preview?.gallery)}
+			canStartPreview={canStartPreview}
 			protoboxHref={preview?.protoboxHref}
 			teamPreview={isLocalDevelopment ? process.env.VPK_BUTTER_V2_TEAM_PREVIEW_URL : undefined}
 			personalPreview={isLocalDevelopment ? process.env.VPK_BUTTER_V2_PERSONAL_PREVIEW_URL : undefined}

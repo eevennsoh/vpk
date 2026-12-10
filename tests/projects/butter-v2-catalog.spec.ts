@@ -15,7 +15,7 @@ test("Butter v2 shows offline status without sample content", async ({ page }) =
 	await expect(page.getByRole("heading", { name: "List summary", exact: true })).toHaveCount(0);
 	await expect(page.getByText("DEMO-101", { exact: true })).toHaveCount(0);
 	await expect(page.getByText("The local Full Butter workspace is offline.", { exact: true })).toBeVisible();
-	await expect(page.getByRole("button", { name: "Start preview", exact: true })).toHaveCount(0);
+	await expect(page.getByText("Starting Full Butter…", { exact: true })).toHaveCount(0);
 });
 
 test("the Butter v2 launcher refuses requests from another origin", async ({ request }) => {

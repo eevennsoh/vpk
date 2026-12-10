@@ -109,8 +109,12 @@ export const PROJECT_DETAILS: Record<string, ComponentDetail> = {
 		},
 	},
 	"butter-v2": {
-		description: "Project Butter v2 opens the locally built Full Butter workspace and includes a native List summary demo.",
+		description: "Project Butter v2 opens the locally built Full Butter workspace and includes a native List summary demo. Its team and contributor branches are in the Atlassian prototyping repository on Bitbucket.",
 		importStatement: `import ButterV2 from "@/components/projects/butter-v2";`,
+		adsLinks: [
+			{ label: "jira/butter/main", url: "https://bitbucket.org/atlassian/prototyping/branch/jira/butter/main" },
+			{ label: "jira/butter/esoh", url: "https://bitbucket.org/atlassian/prototyping/branch/jira/butter/esoh" },
+		],
 		demoLayout: {
 			previewHeight: "fixed",
 			previewContentWidth: "full",
