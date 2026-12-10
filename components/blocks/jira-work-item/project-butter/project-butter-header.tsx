@@ -17,7 +17,7 @@ import type { ProjectButterContent } from "@/components/blocks/jira-work-item/pr
 import type { ProjectButterPresentation } from "@/components/blocks/jira-work-item/project-butter/presentation";
 import { cn } from "@/lib/utils";
 
-export function ProjectButterHeader({ content, layout = "default", onClose, onPresentationChange, openParent, presentation, showFullScreenClose = false, workItem }: Readonly<{
+interface ProjectButterHeaderProps {
 	content: ProjectButterContent;
 	layout?: "default" | "v2";
 	onClose: () => void;
@@ -26,11 +26,10 @@ export function ProjectButterHeader({ content, layout = "default", onClose, onPr
 	presentation: ProjectButterPresentation;
 	showFullScreenClose?: boolean;
 	workItem?: WorkItemData;
-}>) {
-	const sidePanel = presentation === "side-panel";
-	const code = workItem?.code ?? "VITA-1";
-	const actionsInKeyRow = layout === "v2" && !sidePanel;
-	const actions = (
+}
+
+function ProjectButterHeaderActions({ content }: Readonly<Pick<ProjectButterHeaderProps, "content">>) {
+	return (
 		<div className="flex shrink-0 items-center gap-2">
 			<ProjectButterStatus appearance="lozenge" content={content} />
 			<DropdownMenu>
@@ -64,6 +63,28 @@ export function ProjectButterHeader({ content, layout = "default", onClose, onPr
 			</DropdownMenu>
 		</div>
 	);
+}
+
+function ProjectButterWindowActions({ onClose, onPresentationChange, presentation, showFullScreenClose }: Readonly<Pick<ProjectButterHeaderProps, "onClose" | "onPresentationChange" | "presentation" | "showFullScreenClose">>) {
+	if (presentation === "full-screen" && !showFullScreenClose) return null;
+
+	return (
+		<div className="flex shrink-0 items-center gap-1">
+			{presentation === "modal" ? (
+				<Button aria-label="Collapse work item" onClick={() => onPresentationChange("side-panel")} size="icon" type="button" variant="ghost">
+					<ShrinkDiagonalIcon label="" />
+				</Button>
+			) : null}
+			<Button aria-label="Close Project butter work item" onClick={onClose} size="icon" type="button" variant="ghost"><CloseIcon label="" /></Button>
+		</div>
+	);
+}
+
+export function ProjectButterHeader({ content, layout = "default", onClose, onPresentationChange, openParent, presentation, showFullScreenClose = false, workItem }: Readonly<ProjectButterHeaderProps>) {
+	const sidePanel = presentation === "side-panel";
+	const code = workItem?.code ?? "VITA-1";
+	const actionsInKeyRow = layout === "v2" && !sidePanel;
+	const actions = <ProjectButterHeaderActions content={content} />;
 	return (
 		<header className="group/butter-header relative shrink-0">
 			{sidePanel ? null : (
@@ -71,13 +92,13 @@ export function ProjectButterHeader({ content, layout = "default", onClose, onPr
 					{actionsInKeyRow ? <ProjectButterV2Breadcrumb code={code} openParent={openParent} parentCode={workItem?.parent?.code} /> : (
 						<ProjectButterBreadcrumb aligned code={code} parent={content.detailFields.parent} summary={content.summary} />
 					)}
-					{actionsInKeyRow ? actions : presentation === "full-screen" && !showFullScreenClose ? null : (
-						<div className="flex shrink-0 items-center gap-1">
-							{presentation === "full-screen" ? null : <Button aria-label="Collapse work item" onClick={() => onPresentationChange("side-panel")} size="icon" type="button" variant="ghost">
-								<ShrinkDiagonalIcon label="" />
-							</Button>}
-							<Button aria-label="Close Project butter work item" onClick={onClose} size="icon" type="button" variant="ghost"><CloseIcon label="" /></Button>
-						</div>
+					{actionsInKeyRow ? actions : (
+						<ProjectButterWindowActions
+							onClose={onClose}
+							onPresentationChange={onPresentationChange}
+							presentation={presentation}
+							showFullScreenClose={showFullScreenClose}
+						/>
 					)}
 				</div>
 			)}

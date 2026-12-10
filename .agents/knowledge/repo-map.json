@@ -2507,7 +2507,7 @@
 	},
 	"appPages": {
 		"summary": {
-			"ownerImportCount": 74,
+			"ownerImportCount": 78,
 			"pageCount": 63,
 			"primaryOwnerKinds": {
 				"catalog": 21,
@@ -2955,7 +2955,7 @@
 				"source": "app/butter-v2/page.tsx"
 			},
 			{
-				"ownerCount": 2,
+				"ownerCount": 3,
 				"owners": [
 					{
 						"importPath": "@/app/data/components",
@@ -2973,6 +2973,13 @@
 						]
 					},
 					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
+						]
+					},
+					{
 						"importPath": "@/components/website/component-doc/page",
 						"source": "components/website/component-doc/page",
 						"symbols": [
@@ -2983,12 +2990,20 @@
 				"primaryOwner": {
 					"kind": "shell",
 					"sources": [
+						"components/projects/butter-v2/catalog-preview",
 						"components/website/component-doc/page"
 					]
 				},
 				"routePath": "/components/[category]/[slug]",
-				"shellOwnerCount": 1,
+				"shellOwnerCount": 2,
 				"shellOwners": [
+					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
+						]
+					},
 					{
 						"importPath": "@/components/website/component-doc/page",
 						"source": "components/website/component-doc/page",
@@ -3365,7 +3380,7 @@
 				"source": "app/preview/arts/[slug]/page.tsx"
 			},
 			{
-				"ownerCount": 2,
+				"ownerCount": 3,
 				"owners": [
 					{
 						"importPath": "@/app/preview/_shared/preview-static-params",
@@ -3380,6 +3395,13 @@
 						"symbols": [
 							"RenderPreviewCategoryPage"
 						]
+					},
+					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
+						]
 					}
 				],
 				"primaryOwner": {
@@ -3389,13 +3411,20 @@
 					"loader": "RenderPreviewCategoryPage"
 				},
 				"routePath": "/preview/blocks/[slug]",
-				"shellOwnerCount": 1,
+				"shellOwnerCount": 2,
 				"shellOwners": [
 					{
 						"importPath": "@/app/preview/_shared/render-preview-category-page",
 						"source": "app/preview/_shared/render-preview-category-page",
 						"symbols": [
 							"RenderPreviewCategoryPage"
+						]
+					},
+					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
 						]
 					}
 				],
@@ -3576,7 +3605,7 @@
 				"source": "app/preview/blocks/jira-backlog/page.tsx"
 			},
 			{
-				"ownerCount": 1,
+				"ownerCount": 2,
 				"owners": [
 					{
 						"importPath": "@/components/blocks/jira-kanban/page",
@@ -3584,22 +3613,37 @@
 						"symbols": [
 							"JiraKanbanPage"
 						]
+					},
+					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
+						]
 					}
 				],
 				"primaryOwner": {
 					"kind": "shell",
 					"sources": [
-						"components/blocks/jira-kanban/page"
+						"components/blocks/jira-kanban/page",
+						"components/projects/butter-v2/catalog-preview"
 					]
 				},
 				"routePath": "/preview/blocks/jira-kanban",
-				"shellOwnerCount": 1,
+				"shellOwnerCount": 2,
 				"shellOwners": [
 					{
 						"importPath": "@/components/blocks/jira-kanban/page",
 						"source": "components/blocks/jira-kanban/page",
 						"symbols": [
 							"JiraKanbanPage"
+						]
+					},
+					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
 						]
 					}
 				],
@@ -3666,8 +3710,15 @@
 				"source": "app/preview/blocks/jira-kanban-experimental-v2/page.tsx"
 			},
 			{
-				"ownerCount": 1,
+				"ownerCount": 2,
 				"owners": [
+					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
+						]
+					},
 					{
 						"importPath": "@/components/website/demos/blocks/jira-list-demo",
 						"source": "components/website/demos/blocks/jira-list-demo",
@@ -3679,12 +3730,20 @@
 				"primaryOwner": {
 					"kind": "shell",
 					"sources": [
+						"components/projects/butter-v2/catalog-preview",
 						"components/website/demos/blocks/jira-list-demo"
 					]
 				},
 				"routePath": "/preview/blocks/jira-list",
-				"shellOwnerCount": 1,
+				"shellOwnerCount": 2,
 				"shellOwners": [
+					{
+						"importPath": "@/components/projects/butter-v2/catalog-preview",
+						"source": "components/projects/butter-v2/catalog-preview",
+						"symbols": [
+							"ButterCatalogPreview"
+						]
+					},
 					{
 						"importPath": "@/components/website/demos/blocks/jira-list-demo",
 						"source": "components/website/demos/blocks/jira-list-demo",
