@@ -1,6 +1,6 @@
 ---
 name: vpk-protobox
-description: Connect a Protobox project to VPK. Use for onboarding, checking or repairing previews, opening native branches with --preview, pulling team changes into the personal branch and VPK with --pull, or publishing with --ship.
+description: Connect Protobox projects to VPK, troubleshoot previews, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.
 metadata:
   validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs
 ---
@@ -27,6 +27,8 @@ Open the selected checkout's [live native URL in a new browser tab](references/s
 
 In the final reply, put the full clickable native preview URL together with the native repository and exact Git branch. Read the branch and short HEAD from the checkout serving that URL and say whether it includes uncommitted edits.
 
+For a shared hosted link, [verify the deployed build and the reported interaction](references/setup-preview.md#verify-a-hosted-preview).
+
 ## Connect a VPK preview
 
 Read [Preview setup and verification](references/setup-preview.md) for onboarding a route or debugging a stale or blank frame. Follow [Switch the connected preview](references/setup-preview.md#switch-the-connected-preview) when the user explicitly asks to change the checkout VPK serves.
@@ -35,7 +37,7 @@ Save the working connection under ignored `output/protobox/<vpk-slug>/connection
 
 ## Pull team changes
 
-Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch and refresh VPK from its configured checkout. Keep the sync local. Use `--ship` or an explicitly requested push to publish.
+Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch and refresh VPK from its configured checkout. Keep the sync local. Use `--ship` or an explicitly requested push to send commits to the remote.
 
 For a standalone branch refresh, follow [Refresh the selected checkout](references/branch-sync.md#refresh-the-selected-checkout). To make a change from VPK, edit the native source and verify it in the connected preview. Use the VPK shipping skills for changes to the VPK host itself.
 
@@ -48,8 +50,12 @@ Both modes ship all pending changes for the selected project unless the user nar
 | `vpk-protobox --ship commit` or `--ship as commit` | Land the verified personal tree on the team branch with one direct merge commit. |
 | `vpk-protobox --ship pr` or `--ship as pr` | Open or update a ready-for-review PR from the verified personal branch into the team branch. |
 
-Use [Branch sync](references/branch-sync.md#publish-the-personal-branch) for both steps. Mode names are case-insensitive. Each invocation authorizes the selected delivery path. If the user supplies a bare `--ship`, ask which mode they want before publishing.
+Use [Branch sync](references/branch-sync.md#publish-the-personal-branch) for both modes. Mode names are case-insensitive. A request to push as a PR selects PR mode. When the user also requests a merge, [verify and land the PR](references/branch-sync.md#ship-to-the-team-as-a-pr). If the user supplies a bare `--ship`, ask which mode they want before publishing.
+
+## Publish the hosted preview
+
+Use `vpk-protobox --publish` to bring the existing hosted preview up to the current remote branch tip. Use the branch named by the user or verified from their shared link. Otherwise use the canonical team branch. Complete any requested ship and merge first. Follow [Publish the latest hosted build](references/setup-preview.md#publish-the-latest-hosted-build) through verification on the shared URL.
 
 ## Report the result
 
-Give the URL and the browser check that exercised the requested surface. For `--preview`, give the native URL. For a connected preview, give the VPK URL. Report the selected branch, HEAD, and dirty state for live previews, or the build revision for built previews. Confirm the remote SHA separately after a push.
+For preview work, give the URL and the browser check that exercised the requested surface. For `--preview`, give the native URL. For a connected preview, give the VPK URL. Report the selected branch, HEAD, and dirty state for live previews, or the served build revision for built previews. Confirm the remote SHA after a push.
