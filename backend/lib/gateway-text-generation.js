@@ -34,11 +34,24 @@ function requireFunction(name, value) {
 	return value;
 }
 
-function buildRovoTextGenerationMessage({ system, prompt }) {
+// Rovo takes one message, so the conversation the AI Gateway receives as `messages` is
+// written into the prompt. Text generation runs in its own Serve session and has no other
+// way to see what the thread said earlier.
+function buildRovoConversationBlock(messages) {
+	const lines = (Array.isArray(messages) ? messages : [])
+		.filter((message) => typeof message?.content === "string" && message.content.trim().length > 0)
+		.map((message) => `[${message.role === "assistant" ? "Assistant" : "User"}]\n${message.content.trim()}`);
+	return lines.length > 0
+		? `[Conversation so far]\n${lines.join("\n\n")}\n[End conversation]\n\n`
+		: "";
+}
+
+function buildRovoTextGenerationMessage({ system, prompt, messages }) {
 	let fullMessage = "";
 	if (system) {
 		fullMessage += `[System Instructions]\n${system}\n[End System Instructions]\n\n`;
 	}
+	fullMessage += buildRovoConversationBlock(messages);
 	fullMessage += prompt;
 	return fullMessage;
 }
@@ -125,7 +138,7 @@ function createGatewayTextGenerationService({
 			debugLog("GENERATE", "Routing through Rovo Serve");
 			return await generateTextViaRovo({
 				system,
-				prompt,
+				prompt: `${buildRovoConversationBlock(messages)}${prompt}`,
 				conflictPolicy: "wait-for-turn",
 				timeoutMs: waitForTurnTimeoutMs,
 				signal,
@@ -181,7 +194,8 @@ function createGatewayTextGenerationService({
 		if (backendSelection.backend === "rovo") {
 			debugLog("STREAM_GENERATE", "Routing through Rovo Serve");
 			await streamViaRovo({
-				message: buildRovoTextGenerationMessage({ system, prompt }),
+				message: buildRovoTextGenerationMessage({ system, prompt, messages }),
+				freshSession: true,
 				onTextDelta: handleTextDelta,
 				conflictPolicy: "wait-for-turn",
 				timeoutMs: waitForTurnTimeoutMs,

@@ -205,6 +205,30 @@ test("streamTextViaGateway buffers Rovo deltas and forwards every delta", async 
 	assert.equal(rovoCall.timeoutMs, 123);
 });
 
+test("Rovo text generation gets the thread's conversation in its prompt and its own session", async () => {
+	// Regression: on the Rovo path `messages` was dropped, so generation saw the thread's
+	// history only through the port's shared session, along with every other thread's.
+	const { calls, service } = createHarness({ backend: "rovo" });
+	const messages = [
+		{ role: "user", content: "The launch is on track." },
+		{ role: "assistant", content: "Noted." },
+		{ role: "user", content: "   " },
+	];
+	const conversation = "[Conversation so far]\n[User]\nThe launch is on track.\n\n[Assistant]\nNoted.\n[End conversation]\n\n";
+
+	await service.streamTextViaGateway({ system: "System", prompt: "Prompt", messages });
+	const streamCall = calls.find((call) => call[0] === "streamViaRovo")[1];
+	assert.equal(
+		streamCall.message,
+		`[System Instructions]\nSystem\n[End System Instructions]\n\n${conversation}Prompt`,
+	);
+	assert.equal(streamCall.freshSession, true);
+
+	await service.generateTextViaGateway({ system: "System", prompt: "Prompt", messages });
+	const generateCall = calls.find((call) => call[0] === "generateTextViaRovo")[1];
+	assert.equal(generateCall.prompt, `${conversation}Prompt`);
+});
+
 test("streamTextViaGateway routes AI Gateway streams through the provider", async () => {
 	const { calls, service } = createHarness({ backend: "ai-gateway" });
 	const deltas = [];

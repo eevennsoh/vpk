@@ -31,6 +31,7 @@ const {
 	summarizePausedToolCalls,
 } = require("./rovo-paused-tool-calls");
 const { getNonEmptyString } = require("./shared-utils");
+const { startRovoTextGenerationSession } = require("./rovo-session");
 const {
 	createAbortCancelFailedError,
 	createAbortError,
@@ -164,6 +165,7 @@ async function acquirePort({
  * @param {number} [params.timeoutMs] - Max time to wait for chat-turn acquisition before timeout
  * @param {string} [params.sessionId] - Optional Serve session to restore before streaming
  * @param {AbortSignal} [params.signal] - Optional signal to abort the stream (e.g. on client disconnect)
+ * @param {boolean} [params.freshSession] - Run in a new, empty Serve session (one-off text generation, not a chat thread's turn)
  * @param {(port: number) => void | Promise<unknown>} [params.onPortAcquired] - Called once with the resolved port after acquisition; awaited before the message is queued
  * @param {boolean} [params.failOnError] - Reject on non-409 stream errors instead of writing inline warning text
  * @param {(stage: string, details?: object) => void} [params.onTimingStage] - Optional callback for low-level timing milestones
@@ -191,6 +193,7 @@ async function streamViaRovo({
 	timeoutMs,
 	idleTimeoutMs,
 	sessionId,
+	freshSession = false,
 	signal,
 	onPortAcquired,
 	onComplete,
@@ -249,6 +252,10 @@ async function streamViaRovo({
 				waitForTurn,
 				reusedPort: usingProvidedPort,
 			});
+		}
+
+		if (freshSession) {
+			await startRovoTextGenerationSession(handle.port);
 		}
 
 		if (typeof onPortAcquired === "function") {
@@ -742,6 +749,8 @@ async function generateTextViaRovo({
 
 
 	try {
+		await startRovoTextGenerationSession(handle.port);
+
 		const syncOptions = {
 			...(typeof timeoutMs === "number" && timeoutMs > 0 ? { timeoutMs } : {}),
 			port: handle.port,

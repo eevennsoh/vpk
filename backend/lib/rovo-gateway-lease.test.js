@@ -4,6 +4,7 @@ const http = require("node:http");
 
 // The gateway's side of a pool lease: every path that acquires a port ends its lease.
 const {
+	generateTextViaRovo,
 	initPool,
 	replayViaRovo,
 	streamViaRovo,
@@ -137,4 +138,64 @@ test("streamViaRovo waits for the port-acquired callback before queuing the mess
 		}
 		await close(server);
 	}
+});
+
+// A fake Serve that records the order of the requests a text generation makes.
+function createTextGenerationServer(requests) {
+	return http.createServer((req, res) => {
+		req.resume();
+		req.on("end", () => {
+			requests.push(`${req.method} ${req.url.split("?")[0]}`);
+			if (req.url.startsWith("/v3/stream_chat")) {
+				res.writeHead(200, { "Content-Type": "text/event-stream" });
+				res.write('event: part_start\ndata: {"index":0,"part":{"content":"Done","part_kind":"text"},"event_kind":"part_start"}\n\n');
+				res.end();
+				return;
+			}
+			res.writeHead(200, { "Content-Type": "application/json" });
+			res.end(JSON.stringify({ session_id: "scratch-1" }));
+		});
+	});
+}
+
+async function withRovoPort(server, run) {
+	const port = await listen(server);
+	const previousPort = process.env.ROVO_PORT;
+	process.env.ROVO_PORT = String(port);
+	try {
+		await run();
+	} finally {
+		if (previousPort === undefined) {
+			delete process.env.ROVO_PORT;
+		} else {
+			process.env.ROVO_PORT = previousPort;
+		}
+		await close(server);
+	}
+}
+
+// Regression: text generation was queued into the port's current session, so an artifact
+// requested in a new thread repeated the previous thread's content.
+test("generateTextViaRovo starts its own session before queuing the prompt", async () => {
+	const requests = [];
+	await withRovoPort(createTextGenerationServer(requests), async () => {
+		const text = await generateTextViaRovo({ prompt: "Write a status update", conflictPolicy: "wait-for-turn" });
+
+		assert.equal(text, "Done");
+		assert.deepEqual(requests.slice(0, 2), ["POST /v3/sessions/create", "POST /v3/set_chat_message"]);
+	});
+});
+
+test("streamViaRovo starts its own session for text generation and not for a chat turn", async () => {
+	const generation = [];
+	await withRovoPort(createTextGenerationServer(generation), async () => {
+		await streamViaRovo({ message: "Write a status update", freshSession: true, onTextDelta: () => {} });
+	});
+	assert.deepEqual(generation.slice(0, 2), ["POST /v3/sessions/create", "POST /v3/set_chat_message"]);
+
+	const chatTurn = [];
+	await withRovoPort(createTextGenerationServer(chatTurn), async () => {
+		await streamViaRovo({ message: "hello", onTextDelta: () => {} });
+	});
+	assert.equal(chatTurn.includes("POST /v3/sessions/create"), false);
 });
