@@ -199,3 +199,25 @@ test("streamViaRovo starts its own session for text generation and not for a cha
 	});
 	assert.equal(chatTurn.includes("POST /v3/sessions/create"), false);
 });
+
+test("unpooled generations each start their session right before their own prompt", async () => {
+	// Regression: both sessions were created before either prompt was queued, so the two
+	// generations ran in the second session and shared its history.
+	const requests = [];
+	await withRovoPort(createTextGenerationServer(requests), async () => {
+		await Promise.all([
+			generateTextViaRovo({ prompt: "First", conflictPolicy: "wait-for-turn" }),
+			generateTextViaRovo({ prompt: "Second", conflictPolicy: "wait-for-turn" }),
+		]);
+	});
+
+	assert.deepEqual(
+		requests.filter((request) => request === "POST /v3/sessions/create" || request === "POST /v3/set_chat_message"),
+		[
+			"POST /v3/sessions/create",
+			"POST /v3/set_chat_message",
+			"POST /v3/sessions/create",
+			"POST /v3/set_chat_message",
+		],
+	);
+});

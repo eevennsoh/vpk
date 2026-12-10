@@ -749,7 +749,12 @@ async function generateTextViaRovo({
 
 
 	try {
-		await startRovoTextGenerationSession(handle.port);
+		// Without a pool nothing but the queue below keeps two generations apart, so that
+		// path starts its session inside the queued operation, right before its prompt.
+		const startsSessionInQueue = !_pool && waitForTurn;
+		if (!startsSessionInQueue) {
+			await startRovoTextGenerationSession(handle.port);
+		}
 
 		const syncOptions = {
 			...(typeof timeoutMs === "number" && timeoutMs > 0 ? { timeoutMs } : {}),
@@ -811,6 +816,7 @@ async function generateTextViaRovo({
 			// Single attempt, fail fast on 409
 			return await enqueueTextGeneration(async () => {
 				throwIfAborted(signal, "Rovo text generation aborted");
+				await startRovoTextGenerationSession(handle.port);
 				try {
 					return await sendMessageSync(fullMessage, syncOptions);
 				} catch (err) {
