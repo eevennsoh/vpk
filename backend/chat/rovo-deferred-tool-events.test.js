@@ -235,6 +235,46 @@ test("handleRovoPausedToolCalls auto-resumes non-interactive paused parts", asyn
 	]);
 });
 
+// Live Serve (202612.8.1) tags a read as ALLOWED and refuses a DENIED call
+// itself; asking about either stopped every tool call behind a card.
+test("handleRovoPausedToolCalls resumes calls Serve tagged ALLOWED or DENIED without asking", async () => {
+	const resumeCalls = [];
+	const approvals = [];
+	const result = await handleRovoPausedToolCalls(
+		{
+			rawEvent: {
+				parts: [
+					{ tool_call_id: "tool-1", tool_name: "open_files" },
+					{ tool_call_id: "tool-2", tool_name: "bash" },
+				],
+				permissions: { "tool-1": "ALLOWED", "tool-2": "DENIED" },
+			},
+			control: {
+				resume(payload) {
+					resumeCalls.push(payload);
+				},
+			},
+		},
+		{
+			emitToolApproval: (payload) => approvals.push(payload),
+			isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
+			isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
+			logger: {},
+		},
+	);
+
+	assert.deepEqual(result, { disconnect: false });
+	assert.deepEqual(approvals, []);
+	assert.deepEqual(resumeCalls, [
+		{
+			decisions: [
+				{ tool_call_id: "tool-1", deny_message: null },
+				{ tool_call_id: "tool-2", deny_message: null },
+			],
+		},
+	]);
+});
+
 test("handleRovoPausedToolCalls reserves a gated batch and emits one approval with argument-free logging", async () => {
 	const infoCalls = [];
 	const resumeCalls = [];

@@ -32,9 +32,24 @@ function buildPausedToolCallDecisions(pausedParts, denyMessage = null) {
 		.filter(Boolean);
 }
 
-// Serve's real scenario values are not known yet. A string is reported as sent
-// (bounded); any other shape is reported by type only, so nothing nested in it
-// can reach a log.
+// Serve tags each paused call ALLOWED, ASK or DENIED from its configured tool
+// permissions (seen on 202612.8.1 started with --respect-configured-permissions;
+// without that flag every call is ASK). An ALLOWED call runs as configured and
+// Serve refuses a DENIED one itself, so neither needs a person.
+const SETTLED_PERMISSION_SCENARIOS = new Set(["ALLOWED", "DENIED"]);
+
+/**
+ * Whether a person has to decide this paused call. Any tagged value other than
+ * ALLOWED or DENIED asks, including one Serve adds later; an untagged call
+ * does not.
+ */
+function needsToolApproval(permissions, toolCallId) {
+	const scenario = readPermissionScenario(permissions, toolCallId);
+	return scenario !== null && !SETTLED_PERMISSION_SCENARIOS.has(scenario.toUpperCase());
+}
+
+// A string is reported as sent (bounded); any other shape is reported by type
+// only, so nothing nested in it can reach a log.
 function readPermissionScenario(permissions, toolCallId) {
 	if (!toolCallId || !permissions || typeof permissions !== "object" || !Object.hasOwn(permissions, toolCallId)) {
 		return null;
@@ -77,6 +92,7 @@ module.exports = {
 	UNHANDLED_PAUSED_TOOL_CALL_DENY_MESSAGE,
 	buildPausedToolCallDecisions,
 	getPausedToolCallParts,
+	needsToolApproval,
 	readPermissionScenario,
 	summarizePausedToolCalls,
 };

@@ -1,7 +1,7 @@
 "use strict";
 
 const { buildToolApprovalDecisions, MISSING_DECISION } = require("./rovo-tool-approval-policy");
-const { buildPausedToolCallDecisions, readPermissionScenario } = require("../lib/rovo-paused-tool-calls");
+const { buildPausedToolCallDecisions, needsToolApproval } = require("../lib/rovo-paused-tool-calls");
 
 function buildPausedRovoResumeDecisions({
 	adaptClarificationAnswersForToolContract,
@@ -165,7 +165,7 @@ async function runPausedRovoToolContinuation({
 						return buildPausedToolCallDecisions(rawEvent.parts).map((decision) =>
 							history.get(decision.tool_call_id) ?? {
 								...decision,
-								deny_message: readPermissionScenario(rawEvent.permissions, decision.tool_call_id) !== null
+								deny_message: needsToolApproval(rawEvent.permissions, decision.tool_call_id)
 									? MISSING_DECISION : null,
 							}
 						);

@@ -5,13 +5,23 @@ const test = require("node:test");
 const { buildToolApproval, getToolApprovalParts } = require("./rovo-tool-approval-policy");
 const { buildPausedRovoResumeDecisions } = require("./rovo-paused-continuation");
 
-test("every explicit scenario value gates its call, including an opaque literal 'none'", () => {
-	const values = ["prompt", "future-scenario", "none", {}, [], false, 0, null, "", "   ", undefined];
+test("a tagged call is asked about unless Serve already settled it as ALLOWED or DENIED", () => {
+	const asked = ["ASK", " ask ", "prompt", "future-scenario", "none", {}, [], false, 0];
+	const settled = ["ALLOWED", " allowed ", "DENIED", "denied", null, "", "   ", undefined];
+	const values = [...asked, ...settled];
 	const parts = values.map((_, index) => ({ tool_call_id: String(index) }));
 	parts.push({ tool_call_id: "constructor" });
 	const permissions = Object.fromEntries(values.map((value, index) => [String(index), value]));
-	assert.deepEqual(getToolApprovalParts({ parts, permissions }), parts.slice(0, 7));
+	assert.deepEqual(getToolApprovalParts({ parts, permissions }), parts.slice(0, asked.length));
 	assert.deepEqual(getToolApprovalParts({ parts }), []);
+});
+
+test("an ASK call is described by the permission setting, any other tag by its label", () => {
+	const parts = [{ tool_name: "move_file", tool_call_id: "ask" }, { tool_name: "bash", tool_call_id: "other" }];
+	const { items } = buildToolApproval({ parts, permissions: { ask: "ASK", other: "future-scenario" } }, parts, "thread");
+	assert.equal(items[0].description, "Rovo's tool permissions ask before this tool runs.");
+	assert.equal(items[0].permissionScenario, "ASK");
+	assert.ok(items[1].description.includes("future-scenario"));
 });
 
 test("only bounded, redacted previews and opaque scenario labels reach the approval card", () => {

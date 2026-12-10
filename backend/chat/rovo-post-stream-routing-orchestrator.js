@@ -47,6 +47,7 @@ async function runRovoPostStreamRouting({
 	hasRelevantToolSuccess,
 	hasToolObservationEntries,
 	isCreateIntentRequestPrompt = false,
+	isPausedOnToolCall = false,
 	isPlainObject,
 	isPlanExecutionPhase,
 	isStrictToolFirstTurn = false,
@@ -165,6 +166,23 @@ async function runRovoPostStreamRouting({
 		});
 	};
 	const planExecutionActive = isPlanExecutionPhase(threadId);
+
+	// A turn waiting on a tool approval is not over. Its paused call holds the
+	// Rovo port, so generating from it now would wait on that port until the
+	// client gave up. What the model said so far still shows as text.
+	if (isPausedOnToolCall && !hasEmittedQuestionCard && !hasEmittedPlanWidget) {
+		emitBufferedAssistantTextForTextRoute();
+		writer.write(createRouteDecisionPart({
+			intent: "chat",
+			origin: requestOrigin,
+			reason: "intent_text_default",
+		}));
+		return {
+			getRouteToolsDetected,
+			hasEmittedGenuiWidget: nextHasEmittedGenuiWidget,
+			planExecutionActive,
+		};
+	}
 
 	if (!isStrictToolFirstTurn) {
 		const routingResult = await runRovoNonStrictPostStreamRouting({

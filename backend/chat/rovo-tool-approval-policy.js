@@ -1,6 +1,6 @@
 "use strict";
 
-const { getPausedToolCallParts, readPermissionScenario } = require("../lib/rovo-paused-tool-calls");
+const { getPausedToolCallParts, needsToolApproval, readPermissionScenario } = require("../lib/rovo-paused-tool-calls");
 const { getReplayDeferredToolInput } = require("../lib/replay-deferred-tool");
 const { redactSecrets } = require("../lib/secret-redaction");
 const { getNonEmptyString } = require("../lib/shared-utils");
@@ -9,7 +9,7 @@ const MISSING_DECISION = "Tool call denied because no approval decision was prov
 
 function getToolApprovalParts(rawEvent) {
 	return getPausedToolCallParts(rawEvent).filter((part) =>
-		readPermissionScenario(rawEvent.permissions, getNonEmptyString(part?.tool_call_id)) !== null
+		needsToolApproval(rawEvent.permissions, getNonEmptyString(part?.tool_call_id))
 	);
 }
 
@@ -29,7 +29,9 @@ function buildToolApproval(rawEvent, gatedParts, threadId) {
 			toolCallId,
 			toolName,
 			title: `Allow ${toolName.slice(0, 80)}?`,
-			description: `Rovo requested permission to run this tool under the “${permissionScenario}” scenario.`,
+			description: permissionScenario.toUpperCase() === "ASK"
+				? "Rovo's tool permissions ask before this tool runs."
+				: `Rovo requested permission to run this tool under the “${permissionScenario}” scenario.`,
 			permissionScenario,
 			targetPath: preview(input?.targetPath ?? input?.target_path ?? input?.path ?? input?.file_path ?? input?.filePath),
 			commandPreview: preview(input?.commandPreview ?? input?.command_preview ?? input?.command ?? input?.cmd),

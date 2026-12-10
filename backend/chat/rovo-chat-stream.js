@@ -592,6 +592,7 @@ function createRovoTurnRunner(dependencies = {}) {
 				hasSeenPlanWidgetSignal: endOfStreamFacts.plan.signal,
 				hasToolObservationEntries,
 				isCreateIntentRequestPrompt,
+				isPausedOnToolCall: endOfStreamFacts.pausedToolCallHandled,
 				isPlainObject,
 				isPlanExecutionPhase,
 				isPostClarificationTurn,

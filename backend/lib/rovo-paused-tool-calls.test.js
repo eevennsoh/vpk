@@ -7,8 +7,18 @@ const {
 	UNHANDLED_PAUSED_TOOL_CALL_DENY_MESSAGE,
 	buildPausedToolCallDecisions,
 	getPausedToolCallParts,
+	needsToolApproval,
 	summarizePausedToolCalls,
 } = require("./rovo-paused-tool-calls");
+
+test("needsToolApproval asks for ASK and unknown tags, not for ALLOWED, DENIED or untagged calls", () => {
+	const permissions = { ask: "ASK", lower: "ask", unknown: "future", shape: { a: 1 }, allowed: "ALLOWED", denied: " denied ", empty: "" };
+	const asked = Object.keys(permissions).filter((toolCallId) => needsToolApproval(permissions, toolCallId));
+	assert.deepEqual(asked, ["ask", "lower", "unknown", "shape"]);
+	assert.equal(needsToolApproval(permissions, "untagged"), false);
+	assert.equal(needsToolApproval(undefined, "ask"), false);
+	assert.equal(needsToolApproval(permissions, "toString"), false);
+});
 
 test("buildPausedToolCallDecisions approves by default and denies with the given message", () => {
 	const parts = [
