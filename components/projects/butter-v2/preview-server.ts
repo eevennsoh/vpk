@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 
-import { BUTTER_V2_GALLERY_ENTRY, resolveButterV2FrameSrc } from "@/lib/butter-v2-runtime";
+import { isButterV2GalleryPath, resolveButterV2FrameSrc } from "@/lib/butter-v2-runtime";
 
 const checkoutSchema = z.object({ branch: z.string().min(1), worktree: z.string().refine(isAbsolute) });
 const connectionSchema = z.object({
@@ -34,7 +34,7 @@ async function resolveGalleryPreview(
 		|| connection.nativeEntryUrl !== runtimeSetting || !URL.canParse(runtimeSetting)) return;
 
 	const url = new URL(runtimeSetting);
-	if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || !url.port || url.pathname !== BUTTER_V2_GALLERY_ENTRY) return;
+	if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || !url.port || !isButterV2GalleryPath(url.pathname)) return;
 
 	const buildDirectory = resolve(root, connection.buildDirectory);
 	const galleryDirectory = join(connection[connection.selectedCheckout].worktree, "services/gallery");

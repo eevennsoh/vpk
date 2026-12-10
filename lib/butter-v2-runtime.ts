@@ -9,7 +9,11 @@ const originPattern = new RegExp(`^${localOrigin}$`, "u");
 
 const FULL_BUTTER_PATH = "/teamwork/jira/full-butter";
 const BUTTER_V2_RUNTIME_ENTRY = `${runtimeBase}/index.html`;
-export const BUTTER_V2_GALLERY_ENTRY = `${runtimeBase}${FULL_BUTTER_PATH}`;
+const BUTTER_V2_GALLERY_ENTRY = `${runtimeBase}${FULL_BUTTER_PATH}`;
+
+export function isButterV2GalleryPath(pathname: string): boolean {
+	return pathname.replace(/\/$/u, "") === BUTTER_V2_GALLERY_ENTRY;
+}
 
 export interface ButterV2SearchParams {
 	item?: string | string[];
@@ -33,7 +37,7 @@ export async function resolveButterV2FrameSrc(setting: string, searchParams: Rea
 	const origin = resolveButterV2RuntimeOrigin(setting);
 	if (!origin) return undefined;
 
-	const usesGalleryRoute = new URL(setting).pathname.replace(/\/$/u, "") === BUTTER_V2_GALLERY_ENTRY;
+	const usesGalleryRoute = isButterV2GalleryPath(new URL(setting).pathname);
 	const entry = usesGalleryRoute ? BUTTER_V2_GALLERY_ENTRY : BUTTER_V2_RUNTIME_ENTRY;
 	const ready = await fetch(new URL(entry, origin), {
 		method: "HEAD",
