@@ -14,6 +14,7 @@ function createRovoStreamToolCallbacks({
 	emitExitPlanWidget,
 	emitRequestUserInputQuestionCard,
 	emitRequestUserInputQuestionCardFromResult,
+	emitToolApproval,
 	getResolvedRovoPort,
 	handleReplayDeferredToolRequest,
 	isBashQuestionCardWorkaround,
@@ -86,6 +87,7 @@ function createRovoStreamToolCallbacks({
 				{ rawEvent, control },
 				{
 					emitExitPlanWidget,
+					emitToolApproval,
 					emitRequestUserInputQuestionCard,
 					handleReplayDeferredToolRequest,
 					isExitPlanModeTool,

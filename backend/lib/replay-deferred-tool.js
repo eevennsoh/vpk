@@ -36,19 +36,7 @@ function getReplayDeferredToolInput(part) {
 	return null;
 }
 
-async function handleReplayDeferredToolRequest({
-	rawEvent,
-	control,
-	threadId = null,
-	sessionId = null,
-	sessionMode = "persistent",
-	isRequestUserInputTool,
-	isExitPlanModeTool,
-	syncThreadSessionFromPort,
-	emitRequestUserInputQuestionCard,
-	emitExitPlanWidget,
-	registerPausedToolCall,
-} = {}) {
+function resolveInteractivePause({ rawEvent, isRequestUserInputTool, isExitPlanModeTool, emitRequestUserInputQuestionCard, emitExitPlanWidget }) {
 	const pausedParts = Array.isArray(rawEvent?.parts) ? rawEvent.parts : [];
 	const interactivePart = pausedParts.find((part) => {
 		const toolName = getNonEmptyString(part?.tool_name);
@@ -60,35 +48,53 @@ async function handleReplayDeferredToolRequest({
 			isExitPlanModeTool(toolName)
 		);
 	});
-	if (!interactivePart) {
-		return {
-			handled: false,
-			disconnect: false,
-			hasObservedDeferredToolRequest: false,
-			pausedToolCallHandled: false,
-		};
-	}
-
+	if (!interactivePart) return null;
 	const toolCallId = getNonEmptyString(interactivePart.tool_call_id);
 	const toolName = getNonEmptyString(interactivePart.tool_name);
-	// Reserve the port only for a pause that can be registered; an invalid one must not
-	// take the lease from the stream.
-	const handle = toolCallId && toolName ? control?.reservePort?.() ?? null : null;
-	if (!toolCallId || !toolName || !handle) {
-		return {
-			handled: false,
-			disconnect: false,
-			hasObservedDeferredToolRequest: false,
-			pausedToolCallHandled: false,
-		};
-	}
-
+	if (!toolCallId || !toolName) return null;
 	const toolInput = getReplayDeferredToolInput(interactivePart);
 	const isClarificationTool =
 		typeof isRequestUserInputTool === "function" &&
 		isRequestUserInputTool(toolName);
 	const kind = isClarificationTool ? "clarification" : "plan-approval";
 
+	function emit() {
+		if (isClarificationTool && toolInput && typeof emitRequestUserInputQuestionCard === "function") {
+			emitRequestUserInputQuestionCard({
+				toolName: "ask_user_questions",
+				toolCallId,
+				questionInput: toolInput,
+				source: "deferred_tool_request",
+			});
+		}
+
+		if (!isClarificationTool && toolInput && typeof emitExitPlanWidget === "function") {
+			emitExitPlanWidget({
+				toolCallId,
+				toolInput,
+				source: "deferred_tool_request",
+			});
+		}
+	}
+	return { toolCallId, kind, emit };
+}
+
+async function handleReplayDeferredToolRequest({
+	control,
+	threadId = null,
+	sessionId = null,
+	sessionMode = "persistent",
+	syncThreadSessionFromPort,
+	registerPausedToolCall,
+	pause,
+	...interactiveOptions
+} = {}) {
+	const request = pause ?? resolveInteractivePause(interactiveOptions);
+	const handle = request ? control?.reservePort?.() : null;
+	if (!handle) {
+		return { handled: false, disconnect: false, hasObservedDeferredToolRequest: false, pausedToolCallHandled: false };
+	}
+	const { toolCallId, kind } = request;
 	let pausedSessionId = getNonEmptyString(sessionId);
 	let pausedSessionMode = sessionMode === "ephemeral" ? "ephemeral" : "persistent";
 	if (threadId && typeof syncThreadSessionFromPort === "function") {
@@ -107,26 +113,10 @@ async function handleReplayDeferredToolRequest({
 		}
 	}
 
+	let registered;
 	try {
-		if (isClarificationTool && toolInput && typeof emitRequestUserInputQuestionCard === "function") {
-			emitRequestUserInputQuestionCard({
-				toolName: "ask_user_questions",
-				toolCallId,
-				questionInput: toolInput,
-				source: "deferred_tool_request",
-			});
-		}
-
-		if (!isClarificationTool && toolInput && typeof emitExitPlanWidget === "function") {
-			emitExitPlanWidget({
-				toolCallId,
-				toolInput,
-				source: "deferred_tool_request",
-			});
-		}
-
 		if (typeof registerPausedToolCall === "function") {
-			registerPausedToolCall({
+			registered = registerPausedToolCall({
 				toolCallId,
 				port: control.port,
 				handle,
@@ -134,9 +124,15 @@ async function handleReplayDeferredToolRequest({
 				sessionId: pausedSessionId,
 				sessionMode: pausedSessionMode,
 				kind,
+				...(request.batch ? { batch: request.batch } : {}),
 			});
+			if (request.batch && registered === null) throw new Error("Could not register the paused tool approval.");
+		} else if (request.batch) {
+			throw new Error("No tool approval store is configured.");
 		}
+		request.emit();
 	} catch (error) {
+		registered?.discard?.();
 		// The lease was handed to this pause; nothing will resume or release it now. The
 		// paused turn is still on the port, so it is quarantined for the health check.
 		handle.settleLease?.("unhealthy", { reason: "paused tool call could not be registered" });

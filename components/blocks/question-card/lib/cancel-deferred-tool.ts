@@ -11,7 +11,7 @@ export async function cancelDeferredToolCall(
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ toolCallId }),
 		});
-		return response.ok;
+		return response.ok || response.status === 404;
 	} catch (error) {
 		console.warn(
 			"[cancel-deferred-tool] Failed to cancel deferred tool call:",

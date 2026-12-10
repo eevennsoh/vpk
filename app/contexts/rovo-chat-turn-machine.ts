@@ -195,7 +195,8 @@ export function rovoChatTurnReducer(state: RovoChatTurnState, event: RovoChatTur
 	if (state.disposed) return state;
 	switch (event.type) {
 		case "enqueue":
-			return { ...state, queue: [...state.queue, event.prompt] };
+			return { ...state, queue: event.prompt.options?.toolApproval
+				? [event.prompt, ...state.queue] : [...state.queue, event.prompt] };
 		case "removeQueued":
 			return { ...state, queue: state.queue.filter((prompt) => prompt.id !== event.id) };
 		case "clearQueue":

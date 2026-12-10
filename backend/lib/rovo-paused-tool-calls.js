@@ -36,13 +36,13 @@ function buildPausedToolCallDecisions(pausedParts, denyMessage = null) {
 // (bounded); any other shape is reported by type only, so nothing nested in it
 // can reach a log.
 function readPermissionScenario(permissions, toolCallId) {
-	if (!toolCallId || !permissions || typeof permissions !== "object") {
-		return NO_PERMISSION_SCENARIO;
+	if (!toolCallId || !permissions || typeof permissions !== "object" || !Object.hasOwn(permissions, toolCallId)) {
+		return null;
 	}
 
 	const scenario = permissions[toolCallId];
 	if (scenario === undefined || scenario === null) {
-		return NO_PERMISSION_SCENARIO;
+		return null;
 	}
 	if (typeof scenario !== "string") {
 		return `(${Array.isArray(scenario) ? "array" : typeof scenario})`;
@@ -50,7 +50,7 @@ function readPermissionScenario(permissions, toolCallId) {
 
 	const trimmed = scenario.trim();
 	if (!trimmed) {
-		return NO_PERMISSION_SCENARIO;
+		return null;
 	}
 	return trimmed.length > MAX_PERMISSION_SCENARIO_LENGTH
 		? `${trimmed.slice(0, MAX_PERMISSION_SCENARIO_LENGTH)}…`
@@ -68,7 +68,7 @@ function summarizePausedToolCalls(rawEvent, pausedParts = getPausedToolCallParts
 		return {
 			toolName: getNonEmptyString(part?.tool_name) ?? "unknown",
 			toolCallId,
-			permissionScenario: readPermissionScenario(rawEvent?.permissions, toolCallId),
+			permissionScenario: readPermissionScenario(rawEvent?.permissions, toolCallId) ?? NO_PERMISSION_SCENARIO,
 		};
 	});
 }
@@ -77,5 +77,6 @@ module.exports = {
 	UNHANDLED_PAUSED_TOOL_CALL_DENY_MESSAGE,
 	buildPausedToolCallDecisions,
 	getPausedToolCallParts,
+	readPermissionScenario,
 	summarizePausedToolCalls,
 };

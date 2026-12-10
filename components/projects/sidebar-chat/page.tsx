@@ -122,6 +122,7 @@ export default function ChatPanel({ onClose, agentCreator,
 		sendPrompt,
 		acceptPlanReview,
 		submitPlanApproval,
+		pendingToolApproval,
 		editMessage,
 		editingMessageId,
 		setEditingMessageId,
@@ -401,6 +402,7 @@ export default function ChatPanel({ onClose, agentCreator,
 	);
 	const chatComposerBody = (
 		<ChatPanelComposerArea
+			toolApproval={isLocalConversationActive || isStreaming ? null : pendingToolApproval}
 			readOnly={readOnly}
 			addMenuItemsBefore={addMenuItemsBefore}
 			autoFocusComposer={autoFocusComposer}

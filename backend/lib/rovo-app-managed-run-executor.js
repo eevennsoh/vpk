@@ -1,6 +1,7 @@
 "use strict";
 
 const { getNonEmptyString } = require("./shared-utils");
+const { buildRouteDecision } = require("./route-decision");
 const {
 	createStageTrace: defaultCreateStageTrace,
 } = require("./stage-trace");
@@ -76,7 +77,10 @@ function createRovoAppManagedRunExecutor({
 		const {
 			autoPlanTriggered,
 			routingDecision,
-		} = await resolveRovoAppManagedRunRoute({
+		} = requestBody.toolApproval !== undefined ? {
+			autoPlanTriggered: false,
+			routingDecision: buildRouteDecision({ intent: "chat", reason: "tool_approval", origin: requestOrigin }),
+		} : await resolveRovoAppManagedRunRoute({
 			activeArtifact,
 			latestUserMessage,
 			recentHistory,

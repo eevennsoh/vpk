@@ -118,6 +118,7 @@ import {
 	type RovoChatTransitionToken,
 } from "@/app/contexts/rovo-chat-transition-coordinator";
 import { RovoChatControlsProvider } from "@/app/contexts/context-rovo-chat-controls";
+import { getPendingToolApproval, useToolApproval, type PendingToolApproval } from "@/components/projects/shared/hooks/use-tool-approval";
 import { useRovoChatTransitionCoordinator } from "@/app/contexts/use-rovo-chat-transition-coordinator";
 import { getIncompleteTurnUserMessage } from "@/lib/chat-error-utils";
 import {
@@ -230,6 +231,7 @@ interface RovoChatContextType {
 	editingMessageId: string | null;
 	setEditingMessageId: (messageId: string | null) => void;
 	stopStreaming: () => Promise<void>;
+	pendingToolApproval: PendingToolApproval | null;
 	clearSuggestedQuestions: () => void;
 	resetChat: () => void;
 	activeThreadId: string | null;
@@ -1163,6 +1165,7 @@ export function RovoChatProvider({
 		}
 
 		const nextPrompt = turnRef.current.queue[0];
+		if (!nextPrompt.options?.toolApproval && getPendingToolApproval(rawUiMessagesRef.current)) return;
 		dispatchTurn({ type: "dispatchNext" });
 		const attempt = turnRef.current.sendAttempt;
 		let failed = false;
@@ -1177,7 +1180,7 @@ export function RovoChatProvider({
 				queueTick();
 			}
 		}
-	}, [dispatchTurn, queueTick, readTurnEnvironment, turnRef]);
+	}, [dispatchTurn, queueTick, rawUiMessagesRef, readTurnEnvironment, turnRef]);
 
 	useEffect(() => {
 		processNextPromptRef.current = processNextPrompt;
@@ -1250,6 +1253,8 @@ export function RovoChatProvider({
 		},
 		[defaultPromptOptions, dispatchTurn, localScriptedTurns, readTurnEnvironment, selectedAgent, setMessages, startSubmitPending, turnRef]
 	);
+
+	const pendingToolApproval = useToolApproval(rawUiMessages, setMessages, sendPrompt, queueTick);
 
 	const acceptPlanReview = useCallback(
 		async (planWidget: ParsedPlanWidgetPayload) => {
@@ -1489,6 +1494,7 @@ export function RovoChatProvider({
 	}, [clearMediaGenerating, clearSubmitPending, dispatchTurn]);
 
 	const stopStreaming = useCallback(async () => {
+		if (pendingToolApproval) return pendingToolApproval.stop();
 		const transitionToken = beginTransition("stop-streaming");
 		endStoppedTurn();
 		isCancellingRef.current = true;
@@ -1509,6 +1515,7 @@ export function RovoChatProvider({
 		finishTransition,
 		cancelCurrentStream,
 		endStoppedTurn,
+		pendingToolApproval,
 		queueTick,
 		refreshThreads,
 		hasCancellationOwner,
@@ -1904,6 +1911,7 @@ export function RovoChatProvider({
 			editingMessageId,
 			setEditingMessageId,
 			stopStreaming,
+			pendingToolApproval,
 			clearSuggestedQuestions,
 			resetChat,
 			activeThreadId,
@@ -1969,6 +1977,7 @@ export function RovoChatProvider({
 			editMessage,
 			editingMessageId,
 			stopStreaming,
+			pendingToolApproval,
 			clearSuggestedQuestions,
 			resetChat,
 			activeThreadId,

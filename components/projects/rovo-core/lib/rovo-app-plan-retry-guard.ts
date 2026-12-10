@@ -38,6 +38,9 @@ export function shouldSuppressRovoAppPlanRetry(
 	if (!message) {
 		return false;
 	}
+	if (message.parts.some((part) => part.type === "data-tool-approval")) {
+		return true;
+	}
 
 	const widgetErrorCode = getLatestWidgetErrorCode(message);
 	if (

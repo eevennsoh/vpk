@@ -244,6 +244,7 @@ export function buildRovoAppChatRequestBody({
 	const isVoiceTurn = body?.origin === "voice" || isVoiceModeActive;
 	const hasStructuredTurnBody = Boolean(
 		body?.clarification ||
+		body?.toolApproval ||
 		body?.deferredToolResponse ||
 		body?.approval,
 	);

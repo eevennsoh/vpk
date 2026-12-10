@@ -1683,7 +1683,7 @@ function replayStreaming(callbacks, port, options = {}) {
 
 			await activeStreamHandle.streamPromise;
 
-			if (!abortController.signal.aborted && !activeStreamHandle.wasManuallyDisconnected()) {
+			if (!abortController.signal.aborted) {
 				callbacks.onDone(fullText);
 			}
 		} catch (err) {

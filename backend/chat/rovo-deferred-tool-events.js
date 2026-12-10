@@ -5,6 +5,7 @@ const {
 	getPausedToolCallParts,
 	summarizePausedToolCalls,
 } = require("../lib/rovo-paused-tool-calls");
+const { buildToolApproval, getToolApprovalParts } = require("./rovo-tool-approval-policy");
 const { getNonEmptyString } = require("../lib/shared-utils");
 
 function hasInteractivePausedToolCall({
@@ -91,6 +92,7 @@ async function handleRovoDeferredToolRequest(toolCall, {
 }
 
 async function handleRovoPausedToolCalls({ rawEvent, control }, {
+	emitToolApproval,
 	emitExitPlanWidget,
 	emitRequestUserInputQuestionCard,
 	handleReplayDeferredToolRequest,
@@ -110,17 +112,24 @@ async function handleRovoPausedToolCalls({ rawEvent, control }, {
 		threadId: threadId ?? null,
 		toolCalls: summarizePausedToolCalls(rawEvent, pausedParts),
 	});
-	if (
-		!hasInteractivePausedToolCall({
-			isExitPlanModeTool,
-			isRequestUserInputTool,
-			pausedParts,
-		})
-	) {
+	const interactive = hasInteractivePausedToolCall({ isExitPlanModeTool, isRequestUserInputTool, pausedParts });
+	const gatedParts = interactive ? [] : getToolApprovalParts(rawEvent);
+	if (!interactive && gatedParts.length === 0) {
 		return autoResumePausedToolCallParts(pausedParts, control);
 	}
 
+	let pause;
+	if (gatedParts.length) {
+		const payload = buildToolApproval(rawEvent, gatedParts, threadId);
+		const gatedIds = new Set(payload.items.map((item) => item.toolCallId));
+		const batch = buildPausedToolCallDecisions(pausedParts).map(({ tool_call_id: toolCallId }) => ({
+			toolCallId, needsApproval: gatedIds.has(toolCallId),
+		}));
+		pause = { kind: "tool-approval", toolCallId: payload.approvalId, batch, emit: () => emitToolApproval(payload) };
+	}
+
 	const replayDeferredToolResult = await handleReplayDeferredToolRequest({
+		pause,
 		rawEvent,
 		control,
 		threadId,
@@ -143,6 +152,7 @@ async function handleRovoPausedToolCalls({ rawEvent, control }, {
 		};
 	}
 
+	if (pause) throw new Error("Could not reserve the paused tool approval.");
 	return autoResumePausedToolCallParts(pausedParts, control);
 }
 

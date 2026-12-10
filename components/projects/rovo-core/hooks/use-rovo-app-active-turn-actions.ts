@@ -88,6 +88,7 @@ interface UseRovoAppActiveTurnActionsOptions {
 	setRovoMessages: Dispatch<SetStateAction<RovoUIMessage[]>>;
 	statusRef: MutableRefObject<ChatStatus>;
 	stopUseChat: () => void | Promise<void>;
+	stopToolApproval?: () => Promise<void>;
 	toUserErrorMessage: (error: unknown) => string;
 	useChatStatus: ChatStatus;
 }
@@ -127,6 +128,7 @@ export function useRovoAppActiveTurnActions({
 	setRovoMessages,
 	statusRef,
 	stopUseChat,
+	stopToolApproval,
 	toUserErrorMessage,
 	useChatStatus,
 }: UseRovoAppActiveTurnActionsOptions): UseRovoAppActiveTurnActionsResult {
@@ -194,6 +196,7 @@ export function useRovoAppActiveTurnActions({
 			explicitUserCancel = false,
 			source = "user-stop",
 		}: RovoAppInterruptActiveTurnOptions = {}) => {
+			if (explicitUserCancel && stopToolApproval) return stopToolApproval();
 			// Read before stopping: the turn to cancel is the one running now.
 			const turnId = getLatestUserMessageId(rovoMessagesRef.current);
 			return interruptRovoAppActiveTurn({
@@ -235,6 +238,7 @@ export function useRovoAppActiveTurnActions({
 			interruptPromiseRef,
 			mutateRealtimeMessagesState,
 			requestExplicitCancel,
+			stopToolApproval,
 			rovoMessagesRef,
 			runSubscriptionAbortControllerRef,
 			runSubscriptionThreadIdRef,

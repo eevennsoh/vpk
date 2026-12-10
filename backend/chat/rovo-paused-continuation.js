@@ -1,5 +1,8 @@
 "use strict";
 
+const { buildToolApprovalDecisions, MISSING_DECISION } = require("./rovo-tool-approval-policy");
+const { buildPausedToolCallDecisions, readPermissionScenario } = require("../lib/rovo-paused-tool-calls");
+
 function buildPausedRovoResumeDecisions({
 	adaptClarificationAnswersForToolContract,
 	approvalSubmission,
@@ -10,7 +13,13 @@ function buildPausedRovoResumeDecisions({
 	hasPausedApprovalToolCall = false,
 	hasPausedClarificationToolCall = false,
 	pausedToolCallRecord,
+	toolApprovalSubmission,
 } = {}) {
+	if (pausedToolCallRecord?.kind === "tool-approval") {
+		return toolApprovalSubmission?.approvalId === pausedToolCallRecord.toolCallId
+			? buildToolApprovalDecisions(pausedToolCallRecord, toolApprovalSubmission)
+			: [];
+	}
 	if (hasPausedClarificationToolCall && clarificationSubmission) {
 		return [
 			buildClarificationResumeDecision({
@@ -71,11 +80,13 @@ async function runPausedRovoToolContinuation({
 	rovoResumeToolCalls,
 	runId,
 	streamCommonOptions = {},
+	toolApprovalSubmission,
 	threadId,
 } = {}) {
 	let resumeDecisions;
 	try {
 		resumeDecisions = buildPausedRovoResumeDecisions({
+			toolApprovalSubmission,
 			adaptClarificationAnswersForToolContract,
 			approvalSubmission,
 			buildApprovalResumeDecision,
@@ -110,6 +121,10 @@ async function runPausedRovoToolContinuation({
 		await rovoResumeToolCalls(pausedToolCallRecord.port, {
 			decisions: resumeDecisions,
 		});
+		const history = pausedToolCallRecord.recordedDecisions ??= new Map();
+		for (const decision of resumeDecisions) {
+			history.set(decision.tool_call_id, decision);
+		}
 		logger.info("[DEBUG-PLAN-APPROVAL] Resume tool calls sent successfully", {
 			port: pausedToolCallRecord.port,
 			toolCallId: pausedToolCallRecord.toolCallId,
@@ -133,6 +148,18 @@ async function runPausedRovoToolContinuation({
 				signal: streamCommonOptions.signal,
 				onTimingStage: streamCommonOptions.onTimingStage,
 				skipReplayUntilToolCallId: pausedToolCallRecord.toolCallId,
+				replayDecisions: {
+					boundaryIds: resumeDecisions.map((decision) => decision.tool_call_id),
+					catchUp(rawEvent) {
+						return buildPausedToolCallDecisions(rawEvent.parts).map((decision) =>
+							history.get(decision.tool_call_id) ?? {
+								...decision,
+								deny_message: readPermissionScenario(rawEvent.permissions, decision.tool_call_id) !== null
+									? MISSING_DECISION : null,
+							}
+						);
+					},
+				},
 				onPausedToolCalls: streamCommonOptions.onPausedToolCalls,
 			}),
 		]);

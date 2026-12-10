@@ -11,6 +11,24 @@ function shouldStartPlanExecutionFromApproval(approvalSubmission) {
 	return approvalSubmission?.decision === "auto-accept";
 }
 
+function normalizeToolApprovalSubmission(value) {
+	const readId = (id) => typeof id === "string" && id.length <= 512 && getNonEmptyString(id);
+	const approvalId = readId(value?.approvalId);
+	if (!approvalId || !Array.isArray(value.decisions) || value.decisions.length > 256) return null;
+
+	const decisions = [];
+	const seen = new Set();
+	for (const item of value.decisions) {
+		const toolCallId = readId(item?.toolCallId);
+		if (!toolCallId || seen.has(toolCallId) || typeof item.approved !== "boolean") return null;
+		if (item.denyMessage !== undefined && typeof item.denyMessage !== "string") return null;
+		seen.add(toolCallId);
+		const denyMessage = item.approved ? null : getNonEmptyString(item.denyMessage)?.slice(0, 1024);
+		decisions.push({ toolCallId, approved: item.approved, ...(denyMessage ? { denyMessage } : {}) });
+	}
+	return { approvalId, decisions };
+}
+
 function resolveChatSdkRequestEnvelope({
 	body = {},
 	getLatestUserMessageSource,
@@ -83,6 +101,7 @@ function resolveChatSdkRequestEnvelope({
 	const clarificationSubmission =
 		normalizeClarificationSubmission(rawClarification);
 	const approvalSubmission = normalizeApprovalSubmission(rawApproval);
+	const toolApprovalSubmission = normalizeToolApprovalSubmission(body?.toolApproval);
 
 	return {
 		messages,
@@ -110,6 +129,10 @@ function resolveChatSdkRequestEnvelope({
 		isPostClarificationTurn,
 		clarificationSubmission,
 		approvalSubmission,
+		toolApprovalSubmission,
+		invalidToolApproval: body?.toolApproval !== undefined && (
+			!toolApprovalSubmission || Boolean(rawApproval || rawClarification || rawDeferredToolResponse)
+		),
 		stageTraceMeta: {
 			path: "/api/chat-sdk",
 			origin: requestOrigin,
@@ -160,12 +183,15 @@ function resolveChatSdkRequestState({
 	);
 	// A paused record this turn may not resume (another caller's, or another thread's)
 	// counts as absent, as the resume itself treats it (takePausedRovoToolCall).
-	const hasUsablePausedToolCall = (toolCallId) => {
+	const getUsablePausedToolCall = (toolCallId, forToolApproval = false) => {
 		const record = toolCallId ? pausedRovoToolCallStore.get(toolCallId) : null;
-		return Boolean(record) && isUsableByCurrentTurn(record, envelope.threadId);
+		if (!record || (record.kind === "tool-approval") !== forToolApproval) return null;
+		if (forToolApproval && record.threadId !== envelope.threadId) return null;
+		return isUsableByCurrentTurn(record, envelope.threadId) ? record : null;
 	};
-	const hasPausedClarificationToolCall = hasUsablePausedToolCall(clarificationToolCallId);
-	const hasPausedApprovalToolCall = hasUsablePausedToolCall(approvalToolCallId);
+	const hasPausedClarificationToolCall = Boolean(getUsablePausedToolCall(clarificationToolCallId));
+	const hasPausedApprovalToolCall = Boolean(getUsablePausedToolCall(approvalToolCallId));
+	const pendingToolApproval = getUsablePausedToolCall(envelope.toolApprovalSubmission?.approvalId, true);
 
 	if (envelope.approvalSubmission) {
 		logger.info?.("[DEBUG-PLAN-APPROVAL] Approval store lookup", {
@@ -246,7 +272,8 @@ function resolveChatSdkRequestState({
 		!resolvedPlanModeActive &&
 		envelope.threadId &&
 		!hasPausedClarificationToolCall &&
-		!hasPausedApprovalToolCall
+		!hasPausedApprovalToolCall &&
+		!envelope.toolApprovalSubmission
 	) {
 		const planSession = getPlanSession(envelope.threadId);
 		if (
@@ -296,6 +323,7 @@ function resolveChatSdkRequestState({
 		approvalToolCallId,
 		hasPausedClarificationToolCall,
 		hasPausedApprovalToolCall,
+		pendingToolApproval,
 		currentPlanSession,
 		isPlanFeedbackDeferredResumeTurn,
 		latestUserMessage,

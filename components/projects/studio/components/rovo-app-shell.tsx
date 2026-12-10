@@ -196,6 +196,7 @@ import { QuestionCardShortcutsFooter } from "@/components/projects/shared/compon
 import { getLatestQuestionCardPayload, type ClarificationAnswers, type ParsedQuestionCardPayload } from "@/components/projects/shared/lib/question-card-widget";
 import type { PlanApprovalSelection } from "@/components/projects/shared/lib/plan-approval";
 import { getLatestPendingPlanWidget, type ParsedPlanWidgetPayload } from "@/components/projects/shared/lib/plan-widget";
+import { PendingToolApprovalCard } from "@/components/projects/shared/components/pending-tool-approval-card";
 import { useDismissibleCards } from "@/components/projects/shared/hooks/use-dismissible-cards";
 import { getStudioSessionAgentDisplayName, useRovoSelectedAgent, type SendPromptOptions } from "@/app/contexts";
 import { ROVO_DIRECTORY_AGENT_PROFILES, getRovoAgentPromptContext, isRovoAgentProfile } from "@/app/data/directory/agents";
@@ -1271,7 +1272,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	// True when the composer dock renders a shadowed card (question or approval)
 	// rather than the regular composer. Used to reserve room for the card's soft
 	// shadow so the home-state scrollport doesn't clip it.
-	const isShowingDockCard = (shouldShowQuestionCard && activeQuestionCard !== null) || (shouldShowApprovalCard && activePendingPlan !== null);
+	const isShowingDockCard = Boolean(chat.pendingToolApproval) || (shouldShowQuestionCard && activeQuestionCard !== null) || (shouldShowApprovalCard && activePendingPlan !== null);
 
 	useEffect(() => {
 		setDismissedApprovalCardKey(null);
@@ -2834,7 +2835,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 						</div>
 					) : null}
 					<div>
-						{shouldShowQuestionCard && activeQuestionCard ? (
+						{chat.pendingToolApproval && !chat.isStreaming ? <PendingToolApprovalCard key={chat.pendingToolApproval.payload.approvalId} approval={chat.pendingToolApproval} /> : shouldShowQuestionCard && activeQuestionCard ? (
 							<>
 								<ClarificationQuestionCard
 									key={activeQuestionCardKey ?? undefined}

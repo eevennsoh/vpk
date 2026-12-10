@@ -388,6 +388,8 @@ function createRovoTurnRunner(dependencies = {}) {
 				adaptClarificationAnswersForToolContract,
 				approvalSubmission,
 				approvalToolCallId,
+				toolApprovalSubmission: request.toolApprovalSubmission,
+				expectedPausedRecord: request.pendingToolApproval ?? undefined,
 				bashQuestionCardWorkaroundCallIds,
 				browserToolEventRouter,
 				buildApprovalResumeDecision,

@@ -1,4 +1,5 @@
 import type { FileUIPart } from "ai";
+import type { ToolApprovalSubmission } from "@/components/projects/shared/hooks/use-tool-approval";
 import type { AgentSelectorAgent } from "@/components/blocks/agent-selector";
 import {
 	appendTurnCompleteToLastAssistantMessage,
@@ -27,6 +28,7 @@ export interface SendPromptOptions {
 	messageMetadata?: RovoMessageMetadata;
 	clarification?: unknown;
 	approval?: unknown;
+	toolApproval?: ToolApprovalSubmission;
 	deferredToolResponse?: {
 		tool_call_id: string;
 		result: unknown;
@@ -135,6 +137,7 @@ export function buildSendMessageBody(
 		clientTimeZone: resolveClientTimeZone(options?.clientTimeZone),
 		clarification: options?.clarification,
 		approval: options?.approval,
+		...(options?.toolApproval ? { toolApproval: options.toolApproval } : {}),
 		deferredToolResponse: options?.deferredToolResponse,
 		planRequestId: options?.planRequestId,
 		creationMode: options?.creationMode,

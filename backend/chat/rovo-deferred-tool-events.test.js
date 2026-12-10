@@ -235,9 +235,11 @@ test("handleRovoPausedToolCalls auto-resumes non-interactive paused parts", asyn
 	]);
 });
 
-test("handleRovoPausedToolCalls logs each paused part's permission scenario and still auto-resumes", async () => {
+test("handleRovoPausedToolCalls reserves a gated batch and emits one approval with argument-free logging", async () => {
 	const infoCalls = [];
 	const resumeCalls = [];
+	const actions = [];
+	const handle = {};
 	const result = await handleRovoPausedToolCalls(
 		{
 			rawEvent: {
@@ -256,12 +258,17 @@ test("handleRovoPausedToolCalls logs each paused part's permission scenario and 
 				},
 			},
 			control: {
+				port: 8123,
+				reservePort() { actions.push("reserve"); return handle; },
 				resume(payload) {
 					resumeCalls.push(payload);
 				},
 			},
 		},
 		{
+			handleReplayDeferredToolRequest: require("../lib/replay-deferred-tool").handleReplayDeferredToolRequest,
+			registerPausedToolCall(record) { actions.push(record); },
+			emitToolApproval(payload) { actions.push(payload); },
 			isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
 			isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
 			logger: {
@@ -295,16 +302,20 @@ test("handleRovoPausedToolCalls logs each paused part's permission scenario and 
 		],
 	]);
 	assert.equal(JSON.stringify(infoCalls).includes("secret-file"), false);
-	assert.deepEqual(result, { disconnect: false });
-	assert.deepEqual(resumeCalls, [
-		{
-			decisions: [
-				{ tool_call_id: "tool-1", deny_message: null },
-				{ tool_call_id: "tool-2", deny_message: null },
-				{ tool_call_id: "tool-3", deny_message: null },
-			],
-		},
+	assert.deepEqual(result, { disconnect: true, pausedToolCallHandled: true, hasObservedDeferredToolRequest: true });
+	assert.deepEqual(resumeCalls, []);
+	assert.equal(actions.length, 3);
+	const [reserve, record, payload] = actions;
+	assert.equal(reserve, "reserve");
+	assert.equal(record.handle, handle);
+	assert.equal(record.kind, "tool-approval");
+	assert.equal(record.toolCallId, payload.approvalId);
+	assert.deepEqual(record.batch, [
+		{ toolCallId: "tool-1", needsApproval: true },
+		{ toolCallId: "tool-2", needsApproval: false },
+		{ toolCallId: "tool-3", needsApproval: true },
 	]);
+	assert.deepEqual(payload.items.map((item) => item.toolCallId), ["tool-1", "tool-3"]);
 });
 
 test("handleRovoPausedToolCalls logs interactive pauses once before handing them to replay", async () => {
@@ -350,7 +361,11 @@ test("handleRovoPausedToolCalls propagates replayed deferred tool state", async 
 	const result = await handleRovoPausedToolCalls(
 		{
 			rawEvent: {
-				parts: [{ tool_call_id: "tool-1", tool_name: "ask_user_questions" }],
+				parts: [
+					{ tool_call_id: "tool-write", tool_name: "write_file" },
+					{ tool_call_id: "tool-1", tool_name: "ask_user_questions" },
+				],
+				permissions: { "tool-write": "workspace-write" },
 			},
 			control: { resume() {} },
 		},
@@ -382,6 +397,7 @@ test("handleRovoPausedToolCalls propagates replayed deferred tool state", async 
 		pausedToolCallHandled: true,
 	});
 	assert.equal(replayCalls.length, 1);
+	assert.equal(replayCalls[0].pause, undefined);
 	assert.equal(replayCalls[0].threadId, "thread-1");
 	assert.equal(replayCalls[0].sessionId, "session-1");
 	assert.equal(replayCalls[0].sessionMode, "ephemeral");
