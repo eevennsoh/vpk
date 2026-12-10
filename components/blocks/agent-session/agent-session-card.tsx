@@ -278,7 +278,7 @@ export function AgentSessionCard({
 	isHighlighted = false,
 	isNew = false,
 	isResumable,
-	isSelected = false,
+	isSelected,
 	item,
 	localSessionAction = "continue",
 	moreMenuPortalled,
@@ -356,7 +356,7 @@ export function AgentSessionCard({
 	/** Carry the persistent unreviewed mark. Outlives the beat. */
 	isNew?: boolean;
 	isResumable?: (item: AgentSessionItem) => boolean;
-	/** Single-select highlight owned by the list, not this card. */
+	/** Single-select highlight owned by the list, including pointer hover with menu styling. */
 	isSelected?: boolean;
 	item: AgentSessionItem;
 	localSessionAction?: AgentSessionProps["localSessionAction"];
@@ -490,7 +490,10 @@ export function AgentSessionCard({
 	const isLead = mark?.isLead ?? false;
 	const isTransferSource = Boolean(draggingIds?.has(item.id));
 	const attribution = getAgentSessionAttribution(item);
-	const showSelectedFill = isMarked || (isSelected && mark == null);
+	const showSelectedFill = isMarked || (isSelected === true && mark == null);
+	const restingFill = hoverTone === "menu"
+		? cn("bg-transparent", isSelected === undefined && "hover:bg-bg-neutral-subtle-hovered")
+		: "bg-transparent hover:bg-surface-hovered";
 	const {
 		handleArrivalComplete,
 		handleAvatarComplete,
@@ -775,7 +778,7 @@ export function AgentSessionCard({
 						"motion-reduce:transition-none",
 						showSelectedFill && (hoverTone === "menu" && !isMarked ? "bg-bg-neutral-subtle-hovered" : "bg-bg-selected"),
 						!showSelectedFill && (isHighlighted || isHoverStateActive) && (hoverTone === "menu" ? "bg-bg-neutral-subtle-hovered" : "bg-surface-hovered"),
-						!showSelectedFill && !isHighlighted && !isHoverStateActive && (hoverTone === "menu" ? "bg-transparent hover:bg-bg-neutral-subtle-hovered" : "bg-transparent hover:bg-surface-hovered"),
+						!showSelectedFill && !isHighlighted && !isHoverStateActive && restingFill,
 						activateCard === undefined && role !== "viewer"
 							? null
 							: "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",

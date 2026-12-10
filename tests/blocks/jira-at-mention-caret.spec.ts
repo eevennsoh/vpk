@@ -82,7 +82,6 @@ test("Butter keeps the sticky composer focused when selecting a session", async 
 	const comment = page.getByRole("textbox", { name: "Comment editor" });
 	await comment.pressSequentially("@Claude");
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
-	await page.getByRole("option", { name: "Continue in existing session" }).click();
 	await page.getByRole("list", { name: "Choose a session" }).getByRole("button", { name: /Summarize onboarding feedback/ }).click();
 	await expect(comment).toBeFocused();
 	await expect(page.getByTestId("reply-target-chip")).toContainText("Summarize onboarding feedback");

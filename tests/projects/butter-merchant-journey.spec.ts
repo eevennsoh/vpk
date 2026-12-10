@@ -403,7 +403,7 @@ test("backward and forward jumps remove future activity and keep the comment dra
 	await page.keyboard.press("m");
 	await expect(editor).toContainText("Keep the sandbox migration note in this draft");
 	await expect(editor.locator('[data-mention-category="subagent"]')).toHaveText("Claude");
-	await expect(item.getByRole("option", { name: "Continue in existing session" })).toBeVisible();
+	await expect(item.getByRole("list", { name: "Choose a session" })).toBeVisible();
 	await jumpToWideStep(page, "In progress");
 	await expectJourneyStage(page, "In progress");
 });
