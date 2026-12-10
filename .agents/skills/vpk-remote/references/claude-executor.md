@@ -41,12 +41,18 @@ worker writes in a task worktree. The directory already holds the planner's
 set -o pipefail
 worker_root="$PWD/output/remote-claude/vpk-<type>-<slug>"
 formatter="$PWD/scripts/agent-stream-format.js"
-mkdir -p "$worker_root"
+gh_home="$worker_root/gh-empty"
+mkdir -p "$worker_root" "$gh_home"
 
 {
   env -u ANTHROPIC_AUTH_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN -u CLAUDE_EFFORT \
+    -u GH_TOKEN -u GITHUB_TOKEN \
+    GIT_SSH_COMMAND=/usr/bin/false GIT_TERMINAL_PROMPT=0 GH_CONFIG_DIR="$gh_home" \
     ANTHROPIC_BASE_URL="http://localhost:29576/vertex/claude" \
     "$HOME/.local/bin/claude" -p --dangerously-skip-permissions \
+    --disallowedTools "Bash(git push *)" "Bash(git -C * push *)" "Bash(git -c * push *)" \
+      "Bash(git stash *)" "Bash(git worktree *)" "Bash(git config *)" "Bash(gh pr *)" \
+      "Read(**/.env*)" "Read(~/.ssh/**)" "Read(~/.aws/**)" "Read(~/.codex/auth.json)" \
     --settings "$HOME/.claude/settings-gw.json" \
     --model "<model>" --effort "<effort>" \
     --no-session-persistence --output-format stream-json --verbose \
@@ -116,9 +122,37 @@ Why each layer exists:
   neither: bash does not wait for it, and macOS's bash 3.2 does not set `$!`
   for it, so it cannot be waited on.
 - `--dangerously-skip-permissions` lets headless implementation edit files
-  without prompts, so on **writing briefs the scope boundaries are the only
-  guardrail** — write Constraints and Non-goals explicitly. Read-only briefs
-  must not use this flag; see *Advisor and read-only consults* below.
+  without prompts. Read-only briefs must not use this flag; see *Advisor and
+  read-only consults* below. Two layers back the brief's bans on a writing
+  run, and neither is a sandbox, so still write Constraints and Non-goals
+  explicitly:
+  - `--disallowedTools` denies the shared-state git commands
+    (`push`, `stash`, `worktree`, `config`), `gh pr`, and reads of `.env*`
+    and credential files. Deny rules hold with permissions skipped: the
+    worker sees `Permission to use Bash with command … has been denied`.
+    They match the command text, so they cover the usual forms only.
+  - The environment removes the means to publish: `GIT_SSH_COMMAND=/usr/bin/false`
+    makes every git operation over SSH fail whatever form the command
+    takes, and an empty `GH_CONFIG_DIR` with `GH_TOKEN` / `GITHUB_TOKEN`
+    unset leaves `gh` logged out. A worker therefore cannot fetch either;
+    the planner fetches before dispatch. An HTTPS remote is not covered.
+
+  Verified 2026-12-10 on Claude Code 2.1.339 with `claude-haiku-5-5` workers
+  in throwaway repositories whose remote was a local bare repository:
+  - Refused: `git push origin HEAD`, `git push`, `git -C . push …`,
+    `git -c k=v push …`, `env git push …`, `command git push …`,
+    `git stash list`, `git config user.name …`, `git worktree list`,
+    `gh pr create --help`, the Read tool on `secrets/.env.probe`, and
+    `cat secrets/.env.probe`.
+  - Not refused: `sh -c "git push origin HEAD"`, which pushed. Without the
+    `-C` rule, `git -C . push origin HEAD` pushed too.
+  - Unaffected: file writes, `git add`, `git commit` (including a message
+    containing the word "push"), `git status`, `git log`.
+  - In a plain shell, `GIT_SSH_COMMAND=/usr/bin/false git ls-remote origin`
+    failed against the SSH remote, and `gh auth status` with an empty
+    `GH_CONFIG_DIR` reported no login.
+
+  The `~/` Read rules were not probed against real credential files.
 
 ## Follow-ups (stateless re-brief)
 

@@ -74,7 +74,7 @@ including how the first block relays other runs' status:
 | What did it conclude? | `report.md` |
 
 There is no "needs input" state. Workers run headless and cannot stop to
-ask: Claude-lane workers with permissions skipped, GPT-lane workers sandboxed
+ask: Claude-lane workers with permissions skipped (banned commands are denied, not prompted), GPT-lane workers sandboxed
 with `approval_policy="never"`, so a refused command fails instead of
 prompting; a blocked worker exits non-zero, or
 exits 0 with the blocker written in its report.
