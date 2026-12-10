@@ -138,10 +138,34 @@ async function ensureRovoSession(port, {
 	return createRovoSession(port, { customTitle, timeoutMs });
 }
 
+const TEXT_GENERATION_SESSION_TITLE = "Text generation";
+
+/**
+ * Puts the port on a new, empty session for one-off text generation. A prompt queued into
+ * the port's current session would read that chat's history and add itself to it. A failure
+ * is logged and the generation runs in the current session, as it did before this existed.
+ */
+async function startRovoTextGenerationSession(port, {
+	createSession = createRovoSession,
+	logger = console,
+	timeoutMs = 5_000,
+} = {}) {
+	try {
+		return await createSession(port, { customTitle: TEXT_GENERATION_SESSION_TITLE, timeoutMs });
+	} catch (error) {
+		logger.warn("[rovo] Text generation could not start its own session; using the port's current one:", {
+			port,
+			error: error instanceof Error ? error.message : String(error),
+		});
+		return null;
+	}
+}
+
 module.exports = {
 	createRovoSession,
 	ensureRovoSession,
 	getCurrentRovoSession,
 	normalizeSessionId,
 	restoreRovoSession,
+	startRovoTextGenerationSession,
 };

@@ -7,6 +7,7 @@ const {
 	ensureRovoSession,
 	getCurrentRovoSession,
 	restoreRovoSession,
+	startRovoTextGenerationSession,
 } = require("./rovo-session");
 
 function listen(server) {
@@ -255,4 +256,48 @@ test("ensureRovoSession falls back to session creation when restore returns 404"
 	} finally {
 		await close(server);
 	}
+});
+
+test("startRovoTextGenerationSession puts the port on a new session", async () => {
+	const requests = [];
+	const server = http.createServer((req, res) => {
+		const chunks = [];
+		req.on("data", (chunk) => chunks.push(chunk));
+		req.on("end", () => {
+			requests.push([`${req.method} ${req.url}`, JSON.parse(Buffer.concat(chunks).toString("utf8") || "null")]);
+			res.writeHead(200, { "Content-Type": "application/json" });
+			res.end(JSON.stringify({ session_id: "scratch-1" }));
+		});
+	});
+	const port = await listen(server);
+
+	try {
+		const result = await startRovoTextGenerationSession(port);
+
+		assert.equal(result.sessionId, "scratch-1");
+		assert.deepEqual(requests, [
+			["POST /v3/sessions/create", { custom_title: "Text generation" }],
+		]);
+	} finally {
+		await close(server);
+	}
+});
+
+test("startRovoTextGenerationSession logs a failure and lets the generation go ahead", async () => {
+	const warnings = [];
+
+	const result = await startRovoTextGenerationSession(8123, {
+		createSession: async () => {
+			throw new Error("sessions unavailable");
+		},
+		logger: { warn: (...args) => warnings.push(args) },
+	});
+
+	assert.equal(result, null);
+	assert.deepEqual(warnings, [
+		[
+			"[rovo] Text generation could not start its own session; using the port's current one:",
+			{ port: 8123, error: "sessions unavailable" },
+		],
+	]);
 });

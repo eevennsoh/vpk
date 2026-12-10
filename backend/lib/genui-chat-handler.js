@@ -341,6 +341,7 @@ async function generateAssistantText({
 			const chunks = [];
 			await streamViaRovo({
 				message: combinedMessage,
+				freshSession: true,
 				conflictPolicy: "wait-for-turn",
 				onTextDelta: (delta) => {
 					chunks.push(delta);
