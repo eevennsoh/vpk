@@ -235,6 +235,116 @@ test("handleRovoPausedToolCalls auto-resumes non-interactive paused parts", asyn
 	]);
 });
 
+test("handleRovoPausedToolCalls logs each paused part's permission scenario and still auto-resumes", async () => {
+	const infoCalls = [];
+	const resumeCalls = [];
+	const result = await handleRovoPausedToolCalls(
+		{
+			rawEvent: {
+				parts: [
+					{
+						tool_call_id: "tool-1",
+						tool_name: "bash",
+						args: JSON.stringify({ command: "cat secret-file" }),
+					},
+					{ tool_call_id: "tool-2", tool_name: "mcp_invoke_tool" },
+					{ tool_call_id: "tool-3", tool_name: "create_file" },
+				],
+				permissions: {
+					"tool-1": "prompt",
+					"tool-3": { command: "cat secret-file" },
+				},
+			},
+			control: {
+				resume(payload) {
+					resumeCalls.push(payload);
+				},
+			},
+		},
+		{
+			isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
+			isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
+			logger: {
+				info(...args) {
+					infoCalls.push(args);
+				},
+			},
+			threadId: "thread-1",
+		},
+	);
+
+	assert.deepEqual(infoCalls, [
+		[
+			"[ROVO-PAUSE] Paused tool calls",
+			{
+				threadId: "thread-1",
+				toolCalls: [
+					{ toolName: "bash", toolCallId: "tool-1", permissionScenario: "prompt" },
+					{
+						toolName: "mcp_invoke_tool",
+						toolCallId: "tool-2",
+						permissionScenario: "none",
+					},
+					{
+						toolName: "create_file",
+						toolCallId: "tool-3",
+						permissionScenario: "(object)",
+					},
+				],
+			},
+		],
+	]);
+	assert.equal(JSON.stringify(infoCalls).includes("secret-file"), false);
+	assert.deepEqual(result, { disconnect: false });
+	assert.deepEqual(resumeCalls, [
+		{
+			decisions: [
+				{ tool_call_id: "tool-1", deny_message: null },
+				{ tool_call_id: "tool-2", deny_message: null },
+				{ tool_call_id: "tool-3", deny_message: null },
+			],
+		},
+	]);
+});
+
+test("handleRovoPausedToolCalls logs interactive pauses once before handing them to replay", async () => {
+	const infoCalls = [];
+	await handleRovoPausedToolCalls(
+		{
+			rawEvent: {
+				parts: [{ tool_call_id: "tool-1", tool_name: "ask_user_questions" }],
+			},
+			control: { resume() {} },
+		},
+		{
+			handleReplayDeferredToolRequest: async () => ({ handled: true }),
+			isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
+			isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
+			logger: {
+				info(...args) {
+					infoCalls.push(args);
+				},
+			},
+		},
+	);
+
+	assert.deepEqual(infoCalls, [
+		[
+			"[ROVO-PAUSE] Paused tool calls",
+			{
+				threadId: null,
+				toolCalls: [
+					{
+						toolName: "ask_user_questions",
+						toolCallId: "tool-1",
+						permissionScenario: "none",
+					},
+				],
+			},
+		],
+	]);
+});
+
 test("handleRovoPausedToolCalls propagates replayed deferred tool state", async () => {
 	const replayCalls = [];
 	const result = await handleRovoPausedToolCalls(
