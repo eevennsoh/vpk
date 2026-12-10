@@ -81,7 +81,7 @@ export function RichTextMentionNodeView({ node, selected }: Readonly<ReactNodeVi
 		</SkillTag>
 	) : (
 		<Tag
-			className="rich-text-mention-chip"
+			className={cn("rich-text-mention-chip", selected && "ring-2 ring-ring")}
 			// Keep the chip frame neutral gray to match the agent config-panel
 			// reference chips (Flows/Apps/Skills/Subagents). The `editor` variant
 			// drops the border for a solid neutral fill — the same treatment those
@@ -111,7 +111,7 @@ export function RichTextMentionNodeView({ node, selected }: Readonly<ReactNodeVi
 	return (
 		<NodeViewWrapper
 			as="span"
-			className={cn("rich-text-mention-node inline-flex", selected && "rounded-sm ring-2 ring-ring")}
+			className="rich-text-mention-node inline-flex"
 			data-mention-category={category}
 			data-mention-id={String(attrs.id ?? "")}
 			data-mention-has-visual={visual ? "true" : undefined}

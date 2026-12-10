@@ -10,6 +10,7 @@ import { EDITOR_PALETTE_MENTION_SOURCES, mapAgentToMentionItem } from "@/compone
 import type { AgentBrowserAgent } from "@/components/blocks/agent-browser";
 import { FloatingComposer } from "@/components/projects/shared/components/floating-composer";
 import { RovoComposerActionButton } from "@/components/projects/shared/components/rovo-composer-send-controls";
+import { FOCUS_RING_CLIP_GUTTER } from "@/components/ui/focus-ring";
 import { PromptInputButton } from "@/components/ui-custom/prompt-input";
 import AddIcon from "@atlaskit/icon/core/add";
 import { createRichTextEditorExtensions, getMentionNodeAttrs, type RichTextMentionItem } from "@/components/ui-custom/rich-text-editor";
@@ -332,7 +333,13 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 			inputContext={inputContext}
 			onSubmit={() => save()}
 		>
-			<EditorContent className="rich-text-editor-content rich-text-mention-caret max-h-48 min-h-6 w-full min-w-0 overflow-y-auto [&_.rich-text-mention-chip]:text-[length:inherit]" data-empty={contentState?.isEmpty ? "true" : undefined} data-instruction-placeholder={contentState?.showInstructionPlaceholder && !dismissedInstructionPlaceholder || undefined} editor={editor} style={placeholderStyle} />
+			<EditorContent
+				className={cn("rich-text-editor-content rich-text-mention-caret box-content max-h-48 min-h-6 w-full min-w-0 overflow-y-auto [&_.rich-text-mention-chip]:text-[length:inherit]", FOCUS_RING_CLIP_GUTTER)}
+				data-empty={contentState?.isEmpty ? "true" : undefined}
+				data-instruction-placeholder={contentState?.showInstructionPlaceholder && !dismissedInstructionPlaceholder || undefined}
+				editor={editor}
+				style={placeholderStyle}
+			/>
 		</FloatingComposer>
 	);
 }

@@ -20,14 +20,30 @@ test("Backspace keeps the instruction hint in place before removing the agent me
 	await editor.press("Backspace");
 	expect(await paragraph.textContent()).toBe(emptyInstruction);
 	await expect(editor.locator('.ProseMirror-selectednode [data-mention-category="subagent"]')).toHaveText("Claude");
+	await expect(editor.locator(".ProseMirror-selectednode .rich-text-mention-chip")).toHaveCSS("box-shadow", /0px 0px 0px 2px/u);
 	await expect(input).toHaveAttribute("data-instruction-placeholder", "true");
 	const metrics = await editor.evaluate((element) => {
 		const paragraph = element.querySelector("p");
-		const mention = element.querySelector('[data-mention-category="subagent"]');
-		if (!paragraph || !mention) throw new Error("Missing mention paragraph");
-		return { paragraphHeight: paragraph.getBoundingClientRect().height, lineHeight: parseFloat(getComputedStyle(paragraph).lineHeight) };
+		const mention = element.querySelector(".rich-text-mention-chip");
+		const scrollport = element.parentElement;
+		if (!paragraph || !mention || !scrollport) throw new Error("Missing mention paragraph or scrollport");
+		const chip = mention.getBoundingClientRect();
+		const viewport = scrollport.getBoundingClientRect();
+		const viewportLeft = viewport.left + scrollport.clientLeft;
+		const viewportTop = viewport.top + scrollport.clientTop;
+		return {
+			paragraphHeight: paragraph.getBoundingClientRect().height,
+			lineHeight: parseFloat(getComputedStyle(paragraph).lineHeight),
+			ringClearance: Math.min(
+				chip.left - viewportLeft,
+				chip.top - viewportTop,
+				viewportLeft + scrollport.clientWidth - chip.right,
+				viewportTop + scrollport.clientHeight - chip.bottom,
+			),
+		};
 	});
 	expect(metrics.paragraphHeight).toBeLessThanOrEqual(metrics.lineHeight + 2);
+	expect(metrics.ringClearance).toBeGreaterThanOrEqual(2);
 	await editor.press("Backspace");
 	await expect(editor).toHaveText("");
 	await expect(editor).toBeFocused();
