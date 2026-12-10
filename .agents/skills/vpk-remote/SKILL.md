@@ -283,8 +283,8 @@ layout.
 - Workspace-write sandboxing is the GPT-lane default; do not escalate to
   bypass mode, not even for browser tests or commits. The commit grant, which
   only a task worktree gets, trusts the worker with the shared object store ([gpt-executor.md § Commits](references/gpt-executor.md#commits)).
-  The Claude lane runs with permissions skipped, so the brief's
-  scope boundaries are its only guardrail — write them explicitly.
+  The Claude lane runs with permissions skipped behind deny rules and a git/gh-less environment, not a
+  sandbox ([claude-executor.md](references/claude-executor.md#canonical-run)) — still write the brief's scope boundaries explicitly.
 - Never copy, link, or read `~/.codex/auth.json` or any OAuth credential
   into a worker home.
 - Never modify `~/.codex/config.toml`, `~/.claude/settings-gw.json`, or
