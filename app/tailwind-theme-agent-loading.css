@@ -107,5 +107,5 @@
 }
 
 @utility agent-owner-badge-in {
-	animation: agent-owner-badge-in 300ms var(--ease-in-out) both;
+	animation: agent-owner-badge-in calc(var(--duration-normal) * 2) var(--ease-in-out) both;
 }
