@@ -156,12 +156,22 @@ test("session preview scroll moves smoothly to the selected activity", async ({ 
 });
 
 test("the keyboard can start a new session and select it from the top of the picker", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
 	const editor = await openGalleryCommentEditor(page);
 	await mentionGalleryClaude(page);
 	const choices = page.getByRole("list", { name: "Choose a session" });
+	const startSession = choices.getByRole("button", { name: "Start a new session" });
+	const plus = startSession.locator('[data-slot="avatar-hexagon-artwork"] > span:first-child');
+	const restingFill = await plus.evaluate((element) => getComputedStyle(element).backgroundColor);
+	await startSession.hover();
+	await expect(plus).not.toHaveCSS("background-color", restingFill);
+	const highlightedFill = await plus.evaluate((element) => getComputedStyle(element).backgroundColor);
+	await editor.press("ArrowDown");
+	await expect(plus).toHaveCSS("background-color", restingFill);
 	await choices.getByRole("button", { name: "Summarize onboarding feedback" }).hover();
 	await editor.press("ArrowUp");
-	await expect(choices.getByRole("button", { name: "Start a new session" })).toHaveAttribute("aria-current", "true");
+	await expect(startSession).toHaveAttribute("aria-current", "true");
+	await expect(plus).toHaveCSS("background-color", highlightedFill);
 	await editor.press("Enter");
 	await expect(choices).toHaveCount(0);
 	await expect(editor).toBeFocused();
@@ -172,7 +182,7 @@ test("the keyboard can start a new session and select it from the top of the pic
 	await expect(choices.getByRole("listitem")).toHaveCount(4);
 	await expect(choices.getByRole("listitem").first()).toContainText("A second Claude review");
 	await expect(choices.locator("article").filter({ hasText: "Rewrite the incident postmortem" })).toContainText("Complete");
-	await choices.getByRole("button", { name: "Start a new session" }).hover();
+	await startSession.hover();
 	await editor.press("ArrowDown");
 	await expect(choices.locator('article[data-selected="true"]')).toContainText("A second Claude review");
 	await editor.press("Enter");

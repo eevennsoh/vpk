@@ -248,7 +248,7 @@ export function ProjectButterCommentBar({ active, activityRows, content, keepVis
 								type="button"
 								variant="ghost"
 							>
-								<AgentAddVisual />
+								<AgentAddVisual highlighted={isNewSessionSelected} />
 								Start a new session
 							</Button>
 						</li>

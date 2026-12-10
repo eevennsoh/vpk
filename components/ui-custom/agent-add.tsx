@@ -8,14 +8,19 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 
 /**
- * The persistent hexagon + used wherever an agent can be added. Hover, press,
- * and expanded tones key off the nearest `group/butter-add-agent-trigger`.
+ * The persistent hexagon + used wherever an agent can be added. Menus can
+ * supply their active row highlight for mouse and arrow-key navigation.
  */
-export function AgentAddVisual({ className, selected = false, style }: Readonly<{ className?: string; selected?: boolean; style?: CSSProperties }>) {
+export function AgentAddVisual({ className, highlighted, selected = false, style }: Readonly<{ className?: string; highlighted?: boolean; selected?: boolean; style?: CSSProperties }>) {
 	return (
 		<span data-slot="jira-issue-add-agent-visual" className={cn("flex size-6 shrink-0", className)} style={style}>
 			<Avatar aria-hidden animate={false} shape="hexagon" size="sm" borderTone={selected ? "selected" : "default"}>
-				<span className="flex size-full items-center justify-center bg-bg-neutral-subtle text-icon-subtlest transition-colors duration-fast ease-out-practical motion-reduce:transition-none group-hover/butter-add-agent-trigger:bg-bg-neutral-subtle-hovered group-active/butter-add-agent-trigger:bg-bg-neutral-subtle-pressed group-aria-expanded/butter-add-agent-trigger:bg-bg-selected group-aria-expanded/butter-add-agent-trigger:text-icon-selected">
+				<span className={cn(
+					"flex size-full items-center justify-center text-icon-subtlest transition-colors duration-fast ease-out-practical motion-reduce:transition-none",
+					highlighted ? "bg-bg-neutral-subtle-hovered" : "bg-bg-neutral-subtle",
+					highlighted === undefined && "group-hover/butter-add-agent-trigger:bg-bg-neutral-subtle-hovered",
+					"group-focus-visible/butter-add-agent-trigger:bg-bg-neutral-subtle-hovered group-active/butter-add-agent-trigger:bg-bg-neutral-subtle-pressed group-aria-expanded/butter-add-agent-trigger:bg-bg-selected group-aria-expanded/butter-add-agent-trigger:text-icon-selected",
+				)}>
 					<AddIcon label="" size="small" color="currentColor" />
 				</span>
 			</Avatar>
