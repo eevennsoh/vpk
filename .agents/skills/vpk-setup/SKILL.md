@@ -21,7 +21,7 @@ Rovo App live voice mode.
 
 ## Quick Workflow
 
-1. **Preflight cleanup** → If `node_modules` exists, clean Next.js cache (see below)
+1. **Preflight cleanup** → If `node_modules` exists and no dev server for this worktree is running, clean Next.js cache (see below)
 2. **Install dependencies** → `CI=true pnpm install --prefer-offline` in noninteractive/provider worktrees, or `pnpm install` in an interactive shell (skip if `node_modules` already exists). A first install on a machine needs `ATLASSIAN_NPM_TOKEN` and `MOTION_TOKEN` written to the user-level `~/.npmrc` by `node scripts/write-npmrc.mjs`; a 401 for `motion-plus` means `MOTION_TOKEN` is missing (see `references/guide-setup.md` → Install Dependencies)
 3. **Collect AI Gateway credentials** → Ask for use case ID and Atlassian email
 4. **Configure AI Gateway + Voice STT** → Generate ASAP keys and create `.env.local` with Google endpoint values and the current STT preset block
@@ -31,9 +31,10 @@ Rovo App live voice mode.
 
 ## Preflight Cleanup (when node_modules exists)
 
-If `node_modules/` already exists, **always** perform proactive cleanup before starting dev servers to avoid stale lock files and corrupted Turbopack cache:
+If `node_modules/` already exists and no dev server for this worktree is running, clear the Next.js cache before starting dev servers, to avoid stale lock files and a corrupted Turbopack cache. Deleting `.next` under a running server breaks it; when `pnpm run dev:tmux:status` shows this worktree's stack is already up, reuse it and skip this block:
 
 ```bash
+# Run only when no dev server for this worktree is running.
 if [ -d "node_modules" ]; then
   echo "node_modules exists - performing preflight cleanup..."
   rm -f .next/dev/lock
@@ -117,7 +118,7 @@ For full model switching details, see [references/guide-model-switch.md](referen
 ## Setup Checklist
 
 - [ ] Node.js 22+ installed (`engines.node` in `package.json`)
-- [ ] **Preflight cleanup** (if `node_modules` exists: remove `.next/dev/lock` and `.next/`)
+- [ ] **Preflight cleanup** (if `node_modules` exists and no dev server for this worktree is running: remove `.next/dev/lock` and `.next/`)
 - [ ] Dependencies installed (skip if `node_modules` already exists)
 - [ ] **User info collected** (email, use case ID)
 - [ ] Atlas CLI installed, YubiKey enrolled

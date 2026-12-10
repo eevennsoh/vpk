@@ -17,7 +17,7 @@ The full symptom-to-fix table for first-time setup, Rovo Serve, AI Gateway, port
 | Frontend 500 (providers) | Ensure `app/providers.tsx` matches import casing |
 | "ASAP_PRIVATE_KEY: MISSING" | Check .env.local format - private key must be quoted and escaped |
 | "Missing credentials" from Rovo Serve | `ROVO_SESSION_TOKEN` not set in `.env.local`. Copy the token from Serve's first-launch output (one-time setup, does not expire). Restart the dev stack after setting it. |
-| "Missing credentials" when curling port 8000 | Port 8000 is Rovo Serve (not the VPK backend). Use `curl -H "Authorization: Bearer $ROVO_SESSION_TOKEN" http://localhost:8000/...` or use the backend port from `.dev-backend-port` instead. |
+| "Missing credentials" when curling the Rovo Serve port | The port in `.dev-rovo-port` is Rovo Serve, not the VPK backend (8000 is only the main checkout's base). Use `curl -H "Authorization: Bearer $ROVO_SESSION_TOKEN" "http://localhost:$(cat .dev-rovo-port)/..."` or use the backend port from `.dev-backend-port` instead. |
 | No AI response (Rovo) | Verify `pnpm run rovo` is running and Rovo Serve started successfully |
 | No AI response (AI Gateway-backed route) | Verify the AI Gateway URLs, ASAP credentials, and use case fields are set in `.env.local` |
 | Mismatched ASAP KID | `key generate` and `key save` used different timestamps. Regenerate both with one `TIMESTAMP`. |

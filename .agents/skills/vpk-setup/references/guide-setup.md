@@ -446,7 +446,7 @@ pnpm run dev
 
 1. Check if `.env.local` exists: `ls -la .env.local`
 2. Check format: Must be quoted and use `\n` for newlines
-3. Verify with: `node -e "require('dotenv').config(); console.log(process.env.ASAP_PRIVATE_KEY?.substring(0,30))"`
+3. Verify with: `node -e "require('dotenv').config({ path: '.env.local' }); console.log(process.env.ASAP_PRIVATE_KEY?.substring(0,30))"`
 
 ---
 
