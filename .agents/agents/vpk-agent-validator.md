@@ -211,7 +211,7 @@ Output in this exact format:
 
 Acceptable variations:
 
-- 1-2px differences in spacing from browser rendering.
+- Up to 1px difference in spacing from browser rendering (the pipeline tolerance is ±1px).
 - Slight font rendering differences.
 - Anti-aliasing differences.
 

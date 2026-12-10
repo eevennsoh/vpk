@@ -1,7 +1,7 @@
 ---
 name: vpk-component
 description: Harvest or enrich VPK components from an explicit ADS, Atlaskit, shadcn, Base UI, or @shadcn/react source with upstream mapping, demos, docs metadata, and parity, or translate custom and third-party AI, voice, and audio UI (shadcn AI Elements, AI SDK Elements copies, ElevenLabs UI) into VPK-owned primitives. Use only when the user invokes vpk-component, names or links one of those sources, requests ADS/shadcn parity, or asks to "migrate to ui-custom", "standardize AI components", "adopt shadcn AI Elements", or "port ElevenLabs UI". Do not select it merely because a task touches a component or for ordinary edits, fixes, motion, layout, or maintenance without an upstream source; use vpk-design for Figma.
-validation_command: pnpm run lint && pnpm run typecheck
+validation_command: pnpm run check
 ---
 
 # VPK component harvesting
@@ -109,13 +109,14 @@ hero-link behavior, consolidation rules, and the demo-file template.
 Run focused tests for the touched component and metadata first, then:
 
 ```bash
-pnpm run lint
-pnpm run typecheck
+pnpm run check
 ```
 
 For UI changes, open the real component route and verify all changed states,
-relevant viewports, keyboard/focus behavior, and accessibility. Use
-`agent-browser` by default. Fetch the applicable rules with `atlas ads docs a11y
+relevant viewports, keyboard/focus behavior, and accessibility. Capture proof
+with `pnpm control-vpk capture <route>` and follow `next-dev-loop` for the
+edit loop; use `agent-browser` only for browser work that is not verifying a
+Next.js edit. Fetch the applicable rules with `atlas ads docs a11y
 <topic>`, then scan with `ads_analyze_a11y` (component source) or
 `ads_analyze_localhost_a11y` (live route) and turn material violations into
 fixes with `ads_suggest_a11y_fixes` — those three are ADS MCP only and have no
