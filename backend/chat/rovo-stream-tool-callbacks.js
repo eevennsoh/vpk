@@ -90,6 +90,7 @@ function createRovoStreamToolCallbacks({
 					handleReplayDeferredToolRequest,
 					isExitPlanModeTool,
 					isRequestUserInputTool,
+					logger,
 					registerPausedToolCall,
 					sessionId,
 					sessionMode,

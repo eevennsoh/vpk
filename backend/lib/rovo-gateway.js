@@ -25,6 +25,12 @@ const {
 	resumeToolCalls,
 } = require("./rovo-client");
 const {
+	UNHANDLED_PAUSED_TOOL_CALL_DENY_MESSAGE,
+	buildPausedToolCallDecisions,
+	getPausedToolCallParts,
+	summarizePausedToolCalls,
+} = require("./rovo-paused-tool-calls");
+const {
 	createAbortCancelFailedError,
 	createAbortError,
 	createChatInProgressTimeoutError,
@@ -70,6 +76,36 @@ let _pool = null;
  */
 function initPool(pool) {
 	_pool = pool;
+}
+
+/**
+ * Fail closed when Serve pauses tool calls and the caller passed no
+ * `onPausedToolCalls` handler: nothing was asked to approve them, so every
+ * paused call is denied and the turn continues with that denial.
+ *
+ * @param {object} params
+ * @param {"streamViaRovo" | "replayViaRovo"} params.source
+ * @param {number} params.port
+ * @param {object} params.rawEvent - Serve's `on_call_tools_start` payload
+ * @returns {Promise<{ disconnect: false }>}
+ */
+async function denyUnhandledPausedToolCalls({ source, port, rawEvent }) {
+	console.warn(
+		`[${source}] Denying paused tool calls: no onPausedToolCalls handler is configured`,
+		{
+			port,
+			toolCalls: summarizePausedToolCalls(rawEvent).map(
+				({ toolName, toolCallId }) => ({ toolName, toolCallId }),
+			),
+		},
+	);
+	await resumeToolCalls(port, {
+		decisions: buildPausedToolCallDecisions(
+			getPausedToolCallParts(rawEvent),
+			UNHANDLED_PAUSED_TOOL_CALL_DENY_MESSAGE,
+		),
+	});
+	return { disconnect: false };
 }
 
 /**
@@ -252,20 +288,11 @@ async function streamViaRovo({
 					},
 					onPauseToolCalls: async (rawEvent, control) => {
 						if (typeof onPausedToolCalls !== "function") {
-							await resumeToolCalls(port, {
-								decisions: (Array.isArray(rawEvent?.parts) ? rawEvent.parts : [])
-									.map((part) => {
-										const toolCallId =
-											typeof part?.tool_call_id === "string" && part.tool_call_id.trim()
-												? part.tool_call_id.trim()
-												: null;
-										return toolCallId
-											? { tool_call_id: toolCallId, deny_message: null }
-											: null;
-									})
-									.filter(Boolean),
+							return denyUnhandledPausedToolCalls({
+								source: "streamViaRovo",
+								port,
+								rawEvent,
 							});
-							return { disconnect: false };
 						}
 
 						return onPausedToolCalls({
@@ -497,15 +524,6 @@ async function replayViaRovo({
 			typeof toolCallId === "string" && toolCallId.trim()
 				? toolCallId.trim()
 				: null;
-		const buildResumeDecisions = (parts) =>
-			parts
-				.map((part) => {
-					const toolCallId = normalizePausedToolCallId(part?.tool_call_id);
-					return toolCallId
-						? { tool_call_id: toolCallId, deny_message: null }
-						: null;
-				})
-				.filter(Boolean);
 		const toolEventDispatcher = createRovoToolEventDispatcher({
 			onTextDelta,
 			onThinkingStatus,
@@ -589,7 +607,9 @@ async function replayViaRovo({
 					);
 
 					if (!matchedBoundary) {
-						const decisions = buildResumeDecisions(replayPausedParts);
+						// Catch-up: these calls were already decided before the replay
+						// boundary, so they are re-approved rather than gated again.
+						const decisions = buildPausedToolCallDecisions(replayPausedParts);
 						if (decisions.length > 0) {
 							await resumeToolCalls(port, { decisions });
 						}
@@ -619,10 +639,11 @@ async function replayViaRovo({
 						};
 
 				if (typeof onPausedToolCalls !== "function") {
-					await resumeToolCalls(port, {
-						decisions: buildResumeDecisions(pausedParts),
+					return denyUnhandledPausedToolCalls({
+						source: "replayViaRovo",
+						port,
+						rawEvent: filteredRawEvent,
 					});
-					return { disconnect: false };
 				}
 
 				return onPausedToolCalls({

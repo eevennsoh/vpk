@@ -1,10 +1,11 @@
 "use strict";
 
+const {
+	buildPausedToolCallDecisions,
+	getPausedToolCallParts,
+	summarizePausedToolCalls,
+} = require("../lib/rovo-paused-tool-calls");
 const { getNonEmptyString } = require("../lib/shared-utils");
-
-function getPausedToolCallParts(rawEvent) {
-	return Array.isArray(rawEvent?.parts) ? rawEvent.parts : [];
-}
 
 function hasInteractivePausedToolCall({
 	isExitPlanModeTool,
@@ -18,14 +19,7 @@ function hasInteractivePausedToolCall({
 }
 
 async function autoResumePausedToolCallParts(pausedParts, control) {
-	const decisions = pausedParts
-		.map((part) => {
-			const toolCallId = getNonEmptyString(part?.tool_call_id);
-			return toolCallId
-				? { tool_call_id: toolCallId, deny_message: null }
-				: null;
-		})
-		.filter(Boolean);
+	const decisions = buildPausedToolCallDecisions(pausedParts);
 	if (decisions.length > 0) {
 		await control.resume({ decisions });
 	}
@@ -102,6 +96,7 @@ async function handleRovoPausedToolCalls({ rawEvent, control }, {
 	handleReplayDeferredToolRequest,
 	isExitPlanModeTool,
 	isRequestUserInputTool,
+	logger = console,
 	registerPausedToolCall,
 	sessionId,
 	sessionMode,
@@ -109,6 +104,12 @@ async function handleRovoPausedToolCalls({ rawEvent, control }, {
 	threadId,
 } = {}) {
 	const pausedParts = getPausedToolCallParts(rawEvent);
+	// Names, ids and Serve's permission scenario only: never arguments,
+	// command text or file contents.
+	logger.info?.("[ROVO-PAUSE] Paused tool calls", {
+		threadId: threadId ?? null,
+		toolCalls: summarizePausedToolCalls(rawEvent, pausedParts),
+	});
 	if (
 		!hasInteractivePausedToolCall({
 			isExitPlanModeTool,
