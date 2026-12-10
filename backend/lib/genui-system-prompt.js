@@ -392,7 +392,6 @@ function getGenuiSummarySystemPrompt() {
 		"- Use Tabs to organize different views of the data (overview, details, next actions).",
 		"- Include interactive elements where appropriate (collapsible sections, tabs).",
 		"- Include a section for recommended next actions.",
-		"- Do NOT use ProgressTracker — it is not available in the catalog.",
 		"- Output exactly one ```spec block with valid JSON patch lines.",
 	];
 

@@ -1,4 +1,4 @@
-# Claude Executor Reference (Opus 5 / Sonnet 5 via headless claude -p → Proximity)
+# Claude Executor Reference (Claude models via headless claude -p → Proximity)
 
 The Claude lane for `/vpk-remote` workers. Each worker is a headless
 `claude -p` process routed to Proximity's `/vertex/claude` endpoint. Verified
@@ -48,7 +48,7 @@ mkdir -p "$worker_root"
     ANTHROPIC_BASE_URL="http://localhost:29576/vertex/claude" \
     "$HOME/.local/bin/claude" -p --dangerously-skip-permissions \
     --settings "$HOME/.claude/settings-gw.json" \
-    --model "claude-opus-5[1m]" --effort high \
+    --model "<model>" --effort "<effort>" \
     --no-session-persistence --output-format stream-json --verbose \
     < "$worker_root/brief.md" 2>&1 >&3 3>&- \
     | tee "$worker_root/stderr.log" >&2 3>&-
@@ -136,7 +136,7 @@ update this doc.
 
 ## Advisor and read-only consults
 
-This lane serves advisor consults at Opus 5 `--effort xhigh` when the work
+This lane serves advisor consults on the `opus` alias at `--effort xhigh` when the work
 under review came from the **GPT** lane — see the independence rule in
 [advisor-pattern.md](advisor-pattern.md).
 
@@ -155,7 +155,7 @@ mkdir -p "$advisor_root"
     ANTHROPIC_BASE_URL="http://localhost:29576/vertex/claude" \
     "$HOME/.local/bin/claude" -p --permission-mode plan \
     --settings "$HOME/.claude/settings-gw.json" \
-    --model "claude-opus-5[1m]" --effort xhigh \
+    --model "<model>" --effort xhigh \
     --no-session-persistence --output-format stream-json --verbose \
     < "$advisor_root/brief.md" 2>&1 >&3 3>&- \
     | tee "$advisor_root/stderr.log" >&2 3>&-

@@ -141,7 +141,7 @@ Output a structured specification in this exact format. Include Tailwind class m
 
 ## Typography
 - Heading: [size/weight]
-  - tailwind: text-[size] font-[weight]
+  - style: font: token("font.heading.[size]") (lint rejects text-*xl with font-semibold/bold)
   - token: font.heading.[size]
 - Body: [size/weight]
   - tailwind: text-sm or text-base
@@ -163,7 +163,7 @@ Output a structured specification in this exact format. Include Tailwind class m
 
 ## Shadows
 - Type: [none | raised | overlay]
-  - tailwind: shadow-md (raised) | shadow-xl (overlay)
+  - tailwind: shadow-md (raised) | shadow-2xl (overlay)
   - token: elevation.shadow.[type]
 
 ## Components Identified
@@ -244,7 +244,7 @@ Tailwind v4 naming: `--color-text-subtle` maps to `text-text-subtle`, `--color-b
 | --- | --- | --- |
 | Small/subtle shadow | elevation.shadow.raised | shadow-md |
 | Medium shadow | elevation.shadow.overflow | shadow-lg |
-| Large/overlay shadow | elevation.shadow.overlay | shadow-xl |
+| Large/overlay shadow | elevation.shadow.overlay | shadow-2xl |
 
 #### Semantic Colors
 
