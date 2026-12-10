@@ -108,7 +108,7 @@ brew install cloudflared
 6. Start the scoped tunnel:
 
    ```bash
-   vpk-tunnel [Portless URL]
+   node .agents/skills/vpk-tunnel/scripts/vpk-tunnel.js [Portless URL]
    ```
 
    Add `--public` only for explicitly selected public sharing. The helper

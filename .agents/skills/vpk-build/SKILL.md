@@ -65,8 +65,9 @@ backend behavior.
   `next.config`. Preview via `http://localhost:3001`.
 - Do not treat a successful static build as proof that API, SSE, WebSocket,
   realtime, AI, voice, or scripted-tour behavior works.
-- After `verify-target.sh`, inspect computed layout in a real viewport. Jira
-  header tabs must be `flex-direction: column` when `data-horizontal`.
+- After `verify-target.sh`, inspect computed layout in a real viewport, not
+  only an accessibility snapshot (for example, Jira header tabs must be
+  `flex-direction: column` when `data-horizontal`).
 - Do not create fake local API shims unless the user explicitly requests a mock.
 - Keep reduced-motion preference snapshots identical on the server and during initial hydration. The scaffold routes copied Motion `useReducedMotion` imports through a generated hydration-safe adapter and records those harness adaptations in provenance.
 - Never move or delete `.next` while its dev server is running. Stop that preview before rebuilding or clearing its cache.

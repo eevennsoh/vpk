@@ -112,8 +112,7 @@ These are independent — adding `AI_GATEWAY_URL_GOOGLE` does NOT affect normal 
 1. Restart dev servers: `pnpm run dev`
 2. `/components/utility/image-generation` — should generate images via Gemini
 3. `/components/utility/sound-generation` — should return playable MP3 audio
-4. Sidebar/fullscreen chat — should still use the default model (Claude/GPT)
-5. Sidebar/fullscreen chat — should work with Gemini
+4. Sidebar/fullscreen Rovo chat — unchanged; these variables do not affect standard Rovo chat turns
 
 ---
 

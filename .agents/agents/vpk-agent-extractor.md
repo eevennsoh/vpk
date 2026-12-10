@@ -107,6 +107,14 @@ Output a structured specification in this exact format. Include Tailwind class m
 - Node ID: [nodeId]
 - Screenshot: [screenshot reference or path]
 
+## Text Content
+- [Every visible string, verbatim from Figma: headings, labels, placeholders, tooltips]
+
+## Geometry
+- Anchoring per axis: [start | center | end | stretch]
+- Grouping frames: [elements that share a parent frame, with its gap and padding]
+- Invariants and tolerance: [sizes and offsets to hold; default ±1px]
+
 ## Layout
 - Type: [flex-column | flex-row | grid | absolute]
 - Direction: [column | row]

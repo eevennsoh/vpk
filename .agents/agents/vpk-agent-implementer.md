@@ -77,7 +77,8 @@ Read: existing components in components/ui/ that could be reused
 | --- | --- |
 | New feature | `components/blocks/[feature]/page.tsx` |
 | Feature sub-component | `components/blocks/[feature]/components/[name].tsx` |
-| Reusable UI | `components/ui/[name].tsx` |
+| Shared primitive, no feature logic | `components/ui/[name].tsx` |
+| VPK-specific reusable UI | `components/ui-custom/[name].tsx` |
 
 #### Step 4: Implement with VPK Conventions
 
