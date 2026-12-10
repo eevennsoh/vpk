@@ -72,7 +72,7 @@ test("the gallery runtime keeps its Full Butter route and work-item query inside
 	const runtime = "http://127.0.0.1:4310/prototypes/butter/teamwork/jira/full-butter";
 	const probe = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 200 }));
 	assert.equal(
-		await resolveButterV2FrameSrc(runtime, { item: "R1S-14", role: "member" }),
+		await resolveButterV2FrameSrc(`${runtime}/`, { item: "R1S-14", role: "member" }),
 		"/prototypes/butter/teamwork/jira/full-butter?item=R1S-14&role=member",
 	);
 	assert.equal(String(probe.mock.calls[0]?.arguments[0]), runtime);
