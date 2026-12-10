@@ -56,7 +56,11 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
 	test(`shared default column drop chrome respects reduced motion (${reducedMotion})`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion });
-		await page.goto(`${origin}/preview/blocks/jira-kanban`);
+		const kanbanUrl = `${origin}/preview/blocks/jira-kanban`;
+		await page.route(kanbanUrl, (route) => route.continue({
+			headers: { ...route.request().headers(), "x-forwarded-host": "example.test" },
+		}));
+		await page.goto(kanbanUrl);
 		const target = page.locator('[data-jira-kanban-column]').first();
 		await expect(target).toBeVisible();
 		if (reducedMotion === "reduce") {

@@ -53,7 +53,7 @@ export default function JiraWorkItemPage({ projectButterWorkItem }: Readonly<Jir
 			<Button type="button" variant="outline" onClick={() => setActiveVariant("experimental-v5")}>
 				Open experimental v5 session
 			</Button>
-			<Button type="button" onClick={() => setActiveVariant("team-eu26")}>
+			<Button type="button" variant="outline" onClick={() => setActiveVariant("team-eu26")}>
 				Open Team EU26 session
 			</Button>
 			<Button type="button" variant="outline" onClick={() => setActiveVariant("project-butter")}>

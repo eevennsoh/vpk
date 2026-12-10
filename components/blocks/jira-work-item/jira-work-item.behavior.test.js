@@ -84,7 +84,9 @@ function placeholderOf(box) {
 test("the standard work item opens from its trigger and closes back, telling the host", async () => {
 	const closed = await renderWorkItem({ initialIssueOpen: false });
 	assert.deepEqual(buttonNames(closed), ["Open work item"]);
-	await closed.click(closed.getByRole("button", { name: "Open work item" }));
+	const launcher = closed.getByRole("button", { name: "Open work item" });
+	assert.equal(launcher.getAttribute("data-variant"), "outline");
+	await closed.click(launcher);
 	assert.equal(buttonNames(closed).includes("AI summary"), true, "the standard modal opens");
 	const [close] = closed.getAllByRole("button", { name: "Close" });
 	await closed.click(close);
@@ -226,14 +228,13 @@ import JiraWorkItemPage from "@/components/blocks/jira-work-item/page";
 export default function Probe() { return <ThemeWrapper><RovoChatProvider><JiraWorkItemPage /></RovoChatProvider></ThemeWrapper>; }
 `;
 
-const CHOOSER_LABELS = ["Open standard session", "Open experimental session", "Open experimental v2 session", "Open experimental v3 session", "Open experimental v4 session", "Open experimental v5 session", "Open Team EU26 session"];
+const CHOOSER_LABELS = ["Open standard session", "Open experimental session", "Open experimental v2 session", "Open experimental v3 session", "Open experimental v4 session", "Open experimental v5 session", "Open Team EU26 session", "Open Project butter session"];
 
-test("the docs page chooses a variant, with the newest fork as the one primary action", async () => {
+test("the docs page opens a variant and uses outline buttons for every session", async () => {
 	const view = await renderComponent({ mocks: CHAT_MOCKS, source: CHOOSER });
-	const buttons = CHOOSER_LABELS.map((name) => view.getByRole("button", { name }));
-	const outline = buttons.filter((button) => button.getAttribute("data-variant") === "outline").map((button) => accessibleName(button));
-	assert.deepEqual(outline, CHOOSER_LABELS.filter((label) => label !== "Open Team EU26 session"), "every older entry is an outline button");
-	assert.notEqual(view.getByRole("button", { name: "Open Team EU26 session" }).getAttribute("data-variant"), "outline");
+	for (const name of CHOOSER_LABELS) {
+		assert.equal(view.getByRole("button", { name, exact: true }).getAttribute("data-variant"), "outline", name);
+	}
 
 	await view.click(view.getByRole("button", { name: "Open experimental session" }));
 	await settle(view, {});

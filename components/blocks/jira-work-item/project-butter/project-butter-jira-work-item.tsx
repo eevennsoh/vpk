@@ -56,6 +56,7 @@ export interface ProjectButterJiraWorkItemProps {
 	suggestionProfile?: ProjectButterSuggestionProfile;
 	renderSuggestions?: React.ComponentProps<typeof ProjectButterDetails>["renderSuggestions"];
 	initialPresentation?: ProjectButterPresentation;
+	layout?: "default" | "v2";
 	shell?: ProjectButterShellContext;
 	workItem?: WorkItemData;
 	initialSessions?: readonly ProjectButterSessionItem[];
@@ -99,6 +100,7 @@ export function ProjectButterJiraWorkItem({
 	suggestionProfile = "default",
 	renderSuggestions,
 	initialPresentation = "full-screen",
+	layout = "default",
 	shell = "standalone",
 	workItem,
 	initialSessions,
@@ -167,7 +169,7 @@ export function ProjectButterJiraWorkItem({
 		initialSessions,
 		placeholders,
 		defaultReporter,
-		{ currentUser, showAuditInActivity, defaultAssignee },
+		{ currentUser, showAuditInActivity, defaultAssignee, layout },
 	);
 	const emptyContent = useProjectButterContent("empty", workItem, undefined, placeholders, defaultReporter, { currentUser, showAuditInActivity });
 	const suggestionContent = useProjectButterContent("empty", workItem, undefined, placeholders, defaultReporter, { currentUser, showAuditInActivity });
@@ -425,6 +427,7 @@ export function ProjectButterJiraWorkItem({
 		<ProjectButterDetails
 			agentField={<ProjectButterCrew field showFieldLabel={false} cloudAgentSelector={cloudAgentSelector} extraAgents={extraAgents} onBrowseAgents={onBrowseAgents} onCreateAgent={onCreateAgent} onOpenSession={(session) => openSession(session.id)} onPreviewSession={previewSession} onStartAgent={startAgent} sessions={sessions} />}
 			agentFieldHasSessions={sessions.length > 0}
+			collapsedFieldCount={layout === "v2" ? 3 : undefined}
 			key={workItem?.code ?? "reference"}
 			code={workItem?.code ?? "VITA-1"}
 			content={content}
@@ -458,6 +461,8 @@ export function ProjectButterJiraWorkItem({
 			<ProjectButterHeader
 				key={workItem?.code ?? "reference"}
 				content={content}
+				layout={layout}
+				openParent={workItem?.parent ? openRelatedItem?.(workItem.parent.code) : undefined}
 				onClose={onClose}
 				onPresentationChange={setPresentation}
 				showFullScreenClose={shell === "project"}
@@ -487,6 +492,7 @@ export function ProjectButterJiraWorkItem({
 					<AttachmentDropZone content={content} targetRef={columnRef} />
 					<ProjectButterBody
 						showAgentReplyProgress={showAgentReplyProgress}
+						v2Layout={layout === "v2"}
 						inlineSessionReplies={inlineSessionReplies}
 						sessionActivityView={sessionActivityView}
 						compact={compact}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { UI_CHART_COMPONENTS, CUSTOM_COMPONENTS, UI_COMPONENTS, BLOCK_COMPONENTS, PROJECT_COMPONENTS, ART_COMPONENTS, UTILITY_COMPONENTS, VISUAL_COMPONENTS, findComponent } from "@/app/data/components";
+import { ButterCatalogPreview } from "@/components/projects/butter-v2/catalog-preview";
 import { ComponentDoc } from "@/components/website/component-doc/page";
 import { getButterV2QueryString, type ButterV2SearchParams } from "@/lib/butter-v2-runtime";
 import { getComponentPageTitle } from "@/lib/project-page-title";
@@ -104,6 +105,19 @@ export default async function ComponentDetailPage({ params, searchParams }: Page
 
 	if (!component) {
 		notFound();
+	}
+
+	if (process.env.NODE_ENV === "development" && category === "blocks") {
+		const { resolveButterCatalogPreview } = await import("@/components/projects/butter-v2/catalog-preview.server");
+		const preview = await resolveButterCatalogPreview(slug, searchParams);
+		if (preview) {
+			return (
+				<ComponentDoc component={component} preview={{
+					content: <ButterCatalogPreview name={preview.name} frameSrc={preview.frameSrc} inCatalog />,
+					fullscreenHref: preview.fullscreenHref,
+				}} />
+			);
+		}
 	}
 
 	if (process.env.NODE_ENV === "development" && category === "projects" && slug === "butter-v2") {

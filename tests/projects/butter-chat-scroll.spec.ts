@@ -5,8 +5,8 @@ test.use({ viewport: { width: 1600, height: 1000 }, ignoreHTTPSErrors: true });
 
 /** The work item's own scrollport: bounded by the viewport, taller content than it shows. */
 async function scrollport(page: Page) {
-	return page.evaluate(() => {
-		const root = document.querySelector("[data-project-butter-work-item]")?.firstElementChild;
+	return page.getByRole("dialog", { name: "Project butter", exact: true }).locator("[data-project-butter-work-item]").evaluate((workItem) => {
+		const root = workItem.firstElementChild;
 		return root ? { clientHeight: root.clientHeight, scrollHeight: root.scrollHeight, scrollTop: root.scrollTop } : null;
 	});
 }
@@ -14,8 +14,8 @@ async function scrollport(page: Page) {
 // Regression: hosting the Rovo chat wrapped the work item in a non-flex `h-full` box, which
 // let it grow to its content height so nothing scrolled.
 test("the hosted Project butter work item still scrolls with the Rovo chat closed and open", async ({ page }) => {
-	await page.goto(appUrl("/components/blocks/jira-work-item"));
-	await page.getByRole("button", { name: "Open Project butter session" }).click();
+	await page.goto(appUrl("/components/blocks/jira-work-item#project-butter"));
+	await page.locator("#project-butter").getByRole("button", { name: "Full screen", exact: true }).click();
 	await expect(page.getByRole("button", { name: "Ask Rovo" })).toBeVisible();
 	await expect.poll(async () => (await scrollport(page))?.scrollHeight ?? 0).toBeGreaterThan(1000);
 
@@ -45,12 +45,8 @@ test("the hosted Project butter work item still scrolls with the Rovo chat close
 // Like the Butter board, the hosted work item offers the floating Rovo button in every presentation.
 for (const presentation of ["Full screen", "Modal"] as const) {
 	test(`the hosted Project butter ${presentation} work item shows the floating Rovo button`, async ({ page }) => {
-		await page.goto(appUrl("/components/blocks/jira-work-item"));
-		const sizes = page.getByRole("group", { name: "Screen size" });
-		await expect(async () => {
-			await page.mouse.wheel(0, 1200);
-			await expect(sizes).toBeVisible({ timeout: 500 });
-		}).toPass();
+		await page.goto(appUrl("/components/blocks/jira-work-item#project-butter"));
+		const sizes = page.locator("#project-butter").getByRole("group", { name: "Screen size" });
 		await sizes.getByRole("button", { name: presentation }).click();
 		const launcher = page.getByRole("button", { name: "Open Rovo chat" });
 		await expect(launcher).toBeVisible();

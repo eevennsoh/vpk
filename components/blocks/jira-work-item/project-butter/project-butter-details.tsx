@@ -27,10 +27,11 @@ import { reorderProjectButterPanels, type ProjectButterPanelId } from "@/compone
 
 const TITLES: Record<ProjectButterPanelId, string> = { details: "Details", development: "Development", automation: "Automation", apps: "Apps" };
 
-export function ProjectButterDetails({ agentField, agentFieldHasSessions = false, code = "VITA-1", content, developmentJourney, empty, onDescriptionSuggested, onPanelOrderChange, panelOrder, renderSuggestions, sidePanel, suggestion = false, suggestionProfile = "default" }: Readonly<{
+export function ProjectButterDetails({ agentField, agentFieldHasSessions = false, code = "VITA-1", collapsedFieldCount = 2, content, developmentJourney, empty, onDescriptionSuggested, onPanelOrderChange, panelOrder, renderSuggestions, sidePanel, suggestion = false, suggestionProfile = "default" }: Readonly<{
 	agentField?: ReactNode;
 	agentFieldHasSessions?: boolean;
 	code?: string;
+	collapsedFieldCount?: number;
 	content: ProjectButterContent;
 	developmentJourney?: ProjectButterDevelopmentJourneyProps;
 	empty: boolean;
@@ -53,9 +54,9 @@ export function ProjectButterDetails({ agentField, agentFieldHasSessions = false
 		setMoreFields(true);
 		return !detailsOpen || !moreFields;
 	};
-	// A detail preview needs the panel open. Only fields past the first two also need Show more.
+	// A detail preview needs the panel open. Fields outside the collapsed list also need Show more.
 	const previewField = useSuggestionTargetField();
-	const shownCollapsed = content.detailFields.order.filter((field) => field !== "status" && field !== "agents" && !content.detailFields.hidden.includes(field)).slice(0, 2);
+	const shownCollapsed = content.detailFields.order.filter((field) => field !== "status" && field !== "agents" && !content.detailFields.hidden.includes(field)).slice(0, collapsedFieldCount);
 	const previewInDetails = content.detailFields.order.some((field) => field === previewField);
 	const previewHidden = previewInDetails && !shownCollapsed.some((field) => field === previewField);
 	if (previewInDetails && !detailsOpen) setDetailsOpen(true);
@@ -76,7 +77,7 @@ export function ProjectButterDetails({ agentField, agentFieldHasSessions = false
 				<SortableContext items={order} strategy={verticalListSortingStrategy}>
 					<div className={cn("flex min-w-0 flex-col", sidePanel ? "gap-6" : "gap-4")}>
 						{order.map((panel) => <ProjectButterSortablePanel actions={panelActions(panel)} contentClassName={!sidePanel && (panel === "automation" || panel === "apps") ? "pb-2" : undefined} defaultOpen={panel === "details" || panel === "development"} footer={panel === "details" ? <ProjectButterExpandControl ariaLabel={moreFields ? "Show less details" : "Show more details"} expanded={moreFields} label={moreFields ? "Show less" : "Show more"} onClick={() => setMoreFields((value) => !value)} /> : null} id={panel} key={panel} onOpenChange={panel === "details" ? setDetailsOpen : panel === "automation" ? setAutomationOpen : undefined} open={panel === "details" ? detailsOpen : panel === "automation" ? automationOpen : undefined} renderPanel={panel === "development" ? (dragHandle) => developmentJourney ? <ProjectButterDevelopmentJourney {...developmentJourney} headerExtra={dragHandle} surface={sidePanel ? "inline" : "card"} workItem={{ code, summary: content.summary, description: content.description }} /> : <DevelopmentPanel headerExtra={dragHandle} surface={sidePanel ? "inline" : "card"} workItem={{ code, summary: content.summary, description: content.description }} /> : undefined} sidePanel={sidePanel} title={TITLES[panel]}>
-							{panel === "details" ? <ProjectButterDetailsFields agentField={agentField} agentFieldHasSessions={agentFieldHasSessions} animateExpansion={!previewHidden} content={content} empty={empty} expanded={moreFields} cursor={fill.cursor} fieldReveals={fill.fieldReveals} reflow={fill.running} /> : panel === "automation" ? <><div aria-hidden={recentRuns || undefined} className={recentRuns ? "hidden" : undefined} inert={recentRuns ? true : undefined}><AutomationRuleList rules={TEAM_EU_REFERENCE_AUTOMATION_RULES} /><button className="-mx-2 flex h-8 w-[calc(100%+1rem)] items-center justify-between rounded-md px-2 text-left text-sm text-text hover:bg-bg-neutral-subtle-hovered focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => setRecentRuns(true)} type="button"><span>Recent run rules</span><ChevronRightIcon label="" size="small" /></button><SetToRecurRow compact /></div>{recentRuns ? <div className="-mx-2"><TeamEuRecentAutomationRuns backLabel="Back to automation" onBack={() => setRecentRuns(false)} rules={TEAM_EU_REFERENCE_AUTOMATION_RULES} /></div> : null}</> : panel === "apps" ? <TeamEuAppsList className="-mx-2 px-0 pb-0" renderBody={(app) => `Work item information from ${app} appears here.`} /> : null}
+							{panel === "details" ? <ProjectButterDetailsFields agentField={agentField} agentFieldHasSessions={agentFieldHasSessions} animateExpansion={!previewHidden} collapsedFieldCount={collapsedFieldCount} content={content} empty={empty} expanded={moreFields} cursor={fill.cursor} fieldReveals={fill.fieldReveals} reflow={fill.running} /> : panel === "automation" ? <><div aria-hidden={recentRuns || undefined} className={recentRuns ? "hidden" : undefined} inert={recentRuns ? true : undefined}><AutomationRuleList rules={TEAM_EU_REFERENCE_AUTOMATION_RULES} /><button className="-mx-2 flex h-8 w-[calc(100%+1rem)] items-center justify-between rounded-md px-2 text-left text-sm text-text hover:bg-bg-neutral-subtle-hovered focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => setRecentRuns(true)} type="button"><span>Recent run rules</span><ChevronRightIcon label="" size="small" /></button><SetToRecurRow compact /></div>{recentRuns ? <div className="-mx-2"><TeamEuRecentAutomationRuns backLabel="Back to automation" onBack={() => setRecentRuns(false)} rules={TEAM_EU_REFERENCE_AUTOMATION_RULES} /></div> : null}</> : panel === "apps" ? <TeamEuAppsList className="-mx-2 px-0 pb-0" renderBody={(app) => `Work item information from ${app} appears here.`} /> : null}
 						</ProjectButterSortablePanel>)}
 					</div>
 				</SortableContext>

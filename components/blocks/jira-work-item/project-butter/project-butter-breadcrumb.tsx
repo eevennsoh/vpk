@@ -7,6 +7,7 @@ import StoryIcon from "@atlaskit/icon/core/story";
 import TaskIcon from "@atlaskit/icon/core/task";
 
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
 import { CopyFeedbackIcon } from "@/components/ui-custom/copy-feedback-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,28 @@ function WorkItemKeyCopy({ code }: Readonly<{ code: string }>) {
 }
 
 const TRAIL_CLASS_NAME = "min-w-0 opacity-0 transition-opacity duration-normal ease-out-practical group-hover/butter-header:opacity-100 group-focus-within/butter-header:opacity-100";
+
+export function ProjectButterV2Breadcrumb({ code, openParent, parentCode }: Readonly<{ code: string; openParent?: () => void; parentCode?: string }>) {
+	const ItemIcon = parentCode ? TaskIcon : EpicIcon;
+	return (
+		<Breadcrumb aria-label="Work item" size="small">
+			<BreadcrumbList className="text-text-subtle">
+				<BreadcrumbItem>{code.split("-")[0]}</BreadcrumbItem>
+				<BreadcrumbSeparator />
+				{parentCode && openParent ? (
+					<>
+						<BreadcrumbItem><Button onClick={openParent} size="compact" variant="ghost">{parentCode}</Button></BreadcrumbItem>
+						<BreadcrumbSeparator />
+					</>
+				) : null}
+				<BreadcrumbItem className="gap-1">
+					<span aria-hidden className={cn("inline-flex items-center", parentCode ? "text-icon-brand" : "text-icon-accent-purple")}><ItemIcon label="" size="small" /></span>
+					<WorkItemKeyCopy code={code} key={code} />
+				</BreadcrumbItem>
+			</BreadcrumbList>
+		</Breadcrumb>
+	);
+}
 
 export function ProjectButterBreadcrumb({ aligned = false, code, parent, summary }: Readonly<{ aligned?: boolean; code: string; parent?: string; summary: string }>) {
 	const parentLabel = parent?.trim();

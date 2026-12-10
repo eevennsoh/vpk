@@ -1,12 +1,18 @@
 import type { ComponentDetail } from "@/app/data/component-detail-types";
 
 export const JIRA_WORK_ITEM_DETAIL: ComponentDetail = {
-	description: "Jira work-item surface with a standard current-state variant, independently versioned experimental forks, and the Project butter agent-session layout.",
+	description: "Project Butter work item with editable fields, related work, and agent activity. The local preview uses a saved Butter build when available.",
+	demoLayout: { previewHeight: "fit" },
 	importStatement: `import JiraWorkItem from "@/components/blocks/jira-work-item";`,
 	usage: `import JiraWorkItem from "@/components/blocks/jira-work-item";
 
-<JiraWorkItem variant="experimental" initialExperimentalPreset="running" />`,
+<JiraWorkItem variant="project-butter-v2" />`,
 	examples: [
+		{
+			title: "Project Butter v2",
+			description: "Open R1S-14 in the full workspace.",
+			demoSlug: "butter-v2-demo-work-item-workspace",
+		},
 		{
 			title: "Standard",
 			description: "Current Jira agent sessions surface with the work item modal trigger and floating Rovo chat.",
@@ -48,6 +54,10 @@ export const JIRA_WORK_ITEM_DETAIL: ComponentDetail = {
 			description: "Open Project butter in full screen, a modal, or a side panel. Toggle Empty, Suggestion, or the agent reply loading state before opening.",
 			demoSlug: "jira-work-item-demo-project-butter",
 		},
+		{
+			title: "Session picker",
+			demoSlug: "jira-work-item-demo-session-picker",
+		},
 	],
 	props: [
 		{
@@ -69,9 +79,9 @@ export const JIRA_WORK_ITEM_DETAIL: ComponentDetail = {
 		},
 		{
 			name: "variant",
-			type: "\"default\" | \"experimental\" | \"experimental-v2\" | \"experimental-v3\" | \"experimental-v4\" | \"experimental-v5\" | \"team-eu26\" | \"project-butter\"",
+			type: "\"default\" | \"experimental\" | \"experimental-v2\" | \"experimental-v3\" | \"experimental-v4\" | \"experimental-v5\" | \"team-eu26\" | \"project-butter\" | \"project-butter-v2\"",
 			default: "\"default\"",
-			description: "Opt-in layout variation with independently owned component trees.",
+			description: "Work item layout. The VPK Project Butter v2 sample opens inline with local fixtures.",
 		},
 		{
 			name: "projectButterSuggestion",

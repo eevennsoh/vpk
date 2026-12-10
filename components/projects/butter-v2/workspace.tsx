@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 
 import ButterV2 from "@/components/projects/butter-v2";
+import { ButterV2Frame } from "@/components/projects/butter-v2/frame";
 import { readButterV2Preview } from "@/components/projects/butter-v2/preview-server";
 import { isLocalButterV2Request, resolveButterV2FrameSrc, type ButterV2SearchParams } from "@/lib/butter-v2-runtime";
 
@@ -19,16 +20,7 @@ export async function ButterV2Workspace({ searchParams, projectHref, inCatalog }
 		return (
 			<>
 				{inCatalog ? null : <h1 className="sr-only">Project Butter v2</h1>}
-				{/* Grab can tag this trusted, loopback-only frame before the preview hydrates. */}
-				<iframe
-					allow="clipboard-write"
-					className="block h-dvh w-full border-0"
-					referrerPolicy="no-referrer"
-					sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
-					src={frameSrc}
-					suppressHydrationWarning
-					title="Full Butter"
-				/>
+				<ButterV2Frame src={frameSrc} />
 			</>
 		);
 	}

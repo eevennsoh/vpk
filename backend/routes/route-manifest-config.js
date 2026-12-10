@@ -27,6 +27,10 @@ const LOCAL_NEXT_API_ROUTES = new Map([
 		"Starts the saved Butter gallery for the VPK checkout that owns the development preview routing.",
 	],
 	[
+		"GET /api/butter-v2/:preview/:buildId/*asset",
+		"Serves saved local Butter catalog build files directly from the VPK frontend.",
+	],
+	[
 		"GET /api/realtime/ws-url",
 		"Route-local dev helper: resolves the direct backend WebSocket URL because the Next proxy cannot proxy WebSocket upgrades.",
 	],

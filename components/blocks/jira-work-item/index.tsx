@@ -31,7 +31,12 @@ const ProjectButterJiraWorkItem = dynamic(
 		.then((module) => module.ProjectButterJiraWorkItem),
 );
 
-export type JiraWorkItemVariant = "default" | "experimental" | "experimental-v2" | "experimental-v3" | "experimental-v4" | "experimental-v5" | "team-eu26" | "project-butter";
+const ProjectButterV2WorkItem = dynamic(
+	() => import("@/components/blocks/jira-work-item/project-butter-v2/project-butter-v2-work-item")
+		.then((module) => module.ProjectButterV2WorkItem),
+);
+
+export type JiraWorkItemVariant = "default" | "experimental" | "experimental-v2" | "experimental-v3" | "experimental-v4" | "experimental-v5" | "team-eu26" | "project-butter" | "project-butter-v2";
 export type JiraWorkItemExperimentalPreset = JiraWorkItemPreset;
 
 /**
@@ -87,6 +92,8 @@ export function JiraWorkItem({
 	projectButterShowAgentReplyProgress = false,
 	projectButterChat,
 }: Readonly<JiraWorkItemProps>) {
+	if (variant === "project-butter-v2") return <ProjectButterV2WorkItem />;
+
 	return variant === "default" ? (
 		<JiraWorkItemDefaultView initialIssueOpen={initialIssueOpen} onIssueClose={onIssueClose} />
 	) : (
@@ -107,7 +114,7 @@ export function JiraWorkItem({
 function JiraWorkItemShell({ launcherRef, onOpen, children }: Readonly<{ launcherRef?: RefObject<HTMLButtonElement | null>; onOpen: () => void; children: ReactNode }>) {
 	return (
 		<div className="flex h-full min-h-[400px] items-center justify-center p-4">
-			<Button ref={launcherRef} type="button" onClick={onOpen}>
+			<Button ref={launcherRef} type="button" variant="outline" onClick={onOpen}>
 				Open work item
 			</Button>
 			{children}
