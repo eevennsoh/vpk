@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerViewport } from "@/components/ui/message-scroller";
 
@@ -33,6 +33,7 @@ import {
 import { Footer } from "@/components/ui-custom/footer";
 import { chatStyles } from "./data/styles";
 import { useChatSubmit } from "./hooks/use-chat-submit";
+import { useAbortOnUnmount } from "@/components/projects/shared/hooks/use-abort-on-unmount";
 import { turnEnterClassName } from "@/components/projects/shared/message-turns";
 import { ChatScrollerItem } from "@/components/projects/shared/components/chat-scroller-item";
 import AddIcon from "@atlaskit/icon/core/add";
@@ -76,9 +77,7 @@ export default function ChatPanel({ onClose }: Readonly<ChatPanelProps>): React.
 		},
 		[messages]
 	);
-	useEffect(() => {
-		return () => abort();
-	}, [abort]);
+	useAbortOnUnmount(abort);
 
 	const messagesContainerStyle = {
 		...chatStyles.messagesContainer,

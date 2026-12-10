@@ -22,6 +22,7 @@ import { chatStyles } from "./data/styles";
 import { DEFAULT_AGENT_VERSION_OPTIONS } from "./data/chat-panel-defaults";
 import { cn } from "@/lib/utils";
 import { useChatSubmit } from "./hooks/use-chat-submit";
+import { useAbortOnUnmount } from "@/components/projects/shared/hooks/use-abort-on-unmount";
 import { useThinkingStatus } from "./hooks/use-thinking-status";
 import { useAgentVersionSelection } from "./hooks/use-agent-version-selection";
 import { useArtifactDialogFloatingPin, useArtifactResultReporting } from "./hooks/use-chat-panel-artifacts";
@@ -305,10 +306,7 @@ export default function ChatPanel({ onClose, agentCreator,
 		activeRequestStartedAt,
 	});
 
-	useEffect(() => {
-		if (!abortOnUnmount) return;
-		return () => abort();
-	}, [abort, abortOnUnmount]);
+	useAbortOnUnmount(abort, abortOnUnmount);
 
 	const { handleArtifactDialogOpen, releaseArtifactDialogFloatingPin } = useArtifactDialogFloatingPin({
 		chatSurface,
