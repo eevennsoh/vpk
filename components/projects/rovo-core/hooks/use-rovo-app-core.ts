@@ -185,6 +185,7 @@ export interface RovoAppHookResult {
 	planExecutionTracker: RovoAppPlanExecutionTrackerViewModel | null;
 	status: ChatStatus;
 	stop: () => Promise<void>;
+	pendingToolApproval: ReturnType<typeof useRovoAppClarificationPlanActions>["pendingToolApproval"];
 	cancelClarificationQuestionSet: (questionCard: ParsedQuestionCardPayload, options?: RovoAppClarificationSubmitOptions) => Promise<boolean>;
 	submitClarification: (questionCard: ParsedQuestionCardPayload, answers: ClarificationAnswers, options?: RovoAppClarificationSubmitOptions) => Promise<void>;
 	submitClarificationDismiss: (questionCard: ParsedQuestionCardPayload, options?: RovoAppClarificationSubmitOptions) => Promise<void>;
@@ -861,11 +862,14 @@ export function useRovoAppCore({
 
 	const {
 		cancelClarificationQuestionSet,
+		pendingToolApproval,
 		submitClarification,
 		submitClarificationDismiss,
 		acceptPlanReview,
 		submitPlanApproval,
 	} = useRovoAppClarificationPlanActions({
+		messages: rovoMessages,
+		kickQueue,
 		appendLocalUserMessage,
 		clearPlanExecutionTrackerDismissalsForThread,
 		ensureThread,
@@ -955,15 +959,13 @@ export function useRovoAppCore({
 		toUserErrorMessage: toRovoAppUserErrorMessage,
 		useChatStatus,
 	});
-
-
-
 	const {
 		applyVoiceSteer,
 		cancelThreadRun,
 		interruptActiveTurn,
 		stop,
 	} = useRovoAppActiveTurnActions({
+		stopToolApproval: pendingToolApproval?.stop,
 		activeRun: currentThread?.activeRun,
 		activeThreadIdRef,
 		appendLocalUserMessage,
@@ -1181,6 +1183,7 @@ export function useRovoAppCore({
 		status,
 		stop,
 		cancelClarificationQuestionSet,
+		pendingToolApproval,
 		submitClarification,
 		submitClarificationDismiss,
 		acceptPlanReview,

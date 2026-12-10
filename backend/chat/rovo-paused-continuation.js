@@ -1,5 +1,8 @@
 "use strict";
 
+const { buildToolApprovalDecisions, MISSING_DECISION } = require("./rovo-tool-approval-policy");
+const { buildPausedToolCallDecisions, needsToolApproval } = require("../lib/rovo-paused-tool-calls");
+
 function buildPausedRovoResumeDecisions({
 	adaptClarificationAnswersForToolContract,
 	approvalSubmission,
@@ -10,7 +13,13 @@ function buildPausedRovoResumeDecisions({
 	hasPausedApprovalToolCall = false,
 	hasPausedClarificationToolCall = false,
 	pausedToolCallRecord,
+	toolApprovalSubmission,
 } = {}) {
+	if (pausedToolCallRecord?.kind === "tool-approval") {
+		return toolApprovalSubmission?.approvalId === pausedToolCallRecord.toolCallId
+			? buildToolApprovalDecisions(pausedToolCallRecord, toolApprovalSubmission)
+			: [];
+	}
 	if (hasPausedClarificationToolCall && clarificationSubmission) {
 		return [
 			buildClarificationResumeDecision({
@@ -71,11 +80,13 @@ async function runPausedRovoToolContinuation({
 	rovoResumeToolCalls,
 	runId,
 	streamCommonOptions = {},
+	toolApprovalSubmission,
 	threadId,
 } = {}) {
 	let resumeDecisions;
 	try {
 		resumeDecisions = buildPausedRovoResumeDecisions({
+			toolApprovalSubmission,
 			adaptClarificationAnswersForToolContract,
 			approvalSubmission,
 			buildApprovalResumeDecision,
@@ -110,6 +121,18 @@ async function runPausedRovoToolContinuation({
 		await rovoResumeToolCalls(pausedToolCallRecord.port, {
 			decisions: resumeDecisions,
 		});
+		// What replay catch-up resends for each call this turn has decided. A tool
+		// approval keeps the user's decision, so a denial is never undone. A
+		// clarification or plan approval keeps the approval catch-up has always
+		// sent for it; its answer was delivered once, by the resume above.
+		const history = pausedToolCallRecord.recordedDecisions ??= new Map();
+		const isToolApproval = pausedToolCallRecord.kind === "tool-approval";
+		for (const decision of resumeDecisions) {
+			history.set(
+				decision.tool_call_id,
+				isToolApproval ? decision : { tool_call_id: decision.tool_call_id, deny_message: null },
+			);
+		}
 		logger.info("[DEBUG-PLAN-APPROVAL] Resume tool calls sent successfully", {
 			port: pausedToolCallRecord.port,
 			toolCallId: pausedToolCallRecord.toolCallId,
@@ -133,6 +156,21 @@ async function runPausedRovoToolContinuation({
 				signal: streamCommonOptions.signal,
 				onTimingStage: streamCommonOptions.onTimingStage,
 				skipReplayUntilToolCallId: pausedToolCallRecord.toolCallId,
+				replayDecisions: {
+					boundaryIds: resumeDecisions.map((decision) => decision.tool_call_id),
+					// A boundary batch can hold calls decided by an earlier resume of
+					// this turn (a question answered before its gated sibling).
+					isDecided: (toolCallId) => history.has(toolCallId),
+					catchUp(rawEvent) {
+						return buildPausedToolCallDecisions(rawEvent.parts).map((decision) =>
+							history.get(decision.tool_call_id) ?? {
+								...decision,
+								deny_message: needsToolApproval(rawEvent.permissions, decision.tool_call_id)
+									? MISSING_DECISION : null,
+							}
+						);
+					},
+				},
 				onPausedToolCalls: streamCommonOptions.onPausedToolCalls,
 			}),
 		]);

@@ -103,6 +103,9 @@ function buildSpawnArgsForPort({ port, servePrefix, configState, configuredBilli
 		// "--disable-session-token",
 		"--site-url",
 		configuredBillingSiteUrl,
+		// Tags each paused tool call from the config's toolPermissions (ALLOWED, ASK or
+		// DENIED). Without it every call is ASK and the chat would ask about each one.
+		"--respect-configured-permissions",
 		String(port),
 	];
 }

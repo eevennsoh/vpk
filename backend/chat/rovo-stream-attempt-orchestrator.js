@@ -27,6 +27,7 @@ const {
 
 function resolvePausedRovoToolCallRecord({
 	currentToolFirstAttempt = 1,
+	expectedPausedRecord,
 	logger = console,
 	now = Date.now,
 	pausedContinuationToolCallId,
@@ -35,7 +36,7 @@ function resolvePausedRovoToolCallRecord({
 } = {}) {
 	const pausedToolCallRecord =
 		pausedContinuationToolCallId && currentToolFirstAttempt === 1
-			? takePausedRovoToolCall(pausedContinuationToolCallId, { threadId })
+			? takePausedRovoToolCall(pausedContinuationToolCallId, { threadId, ...(expectedPausedRecord ? { expected: expectedPausedRecord } : {}) })
 			: null;
 	if (pausedContinuationToolCallId) {
 		logger.info("[DEBUG-PLAN-APPROVAL] Paused tool call record", {
@@ -148,6 +149,7 @@ function buildRovoStreamCommonOptions({
 		emitExitPlanWidget,
 		emitRequestUserInputQuestionCard,
 		emitRequestUserInputQuestionCardFromResult,
+		emitToolApproval: (data) => writer.write({ type: "data-tool-approval", id: data.approvalId, data }),
 		getResolvedRovoPort,
 		handleReplayDeferredToolRequest,
 		isBashQuestionCardWorkaround,
@@ -250,6 +252,7 @@ function createRovoStreamAttemptRunner({
 	} = {}) {
 		const pausedToolCallRecord = resolvePausedRovoToolCallRecord({
 			currentToolFirstAttempt,
+			expectedPausedRecord: options.expectedPausedRecord,
 			logger: options.logger,
 			now: options.now,
 			pausedContinuationToolCallId: options.pausedContinuationToolCallId,
@@ -259,7 +262,15 @@ function createRovoStreamAttemptRunner({
 
 		let streamCommonOptions;
 		try {
-			streamCommonOptions = buildRovoStreamCommonOptions(options);
+			if (options.toolApprovalSubmission && !pausedToolCallRecord) {
+				throw new Error("This tool approval is no longer pending.");
+			}
+			streamCommonOptions = buildRovoStreamCommonOptions({
+				...options,
+				registerPausedToolCall: (pause) => options.registerPausedToolCall({
+					...pause, recordedDecisions: pausedToolCallRecord?.recordedDecisions,
+				}),
+			});
 		} catch (error) {
 			// A paused record taken above would otherwise keep its port reserved for good.
 			if (pausedToolCallRecord) {
@@ -273,6 +284,7 @@ function createRovoStreamAttemptRunner({
 				adaptClarificationAnswersForToolContract:
 					options.adaptClarificationAnswersForToolContract,
 				approvalSubmission: options.approvalSubmission,
+				toolApprovalSubmission: options.toolApprovalSubmission,
 				buildApprovalResumeDecision: options.buildApprovalResumeDecision,
 				buildClarificationResumeDecision:
 					options.buildClarificationResumeDecision,

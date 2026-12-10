@@ -34,7 +34,6 @@
 		"components/blocks/omnibar/index.ts",
 		"components/blocks/product-sidebar/components/section-heading.tsx",
 		"components/blocks/prompt-gallery/index.ts",
-		"components/blocks/question-card/lib/cancel-deferred-tool.ts",
 		"components/blocks/question-card/page.tsx",
 		"components/blocks/scrubber/index.ts",
 		"components/blocks/spotlight/index.ts",

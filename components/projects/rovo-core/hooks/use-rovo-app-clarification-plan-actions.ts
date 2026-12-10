@@ -14,7 +14,8 @@ import {
 	type RovoAppPlanReviewResultPayload,
 } from "@/components/projects/rovo-core/lib/rovo-app-plan-review-lifecycle";
 import { submitRovoAppClarificationContinuation } from "@/components/projects/rovo-core/lib/rovo-app-clarification-lifecycle";
-import { isRovoAppSendSettledTimeoutError } from "@/components/projects/rovo-core/lib/rovo-app-send-guard";
+import { isRovoAppSendSettledTimeoutError, waitForChatSendSettled } from "@/components/projects/rovo-core/lib/rovo-app-send-guard";
+import { useToolApproval, type PendingToolApproval, type ToolApprovalSubmission } from "@/components/projects/shared/hooks/use-tool-approval";
 import { getLatestRovoAppAssistantMessageId } from "@/components/projects/rovo-core/lib/rovo-app-planning-session";
 import {
 	restartRovoAppPlanningSession,
@@ -37,6 +38,8 @@ import type {
 } from "@/lib/rovo-ui-messages";
 
 interface UseRovoAppClarificationPlanActionsOptions {
+	messages: RovoUIMessage[];
+	kickQueue: () => void;
 	appendLocalUserMessage: (input: {
 		files: ReadonlyArray<FileUIPart>;
 		metadata?: RovoMessageMetadata;
@@ -80,6 +83,7 @@ interface UseRovoAppClarificationPlanActionsOptions {
 }
 
 interface UseRovoAppClarificationPlanActionsResult {
+	pendingToolApproval: PendingToolApproval | null;
 	acceptPlanReview: (planWidget: ParsedPlanWidgetPayload) => Promise<void>;
 	cancelClarificationQuestionSet: (
 		questionCard: ParsedQuestionCardPayload,
@@ -101,6 +105,8 @@ interface UseRovoAppClarificationPlanActionsResult {
 }
 
 export function useRovoAppClarificationPlanActions({
+	messages,
+	kickQueue,
 	appendLocalUserMessage,
 	clearPlanExecutionTrackerDismissalsForThread,
 	ensureThread,
@@ -202,6 +208,21 @@ export function useRovoAppClarificationPlanActions({
 			toUserErrorMessage,
 		],
 	);
+
+	const sendToolApproval = useCallback(async (text: string, body: { toolApproval: ToolApprovalSubmission }) => {
+		await releaseCompletedUseChatTurnIfNeeded();
+		await waitForChatSendSettled({ statusRef: useChatStatusRef, lastBusyAtRef: lastUseChatBusyAtRef });
+		const threadId = await ensureThread(text);
+		const { messageId } = appendLocalUserMessage({ files: [], text });
+		markLocalThreadRunPending(threadId);
+		try {
+			await sendMessage({ files: [], text, messageId }, { body: { ...body, id: threadId } });
+		} catch (error) {
+			handleFailedClarificationSend({ error, threadId, messageId });
+			throw error;
+		}
+	}, [appendLocalUserMessage, ensureThread, handleFailedClarificationSend, lastUseChatBusyAtRef, markLocalThreadRunPending, releaseCompletedUseChatTurnIfNeeded, sendMessage, useChatStatusRef]);
+	const pendingToolApproval = useToolApproval(messages, setRovoMessages, sendToolApproval, kickQueue);
 
 	const submitClarification = useCallback(
 		async (
@@ -398,6 +419,7 @@ export function useRovoAppClarificationPlanActions({
 
 	return {
 		acceptPlanReview,
+		pendingToolApproval,
 		cancelClarificationQuestionSet,
 		submitClarification,
 		submitClarificationDismiss,

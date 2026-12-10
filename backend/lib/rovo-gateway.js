@@ -30,6 +30,7 @@ const {
 	getPausedToolCallParts,
 	summarizePausedToolCalls,
 } = require("./rovo-paused-tool-calls");
+const { getNonEmptyString } = require("./shared-utils");
 const {
 	createAbortCancelFailedError,
 	createAbortError,
@@ -503,6 +504,7 @@ async function replayViaRovo({
 	failOnError = false,
 	onTimingStage,
 	skipReplayUntilToolCallId = null,
+	replayDecisions,
 }) {
 	// The paused tool call's continuation is using its reserved port again.
 	portHandle?.resume?.();
@@ -514,16 +516,11 @@ async function replayViaRovo({
 
 		let onAbort = null;
 		let sawExceptionEvent = false;
-		const normalizedSkipReplayUntilToolCallId =
-			typeof skipReplayUntilToolCallId === "string" &&
-			skipReplayUntilToolCallId.trim().length > 0
-				? skipReplayUntilToolCallId.trim()
-				: null;
-		let hasCaughtUpToReplayBoundary = !normalizedSkipReplayUntilToolCallId;
-		const normalizePausedToolCallId = (toolCallId) =>
-			typeof toolCallId === "string" && toolCallId.trim()
-				? toolCallId.trim()
-				: null;
+		// The resume already decided every boundary id. Earlier pauses may need their decisions resent.
+		const normalizedSkipReplayUntilToolCallId = getNonEmptyString(skipReplayUntilToolCallId);
+		const boundaryIds = new Set(replayDecisions?.boundaryIds);
+		if (normalizedSkipReplayUntilToolCallId) boundaryIds.add(normalizedSkipReplayUntilToolCallId);
+		let hasCaughtUpToReplayBoundary = boundaryIds.size === 0;
 		const toolEventDispatcher = createRovoToolEventDispatcher({
 			onTextDelta,
 			onThinkingStatus,
@@ -599,17 +596,13 @@ async function replayViaRovo({
 			},
 			onPauseToolCalls: async (rawEvent, control) => {
 				const replayPausedParts = Array.isArray(rawEvent?.parts) ? rawEvent.parts : [];
-				if (!hasCaughtUpToReplayBoundary && normalizedSkipReplayUntilToolCallId) {
+				if (!hasCaughtUpToReplayBoundary) {
 					const matchedBoundary = replayPausedParts.some(
-						(part) =>
-							normalizePausedToolCallId(part?.tool_call_id) ===
-							normalizedSkipReplayUntilToolCallId
+						(part) => boundaryIds.has(getNonEmptyString(part?.tool_call_id))
 					);
 
 					if (!matchedBoundary) {
-						// Catch-up: these calls were already decided before the replay
-						// boundary, so they are re-approved rather than gated again.
-						const decisions = buildPausedToolCallDecisions(replayPausedParts);
+						const decisions = replayDecisions?.catchUp?.(rawEvent) ?? buildPausedToolCallDecisions(replayPausedParts);
 						if (decisions.length > 0) {
 							await resumeToolCalls(port, { decisions });
 						}
@@ -620,12 +613,11 @@ async function replayViaRovo({
 				}
 
 				const pausedParts =
-					hasCaughtUpToReplayBoundary && normalizedSkipReplayUntilToolCallId
-						? replayPausedParts.filter(
-							(part) =>
-								normalizePausedToolCallId(part?.tool_call_id) !==
-								normalizedSkipReplayUntilToolCallId
-						)
+					boundaryIds.size > 0
+						? replayPausedParts.filter((part) => {
+							const toolCallId = getNonEmptyString(part?.tool_call_id);
+							return !boundaryIds.has(toolCallId) && !replayDecisions?.isDecided?.(toolCallId);
+						})
 						: replayPausedParts;
 				if (pausedParts.length === 0) {
 					return { disconnect: false };

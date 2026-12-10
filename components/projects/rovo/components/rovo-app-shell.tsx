@@ -108,6 +108,7 @@ import { QuestionCardShortcutsFooter } from "@/components/projects/shared/compon
 import { getLatestQuestionCardPayload, type ClarificationAnswers } from "@/components/projects/shared/lib/question-card-widget";
 import type { PlanApprovalSelection } from "@/components/projects/shared/lib/plan-approval";
 import { getLatestPendingPlanWidget, type ParsedPlanWidgetPayload } from "@/components/projects/shared/lib/plan-widget";
+import { PendingToolApprovalCard } from "@/components/projects/shared/components/pending-tool-approval-card";
 import { useDismissibleCards } from "@/components/projects/shared/hooks/use-dismissible-cards";
 import { useRovoSelectedAgent } from "@/app/contexts";
 import { getRovoAgentPromptContext, isRovoAgentProfile } from "@/app/data/directory/agents";
@@ -1254,7 +1255,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 					</div>
 				) : null}
 				<div>
-					{shouldShowQuestionCard && activeQuestionCard ? (
+					{chat.pendingToolApproval && !chat.isStreaming ? <PendingToolApprovalCard key={chat.pendingToolApproval.payload.approvalId} approval={chat.pendingToolApproval} /> : shouldShowQuestionCard && activeQuestionCard ? (
 						<>
 							<ClarificationQuestionCard
 								key={activeQuestionCardKey ?? undefined}

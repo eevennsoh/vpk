@@ -174,9 +174,11 @@ function ToolApprovalStateful({
 						<Lozenge className="font-mono" size="compact" variant="neutral">
 							{activeItem.toolName}
 						</Lozenge>
-						<Lozenge size="compact" variant={getRiskVariant(activeItem.riskLevel)}>
-							{getRiskLabel(activeItem.riskLevel)}
-						</Lozenge>
+						{activeItem.riskLevel ? (
+							<Lozenge size="compact" variant={getRiskVariant(activeItem.riskLevel)}>
+								{getRiskLabel(activeItem.riskLevel)}
+							</Lozenge>
+						) : null}
 						{activeItem.targetPath ? <MetadataChip>{activeItem.targetPath}</MetadataChip> : null}
 						{activeItem.commandPreview ? <MetadataChip className="max-w-[22rem]">{activeItem.commandPreview}</MetadataChip> : null}
 					</div>

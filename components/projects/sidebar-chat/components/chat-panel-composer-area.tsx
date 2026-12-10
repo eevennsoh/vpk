@@ -4,6 +4,8 @@ import type { ComponentProps } from "react";
 import { ClarificationQuestionCard } from "@/components/projects/shared/components/clarification-question-card";
 import { QuestionCardShortcutsFooter } from "@/components/projects/shared/components/question-card-shortcuts-footer";
 import { ApprovalCard } from "@/components/blocks/approval-card/page";
+import { PendingToolApprovalCard } from "@/components/projects/shared/components/pending-tool-approval-card";
+import type { PendingToolApproval } from "@/components/projects/shared/hooks/use-tool-approval";
 import { Footer } from "@/components/ui-custom/footer";
 import type { ChatPanelDecisions } from "../hooks/use-chat-panel-decisions";
 import type { ChatPanelProps } from "../lib/chat-panel-types";
@@ -34,6 +36,7 @@ interface ChatPanelComposerAreaProps
 	clickyActive: boolean;
 	composerFocusRequestKey: number;
 	decisions: ChatPanelDecisions;
+	toolApproval: PendingToolApproval | null;
 	dictationState: ChatComposerProps["dictationState"];
 	dictationTranscriptPreview: ChatComposerProps["dictationTranscriptPreview"];
 	hasInFlightTurn: boolean;
@@ -77,6 +80,7 @@ export function ChatPanelComposerArea({
 	composerSurfaceHeaderTooltip,
 	composerToolsAfterAdd,
 	decisions,
+	toolApproval,
 	dictationState,
 	dictationTranscriptPreview,
 	hasInFlightTurn,
@@ -123,7 +127,7 @@ export function ChatPanelComposerArea({
 
 	return (
 		<div className={readOnly && shouldShowQuestionCard ? "flex min-h-0 min-w-0 shrink flex-col" : "min-w-0 shrink-0"}>
-			{shouldShowQuestionCard && activeQuestionCard ? (
+			{toolApproval ? <PendingToolApprovalCard key={toolApproval.payload.approvalId} approval={toolApproval} /> : shouldShowQuestionCard && activeQuestionCard ? (
 				<>
 					<div className={readOnly ? "min-h-0 shrink overflow-y-auto px-3" : "px-3"} onKeyDownCapture={(event) => {
 						if (readOnly && event.key === "Escape" && !(event.target instanceof HTMLInputElement)) {

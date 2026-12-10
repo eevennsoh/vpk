@@ -21,6 +21,7 @@ import { isRovoAppThreadBusy } from "@/components/projects/rovo-core/lib/rovo-ap
 import { processRovoAppQueuedActions } from "@/components/projects/rovo-core/lib/rovo-app-queue-state";
 import type { RovoAppDirectDelegationPhase } from "@/components/projects/shared/lib/rovo-app-composer-submit-state";
 import { getLatestQuestionCardPayload } from "@/components/projects/shared/lib/question-card-widget";
+import { getPendingToolApproval } from "@/components/projects/shared/hooks/use-tool-approval";
 import { getLatestPendingPlanWidget } from "@/components/projects/shared/lib/plan-widget";
 import {
 	buildRovoAppQueuedDelegationAction,
@@ -314,7 +315,7 @@ export function useRovoAppDelegationQueueActions({
 			setHasActiveDispatch,
 			setInputError,
 			shiftNextQueuedActionForThread,
-			shouldPauseProcessing: () => immediateDispatchInProgressRef.current,
+			shouldPauseProcessing: () => immediateDispatchInProgressRef.current || Boolean(getPendingToolApproval(rovoMessagesRef.current)),
 			statusRef,
 			toUserErrorMessage,
 			waitForRovoApp,

@@ -6,6 +6,7 @@ const path = require("node:path")
 
 const osModule = require("node:os")
 const {
+	buildSpawnArgsForPort,
 	loadEnvLocal,
 	prepareRovoRuntime,
 	resolveRovoConfigState,
@@ -192,4 +193,23 @@ test("prepareRovoRuntime keeps isolated mode and strips legacy browser automatio
 			process.env.ROVO_BILLING_URL = originalBillingUrl
 		}
 	}
+})
+
+test("buildSpawnArgsForPort starts Serve with its configured tool permissions and the port last", () => {
+	const args = buildSpawnArgsForPort({
+		port: 8281,
+		servePrefix: ["rovodev"],
+		configState: { exists: true, configPath: "/tmp/config.yml" },
+		configuredBillingSiteUrl: "https://example.atlassian.net",
+	})
+	assert.deepEqual(args, [
+		"rovodev",
+		"serve",
+		"--config-file",
+		"/tmp/config.yml",
+		"--site-url",
+		"https://example.atlassian.net",
+		"--respect-configured-permissions",
+		"8281",
+	])
 })

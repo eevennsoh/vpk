@@ -212,6 +212,8 @@ function createDeferredToolCallState({
 		sessionId = null,
 		sessionMode = "persistent",
 		kind,
+		batch,
+		recordedDecisions = new Map(),
 	}) {
 		const normalizedToolCallId = getNonEmptyString(toolCallId);
 		if (!normalizedToolCallId || !Number.isInteger(port) || port <= 0 || !handle) {
@@ -229,7 +231,10 @@ function createDeferredToolCallState({
 			sessionId: getNonEmptyString(sessionId),
 			owner: currentTurnOwner(),
 			sessionMode: sessionMode === "ephemeral" ? "ephemeral" : "persistent",
-			kind: kind === "plan-approval" ? "plan-approval" : "clarification",
+			kind: ["tool-approval", "plan-approval"].includes(kind) ? kind : "clarification",
+			recordedDecisions,
+			discard: () => detachPausedRovoToolCall(normalizedToolCallId, { expected: record }),
+			...(kind === "tool-approval" ? { batch } : {}),
 			createdAt: now,
 			expiresAt: now + normalizedTtlMs,
 			expiryTimer: null,
@@ -271,8 +276,8 @@ function createDeferredToolCallState({
 	 * Takes the paused record a chat turn resumes. Another caller's record, or one on a
 	 * different thread, is left in place and the turn sees none (isUsableByCurrentTurn).
 	 */
-	function takePausedRovoToolCall(toolCallId, { threadId = null } = {}) {
-		return detachPausedRovoToolCall(toolCallId, { turn: { threadId } });
+	function takePausedRovoToolCall(toolCallId, { threadId = null, expected } = {}) {
+		return detachPausedRovoToolCall(toolCallId, { expected, turn: { threadId } });
 	}
 
 	return {

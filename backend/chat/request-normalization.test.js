@@ -90,6 +90,31 @@ function resolveStateFor(body, { store, pausedIds } = {}) {
 	return { ...harness, state };
 }
 
+test("tool approval normalization bounds ids, decisions, and denial text", () => {
+	const envelope = (toolApproval, extra) => resolveChatSdkRequestEnvelope({
+		body: { toolApproval, ...extra }, ...createEnvelopeDependencies(),
+	});
+	const item = { toolCallId: " call ", approved: false, denyMessage: "x".repeat(2000) };
+	const normalized = envelope({ approvalId: " batch ", decisions: [item] });
+	assert.equal(normalized.invalidToolApproval, false);
+	assert.deepEqual(normalized.toolApprovalSubmission, {
+		approvalId: "batch", decisions: [{ toolCallId: "call", approved: false, denyMessage: "x".repeat(1024) }],
+	});
+	for (const invalid of [
+		null, {}, { approvalId: "batch" }, { approvalId: " ", decisions: [] },
+		{ approvalId: "x".repeat(513), decisions: [] },
+		{ approvalId: "batch", decisions: [item, item] },
+		{ approvalId: "batch", decisions: Array(257).fill(item) },
+		{ approvalId: "batch", decisions: [{ ...item, approved: "true" }] },
+		{ approvalId: "batch", decisions: [{ ...item, toolCallId: "x".repeat(513) }] },
+		{ approvalId: "batch", decisions: [{ ...item, denyMessage: {} }] },
+	]) {
+		assert.equal(envelope(invalid).invalidToolApproval, true);
+	}
+	assert.equal(envelope({ approvalId: "batch", decisions: [] }).invalidToolApproval, false);
+	assert.equal(envelope({ approvalId: "batch", decisions: [] }, { approval: {} }).invalidToolApproval, true);
+});
+
 test("resolveChatSdkRequestEnvelope normalizes request defaults and trace metadata", () => {
 	const envelope = resolveChatSdkRequestEnvelope({
 		body: {

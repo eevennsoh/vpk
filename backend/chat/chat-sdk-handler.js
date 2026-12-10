@@ -167,6 +167,9 @@ function createChatSdkHandler(dependencies = {}) {
 			res.setHeader(STAGE_TRACE_ID_HEADER, stageTrace.requestId);
 			const chatSdkEntryStartedAtMs = Date.now();
 			stageTrace.mark("entry", requestEnvelope.entryTraceData);
+			if (requestEnvelope.invalidToolApproval) {
+				return res.status(400).json({ error: "Invalid tool approval submission." });
+			}
 			const requestState = resolveChatSdkRequestState({
 				envelope: requestEnvelope,
 				clearActiveDeferredToolCall,
@@ -221,6 +224,22 @@ function createChatSdkHandler(dependencies = {}) {
 				return res
 					.status(missingUserMessageResponse.status)
 					.json(missingUserMessageResponse.body);
+			}
+			const rovoResponse = {
+				req, res,
+				onCleanupAbortTracking: (cleanup) => { cleanupChatSdkAbortTracking = cleanup; },
+			};
+			if (requestState.toolApprovalSubmission) {
+				if (!requestState.pendingToolApproval) {
+					return res.status(409).json({ error: "This tool approval is no longer pending." });
+				}
+				return await streamRovoChatRoute({
+					...requestState,
+					pausedContinuationToolCallId: requestState.toolApprovalSubmission.approvalId,
+					chatSdkEntryStartedAtMs, stageTrace,
+					toolFirstPolicy: resolveToolFirstPolicy({ prompt: "" }),
+					userMessageText: latestUserMessage,
+				}, rovoResponse);
 			}
 			const didHandleWorkItemReportRoute = await handleWorkItemReportRoute({
 				contextDescription,
@@ -727,13 +746,7 @@ function createChatSdkHandler(dependencies = {}) {
 			toolFirstPolicy,
 			userMessageText,
 			workSummaryStartMs,
-		}, {
-			req,
-			res,
-			onCleanupAbortTracking: (cleanupAbortTracking) => {
-				cleanupChatSdkAbortTracking = cleanupAbortTracking;
-			},
-		});
+		}, rovoResponse);
 		} catch (error) {
 			cleanupChatSdkAbortTracking?.();
 			stageTrace?.mark("chat_sdk_error", {

@@ -135,6 +135,7 @@ async function runRovoPostStreamPipeline({
 			options.hasRelevantToolSuccess(options.toolFirstExecutionState),
 		hasToolObservationEntries: options.hasToolObservationEntries,
 		isCreateIntentRequestPrompt: options.isCreateIntentRequestPrompt,
+		isPausedOnToolCall: options.isPausedOnToolCall,
 		isPlainObject: options.isPlainObject,
 		isPlanExecutionPhase: options.isPlanExecutionPhase,
 		isStrictToolFirstTurn: options.isStrictToolFirstTurn,

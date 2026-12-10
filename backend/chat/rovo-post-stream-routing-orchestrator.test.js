@@ -191,6 +191,42 @@ test("runRovoPostStreamRouting delegates strict routing with relevant observatio
 	assert.equal(state.strictCalls[0].widgetType, "generative-ui");
 });
 
+// Live: a turn that created a file and then paused on a gated move went on to
+// generate a widget, waited on the port its own paused call held, and never
+// finished its response.
+for (const isStrictToolFirstTurn of [false, true]) {
+	test(`runRovoPostStreamRouting only shows text for a turn paused on a tool approval (strict: ${isStrictToolFirstTurn})`, async () => {
+		const written = [];
+		let bufferedTextEmits = 0;
+		const { options, state } = createBaseOptions({
+			emitBufferedAssistantTextForTextRoute: () => { bufferedTextEmits += 1; },
+			isPausedOnToolCall: true,
+			isStrictToolFirstTurn,
+			writer: { write: (part) => written.push(part) },
+		});
+
+		const result = await runRovoPostStreamRouting(options);
+
+		assert.equal(result.hasEmittedGenuiWidget, false);
+		assert.deepEqual(state.nonStrictCalls, []);
+		assert.deepEqual(state.strictCalls, []);
+		assert.deepEqual(state.genuiCalls, []);
+		assert.equal(bufferedTextEmits, 1);
+		assert.deepEqual(written, [{
+			type: "data-route-decision",
+			data: { intent: "chat", origin: "chat-sdk", reason: "intent_text_default" },
+		}]);
+	});
+}
+
+test("runRovoPostStreamRouting leaves a paused question card to its own routing", async () => {
+	const { options, state } = createBaseOptions({ hasEmittedQuestionCard: true, isPausedOnToolCall: true });
+
+	await runRovoPostStreamRouting(options);
+
+	assert.equal(state.nonStrictCalls.length, 1);
+});
+
 test("runRovoPostStreamRouting skips strict routing while plan execution is active", async () => {
 	const { options, state } = createBaseOptions({
 		hasEmittedGenuiWidget: true,

@@ -10,6 +10,45 @@ const { createRequestState, createContractDependencies } = require("./chat-sdk-h
 
 before(async () => { await loadAiSdk(); });
 
+test("a tool approval request resumes its reserved turn once, even with another backend selected", async () => {
+	const normalization = require("./request-normalization");
+	const { createDeferredToolCallState } = require("./deferred-tool-state");
+	const store = createDeferredToolCallState();
+	store.registerPausedRovoToolCall({
+		threadId: "thread", toolCallId: "batch", port: 4321, kind: "tool-approval", handle: {},
+		batch: [{ toolCallId: "batch", needsApproval: true }],
+	});
+	const resumes = [];
+	const { dependencies } = createContractDependencies({
+		...normalization,
+		_pausedRovoToolCallStore: store.pausedRovoToolCallStore,
+		takePausedRovoToolCall: store.takePausedRovoToolCall,
+		resolvePreferredBackend: async () => ({ backend: "rovo" }),
+		rovoResumeToolCalls: async (port, body) => resumes.push({ port, ...body }),
+		replayViaRovo: async ({ onTextDelta }) => { onTextDelta("Resumed."); },
+		streamViaRovo: assert.fail,
+	});
+	const body = {
+		threadId: "thread", backendPreference: "ai-gateway",
+		messages: [{ role: "user", parts: [{ type: "text", text: "Submitted tool decisions." }] }],
+		toolApproval: { approvalId: "batch", decisions: [] },
+	};
+	async function submit(request) {
+		const { handlerPromise, response } = await dispatchWithDependencies({ body: request }, dependencies);
+		await handlerPromise;
+		return response;
+	}
+	assert.equal((await submit({ ...body, toolApproval: {} })).status, 400);
+	assert.equal((await submit({ ...body, threadId: "other" })).status, 409);
+	const response = await submit(body);
+	assert.equal(response.status, 200);
+	assert.match(await response.text(), /Resumed\./u);
+	assert.deepEqual(resumes, [{ port: 4321, decisions: [
+		{ tool_call_id: "batch", deny_message: "Tool call denied because no approval decision was provided." },
+	] }]);
+	assert.equal((await submit(body)).status, 409);
+});
+
 async function dispatchWithDependencies({ body, headers, signal }, dependencies) {
 	const handler = createChatSdkHandler(dependencies);
 	const req = createInProcessRequest({ body, headers, signal });

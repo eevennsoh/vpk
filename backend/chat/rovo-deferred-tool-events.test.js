@@ -235,9 +235,51 @@ test("handleRovoPausedToolCalls auto-resumes non-interactive paused parts", asyn
 	]);
 });
 
-test("handleRovoPausedToolCalls logs each paused part's permission scenario and still auto-resumes", async () => {
+// Live Serve (202612.8.1) tags a read as ALLOWED and refuses a DENIED call
+// itself; asking about either stopped every tool call behind a card.
+test("handleRovoPausedToolCalls resumes calls Serve tagged ALLOWED or DENIED without asking", async () => {
+	const resumeCalls = [];
+	const approvals = [];
+	const result = await handleRovoPausedToolCalls(
+		{
+			rawEvent: {
+				parts: [
+					{ tool_call_id: "tool-1", tool_name: "open_files" },
+					{ tool_call_id: "tool-2", tool_name: "bash" },
+				],
+				permissions: { "tool-1": "ALLOWED", "tool-2": "DENIED" },
+			},
+			control: {
+				resume(payload) {
+					resumeCalls.push(payload);
+				},
+			},
+		},
+		{
+			emitToolApproval: (payload) => approvals.push(payload),
+			isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
+			isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
+			logger: {},
+		},
+	);
+
+	assert.deepEqual(result, { disconnect: false });
+	assert.deepEqual(approvals, []);
+	assert.deepEqual(resumeCalls, [
+		{
+			decisions: [
+				{ tool_call_id: "tool-1", deny_message: null },
+				{ tool_call_id: "tool-2", deny_message: null },
+			],
+		},
+	]);
+});
+
+test("handleRovoPausedToolCalls reserves a gated batch and emits one approval with argument-free logging", async () => {
 	const infoCalls = [];
 	const resumeCalls = [];
+	const actions = [];
+	const handle = {};
 	const result = await handleRovoPausedToolCalls(
 		{
 			rawEvent: {
@@ -256,12 +298,17 @@ test("handleRovoPausedToolCalls logs each paused part's permission scenario and 
 				},
 			},
 			control: {
+				port: 8123,
+				reservePort() { actions.push("reserve"); return handle; },
 				resume(payload) {
 					resumeCalls.push(payload);
 				},
 			},
 		},
 		{
+			handleReplayDeferredToolRequest: require("../lib/replay-deferred-tool").handleReplayDeferredToolRequest,
+			registerPausedToolCall(record) { actions.push(record); },
+			emitToolApproval(payload) { actions.push(payload); },
 			isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
 			isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
 			logger: {
@@ -295,16 +342,20 @@ test("handleRovoPausedToolCalls logs each paused part's permission scenario and 
 		],
 	]);
 	assert.equal(JSON.stringify(infoCalls).includes("secret-file"), false);
-	assert.deepEqual(result, { disconnect: false });
-	assert.deepEqual(resumeCalls, [
-		{
-			decisions: [
-				{ tool_call_id: "tool-1", deny_message: null },
-				{ tool_call_id: "tool-2", deny_message: null },
-				{ tool_call_id: "tool-3", deny_message: null },
-			],
-		},
+	assert.deepEqual(result, { disconnect: true, pausedToolCallHandled: true, hasObservedDeferredToolRequest: true });
+	assert.deepEqual(resumeCalls, []);
+	assert.equal(actions.length, 3);
+	const [reserve, record, payload] = actions;
+	assert.equal(reserve, "reserve");
+	assert.equal(record.handle, handle);
+	assert.equal(record.kind, "tool-approval");
+	assert.equal(record.toolCallId, payload.approvalId);
+	assert.deepEqual(record.batch, [
+		{ toolCallId: "tool-1", needsApproval: true },
+		{ toolCallId: "tool-2", needsApproval: false },
+		{ toolCallId: "tool-3", needsApproval: true },
 	]);
+	assert.deepEqual(payload.items.map((item) => item.toolCallId), ["tool-1", "tool-3"]);
 });
 
 test("handleRovoPausedToolCalls logs interactive pauses once before handing them to replay", async () => {
@@ -350,7 +401,11 @@ test("handleRovoPausedToolCalls propagates replayed deferred tool state", async 
 	const result = await handleRovoPausedToolCalls(
 		{
 			rawEvent: {
-				parts: [{ tool_call_id: "tool-1", tool_name: "ask_user_questions" }],
+				parts: [
+					{ tool_call_id: "tool-write", tool_name: "write_file" },
+					{ tool_call_id: "tool-1", tool_name: "ask_user_questions" },
+				],
+				permissions: { "tool-write": "workspace-write" },
 			},
 			control: { resume() {} },
 		},
@@ -382,6 +437,7 @@ test("handleRovoPausedToolCalls propagates replayed deferred tool state", async 
 		pausedToolCallHandled: true,
 	});
 	assert.equal(replayCalls.length, 1);
+	assert.equal(replayCalls[0].pause, undefined);
 	assert.equal(replayCalls[0].threadId, "thread-1");
 	assert.equal(replayCalls[0].sessionId, "session-1");
 	assert.equal(replayCalls[0].sessionMode, "ephemeral");
@@ -413,4 +469,57 @@ test("handleRovoPausedToolCalls auto-resumes when interactive replay is not hand
 			decisions: [{ tool_call_id: "tool-1", deny_message: null }],
 		},
 	]);
+});
+
+test("handleRovoPausedToolCalls denies a gated sibling when its interactive pause cannot be held", async () => {
+	const { handleReplayDeferredToolRequest } = require("../lib/replay-deferred-tool");
+	const denied = "Tool call denied because no approval decision was provided.";
+	async function resumeFor(rawEvent, reservePort) {
+		const resumeCalls = [];
+		const result = await handleRovoPausedToolCalls(
+			{ rawEvent, control: { port: 8123, reservePort, resume: (payload) => resumeCalls.push(payload) } },
+			{
+				handleReplayDeferredToolRequest,
+				registerPausedToolCall: assert.fail,
+				emitToolApproval: assert.fail,
+				emitRequestUserInputQuestionCard: assert.fail,
+				isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
+				isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
+				logger: {},
+			},
+		);
+		assert.deepEqual(result, { disconnect: false });
+		return resumeCalls;
+	}
+
+	// The question has no id, so it can never be registered or resumed.
+	assert.deepEqual(
+		await resumeFor(
+			{
+				parts: [{ tool_name: "ask_user_questions" }, { tool_call_id: "write", tool_name: "create_file" }],
+				permissions: { write: "prompt" },
+			},
+			assert.fail,
+		),
+		[{ decisions: [{ tool_call_id: "write", deny_message: denied }] }],
+	);
+	// The port lease is gone, so the question cannot be held either.
+	assert.deepEqual(
+		await resumeFor(
+			{
+				parts: [
+					{ tool_call_id: "ask", tool_name: "ask_user_questions" },
+					{ tool_call_id: "write", tool_name: "create_file" },
+					{ tool_call_id: "read", tool_name: "read_file" },
+				],
+				permissions: { write: "prompt" },
+			},
+			() => null,
+		),
+		[{ decisions: [
+			{ tool_call_id: "ask", deny_message: null },
+			{ tool_call_id: "write", deny_message: denied },
+			{ tool_call_id: "read", deny_message: null },
+		] }],
+	);
 });

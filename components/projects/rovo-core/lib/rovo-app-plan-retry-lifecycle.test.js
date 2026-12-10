@@ -140,6 +140,17 @@ test("runRovoAppPlanRetryLifecycle clears the session when a plan widget appears
 	assert.deepEqual(calls, [["planning-session", null]]);
 });
 
+test("a tool approval ends automatic plan retries while Serve waits for the user", async () => {
+	const { calls, input } = createRetryLifecycleInput({
+		messages: [{
+			id: "assistant-tools", role: "assistant",
+			parts: [{ type: "data-tool-approval", data: { approvalId: "write", items: [{ toolCallId: "write" }] } }],
+		}],
+	});
+	assert.equal(await runRovoAppPlanRetryLifecycle(input), "cleared");
+	assert.deepEqual(calls, [["planning-session", null]]);
+});
+
 test("runRovoAppPlanRetryLifecycle waits when the response asks clarification questions", async () => {
 	const { calls, getPlanningSession, input } = createRetryLifecycleInput({
 		messages: [

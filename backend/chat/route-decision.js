@@ -100,6 +100,7 @@ function shouldDelegateRovoAppTurnToRovo({
 		requestBody?.delegatedMessageId ||
 		requestBody?.deferredToolResponse ||
 		requestBody?.approval ||
+		requestBody?.toolApproval ||
 		requestBody?.executionMode ||
 		requestBody?.executionTask
 	);
