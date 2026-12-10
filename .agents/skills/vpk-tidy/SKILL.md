@@ -187,15 +187,11 @@ ARIA, or data-attribute examples.
 Always run:
 
 ```bash
-pnpm run lint
-pnpm run typecheck
+pnpm run check
 ```
 
-If repo-wide lint fails because of unrelated baseline issues, also run:
-
-```bash
-pnpm exec eslint <changed-file-1> <changed-file-2> ...
-```
+It runs the repository guards, ESLint on changed files and their importers,
+the full typecheck, and related unit suites.
 
 For UI changes:
 

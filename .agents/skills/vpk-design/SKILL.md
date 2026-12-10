@@ -270,7 +270,7 @@ Before presenting to user:
 - [ ] Implementer used VPK primitives (Button, etc.) with style overrides — not raw HTML elements
 - [ ] Implementer used Tailwind classes (not token()) where possible
 - [ ] `ads_i18n_conversion_guide` (MCP — no CLI equivalent) was used when Figma copy landed in an intl-aware surface
-- [ ] Implementer passed `pnpm run typecheck`
+- [ ] Implementer passed `pnpm run check`
 - [ ] Full lint attempted; scoped lint on changed files reported if baseline lint debt exists
 - [ ] Validator captured light and dark screenshots through the user-facing theme control and proved `data-color-mode` plus resolved ADS tokens
 - [ ] Validator confirmed geometry parity (sizes, offsets, center invariants, icon button/glyph sizes)

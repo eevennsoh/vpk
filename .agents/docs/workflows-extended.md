@@ -47,8 +47,8 @@ checks for UI changes.
 
 Run on every change:
 
-1. `pnpm run lint`
-2. `pnpm run typecheck`
+1. `pnpm run check` (repository guards, ESLint on changed files and their
+   importers, the full typecheck, and related unit suites)
 
 Run before shipping broad local changes:
 

@@ -1,8 +1,8 @@
 # Review gate
 
 Run this gate before every merge, including merge-back of an existing PR. The
-`CI / PR checks` status must pass before merge. GitHub does not enforce this on
-the current plan, so this gate does: an unreported or running required check
+`CI / PR checks` status must pass before merge. `main` has no branch protection
+configured on GitHub, so this gate does: an unreported or running required check
 counts as pending, never as passing. The one exception is billing-blocked
 Actions, gated on a local `pnpm run ci:pr` instead (see
 [Billing-blocked CI](#billing-blocked-ci)). Never use `--admin` to bypass checks or

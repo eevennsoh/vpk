@@ -82,11 +82,10 @@ Use the manual fallback when tmux is unavailable or you need foreground logs in 
 
 ### Troubleshooting
 
-**"EADDRINUSE" error:** Kill processes on ports
+**"EADDRINUSE" error:** Servers pick free ports within the worktree's range. If it still fails, check `pnpm ports`, then stop only this worktree's stale stack and restart. Do not kill by process name: that stops every worktree's servers.
 
 ```bash
-pkill -f 'node backend/server.js'
-pkill -f 'next dev'
+pnpm run dev:tmux:stop   # or: pnpm run rovo:tmux:stop
 ```
 
 **"Unable to acquire lock at .next/dev/lock":** Another Next.js dev server is already running for this repo.

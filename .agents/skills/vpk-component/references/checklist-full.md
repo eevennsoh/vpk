@@ -47,10 +47,8 @@
 - [ ] If consolidating: all consumers updated (json-render catalog/registry, genui prompt, related arrays, generated catalog regenerated)
 
 ## Validation
-- [ ] `pnpm run lint` passes (0 new errors)
-- [ ] If global lint baseline is noisy, changed-file eslint passes (`pnpm exec eslint <changed-files>`)
-- [ ] `pnpm run typecheck` passes (0 new errors)
-- [ ] Validation report includes both global lint status and changed-file lint status
+- [ ] `pnpm run check` passes (guards, ESLint on changed files and their importers, full typecheck, related unit suites)
+- [ ] Validation report lists each check stage's result
 - [ ] Typography parity verified on affected examples (no visually larger/smaller text than `atlassian.design`)
 - [ ] **API preservation verified** — no consumers of the modified component needed changes (no prop/variant/size renames)
 - [ ] Affected route(s) smoke-tested in browser when UI behavior changed

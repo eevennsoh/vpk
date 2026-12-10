@@ -84,12 +84,10 @@ Keep named exports, registry keys, and `demoSlug` values aligned. Feature surfac
 Run focused tests, then:
 
 ```bash
-pnpm run lint
-pnpm run typecheck
+pnpm run check
 ```
 
-If the global baseline is noisy, also lint the changed files and report both
-results. Verify the live docs/feature route in light and dark themes, exercise
+Verify the live docs/feature route in light and dark themes, exercise
 at least one stateful interaction, inspect console/hydration output, and run the
 relevant ADS accessibility analysis. Finish with a residual import search for
 the removed source component or package.

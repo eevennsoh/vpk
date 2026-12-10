@@ -22,7 +22,7 @@ Bare `portless run` already produces the first two automatically from the curren
    pnpm exec portless run $(node -e 'process.stdout.write(require("./scripts/lib/worktree-ports").getPortlessRunArgs().join(" "))')
    ```
 
-   `getPortlessRunArgs()` returns `[]` on main/branch and `["--name", "<worktree-dir>"]` when detached. `portless run` with no command runs the package.json `dev` script (frontend + backend via AI Gateway). **Never** add `--script rovo` or `pnpm run rovo` unless the user explicitly asked for the Rovo CLI.
+   `getPortlessRunArgs()` returns `[]` on main/branch and `["--name", "<worktree-dir>"]` when detached. `portless run` with no command runs the package.json `dev` script (frontend + backend via AI Gateway). Add `--script rovo` or `pnpm run rovo` only when the surface under test needs Rovo Serve or the user asked for the Rovo CLI.
 
 2. **Check for collisions.** Run `portless list`. If the target hostname already shows an active PID owned by another process, report it and ask whether to pick a different name or override. **Do not kill** any PID and **do not `--force`** without explicit user confirmation — it may belong to another agent or worktree.
 

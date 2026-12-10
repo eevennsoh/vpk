@@ -31,9 +31,9 @@ Symphony issue already following `vpk-symphony/references/git/land.md`.
   staging, stashing, switching, rebasing, or syncing another worktree.
 - Never commit changes to `main` in the PR flow. A detached HEAD is normal;
   attach a contextual feature branch when there is work to ship.
-- **Merge only after `CI / PR checks` passes.** GitHub does not enforce branch
-  protection on this private repo (the protection API returns 403 on the
-  current plan), so `gh pr merge --auto` merges immediately, without waiting
+- **Merge only after `CI / PR checks` passes.** `main` has no branch protection
+  configured on GitHub (the protection API returns 404 `Branch not
+  protected`), so `gh pr merge --auto` merges immediately, without waiting
   for CI (PR #1973 merged while CI was still running). The skill is the gate:
   wait with `review-gate-status.js --wait --rerun-interrupted 3`, then merge
   only through `scripts/merge-remote.js` with the reviewed head SHA after `--require-clear` exits 0. A cancelled or timed-out CI run is

@@ -117,15 +117,10 @@ Use `token()` only for dynamic values or values without Tailwind mappings.
 #### Step 6: Run Validation
 
 ```bash
-pnpm run lint
-pnpm run typecheck
+pnpm run check
 ```
 
-If full lint fails due unrelated baseline issues, also run scoped lint on changed files and report both results:
-
-```bash
-pnpm exec eslint [changed-file-1] [changed-file-2] ...
-```
+It runs the repository guards, ESLint on changed files and their importers, the full typecheck, and related unit suites.
 
 Fix errors in changed files before completing, and explicitly distinguish pre-existing repo issues from your changes.
 
@@ -420,7 +415,7 @@ conversation_starters:
 ## Validation
 
 - Run `node scripts/validate-agent-definitions.mjs .agents/agents/vpk-agent-implementer.md`.
-- For implementation tasks, run `pnpm run lint` and `pnpm run typecheck`; if baseline failures exist, also run scoped lint on changed files.
+- For implementation tasks, run `pnpm run check`.
 - Confirm the final report lists changed files, tokens used, accessibility status, and readiness for the Validator agent.
 
 ## Maintenance Notes

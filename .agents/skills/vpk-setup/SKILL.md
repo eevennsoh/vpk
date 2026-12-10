@@ -26,7 +26,7 @@ Rovo App live voice mode.
 3. **Collect AI Gateway credentials** → Ask for use case ID and Atlassian email
 4. **Configure AI Gateway + Voice STT** → Generate ASAP keys and create `.env.local` with Google endpoint values and the current STT preset block
 5. **Set Rovo Session Token** → First launch of `pnpm run rovo` prints a session token; copy it to `ROVO_SESSION_TOKEN` in `.env.local` (one-time, does not expire)
-6. **Start servers** → Ask permission, then `pnpm run rovo` for first-time Rovo setup, or `pnpm run dev:tmux:start` when the task only needs frontend + backend browser verification
+6. **Start servers** → `pnpm run dev:tmux:start` when the task only needs frontend + backend browser verification; ask first before `pnpm run rovo` for first-time Rovo setup (see below)
 7. **Verify** → Prefer the worktree's Portless URL from `pnpm ports` (the `🌐 https://…` entry), falling back to the recorded `.dev-frontend-port` / `.dev-backend-port`; do not assume default frontend/backend ports in linked worktrees
 
 ## Preflight Cleanup (when node_modules exists)
@@ -49,7 +49,7 @@ This prevents common issues:
 - `Failed to restore task data (corrupted database or bug)`
 - `ArrayLengthMismatch` Turbopack errors
 
-**Important:** Always ask the user for permission before starting dev servers. Ask a concise user-facing question to confirm they want to start, then run `pnpm run rovo`. If the user needs the full pool (6 instances), they can use `pnpm run rovo -- 6` instead.
+Starting `pnpm run dev:tmux:start` needs no approval: it is scoped to this worktree, and `pnpm run dev:tmux:stop` undoes it. Ask the user before `pnpm run rovo`, because it starts Rovo Serve against the billing site in `ROVO_BILLING_URL`. When they agree, run it; if they need the full pool (6 instances), use `pnpm run rovo -- 6` instead.
 
 ## Runtime Topology
 

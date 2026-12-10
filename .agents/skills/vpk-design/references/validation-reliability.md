@@ -4,22 +4,14 @@ Read this before you report lint, typecheck, visual, geometry, or accessibility 
 
 ## Lint/Typecheck in Repos With Existing Debt
 
-Always run:
+Always run `pnpm run check`. It runs the repository guards, ESLint on changed files and their importers, the full typecheck, and related unit suites, so no separate scoped lint is needed.
 
-1. `pnpm run lint`
-2. `pnpm run typecheck`
+Report each stage's outcome clearly:
 
-If full lint fails because of pre-existing unrelated issues, additionally run scoped lint on touched files:
-
-```
-pnpm exec eslint [changed-file-1] [changed-file-2] ...
-```
-
-Report both outcomes clearly:
-
-- full-repo lint status (including that failures are pre-existing when true)
-- scoped lint status for modified files
-- typecheck status
+- guards status
+- ESLint status for changed files and their importers
+- typecheck status (including that a failure is pre-existing when true)
+- related unit suites status
 
 ## Visual Validation
 
