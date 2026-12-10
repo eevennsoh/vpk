@@ -6,6 +6,26 @@
 2. [Find the live native server](#resolve-the-native-runtime) for that checkout and use its actual origin and entry path.
 3. Open the native URL in a new browser tab and verify that it renders the intended prototype. Report the clickable URL and the serving checkout's repository, exact branch, short HEAD, and dirty state together in the final reply.
 
+## Verify a hosted preview
+
+1. Open the exact reported URL, including its query and fragment. Identify the deployed build from release metadata or by matching served asset fingerprints to a published build. Check the native Git ref for the revision the preview should serve.
+2. For Bifrost, check the **Deploy Bifrost branch preview** step in the branch pipeline for the intended commit. After upload, reload the same URL and replay the reported interaction. Report the served build and observed behavior.
+3. If the interaction fails only when hosted, inspect the asset the browser actually loads for it. A fresh entry can still load a cached secondary bundle. When fixing a reused asset URL, put the coupled JS, CSS, and chunks under a content-versioned path that preserves their relative imports. Verify the affected asset and interaction on the shared URL.
+
+## Publish the latest hosted build
+
+1. Resolve the existing hosted URL and branch. Read the full target SHA from the native remote with `git ls-remote --exit-code "$remote" "refs/heads/$branch"`. Compare it with the build served at that URL. If they match, go directly to final verification.
+2. Find the deployment for that branch and SHA. Follow a matching deployment that is queued or running. Let older uploads to the same URL settle before starting a replacement. For Bifrost, track **Deploy Bifrost branch preview** through asset upload.
+3. If the matching deployment is missing, failed, or left the shared URL stale, check available deployment logs and use the native repository's supported recovery or deployment command. Recheck the remote tip before dispatch and preserve the existing preview's environment and target. For Bitbucket repositories that define `deploy-bifrost-preview`, run that custom pipeline with the verified workspace, repository, branch, and SHA.
+
+   ```bash
+   TWG_AGENT_DEFAULTS=1 twg bitbucket pipeline run \
+     --workspace "$workspace" --repo "$repo" \
+     --branch "$branch" --commit "$target_sha" --custom deploy-bifrost-preview
+   ```
+
+4. Wait for any needed upload to finish, then [verify the hosted preview](#verify-a-hosted-preview). Confirm the intended build and the reported interaction on the same URL. Recheck the remote branch tip before reporting success and follow the newer commit if the branch advanced. For a repeated publish failure, use a documented recovery when available. Report the exact blocker, target SHA, served build, and deployment link if publication remains blocked.
+
 ## Resolve the native runtime
 
 1. Read the native repository's `AGENTS.md`, project instructions, and workspace skill when available. In the Atlassian prototyping monorepo that skill is `prototype-workspace`. Check any native URL the user supplied and any running Protobox preview for the selected checkout before starting a server.
