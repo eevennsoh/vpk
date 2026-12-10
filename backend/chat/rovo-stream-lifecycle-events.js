@@ -1,8 +1,15 @@
 "use strict";
 
-function handleRovoStreamPortAcquired(acquiredPort, {
+/**
+ * Runs once the turn has its port. Resolves after the thread's session is settled for a
+ * new turn, so the caller can wait before queuing the message: a thread without a session
+ * must get its own first, or the turn runs in the previous thread's session. A turn that
+ * continues a paused tool call is already in its session, so its sync is not waited for.
+ */
+async function handleRovoStreamPortAcquired(acquiredPort, {
 	abortController,
 	activeRequests,
+	continuesPausedTurn = false,
 	logger = console,
 	onResolvedRovoPort,
 	sessionMode,
@@ -15,12 +22,13 @@ function handleRovoStreamPortAcquired(acquiredPort, {
 	}
 
 	onResolvedRovoPort?.(acquiredPort);
+	let threadSessionSync = null;
 	if (threadId) {
 		activeRequests.set(threadId, { port: acquiredPort, abortController });
-		void syncRovoAppThreadSessionFromCurrentPort(
+		threadSessionSync = syncRovoAppThreadSessionFromCurrentPort(
 			threadId,
 			acquiredPort,
-			{ sessionMode },
+			{ beforeTurn: !continuesPausedTurn, sessionMode },
 		).catch((error) => {
 			logger.warn("[FUTURE-CHAT] Failed to sync thread session on port acquisition:", {
 				threadId,
@@ -33,6 +41,9 @@ function handleRovoStreamPortAcquired(acquiredPort, {
 	stageTrace.mark("stream_port_acquired", {
 		port: acquiredPort,
 	});
+	if (threadSessionSync && !continuesPausedTurn) {
+		await threadSessionSync;
+	}
 	return true;
 }
 

@@ -61,6 +61,7 @@ function buildRovoStreamCommonOptions({
 	bashQuestionCardWorkaroundCallIds,
 	browserToolEventRouter,
 	classifyCommand,
+	continuesPausedTurn = false,
 	createRovoPlanFeedbackToolGuardFn = createRovoPlanFeedbackToolGuard,
 	createRovoStreamLifecycleHandlersFn = createRovoStreamLifecycleHandlers,
 	createRovoStreamToolCallbacksFn = createRovoStreamToolCallbacks,
@@ -135,6 +136,7 @@ function buildRovoStreamCommonOptions({
 	const streamLifecycleHandlers = createRovoStreamLifecycleHandlersFn({
 		abortController,
 		activeRequests,
+		continuesPausedTurn,
 		logger,
 		onResolvedRovoPort,
 		sessionMode,
@@ -267,6 +269,7 @@ function createRovoStreamAttemptRunner({
 			}
 			streamCommonOptions = buildRovoStreamCommonOptions({
 				...options,
+				continuesPausedTurn: Boolean(pausedToolCallRecord),
 				registerPausedToolCall: (pause) => options.registerPausedToolCall({
 					...pause, recordedDecisions: pausedToolCallRecord?.recordedDecisions,
 				}),

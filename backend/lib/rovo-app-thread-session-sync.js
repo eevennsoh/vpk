@@ -68,6 +68,7 @@ function createRovoAppThreadSessionSync({
 		threadId,
 		rovoPort,
 		{
+			beforeTurn = false,
 			sessionMode = "persistent",
 			thread: providedThread,
 		} = {},
@@ -79,6 +80,15 @@ function createRovoAppThreadSessionSync({
 		const currentThread = providedThread ?? await rovoAppThreadManager.getThread(threadId);
 		if (!currentThread) {
 			return null;
+		}
+
+		if (beforeTurn) {
+			// Before a new turn the port's current session still belongs to whichever thread
+			// ran last, so adopting it would hand this thread that thread's history. A thread
+			// with a session keeps it (the turn restores it); one without gets its own.
+			return getNonEmptyString(currentThread.sessionId)
+				? currentThread
+				: syncRovoAppThreadSession(threadId, rovoPort, { thread: currentThread });
 		}
 
 		let sessionRecord = null;
