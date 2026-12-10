@@ -323,8 +323,8 @@ export function AgentSessionCard({
 	arrivalRowGapPx?: number;
 	clipInteriorEntrance?: boolean;
 	captured?: boolean;
-	/** Row shape — see {@link AgentSessionDensity}. Defaults to the avatar-led unlinked row. */
-	density?: AgentSessionDensity;
+	/** The picker adds a compact leading identity and labeled status to the shared row shapes. */
+	density?: AgentSessionDensity | "picker";
 	/** Omit on long density — those rows have no hover flyout. */
 	flyoutHandle?: JiraSessionFlyoutHandle;
 	flyoutSession?: JiraSidebarSessionItem;
@@ -467,7 +467,9 @@ export function AgentSessionCard({
 	const cardAnchorRef = useRef<HTMLElement>(null);
 	const isCloudSession = !isLocalAgentListItem(item);
 	const isLongDensity = density === "long";
-	const isTitleLed = density !== "jira-for-you" && (density !== "unlinked" || (item.host ?? item.sessionDetails?.host) === "cloud");
+	const isPickerDensity = density === "picker";
+	const usesLongMetadata = density !== "unlinked" || (item.host ?? item.sessionDetails?.host) === "cloud";
+	const isTitleLed = usesLongMetadata && density !== "jira-for-you" && !isPickerDensity;
 	const menu = useAgentSessionMenu({
 		canResume,
 		isCloud: isCloudSession,
@@ -524,7 +526,7 @@ export function AgentSessionCard({
 	// path so selection is not avatar-only. Hover actions stay buttons so they
 	// can stop the article from changing the selection.
 	const role = getAgentSessionRole(item);
-	const usesLongLifecycle = (isLongDensity || density === "jira-for-you") && lifecycleLabelPlacement === "trailing";
+	const usesLongLifecycle = (isLongDensity || density === "jira-for-you" || isPickerDensity) && lifecycleLabelPlacement === "trailing";
 	const showLifecycleLabel = showLifecycleLabelProp ?? usesLongLifecycle;
 	const usesFullLifecycle = usesLongLifecycle || (density === "short" && lifecycleLabelPlacement === "trailing" && showLifecycleLabel);
 	const hasToolCalls = usesLongLifecycle
@@ -826,11 +828,11 @@ export function AgentSessionCard({
 								keepLifecycleLabel={usesFullLifecycle && showLifecycleLabel}
 								lifecycle={lifecycleIndicator}
 								metadata={
-									isTitleLed || density === "jira-for-you" ? (
+									usesLongMetadata ? (
 										<AgentSessionLongMetadata
 											animateMetadataChanges={!shouldReduceMotion && (animateLifecycleVisibility || hasToolCalls)}
-											compact={!isLongDensity && density !== "jira-for-you"}
-											hideAgentAvatar={density === "jira-for-you"}
+											compact={isTitleLed && !isLongDensity}
+											hideAgentAvatar={!isTitleLed}
 											item={item}
 											lifecycleLabelPlacement={lifecycleLabelPlacement}
 											renderAgentAvatar={renderAgentAvatar ?? avatarPreview ?? undefined}
@@ -851,7 +853,7 @@ export function AgentSessionCard({
 											agent={item.agent}
 											attributedBy={attribution}
 											attributionOrder="agent-first"
-											sizePx={SESSION_IDENTITY_FRAME_SIZE}
+											sizePx={isPickerDensity ? 24 : SESSION_IDENTITY_FRAME_SIZE}
 											animate={shouldRotateAvatar}
 											motion={STATUS_REENTRY_AVATAR_MOTION}
 											onAnimationComplete={handleAvatarComplete}

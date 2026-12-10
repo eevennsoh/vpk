@@ -26,12 +26,20 @@ function getTextWithoutAgentMention(editor: Editor, name: string): string {
 	}).trim();
 }
 
-function isBlankAgentInstruction(editor: Editor, name: string | undefined): boolean {
-	if (!name || editor.isEmpty) return false;
-	const { doc } = editor.state;
-	return doc.childCount === 1
-		&& !doc.firstChild?.content.content.some((node) => node.type.name === "hardBreak")
-		&& !getTextWithoutAgentMention(editor, name);
+function getBlankAgentMention(doc: ProseMirrorNode) {
+	const paragraph = doc.firstChild;
+	if (doc.childCount !== 1 || paragraph?.type.name !== "paragraph") return;
+	let position = 1;
+	let mention: { name: string; from: number } | undefined;
+	for (const node of paragraph.content.content) {
+		if (!node.isText || node.text?.trim()) {
+			const name = node.attrs.label;
+			if (mention || node.type.name !== "mention" || node.attrs.category !== "subagent" || typeof name !== "string") return;
+			mention = { name, from: position };
+		}
+		position += node.nodeSize;
+	}
+	return mention && { ...mention, to: position };
 }
 
 function removeReplyMention(tr: Transaction, previous: InsertedReplyMention) {
@@ -73,7 +81,7 @@ function updateReplyMention(editor: Editor, previous: InsertedReplyMention | und
 
 export interface ProjectButterCommentEditorHandle {
 	getDraftWithoutAgentMention: (name: string) => string;
-	isAtAgentMentionBoundary: (name: string) => boolean;
+	isAtAgentMentionBoundaryWithDraft: (name: string) => boolean;
 	revertAgentMention: (name: string) => void;
 }
 
@@ -133,22 +141,26 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 					view.dispatch(view.state.tr.setSelection(NodeSelection.create(doc, 1)));
 					return true;
 				}
-				if (isLeadingReply && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
-					const nodeSelected = selection instanceof NodeSelection && selection.from === 1;
-					const separator = doc.resolve(2).nodeAfter?.text?.startsWith(" ") ? 1 : 0;
-					if ((event.key === "ArrowLeft" || event.key === "Backspace") && (nodeSelected ? event.key === "ArrowLeft" : selection.empty && selection.from <= 2 + separator)) {
+				const blankMention = getBlankAgentMention(doc);
+				if ((isLeadingReply || blankMention) && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
+					const from = blankMention?.from ?? 1;
+					const to = blankMention?.to ?? (doc.resolve(2).nodeAfter?.text?.startsWith(" ") ? 3 : 2);
+					const nodeSelected = selection instanceof NodeSelection && selection.from === from;
+					const atMention = selection.empty && selection.from <= to && (isLeadingReply || selection.from > from);
+					const selectMention = event.key === "Backspace" || (isLeadingReply && event.key === "ArrowLeft");
+					if (selectMention && (nodeSelected ? event.key === "ArrowLeft" : atMention)) {
 						event.preventDefault();
-						if (!nodeSelected) view.dispatch(view.state.tr.setSelection(NodeSelection.create(doc, 1)));
+						if (!nodeSelected) view.dispatch(view.state.tr.setSelection(NodeSelection.create(doc, from)));
 						return true;
 					}
 					if (event.key === "ArrowRight" && nodeSelected) {
 						event.preventDefault();
-						view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, 2 + separator)));
+						view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, to)));
 						return true;
 					}
 					if ((event.key === "Backspace" || event.key === "Delete") && nodeSelected) {
 						event.preventDefault();
-						view.dispatch(view.state.tr.delete(1, 2 + separator));
+						view.dispatch(view.state.tr.delete(1, to));
 						return true;
 					}
 				}
@@ -161,7 +173,7 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 					if (mentionHandoffPending) onHandoffInterrupt?.();
 					if (
 						event.inputType === "insertText" && !event.isComposing && event.data?.trim() === ""
-						&& view.state.selection.empty && editor && isBlankAgentInstruction(editor, placeholderAgent)
+						&& view.state.selection.empty && placeholderAgent !== undefined && getBlankAgentMention(view.state.doc)?.name === placeholderAgent
 					) event.preventDefault();
 					return event.defaultPrevented;
 				},
@@ -200,7 +212,7 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 			return {
 				isEmpty: editor.isEmpty,
 				canSubmit: Boolean(replyAgent ? getTextWithoutAgentMention(editor, replyAgent.name) : editor.getText().trim()),
-				showInstructionPlaceholder: isBlankAgentInstruction(editor, placeholderAgent),
+				showInstructionPlaceholder: placeholderAgent !== undefined && getBlankAgentMention(editor.state.doc)?.name === placeholderAgent,
 			};
 		},
 	});
@@ -218,8 +230,8 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 		getDraftWithoutAgentMention(name) {
 			return editor ? getTextWithoutAgentMention(editor, name) : "";
 		},
-		isAtAgentMentionBoundary(name) {
-			if (!editor || !editor.state.selection.empty) return false;
+		isAtAgentMentionBoundaryWithDraft(name) {
+			if (!editor || !editor.state.selection.empty || getBlankAgentMention(editor.state.doc)) return false;
 			const { $from } = editor.state.selection;
 			const before = $from.nodeBefore;
 			const mention = before?.isText && !before.text?.trim()

@@ -38,7 +38,7 @@ test("removing the session mention keeps a drafted instruction", async ({ page }
 	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
 	await page.getByRole("button", { name: "Close gallery", exact: true }).click();
 	const activity = page.getByRole("region", { name: "Activity", exact: true });
-	await activity.getByRole("tab", { name: "Agent sessions", exact: true }).click();
+	await activity.getByRole("button", { name: "Agent sessions", exact: true }).click();
 	const thread = activity.locator('[data-jira-activity-entry-id="invocation-butter-cursor-forecast"]:visible');
 	await thread.getByRole("button", { name: "Draft instruction" }).click();
 	const editor = page.getByRole("textbox", { name: "Comment editor" });
@@ -290,7 +290,7 @@ test("a submitted handoff does not prefill later manual replies", async ({ page 
 	await expect(reply).not.toContainText("Please check this instruction once");
 });
 
-test("Backspace returns to session choices at the agent mention", async ({ page }) => {
+test("Backspace selects and then deletes the agent mention in a new-session draft", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 1170, height: 1000 });
 	await page.goto(appUrl("/butter-v1"));
@@ -309,10 +309,12 @@ test("Backspace returns to session choices at the agent mention", async ({ page 
 	await editor.press("Backspace");
 	await editor.press("Backspace");
 	await editor.press("Backspace");
-	await expect(choices).toBeVisible();
-	await expect(editor).toContainText("Claude");
+	await expect(editor.locator('.ProseMirror-selectednode [data-mention-category="subagent"]')).toHaveText("Claude");
+	await expect(choices).toBeHidden();
+	await editor.press("Backspace");
+	await expect(editor).toHaveText("");
+	await expect(choices).toBeHidden();
 	await expect(editor).toBeFocused();
-	await expect(choices.getByRole("button", { name: "Summarize onboarding feedback" })).toBeVisible();
 });
 
 test("duplicative sessions opens the work item directly", async ({ page }) => {

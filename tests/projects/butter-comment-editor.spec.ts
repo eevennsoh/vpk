@@ -41,6 +41,28 @@ test("gallery Claude mentions list existing sessions newest first, then offer a 
 	const choices = page.getByRole("list", { name: "Choose a session" });
 	await expect(choices.getByRole("listitem")).toHaveCount(3);
 	await expect(choices.getByRole("button", { name: /Summarize onboarding feedback|Rewrite the incident postmortem|Start a new session/ })).toHaveText(["Summarize onboarding feedback", "Rewrite the incident postmortem", "Start a new session"]);
+	const firstSession = choices.getByRole("listitem").first();
+	const identity = firstSession.getByRole("img", { name: "Claude, used by Venn" });
+	const agentAvatar = identity.locator('[data-avatar-role="agent"] [data-slot="avatar"]');
+	await expect(agentAvatar).toHaveCSS("width", "24px");
+	await expect(agentAvatar).toHaveCSS("height", "24px");
+	await expect(identity.locator('[data-avatar-role="human"]')).toHaveCSS("width", "12px");
+	const identityRight = await identity.evaluate((element) => element.getBoundingClientRect().right);
+	const titleLeft = await firstSession.getByRole("button", { name: "Summarize onboarding feedback" }).evaluate((element) => element.getBoundingClientRect().left);
+	expect(identityRight).toBeLessThan(titleLeft);
+	const avatarLeft = await agentAvatar.evaluate((element) => element.getBoundingClientRect().left);
+	const startSession = choices.getByRole("button", { name: "Start a new session", exact: true });
+	const startColumns = await startSession.evaluate((button) => {
+		const icon = button.querySelector('[data-slot="jira-issue-add-agent-visual"]');
+		const label = button.lastChild;
+		if (!icon || !(label instanceof Text)) throw new Error("The start-session row must show an icon and label");
+		const range = document.createRange();
+		range.selectNodeContents(label);
+		return { iconLeft: icon.getBoundingClientRect().left, labelLeft: range.getBoundingClientRect().left };
+	});
+	expect(startColumns.iconLeft).toBeCloseTo(avatarLeft, 0);
+	expect(startColumns.labelLeft).toBeCloseTo(titleLeft, 0);
+	await expect(choices.locator("[data-agent-session-metadata]")).toHaveText([/^Claude\s*·/u, /^Claude\s*·/u]);
 	await editor.pressSequentially(" Review the remaining action items");
 	await choices.getByRole("button", { name: /Rewrite the incident postmortem/ }).click();
 	await expect(editor).toContainText("Review the remaining action items");

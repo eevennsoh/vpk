@@ -171,7 +171,10 @@ export function ProjectButterCommentBar({ active, activityRows, content, keepVis
 	function handleTargetKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
 		if (event.nativeEvent.isComposing) return;
 		const editing = event.target instanceof HTMLElement && event.target.isContentEditable;
-		if (event.key === "Backspace" && editing && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && mentionedAgent && newSessionAgentName === mentionedAgent.name && editorRef.current?.isAtAgentMentionBoundary(mentionedAgent.name)) {
+		if (
+			event.key === "Backspace" && editing && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey
+			&& mentionedAgent && newSessionAgentName === mentionedAgent.name && editorRef.current?.isAtAgentMentionBoundaryWithDraft(mentionedAgent.name)
+		) {
 			event.preventDefault();
 			event.stopPropagation();
 			setNewSessionAgentName(null);
@@ -226,7 +229,7 @@ export function ProjectButterCommentBar({ active, activityRows, content, keepVis
 						{matchingSessions.map((session, index) => (
 							<AgentSessionCard
 								animateLayout={false}
-								density="long"
+								density="picker"
 								hoverTone="menu"
 								isSelected={index === selectedIndex}
 								item={{ ...session, title: sessionChoiceTitle(session) }}
@@ -239,7 +242,7 @@ export function ProjectButterCommentBar({ active, activityRows, content, keepVis
 						<li data-menu-row="">
 							<Button
 								aria-current={isNewSessionSelected || undefined}
-								className={cn("group/butter-add-agent-trigger h-auto w-full justify-start gap-3 rounded-lg px-2 py-1.5 font-normal text-text", isNewSessionSelected ? "bg-bg-neutral-subtle-hovered" : "hover:bg-transparent")}
+								className={cn("group/butter-add-agent-trigger h-auto w-full justify-start gap-3 rounded-lg border-0 px-3 py-1.5 font-normal text-text", isNewSessionSelected ? "bg-bg-neutral-subtle-hovered" : "hover:bg-transparent")}
 								onClick={chooseNewSession}
 								onMouseDown={(event) => event.preventDefault()}
 								type="button"
