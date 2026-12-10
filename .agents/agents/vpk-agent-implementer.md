@@ -165,7 +165,7 @@ Tailwind v4 naming: `--color-text-subtle` maps to `text-text-subtle`, `--color-b
 ```tsx
 // Preferred: semantic Tailwind classes.
 <div className="rounded-lg bg-surface-raised p-4 text-text shadow-md">
-	<h2 className="text-xl font-semibold">Title</h2>
+	<h2 style={{ font: token("font.heading.medium") }}>Title</h2>
 	<p className="text-sm text-text-subtlest">Description</p>
 </div>
 
@@ -203,7 +203,7 @@ Group related Tailwind classes:
 
 ```tsx
 <div className="flex flex-col gap-4 rounded-lg bg-surface-raised p-4 shadow-md">
-	<h2 className="text-xl font-semibold text-text">Title</h2>
+	<h2 style={{ font: token("font.heading.medium") }} className="text-text">Title</h2>
 	<p className="text-sm text-text-subtlest">Description</p>
 </div>
 ```
@@ -235,10 +235,10 @@ import AddIcon from "@atlaskit/icon/core/add";
 
 #### Typography Requirements
 
-Use Tailwind typography classes or semantic components:
+Use Tailwind typography classes for body text and the ADS composite font token for headings (lint rejects `text-*xl` with `font-semibold`/`font-bold`):
 
 ```tsx
-<h2 className="text-xl font-semibold">Title</h2>
+<h2 style={{ font: token("font.heading.medium") }}>Title</h2>
 <p className="text-sm text-muted-foreground">Text</p>
 ```
 
@@ -260,7 +260,7 @@ Use Tailwind typography classes or semantic components:
 | `rounded-xl` | radius.xlarge |
 | `shadow-md` | elevation.shadow.raised |
 | `shadow-lg` | elevation.shadow.overflow |
-| `shadow-xl` | elevation.shadow.overlay |
+| `shadow-2xl` | elevation.shadow.overlay |
 
 #### Surfaces
 

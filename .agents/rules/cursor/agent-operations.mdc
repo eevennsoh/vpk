@@ -58,5 +58,3 @@ You can add gitignored local overrides:
 .agents/skills/vpk-deploy/SKILL.local.md
 .claude.local.md
 ```
-
-Note: `.claude.local.md` should be added to `.gitignore` if used for personal/local settings.

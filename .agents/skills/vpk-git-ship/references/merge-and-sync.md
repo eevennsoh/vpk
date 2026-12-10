@@ -116,8 +116,7 @@ After GitHub confirms `state: MERGED`, update the local `main` **ref**. Never
 run `git pull` in a checkout without first confirming it has `main` checked
 out: `git pull origin main` merges into whatever branch is current, so in a
 checkout another session has switched to its own branch it silently rewrites
-that branch (this happened on 2026-10-24, when a Codex dependency branch in
-the main checkout was fast-forwarded onto a merged PR).
+that branch.
 
 Find which worktree, if any, has `main` checked out:
 

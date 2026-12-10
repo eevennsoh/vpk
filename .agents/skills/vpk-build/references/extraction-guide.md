@@ -343,7 +343,7 @@ After target verification:
 
 ```bash
 cd ../vpk-<route-slug>
-# invoke vpk-deploy --initial
+# invoke vpk-deploy for the initial deploy
 # later: pnpm run deploy:micros
 ```
 

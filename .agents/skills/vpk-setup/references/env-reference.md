@@ -1,6 +1,6 @@
 # `.env.local` Reference
 
-Moved from `SKILL.md`: the full default `.env.local` written by `create-env-local.js`, every supported variable, and speech-to-text preset switching. Setup steps that produce these values live in [guide-setup.md](guide-setup.md).
+This reference holds the full default `.env.local` written by `create-env-local.js`, every supported variable, and speech-to-text preset switching. Setup steps that produce these values live in [guide-setup.md](guide-setup.md).
 
 ## What `.env.local` Looks Like (Default Mode)
 
@@ -113,7 +113,7 @@ OPENAI_REALTIME_VOICE=alloy
 
 ## Speech-to-Text Preset Switching
 
-Rovo App chat model selection is no longer exposed in the frontend. Chat stays on Rovo Serve, while live voice transcription is selected entirely through `.env.local`.
+The Rovo App frontend has no chat model selector: chat stays on Rovo Serve, and live voice transcription is selected entirely through `.env.local`.
 
 Switch STT by updating only:
 

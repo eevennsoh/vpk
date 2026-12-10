@@ -12,13 +12,13 @@ Background helper turn  → avoid the active interactive port when possible
 
 Each `rovo serve` instance is still single-threaded for chat. A second turn on the same instance while the previous one is active returns HTTP 409.
 
-## What Changed
+## How the pool behaves
 
-### 1. Linked worktrees now get their own base port
+### 1. Linked worktrees get their own base port
 
-The worktree detector now reads actual `.git` metadata instead of assuming only paths containing `/worktrees/` are linked worktrees. A linked checkout like `plan-mode` therefore resolves to its own base slot instead of falling back to `8000`.
+The worktree detector reads each checkout's `.git` metadata, so a linked checkout such as `plan-mode` resolves to its own base slot.
 
-Each worktree slot now spans 20 ports per service family. That means one worktree can use a 6-port Rovo pool and still leave room for port auto-increment without overlapping the next worktree's reserved range.
+Each worktree slot spans 20 ports per service family, so one worktree can use a 6-port Rovo pool and still leave room for port auto-increment without overlapping the next worktree's reserved range.
 
 ### 2. The pool is sticky, not round-robin
 

@@ -708,9 +708,12 @@ supplied reference copy and layout when reproducing a specific product state.
   states with VPK duration and easing tokens, respecting reduced motion. The
   rotation makes the state change smooth and easier to follow.
   <!-- 2026-11-27: "our chevron should always nicely animate" -->
-- **Reduced motion:** Duration and easing aliases do not automatically respect
-  `prefers-reduced-motion`. Add explicit CSS guards or `useReducedMotion()` to
-  disable non-essential motion or replace it with instant state changes.
+- **Reduced motion:** The reset in `app/globals.css` and
+  `<MotionConfig reducedMotion="user">` in `app/providers.tsx` already collapse
+  CSS transitions and Motion for React animations for `prefers-reduced-motion`
+  users. Do not add per-component guards for motion they cover; gate only what
+  they cannot see (rAF loops, canvas/WebGL, GSAP, timers, scroll-driven effects)
+  with `useReducedMotion()`, per [Motion decisions](.agents/rules/motion-decisions.md#reduced-motion).
 - **Spring and bounce:** `ease-spring` belongs to the role recipes in
   [Motion decisions](.agents/rules/motion-decisions.md), currently avatar hover.
   Do not add bounce, elastic, or overshoot easing to product surfaces; art

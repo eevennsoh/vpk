@@ -4,8 +4,8 @@ Use this when changing `/api/chat-sdk`, `/api/rovo/chat`, streaming data parts, 
 
 ## Files To Inspect
 
-1. `backend/server.js` while chat extraction is still in progress.
-2. Future extracted helpers under `backend/chat/`.
+1. `backend/chat/` (handlers, stream orchestration, deferred-tool state) and the route owners `backend/routes/chat-sdk.js` and `backend/routes/rovo-chat-proxy.js`.
+2. `backend/server.js` only for startup and WebSocket wiring.
 3. `backend/lib/rovo-gateway.js`, `backend/lib/rovo-client.js`, and deferred-tool helpers.
 4. `app/api/chat-sdk/route.ts` for the Next proxy contract.
 5. `app/contexts/context-rovo-chat.tsx` and `components/projects/rovo-core/lib/rovo-app-streaming-assistant.ts`.

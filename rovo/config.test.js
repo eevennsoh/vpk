@@ -365,14 +365,14 @@ describe("DEEP_PLAN_INSTRUCTION — Test Case 11: Q&A ordering rules", () => {
 		);
 	});
 
-	it("rule 2: NEVER Q&A AFTER plan — prohibits ask_user_questions after exit_plan_mode", () => {
+	it("rule 2: no Q&A after the plan — prohibits ask_user_questions after exit_plan_mode", () => {
 		assert.ok(
-			DEEP_PLAN_INSTRUCTION.includes("NEVER Q&A AFTER plan"),
+			DEEP_PLAN_INSTRUCTION.includes("No Q&A after the plan"),
 			"Rule 2 heading must exist",
 		);
 
 		const rule2Match = DEEP_PLAN_INSTRUCTION.match(
-			/NEVER Q&A AFTER plan.*?exit_plan_mode.*?do NOT call.*?ask_user_questions/is
+			/No Q&A after the plan.*?exit_plan_mode.*?do not call.*?ask_user_questions/is
 		);
 		assert.ok(
 			rule2Match,
@@ -380,9 +380,9 @@ describe("DEEP_PLAN_INSTRUCTION — Test Case 11: Q&A ordering rules", () => {
 		);
 	});
 
-	it("rule 3: MUST use exit_plan_mode — plans must use the tool, not free text", () => {
+	it("rule 3: present plans through exit_plan_mode — plans must use the tool, not free text", () => {
 		assert.ok(
-			DEEP_PLAN_INSTRUCTION.includes("MUST use `exit_plan_mode`"),
+			DEEP_PLAN_INSTRUCTION.includes("Present plans through `exit_plan_mode`"),
 			"Rule 3 must enforce exit_plan_mode for plans",
 		);
 

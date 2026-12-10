@@ -45,6 +45,6 @@ Keep disposable frames, screenshots, recordings, input sequences, and condition 
 
 ## Close the acceptance loop
 
-Run relevant behavioral/regression tests, `pnpm run lint`, and `pnpm run typecheck`. Register new component node:test suites in the unit manifest and verify unfiltered discovery; run affected repository guards and the delivery gate. Prefer deterministic state/geometry/cancellation tests over source-text assertions of animation values.
+Run relevant behavioral/regression tests, `pnpm run lint`, and `pnpm run typecheck`. New node:test suites run by file name with no registration; confirm unfiltered discovery picks them up; run affected repository guards and the delivery gate. Prefer deterministic state/geometry/cancellation tests over source-text assertions of animation values.
 
 Report the real route and owners, accepted beats, reference-versus-result evidence, normal and motion-off outcomes, interruption results, and remaining differences. Re-tune only a named failed criterion, then replay the same sequence. Do not claim a one-to-one recreation from source inspection, typecheck, or a single resting screenshot.

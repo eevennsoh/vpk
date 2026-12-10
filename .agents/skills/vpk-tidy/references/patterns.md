@@ -33,7 +33,7 @@ Replace related booleans with a single discriminated union:
 
 ```tsx
 // Good: Single variant prop
-interface Readonly<CardProps> {
+interface CardProps {
 	variant?: "default" | "elevated" | "outlined";
 	size?: "compact" | "default" | "large";
 	state?: "idle" | "loading" | "selected";
@@ -68,7 +68,7 @@ For simpler cases, use slot props instead of booleans:
 
 ```tsx
 // Instead of hasHeader boolean
-interface Readonly<CardProps> {
+interface CardProps {
 	header?: React.ReactNode;
 	footer?: React.ReactNode;
 	actions?: React.ReactNode;
@@ -116,7 +116,7 @@ function useTabsContext() {
 }
 
 // 2. Create parent component
-interface Readonly<TabsProps> {
+interface TabsProps {
 	defaultValue: string;
 	children: React.ReactNode;
 	onChange?: (value: string) => void;
@@ -137,7 +137,7 @@ function Tabs({ defaultValue, children, onChange }: Readonly<TabsProps>) {
 }
 
 // 3. Create child components
-interface Readonly<TabProps> {
+interface TabProps {
 	value: string;
 	children: React.ReactNode;
 }
@@ -230,7 +230,7 @@ When state is needed many levels deep:
 
 ```tsx
 // Create context
-interface Readonly<WorkItemModalContextValue> {
+interface WorkItemModalContextValue {
 	isOpen: boolean;
 	workItem: WorkItem | null;
 	open: (item: WorkItem) => void;
@@ -249,7 +249,7 @@ function WorkItemModalProvider({ children }: { children: React.ReactNode }) {
 	return (
 		<WorkItemModalContext value={{ isOpen: !!workItem, workItem, open, close }}>
 			{children}
-			{workItem && <WorkItemModal item={workItem} onClose={close} />}
+			{workItem ? <WorkItemModal item={workItem} onClose={close} /> : null}
 		</WorkItemModalContext>
 	);
 }
@@ -318,7 +318,7 @@ function ModalFooter({ children }: Readonly<ModalFooterProps>) {
 }
 
 // Public API - clean and simple
-interface Readonly<ModalProps> {
+interface ModalProps {
 	title: string;
 	isOpen: boolean;
 	onClose: () => void;
@@ -335,7 +335,7 @@ export function Modal({ title, isOpen, onClose, children, footer, size = "medium
 			<ModalContainer size={size} onClick={(e) => e.stopPropagation()}>
 				<ModalHeader title={title} onClose={onClose} />
 				<ModalBody>{children}</ModalBody>
-				{footer && <ModalFooter>{footer}</ModalFooter>}
+				{footer ? <ModalFooter>{footer}</ModalFooter> : null}
 			</ModalContainer>
 		</ModalBackdrop>
 	);
@@ -435,8 +435,8 @@ function SearchPanel() {
 		<Stack space="space.200">
 			<TextField value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search..." elemAfterInput={query && <IconButton icon={CloseIcon} label="Clear" onClick={clear} />} />
 
-			{isLoading && <Spinner />}
-			{error && <ErrorMessage message={error.message} />}
+			{isLoading ? <Spinner /> : null}
+			{error ? <ErrorMessage message={error.message} /> : null}
 			{results.map((result) => (
 				<SearchResultCard key={result.id} result={result} />
 			))}
@@ -462,7 +462,7 @@ function SearchPanel() {
 Support both patterns for maximum flexibility.
 
 ```tsx
-interface Readonly<ToggleProps> {
+interface ToggleProps {
   // Controlled mode
   isChecked?: boolean;
   onChange?: (isChecked: boolean) => void;

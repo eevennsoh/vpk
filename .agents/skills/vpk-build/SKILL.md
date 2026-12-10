@@ -224,7 +224,7 @@ the extraction SHA from `.vpk-source.json`; legacy checkouts are labelled with
 their actual checkout revision instead of claiming a VPK source revision.
 
 Enter the sibling project and invoke
-`vpk-deploy --initial`. Subsequent deployments use `pnpm run deploy:micros` once
+`vpk-deploy` for the initial deploy. Subsequent deployments use `pnpm run deploy:micros` once
 `.deploy.local` exists. Use the full backend deployment shape for any app with
 live API, SSE, or WebSocket dependencies.
 

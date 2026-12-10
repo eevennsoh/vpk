@@ -57,7 +57,7 @@ env -u OPENAI_API_KEY -u CODEX_API_KEY \
   codex exec --ignore-user-config -C "$tree" \
   -m "<model>" \
   -c 'model_provider="openai-gw"' \
-  -c 'model_reasoning_effort="high"' \
+  -c 'model_reasoning_effort="<effort>"' \
   -c 'approval_policy="never"' \
   -c 'model_providers.openai-gw.name="AI Gateway (Proximity)"' \
   -c 'model_providers.openai-gw.base_url="http://localhost:29576/openai/v1"' \
@@ -154,7 +154,7 @@ env -u OPENAI_API_KEY -u CODEX_API_KEY \
   codex exec --ignore-user-config -C "$tree" \
   -m "<model>" \
   -c 'model_provider="openai-gw"' \
-  -c 'model_reasoning_effort="high"' \
+  -c 'model_reasoning_effort="<effort>"' \
   -c 'approval_policy="never"' \
   -c 'model_providers.openai-gw.name="AI Gateway (Proximity)"' \
   -c 'model_providers.openai-gw.base_url="http://localhost:29576/openai/v1"' \

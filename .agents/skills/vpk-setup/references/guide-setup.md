@@ -8,7 +8,7 @@ Complete setup guide for local development with ASAP authentication to Atlassian
 
 **Prerequisites:**
 
-- Node.js 18+
+- Node.js 22+ (`engines.node` in `package.json`)
 - pnpm installed
 - ASAP credentials (you'll generate these in the Terminal)
 
@@ -452,18 +452,4 @@ pnpm run dev
 
 ## Deploy to Micros (Optional)
 
-For complete step-by-step deployment instructions, see the vpk-deploy skill at `.agents/skills/vpk-deploy/` or run `/vpk-deploy`.
-
-The deployment guide includes:
-
-- First-time deployment walkthrough
-- How to update existing deployments
-- Environment variable setup
-- Docker build and push instructions
-- Comprehensive troubleshooting section
-
-**Quick path:**
-
-1. Update `service-descriptor.yml` with your service name
-2. Follow the **Path A: First-Time Deployment** section in DEPLOYMENT_GUIDE.md
-3. Test your deployment using the verification steps provided
+Deployment belongs to the vpk-deploy skill (`/vpk-deploy`). Its guide is `.agents/skills/vpk-deploy/references/guide-deployment.md`: a first deployment follows "Configure a new or recovered service" (including the service descriptor), and an update follows "Validate and deploy".

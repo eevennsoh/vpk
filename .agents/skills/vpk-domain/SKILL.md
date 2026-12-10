@@ -48,9 +48,9 @@ offer a `.test` equivalent before changing resolution.
    pnpm exec portless doctor
    ```
 
-   The global CLI can be older than the dependency. Custom TLD instructions
-   below were checked against repo Portless 0.15.6; inspect installed help
-   before applying them elsewhere. Do not upgrade dependencies automatically.
+   The global CLI can be older than the dependency. Confirm each flag in the
+   custom TLD instructions below against `pnpm exec portless --help` before
+   running it. Do not upgrade dependencies automatically.
 4. Inspect the active proxy's state directory, listener, TLS mode, suffixes,
    service configuration, and route table. Record these and the source port in
    ignored `output/vpk-domain/<hostname>/` with the intended alias and exact
@@ -182,10 +182,7 @@ settings only if requested and no remaining route depends on the added suffix.
 
 ## Guide adaptation
 
-Based on the supplied screenshots of [Make AI Protobox look like a real browser
-tab](https://hello.atlassian.net/wiki/spaces/teamkeynote/pages/7951884086).
-The useful model is local name resolution plus trusted TLS plus a proxy on
-443. Portless supplies these for VPK. This also avoids the guide's static
-server limitations, all-interface binding, certificates beside served files,
-and inconsistent example certificate filenames. Keep existing `/_next` paths;
-separate hostnames allow multiple apps without rewriting assets as relative.
+If the user follows the "Make AI Protobox look like a real browser tab" guide,
+keep its model (local name resolution, trusted TLS, a proxy on 443) and get it
+from Portless. Do not adopt its static server, all-interface binding, or
+certificates beside served files.

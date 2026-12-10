@@ -200,6 +200,41 @@ test("accumulates usage across message_start and message_delta frames", async ()
 	});
 });
 
+test("returns the stop reason and logs one usage line without reply content", async (t) => {
+	const lines = [];
+	t.mock.method(console, "info", (...args) => lines.push(args));
+
+	const { result } = await runBedrockStream({
+		sse: [
+			messageStart({ input: 9, cacheRead: 3 }),
+			textDelta("secret reply"),
+			sseFrame({ type: "message_delta", delta: { stop_reason: "max_tokens" }, usage: { output_tokens: 256 } }),
+		].join(""),
+		prompt: "hi",
+		messages: [],
+	});
+
+	assert.equal(result.stopReason, "max_tokens");
+
+	const usageLines = lines.filter(([tag]) => tag === "[AI_GATEWAY_USAGE]");
+	assert.equal(usageLines.length, 1);
+	assert.equal(usageLines[0][1].includes("secret reply"), false);
+	const logged = JSON.parse(usageLines[0][1]);
+	assert.equal(logged.stopReason, "max_tokens");
+	assert.equal(logged.maxTokens, 256);
+	assert.equal(logged.inputTokens, 9);
+	assert.equal(logged.outputTokens, 256);
+	assert.equal(logged.cacheReadTokens, 3);
+	assert.equal(logged.textChars, "secret reply".length);
+});
+
+test("reports a null stop reason when the stream never sends one", async (t) => {
+	t.mock.method(console, "info", () => {});
+	const { result } = await runBedrockStream({ sse: textDelta("Hello"), prompt: "hi", messages: [] });
+
+	assert.equal(result.stopReason, null);
+});
+
 test("reports zeroed usage when the stream carries no usage frames", async () => {
 	const { result } = await runBedrockStream({
 		sse: textDelta("Hello"),
