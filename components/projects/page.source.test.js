@@ -419,7 +419,15 @@ test("floating Rovo button can render a collapsed proactive suggestion nudge", (
 	);
 	assert.match(
 		FLOATING_ROVO_BUTTON_SOURCE,
-		/initial=\{shouldReduceMotion \? false : \{ opacity: 0, scaleX: 0\.24, x: 52 \}\}[\s\S]*animate=\{\{ opacity: 1, scaleX: 1, x: 0 \}\}[\s\S]*exit=\{shouldReduceMotion \? \{ opacity: 0, transition: \{ duration: 0 \} \} : \{ opacity: 0, scaleX: 0\.24, x: 52 \}\}/u,
+		new RegExp([
+			/const NUDGE_LAUNCHER_TRAVEL = 52;/u,
+			/const NUDGE_REST_TRANSFORM = "translateX\(0px\) scaleX\(1\)";/u,
+			/const NUDGE_HIDDEN_TRANSFORM = `translateX\(\$\{NUDGE_LAUNCHER_TRAVEL\}px\) scaleX\(0\.24\)`;/u,
+			/const NUDGE_LAUNCHER_EXIT = \{\s*opacity: 0,\s*transform: NUDGE_HIDDEN_TRANSFORM,/u,
+			/initial=\{shouldReduceMotion \? false : \{ opacity: 0, transform: NUDGE_HIDDEN_TRANSFORM \}\}/u,
+			/animate=\{\{ opacity: 1, transform: NUDGE_REST_TRANSFORM \}\}/u,
+			/exit=\{shouldReduceMotion \? \{ opacity: 0, transition: \{ duration: 0 \} \} : stacked \? NUDGE_LAUNCHER_EXIT : \{ opacity: 0, transform: NUDGE_HIDDEN_TRANSFORM \}\}/u,
+		].map((pattern) => pattern.source).join(String.raw`[\s\S]*`), "u"),
 	);
 	assert.match(
 		FLOATING_ROVO_BUTTON_SOURCE,
