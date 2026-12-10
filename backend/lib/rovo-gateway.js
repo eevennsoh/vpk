@@ -614,9 +614,10 @@ async function replayViaRovo({
 
 				const pausedParts =
 					boundaryIds.size > 0
-						? replayPausedParts.filter(
-							(part) => !boundaryIds.has(getNonEmptyString(part?.tool_call_id))
-						)
+						? replayPausedParts.filter((part) => {
+							const toolCallId = getNonEmptyString(part?.tool_call_id);
+							return !boundaryIds.has(toolCallId) && !replayDecisions?.isDecided?.(toolCallId);
+						})
 						: replayPausedParts;
 				if (pausedParts.length === 0) {
 					return { disconnect: false };

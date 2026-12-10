@@ -430,3 +430,56 @@ test("handleRovoPausedToolCalls auto-resumes when interactive replay is not hand
 		},
 	]);
 });
+
+test("handleRovoPausedToolCalls denies a gated sibling when its interactive pause cannot be held", async () => {
+	const { handleReplayDeferredToolRequest } = require("../lib/replay-deferred-tool");
+	const denied = "Tool call denied because no approval decision was provided.";
+	async function resumeFor(rawEvent, reservePort) {
+		const resumeCalls = [];
+		const result = await handleRovoPausedToolCalls(
+			{ rawEvent, control: { port: 8123, reservePort, resume: (payload) => resumeCalls.push(payload) } },
+			{
+				handleReplayDeferredToolRequest,
+				registerPausedToolCall: assert.fail,
+				emitToolApproval: assert.fail,
+				emitRequestUserInputQuestionCard: assert.fail,
+				isExitPlanModeTool: (toolName) => toolName === "exit_plan_mode",
+				isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
+				logger: {},
+			},
+		);
+		assert.deepEqual(result, { disconnect: false });
+		return resumeCalls;
+	}
+
+	// The question has no id, so it can never be registered or resumed.
+	assert.deepEqual(
+		await resumeFor(
+			{
+				parts: [{ tool_name: "ask_user_questions" }, { tool_call_id: "write", tool_name: "create_file" }],
+				permissions: { write: "prompt" },
+			},
+			assert.fail,
+		),
+		[{ decisions: [{ tool_call_id: "write", deny_message: denied }] }],
+	);
+	// The port lease is gone, so the question cannot be held either.
+	assert.deepEqual(
+		await resumeFor(
+			{
+				parts: [
+					{ tool_call_id: "ask", tool_name: "ask_user_questions" },
+					{ tool_call_id: "write", tool_name: "create_file" },
+					{ tool_call_id: "read", tool_name: "read_file" },
+				],
+				permissions: { write: "prompt" },
+			},
+			() => null,
+		),
+		[{ decisions: [
+			{ tool_call_id: "ask", deny_message: null },
+			{ tool_call_id: "write", deny_message: denied },
+			{ tool_call_id: "read", deny_message: null },
+		] }],
+	);
+});

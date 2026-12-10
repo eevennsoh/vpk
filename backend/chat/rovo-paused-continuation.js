@@ -121,9 +121,17 @@ async function runPausedRovoToolContinuation({
 		await rovoResumeToolCalls(pausedToolCallRecord.port, {
 			decisions: resumeDecisions,
 		});
+		// What replay catch-up resends for each call this turn has decided. A tool
+		// approval keeps the user's decision, so a denial is never undone. A
+		// clarification or plan approval keeps the approval catch-up has always
+		// sent for it; its answer was delivered once, by the resume above.
 		const history = pausedToolCallRecord.recordedDecisions ??= new Map();
+		const isToolApproval = pausedToolCallRecord.kind === "tool-approval";
 		for (const decision of resumeDecisions) {
-			history.set(decision.tool_call_id, decision);
+			history.set(
+				decision.tool_call_id,
+				isToolApproval ? decision : { tool_call_id: decision.tool_call_id, deny_message: null },
+			);
 		}
 		logger.info("[DEBUG-PLAN-APPROVAL] Resume tool calls sent successfully", {
 			port: pausedToolCallRecord.port,
@@ -150,6 +158,9 @@ async function runPausedRovoToolContinuation({
 				skipReplayUntilToolCallId: pausedToolCallRecord.toolCallId,
 				replayDecisions: {
 					boundaryIds: resumeDecisions.map((decision) => decision.tool_call_id),
+					// A boundary batch can hold calls decided by an earlier resume of
+					// this turn (a question answered before its gated sibling).
+					isDecided: (toolCallId) => history.has(toolCallId),
 					catchUp(rawEvent) {
 						return buildPausedToolCallDecisions(rawEvent.parts).map((decision) =>
 							history.get(decision.tool_call_id) ?? {

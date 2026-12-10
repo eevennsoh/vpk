@@ -131,3 +131,87 @@ test("a card delivery failure drops the registration and quarantines the port", 
 	assert.deepEqual(settled, ["unhealthy"]);
 	assert.equal(state.takePausedRovoToolCall("a"), null);
 });
+
+// A turn whose pauses include questions: the real orchestrator, store, replay and SSE parser.
+function createQuestionTurn(t, fresh, replays) {
+	const resumes = serveReplays(t, replays);
+	const state = createDeferredToolCallState();
+	const cards = [];
+	const handle = { settleLease: t.mock.fn() };
+	const control = { port: 4321, reservePort: () => handle, resume: assert.fail };
+	async function run(continuation = {}) {
+		let handled = false;
+		const attempt = createRovoStreamAttemptRunner({
+			threadId: "thread", ...continuation,
+			takePausedRovoToolCall: state.takePausedRovoToolCall,
+			registerPausedToolCall: state.registerPausedRovoToolCall,
+			onPausedToolCallHandled: () => { handled = true; },
+			getPausedToolCallHandled: () => handled,
+			handleReplayDeferredToolRequest,
+			isRequestUserInputTool: (toolName) => toolName === "ask_user_questions",
+			isExitPlanModeTool: () => false,
+			emitRequestUserInputQuestionCard: (card) => cards.push(["question", card.toolCallId]),
+			handleRovoToolCallStartEventFn() {},
+			handleRovoThinkingEventFn() {},
+			handleRovoThinkingStatusFn() {},
+			logger: { info() {}, warn() {} },
+			writer: { write: (part) => cards.push([part.type, part.data.approvalId]) },
+			stageTrace: { mark() {} }, onTextDelta: assert.fail,
+			runFreshRovoStreamTurnFn: async ({ streamCommonOptions }) => {
+				await streamCommonOptions.onPausedToolCalls({ rawEvent: fresh, control });
+			},
+			buildClarificationResumeDecision: ({ clarificationToolCallId }) => (
+				{ tool_call_id: clarificationToolCallId, deny_message: "answers" }
+			),
+			buildClarificationResumeDenyMessage: () => "answers",
+			rovoResumeToolCalls: resumeToolCalls,
+			rovoCancelChat: assert.fail,
+			replayViaRovo,
+		});
+		await attempt({ currentToolFirstAttempt: 1 });
+	}
+	const answer = (toolCallId) => run({
+		pausedContinuationToolCallId: toolCallId, hasPausedClarificationToolCall: true,
+		clarificationSubmission: { answers: {} },
+	});
+	return { answer, cards, resumes, run, state };
+}
+
+function question(id) {
+	return { tool_call_id: id, tool_name: "ask_user_questions", input: { questions: [{ id: "q" }] } };
+}
+
+test("a question and its gated sibling are each asked once across the batch's replays", async (t) => {
+	const mixed = { parts: [question("ask"), { tool_call_id: "write", tool_name: "create_file" }], permissions: { write: "prompt" } };
+	const turn = createQuestionTurn(t, mixed, [[mixed], [mixed, pause(["later"])]]);
+	await turn.run();
+	await turn.answer("ask");
+	await turn.run({
+		pausedContinuationToolCallId: "write",
+		toolApprovalSubmission: { approvalId: "write", decisions: [{ toolCallId: "write", approved: true }] },
+	});
+
+	assert.deepEqual(turn.cards, [["question", "ask"], ["data-tool-approval", "write"]]);
+	assert.deepEqual(turn.resumes, [
+		[{ tool_call_id: "ask", deny_message: "answers" }],
+		[{ tool_call_id: "write", deny_message: null }],
+		[{ tool_call_id: "later", deny_message: null }],
+	]);
+	assert.equal(turn.state.takePausedRovoToolCall("ask", { threadId: "thread" }), null);
+});
+
+test("catch-up still approves an earlier question instead of resending its answer", async (t) => {
+	const first = { parts: [question("first")] };
+	const second = { parts: [question("second")] };
+	const turn = createQuestionTurn(t, first, [[first, second], [first, second]]);
+	await turn.run();
+	await turn.answer("first");
+	await turn.answer("second");
+
+	assert.deepEqual(turn.cards, [["question", "first"], ["question", "second"]]);
+	assert.deepEqual(turn.resumes, [
+		[{ tool_call_id: "first", deny_message: "answers" }],
+		[{ tool_call_id: "second", deny_message: "answers" }],
+		[{ tool_call_id: "first", deny_message: null }],
+	]);
+});

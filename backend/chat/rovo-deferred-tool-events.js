@@ -5,7 +5,7 @@ const {
 	getPausedToolCallParts,
 	summarizePausedToolCalls,
 } = require("../lib/rovo-paused-tool-calls");
-const { buildToolApproval, getToolApprovalParts } = require("./rovo-tool-approval-policy");
+const { buildToolApproval, getToolApprovalParts, MISSING_DECISION } = require("./rovo-tool-approval-policy");
 const { getNonEmptyString } = require("../lib/shared-utils");
 
 function hasInteractivePausedToolCall({
@@ -113,13 +113,15 @@ async function handleRovoPausedToolCalls({ rawEvent, control }, {
 		toolCalls: summarizePausedToolCalls(rawEvent, pausedParts),
 	});
 	const interactive = hasInteractivePausedToolCall({ isExitPlanModeTool, isRequestUserInputTool, pausedParts });
-	const gatedParts = interactive ? [] : getToolApprovalParts(rawEvent);
+	const gatedParts = getToolApprovalParts(rawEvent);
 	if (!interactive && gatedParts.length === 0) {
 		return autoResumePausedToolCallParts(pausedParts, control);
 	}
 
+	// An interactive tool in the batch is asked first; its gated siblings are
+	// held with it and gated when the replay reaches this batch again.
 	let pause;
-	if (gatedParts.length) {
+	if (!interactive) {
 		const payload = buildToolApproval(rawEvent, gatedParts, threadId);
 		const gatedIds = new Set(payload.items.map((item) => item.toolCallId));
 		const batch = buildPausedToolCallDecisions(pausedParts).map(({ tool_call_id: toolCallId }) => ({
@@ -153,7 +155,16 @@ async function handleRovoPausedToolCalls({ rawEvent, control }, {
 	}
 
 	if (pause) throw new Error("Could not reserve the paused tool approval.");
-	return autoResumePausedToolCallParts(pausedParts, control);
+	// The interactive pause could not be held, so nobody was asked about its
+	// gated siblings: they are denied, never approved by default.
+	const gatedIds = new Set(gatedParts.map((part) => getNonEmptyString(part?.tool_call_id)));
+	const decisions = buildPausedToolCallDecisions(pausedParts).map((decision) =>
+		gatedIds.has(decision.tool_call_id) ? { ...decision, deny_message: MISSING_DECISION } : decision
+	);
+	if (decisions.length > 0) {
+		await control.resume({ decisions });
+	}
+	return { disconnect: false };
 }
 
 module.exports = {
