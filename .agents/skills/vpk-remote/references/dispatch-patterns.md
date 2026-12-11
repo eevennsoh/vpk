@@ -123,8 +123,11 @@ concurrently dispatched tasks; see
 5. Write a narrow follow-up if correction is needed.
 
 A worker's own test claim is evidence to inspect, not verification. After two
-failed correction cycles, stop and report the concrete blocker — the planner
-never silently takes over implementation.
+failed correction cycles, stop and report the task as capped (not failed),
+with the concrete blocker — the planner never silently takes over
+implementation. A cycle has failed when the worker did not fix what that
+round asked for; a round that did, and is then followed by new review
+findings, has not. A round past the cap needs the user's go-ahead.
 
 ## Economics (when delegation pays)
 
