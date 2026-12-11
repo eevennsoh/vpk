@@ -77,13 +77,15 @@ function decodeReply(body, app) {
 	const failure = events.find((event) => event.error || event.type === "response.failed");
 	if (failure) return { error: failure.error ?? failure.response?.error ?? { type: "stream_failed" } };
 	if (app === "codex") return events.find((event) => event.type === "response.completed")?.response ?? {};
-	if (!events.some((event) => event.type === "message_stop")) return {};
+	// Kept so a failed round-trip says why the reply ended (a reply cut at max_tokens reads differently from a refusal to call the tool).
+	const stopReason = events.find((event) => event.type === "message_delta" && event.delta?.stop_reason)?.delta.stop_reason ?? null;
+	if (!events.some((event) => event.type === "message_stop")) return { stop_reason: stopReason };
 	const blocks = new Map();
 	for (const event of events) {
 		if (event.type === "content_block_start") blocks.set(event.index, { ...event.content_block, json: "" });
 		if (event.type === "content_block_delta" && event.delta?.type === "input_json_delta" && blocks.has(event.index)) blocks.get(event.index).json += event.delta.partial_json;
 	}
-	return { content: [...blocks.values()].map(({ json, ...block }) => ({ ...block, input: json ? JSON.parse(json) : block.input })) };
+	return { stop_reason: stopReason, content: [...blocks.values()].map(({ json, ...block }) => ({ ...block, input: json ? JSON.parse(json) : block.input })) };
 }
 
 async function preflight(options, dependencies = {}) {
@@ -110,7 +112,7 @@ async function preflight(options, dependencies = {}) {
 					const failure = { ok: false, ...detail, status: response.status, errorType, attempts: attempt, endpoint: probe.url };
 					if (failure.code !== "upstream" || attempt === 2) return failure;
 				} else {
-					if (!validToolReply(data, options.app)) return { ok: false, code: "tool-round-trip", message: "Inference did not return the expected tool name, namespace, and arguments. Do not claim this route is ready.", endpoint: probe.url };
+					if (!validToolReply(data, options.app)) return { ok: false, code: "tool-round-trip", stopReason: data.stop_reason ?? null, message: "Inference did not return the expected tool name, namespace, and arguments. Do not claim this route is ready.", endpoint: probe.url };
 					return { ok: true, app: options.app, model: options.model, endpoint: probe.url, attempts: attempt, message: "Selected model completed a tool-call round-trip. This does not certify every installed plugin or a later worker run." };
 				}
 			}
