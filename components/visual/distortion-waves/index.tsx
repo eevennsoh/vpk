@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * VPK-facing alias for distortion-waves 0.1.0.
+ * VPK adapter for distortion-waves.
  * Original: https://libraries.dev/waves
  * Source: https://github.com/Jakubantalik/Libraries.dev (packages/distortion-waves)
  *
@@ -45,6 +45,7 @@ export type {
 
 export {
 	DEFAULT_DISTORTION_WAVE_CONFIG,
+	DISTORTION_WAVE_APPEARANCE_OPTIONS,
 	DISTORTION_WAVE_LIVE_OPTIONS,
 	DISTORTION_WAVE_PALETTE_OPTIONS,
 	DISTORTION_WAVE_REDUCED_MOTION_OPTIONS,

@@ -36,6 +36,7 @@ const payButton = useRef<HTMLButtonElement>(null);
 		{ name: "source", type: "Element | RefObject<Element> | Rect", description: "Where the wave opens from. Defaults to the button last pressed inside the element." },
 		{ name: "focus", type: "{ x: number; y: number } | null", description: "Point the front leans toward, in the element's CSS pixels. Defaults to the last press on the source." },
 		{ name: "palette", type: `"colorful" | "green" | "ocean" | "sunset" | "mono" | string | Palette`, description: "Wave colours: a named palette, one #RRGGBB colour, or explicit colours. Defaults to the type's own." },
+		{ name: "appearance", type: `"auto" | "light" | "dark"`, default: `"auto"`, description: "Auto reads the background when each wave starts. Light softens the colour and blur, with deeper palettes and dark sparks. Dark uses the brighter glow." },
 		{ name: "waveStyle", type: "Partial<WaveStyle>", description: "Overrides over the type defaults: timing (travel, anticipation, returnSpeed…), lens (amplitude, lensWidth, aberration, blur…), edges (rimWidth, hairline*…) and dots (particleCount, particleSize…). Lengths are points of a 393 × 852 screen." },
 		{ name: "scale", type: `number | "auto"`, default: `"auto"`, description: "CSS pixels per point. Auto sizes the wave to the element." },
 		{ name: "cornerRadius", type: "number", description: "Radius the edge colour follows. Defaults to the element's border radius." },

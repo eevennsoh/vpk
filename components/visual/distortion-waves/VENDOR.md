@@ -1,20 +1,23 @@
 # distortion-waves Integration Notes
 
-- Upstream package: `distortion-waves@0.1.0` (pinned exactly in `package.json`)
-- Source: `https://github.com/Jakubantalik/Libraries.dev` (`packages/distortion-waves`)
-- Demo: `https://libraries.dev/waves`
-- License: `MIT` (see `LICENSE`)
-- Status: **imported, not forked.** `index.tsx` is a thin alias; `data.ts`
-  holds VPK-only demo/GUI metadata. No upstream source lives here.
+VPK imports `distortion-waves@0.1.0` with a pnpm patch rebuilt from the
+latest upstream web update. [Upstream source at `2ac798ea`](https://github.com/Jakubantalik/Libraries.dev/tree/2ac798ea06b827f772afe7341a714328d9ef4fa7/packages/distortion-waves)
 
-## Release-age exclusion
+The package is MIT. See [LICENSE](LICENSE) and the [upstream demo](https://libraries.dev/waves).
 
-`0.1.0` was published on 2026-11-18, inside the repo's seven-day
-`minimumReleaseAge` gate. It was added at the user's explicit request with a
-version-pinned `minimumReleaseAgeExclude` entry in `pnpm-workspace.yaml`.
-The tarball was reviewed first: no dependencies, no install scripts, and its
-only `fetch` calls inline same-page stylesheets and images for the DOM
-snapshot. Delete the exclusion once `0.1.0` is older than the gate.
+## Web appearance update
+
+The patch uses the ESM, CommonJS, and declaration outputs of `npm run build`
+in `packages/distortion-waves` at the pinned commit. It was built with Vite
+5.4.21, Rollup 4.60.1, `@vitejs/plugin-react` 4.7.0, `vite-plugin-dts` 3.9.1,
+and TypeScript 5.9.3. Remove the patch when updating to an npm release that
+includes `appearance`.
+
+The VPK GUI offers Auto, Light, and Dark in its Wave section. Auto reads the
+card's background, which follows the active VPK theme. Each view also has an
+opaque background so the fallback crossfades whole views. Light uses deeper
+palettes, softer colour and blur, and near-black sparks and edge lines. Dark
+uses the brighter glow.
 
 ## How it renders
 
