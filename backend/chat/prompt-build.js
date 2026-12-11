@@ -121,6 +121,7 @@ function buildChatSdkPrompt({
 	logger = console,
 	now = Date.now,
 	promptProfile,
+	sessionConversationHistory,
 } = {}) {
 	const compressedPromptHistory = compressConversationHistory(
 		conversationHistory,
@@ -141,6 +142,23 @@ function buildChatSdkPrompt({
 			profile: promptProfile,
 		},
 	);
+	// A thread's Rovo session keeps the turns it ran, so a turn sent to it carries only
+	// the history it has not seen (lib/rovo-session-replay.js). Every other consumer of
+	// the prompt (the gateway, media, the repair call) has no session and keeps it all.
+	const sessionPromptHistory = Array.isArray(sessionConversationHistory)
+		? compressConversationHistory(sessionConversationHistory, compressionOptions)
+			.conversationHistory
+		: null;
+	const sessionMessageText = sessionPromptHistory
+		? buildUserMessage(
+			latestUserMessage,
+			sessionPromptHistory,
+			effectiveContextWithPortBinding,
+			{
+				profile: promptProfile,
+			},
+		)
+		: null;
 	const promptBuiltTraceData = {
 		stageMs: now() - promptBuildStartedAtMs,
 		promptProfile,
@@ -148,11 +166,18 @@ function buildChatSdkPrompt({
 		promptBytes: getUtf8ByteLength(userMessageText),
 		conversationHistoryCount: compressedPromptHistory.conversationHistory.length,
 		contextChars: effectiveContextWithPortBinding?.length ?? 0,
+		...(sessionMessageText
+			? {
+				sessionPromptChars: sessionMessageText.length,
+				sessionHistoryCount: sessionPromptHistory.length,
+			}
+			: {}),
 	};
 
 	return {
 		compressedPromptHistory,
 		promptBuiltTraceData,
+		sessionMessageText,
 		userMessageText,
 	};
 }

@@ -224,6 +224,7 @@ async function runRovoPostStreamPipeline({
 		rovoAppDocumentManager: options.rovoAppDocumentManager,
 		rovoAppThreadManager: options.rovoAppThreadManager,
 		sessionMode: options.sessionMode,
+		sessionSeenMessageId: options.sessionSeenMessageId,
 		shouldEmitMissingStudioAgentResultFailure:
 			postStreamFinalizerResult
 				.shouldEmitMissingStudioAgentResultFailure,

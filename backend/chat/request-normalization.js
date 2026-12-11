@@ -2,6 +2,7 @@
 
 const { resolveChatSdkThreadId } = require("../lib/chat-sdk-thread-id");
 const { isUsableByCurrentTurn } = require("./deferred-tool-state");
+const { selectMessagesUnseenByRovoSession } = require("../lib/rovo-session-replay");
 const { getNonEmptyString } = require("../lib/shared-utils");
 const {
 	buildCreationModeContextPrefix,
@@ -59,6 +60,7 @@ function resolveChatSdkRequestEnvelope({
 		id: rawRequestId,
 		sessionId: rawSessionId,
 		sessionMode: rawSessionMode,
+		rovoSessionSeenMessageId: rawRovoSessionSeenMessageId,
 	} = body || {};
 	const backendPreference =
 		rawBackendPreference === "ai-gateway" || rawBackendPreference === "rovo"
@@ -80,6 +82,10 @@ function resolveChatSdkRequestEnvelope({
 	const sessionMode = rawSessionMode === "ephemeral" ? "ephemeral" : "persistent";
 	const rovoSessionId =
 		sessionId && sessionMode !== "ephemeral" ? sessionId : null;
+	// Only a turn that restores a session can lean on what that session has seen.
+	const rovoSessionSeenMessageId = rovoSessionId
+		? getNonEmptyString(rawRovoSessionSeenMessageId)
+		: null;
 	const requestOrigin =
 		getNonEmptyString(rawOrigin)?.toLowerCase() === "voice" ? "voice" : "text";
 	const hasQueuedPrompts = Boolean(rawHasQueuedPrompts);
@@ -121,6 +127,7 @@ function resolveChatSdkRequestEnvelope({
 		sessionId,
 		sessionMode,
 		rovoSessionId,
+		rovoSessionSeenMessageId,
 		requestOrigin,
 		hasQueuedPrompts,
 		contextDescription,
@@ -322,6 +329,20 @@ function resolveChatSdkRequestState({
 		message: latestUserMessage,
 		conversationHistory,
 	} = mapUiMessagesToConversation(envelope.messages);
+	// What the thread's Rovo session has not seen yet. The slice is used only when it
+	// ends on the same user message as the whole conversation; anything else replays
+	// the full history.
+	const unseenMessages = selectMessagesUnseenByRovoSession(
+		envelope.messages,
+		envelope.rovoSessionSeenMessageId,
+	);
+	const unseenConversation = unseenMessages
+		? mapUiMessagesToConversation(unseenMessages)
+		: null;
+	const sessionConversationHistory =
+		latestUserMessage && unseenConversation?.message === latestUserMessage
+			? unseenConversation.conversationHistory
+			: null;
 	const latestVisiblePromptText =
 		getNonEmptyString(envelope.latestVisibleUserMessage?.text) ||
 		latestUserMessage;
@@ -339,6 +360,7 @@ function resolveChatSdkRequestState({
 		isPlanFeedbackDeferredResumeTurn,
 		latestUserMessage,
 		conversationHistory,
+		sessionConversationHistory,
 		latestVisiblePromptText,
 		missingUserMessageResponse: latestUserMessage
 			? null

@@ -8,6 +8,7 @@ const {
 	getRovoAppThreadsRootDir,
 } = require("./rovo-app-storage-paths");
 const { isStorageId } = require("./input-schemas");
+const { normalizeSessionReplayCursor } = require("./rovo-session-replay");
 
 const RETENTION_LIMIT = 40;
 
@@ -211,6 +212,9 @@ function normalizeThreadRecord(rawThread) {
 			rawThread.sessionMode ?? rawThread.session_mode,
 			Boolean(sessionId),
 		),
+		// The last user message a completed Rovo turn covered, for this session only
+		// (lib/rovo-session-replay.js). Written by the turn itself, never by a client.
+		sessionReplayCursor: normalizeSessionReplayCursor(rawThread.sessionReplayCursor, sessionId),
 		activeRun: normalizeActiveRun(rawThread.activeRun, updatedAt, {
 			sessionId,
 			sessionMode: rawThread.sessionMode ?? rawThread.session_mode,

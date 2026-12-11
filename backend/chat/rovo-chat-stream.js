@@ -16,6 +16,7 @@ const { createRovoStreamTextDeltaHandler } = require("./rovo-stream-text-delta")
 const { createLazyRovoThinkingStatusEmitter } = require("./rovo-thinking-events");
 const { runRovoPostStreamPipeline } = require("./rovo-post-stream-pipeline");
 const { createToolObservationRecorder } = require("./tool-observation-context");
+const { getLatestUserMessageId } = require("../lib/rovo-session-replay");
 
 /** Compose once; each call owns one retry, output, persistence and completion lifecycle. */
 function createRovoTurnRunner(dependencies = {}) {
@@ -184,6 +185,7 @@ function createRovoTurnRunner(dependencies = {}) {
 			requestOrigin,
 			resolvedPlanModeActive,
 			rovoSessionId,
+			sessionMessageText,
 			sessionMode,
 			smartLayoutContext,
 			stageTrace,
@@ -361,9 +363,11 @@ function createRovoTurnRunner(dependencies = {}) {
 				toolFirstPolicy,
 			});
 			const totalToolFirstAttempts = toolFirstRetryLimit + 1;
+			// The thread's Rovo session already holds the turns it ran, so its first message
+			// carries only what it has not seen. Everything else keeps the full prompt.
 			const initialActiveAttemptMessage = buildRovoInitialActiveAttemptMessage({
 				rawDeferredToolResponse,
-				userMessageText,
+				userMessageText: sessionMessageText || userMessageText,
 			});
 			const browserBridge = createThreadBrowserBridge({
 				screenshotStore: {
@@ -628,6 +632,7 @@ function createRovoTurnRunner(dependencies = {}) {
 				rovoAppDocumentManager,
 				rovoAppThreadManager,
 				sessionMode,
+				sessionSeenMessageId: getLatestUserMessageId(messages),
 				setAssistantText,
 				shouldAttemptPostToolGenui,
 				shouldForceCardFirstGenui,

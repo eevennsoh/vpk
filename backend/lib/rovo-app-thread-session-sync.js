@@ -1,5 +1,6 @@
 "use strict";
 
+const { normalizeSessionReplayCursor } = require("./rovo-session-replay");
 const { getNonEmptyString } = require("./shared-utils");
 
 function requireFunction(name, value) {
@@ -69,6 +70,7 @@ function createRovoAppThreadSessionSync({
 		rovoPort,
 		{
 			beforeTurn = false,
+			seenMessageId,
 			sessionMode = "persistent",
 			thread: providedThread,
 		} = {},
@@ -116,9 +118,21 @@ function createRovoAppThreadSessionSync({
 		}
 
 		const nextSessionMode = sessionMode === "ephemeral" ? "ephemeral" : "persistent";
+		// A finished turn names the last user message it covered. The port's current
+		// session is the one that ran the turn, so the cursor is recorded against it and
+		// the next turn replays only what came after (lib/rovo-session-replay.js).
+		const nextCursor = normalizeSessionReplayCursor(
+			{ sessionId: nextSessionId, messageId: seenMessageId },
+			nextSessionId,
+		);
+		const cursorIsCurrent =
+			!nextCursor ||
+			(currentThread.sessionReplayCursor?.sessionId === nextCursor.sessionId &&
+				currentThread.sessionReplayCursor?.messageId === nextCursor.messageId);
 		if (
 			currentThread.sessionId === nextSessionId &&
-			currentThread.sessionMode === nextSessionMode
+			currentThread.sessionMode === nextSessionMode &&
+			cursorIsCurrent
 		) {
 			return currentThread;
 		}
@@ -126,6 +140,7 @@ function createRovoAppThreadSessionSync({
 		return rovoAppThreadManager.updateThread(threadId, {
 			sessionId: nextSessionId,
 			sessionMode: nextSessionMode,
+			...(nextCursor ? { sessionReplayCursor: nextCursor } : {}),
 		});
 	}
 

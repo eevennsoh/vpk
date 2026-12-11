@@ -247,6 +247,7 @@ async function completeRovoPostTurn({
 	rovoAppDocumentManager,
 	rovoAppThreadManager,
 	sessionMode,
+	sessionSeenMessageId,
 	shouldEmitMissingStudioAgentResultFailure = false,
 	stageTrace,
 	syncRovoAppThreadSessionFromCurrentPort,
@@ -272,7 +273,10 @@ async function completeRovoPostTurn({
 			syncedThread = await syncRovoAppThreadSessionFromCurrentPort(
 				threadId,
 				resolvedRovoPort,
-				{ sessionMode },
+				{
+					sessionMode,
+					...(sessionSeenMessageId ? { seenMessageId: sessionSeenMessageId } : {}),
+				},
 			);
 		} catch (error) {
 			logger.warn?.("[FUTURE-CHAT] Failed to sync thread session at turn completion:", {

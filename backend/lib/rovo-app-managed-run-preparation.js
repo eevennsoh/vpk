@@ -54,6 +54,14 @@ function createRovoAppManagedRunRequestPreparer({
 			requestBody.sessionId = threadForSession.sessionId;
 			requestBody.sessionMode = threadForSession.sessionMode ?? "persistent";
 		}
+		// The thread's own record says what its Rovo session has seen; a value sent by
+		// the client is never used.
+		const sessionSeenMessageId = threadForSession?.sessionReplayCursor?.messageId;
+		if (sessionSeenMessageId) {
+			requestBody.rovoSessionSeenMessageId = sessionSeenMessageId;
+		} else {
+			delete requestBody.rovoSessionSeenMessageId;
+		}
 		const delegatedThread =
 			threadId && delegatedMessageId
 				? threadForSession

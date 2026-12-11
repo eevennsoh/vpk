@@ -216,6 +216,7 @@ function createChatSdkHandler(dependencies = {}) {
 				isPlanFeedbackDeferredResumeTurn,
 				latestUserMessage,
 				conversationHistory,
+				sessionConversationHistory,
 				latestVisiblePromptText,
 				missingUserMessageResponse,
 			} = requestState;
@@ -494,6 +495,7 @@ function createChatSdkHandler(dependencies = {}) {
 			const {
 				compressedPromptHistory,
 				promptBuiltTraceData,
+				sessionMessageText,
 				userMessageText,
 			} = buildChatSdkPrompt({
 				buildUserMessage,
@@ -503,6 +505,7 @@ function createChatSdkHandler(dependencies = {}) {
 				latestUserMessage,
 				logger: console,
 				promptProfile,
+				sessionConversationHistory,
 			});
 			stageTrace.mark("prompt_built", promptBuiltTraceData);
 			const {
@@ -738,6 +741,7 @@ function createChatSdkHandler(dependencies = {}) {
 			requestOrigin,
 			resolvedPlanModeActive,
 			rovoSessionId,
+			sessionMessageText,
 			sessionMode,
 			smartGenerationActive,
 			smartLayoutContext,

@@ -233,3 +233,53 @@ test("prepareRovoAppManagedRunRequest throws when delegated message is missing",
 		/delegatedMessageId did not resolve/u,
 	);
 });
+
+function createThreadManagerWith(thread) {
+	return {
+		getThread: async () => thread,
+		updateThread: async () => {},
+	};
+}
+
+test("the thread's own record says what its Rovo session has seen", async () => {
+	const { prepareRovoAppManagedRunRequest } = createHarness({
+		rovoAppThreadManager: createThreadManagerWith({
+			id: "thread-1",
+			sessionId: "session-1",
+			sessionMode: "persistent",
+			sessionReplayCursor: { sessionId: "session-1", messageId: "u1" },
+			messages: [],
+		}),
+	});
+	const requestBody = {
+		id: "thread-1",
+		messages: [{ id: "u2", role: "user", content: "next prompt" }],
+		rovoSessionSeenMessageId: "sent-by-client",
+	};
+
+	await prepareRovoAppManagedRunRequest({ requestBody, requestOriginHint: "text", signal: null });
+
+	assert.equal(requestBody.sessionId, "session-1");
+	assert.equal(requestBody.rovoSessionSeenMessageId, "u1");
+});
+
+test("a seen-message value sent by the client is dropped when the thread has none", async () => {
+	const { prepareRovoAppManagedRunRequest } = createHarness({
+		rovoAppThreadManager: createThreadManagerWith({
+			id: "thread-1",
+			sessionId: "session-1",
+			sessionMode: "persistent",
+			sessionReplayCursor: null,
+			messages: [],
+		}),
+	});
+	const requestBody = {
+		id: "thread-1",
+		messages: [{ id: "u2", role: "user", content: "next prompt" }],
+		rovoSessionSeenMessageId: "sent-by-client",
+	};
+
+	await prepareRovoAppManagedRunRequest({ requestBody, requestOriginHint: "text", signal: null });
+
+	assert.equal(Object.hasOwn(requestBody, "rovoSessionSeenMessageId"), false);
+});

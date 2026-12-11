@@ -570,3 +570,30 @@ test("rovo app thread listing skips directory entries that are not thread ids", 
 	await threads.deleteAllThreads();
 	assert.deepEqual(await threads.listThreads(), []);
 });
+
+test("a thread keeps its session replay cursor only while it stays on that session", async () => {
+	const baseDir = await createTempBaseDir();
+	const manager = createRovoAppThreadManager({ baseDir, logger: console });
+	const created = await manager.createThread({ id: "thread-1", sessionId: "session-1" });
+	assert.equal(created.sessionReplayCursor, null);
+
+	const recorded = await manager.updateThread("thread-1", {
+		sessionReplayCursor: { sessionId: "session-1", messageId: "u1" },
+	});
+	assert.deepEqual(recorded.sessionReplayCursor, { sessionId: "session-1", messageId: "u1" });
+
+	const titled = await manager.updateThread("thread-1", { title: "Renamed" });
+	assert.deepEqual(titled.sessionReplayCursor, { sessionId: "session-1", messageId: "u1" });
+	assert.deepEqual(
+		(await manager.getThread("thread-1")).sessionReplayCursor,
+		{ sessionId: "session-1", messageId: "u1" },
+	);
+
+	const moved = await manager.updateThread("thread-1", { sessionId: "session-2" });
+	assert.equal(moved.sessionReplayCursor, null);
+
+	const mismatched = await manager.updateThread("thread-1", {
+		sessionReplayCursor: { sessionId: "session-1", messageId: "u2" },
+	});
+	assert.equal(mismatched.sessionReplayCursor, null);
+});
