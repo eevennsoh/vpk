@@ -1,8 +1,8 @@
 ---
 name: vpk-protobox
-description: Connect Protobox projects to VPK, troubleshoot previews, add synced native component or design previews with --add, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.
+description: Connect Protobox projects to VPK, troubleshoot previews and hot reload, add synced native component or design previews with --add, implement a VPK design in the native source with --match, list every linked project and component with --list, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.
 metadata:
-  validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs scripts/refresh-protobox-previews.test.mjs
+  validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs scripts/refresh-protobox-previews.test.mjs scripts/list-protobox-links.test.mjs
 ---
 
 # VPK Protobox
@@ -11,10 +11,16 @@ The native Git repository owns the prototype source, fixtures, and assets. VPK o
 
 ## Identify the project
 
-- Resolve the native repository, prototype directory, and VPK slug and route. Start with the saved project connection, the user's links, and the native repository's worktree list and collaboration rules. For a harvested component route, match the path in `components/projects/*/harvested-previews.json` and use the owning project directory as the VPK slug.
+- Resolve the native repository, prototype directory, and VPK slug and route. Start with the saved project connection, the user's links, and the native repository's worktree list and collaboration rules. For a VPK route, match it in a project's [link record](#list-linked-projects-and-components), `components/projects/*/protobox.json`, and use the owning project directory as the VPK slug.
 - Resolve and verify the registered personal branch and canonical team branch, including each worktree and remote. All modes use these project-specific roles.
 - Verify each checkout's remote, current branch, HEAD, and dirty state before editing or syncing. A VPK worktree and a Protobox worktree are separate repositories even when the VPK page shows the prototype.
 - Use the registered personal checkout for a working preview and the team checkout to review merged changes. Honor a specifically requested branch or worktree. Follow the source repo's workspace instructions and dependency tooling. VPK uses pnpm.
+
+## List linked projects and components
+
+Use `vpk-protobox --list` to show everything VPK takes from Protobox. Run `pnpm run list:protobox-links` from the VPK checkout (`-- --json` for structured output) and relay its result: each linked project with its routes, each component preview with its routes and build script, and the branch and build this machine currently serves.
+
+Each project's tracked `components/projects/<vpk-slug>/protobox.json` is the system of record. It holds the project's name, native project path and team branch, its own VPK routes, and its component previews. Create it when [connecting a project](#connect-a-vpk-preview) and add to it on every [`--add`](#add-a-component-or-design-preview), so the list stays complete. Keep the native remote, worktree paths, and ports in the ignored connection file.
 
 ## Preview native changes
 
@@ -33,13 +39,23 @@ For a shared hosted link, [verify the deployed build and the reported interactio
 
 Read [Preview setup and verification](references/setup-preview.md) for onboarding a route or debugging a stale or blank frame. Follow [Switch the connected preview](references/setup-preview.md#switch-the-connected-preview) when the user explicitly asks to change the checkout VPK serves.
 
-Use the live personal checkout for local editing. [Register the project's and components' live VPK routes](references/setup-preview.md#register-harvested-component-previews), including their starting views. Register a saved build alongside a live route when it is needed for sharing or offline use.
+Use the live personal checkout for local editing. When onboarding a project, [record its link](references/setup-preview.md#record-the-project-link) so `--list` shows it. [Register each component's live VPK routes](references/setup-preview.md#register-harvested-component-previews) in the same record, including their starting views. Register a saved build alongside a live route when it is needed for sharing or offline use.
 
 Save the working connection under ignored `output/protobox/<vpk-slug>/connection.json` when setting up a project or changing its VPK runtime. Record the native remote and project path, both branch/worktree pairs, the runtime mode and selected checkout, the native and VPK entry URLs, and the relay origin if used. Revalidate that information before reuse. Put local runtime settings in the VPK checkout's ignored env files.
 
 ## Add a component or design preview
 
 Use `vpk-protobox --add` with the Protobox component, view, or design state to bring into VPK. Accept a native preview URL, a named view, or a target identified from the conversation. Follow [Add a native component preview](references/add-component-preview.md) to connect the VPK entry to the native dev server, register the live route, and verify that a save reaches it. Future pulls use the same connection.
+
+## Iterate on native changes
+
+Edit the native source in the registered personal checkout and watch the connected VPK project route. A live dev runtime hot-reloads the frame on save, so the loop needs no build and no reload. [Check hot reload](references/setup-preview.md#check-hot-reload) once per session, before the first edit.
+
+Harvested component previews are built snapshots. Refresh them on `--pull` or when the user asks for one, and use the live project route for each edit in between.
+
+## Match a VPK design
+
+Use `vpk-protobox --match` when a VPK component, block, or route is the design the native prototype should follow. Follow [Match a VPK design in the native source](references/match-vpk-design.md) to implement it in the registered personal checkout in the native project's own idiom and compare the two side by side. The native checkout remains the only owner of the prototype's code.
 
 ## Pull team changes
 

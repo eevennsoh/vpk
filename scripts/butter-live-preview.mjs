@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { butterBoardListPreviewPlugin } from "./butter-board-list-preview-plugin.mjs";
+import { butterLiveViewPreviewPlugin } from "./butter-view-preview-plugin.mjs";
 
 const [directory, port, base, readyFile] = process.argv.slice(2);
 const requireFromGallery = createRequire(join(directory, "package.json"));
@@ -28,7 +28,7 @@ const server = await createServer({
 		hmr: { path: "updates" },
 		fs: { strict: true, allow: [resolve(directory, "../..")] },
 	},
-	plugins: [butterBoardListPreviewPlugin({ live: true }), {
+	plugins: [butterLiveViewPreviewPlugin(), {
 		name: "vpk-live-butter",
 		config(config) {
 			config.server.warmup = {

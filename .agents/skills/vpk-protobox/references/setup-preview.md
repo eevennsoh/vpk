@@ -66,7 +66,18 @@ vpk_root="$(git rev-parse --show-toplevel)"
 )
 ```
 
-The helper listens on IPv4 loopback and prints its actual origin. Use that origin plus the native entry path as the VPK runtime setting. Use `--port` when the local setup already reserves a free port for the relay. After restarting VPK, check that the relay is still listening and repeat the failing module request through VPK. The relay forwards HTTP. Reload after source changes when the hot-reload connection is unavailable.
+The helper listens on IPv4 loopback and prints its actual origin. Use that origin plus the native entry path as the VPK runtime setting. Use `--port` when the local setup already reserves a free port for the relay. After restarting VPK, check that the relay is still listening and repeat the failing module request through VPK. The relay forwards HTTP requests and the hot-reload WebSocket under the same prefixes.
+
+## Check hot reload
+
+With a live dev runtime, a saved native edit should appear in the VPK frame without a reload. Vite's client opens a WebSocket on the VPK origin, Next forwards it along the same rewrite as the modules, and the relay passes it to the dev server.
+
+Vite listens for that socket on the mount itself, such as `/prototypes/butter/`. Next redirects a path that ends in a slash, and a socket handshake cannot follow a redirect. The relay therefore rewrites the `socketHost` line of `/@vite/client` to `<mount>/__vite-relay-hmr` and maps that path back to the mount.
+
+1. Save a small visible change in the selected checkout and watch the frame. Revert it after the check. A frame that updates only after a manual reload has lost the socket.
+2. Find the hop that drops it. Read `wsToken` from the dev server's `/@vite/client` module. Request a WebSocket upgrade with the `vite-hmr` protocol and that value as the `token` query parameter: on the dev origin at `<mount>/`, then on the relay origin and the VPK origin at `<mount>/__vite-relay-hmr`. A healthy hop answers `101` and sends `{"type":"connected"}`.
+3. Check that `/@vite/client` fetched through VPK names `__vite-relay-hmr` in its `socketHost` line. If a Vite upgrade changed that line, update `viteClientSocketPath` in the relay helper and its test.
+4. A relay started from an older copy of the helper leaves the handshake hanging. Stop that relay by its PID and start the current helper on the same `--port`, so the VPK runtime setting and rewrites stay valid. Then reload the frame once to reconnect.
 
 ## Check what the user sees
 
@@ -83,9 +94,15 @@ The helper listens on IPv4 loopback and prints its actual origin. Use that origi
 
 For Butter, follow [the gallery build recipe](../../vpk-verify/features/butter-v2.md#gotchas). Save the absolute `buildDirectory`, `buildRevision`, and `buildIncludesUncommittedEdits` in `output/protobox/butter-v2/connection.json`. With the same runtime URL, VPK can start the saved gallery build on the existing port after that preview listener stops. A different VPK checkout can use `VPK_BUTTER_V2_CONNECTION_FILE` to share the record when its `VPK_BUTTER_V2_RUNTIME_ORIGIN` matches `nativeEntryUrl`.
 
+## Record the project link
+
+Each linked project keeps one tracked record at `components/projects/<vpk-slug>/protobox.json`. Follow [Butter's record](../../../../components/projects/butter-v2/protobox.json). Give it the project's `name`, the `native` project path and team branch, the project's own VPK `routes` (the route, its catalog entry, and its fullscreen preview), and a `previews` list that starts empty. `pnpm run list:protobox-links` reads these records, so a project without one is missing from `--list`.
+
+The repository is public. Keep the native remote, worktree paths, and ports in the ignored connection file.
+
 ## Register harvested component previews
 
-Register each local native preview in `components/projects/<vpk-slug>/harvested-previews.json`. A live registration has `name`, `"live": true`, and `routes` with the actual VPK URLs. Include the project, catalog, standalone, and gallery entries that share the connection. Add `directory` and `script` if that view also publishes a saved snapshot. Legacy saved-build-only entries use their build script on a normal refresh. Follow [Butter's registration](../../../../components/projects/butter-v2/harvested-previews.json).
+Register each local native component preview under `previews` in the project's [link record](#record-the-project-link). Give each component its own entry. A live entry has `name`, `"live": true`, and `routes` with the actual VPK URLs: its catalog, standalone, and gallery routes. Mark the project itself with `"live": true` at the top of the record when its own routes share the connection. Add `directory` and `script` if that view also publishes a saved snapshot. Prefer one build per component, as Butter's Work Item, Board, and List have, so each can be refreshed and reported on its own. When two components must come from one build, they repeat its `directory` and `script`, and the refresh builds it once for both. Saved-build-only entries, without `live`, use their build script on a normal refresh. Run `pnpm run list:protobox-links` afterwards and confirm the new entry and its routes appear.
 
 The normal refresh lists live routes for verification. For a requested saved snapshot, run `pnpm run refresh:protobox-previews <vpk-slug> <personal-checkout> --saved`. The build script takes the checkout path as its first argument, writes the versioned entry under `output/protobox/<vpk-slug>/<directory>/builds/<buildId>/index.html`, and publishes `latest.json` only after success.
 

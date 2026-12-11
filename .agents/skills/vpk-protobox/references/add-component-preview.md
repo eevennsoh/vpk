@@ -11,7 +11,7 @@
 
 1. Open the requested view through its native entry point. Use a native route or presentation option when the component lives inside a larger screen. Preserve its providers, theme, initial state, and interactions. Reuse one running dev server for views from the same checkout.
 2. Use [VPK's same-origin local connection](setup-preview.md#wire-the-vpk-route) to load the dev view inside the existing catalog frame. Set the initial view in the frame URL. Confirm that both inline and fullscreen open that view. [Butter's catalog resolver](../../../../components/projects/butter-v2/catalog-preview.server.ts) is the example for Work Item, Board, and List.
-3. [Register the live routes](setup-preview.md#register-harvested-component-previews) in `components/projects/<vpk-slug>/harvested-previews.json` with `"live": true`. Add variant fragments or queries when they identify an example. Add a saved-build script and directory if the route also needs a shareable or offline snapshot. If the native project only supports saved builds, record that limitation and register its build.
+3. [Register the live routes](setup-preview.md#register-harvested-component-previews) in `components/projects/<vpk-slug>/protobox.json` with `"live": true`. Give each component its own entry. Add variant fragments or queries when they identify an example. Add a saved-build script and directory if the route also needs a shareable or offline snapshot, following [Butter's build script](../../../../scripts/build-butter-preview.mjs). If the native project only supports saved builds, record that limitation and register its build.
 
 ## Verify the connection
 

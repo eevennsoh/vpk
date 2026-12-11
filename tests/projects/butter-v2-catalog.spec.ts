@@ -637,8 +637,8 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 	});
 }
 
-test("the saved Butter build opens Board and List as their catalog defaults", async ({ page }) => {
-	test.skip(!process.env.VPK_BUTTER_BOARD_LIST_BUILD_E2E, "Requires a saved Butter Board and List build.");
+test("the saved Butter builds open Board and List as their catalog defaults", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_BOARD_LIST_BUILD_E2E, "Requires saved Butter Board and List builds.");
 	test.setTimeout(90_000);
 	await page.setViewportSize({ width: 1440, height: 1000 });
 	const query = "?previewRuntime=saved";
@@ -662,8 +662,7 @@ test("the saved Butter build opens Board and List as their catalog defaults", as
 		const src = await preview.locator(selector).getAttribute("src");
 		assert.ok(src);
 		const build = new URL(src, catalog);
-		expect(build.pathname).toMatch(/^\/api\/butter-v2\/board-list\/[a-z0-9-]+\/index\.html$/u);
-		expect(build.searchParams.get("vpk-view")).toBe(view);
+		expect(build.pathname).toMatch(new RegExp(`^/api/butter-v2/${view}/[a-z0-9-]+/index\\.html$`, "u"));
 		builds.add(build.pathname);
 
 		await preview.getByLabel(`Open ${slug} preview fullscreen`, { exact: true }).press("Enter");
@@ -671,7 +670,7 @@ test("the saved Butter build opens Board and List as their catalog defaults", as
 		await expect(page.locator(selector)).toHaveAttribute("src", src);
 		await expect(frame.locator(content).first()).toBeVisible({ timeout: 30_000 });
 	}
-	expect(builds.size).toBe(1);
+	expect(builds.size).toBe(2);
 });
 
 test("the live Butter catalog opens Board and List on their named tabs", async ({ page }) => {

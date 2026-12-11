@@ -33,20 +33,22 @@ test("the local Butter catalog defaults to live previews and keeps saved preview
 
 	const saved = {
 		"work-item": { base: "/api/butter-v2/work-item/0123456789a-saved/", entryPath: "/teamwork/jira/full-butter" },
-		"board-list": { base: "/api/butter-v2/board-list/0123456789a-saved/", entryPath: "/teamwork/jira/full-butter" },
+		board: { base: "/api/butter-v2/board/0123456789a-saved/", entryPath: "/teamwork/jira/full-butter" },
+		list: { base: "/api/butter-v2/list/0123456789b-saved/", entryPath: "/teamwork/jira/full-butter" },
 	};
 	for (const { slug, params = {}, live, builds = saved, expected, fullscreenQuery = "" } of [
 		{ slug: "jira-work-item", live: false, builds: {}, expected: "Catalog fixture" },
 		{ slug: "jira-work-item", live: false, expected: `${saved["work-item"].base}index.html#${saved["work-item"].entryPath}?item=R1S-14&preview=work-item` },
 		{ slug: "jira-work-item", live: true, expected: "/api/butter-v2/work-item/live/index.html?item=R1S-14&preview=work-item" },
-		{ slug: "jira-kanban", live: true, expected: "/api/butter-v2/board-list/live/index.html?vpk-view=board" },
+		{ slug: "jira-kanban", live: true, expected: "/api/butter-v2/board/live/index.html" },
+		{ slug: "jira-kanban", live: false, expected: `${saved.board.base}index.html#${saved.board.entryPath}` },
 		{
 			slug: "jira-list", params: { item: "R1S-14", role: "member" }, live: true,
-			expected: "/api/butter-v2/board-list/live/index.html?role=member&vpk-view=list", fullscreenQuery: "?role=member",
+			expected: "/api/butter-v2/list/live/index.html?role=member", fullscreenQuery: "?role=member",
 		},
 		{
 			slug: "jira-list", params: { role: "member", previewRuntime: "saved" }, live: true,
-			expected: `${saved["board-list"].base}index.html?vpk-view=list#${saved["board-list"].entryPath}?role=member`,
+			expected: `${saved.list.base}index.html#${saved.list.entryPath}?role=member`,
 			fullscreenQuery: "?role=member&previewRuntime=saved",
 		},
 	]) {

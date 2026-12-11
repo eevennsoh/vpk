@@ -35,11 +35,14 @@ test("refreshes newly registered previews with the existing builds after a team 
 	const bin = join(root, "bin");
 	await Promise.all([checkout, project, join(root, "scripts"), bin].map((path) => mkdir(path, { recursive: true })));
 	await copyFile(new URL("./refresh-protobox-previews.mjs", import.meta.url), executable);
+	await mkdir(join(root, "scripts/lib"));
+	await copyFile(new URL("./lib/protobox-links.mjs", import.meta.url), join(root, "scripts/lib/protobox-links.mjs"));
 	await writeFile(join(bin, "pnpm"), fakePnpm, { mode: 0o755 });
-	const registration = join(project, "harvested-previews.json");
+	const registration = join(project, "protobox.json");
+	const record = (previews, project = {}) => JSON.stringify({ name: "Example", routes: ["/example"], ...project, previews });
 	const workItemPreview = { name: "Work Item", directory: "work-item", script: "build:work-item", routes: ["/components/blocks/jira-work-item", "/preview/blocks/jira-work-item"] };
 	const boardPreview = { name: "Board", directory: "board", script: "build:board", routes: ["/preview/blocks/jira-board"] };
-	await writeFile(registration, JSON.stringify([workItemPreview]));
+	await writeFile(registration, record([workItemPreview]));
 	const git = (...args) => execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "user.name=Test", "-c", "user.email=test@example.test", ...args], { cwd: checkout, encoding: "utf8" }).trim();
 	git("init", "-q", "--initial-branch=personal");
 	const source = join(checkout, "work-item.txt");
@@ -61,7 +64,7 @@ test("refreshes newly registered previews with the existing builds after a team 
 	assert.match(addedWorkItem, /\/components\/blocks\/jira-work-item/u);
 	assert.match(addedWorkItem, /\/preview\/blocks\/jira-work-item/u);
 	assert.deepEqual((await calls()).map(({ directory }) => directory), ["work-item"]);
-	await writeFile(registration, JSON.stringify([workItemPreview, boardPreview]));
+	await writeFile(registration, record([workItemPreview, boardPreview]));
 	const addedBoard = run();
 	assert.match(addedBoard, /Work Item already serves/u);
 	assert.match(addedBoard, /Board rebuilt from/u);
@@ -93,20 +96,40 @@ test("refreshes newly registered previews with the existing builds after a team 
 	assert.equal((await snapshot("board")).buildIncludesUncommittedEdits, true);
 	assert.deepEqual((await calls()).slice(5).map(({ directory }) => directory), ["work-item", "board"]);
 
-	await writeFile(registration, JSON.stringify([
+	// Two components that come from one build are separate entries. The checkout
+	// is dirty here, so every build reruns, and the shared one must run once.
+	const listPreview = { name: "List", directory: "board", script: "build:board", routes: ["/preview/blocks/jira-list"] };
+	await writeFile(registration, record([workItemPreview, boardPreview, listPreview]));
+	const shared = run();
+	assert.match(shared, /Board rebuilt from/u);
+	assert.match(shared, /List rebuilt from[^\n]*\n {2}\/preview\/blocks\/jira-list/u);
+	assert.deepEqual((await calls()).slice(7).map(({ directory }) => directory), ["work-item", "board"]);
+
+	await writeFile(registration, record([boardPreview, { ...listPreview, script: "build:list" }]));
+	assert.throws(() => run(), /List refresh failed\. An earlier entry builds board with build:board\./u);
+	assert.deepEqual((await calls()).slice(9).map(({ directory }) => directory), ["board"]);
+
+	// Live entries follow the checkout, so a refresh reports them without building.
+	await writeFile(registration, record([
 		{ ...workItemPreview, live: true },
 		{ ...boardPreview, live: true },
-		{ name: "Live project", routes: ["/example"], live: true },
-	]));
+		{ name: "Live only", routes: ["/live-only"], live: true },
+	], { live: true }));
 	const buildsBeforeLiveRefresh = await calls();
+	const savedWorkItem = await snapshot("work-item");
 	const liveRefresh = run();
+	assert.match(liveRefresh, /Example is registered for live preview from personal.*with local edits\.\n {2}\/example/u);
 	assert.match(liveRefresh, /Work Item is registered for live preview from personal.*with local edits/u);
 	assert.match(liveRefresh, /Board is registered for live preview/u);
-	assert.match(liveRefresh, /Live project is registered for live preview/u);
-	assert.match(liveRefresh, /\/example/u);
+	assert.match(liveRefresh, /Live only is registered for live preview[^\n]*\n {2}\/live-only/u);
 	assert.deepEqual(await calls(), buildsBeforeLiveRefresh);
-	assert.deepEqual(await snapshot("work-item"), before);
+	assert.deepEqual(await snapshot("work-item"), savedWorkItem);
 
-	assert.match(run("example", {}, "--saved"), /Live project has no saved build registered/u);
+	const savedRefresh = run("example", {}, "--saved");
+	assert.match(savedRefresh, /Live only has no saved build registered/u);
+	assert.doesNotMatch(savedRefresh, /is registered for live preview/u);
 	assert.deepEqual((await calls()).slice(buildsBeforeLiveRefresh.length).map(({ directory }) => directory), ["work-item", "board"]);
+
+	await writeFile(registration, record([{ name: "Nothing to show", routes: ["/nothing"] }]));
+	assert.throws(() => run(), /Nothing to show refresh failed\. Invalid preview entry in .*: Nothing to show needs a saved build or a live preview\./u);
 });

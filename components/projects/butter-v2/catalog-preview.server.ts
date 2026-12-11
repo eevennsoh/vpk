@@ -3,14 +3,13 @@ import { headers } from "next/headers";
 import { readButterV2LivePreview } from "@/components/projects/butter-v2/preview-server";
 import { butterPreviewBuildBase, readActiveButterPreviewBuild } from "@/lib/butter-v2-preview-build.mjs";
 import {
-	getButterV2BoardListQueryString, getButterV2QueryString, getButterV2WorkItemQueryString, isLocalButterV2Request,
-	resolveButterV2LivePort, type ButterV2SearchParams,
+	getButterV2QueryString, getButterV2WorkItemQueryString, isLocalButterV2Request, resolveButterV2LivePort, type ButterV2SearchParams,
 } from "@/lib/butter-v2-runtime";
 
 const previewsBySlug = [
 	["jira-work-item", { kind: "work-item", name: "Work Item" }],
-	["jira-kanban", { kind: "board-list", name: "Board", view: "board" }],
-	["jira-list", { kind: "board-list", name: "List", view: "list" }],
+	["jira-kanban", { kind: "board", name: "Board" }],
+	["jira-list", { kind: "list", name: "List" }],
 ] as const;
 const previews = new Map<string, (typeof previewsBySlug)[number][1]>(previewsBySlug);
 
@@ -28,16 +27,15 @@ export async function resolveButterCatalogPreview(slug: string, searchParams: Pr
 		? getButterV2WorkItemQueryString(params)
 		: query;
 	if (!preferSaved && await readButterV2LivePreview(resolveButterV2LivePort(process.env.VPK_BUTTER_V2_LIVE_PORT))) {
-		const liveQuery = preview.kind === "board-list" ? getButterV2BoardListQueryString(preview.view, params) : frameQuery;
-		return { name: preview.name, frameSrc: `${butterPreviewBuildBase(preview.kind, "live")}index.html${liveQuery}`, fullscreenHref };
+		// The live route opens Board or List from the preview kind in its path.
+		return { name: preview.name, frameSrc: `${butterPreviewBuildBase(preview.kind, "live")}index.html${frameQuery}`, fullscreenHref };
 	}
 
 	const build = await readActiveButterPreviewBuild(preview.kind);
 	if (!build) return undefined;
-	const documentQuery = preview.kind === "board-list" ? `?vpk-view=${preview.view}` : "";
 	return {
 		name: preview.name,
-		frameSrc: `${build.base}index.html${documentQuery}#${build.entryPath}${frameQuery}`,
+		frameSrc: `${build.base}index.html#${build.entryPath}${frameQuery}`,
 		fullscreenHref,
 	};
 }
