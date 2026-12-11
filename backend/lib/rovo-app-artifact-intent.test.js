@@ -43,6 +43,31 @@ test("parseRovoAppArtifactIntent falls back to chat when update lacks active art
 	});
 });
 
+test("parseRovoAppArtifactIntent keeps a clarify decision and drops its title and kind", () => {
+	const parsed = parseRovoAppArtifactIntent(
+		'{"action":"clarify","title":"Email","kind":"text"}',
+		{ activeArtifact: null },
+	);
+
+	assert.deepEqual(parsed, {
+		action: "clarify",
+		title: null,
+		kind: null,
+		cancelStreaming: null,
+	});
+});
+
+test("buildRovoAppArtifactIntentPrompt offers clarify for requests with no subject", () => {
+	const prompt = buildRovoAppArtifactIntentPrompt({
+		activeArtifact: null,
+		conversationHistory: [],
+		latestUserMessage: "Draft an email",
+	});
+
+	assert.ok(prompt.includes('"action": "chat" | "clarify" | "createDocument" | "updateDocument"'));
+	assert.ok(prompt.includes('Use "clarify" when the user asks for a new document but nothing says what it should be about'));
+});
+
 test("fallbackRovoAppArtifactIntent handles explicit artifact follow-up", () => {
 	const parsed = fallbackRovoAppArtifactIntent({
 		activeArtifact: {

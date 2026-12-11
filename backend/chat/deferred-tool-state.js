@@ -280,6 +280,52 @@ function createDeferredToolCallState({
 		return detachPausedRovoToolCall(toolCallId, { expected, turn: { threadId } });
 	}
 
+	/**
+	 * Ends the paused clarification the running turn has an answer for, without resuming
+	 * it, and resolves once its Rovo port is free again. For a turn that uses the answers
+	 * itself (creating the artifact the questions were about): left paused, the
+	 * clarification keeps the port reserved and that turn's own Rovo work would wait on it.
+	 * Approvals and another caller's or thread's clarification are left in place.
+	 * @returns {Promise<boolean>} whether a paused clarification was ended
+	 */
+	async function releaseAnsweredPausedClarification(toolCallId, { threadId = null } = {}) {
+		const normalizedToolCallId = getNonEmptyString(toolCallId);
+		const paused = normalizedToolCallId
+			? pausedRovoToolCallStore.get(normalizedToolCallId) || null
+			: null;
+		if (!paused || paused.kind !== "clarification") {
+			return false;
+		}
+
+		const record = takePausedRovoToolCall(normalizedToolCallId, { threadId, expected: paused });
+		if (!record) {
+			return false;
+		}
+
+		if (typeof cancelPausedToolCallRecord !== "function") {
+			releasePausedRovoToolCallHandle(record, { unhealthy: true });
+			return true;
+		}
+
+		try {
+			await cancelPausedToolCallRecord(record, {
+				cancelChat,
+				waitForReady,
+				onReleaseError: (error) => {
+					logger.warn?.("[ROVO-PAUSE] Failed to release reserved port handle:", error);
+				},
+			});
+		} catch (error) {
+			// The cancel helper has already settled the port as unhealthy.
+			logger.warn?.("[ROVO-PAUSE] Failed to end an answered clarification:", {
+				toolCallId: normalizedToolCallId,
+				port: record.port,
+				error: error instanceof Error ? error.message : String(error),
+			});
+		}
+		return true;
+	}
+
 	return {
 		activeDeferredToolCallStore,
 		clearActiveDeferredToolCall,
@@ -289,6 +335,7 @@ function createDeferredToolCallState({
 		peekDeferredToolCall,
 		registerActiveDeferredToolCall,
 		registerPausedRovoToolCall,
+		releaseAnsweredPausedClarification,
 		releasePausedRovoToolCallHandle,
 		takePausedRovoToolCall,
 	};

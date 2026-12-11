@@ -16,6 +16,10 @@ function createHarness(overrides = {}) {
 			message: "Create an artifact",
 			conversationHistory: [{ type: "user", content: "Create an artifact" }],
 		}),
+		releaseAnsweredPausedClarification: async (toolCallId, options) => {
+			calls.push(["releaseAnsweredPausedClarification", toolCallId, options]);
+			return true;
+		},
 		resolveRovoAppArtifactDecision: async () => {
 			calls.push(["resolveRovoAppArtifactDecision"]);
 			return {
@@ -215,6 +219,79 @@ test("artifact request handler updates active documents and preserves replaced p
 	assert.equal(streamInput.previousActiveDocumentId, "doc-1");
 	assert.match(streamInput.contextDescription, /\[FUTURE CHAT ARTIFACT CONTEXT\]/u);
 	assert.match(streamInput.contextDescription, /Existing context/u);
+});
+
+test("artifact request handler ends the answered question card before generating", async () => {
+	const { calls, handleRovoAppArtifactToolRequest } = createHarness();
+
+	const result = await handleRovoAppArtifactToolRequest(createBaseRequest({
+		requestBody: {
+			messages: [],
+			provider: "openai",
+			clarification: { sessionId: "clarification-1", round: 1, toolCallId: "tool-card-1" },
+			deferredToolResponse: { tool_call_id: "tool-card-1", result: {} },
+		},
+	}));
+
+	assert.equal(result.handled, true);
+	const order = calls
+		.map((call) => call[0])
+		.filter((name) => name === "releaseAnsweredPausedClarification" || name === "streamRovoAppArtifactToolResponse");
+	assert.deepEqual(order, ["releaseAnsweredPausedClarification", "streamRovoAppArtifactToolResponse"]);
+	assert.deepEqual(
+		calls.find((call) => call[0] === "releaseAnsweredPausedClarification").slice(1),
+		["tool-card-1", { threadId: "thread-1" }],
+	);
+});
+
+test("artifact request handler leaves a question card paused when the turn goes to chat", async () => {
+	for (const action of ["chat", "clarify"]) {
+		const { calls, handleRovoAppArtifactToolRequest } = createHarness({
+			resolveRovoAppArtifactDecision: async () => ({ action, title: null, kind: null, cancelStreaming: null }),
+		});
+
+		const result = await handleRovoAppArtifactToolRequest(createBaseRequest({
+			requestBody: {
+				messages: [],
+				deferredToolResponse: { tool_call_id: "tool-card-1", result: {} },
+			},
+		}));
+
+		assert.equal(result, false);
+		assert.equal(calls.some((call) => call[0] === "releaseAnsweredPausedClarification"), false);
+	}
+});
+
+test("artifact request handler releases nothing for a request that answers no card", async () => {
+	const { calls, handleRovoAppArtifactToolRequest } = createHarness();
+
+	await handleRovoAppArtifactToolRequest(createBaseRequest());
+
+	assert.equal(calls.some((call) => call[0] === "releaseAnsweredPausedClarification"), false);
+});
+
+test("artifact request handler creates nothing when the request needs clarifying", async () => {
+	const { calls, handleRovoAppArtifactToolRequest } = createHarness({
+		mapUiMessagesToConversation: () => ({
+			message: "Draft an email",
+			conversationHistory: [],
+		}),
+		resolveRovoAppArtifactDecision: async () => ({
+			action: "clarify",
+			title: null,
+			kind: null,
+			cancelStreaming: null,
+		}),
+	});
+
+	const result = await handleRovoAppArtifactToolRequest(createBaseRequest());
+
+	assert.equal(result, false);
+	assert.deepEqual(
+		calls.map((call) => call[0]).filter((name) =>
+			name === "createDocumentShell" || name === "updateThread" || name === "streamRovoAppArtifactToolResponse"),
+		[],
+	);
 });
 
 test("artifact request handler returns false for chat decisions", async () => {

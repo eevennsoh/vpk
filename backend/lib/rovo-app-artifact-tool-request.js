@@ -1,5 +1,8 @@
 "use strict";
 
+const {
+	getToolCallIdFromClarificationSubmission,
+} = require("../chat/clarification-response");
 const { compressConversation } = require("./conversation-compression");
 const {
 	buildRovoAppArtifactContext,
@@ -23,10 +26,19 @@ function requireFunction(name, value) {
 	return value;
 }
 
+/** The question card this request answers, when it answers one. */
+function getAnsweredClarificationToolCallId(requestBody) {
+	return (
+		getToolCallIdFromClarificationSubmission(requestBody?.clarification) ||
+		getNonEmptyString(requestBody?.deferredToolResponse?.tool_call_id)
+	);
+}
+
 function createRovoAppArtifactToolRequestHandler({
 	compressConversationHistory = compressConversation,
 	logger = console,
 	mapUiMessagesToConversation,
+	releaseAnsweredPausedClarification,
 	resolveRovoAppArtifactDecision,
 	resolveRovoAppArtifactKind,
 	rovoAppDocumentManager,
@@ -37,6 +49,7 @@ function createRovoAppArtifactToolRequestHandler({
 	requireFunction("logger.info", logger?.info);
 	requireFunction("logger.warn", logger?.warn);
 	requireFunction("mapUiMessagesToConversation", mapUiMessagesToConversation);
+	requireFunction("releaseAnsweredPausedClarification", releaseAnsweredPausedClarification);
 	requireFunction("resolveRovoAppArtifactDecision", resolveRovoAppArtifactDecision);
 	requireFunction("resolveRovoAppArtifactKind", resolveRovoAppArtifactKind);
 	requireFunction("rovoAppDocumentManager.appendDocumentVersion", rovoAppDocumentManager?.appendDocumentVersion);
@@ -95,7 +108,9 @@ function createRovoAppArtifactToolRequestHandler({
 						streamingArtifact,
 					});
 
-		if (decision.action === "chat") {
+		// "clarify" means the request does not say what the document is about. No shell is
+		// created: the turn goes on to chat, where the model asks through the question card.
+		if (decision.action === "chat" || decision.action === "clarify") {
 			return false;
 		}
 
@@ -212,6 +227,14 @@ function createRovoAppArtifactToolRequestHandler({
 					);
 				}
 			}
+		}
+
+		// The answers to a question card are in the conversation this artifact is written
+		// from. The paused turn that asked them is not resumed, so it is ended here: left
+		// paused it keeps its Rovo port reserved and the generation below would wait on it.
+		const answeredToolCallId = getAnsweredClarificationToolCallId(requestBody);
+		if (answeredToolCallId) {
+			await releaseAnsweredPausedClarification(answeredToolCallId, { threadId: artifactThreadId });
 		}
 
 		const response = streamRovoAppArtifactToolResponse({
