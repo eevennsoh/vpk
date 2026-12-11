@@ -99,6 +99,70 @@ test("runPausedRovoToolContinuation resumes, replays, and releases on success", 
 	assert.equal(releaseCount, 1);
 });
 
+test("buildPausedRovoResumeDecisions lets an accepted plan through and keeps a revision's feedback", () => {
+	const pausedToolCallRecord = createPausedRecord({ kind: "plan-approval", toolCallId: "plan-call-1" });
+
+	// The plan card's Accept has no approval object, only the call's deferred result.
+	assert.deepEqual(
+		buildPausedRovoResumeDecisions({
+			deferredToolResult: { tool_call_id: "plan-call-1", result: "Accept." },
+			hasPausedApprovalToolCall: true,
+			pausedToolCallRecord,
+		}),
+		[{ tool_call_id: "plan-call-1", deny_message: null }],
+	);
+	assert.deepEqual(
+		buildPausedRovoResumeDecisions({
+			approvalSubmission: { decision: "custom" },
+			buildApprovalResumeDecision: () => "Add a final check.",
+			deferredToolResult: { tool_call_id: "plan-call-1", result: "Add a final check." },
+			hasPausedApprovalToolCall: true,
+			pausedToolCallRecord,
+		}),
+		[{ tool_call_id: "plan-call-1", deny_message: "Add a final check." }],
+	);
+	// Nothing answers the plan: no decision, so the caller abandons the paused turn.
+	assert.deepEqual(
+		buildPausedRovoResumeDecisions({ hasPausedApprovalToolCall: true, pausedToolCallRecord }),
+		[],
+	);
+});
+
+test("runPausedRovoToolContinuation reports a plan Serve re-issues so its answer can follow", async () => {
+	const replayDecisions = [];
+	const resumed = [];
+	let settleCount = 0;
+	const pausedToolCallRecord = createPausedRecord({
+		handle: { settleLease: () => { settleCount += 1; return true; } },
+		kind: "plan-approval",
+		toolCallId: "plan-call-1",
+	});
+
+	const result = await runPausedRovoToolContinuation({
+		approvalSubmission: { decision: "custom" },
+		buildApprovalResumeDecision: () => "Add a final check.",
+		deferredToolResult: { tool_call_id: "plan-call-1", result: "Add a final check." },
+		getPausedToolCallHandled: () => false,
+		hasPausedApprovalToolCall: true,
+		logger: { info() {} },
+		pausedToolCallRecord,
+		replayViaRovo: async (options) => {
+			replayDecisions.push(options.replayDecisions.deferredResultIds);
+			return { reissuedToolCallIds: ["plan-call-1"] };
+		},
+		rovoCancelChat: async () => {
+			throw new Error("cancel should not run");
+		},
+		rovoResumeToolCalls: async (_port, body) => resumed.push(body),
+		streamCommonOptions: {},
+	});
+
+	assert.deepEqual(resumed, [{ decisions: [{ tool_call_id: "plan-call-1", deny_message: "Add a final check." }] }]);
+	assert.deepEqual(replayDecisions, [["plan-call-1"]]);
+	assert.deepEqual(result, { reissuedAsDeferred: true });
+	assert.equal(settleCount, 0);
+});
+
 test("runPausedRovoToolContinuation keeps the port when Serve re-issues the answered question", async () => {
 	const replayDecisions = [];
 	let settleCount = 0;

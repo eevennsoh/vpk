@@ -177,10 +177,6 @@ function resolveChatSdkRequestState({
 	const clarificationToolCallId = getToolCallIdFromClarificationSubmission(
 		envelope.clarificationSubmission
 	);
-	const approvalToolCallId = getToolCallIdFromApprovalSubmission(
-		envelope.approvalSubmission,
-		envelope.rawApproval
-	);
 	// A paused record this turn may not resume (another caller's, or another thread's)
 	// counts as absent, as the resume itself treats it (takePausedRovoToolCall).
 	const getUsablePausedToolCall = (toolCallId, forToolApproval = false) => {
@@ -189,6 +185,18 @@ function resolveChatSdkRequestState({
 		if (forToolApproval && record.threadId !== envelope.threadId) return null;
 		return isUsableByCurrentTurn(record, envelope.threadId) ? record : null;
 	};
+	const approvalSubmissionToolCallId = getToolCallIdFromApprovalSubmission(
+		envelope.approvalSubmission,
+		envelope.rawApproval
+	);
+	// The plan card's Accept sends no approval object: its answer is the deferred tool
+	// response for the paused plan call. It resumes that call like an approval does.
+	const answeredPausedPlanToolCallId =
+		!approvalSubmissionToolCallId &&
+		getUsablePausedToolCall(deferredToolResponseToolCallId)?.kind === "plan-approval"
+			? deferredToolResponseToolCallId
+			: null;
+	const approvalToolCallId = approvalSubmissionToolCallId || answeredPausedPlanToolCallId;
 	const hasPausedClarificationToolCall = Boolean(getUsablePausedToolCall(clarificationToolCallId));
 	const hasPausedApprovalToolCall = Boolean(getUsablePausedToolCall(approvalToolCallId));
 	const pendingToolApproval = getUsablePausedToolCall(envelope.toolApprovalSubmission?.approvalId, true);
@@ -205,11 +213,14 @@ function resolveChatSdkRequestState({
 		});
 	}
 
+	// A plan answered by its deferred response with plan mode off is an acceptance:
+	// plan mode is not restored for it, and the plan session moves to execution below.
+	const resumesPlanReview = hasPausedApprovalToolCall && !answeredPausedPlanToolCallId;
 	let resolvedPlanModeActive = envelope.resolvedPlanModeActive;
 	if (
 		!resolvedPlanModeActive &&
 		envelope.threadId &&
-		(hasPausedClarificationToolCall || hasPausedApprovalToolCall)
+		(hasPausedClarificationToolCall || resumesPlanReview)
 	) {
 		const restore = shouldRestorePlanModeOnResume({
 			pausedToolCallRecord: {
@@ -272,7 +283,7 @@ function resolveChatSdkRequestState({
 		!resolvedPlanModeActive &&
 		envelope.threadId &&
 		!hasPausedClarificationToolCall &&
-		!hasPausedApprovalToolCall &&
+		!resumesPlanReview &&
 		!envelope.toolApprovalSubmission
 	) {
 		const planSession = getPlanSession(envelope.threadId);

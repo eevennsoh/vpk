@@ -281,19 +281,19 @@ function createDeferredToolCallState({
 	}
 
 	/**
-	 * Ends the paused clarification the running turn has an answer for, without resuming
-	 * it, and resolves once its Rovo port is free again. For a turn that uses the answers
-	 * itself (creating the artifact the questions were about): left paused, the
-	 * clarification keeps the port reserved and that turn's own Rovo work would wait on it.
-	 * Approvals and another caller's or thread's clarification are left in place.
-	 * @returns {Promise<boolean>} whether a paused clarification was ended
+	 * Ends the paused card (a question or a plan) the running turn has an answer for,
+	 * without resuming it, and resolves once its Rovo port is free again. For a turn that
+	 * uses the answer itself (creating the artifact the questions or the plan were about):
+	 * left paused, the card keeps the port reserved and that turn's own Rovo work would
+	 * wait on it. Tool approvals and another caller's or thread's card are left in place.
+	 * @returns {Promise<boolean>} whether a paused card was ended
 	 */
-	async function releaseAnsweredPausedClarification(toolCallId, { threadId = null } = {}) {
+	async function releaseAnsweredPausedCard(toolCallId, { threadId = null } = {}) {
 		const normalizedToolCallId = getNonEmptyString(toolCallId);
 		const paused = normalizedToolCallId
 			? pausedRovoToolCallStore.get(normalizedToolCallId) || null
 			: null;
-		if (!paused || paused.kind !== "clarification") {
+		if (!paused || (paused.kind !== "clarification" && paused.kind !== "plan-approval")) {
 			return false;
 		}
 
@@ -317,7 +317,7 @@ function createDeferredToolCallState({
 			});
 		} catch (error) {
 			// The cancel helper has already settled the port as unhealthy.
-			logger.warn?.("[ROVO-PAUSE] Failed to end an answered clarification:", {
+			logger.warn?.("[ROVO-PAUSE] Failed to end an answered card:", {
 				toolCallId: normalizedToolCallId,
 				port: record.port,
 				error: error instanceof Error ? error.message : String(error),
@@ -335,7 +335,7 @@ function createDeferredToolCallState({
 		peekDeferredToolCall,
 		registerActiveDeferredToolCall,
 		registerPausedRovoToolCall,
-		releaseAnsweredPausedClarification,
+		releaseAnsweredPausedCard,
 		releasePausedRovoToolCallHandle,
 		takePausedRovoToolCall,
 	};

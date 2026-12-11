@@ -386,6 +386,68 @@ test("an answered question Serve re-issues gets its answer as a deferred tool re
 	assert.deepEqual(delegated, [["call-question-2"]]);
 });
 
+test("a plan revision Serve re-issues gets its feedback as the plan call's result", async () => {
+	const handle = { settleLease: () => true };
+	const record = { handle, kind: "plan-approval", port: 3200, toolCallId: "plan-call-1" };
+	const freshTurns = [];
+	const { options } = createBaseCommonOptions({
+		approvalSubmission: { decision: "custom", customInstruction: "Add a final check." },
+		buildApprovalResumeDecision: (submission) => `Revise: ${submission.customInstruction}`,
+		hasPausedApprovalToolCall: true,
+		logger: { info() {} },
+		pausedContinuationToolCallId: "plan-call-1",
+		runFreshRovoStreamTurnFn: async (freshOptions) => {
+			freshTurns.push(freshOptions);
+		},
+		runPausedRovoToolContinuationFn: async () => ({ reissuedAsDeferred: true }),
+		takePausedRovoToolCall: () => record,
+	});
+
+	await createRovoStreamAttemptRunner(options)({
+		activeAttemptMessage: { message: "I reviewed the plan." },
+		currentToolFirstAttempt: 1,
+	});
+
+	assert.equal(freshTurns.length, 1);
+	assert.deepEqual(freshTurns[0].activeAttemptMessage, {
+		message: { tool_call_id: "plan-call-1", result: "Revise: Add a final check." },
+		enableDeepPlan: false,
+	});
+	assert.equal(freshTurns[0].streamCommonOptions.port, 3200);
+	assert.equal(freshTurns[0].streamCommonOptions.portHandle, handle);
+	assert.equal(freshTurns[0].streamCommonOptions.sessionId, undefined);
+});
+
+test("an accepted plan resumes its paused call with the card's deferred result", async () => {
+	const record = { handle: { settleLease: () => true }, kind: "plan-approval", port: 3200, toolCallId: "plan-call-1" };
+	const accepted = { tool_call_id: "plan-call-1", result: "Accept." };
+	const continuations = [];
+	const freshTurns = [];
+	const { options } = createBaseCommonOptions({
+		hasPausedApprovalToolCall: true,
+		logger: { info() {} },
+		pausedContinuationToolCallId: "plan-call-1",
+		runFreshRovoStreamTurnFn: async (freshOptions) => {
+			freshTurns.push(freshOptions);
+		},
+		runPausedRovoToolContinuationFn: async (pausedOptions) => {
+			continuations.push(pausedOptions.deferredToolResult);
+			return { reissuedAsDeferred: continuations.length === 1 };
+		},
+		takePausedRovoToolCall: () => record,
+	});
+	const runAttempt = createRovoStreamAttemptRunner(options);
+
+	// Serve re-issues the plan: the acceptance goes back as its result.
+	await runAttempt({ activeAttemptMessage: { message: accepted }, currentToolFirstAttempt: 1 });
+	// Serve carries on by itself (plan mode already off): nothing more to send.
+	await runAttempt({ activeAttemptMessage: { message: accepted }, currentToolFirstAttempt: 1 });
+
+	assert.deepEqual(continuations, [accepted, accepted]);
+	assert.equal(freshTurns.length, 1);
+	assert.deepEqual(freshTurns[0].activeAttemptMessage, { message: accepted, enableDeepPlan: false });
+});
+
 test("a paused continuation Serve finishes normally starts no second turn", async () => {
 	const { options } = createBaseCommonOptions({
 		adaptClarificationAnswersForToolContract: () => ({ "Which file?": ["a link"] }),

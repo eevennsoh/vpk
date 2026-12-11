@@ -81,7 +81,7 @@ function createRovoAppRuntimeComposition({
 	isRovoAvailable,
 	logger = console,
 	mapUiMessagesToConversation,
-	releaseAnsweredPausedClarification,
+	releaseAnsweredPausedCard,
 	requestUserInputQuestionMetaStore,
 	rovoAppDocumentManager,
 	rovoAppGeneratedFilesManager,
@@ -129,7 +129,7 @@ function createRovoAppRuntimeComposition({
 	requireFunction("hasGatewayUrlConfigured", hasGatewayUrlConfigured);
 	requireFunction("isRovoAvailable", isRovoAvailable);
 	requireFunction("mapUiMessagesToConversation", mapUiMessagesToConversation);
-	requireFunction("releaseAnsweredPausedClarification", releaseAnsweredPausedClarification);
+	requireFunction("releaseAnsweredPausedCard", releaseAnsweredPausedCard);
 	requireFunction("rovoCancelChat", rovoCancelChat);
 	requireFunction("runRovoBackgroundTask", runRovoBackgroundTask);
 	requireFunction("streamTextViaGateway", streamTextViaGateway);
@@ -200,7 +200,7 @@ function createRovoAppRuntimeComposition({
 		handleRovoAppArtifactToolRequest,
 	} = createRovoAppArtifactToolRequestHandler({
 		mapUiMessagesToConversation,
-		releaseAnsweredPausedClarification,
+		releaseAnsweredPausedCard,
 		resolveRovoAppArtifactDecision,
 		resolveRovoAppArtifactKind,
 		rovoAppDocumentManager,

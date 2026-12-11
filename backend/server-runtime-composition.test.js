@@ -48,7 +48,7 @@ test("createBackendRuntimeComposition wires runtime owners into app, startup, ws
 		refreshRovoAvailability: createNamedFunction("refreshRovoAvailability", calls),
 		registerActiveDeferredToolCall: createNamedFunction("registerActiveDeferredToolCall", calls),
 		registerPausedRovoToolCall: createNamedFunction("registerPausedRovoToolCall", calls),
-		releaseAnsweredPausedClarification: createNamedFunction("releaseAnsweredPausedClarification", calls),
+		releaseAnsweredPausedCard: createNamedFunction("releaseAnsweredPausedCard", calls),
 		shutdownRovoPool: createNamedFunction("shutdownRovoPool", calls),
 		takePausedRovoToolCall: createNamedFunction("takePausedRovoToolCall", calls),
 		waitForPortReady: createNamedFunction("waitForPortReady", calls),
