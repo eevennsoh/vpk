@@ -33,13 +33,13 @@ function createPlanStore(seed = {}) {
 	return store;
 }
 
-function createStateDependencies({ store = createPlanStore(), pausedIds = [] } = {}) {
+function createStateDependencies({ store = createPlanStore(), pausedIds = [], pausedKinds = {} } = {}) {
 	const events = [];
 	const clearedPlanSessions = [];
 	const clearedDeferredToolCalls = [];
 	const logs = [];
 	const pausedRovoToolCallStore = new Map(
-		pausedIds.map((id) => [id, { toolCallId: id }])
+		pausedIds.map((id) => [id, { toolCallId: id, kind: pausedKinds[id] }])
 	);
 
 	return {
@@ -83,9 +83,9 @@ function createStateDependencies({ store = createPlanStore(), pausedIds = [] } =
 	};
 }
 
-function resolveStateFor(body, { store, pausedIds } = {}) {
+function resolveStateFor(body, { store, pausedIds, pausedKinds } = {}) {
 	const envelope = resolveChatSdkRequestEnvelope({ body, ...createEnvelopeDependencies() });
-	const harness = createStateDependencies({ store, pausedIds });
+	const harness = createStateDependencies({ store, pausedIds, pausedKinds });
 	const state = resolveChatSdkRequestState({ envelope, ...harness.dependencies });
 	return { ...harness, state };
 }
@@ -308,6 +308,35 @@ test("resolveChatSdkRequestState: a deferred tool response accepts a plan into e
 		threadId: "thread-1",
 	}, { store });
 	assert.equal(store.getPlanSession("thread-1").phase, "execution");
+});
+
+test("resolveChatSdkRequestState: accepting a plan Rovo is paused on resumes that call", () => {
+	const store = createPlanStore({ "thread-1": [{ type: "PLAN_EMITTED", deferredToolCallId: "plan-call-1" }] });
+	const { state } = resolveStateFor({
+		messages: [{ role: "user", content: "Accepted the plan." }],
+		deferredToolResponse: { tool_call_id: "plan-call-1", result: "Accept." },
+		threadId: "thread-1",
+	}, { store, pausedIds: ["plan-call-1"], pausedKinds: { "plan-call-1": "plan-approval" } });
+
+	// The paused plan call is the one this turn continues; left alone it keeps its
+	// Rovo port and the turn would wait on it.
+	assert.equal(state.approvalToolCallId, "plan-call-1");
+	assert.equal(state.hasPausedApprovalToolCall, true);
+	// An acceptance leaves plan mode: it is not restored, and the session executes.
+	assert.equal(state.resolvedPlanModeActive, false);
+	assert.equal(state.isPlanFeedbackDeferredResumeTurn, false);
+	assert.equal(store.getPlanSession("thread-1").phase, "execution");
+});
+
+test("resolveChatSdkRequestState: a deferred response for a paused question is not a plan answer", () => {
+	const { state } = resolveStateFor({
+		messages: [{ role: "user", content: "Answer" }],
+		deferredToolResponse: { tool_call_id: "question-1", result: {} },
+		threadId: "thread-1",
+	}, { pausedIds: ["question-1"], pausedKinds: { "question-1": "clarification" } });
+
+	assert.equal(state.approvalToolCallId, null);
+	assert.equal(state.hasPausedApprovalToolCall, false);
 });
 
 test("resolveChatSdkRequestState: a plain visible message ends a qa or plan session", () => {

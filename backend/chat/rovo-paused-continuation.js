@@ -10,6 +10,7 @@ function buildPausedRovoResumeDecisions({
 	buildClarificationResumeDecision,
 	buildClarificationResumeDenyMessage,
 	clarificationSubmission,
+	deferredToolResult = null,
 	hasPausedApprovalToolCall = false,
 	hasPausedClarificationToolCall = false,
 	pausedToolCallRecord,
@@ -35,11 +36,13 @@ function buildPausedRovoResumeDecisions({
 		].filter(Boolean);
 	}
 
-	if (hasPausedApprovalToolCall && approvalSubmission) {
+	// A plan answered only by its deferred result (the card's Accept) has no approval
+	// object: the call is let through and the result follows as a deferred tool result.
+	if (hasPausedApprovalToolCall && (approvalSubmission || deferredToolResult)) {
 		return [
 			{
 				tool_call_id: pausedToolCallRecord.toolCallId,
-				deny_message: buildApprovalResumeDecision(approvalSubmission),
+				deny_message: approvalSubmission ? buildApprovalResumeDecision(approvalSubmission) : null,
 			},
 		];
 	}
@@ -94,6 +97,7 @@ async function runPausedRovoToolContinuation({
 			buildClarificationResumeDecision,
 			buildClarificationResumeDenyMessage,
 			clarificationSubmission,
+			deferredToolResult,
 			hasPausedApprovalToolCall,
 			hasPausedClarificationToolCall,
 			pausedToolCallRecord,

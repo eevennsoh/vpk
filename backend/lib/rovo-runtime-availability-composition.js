@@ -105,7 +105,7 @@ function createRovoRuntimeAvailabilityComposition({
 		refreshRovoAvailability: availabilityService.refreshRovoAvailability,
 		registerActiveDeferredToolCall: deferredToolCallState.registerActiveDeferredToolCall,
 		registerPausedRovoToolCall: deferredToolCallState.registerPausedRovoToolCall,
-		releaseAnsweredPausedClarification: deferredToolCallState.releaseAnsweredPausedClarification,
+		releaseAnsweredPausedCard: deferredToolCallState.releaseAnsweredPausedCard,
 		shutdownRovoPool: availabilityService.shutdownRovoPool,
 		takePausedRovoToolCall: deferredToolCallState.takePausedRovoToolCall,
 		waitForPortReady,

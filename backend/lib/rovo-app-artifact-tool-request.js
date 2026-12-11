@@ -26,8 +26,8 @@ function requireFunction(name, value) {
 	return value;
 }
 
-/** The question card this request answers, when it answers one. */
-function getAnsweredClarificationToolCallId(requestBody) {
+/** The question or plan card this request answers, when it answers one. */
+function getAnsweredCardToolCallId(requestBody) {
 	return (
 		getToolCallIdFromClarificationSubmission(requestBody?.clarification) ||
 		getNonEmptyString(requestBody?.deferredToolResponse?.tool_call_id)
@@ -38,7 +38,7 @@ function createRovoAppArtifactToolRequestHandler({
 	compressConversationHistory = compressConversation,
 	logger = console,
 	mapUiMessagesToConversation,
-	releaseAnsweredPausedClarification,
+	releaseAnsweredPausedCard,
 	resolveRovoAppArtifactDecision,
 	resolveRovoAppArtifactKind,
 	rovoAppDocumentManager,
@@ -49,7 +49,7 @@ function createRovoAppArtifactToolRequestHandler({
 	requireFunction("logger.info", logger?.info);
 	requireFunction("logger.warn", logger?.warn);
 	requireFunction("mapUiMessagesToConversation", mapUiMessagesToConversation);
-	requireFunction("releaseAnsweredPausedClarification", releaseAnsweredPausedClarification);
+	requireFunction("releaseAnsweredPausedCard", releaseAnsweredPausedCard);
 	requireFunction("resolveRovoAppArtifactDecision", resolveRovoAppArtifactDecision);
 	requireFunction("resolveRovoAppArtifactKind", resolveRovoAppArtifactKind);
 	requireFunction("rovoAppDocumentManager.appendDocumentVersion", rovoAppDocumentManager?.appendDocumentVersion);
@@ -229,12 +229,13 @@ function createRovoAppArtifactToolRequestHandler({
 			}
 		}
 
-		// The answers to a question card are in the conversation this artifact is written
-		// from. The paused turn that asked them is not resumed, so it is ended here: left
-		// paused it keeps its Rovo port reserved and the generation below would wait on it.
-		const answeredToolCallId = getAnsweredClarificationToolCallId(requestBody);
+		// The answers to a question card, or the acceptance of a plan, are in the
+		// conversation this artifact is written from. The paused turn that raised the card
+		// is not resumed, so it is ended here: left paused it keeps its Rovo port reserved
+		// and the generation below would wait on it.
+		const answeredToolCallId = getAnsweredCardToolCallId(requestBody);
 		if (answeredToolCallId) {
-			await releaseAnsweredPausedClarification(answeredToolCallId, { threadId: artifactThreadId });
+			await releaseAnsweredPausedCard(answeredToolCallId, { threadId: artifactThreadId });
 		}
 
 		const response = streamRovoAppArtifactToolResponse({

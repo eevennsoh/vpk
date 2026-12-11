@@ -183,7 +183,7 @@ test("ends an answered paused clarification and waits for its port to be freed",
 		threadId: "thread-1",
 	});
 
-	const released = await state.releaseAnsweredPausedClarification("answered-card", { threadId: "thread-1" });
+	const released = await state.releaseAnsweredPausedCard("answered-card", { threadId: "thread-1" });
 	events.push("released");
 
 	assert.equal(released, true);
@@ -191,7 +191,31 @@ test("ends an answered paused clarification and waits for its port to be freed",
 	assert.equal(state.pausedRovoToolCallStore.size, 0);
 });
 
-test("leaves approvals and unknown ids alone when ending an answered clarification", async () => {
+test("ends an accepted paused plan so the turn that builds from it gets the port", async () => {
+	const cancelled = [];
+	const state = createDeferredToolCallState({
+		cancelChat: async () => {},
+		cancelPausedToolCallRecord: async (record) => {
+			cancelled.push(record.toolCallId);
+		},
+		logger: createSilentLogger(),
+		ttlMs: 1_000,
+		waitForReady: async () => {},
+	});
+	state.registerPausedRovoToolCall({
+		toolCallId: "plan-1",
+		port: 8126,
+		handle: { settleLease: () => true },
+		kind: "plan-approval",
+		threadId: "thread-1",
+	});
+
+	assert.equal(await state.releaseAnsweredPausedCard("plan-1", { threadId: "thread-1" }), true);
+	assert.deepEqual(cancelled, ["plan-1"]);
+	assert.equal(state.pausedRovoToolCallStore.size, 0);
+});
+
+test("leaves tool approvals and unknown ids alone when ending an answered card", async () => {
 	const cancelled = [];
 	const state = createDeferredToolCallState({
 		cancelChat: async () => {},
@@ -210,9 +234,9 @@ test("leaves approvals and unknown ids alone when ending an answered clarificati
 		batch: [],
 	});
 
-	assert.equal(await state.releaseAnsweredPausedClarification("approval-1"), false);
-	assert.equal(await state.releaseAnsweredPausedClarification("missing"), false);
-	assert.equal(await state.releaseAnsweredPausedClarification(""), false);
+	assert.equal(await state.releaseAnsweredPausedCard("approval-1"), false);
+	assert.equal(await state.releaseAnsweredPausedCard("missing"), false);
+	assert.equal(await state.releaseAnsweredPausedCard(""), false);
 	assert.deepEqual(cancelled, []);
 	assert.equal(state.pausedRovoToolCallStore.has("approval-1"), true);
 
@@ -236,7 +260,7 @@ test("still frees an answered clarification when cancelling it fails", async () 
 		handle: { settleLease: () => true },
 	});
 
-	assert.equal(await state.releaseAnsweredPausedClarification("answered-card"), true);
+	assert.equal(await state.releaseAnsweredPausedCard("answered-card"), true);
 	assert.equal(state.pausedRovoToolCallStore.size, 0);
 	assert.equal(warnings.length, 1);
 });

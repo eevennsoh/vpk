@@ -249,35 +249,55 @@ function buildRovoStreamCommonOptions({
 	};
 }
 
+/** What the plan card sends as the plan call's result when the user accepts. */
+const PLAN_ACCEPTED_RESULT = "Accept.";
+
 /**
- * The answer to a paused question, as the result of its tool call. Serve runs an
- * ALLOWED call whatever the resume decided, so it can re-issue an answered question
- * as a deferred request; this is what answers that request. Null when the paused
- * call is not a question, or was dismissed (there is no answer to return).
+ * The answer to a paused card (a question or a plan), as the result of its tool call.
+ * Serve runs an ALLOWED call whatever the resume decided, so it can re-issue an
+ * answered card as a deferred request; this is what answers that request. Null when
+ * the paused call is neither, or the question was dismissed (no answer to return).
  */
-function buildPausedClarificationDeferredResult({
+function buildPausedCardDeferredResult({
 	adaptClarificationAnswersForToolContract,
+	approvalSubmission,
+	attemptMessage,
+	buildApprovalResumeDecision,
 	clarificationSubmission,
 	pausedToolCallRecord,
 } = {}) {
-	if (
-		pausedToolCallRecord?.kind !== "clarification" ||
-		!clarificationSubmission ||
-		clarificationSubmission.status === "dismissed"
-	) {
+	const toolCallId = pausedToolCallRecord?.toolCallId;
+	if (pausedToolCallRecord?.kind === "clarification") {
+		return clarificationSubmission && clarificationSubmission.status !== "dismissed"
+			? synthesiseDeferredToolResponseFromClarification(
+				clarificationSubmission,
+				toolCallId,
+				adaptClarificationAnswersForToolContract,
+			)
+			: null;
+	}
+	if (pausedToolCallRecord?.kind !== "plan-approval") {
 		return null;
 	}
-	return synthesiseDeferredToolResponseFromClarification(
-		clarificationSubmission,
-		pausedToolCallRecord.toolCallId,
-		adaptClarificationAnswersForToolContract,
-	);
+	// Revisions carry the feedback; an approval object that accepts carries none.
+	if (approvalSubmission) {
+		return {
+			tool_call_id: toolCallId,
+			result: buildApprovalResumeDecision?.(approvalSubmission) ?? PLAN_ACCEPTED_RESULT,
+		};
+	}
+	// The plan card's Accept is already the result of this call.
+	const answersThisCall =
+		attemptMessage &&
+		typeof attemptMessage === "object" &&
+		getNonEmptyString(attemptMessage.tool_call_id) === toolCallId;
+	return answersThisCall ? attemptMessage : null;
 }
 
 /**
  * With the result in hand, Serve pauses once more at the same call before applying
- * it. That pause is the answered question, not a new one, so it is let through
- * instead of raising the card again.
+ * it. That pause is the answered card, not a new one, so it is let through instead
+ * of raising the card again.
  */
 function passAnsweredCallPause(onPausedToolCalls, answeredToolCallId) {
 	return async (pauseEvent) => {
@@ -331,9 +351,12 @@ function createRovoStreamAttemptRunner({
 		}
 
 		if (pausedToolCallRecord) {
-			const deferredToolResult = buildPausedClarificationDeferredResult({
+			const deferredToolResult = buildPausedCardDeferredResult({
 				adaptClarificationAnswersForToolContract:
 					options.adaptClarificationAnswersForToolContract,
+				approvalSubmission: options.approvalSubmission,
+				attemptMessage: activeAttemptMessage?.message,
+				buildApprovalResumeDecision: options.buildApprovalResumeDecision,
 				clarificationSubmission: options.clarificationSubmission,
 				pausedToolCallRecord,
 			});
@@ -365,11 +388,12 @@ function createRovoStreamAttemptRunner({
 			if (!continuation?.reissuedAsDeferred) {
 				return;
 			}
-			// Serve ran the question instead of taking the answer from the resume, and
+			// Serve ran the card's call instead of taking the answer from the resume, and
 			// ended the turn on the same request. The answer goes back as its result.
-			options.logger?.info?.("[CHAT-SDK] Answered question came back as a deferred request; sending its result", {
+			options.logger?.info?.("[CHAT-SDK] Answered card came back as a deferred request; sending its result", {
 				threadId: options.threadId,
 				toolCallId: pausedToolCallRecord.toolCallId,
+				kind: pausedToolCallRecord.kind,
 			});
 			await runFreshRovoStreamTurnFn({
 				activeAttemptMessage: { message: deferredToolResult, enableDeepPlan: false },

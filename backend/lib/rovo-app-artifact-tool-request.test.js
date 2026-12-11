@@ -16,8 +16,8 @@ function createHarness(overrides = {}) {
 			message: "Create an artifact",
 			conversationHistory: [{ type: "user", content: "Create an artifact" }],
 		}),
-		releaseAnsweredPausedClarification: async (toolCallId, options) => {
-			calls.push(["releaseAnsweredPausedClarification", toolCallId, options]);
+		releaseAnsweredPausedCard: async (toolCallId, options) => {
+			calls.push(["releaseAnsweredPausedCard", toolCallId, options]);
 			return true;
 		},
 		resolveRovoAppArtifactDecision: async () => {
@@ -236,10 +236,10 @@ test("artifact request handler ends the answered question card before generating
 	assert.equal(result.handled, true);
 	const order = calls
 		.map((call) => call[0])
-		.filter((name) => name === "releaseAnsweredPausedClarification" || name === "streamRovoAppArtifactToolResponse");
-	assert.deepEqual(order, ["releaseAnsweredPausedClarification", "streamRovoAppArtifactToolResponse"]);
+		.filter((name) => name === "releaseAnsweredPausedCard" || name === "streamRovoAppArtifactToolResponse");
+	assert.deepEqual(order, ["releaseAnsweredPausedCard", "streamRovoAppArtifactToolResponse"]);
 	assert.deepEqual(
-		calls.find((call) => call[0] === "releaseAnsweredPausedClarification").slice(1),
+		calls.find((call) => call[0] === "releaseAnsweredPausedCard").slice(1),
 		["tool-card-1", { threadId: "thread-1" }],
 	);
 });
@@ -258,7 +258,7 @@ test("artifact request handler leaves a question card paused when the turn goes 
 		}));
 
 		assert.equal(result, false);
-		assert.equal(calls.some((call) => call[0] === "releaseAnsweredPausedClarification"), false);
+		assert.equal(calls.some((call) => call[0] === "releaseAnsweredPausedCard"), false);
 	}
 });
 
@@ -267,7 +267,7 @@ test("artifact request handler releases nothing for a request that answers no ca
 
 	await handleRovoAppArtifactToolRequest(createBaseRequest());
 
-	assert.equal(calls.some((call) => call[0] === "releaseAnsweredPausedClarification"), false);
+	assert.equal(calls.some((call) => call[0] === "releaseAnsweredPausedCard"), false);
 });
 
 test("artifact request handler creates nothing when the request needs clarifying", async () => {
