@@ -131,6 +131,7 @@ test("thread routes create, summarize, update, and clean up thread resources", a
 			"deleteLegacyRootFiles",
 			"cancelChat",
 			"settleRun",
+			"clearPausedRovoToolCallsForThread",
 			"deleteDocumentsByThread",
 			"deleteThread",
 			"deleteThreadBrowserWorkspace",
@@ -140,6 +141,7 @@ test("thread routes create, summarize, update, and clean up thread resources", a
 		].includes(call.method)), [
 			{ method: "cancelChat", port: 8123 },
 			{ method: "settleRun", runId: "run-generated", threadId: "generated-thread", outcome: "cancelled" },
+			{ method: "clearPausedRovoToolCallsForThread", threadId: "generated-thread" },
 			{ method: "deleteLegacyRootFiles", threadId: "generated-thread" },
 			{ method: "deleteThreadBrowserWorkspace", threadId: "generated-thread" },
 			{ method: "destroyMirrorBrowser", mirrorId: "mirror-generated-thread" },
@@ -426,6 +428,35 @@ test("thread delete never reads paths from stored messages, and cleanup failures
 	assert.deepEqual(state.calls.filter((call) => call.method === "deleteLegacyRootFiles").map((call) => call.threadId), ["thread-a"]);
 	// delete-all cleans every remaining thread in one call (one git view, one deadline).
 	assert.deepEqual(state.calls.filter((call) => call.method === "deleteGeneratedFilesForThreads").map((call) => call.threadIds), [["thread-b", "thread-c"]]);
+});
+
+test("deleting a thread with no run left still cancels its unanswered cards, and a failure there does not fail the delete", async () => {
+	const dependencies = createDependencies();
+	const { state } = dependencies;
+	dependencies.clearPausedRovoToolCallsForThread = (threadId) => {
+		state.calls.push({ method: "clearPausedRovoToolCallsForThread", threadId });
+		if (threadId === "thread-b") {
+			throw new Error("store unavailable");
+		}
+		return 1;
+	};
+	await withServer(dependencies, async (baseUrl) => {
+		for (const id of ["thread-a", "thread-b", "thread-c"]) {
+			state.threads.set(id, { id, title: id, messages: [] });
+		}
+		const single = await fetch(`${baseUrl}/api/rovo/threads/thread-a`, { method: "DELETE" });
+		assert.equal(single.status, 200);
+
+		const all = await fetch(`${baseUrl}/api/rovo/threads?all=true`, { method: "DELETE" });
+		assert.equal(all.status, 200);
+		assert.deepEqual(await all.json(), { deleted: true });
+	});
+	assert.equal(state.calls.some((call) => call.method === "cancelChat"), false);
+	assert.deepEqual(
+		state.calls.filter((call) => call.method === "clearPausedRovoToolCallsForThread").map((call) => call.threadId).sort(),
+		["thread-a", "thread-b", "thread-c"],
+	);
+	assert.equal(state.threads.size, 0);
 });
 
 test("thread create rejects a hostile id on every path spelling Express routes to it", async () => {

@@ -96,6 +96,7 @@ function createRovoRuntimeAvailabilityComposition({
 
 	return {
 		clearActiveDeferredToolCall: deferredToolCallState.clearActiveDeferredToolCall,
+		clearPausedRovoToolCallsForThread: deferredToolCallState.clearPausedRovoToolCallsForThread,
 		detachPausedRovoToolCall: deferredToolCallState.detachPausedRovoToolCall,
 		getRovoAvailability: availabilityService.getRovoAvailability,
 		getRovoPool: availabilityService.getRovoPool,

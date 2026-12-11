@@ -8,6 +8,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
+const { createDeferredToolCallState } = require("../chat/deferred-tool-state");
 const { createGeneratedMediaOwnerStore, runWithGeneratedMediaScope } = require("../lib/generated-media-owners");
 const { withCanonicalPreviewBody } = require("../lib/widget-preview-payload");
 const { createDependencies, withServer } = require("./rovo-app-test-dependencies");
@@ -103,6 +104,39 @@ test("in production delete-all never clears the stores whole, even when every st
 	assert.equal(state.calls.some((call) => ["deleteAllThreads", "deleteAllVotes", "deleteAllDocuments", "deleteAllUploads"].includes(call.method)), false);
 	assert.deepEqual([...state.threads.keys()], []);
 	assert.ok(state.uploads.has("upload-bob"));
+});
+
+test("in production deleting a thread cancels only the caller's own paused cards, even under a thread id that is not stored", async () => {
+	const cancelled = [];
+	const cards = createDeferredToolCallState({
+		cancelChat: async () => {},
+		cancelPausedToolCallRecord: async (record) => { cancelled.push(record.toolCallId); },
+		logger: { info() {}, warn() {} },
+		waitForReady: async () => {},
+	});
+	const handle = { settleLease: () => true };
+	const register = (owner, toolCallId, threadId) => runWithGeneratedMediaScope({ owner }, () =>
+		cards.registerPausedRovoToolCall({ toolCallId, port: 8140, handle, threadId, kind: "tool-approval" }));
+	// An unstored thread id passes the route's foreign-thread guard for anyone who knows it.
+	register("alice", "alice-unstored", "thread-unstored");
+	register("alice", "alice-stored", "thread-a");
+	const dependencies = createDependencies();
+	dependencies.clearPausedRovoToolCallsForThread = cards.clearPausedRovoToolCallsForThread;
+	dependencies.state.threads.set("thread-a", { id: "thread-a", owner: "alice", title: "Alice" });
+	await withServer(dependencies, async (baseUrl) => {
+		const bob = await fetch(`${baseUrl}/api/rovo/threads/thread-unstored`, as("bob", { method: "DELETE" }));
+		assert.equal(bob.status, 200);
+		const bobAll = await fetch(`${baseUrl}/api/rovo/threads?all=true`, as("bob", { method: "DELETE" }));
+		assert.equal(bobAll.status, 200);
+		assert.deepEqual([...cards.pausedRovoToolCallStore.keys()], ["alice-unstored", "alice-stored"]);
+
+		const alice = await fetch(`${baseUrl}/api/rovo/threads/thread-unstored`, as("alice", { method: "DELETE" }));
+		assert.equal(alice.status, 200);
+		const aliceAll = await fetch(`${baseUrl}/api/rovo/threads?all=true`, as("alice", { method: "DELETE" }));
+		assert.equal(aliceAll.status, 200);
+	}, { env: PRODUCTION_ENV });
+	assert.equal(cards.pausedRovoToolCallStore.size, 0);
+	assert.deepEqual(cancelled.sort(), ["alice-stored", "alice-unstored"]);
 });
 
 test("in production list and search filter by owner before the limit", async () => {

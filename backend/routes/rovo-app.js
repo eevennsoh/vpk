@@ -150,6 +150,7 @@ function createRovoAppRouter({
 	buildThreadSummary = buildRovoAppThreadSummary,
 	cancelChat,
 	checkpointManager,
+	clearPausedRovoToolCallsForThread,
 	collectUploadIdsFromMessages,
 	deleteThreadBrowserWorkspace,
 	destroyMirrorBrowser,
@@ -188,6 +189,7 @@ function createRovoAppRouter({
 	requireFunction("buildFileUrl", buildFileUrl);
 	requireFunction("buildThreadSummary", buildThreadSummary);
 	requireFunction("cancelChat", cancelChat);
+	requireFunction("clearPausedRovoToolCallsForThread", clearPausedRovoToolCallsForThread);
 	requireFunction("collectUploadIdsFromMessages", collectUploadIdsFromMessages);
 	requireFunction("deleteThreadBrowserWorkspace", deleteThreadBrowserWorkspace);
 	requireFunction("destroyMirrorBrowser", destroyMirrorBrowser);
@@ -224,19 +226,21 @@ function createRovoAppRouter({
 	const foreignParamThread = rejectForeignThread((req) => req.params.threadId);
 	// A thread may store only a Rovo session that is (or becomes) the caller's.
 	const claimBodySession = ownership.claimSession((req) => req.body?.sessionId);
-	const { cancelAllRuns, cancelRun, cancelThreadRuns, deleteAllThreadBrowsers, deleteThreadBrowsers } = createRovoAppThreadCleanup({
+	const { cancelAllRuns, cancelRun, cancelThread, cancelThreadRuns, deleteAllThreadBrowsers, deleteThreadBrowsers } = createRovoAppThreadCleanup({
 		browserCleanupTimeoutMs,
 		cancelChat,
+		clearPausedRovoToolCallsForThread,
 		deleteThreadBrowserWorkspace,
 		destroyMirrorBrowser,
+		ownsDeferredToolCall: ownership.ownsDeferredToolCall,
 		rovoAppRunManager,
 		settleRun,
 	});
 
-	// Cancels the thread's run, then removes the thread and everything stored under it.
-	// Cleanup failures never stop the thread's own delete.
-	async function deleteStoredThread(threadId, { cleanGeneratedFiles = true } = {}) {
-		await cancelRun(rovoAppRunManager.getRun(threadId));
+	// Cancels the thread's run and its unanswered cards, then removes the thread and
+	// everything stored under it. Cleanup failures never stop the thread's own delete.
+	async function deleteStoredThread(threadId, caller, { cleanGeneratedFiles = true } = {}) {
+		await cancelThread(threadId, caller);
 		const thread = await rovoAppThreadManager.getThread(threadId);
 		const uploadIds = collectUploadIdsFromMessages(thread?.messages);
 		if (thread) {
@@ -480,10 +484,10 @@ function createRovoAppRouter({
 			});
 			const threadIds = threads.map((thread) => thread.id);
 			if (caller.local) {
-				await cancelAllRuns();
+				await cancelAllRuns(threadIds, caller);
 				await deleteAllThreadBrowsers(threadIds);
 			} else {
-				await cancelThreadRuns(threadIds);
+				await cancelThreadRuns(threadIds, caller);
 			}
 			// Cancel first so a run completing during cancel can record its files before
 			// this one cleanup (one git view, one deadline). Cleanup never fails delete-all.
@@ -502,7 +506,7 @@ function createRovoAppRouter({
 			} else {
 				// Other callers' threads stay: delete only the caller's, one by one.
 				for (const thread of threads) {
-					await deleteStoredThread(thread.id, { cleanGeneratedFiles: false });
+					await deleteStoredThread(thread.id, caller, { cleanGeneratedFiles: false });
 				}
 			}
 
@@ -743,7 +747,7 @@ function createRovoAppRouter({
 
 	router.delete("/rovo/threads/:threadId", foreignParamThread, async (req, res) => {
 		try {
-			await deleteStoredThread(req.params.threadId);
+			await deleteStoredThread(req.params.threadId, callerOf(res));
 			return res.status(200).json({ deleted: true });
 		} catch (error) {
 			logger.error?.("[FUTURE-CHAT] Failed to delete thread:", error);

@@ -15,6 +15,7 @@ function createHarness(overrides = {}) {
 	};
 	const deferredToolCallState = {
 		clearActiveDeferredToolCall: () => "clear-active",
+		clearPausedRovoToolCallsForThread: () => 0,
 		detachPausedRovoToolCall: () => "detach-paused",
 		pausedRovoToolCallStore: new Map([["tool-1", { port: 4100 }]]),
 		registerActiveDeferredToolCall: () => "register-active",
@@ -109,6 +110,7 @@ test("createRovoRuntimeAvailabilityComposition wires Rovo availability and defer
 
 	assert.equal(result.waitForPortReady, waitForPortReady);
 	assert.equal(result.clearActiveDeferredToolCall, deferredToolCallState.clearActiveDeferredToolCall);
+	assert.equal(result.clearPausedRovoToolCallsForThread, deferredToolCallState.clearPausedRovoToolCallsForThread);
 	assert.equal(result.detachPausedRovoToolCall, deferredToolCallState.detachPausedRovoToolCall);
 	assert.equal(result.pausedRovoToolCallStore, deferredToolCallState.pausedRovoToolCallStore);
 	assert.equal(result.registerActiveDeferredToolCall, deferredToolCallState.registerActiveDeferredToolCall);

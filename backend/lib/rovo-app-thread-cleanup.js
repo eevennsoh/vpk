@@ -5,8 +5,10 @@ const BROWSER_CLEANUP_TIMEOUT_MS = 5_000;
 function createRovoAppThreadCleanup({
 	browserCleanupTimeoutMs = BROWSER_CLEANUP_TIMEOUT_MS,
 	cancelChat,
+	clearPausedRovoToolCallsForThread,
 	deleteThreadBrowserWorkspace,
 	destroyMirrorBrowser,
+	ownsDeferredToolCall,
 	rovoAppRunManager,
 	settleRun,
 }) {
@@ -20,16 +22,41 @@ function createRovoAppThreadCleanup({
 		return settleRun(run, "cancelled");
 	}
 
-	async function cancelThreadRuns(threadIds) {
+	// A turn that stopped at an approval, question or plan card has no run left to cancel,
+	// but its card still holds a Rovo port. Once the thread is deleted nothing can answer
+	// the card, so every other Rovo turn would wait on that port until the card expires.
+	// Only the deleting caller's own cards go: a thread id that is not stored proves nothing
+	// about who registered a card under it.
+	async function releaseThreadCards(threadIds, caller) {
+		for (const threadId of threadIds) {
+			try {
+				await clearPausedRovoToolCallsForThread(threadId, (record) => ownsDeferredToolCall(caller, record));
+			} catch {}
+		}
+	}
+
+	// For a thread that `caller` is deleting: its run, then its unanswered cards.
+	async function cancelThread(threadId, caller) {
+		const cancelled = await cancelRun(rovoAppRunManager.getRun(threadId));
+		await releaseThreadCards([threadId], caller);
+		return cancelled;
+	}
+
+	// For threads that `caller` is deleting: their runs, then their unanswered cards.
+	async function cancelThreadRuns(threadIds, caller) {
 		// Capture the actual runs before awaiting any cancel,
 		// so settlement names those runs even if another run starts during the wait.
 		const runs = threadIds.map((threadId) => rovoAppRunManager.getRun(threadId));
 		await Promise.all(runs.map(cancelRun));
+		await releaseThreadCards(threadIds, caller);
 	}
 
-	function cancelAllRuns() {
+	// Every run, then the unanswered cards of the threads `caller` is deleting.
+	async function cancelAllRuns(deletedThreadIds = [], caller) {
 		// listRuns returns summaries, not the run objects settlement needs.
-		return cancelThreadRuns(rovoAppRunManager.listRuns().map(({ threadId }) => threadId));
+		const runs = rovoAppRunManager.listRuns().map(({ threadId }) => rovoAppRunManager.getRun(threadId));
+		await Promise.all(runs.map(cancelRun));
+		await releaseThreadCards(deletedThreadIds, caller);
 	}
 
 	async function deleteThreadBrowsers(threadId, isExpired = () => false) {
@@ -67,7 +94,7 @@ function createRovoAppThreadCleanup({
 		}
 	}
 
-	return { cancelAllRuns, cancelRun, cancelThreadRuns, deleteAllThreadBrowsers, deleteThreadBrowsers };
+	return { cancelAllRuns, cancelRun, cancelThread, cancelThreadRuns, deleteAllThreadBrowsers, deleteThreadBrowsers };
 }
 
 module.exports = { createRovoAppThreadCleanup };
