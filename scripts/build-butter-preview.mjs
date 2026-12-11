@@ -5,7 +5,7 @@ import { BUTTER_PREVIEW_BUILD_ROOT, butterPreviewBuildBase, isButterPreviewBuild
 
 const vpkRoot = resolve(import.meta.dirname, "..");
 const [preview, checkoutArgument] = process.argv.slice(2);
-if (!isButterPreviewBuild(preview)) throw new Error("Specify a Butter preview build: work-item or board-list.");
+if (!isButterPreviewBuild(preview)) throw new Error("Specify a Butter preview build: work-item, board, or list.");
 const previewRoot = join(vpkRoot, BUTTER_PREVIEW_BUILD_ROOT, preview);
 
 async function personalCheckout() {
@@ -27,11 +27,11 @@ const outDir = join(previewRoot, "builds", buildId);
 
 console.log(`Building Butter ${preview} from ${branch || "detached HEAD"} at ${revision.slice(0, 11)}${buildIncludesUncommittedEdits ? " with saved local edits" : ""}.`);
 await mkdir(outDir, { recursive: true });
-const boardListPlugin = new URL("./butter-board-list-preview-plugin.mjs", import.meta.url);
-const buildBoardList = `
+const viewPlugin = new URL("./butter-view-preview-plugin.mjs", import.meta.url);
+const buildView = `
 	import { build, loadConfigFromFile } from "vite";
-	import { butterBoardListPreviewPlugin } from ${JSON.stringify(boardListPlugin.href)};
-	const [base, outDir] = process.argv.slice(1);
+	import { butterViewPreviewPlugin } from ${JSON.stringify(viewPlugin.href)};
+	const [base, outDir, view] = process.argv.slice(1);
 	process.env.NODE_ENV = "production";
 	const native = await loadConfigFromFile({ command: "build", mode: "production" }, "vite.config.ts");
 	if (!native) throw new Error("Butter's native Vite configuration is missing.");
@@ -42,12 +42,13 @@ const buildBoardList = `
 		base,
 		build: { ...native.config.build, outDir, emptyOutDir: true },
 		logLevel: "warn",
-		plugins: [...plugins, butterBoardListPreviewPlugin()],
+		plugins: [...plugins, butterViewPreviewPlugin(view)],
 	});
 `;
-const command = preview === "board-list"
-	? ["node", "--input-type=module", "--eval", buildBoardList, "--", base, outDir]
-	: ["vite", "build", "--base", base, "--outDir", outDir, "--logLevel", "warn"];
+// Board and List are separate builds of Full Butter, each fixed to its view.
+const command = preview === "work-item"
+	? ["vite", "build", "--base", base, "--outDir", outDir, "--logLevel", "warn"]
+	: ["node", "--input-type=module", "--eval", buildView, "--", base, outDir, preview];
 execFileSync("yarn", ["workspace", "@prototyping/proto-butter", "exec", ...command], {
 	cwd: checkout,
 	env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=12288", VITE_BIFROST_VERSION: revision, VITE_TELEMETRY_DISABLED: "true" },

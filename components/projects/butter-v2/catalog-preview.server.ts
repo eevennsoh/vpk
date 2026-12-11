@@ -5,8 +5,8 @@ import { getButterV2QueryString, isLocalButterV2Request, type ButterV2SearchPara
 
 const previewsBySlug = [
 	["jira-work-item", { kind: "work-item", name: "Work Item" }],
-	["jira-kanban", { kind: "board-list", name: "Board", view: "board" }],
-	["jira-list", { kind: "board-list", name: "List", view: "list" }],
+	["jira-kanban", { kind: "board", name: "Board" }],
+	["jira-list", { kind: "list", name: "List" }],
 ] as const;
 const previews = new Map<string, (typeof previewsBySlug)[number][1]>(previewsBySlug);
 
@@ -23,10 +23,9 @@ export async function resolveButterCatalogPreview(slug: string, searchParams: Pr
 	const frameQuery = preview.kind === "work-item"
 		? getButterV2QueryString({ item: item || "R1S-14", role: params.role }) + "&preview=work-item"
 		: fullscreenQuery;
-	const documentQuery = preview.kind === "board-list" ? `?vpk-view=${preview.view}` : "";
 	return {
 		name: preview.name,
-		frameSrc: `${build.base}index.html${documentQuery}#${build.entryPath}${frameQuery}`,
+		frameSrc: `${build.base}index.html#${build.entryPath}${frameQuery}`,
 		fullscreenHref: `/preview/blocks/${slug}${fullscreenQuery}`,
 	};
 }

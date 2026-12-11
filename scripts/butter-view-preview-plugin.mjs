@@ -1,15 +1,24 @@
 const shell = "/packages/prototypes/butter/butter-app.tsx";
 const viewStorage = "/packages/prototypes/butter/lib/utils/full-butter-view-storage.ts";
 
+export const BUTTER_PREVIEW_VIEWS = ["board", "list"];
+
 function replace(source, pattern, replacement, file) {
 	if (!pattern.test(source)) throw new Error(`The Butter catalog preview adapter no longer matches ${file}.`);
 	return source.replace(pattern, replacement);
 }
 
-export function butterBoardListPreviewPlugin() {
+/**
+ * Builds Full Butter as one catalog component: without the product chrome and
+ * opening on `view`. Each view is its own build with its own saved-views key,
+ * so the Board and List catalog pages never change each other's state.
+ */
+export function butterViewPreviewPlugin(view) {
+	if (!BUTTER_PREVIEW_VIEWS.includes(view)) throw new Error(`Specify the Butter view to build: ${BUTTER_PREVIEW_VIEWS.join(" or ")}.`);
+	const initialView = JSON.stringify(view);
 	const adapted = new Set();
 	return {
-		name: "vpk-butter-board-list-preview",
+		name: "vpk-butter-view-preview",
 		enforce: "pre",
 		transformIndexHtml: {
 			order: "pre",
@@ -28,17 +37,14 @@ export function butterBoardListPreviewPlugin() {
 			const scoped = replace(
 				source,
 				/^(export const FULL_BUTTER_VIEWS_STORAGE_KEY = [^;\n]+);$/mu,
-				[
-					'const vpkInitialView = new URLSearchParams(globalThis.location?.search).get("vpk-view") === "list" ? "list" : "board";',
-					'$1 + ":vpk:" + vpkInitialView;',
-				].join("\n"),
+				`$1 + ${JSON.stringify(`:vpk:${view}`)};`,
 				viewStorage,
 			);
-			const withInitialView = replace(scoped, /\bdefaultViewId: null,/u, "defaultViewId: vpkInitialView,", viewStorage);
+			const withInitialView = replace(scoped, /\bdefaultViewId: null,/u, `defaultViewId: ${initialView},`, viewStorage);
 			return replace(
 				withInitialView,
 				/(\bdefaultViewId: typeof parsed\.defaultViewId === [^\n]+ : )null,/u,
-				"$1vpkInitialView,",
+				`$1${initialView},`,
 				viewStorage,
 			);
 		},

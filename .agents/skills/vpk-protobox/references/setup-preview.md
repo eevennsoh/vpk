@@ -102,7 +102,7 @@ The repository is public. Keep the native remote, worktree paths, and ports in t
 
 ## Register harvested component previews
 
-When adding a VPK component preview that serves a native build, register its build under `previews` in the project's [link record](#record-the-project-link). Give each component its own entry with the catalog and fullscreen routes that show it. Components that come from one build, such as Butter's Board and List, repeat its `directory` and `script`, and the refresh builds it once for all of them. Run `pnpm run list:protobox-links` afterwards and confirm the new entry and its routes appear.
+When adding a VPK component preview that serves a native build, register its build under `previews` in the project's [link record](#record-the-project-link). Give each component its own entry with the catalog and fullscreen routes that show it. Prefer one build per component, as Butter's Work Item, Board, and List have, so each can be refreshed and reported on its own. When two components must come from one build, they repeat its `directory` and `script`, and the refresh builds it once for both. Run `pnpm run list:protobox-links` afterwards and confirm the new entry and its routes appear.
 
 The build script takes the verified native checkout path as its first argument. It writes the versioned entry under `output/protobox/<vpk-slug>/<directory>/builds/<buildId>/index.html`, then publishes `latest.json` in that preview directory with `buildId`, `branch`, `revision`, and `buildIncludesUncommittedEdits`. Publish the record after a successful build so a failed refresh keeps the previous preview available. The pull workflow discovers these registrations and refreshes them together with the project preview.
 
