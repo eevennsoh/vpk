@@ -152,7 +152,7 @@ test("a status change trailing the last reply keeps the thread line running down
 	const thread = document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
 	const disclosure = thread?.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]');
 	if (disclosure) await view.click(disclosure);
-	const replies =[...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
+	const replies = [...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
 	const last = replies.at(-1);
 	assert.ok(last?.textContent.includes("I'm looking into this issue now."), "the acknowledgment is the last reply");
 	assert.ok((thread?.textContent ?? "").indexOf("changed status from To do") > (thread?.textContent ?? "").indexOf("I'm looking into this issue now."), "the status change trails the reply");
@@ -491,7 +491,7 @@ test("every reply from the owner's agent is marked only visible to you, not just
 	const thread = document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
 	const disclosure = thread?.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]');
 	if (disclosure) await view.click(disclosure);
-	const replies =[...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
+	const replies = [...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
 	assert.ok(replies.length > 1, `expected the acknowledgment and later updates, got ${replies.length}`);
 	for (const reply of replies) assert.match(reply.querySelector("[data-visibility-metadata]")?.textContent ?? "", /Only visible to you/u, `missing private label on "${reply.textContent.slice(0, 60)}"`);
 	await view.unmount();
