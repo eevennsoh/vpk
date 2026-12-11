@@ -2,7 +2,8 @@
 
 "use strict";
 
-// The dev stack's pane output, as dev-tmux-plain.sh pipes it into output/logs/<worktree>/dev.log.
+// The dev stack's pane output, as dev-tmux-plain.sh and dev-tmux.sh pipe it into
+// output/logs/<worktree>/dev.log (scripts/lib/dev-log.sh).
 // Agents read that file into their transcripts, so two rules apply on the way in:
 //
 // 1. Secret-shaped values are masked: bearer and basic credentials, Authorization, Cookie and
@@ -44,16 +45,20 @@ function maskSecrets(line) {
 	return RULES.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), line);
 }
 
-function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
-	let size = 0;
+function fileSize(file) {
 	try {
-		size = fs.statSync(file).size;
+		return fs.statSync(file).size;
 	} catch {
-		size = 0;
+		return 0;
 	}
+}
+
+// The size is read from the file on every write, not counted here: dev-tmux.sh pipes two
+// panes (frontend and backend) into one log, each through its own filter process.
+function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
 	return function write(text) {
 		const chunk = Buffer.from(text, "utf8");
-		if (size + chunk.length > maxBytes) {
+		if (fileSize(file) + chunk.length > maxBytes) {
 			const current = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(0);
 			const combined = Buffer.concat([current, chunk]);
 			// Keep the newest half, starting at a line boundary.
@@ -63,11 +68,9 @@ function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
 			const marker = Buffer.from(`[dev-log: trimmed to its newest ${Math.round(maxBytes / 2 / 1024)} KB at ${new Date().toISOString()}]\n`, "utf8");
 			const kept = Buffer.concat([marker, combined.subarray(start)]);
 			fs.writeFileSync(file, kept);
-			size = kept.length;
 			return;
 		}
 		fs.appendFileSync(file, chunk);
-		size += chunk.length;
 	};
 }
 

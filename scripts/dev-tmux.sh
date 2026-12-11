@@ -40,6 +40,9 @@ WINDOW_NAME="ports"
 POOL_SIZE="${ROVO_POOL_SIZE:-6}"
 : "${ROVO_BILLING_URL:?ROVO_BILLING_URL is not set in .env.local}"
 REPO_ROOT="$(pwd)"
+# DEV_LOG_DIR, DEV_LOG_FILE and the pane-to-log pipe, shared with dev-tmux-plain.sh.
+# shellcheck source=scripts/lib/dev-log.sh
+source "$REPO_ROOT/scripts/lib/dev-log.sh"
 
 PORT_FILE=".dev-rovo-port"
 PORTS_FILE=".dev-rovo-ports"
@@ -318,6 +321,14 @@ start_session() {
 	tmux set-option -t "=$SESSION_NAME:" remain-on-exit on
 	apply_window_styling
 
+	# The frontend and backend panes are copied to the dev log, as the plain launcher's one
+	# pane is. The Rovo panes are left out: Rovo Serve prints its session token there.
+	dev_log_begin
+	local dev_log_pipe
+	dev_log_pipe="$(dev_log_pipe_command)"
+	tmux pipe-pane -t "=$SESSION_NAME:$WINDOW_NAME.0" -o "$dev_log_pipe"
+	tmux pipe-pane -t "=$SESSION_NAME:$WINDOW_NAME.1" -o "$dev_log_pipe"
+
 	for index in $(seq 0 $((POOL_SIZE - 1))); do
 		pane=$((index + 2))
 		port="${rovo_ports[$index]}"
@@ -337,6 +348,7 @@ start_session() {
 	tmux select-pane -t "=$SESSION_NAME:$WINDOW_NAME.0"
 
 	echo "Session '$SESSION_NAME' started with $total_panes panes (frontend, backend, $POOL_SIZE rovo ports)."
+	echo "Logs (frontend and backend): $DEV_LOG_FILE"
 	echo "Attach with: tmux attach -t =$SESSION_NAME"
 	exec tmux attach -t "=$SESSION_NAME"
 }

@@ -303,6 +303,9 @@ test("rovo:tmux start builds its session with window targets tmux accepts, up to
 	writeFakeTmux(path.join(bin, "tmux"));
 	const tmuxLog = path.join(root, "tmux.log");
 	const serverLog = path.join(root, "servers.log");
+	const logDir = path.join(root, "logs");
+	fs.mkdirSync(logDir);
+	fs.writeFileSync(path.join(logDir, "dev.log"), "last run\n");
 	const result = spawnSync(path.join(worktree, "scripts/dev-tmux.sh"), ["start"], {
 		cwd: worktree,
 		encoding: "utf8",
@@ -318,11 +321,20 @@ test("rovo:tmux start builds its session with window targets tmux accepts, up to
 			FAKE_TMUX_STATE: path.join(root, "state"),
 			FAKE_TMUX_LOG: tmuxLog,
 			FAKE_SERVER_LOG: serverLog,
+			VPK_DEV_LOG_DIR: logDir,
 		},
 	});
 	const log = fs.existsSync(tmuxLog) ? fs.readFileSync(tmuxLog, "utf8") : "";
 	assert.doesNotMatch(result.stderr, /no such window|can't find session/, result.stderr);
 	assert.match(log, /^set-option -t =vpk-dev-rovo-start-test: remain-on-exit on$/mu);
+	// The frontend and backend panes are copied to the worktree's dev log, one previous run is
+	// kept, and the Rovo pane (which prints the session token) is not piped.
+	const pipes = log.split("\n").filter((line) => line.startsWith("pipe-pane "));
+	const filter = `'${path.join(worktree, "scripts/lib/dev-log-filter.js")}' --out '${path.join(logDir, "dev.log")}' --max-bytes '20971520'`;
+	assert.equal(pipes.length, 2, log);
+	assert.ok(pipes[0].startsWith("pipe-pane -t =vpk-dev-rovo-start-test:ports.0 -o ") && pipes[0].endsWith(filter), pipes[0]);
+	assert.ok(pipes[1].startsWith("pipe-pane -t =vpk-dev-rovo-start-test:ports.1 -o ") && pipes[1].endsWith(filter), pipes[1]);
+	assert.equal(fs.readFileSync(path.join(logDir, "dev.previous.log"), "utf8"), "last run\n");
 	assert.match(log, /^send-keys -t =vpk-dev-rovo-start-test:ports\.2 cd .* node scripts\/dev-rovo-port\.js/mu);
 	assert.deepEqual(fs.readFileSync(serverLog, "utf8").trim().split("\n"), ["vpk-dev-rovo-start-test"]);
 	assert.match(result.stderr, /did not become healthy/);

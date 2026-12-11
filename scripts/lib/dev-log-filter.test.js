@@ -64,6 +64,26 @@ test("the log stays under its cap and keeps its newest lines behind a marker", (
 	assert.ok(lines.slice(1).every((line) => /^line \d{3} x{20}$/u.test(line)));
 });
 
+test("two writers on one log share its cap", (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-log-filter-"));
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	const file = path.join(dir, "dev.log");
+	// The Rovo launcher pipes its frontend and backend panes into one file.
+	const frontend = createCappedWriter(file, { maxBytes: 2000 });
+	const backend = createCappedWriter(file, { maxBytes: 2000 });
+	for (let index = 0; index < 200; index += 1) {
+		const number = String(index).padStart(3, "0");
+		frontend(`frontend ${number} ${"x".repeat(20)}\n`);
+		backend(`backend ${number} ${"x".repeat(20)}\n`);
+		assert.ok(fs.statSync(file).size <= 2000, `${fs.statSync(file).size} bytes after write ${index}`);
+	}
+
+	const lines = fs.readFileSync(file, "utf8").trimEnd().split("\n");
+	assert.equal(lines.at(-1), `backend 199 ${"x".repeat(20)}`);
+	assert.ok(lines.includes(`frontend 199 ${"x".repeat(20)}`));
+	assert.ok(lines.slice(1).every((line) => /^(?:frontend|backend) \d{3} x{20}$/u.test(line)));
+});
+
 test("the CLI reads the pane from stdin, masks it and writes the capped file", (t) => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-log-filter-cli-"));
 	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
