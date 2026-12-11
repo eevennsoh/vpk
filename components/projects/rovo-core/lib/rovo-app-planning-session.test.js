@@ -105,6 +105,54 @@ test("planning artifacts detect a new plan card after the baseline assistant mes
 	assert.equal(result.latestAssistantMessage?.id, "assistant-new-plan");
 });
 
+test("a prose plan with no task list counts as a generated plan", () => {
+	const result = getRovoAppPlanningArtifactsSinceBaseline(
+		[
+			createTextMessage("user-1", "user", "build a dashboard"),
+			{
+				id: "assistant-prose-plan",
+				role: "assistant",
+				parts: [
+					{
+						type: "data-widget-data",
+						data: {
+							type: "plan",
+							payload: {
+								title: "Sprint Delivery Dashboard",
+								markdown: "## Steps\n1. Build the board\n2. Add the chart",
+								tasks: [],
+							},
+						},
+					},
+				],
+			},
+		],
+		null,
+	);
+
+	assert.equal(result.hasGeneratedPlan, true);
+});
+
+test("an empty plan widget is not a generated plan", () => {
+	const result = getRovoAppPlanningArtifactsSinceBaseline(
+		[
+			{
+				id: "assistant-empty-plan",
+				role: "assistant",
+				parts: [
+					{
+						type: "data-widget-data",
+						data: { type: "plan", payload: { title: "Plan", tasks: [] } },
+					},
+				],
+			},
+		],
+		null,
+	);
+
+	assert.equal(result.hasGeneratedPlan, false);
+});
+
 test("planning artifacts detect a new clarification card after the baseline assistant message", () => {
 	const result = getRovoAppPlanningArtifactsSinceBaseline(
 		[
