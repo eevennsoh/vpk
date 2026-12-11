@@ -14,6 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { motionDuration } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { projectButterReplyParticipants } from "./activity-feed-model";
+import "./activity-thread-rails.css";
 
 export type ThreadSummary = Readonly<{ text: string; fixtureReplyCount: number }>;
 export function summarizeReplies(replies: readonly JiraActivityReply[]): ThreadSummary {
