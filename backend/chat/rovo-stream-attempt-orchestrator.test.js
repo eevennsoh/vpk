@@ -375,15 +375,22 @@ test("an answered question Serve re-issues gets its answer as a deferred tool re
 	assert.deepEqual(resumed, [{ decisions: [{ tool_call_id: "call-question-1", deny_message: null }] }]);
 	assert.deepEqual(delegated, []);
 
-	// Any other pause still goes to the normal handler.
+	// A mixed batch still goes through the normal handler so its sibling cannot
+	// bypass the existing approval gate.
 	assert.deepEqual(
 		await streamCommonOptions.onPausedToolCalls({
-			rawEvent: { parts: [{ tool_name: "ask_user_questions", tool_call_id: "call-question-2" }] },
+			rawEvent: {
+				parts: [
+					{ tool_name: "ask_user_questions", tool_call_id: "call-question-1" },
+					{ tool_name: "bash", tool_call_id: "call-bash-1" },
+				],
+			},
 			control,
 		}),
 		{ disconnect: true },
 	);
-	assert.deepEqual(delegated, [["call-question-2"]]);
+	assert.deepEqual(delegated, [["call-question-1", "call-bash-1"]]);
+	assert.deepEqual(resumed, [{ decisions: [{ tool_call_id: "call-question-1", deny_message: null }] }]);
 });
 
 test("a paused continuation Serve finishes normally starts no second turn", async () => {
