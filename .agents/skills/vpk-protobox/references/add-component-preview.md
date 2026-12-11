@@ -11,7 +11,7 @@
 
 1. Open the requested view through its native entry point. Use a scoped native route or presentation option when the component lives inside a larger screen. Keep its providers, theme initialization, and interactions intact. Use the project's standalone build entry for a view that belongs outside the gallery inspector and feedback shell.
 2. Reuse an existing build when it exposes the scoped view. Otherwise use the native project's build toolchain to generate a preview under ignored `output/protobox/`. Serve the saved files through VPK's loopback-only development routing. For an implementation reference, follow [Butter's catalog preview](../../../../components/projects/butter-v2/catalog-preview.tsx) and its [build script](../../../../scripts/build-butter-preview.mjs).
-3. [Register the build and its VPK routes](setup-preview.md#register-harvested-component-previews) in `components/projects/<vpk-slug>/harvested-previews.json`. Add routes to the same registration when they share the same artifact. Record the route's variant query or fragment if it identifies an example inside an existing catalog page.
+3. [Register the build and its VPK routes](setup-preview.md#register-harvested-component-previews) in `components/projects/<vpk-slug>/protobox.json`. Add routes to the same registration when they share the same artifact. Record the route's variant query or fragment if it identifies an example inside an existing catalog page.
 
 ## Build and verify
 

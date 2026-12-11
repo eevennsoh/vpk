@@ -1,0 +1,59 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+/**
+ * The tracked record of what a VPK project shows from a Protobox prototype:
+ * `components/projects/<slug>/protobox.json`. It names the project's own
+ * routes and every component preview built from the native checkout.
+ */
+export const PROTOBOX_RECORD = "protobox.json";
+
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const scriptPattern = /^[a-z][a-z0-9:-]+$/u;
+
+export function isProtoboxSlug(value) {
+	return typeof value === "string" && slugPattern.test(value);
+}
+
+export function protoboxRecordPath(root, slug) {
+	return join(root, "components/projects", slug, PROTOBOX_RECORD);
+}
+
+function isRouteList(value) {
+	return Array.isArray(value) && value.length > 0 && value.every((route) => typeof route === "string" && route.startsWith("/"));
+}
+
+/** Returns what is wrong with one component preview entry, or undefined. */
+export function protoboxPreviewProblem(preview) {
+	if (typeof preview?.name !== "string" || !preview.name) return "a preview needs a name";
+	if (!isProtoboxSlug(preview.directory)) return `${preview.name} needs a lowercase build directory`;
+	if (typeof preview.script !== "string" || !scriptPattern.test(preview.script)) return `${preview.name} needs a package script that builds it`;
+	if (!isRouteList(preview.routes)) return `${preview.name} needs the VPK routes that show it`;
+	return undefined;
+}
+
+/** Reads one project's record. Returns undefined when the project has none. */
+export async function readProtoboxRecord(root, slug) {
+	const file = protoboxRecordPath(root, slug);
+	const source = await readFile(file, "utf8").catch((error) => {
+		if (error.code === "ENOENT" || error.code === "ENOTDIR") return undefined;
+		throw error;
+	});
+	if (source === undefined) return undefined;
+
+	const record = JSON.parse(source);
+	const native = record?.native;
+	if (typeof record?.name !== "string" || !record.name || !isRouteList(record.routes) || !Array.isArray(record.previews)
+		|| (native !== undefined && (typeof native?.projectPath !== "string" || typeof native.teamBranch !== "string"))) {
+		throw new Error(`Expected a name, the project's routes, and a list of previews in ${file}`);
+	}
+	return record;
+}
+
+/** Every project that records a Protobox link, in slug order. */
+export async function listProtoboxRecords(root) {
+	const entries = await readdir(join(root, "components/projects"), { withFileTypes: true });
+	const slugs = entries.filter((entry) => entry.isDirectory() && isProtoboxSlug(entry.name)).map((entry) => entry.name).sort();
+	const records = await Promise.all(slugs.map(async (slug) => ({ slug, record: await readProtoboxRecord(root, slug) })));
+	return records.filter(({ record }) => record !== undefined);
+}

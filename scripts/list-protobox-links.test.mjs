@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import test from "node:test";
+
+import { collectProtoboxLinks, formatProtoboxLinks } from "./list-protobox-links.mjs";
+
+async function write(root, file, value) {
+	await mkdir(dirname(join(root, file)), { recursive: true });
+	await writeFile(join(root, file), typeof value === "string" ? value : JSON.stringify(value));
+}
+
+test("lists each linked project with its routes, component previews, and what this checkout serves", async (t) => {
+	const root = await mkdtemp(join(tmpdir(), "list-protobox-links-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await write(root, "components/projects/roadmap/protobox.json", {
+		name: "Roadmap",
+		native: { projectPath: "packages/prototypes/roadmap", teamBranch: "roadmap/main" },
+		routes: ["/roadmap"],
+		previews: [
+			{ name: "Timeline", directory: "timeline", script: "build:roadmap-timeline", routes: ["/components/blocks/timeline", "/preview/blocks/timeline"] },
+			{ name: "Card", directory: "card", script: "build:roadmap-card", routes: ["/preview/blocks/card"] },
+		],
+	});
+	await write(root, "components/projects/atlas/protobox.json", { name: "Atlas", routes: ["/atlas"], previews: [] });
+	await write(root, "components/projects/unlinked/index.tsx", "export {};");
+	await write(root, "output/protobox/roadmap/connection.json", {
+		selectedCheckout: "personal",
+		personal: { branch: "roadmap/me", worktree: "/native/me" },
+		team: { branch: "roadmap/main", worktree: "/native/main" },
+		runtimeMode: "gallery-dev-live",
+	});
+	await write(root, "output/protobox/roadmap/timeline/latest.json", {
+		buildId: "0123456789a-x", branch: "roadmap/me", revision: "0123456789abcdef", buildIncludesUncommittedEdits: true,
+	});
+
+	const links = await collectProtoboxLinks(root);
+	assert.deepEqual(links.map(({ slug }) => slug), ["atlas", "roadmap"]);
+	const [atlas, roadmap] = links;
+	assert.deepEqual(atlas, { slug: "atlas", name: "Atlas", native: null, routes: ["/atlas"], stateRoot: null, connection: null, previews: [] });
+	assert.deepEqual(roadmap.connection, { checkout: "personal", branch: "roadmap/me", runtimeMode: "gallery-dev-live" });
+	assert.deepEqual(roadmap.previews.map(({ name, build }) => ({ name, build })), [
+		{ name: "Timeline", build: { branch: "roadmap/me", revision: "0123456789abcdef", includesUncommittedEdits: true } },
+		{ name: "Card", build: null },
+	]);
+
+	assert.equal(formatProtoboxLinks(links), [
+		"Atlas (atlas)",
+		"  Local preview: not connected",
+		"  Project",
+		"    /atlas",
+		"",
+		"Roadmap (roadmap)",
+		"  Native source: packages/prototypes/roadmap, team branch roadmap/main",
+		"  Local preview: serves roadmap/me (personal checkout, gallery-dev-live)",
+		`  Local state: ${root}`,
+		"  Project",
+		"    /roadmap",
+		"  Timeline",
+		"    Built by: pnpm run build:roadmap-timeline",
+		"    Serves: 0123456789a from roadmap/me, with uncommitted edits",
+		"    /components/blocks/timeline",
+		"    /preview/blocks/timeline",
+		"  Card",
+		"    Built by: pnpm run build:roadmap-card",
+		"    Serves: no local build",
+		"    /preview/blocks/card",
+		"",
+		"2 projects, 2 component previews, 5 routes.",
+	].join("\n"));
+	assert.equal(formatProtoboxLinks([]), "No Protobox projects are linked to VPK.");
+
+	// A worktree has the tracked record but not the ignored preview state.
+	const worktree = await mkdtemp(join(tmpdir(), "list-protobox-links-worktree-"));
+	t.after(() => rm(worktree, { recursive: true, force: true }));
+	await write(worktree, "components/projects/roadmap/protobox.json", await readFile(join(root, "components/projects/roadmap/protobox.json"), "utf8"));
+	const [alone] = await collectProtoboxLinks(worktree);
+	assert.deepEqual({ stateRoot: alone.stateRoot, connection: alone.connection, build: alone.previews[0].build }, { stateRoot: null, connection: null, build: null });
+	const [shared] = await collectProtoboxLinks(worktree, [worktree, root]);
+	assert.equal(shared.stateRoot, root);
+	assert.equal(shared.connection.branch, "roadmap/me");
+	assert.equal(shared.previews[0].build.revision, "0123456789abcdef");
+});
+
+test("reports an entry that cannot be built and rejects a record without project routes", async (t) => {
+	const root = await mkdtemp(join(tmpdir(), "list-protobox-links-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await write(root, "components/projects/roadmap/protobox.json", {
+		name: "Roadmap",
+		routes: ["/roadmap"],
+		previews: [{ name: "Timeline", directory: "timeline", routes: ["/preview/blocks/timeline"] }],
+	});
+	const [roadmap] = await collectProtoboxLinks(root);
+	assert.equal(roadmap.previews[0].problem, "Timeline needs a package script that builds it");
+	assert.match(formatProtoboxLinks([roadmap]), /Invalid entry: Timeline needs a package script that builds it/u);
+
+	await write(root, "components/projects/roadmap/protobox.json", { name: "Roadmap", previews: [] });
+	await assert.rejects(collectProtoboxLinks(root), /Expected a name, the project's routes, and a list of previews/u);
+});
+
+test("every recorded preview in this repository names a package script that exists", async () => {
+	const root = resolve(import.meta.dirname, "..");
+	const { scripts } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+	const links = await collectProtoboxLinks(root);
+	assert.ok(links.some(({ slug }) => slug === "butter-v2"));
+	for (const { name, previews } of links) {
+		for (const { name: preview, script, problem } of previews) {
+			assert.equal(problem, undefined, `${name}: ${problem}`);
+			assert.ok(script in scripts, `${name}: ${preview} names the missing script ${script}`);
+		}
+	}
+});

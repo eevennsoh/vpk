@@ -94,9 +94,15 @@ Vite listens for that socket on the mount itself, such as `/prototypes/butter/`.
 
 For Butter, follow [the gallery build recipe](../../vpk-verify/features/butter-v2.md#gotchas). Save the absolute `buildDirectory`, `buildRevision`, and `buildIncludesUncommittedEdits` in `output/protobox/butter-v2/connection.json`. With the same runtime URL, VPK can start the saved gallery build on the existing port after that preview listener stops. A different VPK checkout can use `VPK_BUTTER_V2_CONNECTION_FILE` to share the record when its `VPK_BUTTER_V2_RUNTIME_ORIGIN` matches `nativeEntryUrl`.
 
+## Record the project link
+
+Each linked project keeps one tracked record at `components/projects/<vpk-slug>/protobox.json`. Follow [Butter's record](../../../../components/projects/butter-v2/protobox.json). Give it the project's `name`, the `native` project path and team branch, the project's own VPK `routes` (the route, its catalog entry, and its fullscreen preview), and a `previews` list that starts empty. `pnpm run list:protobox-links` reads these records, so a project without one is missing from `--list`.
+
+The repository is public. Keep the native remote, worktree paths, and ports in the ignored connection file.
+
 ## Register harvested component previews
 
-When adding a VPK component preview that serves a native build, register its build in `components/projects/<vpk-slug>/harvested-previews.json`. Follow [Butter's registration](../../../../components/projects/butter-v2/harvested-previews.json). List every catalog and fullscreen route that uses the build under the same entry so one build refreshes them together.
+When adding a VPK component preview that serves a native build, register its build under `previews` in the project's [link record](#record-the-project-link). List every catalog and fullscreen route that uses the build under the same entry so one build refreshes them together. Run `pnpm run list:protobox-links` afterwards and confirm the new entry and its routes appear.
 
 The build script takes the verified native checkout path as its first argument. It writes the versioned entry under `output/protobox/<vpk-slug>/<directory>/builds/<buildId>/index.html`, then publishes `latest.json` in that preview directory with `buildId`, `branch`, `revision`, and `buildIncludesUncommittedEdits`. Publish the record after a successful build so a failed refresh keeps the previous preview available. The pull workflow discovers these registrations and refreshes them together with the project preview.
 

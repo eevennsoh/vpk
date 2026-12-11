@@ -35,11 +35,14 @@ test("refreshes newly registered previews with the existing builds after a team 
 	const bin = join(root, "bin");
 	await Promise.all([checkout, project, join(root, "scripts"), bin].map((path) => mkdir(path, { recursive: true })));
 	await copyFile(new URL("./refresh-protobox-previews.mjs", import.meta.url), executable);
+	await mkdir(join(root, "scripts/lib"));
+	await copyFile(new URL("./lib/protobox-links.mjs", import.meta.url), join(root, "scripts/lib/protobox-links.mjs"));
 	await writeFile(join(bin, "pnpm"), fakePnpm, { mode: 0o755 });
-	const registration = join(project, "harvested-previews.json");
+	const registration = join(project, "protobox.json");
+	const record = (previews) => JSON.stringify({ name: "Example", routes: ["/example"], previews });
 	const workItemPreview = { name: "Work Item", directory: "work-item", script: "build:work-item", routes: ["/components/blocks/jira-work-item", "/preview/blocks/jira-work-item"] };
 	const boardPreview = { name: "Board", directory: "board", script: "build:board", routes: ["/preview/blocks/jira-board"] };
-	await writeFile(registration, JSON.stringify([workItemPreview]));
+	await writeFile(registration, record([workItemPreview]));
 	const git = (...args) => execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "user.name=Test", "-c", "user.email=test@example.test", ...args], { cwd: checkout, encoding: "utf8" }).trim();
 	git("init", "-q", "--initial-branch=personal");
 	const source = join(checkout, "work-item.txt");
@@ -61,7 +64,7 @@ test("refreshes newly registered previews with the existing builds after a team 
 	assert.match(addedWorkItem, /\/components\/blocks\/jira-work-item/u);
 	assert.match(addedWorkItem, /\/preview\/blocks\/jira-work-item/u);
 	assert.deepEqual((await calls()).map(({ directory }) => directory), ["work-item"]);
-	await writeFile(registration, JSON.stringify([workItemPreview, boardPreview]));
+	await writeFile(registration, record([workItemPreview, boardPreview]));
 	const addedBoard = run();
 	assert.match(addedBoard, /Work Item already serves/u);
 	assert.match(addedBoard, /Board rebuilt from/u);

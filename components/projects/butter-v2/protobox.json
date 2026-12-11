@@ -1,0 +1,34 @@
+{
+	"name": "Project Butter v2",
+	"native": {
+		"projectPath": "packages/prototypes/butter",
+		"teamBranch": "jira/butter/main"
+	},
+	"routes": [
+		"/butter-v2",
+		"/components/projects/butter-v2",
+		"/preview/projects/butter-v2"
+	],
+	"previews": [
+		{
+			"name": "Jira Work Item",
+			"directory": "work-item",
+			"script": "build:butter-work-item",
+			"routes": [
+				"/components/blocks/jira-work-item",
+				"/preview/blocks/jira-work-item"
+			]
+		},
+		{
+			"name": "Jira Board and List",
+			"directory": "board-list",
+			"script": "build:butter-board-list",
+			"routes": [
+				"/components/blocks/jira-kanban",
+				"/preview/blocks/jira-kanban",
+				"/components/blocks/jira-list",
+				"/preview/blocks/jira-list"
+			]
+		}
+	]
+}
