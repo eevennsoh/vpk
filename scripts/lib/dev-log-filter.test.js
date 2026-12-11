@@ -181,6 +181,33 @@ test("a lock left by a filter that died is taken over", (t) => {
 	assert.ok(Date.now() - startedAt < 1_000, "the write did not wait out the lock");
 });
 
+// A filter killed while it held the lock leaves a fresh lock, which the age rule alone would
+// make the other pane's filter wait out on every write.
+test("a fresh lock whose owner is gone does not delay the next write", (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-log-filter-"));
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	const file = path.join(dir, "dev.log");
+	const gone = spawnSync(process.execPath, ["-e", ""]);
+	assert.equal(gone.status, 0);
+	fs.writeFileSync(`${file}.lock`, String(gone.pid));
+
+	const startedAt = Date.now();
+	createCappedWriter(file)("after a kill\n");
+
+	assert.equal(fs.readFileSync(file, "utf8"), "after a kill\n");
+	assert.equal(fs.existsSync(`${file}.lock`), false);
+	assert.ok(Date.now() - startedAt < 500, `the write took ${Date.now() - startedAt} ms`);
+
+	// Killed between creating the lock and writing its pid.
+	fs.writeFileSync(`${file}.lock`, "");
+	const emptyStartedAt = Date.now();
+	createCappedWriter(file)("and again\n");
+
+	assert.equal(fs.readFileSync(file, "utf8"), "after a kill\nand again\n");
+	assert.equal(fs.existsSync(`${file}.lock`), false);
+	assert.ok(Date.now() - emptyStartedAt < 500, `the write took ${Date.now() - emptyStartedAt} ms`);
+});
+
 test("the CLI reads the pane from stdin, masks it and writes the capped file", (t) => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-log-filter-cli-"));
 	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

@@ -56,32 +56,57 @@ function fileSize(file) {
 
 const LOCK_WAIT_MS = 2_000;
 const LOCK_STALE_MS = 5_000;
+const LOCK_CLAIM_MS = 100;
 const LOCK_RETRY_MS = 2;
 const sleepCell = new Int32Array(new SharedArrayBuffer(4));
 
 // dev-tmux.sh pipes two panes (frontend and backend) into one log, each through its own filter
 // process. A trim reads the file and rewrites it, so without a lock one process's trim could
 // drop a line the other appended in between. Every write therefore holds `<file>.lock` for its
-// whole append-or-trim step. A lock left by a process that died is taken over after
-// LOCK_STALE_MS, and a writer that cannot get the lock within LOCK_WAIT_MS writes anyway: the
-// pane must never block on its log.
+// whole append-or-trim step. The lock names its owner's pid: a lock whose owner is no longer
+// running is taken over at once, an empty one (its owner died before writing its pid) after
+// LOCK_CLAIM_MS, any lock after LOCK_STALE_MS, and a writer that cannot get the lock within
+// LOCK_WAIT_MS writes anyway: the pane must never block on its log.
+function lockOwnerIsGone(lock, ageMs) {
+	let text;
+	try {
+		text = fs.readFileSync(lock, "utf8");
+	} catch {
+		return false;
+	}
+	if (text === "") return ageMs > LOCK_CLAIM_MS;
+	const pid = Number.parseInt(text, 10);
+	if (!(pid > 0)) return false;
+	try {
+		process.kill(pid, 0);
+		return false;
+	} catch (error) {
+		return error.code === "ESRCH";
+	}
+}
+
 function withLogLock(file, operation) {
 	const lock = `${file}.lock`;
 	const deadline = Date.now() + LOCK_WAIT_MS;
 	let held = false;
 	while (!held && Date.now() < deadline) {
 		try {
-			fs.closeSync(fs.openSync(lock, "wx"));
+			const descriptor = fs.openSync(lock, "wx");
 			held = true;
+			try {
+				fs.writeSync(descriptor, String(process.pid));
+			} finally {
+				fs.closeSync(descriptor);
+			}
 		} catch (error) {
-			if (error.code !== "EEXIST") break;
+			if (held || error.code !== "EEXIST") break;
 			let ageMs = 0;
 			try {
 				ageMs = Date.now() - fs.statSync(lock).mtimeMs;
 			} catch {
 				continue;
 			}
-			if (ageMs > LOCK_STALE_MS) fs.rmSync(lock, { force: true });
+			if (ageMs > LOCK_STALE_MS || lockOwnerIsGone(lock, ageMs)) fs.rmSync(lock, { force: true });
 			else Atomics.wait(sleepCell, 0, 0, LOCK_RETRY_MS);
 		}
 	}
