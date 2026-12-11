@@ -53,11 +53,48 @@ function fileSize(file) {
 	}
 }
 
-// The size is read from the file on every write, not counted here: dev-tmux.sh pipes two
-// panes (frontend and backend) into one log, each through its own filter process.
+const LOCK_WAIT_MS = 2_000;
+const LOCK_STALE_MS = 5_000;
+const LOCK_RETRY_MS = 2;
+const sleepCell = new Int32Array(new SharedArrayBuffer(4));
+
+// dev-tmux.sh pipes two panes (frontend and backend) into one log, each through its own filter
+// process. A trim reads the file and rewrites it, so without a lock one process's trim could
+// drop a line the other appended in between. Every write therefore holds `<file>.lock` for its
+// whole append-or-trim step. A lock left by a process that died is taken over after
+// LOCK_STALE_MS, and a writer that cannot get the lock within LOCK_WAIT_MS writes anyway: the
+// pane must never block on its log.
+function withLogLock(file, operation) {
+	const lock = `${file}.lock`;
+	const deadline = Date.now() + LOCK_WAIT_MS;
+	let held = false;
+	while (!held && Date.now() < deadline) {
+		try {
+			fs.closeSync(fs.openSync(lock, "wx"));
+			held = true;
+		} catch (error) {
+			if (error.code !== "EEXIST") break;
+			let ageMs = 0;
+			try {
+				ageMs = Date.now() - fs.statSync(lock).mtimeMs;
+			} catch {
+				continue;
+			}
+			if (ageMs > LOCK_STALE_MS) fs.rmSync(lock, { force: true });
+			else Atomics.wait(sleepCell, 0, 0, LOCK_RETRY_MS);
+		}
+	}
+	try {
+		return operation();
+	} finally {
+		if (held) fs.rmSync(lock, { force: true });
+	}
+}
+
+// The size is read from the file on every write, not counted here, because another process
+// may have written since.
 function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
-	return function write(text) {
-		const chunk = Buffer.from(text, "utf8");
+	const writeChunk = (chunk) => {
 		if (fileSize(file) + chunk.length > maxBytes) {
 			const current = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(0);
 			const combined = Buffer.concat([current, chunk]);
@@ -71,6 +108,10 @@ function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
 			return;
 		}
 		fs.appendFileSync(file, chunk);
+	};
+	return function write(text) {
+		const chunk = Buffer.from(text, "utf8");
+		withLogLock(file, () => writeChunk(chunk));
 	};
 }
 

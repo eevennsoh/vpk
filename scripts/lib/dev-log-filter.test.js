@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -82,6 +82,61 @@ test("two writers on one log share its cap", (t) => {
 	assert.equal(lines.at(-1), `backend 199 ${"x".repeat(20)}`);
 	assert.ok(lines.includes(`frontend 199 ${"x".repeat(20)}`));
 	assert.ok(lines.slice(1).every((line) => /^(?:frontend|backend) \d{3} x{20}$/u.test(line)));
+});
+
+// Two filter processes trimming one file: without a lock, one reads the file, the other appends,
+// and the first rewrites the file without that line. A trim keeps the newest part of the file,
+// so whatever survives of a writer's lines must be an unbroken run that ends with its last line.
+test("two processes writing one log never drop a line the other just appended", async (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-log-filter-"));
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	const file = path.join(dir, "dev.log");
+	const LINES = 1500;
+	// Both writers wait for the same moment, so their writes overlap.
+	const startAt = Date.now() + 400;
+	const writerSource = `
+		const { createCappedWriter } = require(${JSON.stringify(FILTER)});
+		const write = createCappedWriter(${JSON.stringify(file)}, { maxBytes: 4000 });
+		while (Date.now() < ${startAt}) {}
+		for (let index = 0; index < ${LINES}; index += 1) write(process.argv[1] + " " + String(index).padStart(4, "0") + "\\n");
+	`;
+	const run = (name) =>
+		new Promise((resolve, reject) => {
+			const child = spawn(process.execPath, ["-e", writerSource, name], { stdio: ["ignore", "ignore", "pipe"] });
+			let stderr = "";
+			child.stderr.on("data", (chunk) => (stderr += chunk));
+			child.on("error", reject);
+			child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`writer ${name} exited ${code}: ${stderr}`))));
+		});
+	await Promise.all([run("frontend"), run("backend")]);
+
+	const lines = fs.readFileSync(file, "utf8").trimEnd().split("\n");
+	assert.ok(lines.every((line) => /^(?:frontend|backend) \d{4}$|^\[dev-log: trimmed /u.test(line)), "whole lines only");
+	assert.match(lines.at(-1), new RegExp(`^(?:frontend|backend) ${LINES - 1}$`, "u"), "the last write is the last line");
+	for (const name of ["frontend", "backend"]) {
+		const numbers = lines.filter((line) => line.startsWith(`${name} `)).map((line) => Number(line.slice(name.length + 1)));
+		// The writer that finished first may have been trimmed away whole by the other's later lines.
+		if (numbers.length === 0) continue;
+		assert.equal(numbers.at(-1), LINES - 1, `${name}'s last line survived`);
+		assert.deepEqual(numbers, numbers.map((_, offset) => numbers[0] + offset), `${name}'s lines have no gap`);
+	}
+	assert.equal(fs.existsSync(`${file}.lock`), false, "no lock is left behind");
+});
+
+test("a lock left by a filter that died is taken over", (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-log-filter-"));
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	const file = path.join(dir, "dev.log");
+	fs.writeFileSync(`${file}.lock`, "");
+	const longAgo = new Date(Date.now() - 60_000);
+	fs.utimesSync(`${file}.lock`, longAgo, longAgo);
+
+	const startedAt = Date.now();
+	createCappedWriter(file)("after a crash\n");
+
+	assert.equal(fs.readFileSync(file, "utf8"), "after a crash\n");
+	assert.equal(fs.existsSync(`${file}.lock`), false);
+	assert.ok(Date.now() - startedAt < 1_000, "the write did not wait out the lock");
 });
 
 test("the CLI reads the pane from stdin, masks it and writes the capped file", (t) => {
