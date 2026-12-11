@@ -24,13 +24,6 @@
 			"./tools.json",
 			"@tiptap/"
 		],
-		"app/butter-v1/page.tsx -> components/website/demos/projects/butter-v1-demo.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json",
-			"@tiptap/"
-		],
 		"app/butter/page.tsx -> components/website/demos/projects/butter-demo.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",

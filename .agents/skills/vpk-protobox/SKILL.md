@@ -23,7 +23,7 @@ The native Git repository owns the prototype source, fixtures, and assets. VPK o
 | `vpk-protobox --preview branch` | The project's registered personal checkout, including saved local edits. |
 | `vpk-protobox --preview main` | The project's canonical team checkout. |
 
-Open the selected checkout's [live native URL in a new browser tab](references/setup-preview.md#open-a-native-branch-preview). Resolve the branch name, server origin, and entry path from the project. Reload the tab to see saved changes without a static build.
+Open the selected checkout's [live native URL in a new browser tab](references/setup-preview.md#open-a-native-branch-preview). Resolve the branch name, server origin, and entry path from the project. Confirm that a saved change reaches the open preview. When hot updates are unavailable, reload the live preview to read the saved source.
 
 In the final reply, put the full clickable native preview URL together with the native repository and exact Git branch. Read the branch and short HEAD from the checkout serving that URL and say whether it includes uncommitted edits.
 
@@ -33,17 +33,17 @@ For a shared hosted link, [verify the deployed build and the reported interactio
 
 Read [Preview setup and verification](references/setup-preview.md) for onboarding a route or debugging a stale or blank frame. Follow [Switch the connected preview](references/setup-preview.md#switch-the-connected-preview) when the user explicitly asks to change the checkout VPK serves.
 
-When adding a harvested component preview, [register its build](references/setup-preview.md#register-harvested-component-previews) so `--pull` refreshes it with the project preview.
+Use the live personal checkout for local editing. [Register the project's and components' live VPK routes](references/setup-preview.md#register-harvested-component-previews), including their starting views. Register a saved build alongside a live route when it is needed for sharing or offline use.
 
 Save the working connection under ignored `output/protobox/<vpk-slug>/connection.json` when setting up a project or changing its VPK runtime. Record the native remote and project path, both branch/worktree pairs, the runtime mode and selected checkout, the native and VPK entry URLs, and the relay origin if used. Revalidate that information before reuse. Put local runtime settings in the VPK checkout's ignored env files.
 
 ## Add a component or design preview
 
-Use `vpk-protobox --add` with the Protobox component, view, or design state to bring into VPK. Accept a native preview URL, a named view, or a target identified from the conversation. Follow [Add a native component preview](references/add-component-preview.md) to wire the VPK entry to the native renderer, register its build, and verify the initial preview. Registration is part of `--add` so later `--pull` runs refresh it automatically.
+Use `vpk-protobox --add` with the Protobox component, view, or design state to bring into VPK. Accept a native preview URL, a named view, or a target identified from the conversation. Follow [Add a native component preview](references/add-component-preview.md) to connect the VPK entry to the native dev server, register the live route, and verify that a save reaches it. Future pulls use the same connection.
 
 ## Pull team changes
 
-Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch and refresh the project preview and its registered harvested component previews in the same run. Verify the refreshed routes against their serving revisions before reporting completion. Keep the sync local. Use `--ship` or an explicitly requested push to send commits to the remote.
+Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch. Keep live previews connected to that worktree and verify the registered routes after sync. Refresh saved snapshots when explicitly requested or when a route has a saved-build-only registration. Keep the sync local. Use `--ship` or an explicitly requested push to send commits to the remote.
 
 For a standalone branch refresh, follow [Refresh the selected checkout](references/branch-sync.md#refresh-the-selected-checkout). To make a change from VPK, edit the native source and verify it in the connected preview. Use the VPK shipping skills for changes to the VPK host itself.
 

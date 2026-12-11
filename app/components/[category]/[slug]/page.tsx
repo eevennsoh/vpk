@@ -120,6 +120,14 @@ export default async function ComponentDetailPage({ params, searchParams }: Page
 		}
 	}
 
+	if (process.env.NODE_ENV === "development" && category === "projects" && slug === "butter-v1") {
+		const { ButterV1Workspace } = await import("@/components/projects/butter-v1/workspace");
+		return <ComponentDoc component={component} preview={{
+			content: <ButterV1Workspace />,
+			fullscreenHref: "/preview/projects/butter-v1",
+		}} />;
+	}
+
 	if (process.env.NODE_ENV === "development" && category === "projects" && slug === "butter-v2") {
 		const { ButterV2Workspace } = await import("@/components/projects/butter-v2/workspace");
 		const projectHref = `/butter-v2${getButterV2QueryString(await searchParams)}`;

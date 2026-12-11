@@ -107,7 +107,7 @@ function createContent(
 	const activitySort: ProjectButterActivitySort = "newest";
 	const activityFilters: ProjectButterActivityFilters = PROJECT_BUTTER_ACTIVITY_FILTERS_ALL;
 	const replyDrafts: Readonly<Record<string, string>> = {};
-	const pendingAgentReactions: readonly { entryId: string; replyId: string; actorIds: readonly string[]; dueAtMs: number; sessionId?: string; response?: JiraActivityReply }[] = [];
+	const pendingAgentReactions: readonly { entryId: string; replyId: string; actorIds: readonly string[]; dueAtMs: number; sessionId?: string; resumeOnAcknowledgement?: boolean; response?: JiraActivityReply }[] = [];
 	const pendingAgentResponses: readonly { entryId: string; replyId: string; dueAtMs: number; body: string; sessionId?: string }[] = [];
 	const resumedSessionIds: readonly string[] = [];
 	/** Top-level comments pinned to the head of the feed, most recently pinned first. */
@@ -201,11 +201,20 @@ export function useProjectButterContent(
 		const timer = window.setTimeout(() => {
 			const now = Date.now();
 			updateState((previous) => {
-				const due = previous.pendingAgentReactions.filter((pending) => pending.dueAtMs <= now);
+				const due = previous.pendingAgentReactions.filter((pending) =>
+					pending.dueAtMs <= now && previous.activityEntries.some((entry) =>
+						entry.kind === "comment" && entry.id === pending.entryId && entry.replies?.some((reply) => reply.id === pending.replyId)));
 				return {
 					...previous,
 					pendingAgentReactions: previous.pendingAgentReactions.filter((pending) => pending.dueAtMs > now),
-					pendingAgentResponses: [...previous.pendingAgentResponses, ...due.flatMap((pending) => pending.response ? [{ entryId: pending.entryId, replyId: pending.response.id, dueAtMs: now + 1000, body: pending.response.body, sessionId: pending.sessionId }] : [])],
+					pendingAgentResponses: [...previous.pendingAgentResponses, ...due.flatMap((pending) => pending.response ? [{
+						entryId: pending.entryId,
+						replyId: pending.response.id,
+						dueAtMs: now + 1000,
+						body: pending.response.body,
+						sessionId: pending.resumeOnAcknowledgement ? undefined : pending.sessionId,
+					}] : [])],
+					resumedSessionIds: [...new Set([...previous.resumedSessionIds, ...due.flatMap((pending) => pending.resumeOnAcknowledgement && pending.sessionId ? [pending.sessionId] : [])])],
 					activityEntries: previous.activityEntries.map((entry) => entry.kind !== "comment" ? entry : {
 						...entry,
 						replies: [...(entry.replies ?? []).map((reply) => {
@@ -288,8 +297,10 @@ export function useProjectButterContent(
 			submitActivityReply: (entryId: string, body: string, actorIds: readonly string[], { session, replyToId }: Readonly<{ session?: ProjectButterSessionItem; replyToId?: string }> = {}) => {
 				const createdAtMs = Date.now();
 				const owned = session && session.role !== "viewer" && session.invokedBy;
+				const acknowledgedSession = owned && actorIds.includes(session.agent.id ?? session.id) ? session : undefined;
+				const resumeOnAcknowledgement = acknowledgedSession?.state === "needs-input" || acknowledgedSession?.state === "attention";
 				const reply: JiraActivityReply = { id: crypto.randomUUID(), actor: currentUser, timestamp: "Just now", createdAtMs, body, ...(owned ? { visibility: "private" } : {}) };
-				const response: JiraActivityReply | undefined = owned ? { id: crypto.randomUUID(), actor: { id: session.agent.id ?? session.id, name: session.agent.name, kind: "agent", appearance: "coding", avatarSrc: session.agent.avatarSrc, brandName: session.agent.brandName, vpkLogo: session.agent.vpkLogo }, timestamp: "Just now", createdAtMs: createdAtMs + 2000, body: `I've received your request and will follow up on ${session.title}.`, visibility: "private" } : undefined;
+				const response: JiraActivityReply | undefined = acknowledgedSession ? { id: crypto.randomUUID(), actor: { id: acknowledgedSession.agent.id ?? acknowledgedSession.id, name: acknowledgedSession.agent.name, kind: "agent", appearance: "coding", avatarSrc: acknowledgedSession.agent.avatarSrc, brandName: acknowledgedSession.agent.brandName, vpkLogo: acknowledgedSession.agent.vpkLogo }, timestamp: "Just now", createdAtMs: createdAtMs + 2000, body: `I've received your request and will follow up on ${acknowledgedSession.title}.`, visibility: "private" } : undefined;
 				updateState((previous) => ({
 					...previous,
 					activityEntries: previous.activityEntries.map((entry) => {
@@ -298,7 +309,7 @@ export function useProjectButterContent(
 						const sentReply = target ? { ...reply, replyTo: { id: target.id, excerpt: getProjectButterReplyExcerpt(target.body) } } : reply;
 						return { ...entry, replies: [...(entry.replies ?? []), sentReply] };
 					}),
-					pendingAgentReactions: actorIds.length ? [...previous.pendingAgentReactions, { entryId, replyId: reply.id, actorIds, dueAtMs: createdAtMs + 2000, sessionId: session?.id, response }] : previous.pendingAgentReactions,
+					pendingAgentReactions: actorIds.length ? [...previous.pendingAgentReactions, { entryId, replyId: reply.id, actorIds, dueAtMs: createdAtMs + 2000, sessionId: acknowledgedSession?.id, resumeOnAcknowledgement, response }] : previous.pendingAgentReactions,
 				}));
 			},
 			beginSuggestionAudit: (label: string, mode: "accept" | "undo") => {

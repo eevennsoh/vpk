@@ -34,7 +34,7 @@ export type AgentSessionItem = AgentListItem & {
 	pullRequestChecks?: readonly PullRequestCheck[];
 	/** Person with exclusive access to this session, when explicitly private. */
 	privateTo?: string;
-	/** Scripted activity labels for the owner's Working cloud-session byline. */
+	/** Scripted activity labels for the owner's Working session byline. */
 	workingLabels?: readonly string[];
 };
 

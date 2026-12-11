@@ -3,10 +3,29 @@ import test from "node:test";
 
 import {
 	createButterV2RuntimeRewrites,
+	getButterV2LiveBoardListSrc,
+	getButterV2LiveRuntime,
+	getButterV2LiveWorkItemSrc,
 	isLocalButterV2Request,
 	resolveButterV2FrameSrc,
+	resolveButterV2LivePort,
 	resolveButterV2RuntimeOrigin,
 } from "./butter-v2-runtime";
+
+test("the live Work Item keeps its document, assets, and updates on the VPK origin", () => {
+	const port = resolveButterV2LivePort("52060");
+	assert.equal(port, 52060);
+	assert.equal(resolveButterV2LivePort("52060/path"), undefined);
+	assert.equal(resolveButterV2LivePort("65536"), undefined);
+	assert.equal(resolveButterV2LivePort("0"), undefined);
+	assert.equal(getButterV2LiveWorkItemSrc({ item: "R1S-15", role: "member" }), "/prototypes/butter/teamwork/jira/full-butter?item=R1S-15&role=member&preview=work-item");
+	assert.equal(getButterV2LiveRuntime(port!), "http://127.0.0.1:52060/prototypes/butter/teamwork/jira/full-butter");
+});
+
+test("live Board and List use the named tab and preserve the role", () => {
+	assert.equal(getButterV2LiveBoardListSrc("board", {}), "/prototypes/butter/teamwork/jira/full-butter?vpk-view=board");
+	assert.equal(getButterV2LiveBoardListSrc("list", { item: "R1S-14", role: "member" }), "/prototypes/butter/teamwork/jira/full-butter?role=member&vpk-view=list");
+});
 
 test("the Butter relay uses a loopback runtime", () => {
 	assert.equal(resolveButterV2RuntimeOrigin("http://127.0.0.1:4310/"), "http://127.0.0.1:4310");

@@ -14,6 +14,11 @@ export function generateStaticParams() {
 export default async function PreviewTemplatePage({ params, searchParams }: Readonly<PreviewTemplatePageProps>) {
 	const { slug } = await params;
 
+	if (process.env.NODE_ENV === "development" && slug === "butter-v1") {
+		const { ButterV1Workspace } = await import("@/components/projects/butter-v1/workspace");
+		return <ButterV1Workspace />;
+	}
+
 	if (process.env.NODE_ENV === "development" && slug === "butter-v2" && (await searchParams).embedded === "1") {
 		const { ButterV2Workspace } = await import("@/components/projects/butter-v2/workspace");
 		return <ButterV2Workspace searchParams={searchParams} projectHref="/butter-v2" />;

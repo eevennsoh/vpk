@@ -320,7 +320,11 @@ export function ProjectButterJiraWorkItem({
 		setActiveSessionId,
 		setDrafts,
 	} = model;
-	const sessions = projection.sessions.map((session) => currentContent.resumedSessionIds.includes(session.id) ? { ...session, state: "running" as const } : session);
+	const sessions = projection.sessions.map((session) => currentContent.resumedSessionIds.includes(session.id) ? {
+		...session,
+		state: "running" as const,
+		workingLabels: session.workingLabels ?? ["Reading the work item", "Reviewing linked work", "Drafting the follow-up"],
+	} : session);
 	const activeSession = sessions.find((session) => session.id === model.activeSessionId);
 	function changeEmpty(next: boolean) {
 		setDescriptionReveal(null);

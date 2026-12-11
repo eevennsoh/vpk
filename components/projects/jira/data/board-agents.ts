@@ -1,4 +1,5 @@
 import type { JiraKanbanAgentData } from "@/components/blocks/jira-kanban";
+import { THIRD_PARTY_AGENT_AVATAR_SRC } from "@/lib/agent-avatar-visuals";
 
 export type { JiraKanbanAgentData as BoardAgentData } from "@/components/blocks/jira-kanban";
 
@@ -19,13 +20,13 @@ export const BOARD_AGENTS: readonly JiraKanbanAgentData[] = [
 		id: "figma",
 		name: "Figma",
 		byline: "by Figma",
-		brandName: "figma",
+		avatarSrc: THIRD_PARTY_AGENT_AVATAR_SRC.figma,
 	},
 	{
 		id: "canva",
 		name: "Canva",
 		byline: "by Canva",
-		brandName: "canva",
+		avatarSrc: THIRD_PARTY_AGENT_AVATAR_SRC.canva,
 	},
 	{
 		id: "code-reviewer",

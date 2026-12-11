@@ -51,6 +51,7 @@ export function ProjectButterV2WorkItem() {
 				placeholders={BUTTER_V2_WORK_ITEM_CONTENT}
 				relatedScope={isRoot ? ROOT_SCOPE : RELATED_SCOPE}
 				shell="gallery"
+				showAgentReplyProgress
 				workItem={workItem}
 			/>
 		</section>

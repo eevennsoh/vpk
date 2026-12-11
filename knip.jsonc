@@ -23,8 +23,9 @@
 				".agents/herdr/plugins/*/*.js",
 				// Started by path string: Rovo's MCP config (scripts/lib/rovo-config.js), the
 				// agent-browser demo's helper command, dev-tmux*.sh, the dev-rovo hooks and
-				// docs, and the icon registry's generator header.
+				// docs, the icon registry's generator header, and Butter's live preview.
 				"scripts/browser-workspace-mcp.js",
+				"scripts/butter-live-preview.mjs",
 				"scripts/chromium-preview-agent.js",
 				"scripts/cleanup-worktree-listeners.js",
 				"scripts/dev-rovo-port.js",

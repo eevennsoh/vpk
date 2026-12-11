@@ -72,17 +72,18 @@ function renderCard(agent, capabilities = {}) {
 	return parseHTML(html).document;
 }
 
-// Brand logos load their module on first render (C-8g), so the card is rendered and given the
-// renders that module needs; static markup would stop at the logo's placeholder box.
-test("brand-backed lanyards render through the shared agent visual", async () => {
+test("brand-backed lanyards show the solid Figma artwork in the shared hexagon", async (t) => {
+	t.mock.method(window, "Image", function LoadedImage() {
+		return { complete: true, naturalWidth: 16 };
+	});
 	const agent = { id: "figma", name: "Figma", publisher: "Figma", description: "Design agent", brandName: "figma", action: "chat" };
 	const view = await renderComponent({ entry: "components/blocks/agent-lanyard/index.ts", exportName: "AgentLanyard", props: { agent } });
 	try {
-		for (let attempt = 0; attempt < 5; attempt += 1) await view.rerender({ agent });
 		const card = view.container;
 		assert.equal(card.querySelector("h3").textContent, "Figma");
-		assert.ok(card.querySelector('[data-slot="avatar"][data-shape="hexagon"] svg'));
-		assert.equal(card.querySelectorAll("img").length, 0);
+		const avatar = card.querySelector('[data-slot="avatar"][data-shape="hexagon"] img');
+		assert.equal(avatar?.getAttribute("src"), "/illustration/project-butter-agents/agent-figma.svg");
+		assert.ok(avatar.classList.contains("object-cover"));
 	} finally {
 		await view.unmount();
 	}

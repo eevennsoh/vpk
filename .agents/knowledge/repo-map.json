@@ -2507,12 +2507,12 @@
 	},
 	"appPages": {
 		"summary": {
-			"ownerImportCount": 78,
+			"ownerImportCount": 77,
 			"pageCount": 63,
 			"primaryOwnerKinds": {
-				"catalog": 21,
+				"catalog": 20,
 				"dynamic": 8,
-				"inline": 4,
+				"inline": 5,
 				"redirect": 3,
 				"shell": 27
 			}
@@ -2898,26 +2898,11 @@
 				"source": "app/butter-v0/page.tsx"
 			},
 			{
-				"ownerCount": 1,
-				"owners": [
-					{
-						"importPath": "@/components/website/demo-registry-loader",
-						"source": "components/website/demo-registry-loader",
-						"symbols": [
-							"loadDemoComponent"
-						]
-					}
-				],
+				"ownerCount": 0,
+				"owners": [],
 				"primaryOwner": {
-					"kind": "catalog",
-					"category": "projects",
-					"slug": "butter-v1",
-					"status": "live",
-					"basedOn": "butter",
-					"loader": "loadDemoComponent",
-					"source": "components/projects/butter-v1",
-					"entry": "components/projects/butter-v1/page.tsx",
-					"demo": "components/website/demos/projects/butter-v1-demo.tsx"
+					"kind": "inline",
+					"source": "app/butter-v1/page.tsx"
 				},
 				"routePath": "/butter-v1",
 				"shellOwnerCount": 0,
