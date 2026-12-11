@@ -51,6 +51,9 @@ test("Activity agent lockups keep the portrait outside the 24px agent tile", asy
 	await page.getByRole("button", { name: "Select Agent activity", exact: true }).click();
 
 	const frame = page.frameLocator('iframe[aria-label="Project Butter v2 Work Item"]');
+	const pinned = frame.locator('[data-reply-id="open-session-canva"]');
+	const replyToCanva = pinned.getByRole("button", { name: "Reply to Canva", exact: true });
+	await expect(replyToCanva).toBeVisible({ timeout: 30_000 });
 	const lockups = frame.locator('.wip-thread-avatar [data-component="TeamEUAgentUserAvatar"]');
 	for (const name of ["Canva", "Claude", "Figma", "Codex", "Cursor"]) {
 		const lockup = lockups.and(frame.getByRole("group", { name: new RegExp(`^${name} with `, "u") })).first();
@@ -71,10 +74,9 @@ test("Activity agent lockups keep the portrait outside the 24px agent tile", asy
 		await expect(lockup).toHaveCSS("height", "24px");
 	}
 
-	const pinned = frame.locator('[data-reply-id="open-session-canva"]');
 	const thread = pinned.locator('xpath=ancestor::*[@data-component="ExploreWipActivityThread"][1]');
 	const composer = frame.locator('[data-component="ButterNextComposer"]');
-	await pinned.getByRole("button", { name: "Reply to Canva", exact: true }).press("Enter");
+	await replyToCanva.press("Enter");
 	await composer.getByRole("combobox", { name: /^Add a comment/u }).fill("Please double-check the palette.");
 	await composer.getByRole("button", { name: "Add comment", exact: true }).click();
 

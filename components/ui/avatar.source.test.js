@@ -418,23 +418,23 @@ test("agent avatars share one hexagon contract across 1P, 2P, and 3P visuals", (
 	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /status\?: AvatarStatus/);
 	assert.doesNotMatch(AGENT_AVATAR_VISUAL_SOURCE, /AvatarStatusIndicator/);
 	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /avatarSrc\?\.startsWith\("\/2p\/"\)/);
-	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /<LogoThirdParty borderless label="" name=\{brandName\}/);
+	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /kind: "brand" as const,\s*name: brandName/u);
 	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /32: "xsmall"/);
 	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /const PX_TO_EXTERNAL_LOGO_SIZE:[\s\S]*24: "small"[\s\S]*32: "small"[\s\S]*40: "small"/);
 	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /const PX_TO_INSET_IMAGE_CLASS_NAME:[\s\S]*24: "size-5"[\s\S]*32: "size-5"[\s\S]*40: "size-5"/);
-	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /<LogoThirdParty borderless label="" name=\{brandName\} size=\{externalLogoSize\}/);
+	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /<LogoThirdParty\b[^>]*\bborderless\b[^>]*\bname=\{visual\.name\}[^>]*\bsize=\{visual\.size\}/u);
 	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /const hasWhiteBackdrop = isExternalAgent \|\| logoName === "atlassian" \|\| isRovoAvatar/);
 	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /import \{ AtlassianLogo, RovoColorIcon,/u);
 	assert.match(
 		AGENT_AVATAR_VISUAL_SOURCE,
-		/isRovoAvatar \? \(\s*<RovoColorIcon label="" size="xxsmall" className="size-5\/8" \/>/u,
+		/case "rovo":\s*return <RovoColorIcon label="" size="xxsmall" className="size-5\/8" \/>/u,
 	);
 	// The external-mark backdrop follows the theme instead of a hardcoded `#fff`,
 	// so the hexagon stops punching a white hole in a dark surface. Pinned as an
 	// exact class because a literal color here is exactly the regression.
 	assert.match(
 		AGENT_AVATAR_VISUAL_SOURCE,
-		/className=\{cn\("flex size-full items-center justify-center bg-surface"/u,
+		/className: cn\(\s*"flex size-full items-center justify-center bg-surface"/u,
 	);
 	assert.doesNotMatch(
 		AGENT_AVATAR_VISUAL_SOURCE,
@@ -452,10 +452,10 @@ test("agent avatars share one hexagon contract across 1P, 2P, and 3P visuals", (
 	);
 	assert.match(
 		AGENT_AVATAR_VISUAL_SOURCE,
-		/bg-surface",[\s\S]*?\)\}>\{visual\}<\/span>/u,
+		/className=\{backdrop\.className\}\s*>\s*\{content\}\s*<\/span>/u,
 		"the themed backdrop wraps the visual directly, with no inverting wrapper in between",
 	);
-	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /avatarSrc \? \([\s\S]*<AvatarImage[\s\S]*fallbackText \? <AvatarFallback[^>]*>\{fallbackText\}<\/AvatarFallback> : null/);
+	assert.match(AGENT_AVATAR_VISUAL_SOURCE, /case "image":[\s\S]*<AvatarImage[\s\S]*fallbackText \? <AvatarFallback[^>]*>\{fallbackText\}<\/AvatarFallback> : null/u);
 	assert.match(ENTITY_CARD_AGENT_SOURCE, /import \{ AgentAvatarVisual \} from "@\/components\/ui-custom\/agent-avatar-visual"/);
 	assert.match(ENTITY_CARD_AGENT_SOURCE, /<AgentAvatarVisual[\s\S]*brandName=\{brandName\}[\s\S]*sizePx=\{32\}/);
 	assert.match(AGENT_CARD_SOURCE, /<AgentAvatarVisual[\s\S]*brandName=\{brandName\}[\s\S]*sizePx=\{32\}/);
