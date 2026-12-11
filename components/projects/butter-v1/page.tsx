@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import BacklogIcon from "@atlaskit/icon/core/backlog";
 import { useRouter } from "next/navigation";
-import { Suspense, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { Suspense, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { useInstantLayoutTransition, useInstantTransition } from "motion/react";
 import { flushSync } from "react-dom";
 
@@ -73,7 +73,7 @@ import { ButterList } from "./components/butter-list";
 import { ButterAgentSelectorGallery } from "./components/butter-agent-selector-gallery";
 import { ButterAiSuggestionsControls, ButterAiSuggestionsGallery, type ButterAiSuggestionsView } from "./components/butter-ai-suggestions-gallery";
 import { ButterGalleryWorkItem } from "./components/butter-gallery-work-item";
-import { ButterGalleryBoardCard, useButterSessionGallery } from "./components/butter-gallery-showcases";
+import { ButterGalleryAgentActivity, ButterGalleryBoardCard, useButterSessionGallery } from "./components/butter-gallery-showcases";
 import { JiraForYouProjectButter } from "@/components/projects/jira-for-you/jira-for-you-project-butter";
 import { ButterBoardCardControls, type ButterBoardCardState } from "./components/butter-board-card-controls";
 import type { ButterPullRequestStatus } from "./components/butter-gallery-pull-request";
@@ -144,11 +144,15 @@ const BUTTER_SETTINGS_DESIGN_VARIANT_IDS = [
 ] as const;
 const isButterLooseWorkResumable = () => true;
 
-export default function ButterPage(): React.ReactElement {
-	return <ButterScriptedCreationProvider><ButterPageContent /></ButterScriptedCreationProvider>;
+interface ButterPageProps {
+	agentActivityPreview?: ReactNode;
 }
 
-function ButterPageContent(): React.ReactElement {
+export default function ButterPage(props: Readonly<ButterPageProps>): React.ReactElement {
+	return <ButterScriptedCreationProvider><ButterPageContent {...props} /></ButterScriptedCreationProvider>;
+}
+
+function ButterPageContent({ agentActivityPreview }: Readonly<ButterPageProps>): React.ReactElement {
 	const scriptedCreation = useButterScriptedCreation();
 	const [selectedId, setSelectedId] = useState("e2e-journey");
 	const startGalleryLayoutTransition = useInstantLayoutTransition();
@@ -176,11 +180,13 @@ function ButterPageContent(): React.ReactElement {
 	const [pullRequestResetKey, setPullRequestResetKey] = useState(0);
 	const [developmentResetKey, setDevelopmentResetKey] = useState(0);
 	const [workItemResetKey, setWorkItemResetKey] = useState(0);
+	const [agentActivityResetKey, setAgentActivityResetKey] = useState(0);
 	const [jiraForYouResetKey, setJiraForYouResetKey] = useState(0);
 	const [suggestionsResetKey, setSuggestionsResetKey] = useState(0);
 	const [suggestionsView, setSuggestionsView] = useState<ButterAiSuggestionsView>("global");
 	const [pullRequestStatus, setPullRequestStatus] = useState<ButterPullRequestStatus>("open");
 	const journeyActive = selectedId === "e2e-journey";
+	const agentActivityActive = selectedId === "agent-activity";
 	const suggestionsActive = selectedId === "ai-suggestions";
 	const standaloneView = selectedId === "board" || selectedId === "list" ? selectedId : undefined;
 	const [phase, setPhase] = useState<MerchantJourneyPhase>("invoke");
@@ -240,7 +246,7 @@ function ButterPageContent(): React.ReactElement {
 	return (
 		<div className="relative h-dvh w-full overflow-hidden bg-surface">
 			<Gallery
-				className={cn("pointer-events-none relative z-50 [&>div:first-child]:pointer-events-auto", suggestionsActive || sessionGallery.agentSessionsActive || selectedId === "jira-for-you" || selectedId === "pull-request" || selectedId === "work-item" || selectedId === "duplicative-sessions" || selectedId === "board-card" ? "[&_[aria-label='Gallery_items']]:pointer-events-none [&_[aria-label='Gallery_items']>div]:pointer-events-auto" : "[&_[aria-label='Gallery_items']]:pointer-events-auto", galleryControls && "[&>div:first-child_h2]:min-w-0 [&>div:first-child_h2]:max-w-full")}
+				className={cn("pointer-events-none relative z-50 [&>div:first-child]:pointer-events-auto", agentActivityActive || suggestionsActive || sessionGallery.agentSessionsActive || selectedId === "jira-for-you" || selectedId === "pull-request" || selectedId === "work-item" || selectedId === "duplicative-sessions" || selectedId === "board-card" ? "[&_[aria-label='Gallery_items']]:pointer-events-none [&_[aria-label='Gallery_items']>div]:pointer-events-auto" : "[&_[aria-label='Gallery_items']]:pointer-events-auto", galleryControls && "[&>div:first-child_h2]:min-w-0 [&>div:first-child_h2]:max-w-full")}
 				items={BUTTER_GALLERY_ITEMS}
 				selectedColor={token("color.text")}
 				selectedId={selectedId}
@@ -250,14 +256,14 @@ function ButterPageContent(): React.ReactElement {
 				title="Project Butter v1"
 				showTopBarBorder
 				stagePosition="center"
-				onReset={(item) => { if (item.id === "e2e-journey" || item.id === "board" || item.id === "list") { setCollapsedBoardColumns(new Set()); reset(); } else if (item.id === "jira-for-you") { setJiraForYouResetKey((current) => current + 1); } else if (item.id === "agent-selector") { setAgentSelectorResetKey((current) => current + 1); } else if (item.id === "duplicative-sessions") { setDuplicativeSessionsResetKey((current) => current + 1); } else if (item.id === "agent-sessions") { sessionGallery.reset(); } else if (item.id === "board-card") { setBoardCardResetKey((current) => current + 1); } else if (item.id === "work-item") { setWorkItemResetKey((current) => current + 1); } else if (item.id === "ai-suggestions") { setSuggestionsResetKey((current) => current + 1); } else if (item.id === "pull-request") { setPullRequestResetKey((current) => current + 1); } else if (item.id === "development-panel") { setDevelopmentResetKey((current) => current + 1); } }}
+				onReset={(item) => { if (item.id === "e2e-journey" || item.id === "board" || item.id === "list") { setCollapsedBoardColumns(new Set()); reset(); } else if (item.id === "jira-for-you") { setJiraForYouResetKey((current) => current + 1); } else if (item.id === "agent-selector") { setAgentSelectorResetKey((current) => current + 1); } else if (item.id === "duplicative-sessions") { setDuplicativeSessionsResetKey((current) => current + 1); } else if (item.id === "agent-sessions") { sessionGallery.reset(); } else if (item.id === "board-card") { setBoardCardResetKey((current) => current + 1); } else if (item.id === "work-item") { setWorkItemResetKey((current) => current + 1); } else if (item.id === "agent-activity") { setAgentActivityResetKey((current) => current + 1); } else if (item.id === "ai-suggestions") { setSuggestionsResetKey((current) => current + 1); } else if (item.id === "pull-request") { setPullRequestResetKey((current) => current + 1); } else if (item.id === "development-panel") { setDevelopmentResetKey((current) => current + 1); } }}
 				topBarCenter={journeyActive ? <MerchantJourneyControls {...controls} /> : galleryControls}
 				topBarCenterCompact={journeyActive ? <MerchantJourneyCompactControls {...controls} /> : galleryControls}
 				renderSelectedItem={(item) => item.id === "jira-for-you" ? null : item.id === "development-panel" ? (
 					<div className="pointer-events-auto w-full max-w-sm shrink-0">
 						<ProjectButterDevelopmentGallery author={{ ...BUTTER_DEFAULT_REPORTER, assistedBy: { name: "Claude", brandName: "claude" } }} key={developmentResetKey} pullRequestStatusAppearance="icon" />
 					</div>
-				) : item.id === "e2e-journey" || item.id === "board" || item.id === "list" || item.id === "agent-selector" || item.id === "duplicative-sessions" || item.id === "agent-sessions" || item.id === "board-card" || item.id === "work-item" || item.id === "ai-suggestions" || item.id === "pull-request" ? null : (
+				) : item.id === "e2e-journey" || item.id === "board" || item.id === "list" || item.id === "agent-selector" || item.id === "duplicative-sessions" || item.id === "agent-sessions" || item.id === "board-card" || item.id === "work-item" || item.id === "agent-activity" || item.id === "ai-suggestions" || item.id === "pull-request" ? null : (
 					<ButterGalleryPlaceholder title={item.title} />
 				)}
 			/>
@@ -291,6 +297,7 @@ function ButterPageContent(): React.ReactElement {
 			<RetainedView active={selectedId === "work-item"} retain>
 				<ButterGalleryWorkItem key={workItemResetKey} initialSessions={BUTTER_WORK_ITEM_SESSIONS} open={selectedId === "work-item"} onClose={() => selectGalleryItem("board")} />
 			</RetainedView>
+			<ButterGalleryAgentActivity active={agentActivityActive} galleryOpen={galleryOpen} preview={agentActivityPreview} resetKey={agentActivityResetKey} />
 			<RetainedView active={suggestionsActive} retain>
 				<ButterAiSuggestionsGallery key={suggestionsResetKey} onClose={() => selectGalleryItem("board")} open={suggestionsActive} view={suggestionsView} />
 			</RetainedView>

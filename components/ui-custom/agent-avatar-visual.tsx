@@ -9,7 +9,10 @@ import { ROVO_LOGO_DATA_URI } from "@/components/ui/data/rovo-logo";
 import { getCodingAgentLogoFrame, getCodingAgentVisual } from "@/components/ui-custom/agent-avatar-coding-appearance";
 import type { ThirdPartyLogoName } from "@/components/ui/data/logo-third-party-data";
 import { cn } from "@/lib/utils";
-import { JIRA_CODING_AGENT_GLYPH, SOFTWARE_AGENT_COLOR } from "@/lib/agent-avatar-visuals";
+import { JIRA_CODING_AGENT_GLYPH, SOFTWARE_AGENT_COLOR, THIRD_PARTY_AGENT_AVATAR_SRC } from "@/lib/agent-avatar-visuals";
+
+const THIRD_PARTY_AVATAR_IMAGES: Partial<Record<ThirdPartyLogoName, string>> = THIRD_PARTY_AGENT_AVATAR_SRC;
+const SOLID_AVATAR_SOURCES = new Set<string>(Object.values(THIRD_PARTY_AGENT_AVATAR_SRC));
 
 /** Maps a square pixel size to the nearest ADS logo size token. */
 const PX_TO_LOGO_SIZE: Record<number, LogoProps["size"]> = {
@@ -82,7 +85,7 @@ export interface AgentAvatarVisualProps {
 	vpkLogo?: "rovo";
 	/** When set, renders the ADS brand logo instead of an `avatarSrc` image. */
 	logoName?: AtlassianLogoName;
-	/** When set, renders the upstream `@atlassian/logo-third-party` mark (3P brands). */
+	/** Renders the agent’s brand artwork. */
 	brandName?: ThirdPartyLogoName;
 	/** Override the third-party logo footprint within the avatar frame. */
 	thirdPartyLogoSize?: LogoProps["size"];
@@ -108,8 +111,8 @@ export interface AgentAvatarVisualProps {
 
 /**
  * Renders every agent identity through the shared hexagon avatar. 1P agent art
- * stays full-bleed; 2P partner marks are inset from `/public/2p`; and 3P marks
- * use the borderless glyph from `@atlassian/logo-third-party`.
+ * stays full-bleed, 2P partner marks sit inset, and 3P agents use their own
+ * avatar artwork where available or a borderless brand glyph.
  *
  * External marks sit on a themed `--ds-surface` backdrop rather than a hardcoded
  * white one, so the hexagon follows light/dark. Monochrome near-black glyphs are
@@ -118,7 +121,7 @@ export interface AgentAvatarVisualProps {
  * paints fixed brand canvases and recolors only glyph leaves when white is needed.
  */
 export function AgentAvatarVisual({
-	avatarSrc,
+	avatarSrc: providedAvatarSrc,
 	animate,
 	vpkLogo,
 	logoName,
@@ -136,13 +139,17 @@ export function AgentAvatarVisual({
 	className,
 	loading,
 }: Readonly<AgentAvatarVisualProps>) {
+	const thirdPartyAvatarSrc = brandName && !vpkLogo && !logoName && providedAvatarSrc !== ROVO_LOGO_DATA_URI
+		? THIRD_PARTY_AVATAR_IMAGES[brandName]
+		: undefined;
+	const avatarSrc = thirdPartyAvatarSrc ?? providedAvatarSrc;
 	if (!avatarSrc && !vpkLogo && !logoName && !brandName && !fallbackText) return null;
 
+	const isRovoAvatar = vpkLogo === "rovo" || avatarSrc === ROVO_LOGO_DATA_URI;
+	const isSolidArtwork = Boolean(avatarSrc && SOLID_AVATAR_SOURCES.has(avatarSrc));
 	const isJiraCodingAgent = avatarSrc === JIRA_CODING_AGENT_GLYPH;
 	const isSecondPartyAgent = avatarSrc?.startsWith("/2p/") ?? false;
-	const isThirdPartyAgent = Boolean(brandName);
-	const isExternalAgent = isSecondPartyAgent || isThirdPartyAgent;
-	const isRovoAvatar = vpkLogo === "rovo" || avatarSrc === ROVO_LOGO_DATA_URI;
+	const isExternalAgent = isSecondPartyAgent || Boolean(brandName && !thirdPartyAvatarSrc);
 	const hasWhiteBackdrop = isExternalAgent || logoName === "atlassian" || isRovoAvatar || isJiraCodingAgent;
 	const shouldInsetImage = inset || isExternalAgent;
 	// Keep partner marks at the previous 50% ratio when the avatar is 32px.
@@ -157,7 +164,7 @@ export function AgentAvatarVisual({
 		<RovoColorIcon label="" size="xxsmall" className="size-5/8" />
 	) : logoName ? (
 		<AtlassianLogo label="" name={logoName} size={insetLogoSize} themeAware />
-	) : brandName ? (
+	) : brandName && !thirdPartyAvatarSrc ? (
 		<LogoThirdParty borderless label="" name={brandName} size={externalLogoSize}
 			artwork={codingVisual?.artwork} sizePx={codingVisual?.logoFrameSizePx}
 			className={sizePx >= 30 ? codingVisual?.logoClassName : undefined} />
@@ -165,14 +172,18 @@ export function AgentAvatarVisual({
 		<>
 			<AvatarImage
 				alt=""
-				className={cn(isJiraCodingAgent ? "size-3/4" : shouldInsetImage ? insetImageClassName : "size-full", "object-contain", className)}
+				className={cn(
+					isSolidArtwork ? "size-full" : isJiraCodingAgent ? "size-3/4" : shouldInsetImage ? insetImageClassName : "size-full",
+					isSolidArtwork ? "object-cover" : "object-contain",
+					className,
+				)}
 				loading={loading}
 				src={avatarSrc}
 			/>
-			{fallbackText ? <AvatarFallback>{fallbackText}</AvatarFallback> : null}
+			{fallbackText ? <AvatarFallback aria-hidden={label ? true : undefined}>{fallbackText}</AvatarFallback> : null}
 		</>
 	) : (
-		<AvatarFallback>{fallbackText}</AvatarFallback>
+		<AvatarFallback aria-hidden={label ? true : undefined}>{fallbackText}</AvatarFallback>
 	);
 
 	return (

@@ -2,7 +2,7 @@ import type { ComponentDetail } from "@/app/data/component-detail-types";
 
 export const JIRA_LIST_DETAIL: ComponentDetail = {
 	description:
-		"Jira list view with hierarchical work rows, editable fields, agent sessions, and sticky footer actions. The local Preview uses the saved Project Butter v2 List when available.",
+		"Jira list view with hierarchical work rows, editable fields, agent sessions, and sticky footer actions. The local preview opens the live Project Butter v2 List when connected.",
 	demoLayout: { previewHeight: "fit", examplesContentWidth: "bleed" },
 	importStatement: `import { JiraList } from "@/components/blocks/jira-list";`,
 	usage: `import { JiraList, type JiraListRowData } from "@/components/blocks/jira-list";

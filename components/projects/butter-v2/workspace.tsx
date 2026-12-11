@@ -2,8 +2,8 @@ import { headers } from "next/headers";
 
 import ButterV2 from "@/components/projects/butter-v2";
 import { ButterV2Frame } from "@/components/projects/butter-v2/frame";
-import { readButterV2Preview } from "@/components/projects/butter-v2/preview-server";
-import { isLocalButterV2Request, resolveButterV2FrameSrc, type ButterV2SearchParams } from "@/lib/butter-v2-runtime";
+import { readButterV2LivePreview, readButterV2Preview } from "@/components/projects/butter-v2/preview-server";
+import { getButterV2LiveRuntime, isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2LivePort, type ButterV2SearchParams } from "@/lib/butter-v2-runtime";
 
 interface ButterV2WorkspaceProps {
 	searchParams: Promise<ButterV2SearchParams>;
@@ -14,7 +14,9 @@ interface ButterV2WorkspaceProps {
 export async function ButterV2Workspace({ searchParams, projectHref, inCatalog }: Readonly<ButterV2WorkspaceProps>) {
 	const requestHeaders = process.env.NODE_ENV === "development" ? await headers() : null;
 	const isLocalDevelopment = requestHeaders !== null && isLocalButterV2Request(requestHeaders);
-	const runtimeSetting = isLocalDevelopment ? process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN : undefined;
+	const livePort = isLocalDevelopment ? resolveButterV2LivePort(process.env.VPK_BUTTER_V2_LIVE_PORT) : undefined;
+	const runtimeSetting = livePort ? getButterV2LiveRuntime(livePort)
+		: isLocalDevelopment ? process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN : undefined;
 	const frameSrc = runtimeSetting ? await resolveButterV2FrameSrc(runtimeSetting, await searchParams) : undefined;
 	if (frameSrc) {
 		return (
@@ -26,7 +28,8 @@ export async function ButterV2Workspace({ searchParams, projectHref, inCatalog }
 	}
 
 	const preview = isLocalDevelopment ? await readButterV2Preview(runtimeSetting) : undefined;
-	const canStartPreview = Boolean(preview?.gallery)
+	const live = await readButterV2LivePreview(livePort);
+	const canStartPreview = Boolean(livePort ? live : preview?.gallery)
 		&& (requestHeaders?.get("sec-fetch-site") !== "cross-site" || requestHeaders.get("sec-fetch-user") === "?1");
 	return (
 		<ButterV2

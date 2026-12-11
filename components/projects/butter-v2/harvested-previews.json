@@ -1,15 +1,18 @@
 [
 	{
 		"name": "Jira Work Item",
+		"live": true,
 		"directory": "work-item",
 		"script": "build:butter-work-item",
 		"routes": [
 			"/components/blocks/jira-work-item",
-			"/preview/blocks/jira-work-item"
+			"/preview/blocks/jira-work-item",
+			"/butter-v1"
 		]
 	},
 	{
 		"name": "Jira Board and List",
+		"live": true,
 		"directory": "board-list",
 		"script": "build:butter-board-list",
 		"routes": [
@@ -17,6 +20,15 @@
 			"/preview/blocks/jira-kanban",
 			"/components/blocks/jira-list",
 			"/preview/blocks/jira-list"
+		]
+	},
+	{
+		"name": "Project Butter v2",
+		"live": true,
+		"routes": [
+			"/butter-v2",
+			"/components/projects/butter-v2",
+			"/preview/projects/butter-v2"
 		]
 	}
 ]

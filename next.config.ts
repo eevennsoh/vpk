@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { createButterV2RuntimeRewrites, resolveButterV2RuntimeOrigin } from "./lib/butter-v2-runtime";
+import {
+	createButterV2RuntimeRewrites,
+	getButterV2LiveRuntime,
+	resolveButterV2LivePort,
+	resolveButterV2RuntimeOrigin,
+} from "./lib/butter-v2-runtime";
 import packageMetadata from "./package.json";
 import { DEV_STALE_OUTPUT_MAX_AGE_MS } from "./scripts/lib/next-dev-output.js";
 import { assertStaticExportThroughWrapper } from "./scripts/lib/static-export-guard.js";
@@ -11,8 +16,10 @@ assertStaticExportThroughWrapper();
 
 const projectRoot = process.cwd();
 const projectName = packageMetadata.name.replace(/^@[^/]+\//, "");
-const butterV2RuntimeOrigin = process.env.NODE_ENV === "development" && process.env.NEXT_OUTPUT !== "export"
-	? resolveButterV2RuntimeOrigin(process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN)
+const localDevelopment = process.env.NODE_ENV === "development" && process.env.NEXT_OUTPUT !== "export";
+const butterV2LivePort = localDevelopment ? resolveButterV2LivePort(process.env.VPK_BUTTER_V2_LIVE_PORT) : undefined;
+const butterV2RuntimeOrigin = localDevelopment
+	? resolveButterV2RuntimeOrigin(butterV2LivePort ? getButterV2LiveRuntime(butterV2LivePort) : process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN)
 	: undefined;
 const motionPlusAvailable = process.env.VPK_DISABLE_MOTION_PLUS !== "1"
 	&& existsSync(join(projectRoot, "node_modules/motion-plus/dist/react-entry.d.ts"));
@@ -57,6 +64,8 @@ const nextConfig: NextConfig = {
 	}),
 
 	experimental: {
+		// The live native server can spend longer transforming a module on its first load.
+		...(butterV2LivePort && { proxyTimeout: 120_000 }),
 		// VPK typechecks with native TypeScript 7, while Next uses the official
 		// TypeScript 6 compatibility API for tsconfig paths and plugin support.
 		useTypeScriptCli: false,

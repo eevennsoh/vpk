@@ -33,7 +33,7 @@
 3. If you need to start a server, use Protobox's `protobox://open-preview` action with the resolved `branch` query parameter. Build the URL with `URLSearchParams` and pass it as a single argument to the app opener. If Protobox is unavailable or the preview stalls, diagnose the server and follow the native workspace skill's standalone fallback. Launch from the selected checkout on a free loopback port. Use the URL the launcher reports and verify the new listener. Follow the native package manager and lockfile policy if dependencies need repair.
 4. Resolve the native entry and asset base from the router and emitted module URLs. A gallery may mount prototypes under `/prototypes/<native-slug>/…`. Preserve the native path, query, and fragment. For a VPK connection, match the native server base to the VPK mount if root-relative module URLs fall outside it.
 
-Butter's native Portal adapter recognizes optimized `@atlaskit_portal.js` files under `node_modules/.vite/deps/` inside the native repository. If an alternate cache produces `Unknown native Portal entry`, restore the default cache path and restart the native dev server.
+Butter's native Portal adapter recognizes optimized `@atlaskit_portal.js` files under `node_modules/.vite/deps/` inside the native repository. VPK's Butter runner uses a separate cache with that layout so it can run alongside other native previews. If you see `Unknown native Portal entry`, verify the cache path and its Portal entry before restarting.
 
 ## Switch the connected preview
 
@@ -85,9 +85,15 @@ For Butter, follow [the gallery build recipe](../../vpk-verify/features/butter-v
 
 ## Register harvested component previews
 
-When adding a VPK component preview that serves a native build, register its build in `components/projects/<vpk-slug>/harvested-previews.json`. Follow [Butter's registration](../../../../components/projects/butter-v2/harvested-previews.json). List every catalog and fullscreen route that uses the build under the same entry so one build refreshes them together.
+Register each local native preview in `components/projects/<vpk-slug>/harvested-previews.json`. A live registration has `name`, `"live": true`, and `routes` with the actual VPK URLs. Include the project, catalog, standalone, and gallery entries that share the connection. Add `directory` and `script` if that view also publishes a saved snapshot. Legacy saved-build-only entries use their build script on a normal refresh. Follow [Butter's registration](../../../../components/projects/butter-v2/harvested-previews.json).
 
-The build script takes the verified native checkout path as its first argument. It writes the versioned entry under `output/protobox/<vpk-slug>/<directory>/builds/<buildId>/index.html`, then publishes `latest.json` in that preview directory with `buildId`, `branch`, `revision`, and `buildIncludesUncommittedEdits`. Publish the record after a successful build so a failed refresh keeps the previous preview available. The pull workflow discovers these registrations and refreshes them together with the project preview.
+The normal refresh lists live routes for verification. For a requested saved snapshot, run `pnpm run refresh:protobox-previews <vpk-slug> <personal-checkout> --saved`. The build script takes the checkout path as its first argument, writes the versioned entry under `output/protobox/<vpk-slug>/<directory>/builds/<buildId>/index.html`, and publishes `latest.json` only after success.
+
+## Butter live previews
+
+Use the registered personal checkout for VPK. Keep a free loopback port in `VPK_BUTTER_V2_LIVE_PORT` in this VPK worktree's ignored `.env.development.local` (reuse the existing port if configured). With that setting, VPK starts the native dev server when needed. The Work Item and Agent activity gallery share the Work Item entry, Board and List each open on their named view, and Project Butter v2 uses the same server. Keep the saved-build configuration available for fallback.
+
+Verify every affected catalog or project route and its fullscreen view. The iframe should serve the same-origin `/prototypes/butter/` runtime and its `@vite/client` module. Check the named Board or List tab, a Work Item, and the actual changed behavior. After a cold start or Vite config restart, wait for dependency preparation to finish and retry the live route. Choose a saved snapshot explicitly with `?previewRuntime=saved` on a Butter block catalog or standalone preview when checking offline behavior.
 
 ## Compare team and VPK behavior
 

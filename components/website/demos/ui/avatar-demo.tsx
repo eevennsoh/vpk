@@ -535,6 +535,23 @@ export function AvatarDemoAgentTiers() {
 	);
 }
 
+export function AvatarDemoThirdPartyAgents() {
+	return (
+		<div className="flex flex-wrap items-center justify-center gap-6">
+			{([
+				{ name: "Canva", brandName: "canva" },
+				{ name: "Figma", brandName: "figma" },
+				{ name: "Slack", brandName: "slack" },
+			] as const).map(({ name, brandName }) => (
+				<div className="flex flex-col items-center gap-1.5" key={brandName}>
+					<AgentAvatarVisual brandName={brandName} label={`${name} agent`} sizePx={32} />
+					<span className="text-xs text-text-subtle">{name}</span>
+				</div>
+			))}
+		</div>
+	);
+}
+
 export function AvatarDemoCodingAgents() {
 	return (
 		<div className="flex flex-wrap items-center justify-center gap-6" data-coding-agent-avatars>

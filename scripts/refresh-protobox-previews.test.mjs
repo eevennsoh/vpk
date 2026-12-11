@@ -47,7 +47,7 @@ test("refreshes newly registered previews with the existing builds after a team 
 	git("add", "work-item.txt");
 	git("commit", "-qm", "Initial prototype");
 
-	const run = (slug = "example", env = {}) => execFileSync(process.execPath, [executable, slug, checkout], {
+	const run = (slug = "example", env = {}, ...flags) => execFileSync(process.execPath, [executable, slug, checkout, ...flags], {
 		cwd: root,
 		encoding: "utf8",
 		stdio: ["ignore", "pipe", "pipe"],
@@ -92,4 +92,21 @@ test("refreshes newly registered previews with the existing builds after a team 
 	assert.deepEqual(await snapshot("work-item"), before);
 	assert.equal((await snapshot("board")).buildIncludesUncommittedEdits, true);
 	assert.deepEqual((await calls()).slice(5).map(({ directory }) => directory), ["work-item", "board"]);
+
+	await writeFile(registration, JSON.stringify([
+		{ ...workItemPreview, live: true },
+		{ ...boardPreview, live: true },
+		{ name: "Live project", routes: ["/example"], live: true },
+	]));
+	const buildsBeforeLiveRefresh = await calls();
+	const liveRefresh = run();
+	assert.match(liveRefresh, /Work Item is registered for live preview from personal.*with local edits/u);
+	assert.match(liveRefresh, /Board is registered for live preview/u);
+	assert.match(liveRefresh, /Live project is registered for live preview/u);
+	assert.match(liveRefresh, /\/example/u);
+	assert.deepEqual(await calls(), buildsBeforeLiveRefresh);
+	assert.deepEqual(await snapshot("work-item"), before);
+
+	assert.match(run("example", {}, "--saved"), /Live project has no saved build registered/u);
+	assert.deepEqual((await calls()).slice(buildsBeforeLiveRefresh.length).map(({ directory }) => directory), ["work-item", "board"]);
 });

@@ -1,7 +1,5 @@
 "use client";
 
-import ButterPage from "@/components/projects/butter-v1/page";
+import dynamic from "next/dynamic";
 
-export default function ButterDemo() {
-	return <ButterPage />;
-}
+export default dynamic(() => import("@/components/projects/butter-v1/page"), { ssr: false });

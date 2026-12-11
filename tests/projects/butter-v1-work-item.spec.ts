@@ -4,6 +4,101 @@ import { activityHeaderTimeLabel } from "@/components/blocks/jira-work-item/proj
 
 const ACTIVITY_TIMESTAMP = '[data-slot="jira-activity-timestamp"]';
 
+test("Agent activity uses the Work Item catalog preview and supports gallery reset", async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.setViewportSize({ width: 1600, height: 1000 });
+	await page.goto(appUrl("/components/blocks/jira-work-item"), { waitUntil: "domcontentloaded" });
+	await expect(page.getByRole("heading", { name: "Jira Work Item", exact: true })).toBeVisible();
+	const nativeFrame = page.locator('iframe[aria-label="Project Butter v2 Work Item"]');
+	if (process.env.VPK_BUTTER_V2_E2E) await expect(nativeFrame).toBeVisible();
+	const nativeSrc = await nativeFrame.evaluateAll(([frame]) => frame?.getAttribute("src"));
+
+	await page.goto(appUrl("/butter-v1"), { waitUntil: "domcontentloaded" });
+	const tile = page.getByRole("button", { name: "Select Agent activity", exact: true });
+	await tile.press("Enter");
+	await expect(tile).toHaveAttribute("aria-pressed", "true");
+
+	const workItem = nativeSrc
+		? nativeFrame.contentFrame().getByRole("main", { name: "Work item full screen view", exact: true })
+		: page.getByRole("region", { name: "Work item R1S-14", exact: true });
+	if (nativeSrc) {
+		await expect(nativeFrame).toHaveAttribute("src", nativeSrc);
+	} else {
+		await expect(workItem.getByRole("region", { name: "Activity", exact: true })).toBeVisible();
+	}
+
+	const summary = workItem.getByRole("textbox", { name: "Work item summary", exact: true });
+	await expect(summary).toHaveText("Generate exterior lighting system design spec", { timeout: 15_000 });
+	await summary.fill("Review exterior lighting system design spec");
+	await summary.press("Enter");
+
+	await page.getByRole("button", { name: "Select Work item", exact: true }).click();
+	await expect(workItem).toBeHidden();
+	await tile.click();
+	await expect(summary).toHaveText("Review exterior lighting system design spec");
+
+	await page.getByRole("button", { name: "Reset", exact: true }).click();
+	await expect(summary).toHaveText("Generate exterior lighting system design spec", { timeout: 15_000 });
+});
+
+test("Activity agent lockups keep the portrait outside the 24px agent tile", async ({ page }) => {
+	test.skip(!process.env.VPK_BUTTER_WORK_ITEM_BUILD_E2E, "Requires a saved Butter Work Item build.");
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 1600, height: 1100 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(appUrl("/butter-v1"));
+	await page.getByRole("button", { name: "Select Agent activity", exact: true }).click();
+
+	const frame = page.frameLocator('iframe[aria-label="Project Butter v2 Work Item"]');
+	const lockups = frame.locator('.wip-thread-avatar [data-component="TeamEUAgentUserAvatar"]');
+	for (const name of ["Canva", "Claude", "Figma", "Codex", "Cursor"]) {
+		const lockup = lockups.and(frame.getByRole("group", { name: new RegExp(`^${name} with `, "u") })).first();
+		const agent = lockup.getByTestId("agent-user-dual-avatar-agent-target");
+		const logo = agent.locator("img");
+		const portrait = lockup.getByTestId("agent-user-dual-avatar-user-target");
+
+		await expect(logo).toHaveCSS("width", "24px");
+		await expect(logo).toHaveCSS("height", "24px");
+		await expect(logo).toHaveCSS("transform", "none");
+		await expect(agent).toHaveCSS("mask-image", /^radial-gradient/u);
+		await expect(portrait).toHaveCSS("box-shadow", "none");
+		await expect(portrait).toHaveCSS("right", "-2px");
+		await expect(portrait).toHaveCSS("bottom", "-2px");
+		await expect(portrait).toHaveCSS("width", "12px");
+		await expect(portrait).toHaveCSS("height", "12px");
+		await expect(lockup).toHaveCSS("width", "24px");
+		await expect(lockup).toHaveCSS("height", "24px");
+	}
+
+	const pinned = frame.locator('[data-reply-id="open-session-canva"]');
+	const thread = pinned.locator('xpath=ancestor::*[@data-component="ExploreWipActivityThread"][1]');
+	const composer = frame.locator('[data-component="ButterNextComposer"]');
+	await pinned.getByRole("button", { name: "Reply to Canva", exact: true }).press("Enter");
+	await composer.getByRole("combobox", { name: /^Add a comment/u }).fill("Please double-check the palette.");
+	await composer.getByRole("button", { name: "Add comment", exact: true }).click();
+
+	const share = thread.getByRole("button", { name: /^Share as comment\./u });
+	await expect(share).toBeVisible({ timeout: 18_000 });
+	const replyId = await share.locator("xpath=ancestor::*[@data-reply-id][1]").getAttribute("data-reply-id");
+	const response = thread.locator(`[data-reply-id="${replyId}"]`);
+	const lockup = response.getByTestId("agent-user-dual-avatar");
+	const logo = lockup.getByTestId("agent-user-dual-avatar-agent-target").locator("img");
+	const portrait = lockup.getByTestId("agent-user-dual-avatar-user-target");
+	await expect(lockup).toHaveAttribute("aria-label", "Canva");
+	await expect(portrait).toHaveCount(0);
+	const privateLogo = await logo.getAttribute("src");
+	await expect(logo).toHaveCSS("width", "24px");
+	await expect(logo).toHaveCSS("height", "24px");
+
+	await share.press("Enter");
+	await expect(lockup).toHaveAttribute("aria-label", /^Canva with /u);
+	await expect(logo).toHaveAttribute("src", privateLogo ?? "");
+	await expect(logo).toHaveCSS("width", "24px");
+	await expect(logo).toHaveCSS("height", "24px");
+	await expect(portrait).toHaveCSS("bottom", "-2px");
+});
+
 for (const motion of ["no-preference", "reduce"] as const) test(`activity updates expand and collapse with ${motion} motion`, async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: motion });
 	await page.goto(appUrl("/butter-v1"));

@@ -97,9 +97,14 @@ export const AVATAR_DETAIL: ComponentDetail = {
       },
       {
         title: "Agent tiers",
-        description: "Hexagon avatars for 1P Atlassian art, 2P partner marks, and 3P borderless glyphs.",
+        description: "Hexagon avatars for 1P Atlassian art, 2P partner marks, and 3P brand artwork.",
         demoSlug: "avatar-demo-agent-tiers",
       },
+		{
+			title: "3P agents",
+			description: "Hexagon avatars for Canva, Figma, and Slack agents.",
+			demoSlug: "avatar-demo-third-party-agents",
+		},
       {
         title: "Agent group",
         description: "Overlapping 16, 24, 32, and 40px hexagon avatars with transparent cutouts.",

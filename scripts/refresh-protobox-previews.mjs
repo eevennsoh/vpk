@@ -1,13 +1,17 @@
 import { execFileSync } from "node:child_process";
 import { access, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
 const vpkRoot = resolve(import.meta.dirname, "..");
-const [project, nativePath] = process.argv.slice(2);
+const { values, positionals: [project, nativePath, extra] } = parseArgs({
+	options: { saved: { type: "boolean" } },
+	allowPositionals: true,
+});
 const directoryName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-if (!directoryName.test(project ?? "") || !nativePath) {
-	throw new Error("Usage: pnpm run refresh:protobox-previews <project-slug> <personal-checkout>");
+if (!directoryName.test(project ?? "") || !nativePath || extra !== undefined) {
+	throw new Error("Usage: pnpm run refresh:protobox-previews <project-slug> <personal-checkout> [--saved]");
 }
 
 const manifestPath = join(vpkRoot, "components/projects", project, "harvested-previews.json");
@@ -39,10 +43,24 @@ if (manifest === undefined) {
 	const branch = git("branch", "--show-current");
 	const dirty = Boolean(git("status", "--porcelain"));
 
-	for (const { name, directory, script, routes } of previews) {
+	for (const { name, directory, script, routes, live } of previews) {
 		try {
-			if (!directoryName.test(directory) || !/^[a-z][a-z0-9:-]+$/u.test(script) || !Array.isArray(routes)) {
-				throw new Error(`Invalid build entry in ${manifestPath}`);
+			const hasSavedBuild = directory !== undefined || script !== undefined;
+			if (typeof name !== "string" || !name || !Array.isArray(routes) || !routes.length
+				|| routes.some((route) => typeof route !== "string" || !route.startsWith("/") || route.startsWith("//"))
+				|| (live !== undefined && typeof live !== "boolean")
+				|| (hasSavedBuild && (!directoryName.test(directory) || !/^[a-z][a-z0-9:-]+$/u.test(script)))
+				|| (!live && !hasSavedBuild)) {
+				throw new Error(`Invalid preview entry in ${manifestPath}`);
+			}
+			if (live && !values.saved) {
+				console.log(`${name} is registered for live preview from ${branch} at ${revision.slice(0, 11)}${dirty ? " with local edits" : ""}.`);
+				for (const route of routes) console.log(`  ${route}`);
+				continue;
+			}
+			if (!hasSavedBuild) {
+				console.log(`${name} has no saved build registered.`);
+				continue;
 			}
 			const output = join(vpkRoot, "output/protobox", project, directory);
 			const previous = await readPreview(output);

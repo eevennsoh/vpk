@@ -78,6 +78,12 @@ export const BUTTER_GALLERY_ITEMS: readonly GalleryItem[] = [
 		size: "landscape",
 	},
 	{
+		id: "agent-activity",
+		title: "Agent activity",
+		description: "Explore agent activity on a Project Butter v2 work item.",
+		size: "landscape",
+	},
+	{
 		id: "ai-suggestions",
 		title: "AI suggestions",
 		description: "Review Rovo suggestions for an empty work item.",
