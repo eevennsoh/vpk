@@ -123,6 +123,19 @@ test("streamed Claude tool arguments are assembled before declaring readiness", 
 	assert.equal(result.ok, true);
 });
 
+test("a streamed Claude reply that ends without the tool call reports why it stopped", async () => {
+	const events = [
+		{ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+		{ type: "message_delta", delta: { stop_reason: "max_tokens" } },
+		{ type: "message_stop" },
+	];
+	const result = await preflight({ app: "claude", model: "claude-sonnet-5-5" }, {
+		fetch: async () => new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("")),
+	});
+	assert.equal(result.code, "tool-round-trip");
+	assert.equal(result.stopReason, "max_tokens");
+});
+
 test("an error inside an HTTP 200 stream remains a failure with its actual cause", async () => {
 	const result = await preflight({ app: "codex", model: "claude-sonnet-5-5", key: "test-key" }, {
 		fetch: async () => new Response('data: {"type":"error","error":{"message":"tools: Tool names must be unique"}}\n\n'),
