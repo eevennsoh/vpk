@@ -43,6 +43,22 @@ test("buildAIGatewaySystemPrompt includes the AI Gateway Deferred Tool Protocol"
 	assert.match(systemPrompt, /\[End AI Gateway Deferred Tool Protocol\]/);
 });
 
+test("buildAIGatewaySystemPrompt says when to ask through the card instead of prose", () => {
+	const systemPrompt = buildAIGatewaySystemPrompt({
+		currentDate: "Thursday, May 14, 2026 at 10:30:00 AM AEST",
+	});
+	const protocol = systemPrompt.slice(
+		systemPrompt.indexOf("[AI Gateway Deferred Tool Protocol]"),
+		systemPrompt.indexOf("[End AI Gateway Deferred Tool Protocol]"),
+	);
+
+	assert.ok(protocol.includes("Use `ask_user_questions` whenever you would otherwise ask the user for something before you can do what they asked"));
+	assert.ok(protocol.includes("do not ask in prose"));
+	assert.ok(protocol.includes("When the request already has what you need, do it without a card."));
+	// The rule has to come before the format example it governs.
+	assert.ok(protocol.indexOf("do not ask in prose") < protocol.indexOf("```deferred-tool"));
+});
+
 test("buildAIGatewaySystemPrompt renders provided user name and current local time", () => {
 	const systemPrompt = buildAIGatewaySystemPrompt({
 		currentDate: "Thursday, May 14, 2026 at 10:30:00 AM AEST",
