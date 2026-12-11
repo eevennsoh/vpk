@@ -113,6 +113,39 @@ test("resolveRovoAppManagedRunRoute auto-plan triggers deterministic plan routin
 	);
 });
 
+test("resolveRovoAppManagedRunRoute routes an accepted plan by its marker, whatever the text says", async () => {
+	const { resolveRovoAppManagedRunRoute, stageTrace } = createHarness({
+		assessPromptComplexityForPlanMode: () => {
+			throw new Error("accepting a plan must not start another plan");
+		},
+		resolveRoutingDecision: async () => {
+			throw new Error("classifier should not run for an accepted plan");
+		},
+	});
+
+	// No document verb or noun here: the old text match would have missed this.
+	const result = await resolveRovoAppManagedRunRoute({
+		activeArtifact: null,
+		latestUserMessage: "Looks good, go ahead.",
+		recentHistory: [],
+		requestArtifactCreationRetry: false,
+		requestCreationMode: null,
+		requestIsPlanMode: false,
+		requestOrigin: "text",
+		requestPlanAccepted: true,
+		requestVoiceMetadata: null,
+		resolvedProvider: "openai",
+		signal: null,
+		stageTrace,
+		threadId: "thread-1",
+		workItemReportRequest: {},
+	});
+
+	assert.equal(result.autoPlanTriggered, false);
+	assert.equal(result.routingDecision.intent, "artifact_create");
+	assert.equal(result.routingDecision.reason, "plan_accepted");
+});
+
 test("resolveRovoAppManagedRunRoute skips auto-plan when plan mode is already active", async () => {
 	const { calls, marks, resolveRovoAppManagedRunRoute, stageTrace } = createHarness({
 		assessPromptComplexityForPlanMode: () => {

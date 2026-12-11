@@ -106,6 +106,18 @@ function createRovoAppArtifactToolRequestHandler({
 						provider: getNonEmptyString(requestBody.provider),
 						signal,
 						streamingArtifact,
+					}).catch((error) => {
+						// An accepted plan or an answered question still has its paused turn
+						// to go back to. When the decision itself fails, the answer goes there
+						// instead of the turn failing with the card left unanswered.
+						if (signal?.aborted || !getAnsweredCardToolCallId(requestBody)) {
+							throw error;
+						}
+						logger.warn(
+							"[FUTURE-CHAT] Artifact decision failed for an answered card; resuming its paused turn:",
+							error instanceof Error ? error.message : error,
+						);
+						return { action: "chat", title: null, kind: null, cancelStreaming: null };
 					});
 
 		// "clarify" means the request does not say what the document is about. No shell is

@@ -55,6 +55,30 @@ function getLatestUserMessageSource(messages) {
 	return null;
 }
 
+/**
+ * True when the newest user message is the plan card's Accept. The card marks the
+ * message itself, so this does not depend on the wording of the acceptance text.
+ */
+function isLatestUserMessagePlanAcceptance(messages) {
+	if (!Array.isArray(messages)) {
+		return false;
+	}
+
+	for (let index = messages.length - 1; index >= 0; index -= 1) {
+		const message = messages[index];
+		if (!message || message.role !== "user") {
+			continue;
+		}
+
+		return (
+			getNonEmptyString(message.metadata?.source) === "plan-approval-submit" &&
+			getNonEmptyString(message.metadata?.planApprovalDecision) === "auto-accept"
+		);
+	}
+
+	return false;
+}
+
 function createHiddenRovoAppUserMessage(messageId, text) {
 	const resolvedText = getNonEmptyString(text);
 	if (!resolvedText) {
@@ -132,5 +156,6 @@ module.exports = {
 	findRovoAppMessageById,
 	getLatestUserMessageSource,
 	getLatestVisibleUserMessage,
+	isLatestUserMessagePlanAcceptance,
 	resolveRovoAppDelegatedPrompt,
 };

@@ -61,6 +61,26 @@ test("plan mode wins before artifact retry", () => {
 	assert.equal(decision.reason, "plan_mode_active");
 });
 
+test("an accepted plan goes to the artifact route, and plan mode still wins", () => {
+	const created = resolveManagedRunDeterministicRouteDecision({ requestPlanAccepted: true });
+	assert.equal(created.intent, "artifact_create");
+	assert.equal(created.reason, "plan_accepted");
+	assert.equal(created.confidence, 1);
+
+	const updated = resolveManagedRunDeterministicRouteDecision({
+		activeArtifact: { id: "artifact-1" },
+		requestPlanAccepted: true,
+	});
+	assert.equal(updated.intent, "artifact_update");
+	assert.equal(updated.reason, "plan_accepted");
+
+	const planning = resolveManagedRunDeterministicRouteDecision({
+		requestIsPlanMode: true,
+		requestPlanAccepted: true,
+	});
+	assert.equal(planning.reason, "plan_mode_active");
+});
+
 test("artifact retry only routes to create when no active artifact exists", () => {
 	assert.equal(
 		resolveManagedRunDeterministicRouteDecision({

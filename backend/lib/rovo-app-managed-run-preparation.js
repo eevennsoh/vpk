@@ -2,6 +2,7 @@
 
 const {
 	createHiddenRovoAppUserMessage,
+	isLatestUserMessagePlanAcceptance,
 	resolveRovoAppDelegatedPrompt,
 } = require("./rovo-app-message-helpers");
 const {
@@ -179,6 +180,7 @@ function createRovoAppManagedRunRequestPreparer({
 
 		const requestIsPlanMode = requestBody.isPlanMode === true;
 		delete requestBody.isPlanMode;
+		const requestPlanAccepted = isLatestUserMessagePlanAcceptance(requestMessages);
 		const requestCreationMode =
 			requestBody.creationMode === "agent" || requestBody.creationMode === "skill"
 				? requestBody.creationMode
@@ -206,6 +208,7 @@ function createRovoAppManagedRunRequestPreparer({
 			requestIsPlanMode,
 			requestMessages,
 			requestOrigin,
+			requestPlanAccepted,
 			requestVoiceMetadata,
 			resolvedProvider,
 			streamingArtifact,
