@@ -317,3 +317,59 @@ test("syncRovoAppThreadSessionFromCurrentPort falls back to ensure when current 
 		],
 	]);
 });
+
+test("a finished turn records the message it covered against the session that ran it", async () => {
+	const { calls, sync } = createHarness({
+		threads: [["thread-1", { id: "thread-1", sessionId: "current-session", sessionMode: "persistent" }]],
+		getCurrentRovoSessionResult: { sessionId: "current-session" },
+	});
+
+	const result = await sync.syncRovoAppThreadSessionFromCurrentPort("thread-1", 8002, {
+		seenMessageId: "u2",
+	});
+
+	assert.deepEqual(result.sessionReplayCursor, { sessionId: "current-session", messageId: "u2" });
+	assert.deepEqual(calls.at(-1), [
+		"updateThread",
+		"thread-1",
+		{
+			sessionId: "current-session",
+			sessionMode: "persistent",
+			sessionReplayCursor: { sessionId: "current-session", messageId: "u2" },
+		},
+	]);
+});
+
+test("a finished turn skips the update when the session and the covered message are unchanged", async () => {
+	const { calls, sync } = createHarness({
+		threads: [[
+			"thread-1",
+			{
+				id: "thread-1",
+				sessionId: "current-session",
+				sessionMode: "persistent",
+				sessionReplayCursor: { sessionId: "current-session", messageId: "u2" },
+			},
+		]],
+		getCurrentRovoSessionResult: { sessionId: "current-session" },
+	});
+
+	await sync.syncRovoAppThreadSessionFromCurrentPort("thread-1", 8002, { seenMessageId: "u2" });
+
+	assert.equal(calls.some(([name]) => name === "updateThread"), false);
+});
+
+test("a turn that names no covered message leaves the cursor out of the update", async () => {
+	const { calls, sync } = createHarness({
+		threads: [["thread-1", { id: "thread-1", sessionId: "old-session", sessionMode: "persistent" }]],
+		getCurrentRovoSessionResult: { sessionId: "current-session" },
+	});
+
+	await sync.syncRovoAppThreadSessionFromCurrentPort("thread-1", 8002, {});
+
+	assert.deepEqual(calls.at(-1), [
+		"updateThread",
+		"thread-1",
+		{ sessionId: "current-session", sessionMode: "persistent" },
+	]);
+});
