@@ -1,6 +1,6 @@
 ---
 name: vpk-protobox
-description: Connect Protobox projects to VPK, troubleshoot previews, add synced native component or design previews with --add, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.
+description: Connect Protobox projects to VPK, troubleshoot previews and hot reload, add synced native component or design previews with --add, implement a VPK design in the native source with --match, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.
 metadata:
   validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs scripts/refresh-protobox-previews.test.mjs
 ---
@@ -40,6 +40,16 @@ Save the working connection under ignored `output/protobox/<vpk-slug>/connection
 ## Add a component or design preview
 
 Use `vpk-protobox --add` with the Protobox component, view, or design state to bring into VPK. Accept a native preview URL, a named view, or a target identified from the conversation. Follow [Add a native component preview](references/add-component-preview.md) to wire the VPK entry to the native renderer, register its build, and verify the initial preview. Registration is part of `--add` so later `--pull` runs refresh it automatically.
+
+## Iterate on native changes
+
+Edit the native source in the registered personal checkout and watch the connected VPK project route. A live dev runtime hot-reloads the frame on save, so the loop needs no build and no reload. [Check hot reload](references/setup-preview.md#check-hot-reload) once per session, before the first edit.
+
+Harvested component previews are built snapshots. Refresh them on `--pull` or when the user asks for one, and use the live project route for each edit in between.
+
+## Match a VPK design
+
+Use `vpk-protobox --match` when a VPK component, block, or route is the design the native prototype should follow. Follow [Match a VPK design in the native source](references/match-vpk-design.md) to implement it in the registered personal checkout in the native project's own idiom and compare the two side by side. The native checkout remains the only owner of the prototype's code.
 
 ## Pull team changes
 

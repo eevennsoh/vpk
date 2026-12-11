@@ -66,7 +66,18 @@ vpk_root="$(git rev-parse --show-toplevel)"
 )
 ```
 
-The helper listens on IPv4 loopback and prints its actual origin. Use that origin plus the native entry path as the VPK runtime setting. Use `--port` when the local setup already reserves a free port for the relay. After restarting VPK, check that the relay is still listening and repeat the failing module request through VPK. The relay forwards HTTP. Reload after source changes when the hot-reload connection is unavailable.
+The helper listens on IPv4 loopback and prints its actual origin. Use that origin plus the native entry path as the VPK runtime setting. Use `--port` when the local setup already reserves a free port for the relay. After restarting VPK, check that the relay is still listening and repeat the failing module request through VPK. The relay forwards HTTP requests and the hot-reload WebSocket under the same prefixes.
+
+## Check hot reload
+
+With a live dev runtime, a saved native edit should appear in the VPK frame without a reload. Vite's client opens a WebSocket on the VPK origin, Next forwards it along the same rewrite as the modules, and the relay passes it to the dev server.
+
+Vite listens for that socket on the mount itself, such as `/prototypes/butter/`. Next redirects a path that ends in a slash, and a socket handshake cannot follow a redirect. The relay therefore rewrites the `socketHost` line of `/@vite/client` to `<mount>/__vite-relay-hmr` and maps that path back to the mount.
+
+1. Save a small visible change in the selected checkout and watch the frame. Revert it after the check. A frame that updates only after a manual reload has lost the socket.
+2. Find the hop that drops it. Read `wsToken` from the dev server's `/@vite/client` module. Request a WebSocket upgrade with the `vite-hmr` protocol and that value as the `token` query parameter: on the dev origin at `<mount>/`, then on the relay origin and the VPK origin at `<mount>/__vite-relay-hmr`. A healthy hop answers `101` and sends `{"type":"connected"}`.
+3. Check that `/@vite/client` fetched through VPK names `__vite-relay-hmr` in its `socketHost` line. If a Vite upgrade changed that line, update `viteClientSocketPath` in the relay helper and its test.
+4. A relay started from an older copy of the helper leaves the handshake hanging. Stop that relay by its PID and start the current helper on the same `--port`, so the VPK runtime setting and rewrites stay valid. Then reload the frame once to reconnect.
 
 ## Check what the user sees
 
