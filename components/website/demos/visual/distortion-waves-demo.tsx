@@ -5,6 +5,7 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { GUI } from "@/components/utils/gui";
 import {
 	DEFAULT_DISTORTION_WAVE_CONFIG,
+	DISTORTION_WAVE_APPEARANCE_OPTIONS,
 	DISTORTION_WAVE_LIVE_OPTIONS,
 	DISTORTION_WAVE_PALETTE_OPTIONS,
 	DISTORTION_WAVE_REDUCED_MOTION_OPTIONS,
@@ -38,6 +39,7 @@ function toWaveProps(config: DistortionWaveControlConfig): DistortionWaveSceneWa
 
 	return {
 		waveStyle: config.style,
+		appearance: config.appearance,
 		palette,
 		scrub: config.scrubEnabled ? config.scrub : null,
 		live: LIVE_VALUES[config.live],
@@ -79,6 +81,15 @@ function DistortionWaveControls({
 						style: getDistortionWaveStyleDefaults(type),
 					}))}
 					valueKeys="type"
+				/>
+				<GUI.Select
+					id="distortion-wave-appearance"
+					label="Appearance"
+					value={config.appearance}
+					defaultValue={DEFAULT_DISTORTION_WAVE_CONFIG.appearance}
+					options={DISTORTION_WAVE_APPEARANCE_OPTIONS}
+					onChange={(appearance) => setConfig((current) => ({ ...current, appearance }))}
+					valueKeys="appearance"
 				/>
 				<GUI.Select
 					id="distortion-wave-palette"
