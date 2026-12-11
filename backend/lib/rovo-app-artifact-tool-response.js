@@ -6,6 +6,7 @@ const {
 } = require("./rovo-app-artifact-kind");
 const { deriveRovoAppArtifactDeltaType } = require("./rovo-app-artifact-generation");
 const {
+	createCodeFenceDeltaFilter,
 	generateAndPersistRovoAppArtifact: defaultGenerateAndPersistRovoAppArtifact,
 } = require("./rovo-app-artifact-runner");
 const { createRouteDecisionPart } = require("./route-decision");
@@ -109,6 +110,9 @@ function createRovoAppArtifactToolResponseStreamer({
 				});
 
 				const deltaType = deriveRovoAppArtifactDeltaType(artifactDocument.kind);
+				const toPreviewDelta = deltaType === "data-codeDelta"
+					? createCodeFenceDeltaFilter()
+					: (delta) => delta;
 				const {
 					contentToPersist,
 					persistedArtifactDocument,
@@ -144,11 +148,14 @@ function createRovoAppArtifactToolResponseStreamer({
 							backendPreference: artifactBackendPreference,
 							signal,
 							onTextDelta: (delta) => {
-								writer.write({
-									type: deltaType,
-									data: delta,
-									transient: true,
-								});
+								const previewDelta = toPreviewDelta(delta);
+								if (previewDelta) {
+									writer.write({
+										type: deltaType,
+										data: previewDelta,
+										transient: true,
+									});
+								}
 								if (typeof onTextDelta === "function") {
 									onTextDelta(delta);
 								}

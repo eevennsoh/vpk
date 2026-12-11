@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const {
+	createCodeFenceDeltaFilter,
 	generateAndPersistRovoAppArtifact,
 	normalizeGeneratedArtifactContent,
 	resolvePersistedRovoAppArtifactTitle,
@@ -266,6 +267,32 @@ test("normalizeGeneratedArtifactContent unwraps code that is one fenced block", 
 
 	assert.equal(content.startsWith("// app/delivery-dashboard/page.tsx"), true);
 	assert.equal(content.includes("```"), false);
+});
+
+function streamThroughFenceFilter(deltas) {
+	const filter = createCodeFenceDeltaFilter();
+	return deltas.map((delta) => filter(delta)).join("");
+}
+
+test("streamed code is passed on without its opening and closing fence", () => {
+	assert.equal(
+		streamThroughFenceFilter(["``", "`tsx\nexport const a", " = `x`;\n", "export const b = 2;", "\n``", "`\n"]),
+		"export const a = `x`;\nexport const b = 2;",
+	);
+});
+
+test("streamed code that is not fenced is passed on unchanged apart from a trailing newline", () => {
+	assert.equal(
+		streamThroughFenceFilter(["const a", " = 1;\n\n", "const b = 2;\n"]),
+		"const a = 1;\n\nconst b = 2;",
+	);
+});
+
+test("a fence between two files reaches the preview once more text follows it", () => {
+	assert.equal(
+		streamThroughFenceFilter(["```tsx\nconst a = 1;\n```\n", "\n```css\n.a {}\n```"]),
+		"const a = 1;\n```\n\n```css\n.a {}",
+	);
 });
 
 test("normalizeGeneratedArtifactContent leaves several fenced files as they are", () => {
