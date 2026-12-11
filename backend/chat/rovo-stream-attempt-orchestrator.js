@@ -1,6 +1,12 @@
 "use strict";
 
 const {
+	synthesiseDeferredToolResponseFromClarification,
+} = require("../lib/deferred-clarification");
+const { getPausedToolCallParts } = require("../lib/rovo-paused-tool-calls");
+const { getNonEmptyString } = require("../lib/shared-utils");
+const { autoResumePausedToolCallParts } = require("./rovo-deferred-tool-events");
+const {
 	runFreshRovoStreamTurn,
 } = require("./rovo-fresh-stream-turn");
 const {
@@ -243,6 +249,48 @@ function buildRovoStreamCommonOptions({
 	};
 }
 
+/**
+ * The answer to a paused question, as the result of its tool call. Serve runs an
+ * ALLOWED call whatever the resume decided, so it can re-issue an answered question
+ * as a deferred request; this is what answers that request. Null when the paused
+ * call is not a question, or was dismissed (there is no answer to return).
+ */
+function buildPausedClarificationDeferredResult({
+	adaptClarificationAnswersForToolContract,
+	clarificationSubmission,
+	pausedToolCallRecord,
+} = {}) {
+	if (
+		pausedToolCallRecord?.kind !== "clarification" ||
+		!clarificationSubmission ||
+		clarificationSubmission.status === "dismissed"
+	) {
+		return null;
+	}
+	return synthesiseDeferredToolResponseFromClarification(
+		clarificationSubmission,
+		pausedToolCallRecord.toolCallId,
+		adaptClarificationAnswersForToolContract,
+	);
+}
+
+/**
+ * With the result in hand, Serve pauses once more at the same call before applying
+ * it. That pause is the answered question, not a new one, so it is let through
+ * instead of raising the card again.
+ */
+function passAnsweredCallPause(onPausedToolCalls, answeredToolCallId) {
+	return async (pauseEvent) => {
+		const pausedParts = getPausedToolCallParts(pauseEvent?.rawEvent);
+		const isAnsweredCall =
+			pausedParts.length > 0 &&
+			pausedParts.every((part) => getNonEmptyString(part?.tool_call_id) === answeredToolCallId);
+		return isAnsweredCall
+			? autoResumePausedToolCallParts(pausedParts, pauseEvent.control)
+			: onPausedToolCalls(pauseEvent);
+	};
+}
+
 function createRovoStreamAttemptRunner({
 	runFreshRovoStreamTurnFn = runFreshRovoStreamTurn,
 	runPausedRovoToolContinuationFn = runPausedRovoToolContinuation,
@@ -283,7 +331,14 @@ function createRovoStreamAttemptRunner({
 		}
 
 		if (pausedToolCallRecord) {
-			await runPausedRovoToolContinuationFn({
+			const deferredToolResult = buildPausedClarificationDeferredResult({
+				adaptClarificationAnswersForToolContract:
+					options.adaptClarificationAnswersForToolContract,
+				clarificationSubmission: options.clarificationSubmission,
+				pausedToolCallRecord,
+			});
+			const continuation = await runPausedRovoToolContinuationFn({
+				deferredToolResult,
 				adaptClarificationAnswersForToolContract:
 					options.adaptClarificationAnswersForToolContract,
 				approvalSubmission: options.approvalSubmission,
@@ -306,6 +361,33 @@ function createRovoStreamAttemptRunner({
 				runId: options.runId ?? options.stageTrace?.requestId,
 				streamCommonOptions,
 				threadId: options.threadId,
+			});
+			if (!continuation?.reissuedAsDeferred) {
+				return;
+			}
+			// Serve ran the question instead of taking the answer from the resume, and
+			// ended the turn on the same request. The answer goes back as its result.
+			options.logger?.info?.("[CHAT-SDK] Answered question came back as a deferred request; sending its result", {
+				threadId: options.threadId,
+				toolCallId: pausedToolCallRecord.toolCallId,
+			});
+			await runFreshRovoStreamTurnFn({
+				activeAttemptMessage: { message: deferredToolResult, enableDeepPlan: false },
+				rovoCancelChat: options.rovoCancelChat,
+				rovoResumeToolCalls: options.rovoResumeToolCalls,
+				// Same port, no session restore: the pending request lives only in the
+				// session Serve holds in memory, and restoring the saved one drops it.
+				streamCommonOptions: {
+					...streamCommonOptions,
+					port: pausedToolCallRecord.port,
+					portHandle: pausedToolCallRecord.handle,
+					sessionId: undefined,
+					onPausedToolCalls: passAnsweredCallPause(
+						streamCommonOptions.onPausedToolCalls,
+						pausedToolCallRecord.toolCallId,
+					),
+				},
+				streamViaRovo: options.streamViaRovo,
 			});
 			return;
 		}

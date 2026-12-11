@@ -99,6 +99,59 @@ test("runPausedRovoToolContinuation resumes, replays, and releases on success", 
 	assert.equal(releaseCount, 1);
 });
 
+test("runPausedRovoToolContinuation keeps the port when Serve re-issues the answered question", async () => {
+	const replayDecisions = [];
+	let settleCount = 0;
+	const pausedToolCallRecord = createPausedRecord({
+		handle: {
+			settleLease() {
+				settleCount += 1;
+				return true;
+			},
+		},
+	});
+	const common = {
+		adaptClarificationAnswersForToolContract: () => ({}),
+		buildClarificationResumeDecision: ({ clarificationToolCallId }) => ({
+			tool_call_id: clarificationToolCallId,
+			deny_message: "the answers",
+		}),
+		buildClarificationResumeDenyMessage: () => "the answers",
+		clarificationSubmission: { answers: { choice: "A" } },
+		deferredToolResult: { tool_call_id: "paused-tool-1", result: { Choice: ["A"] } },
+		getPausedToolCallHandled: () => false,
+		hasPausedClarificationToolCall: true,
+		logger: { info() {} },
+		pausedToolCallRecord,
+		rovoCancelChat: async () => {
+			throw new Error("cancel should not run");
+		},
+		rovoResumeToolCalls: async () => {},
+		streamCommonOptions: { onTextDelta() {} },
+	};
+
+	const reissued = await runPausedRovoToolContinuation({
+		...common,
+		replayViaRovo: async (options) => {
+			replayDecisions.push(options.replayDecisions.deferredResultIds);
+			return { reissuedToolCallIds: ["paused-tool-1"] };
+		},
+	});
+
+	// The caller answers on this port, so the lease is not ended here.
+	assert.deepEqual(reissued, { reissuedAsDeferred: true });
+	assert.deepEqual(replayDecisions, [["paused-tool-1"]]);
+	assert.equal(settleCount, 0);
+
+	const finished = await runPausedRovoToolContinuation({
+		...common,
+		replayViaRovo: async () => ({ reissuedToolCallIds: [] }),
+	});
+
+	assert.deepEqual(finished, { reissuedAsDeferred: false });
+	assert.equal(settleCount, 1);
+});
+
 test("runPausedRovoToolContinuation cancels and releases when replay fails", async () => {
 	const cancelCalls = [];
 	let releaseCount = 0;
