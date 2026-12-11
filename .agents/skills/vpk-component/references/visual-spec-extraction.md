@@ -2,11 +2,11 @@
 
 The `atlas ads` CLI returns API-level information (props, variants, usage) but **not** precise CSS values. For pixel-accurate enrichment (padding, border-radius, height, font-size, etc.), use the following methods in priority order.
 
-> **Critical rule — never guess CSS values from token names:** Token names like `radius.small`, `radius.medium`, etc. do not reliably map to the actual computed pixel values used by ADS components. For example, ADS Button uses `border-radius: 6px` (`rounded-md`), not `rounded-sm` (4px) or `rounded-lg` (8px). The only reliable source is `getComputedStyle()` on the live `atlassian.design` examples page. **Always extract before coding — never assume.**
+> **Measure CSS values; do not derive them from token names.** Token names like `radius.small` and `radius.medium` do not reliably map to the computed pixel values ADS components use. For example, ADS Button uses `border-radius: 6px` (`rounded-md`), not `rounded-sm` (4px) or `rounded-lg` (8px). The reliable source is `getComputedStyle()` on the live `atlassian.design` examples page, so extract before coding.
 
-## Method 1 (Mandatory): Computed style extraction from atlassian.design example pages
+## Method 1 (required for visual parity): Computed style extraction from atlassian.design example pages
 
-Navigate to the component's example page on `atlassian.design` using `/agent-browser`, then use `npx agent-browser eval` to read `window.getComputedStyle()` on the rendered DOM element. This step is **mandatory** — do not skip it or substitute with token documentation lookups.
+Navigate to the component's example page on `atlassian.design` using `/agent-browser`, then use `npx agent-browser eval` to read `window.getComputedStyle()` on the rendered DOM element. Token documentation lookups do not replace this step.
 
 URL pattern:
 ```

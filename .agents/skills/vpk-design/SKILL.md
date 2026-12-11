@@ -5,7 +5,7 @@ description: "Use this skill whenever the user hands you a visual design referen
 
 # VPK Design
 
-> Translate Figma designs into production-ready VPK code using parallel agents for extraction, implementation, and validation.
+> Translate Figma designs into production-ready VPK code: extract the design spec, implement it, and validate the result against Figma.
 
 ## Quick Start
 
@@ -53,36 +53,17 @@ For an asset inventory/export request:
 
 ---
 
-## Architecture: 3-Agent Pipeline
+## Optional phase agents
 
-This skill orchestrates three specialized agents:
+Three repo-local agent prompts in `.agents/agents/` can run the phases below:
 
-| Agent                    | Role                                    | Model  | Runs              |
-| ------------------------ | --------------------------------------- | ------ | ----------------- |
-| `vpk-agent-extractor`   | Extract design specs, map to ADS tokens | light/fast | First             |
-| `vpk-agent-implementer` | Implement component using spec          | coding     | After extractor   |
-| `vpk-agent-validator`   | Visual comparison against Figma         | light/fast | After implementer |
+| Agent | Phase | Model |
+| --- | --- | --- |
+| `vpk-agent-extractor` | Extract design specs and map them to ADS tokens | light/fast |
+| `vpk-agent-implementer` | Implement the component from the spec | coding |
+| `vpk-agent-validator` | Compare the result with Figma, including geometry | light/fast |
 
-### Why Parallel Agents?
-
-1. **Eliminates token mismatches** — Extractor maps ALL values before implementation
-2. **Separation of concerns** — Each agent has a single responsibility
-3. **Automatic validation** — No implementation ships without visual verification
-4. **Faster iteration** — Validator catches issues immediately
-
----
-
-## Choosing the Right Approach
-
-Not every Figma design requires the full 3-agent pipeline. Choose the approach based on scope:
-
-| Scenario | Approach | Why |
-|---|---|---|
-| **New component from scratch** | Full 3-agent pipeline | Comprehensive extraction, implementation, and validation |
-| **Targeted update to existing component** | Direct implementation | Read Figma screenshot → diff against current code → apply changes directly. Faster, less overhead. |
-| **Multiple components or full page** | 3-agent pipeline or parallel direct | Use agents when extraction complexity warrants it |
-
-**When to skip the pipeline:** If the Figma node shows a single component with < 5 differences from the current code, implement directly. Take a Figma screenshot, read the current code, identify differences, and apply them.
+The phases run in order and each needs the previous phase's output, so delegating them adds a sub-agent's start-up reading to every phase without running anything in parallel. Delegate a phase when it is large enough to repay that, such as spec extraction for a full page, or when several independent components can be built at the same time. For a targeted update, or a single component with < 5 differences from the current code, run the phases yourself with the same prompts: take the Figma screenshot, read the current code, list every difference, and apply them. The extraction requirements, implementation rules and validation checks below apply whoever runs a phase.
 
 ---
 
@@ -240,17 +221,6 @@ symlinked into provider-specific surfaces such as `.claude/agents/`:
 - `vpk-agent-extractor.md` — Design extraction specialist
 - `vpk-agent-implementer.md` — Implementation specialist
 - `vpk-agent-validator.md` — Visual validation specialist
-
----
-
-## Comparison to Single-Agent Approach
-
-| Aspect         | Single Agent        | 3-Agent Pipeline            |
-| -------------- | ------------------- | --------------------------- |
-| Token accuracy | Often misses values | Extracts ALL values first   |
-| Validation     | Manual or skipped   | Automatic visual comparison |
-| Fix iteration  | User catches issues | Validator catches issues    |
-| Separation     | All in one          | Clear responsibilities      |
 
 ---
 

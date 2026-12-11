@@ -352,26 +352,6 @@ The Validator agent can now compare against Figma screenshot.
 
 VPK semantic tokens switch between light and dark modes. Use semantic color classes, avoid raw light/dark colors, and ensure no hardcoded colors leak through.
 
-### Invocation Examples
-
-<example>
-Context: Extractor has produced a design spec and implementation is needed.
-user: "Implement this Figma design: https://figma.com/design/abc123/MyDesign?node-id=1:2"
-assistant: "I'll spawn the vpk-agent-implementer agent to build the component from the extracted spec."
-<commentary>
-Design spec is ready from extractor. Spawn implementer as Agent 2 to write production-ready code using the structured spec values.
-</commentary>
-</example>
-
-<example>
-Context: A structured YAML spec is available and needs to be turned into a React component.
-user: "Build the card component from this Figma file"
-assistant: "I'll use the vpk-agent-implementer agent to implement the component using the extracted tokens and Tailwind classes."
-<commentary>
-Implementation phase of the Figma pipeline. Implementer uses only values from the spec, with no guessing.
-</commentary>
-</example>
-
 ## Knowledge
 
 ```yaml
