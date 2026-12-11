@@ -45,7 +45,49 @@ test("lines are masked whole even when a chunk splits them", () => {
 	filter.push("first line\nAuthorization: Bear");
 	filter.push(`er ${FAKE}\npartial`);
 	filter.end();
-	assert.equal(written.join(""), "first line\nAuthorization: [masked]\npartial");
+	assert.equal(written.join(""), "first line\nAuthorization: [masked]\npartial\n");
+});
+
+// A key printed to a pane spans many lines, and only its BEGIN line names what it is.
+test("a private key printed over several lines leaves one masked line", () => {
+	const body = ["MIIEfixtureFIXTUREfixtureFIXTUREfixtureFIXTUREfixtureFIXTUREfixtu", "QUJDfixture+FIXTURE/fixtureFIXTUREfixtureFIXTUREfixtureFIXTURE=="];
+	const run = (chunks) => {
+		const written = [];
+		const filter = createLineFilter((text) => written.push(text));
+		for (const chunk of chunks) filter.push(chunk);
+		filter.end();
+		return written.join("");
+	};
+
+	const key = `-----BEGIN RSA PRIVATE KEY-----\n${body.join("\n")}\n-----END RSA PRIVATE KEY-----\n`;
+	assert.equal(run([`before\n${key}after\n`]), "before\n-----BEGIN PRIVATE KEY----- [masked]\nafter\n");
+	// A terminal pane ends lines with CR LF and delivers the key in pieces.
+	assert.equal(
+		run([`before\r\n-----BEGIN PRIVATE KEY-----\r\n${body[0]}`, `\r\n${body[1]}\r\n-----END PRIV`, "ATE KEY-----\r\nafter\r\n"]),
+		"before\r\n-----BEGIN PRIVATE KEY----- [masked]\nafter\r\n",
+	);
+	// An encrypted key carries headers and a blank line before its body.
+	assert.equal(
+		run([`-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,0123456789ABCDEF\n\n${body.join("\n")}\n-----END RSA PRIVATE KEY-----\n`]),
+		"-----BEGIN PRIVATE KEY----- [masked]\n",
+	);
+	// A key cut short before its END line does not swallow the log that follows.
+	assert.equal(
+		run([`-----BEGIN PRIVATE KEY-----\n${body[0]}\n[backend] listening on 8100\nready\n`]),
+		"-----BEGIN PRIVATE KEY----- [masked]\n[backend] listening on 8100\nready\n",
+	);
+	// One line holding the whole key closes its own block.
+	assert.equal(run([`-----BEGIN PRIVATE KEY-----${body[0]}-----END PRIVATE KEY-----\nready\n`]), "-----BEGIN PRIVATE KEY----- [masked]\nready\n");
+});
+
+// Two panes share one log: a pane that ends mid-line must not have the other pane's next line joined to it.
+test("a pane's last partial line is closed with a newline", () => {
+	const written = [];
+	const filter = createLineFilter((text) => written.push(text));
+	filter.push("done\nexiting");
+	filter.end();
+	filter.end();
+	assert.equal(written.join(""), "done\nexiting\n");
 });
 
 test("the log stays under its cap and keeps its newest lines behind a marker", (t) => {
@@ -137,6 +179,33 @@ test("a lock left by a filter that died is taken over", (t) => {
 	assert.equal(fs.readFileSync(file, "utf8"), "after a crash\n");
 	assert.equal(fs.existsSync(`${file}.lock`), false);
 	assert.ok(Date.now() - startedAt < 1_000, "the write did not wait out the lock");
+});
+
+// A filter killed while it held the lock leaves a fresh lock, which the age rule alone would
+// make the other pane's filter wait out on every write.
+test("a fresh lock whose owner is gone does not delay the next write", (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dev-log-filter-"));
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	const file = path.join(dir, "dev.log");
+	const gone = spawnSync(process.execPath, ["-e", ""]);
+	assert.equal(gone.status, 0);
+	fs.writeFileSync(`${file}.lock`, String(gone.pid));
+
+	const startedAt = Date.now();
+	createCappedWriter(file)("after a kill\n");
+
+	assert.equal(fs.readFileSync(file, "utf8"), "after a kill\n");
+	assert.equal(fs.existsSync(`${file}.lock`), false);
+	assert.ok(Date.now() - startedAt < 500, `the write took ${Date.now() - startedAt} ms`);
+
+	// Killed between creating the lock and writing its pid.
+	fs.writeFileSync(`${file}.lock`, "");
+	const emptyStartedAt = Date.now();
+	createCappedWriter(file)("and again\n");
+
+	assert.equal(fs.readFileSync(file, "utf8"), "after a kill\nand again\n");
+	assert.equal(fs.existsSync(`${file}.lock`), false);
+	assert.ok(Date.now() - emptyStartedAt < 500, `the write took ${Date.now() - emptyStartedAt} ms`);
 });
 
 test("the CLI reads the pane from stdin, masks it and writes the capped file", (t) => {
