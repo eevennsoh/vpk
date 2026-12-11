@@ -130,8 +130,7 @@ test("Claude's status change sits between the acknowledgment and the later PR re
 	assert.equal(document.querySelectorAll('[data-jira-activity-entry-id="merchant-status-journey-session"]').length, 1);
 	const disclosure = thread?.querySelector("[data-jira-activity-replies-disclosure] button");
 	assert.equal(disclosure?.textContent.trim(), "Show less", "the thread opens with every reply");
-	disclosure?.click();
-	await new Promise((resolve) => setTimeout(resolve, 50));
+	await view.click(disclosure);
 	// The journey thread is pinned, so Show less folds the whole story: both replies and the status change between them.
 	assert.equal(disclosure?.textContent.trim().startsWith("Show 3 more"), true, `the fold counts every nested item, got "${disclosure?.textContent}"`);
 	await view.unmount();
@@ -152,8 +151,7 @@ test("a status change trailing the last reply keeps the thread line running down
 		}` });
 	const thread = document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
 	const disclosure = thread?.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]');
-	disclosure?.click();
-	await new Promise((resolve) => setTimeout(resolve, 50));
+	if (disclosure) await view.click(disclosure);
 	const replies = [...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
 	const last = replies.at(-1);
 	assert.ok(last?.textContent.includes("I'm looking into this issue now."), "the acknowledgment is the last reply");
@@ -274,13 +272,19 @@ test("Claude's updates share the first comment and preserve human replies across
 	await view.unmount();
 });
 
-test("thread replies run oldest to newest, with the merged update inside the Claude thread", async () => {
+test("thread replies run oldest to newest, with the merged update inside the Claude thread", async (t) => {
+	// Each stage records its arrival time on a zero-delay timer and the reply is stamped with Date.now(), so the test
+	// drives the clock: a real sleep can end before a slow machine has run that timer and rendered the result.
+	t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
 	const view = await renderJourney({ journeyPhase: "pr" });
-	await new Promise((resolve) => setTimeout(resolve, 10));
+	await act(async () => t.mock.timers.tick(1));
+	// The reply is posted a second after the PR update arrived, and the merge lands a second after the reply.
+	await act(async () => t.mock.timers.tick(1000));
 	await view.click(view.getByRole("button", { name: "Reply to Claude now" }));
-	await new Promise((resolve) => setTimeout(resolve, 10));
+	await act(async () => t.mock.timers.tick(1000));
 	await view.rerender({ ...props, journeyPhase: "merged" });
-	await new Promise((resolve) => setTimeout(resolve, 10));
+	assert.equal(field("activity").includes("PR #284 merged"), false, "the merged update waits for its arrival time");
+	await act(async () => t.mock.timers.tick(1));
 	const activity = field("activity");
 	const thread = activity.slice(activity.indexOf("invocation-journey-session:"));
 	const order = ["I'm looking into this issue now", "opened PR #284", "My timed thread reply", "pushed a fix", "PR #284 merged"].map((text) => thread.indexOf(text));
@@ -485,8 +489,8 @@ test("every reply from the owner's agent is marked only visible to you, not just
 			return <ThemeWrapper><ProjectButterActivity content={{ ...projected.content, activitySort: "oldest" }} sessions={projected.sessions} sidePanel={false} singleView onOpenSession={() => undefined} /></ThemeWrapper>;
 		}` });
 	const thread = document.querySelector('[data-jira-activity-entry-id="invocation-journey-session"]');
-	thread?.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]')?.click();
-	await new Promise((resolve) => setTimeout(resolve, 50));
+	const disclosure = thread?.querySelector('[data-jira-activity-replies-disclosure] button[aria-expanded="false"]');
+	if (disclosure) await view.click(disclosure);
 	const replies = [...(thread?.querySelectorAll('[aria-label="Replies"] > :not([hidden])') ?? [])];
 	assert.ok(replies.length > 1, `expected the acknowledgment and later updates, got ${replies.length}`);
 	for (const reply of replies) assert.match(reply.querySelector("[data-visibility-metadata]")?.textContent ?? "", /Only visible to you/u, `missing private label on "${reply.textContent.slice(0, 60)}"`);
