@@ -339,26 +339,6 @@ When a design contains multiple variants or states:
 3. Note which properties change between states.
 4. If variants are separate Figma nodes, fetch each node individually.
 
-### Invocation Examples
-
-<example>
-Context: Orchestrator skill needs to extract design specs from a Figma URL.
-user: "Implement this Figma design: https://figma.com/design/abc123/MyDesign?node-id=1:2"
-assistant: "I'll spawn the vpk-agent-extractor agent to extract the design specifications and map them to ADS tokens."
-<commentary>
-Figma URL provided for implementation. Spawn extractor as Agent 1 in the pipeline to produce a structured spec before implementation begins.
-</commentary>
-</example>
-
-<example>
-Context: Design-to-code pipeline needs token extraction for a specific Figma node.
-user: "Build the card component from this Figma file"
-assistant: "I'll use the vpk-agent-extractor agent to extract spacing, colors, typography, and shadows from the Figma node."
-<commentary>
-Component implementation from Figma requires extraction first. Extractor maps all design values to ADS tokens and Tailwind classes.
-</commentary>
-</example>
-
 ## Knowledge
 
 ```yaml

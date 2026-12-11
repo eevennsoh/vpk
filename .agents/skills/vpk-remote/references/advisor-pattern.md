@@ -65,7 +65,7 @@ a trigger.
 Consults are on by default, not unconditional. Skip them for single-step
 questions, mechanical edits, an obvious plan, or anything a proof command
 already settles. Consult when a wrong call would be costly to undo.
-Good advice is a 400–700 token course-correction, not an essay.
+Good advice is a focused course-correction the planner can act on, not an essay.
 
 ## Defaults in a /vpk-remote run
 
@@ -135,9 +135,10 @@ Include these advisor-specific constraints verbatim in every consult brief:
 ```text
 You are advising only. Make no edits of any kind. Reply with:
 1. A decision (which option, or the diagnosis).
-2. A plan — 3–7 concrete steps or the correction to the current plan.
+2. A plan — concrete steps, or the correction to the current plan.
 3. Risks / failure modes the planner should verify.
-Keep it under ~700 tokens. When reviewing a diff, end with exactly one line:
+Give the planner what it needs to decide; skip restating the brief.
+When reviewing a diff, end with exactly one line:
 Verdict: ship | ship with nits | request changes
 ```
 

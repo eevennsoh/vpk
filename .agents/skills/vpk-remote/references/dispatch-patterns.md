@@ -80,7 +80,7 @@ overlapping write scopes must never run in parallel, regardless of what flag
 was passed. Per-task worktrees separate *tasks* from each other, not workers
 within a task.
 
-**Fan-out (the default for read-only coverage).** 2–5 parallel workers when
+**Fan-out (read-only work that splits into sizeable independent scopes).** 2–5 parallel workers when
 every brief is substantial and independent:
 
 - Dispatch all workers in **one message** (parallel background Bash calls),

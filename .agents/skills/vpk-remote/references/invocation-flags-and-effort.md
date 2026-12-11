@@ -60,9 +60,9 @@ Flags still work and override prose. They are never required.
 `/vpk-remote` with nothing after it asks what to run; it does not move the
 conversation unless the user says so.
 
-All three behavioral defaults are **on**: the planner isolates writing work in
-a worktree, consults an advisor, and fans out read-only work without being
-asked. `--no-worktree`, `--no-advisor`, and `--single` are the escape hatches,
+The planner isolates writing work in a worktree and consults an advisor
+without being asked, and fans out read-only work when it splits into sizeable
+independent scopes. `--no-worktree`, `--no-advisor`, and `--single` are the escape hatches,
 and `--worktree` / `--advisor` / `--fanout` force the behavior in cases the
 planner would otherwise judge too small for it.
 

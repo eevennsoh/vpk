@@ -71,11 +71,11 @@ Before acting, echo app, billing, resolved model, effort, and a short selection 
 
 Flags (`--model`, `--effort`, `--advisor` / `--no-advisor`, `--fanout` /
 `--single`, `--worktree` / `--no-worktree`, `--status`) override prose and are
-never required; worktree, advisor, and fan-out are on by default. Pick effort
-from the task's shape rather than coasting on the default: `xhigh` for advisor
-consults and genuine design ambiguity, the default for clear-spec
-implementation, never above `medium` for mechanical sweeps, and workers never
-use `low`. Read
+never required; worktree and advisor are on by default, and fan-out is chosen
+by shape (see *Worker shapes*). Pick effort from the task's shape rather than
+coasting on the default: `xhigh` for advisor consults and genuine design
+ambiguity, the default for clear-spec implementation, never above `medium` for
+mechanical sweeps, and workers never use `low`. Read
 [references/invocation-flags-and-effort.md](references/invocation-flags-and-effort.md)
 when a flag appears, when choosing effort, or before raising effort on a task
 that failed once.
@@ -236,9 +236,10 @@ Shape is chosen automatically from the brief, not requested:
 | Read-only and splits into 2+ independent reading scopes | **Fan-out**, 2–5 workers |
 | Read-only, one scope | Single worker |
 
-Fan-out is the default for read-only work, dispatched in one message with
-disjoint reading scopes and a "make no edits" constraint in every brief; wait
-for every report before synthesizing. **`--fanout` on a writing brief is an
+Fan out read-only work only when it splits into 2+ sizeable, independent
+reading scopes (dispatch-patterns.md *Economics*); otherwise send one worker.
+Dispatch it in one message with disjoint scopes and "make no edits" in every
+brief; wait for every report before synthesizing. **`--fanout` on a writing brief is an
 error**: workers on one task share its worktree and overwrite each other.
 Read [references/dispatch-patterns.md § Shape selection](references/dispatch-patterns.md#shape-selection)
 before any fan-out or when a writing task seems to want parallel workers.

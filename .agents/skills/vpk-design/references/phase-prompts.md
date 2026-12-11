@@ -11,7 +11,7 @@ URL: [Figma URL]
 Output a structured YAML spec with all values mapped to ADS tokens.
 Include the Figma screenshot reference for validation.
 
-CRITICAL — extract ALL of the following:
+Extract all of the following. The implementer copies these values exactly, so a missing one becomes a visible mismatch:
 - EXACT text content: heading copy, placeholder copy, button labels, tooltip text (verbatim from Figma, not from existing code)
 - Component types: Button vs IconButton, text label vs icon-only, appearance/variant props
 - element box sizes vs icon glyph sizes
@@ -39,12 +39,12 @@ Implement this component using the extracted design spec:
 Target file: [exact file path of existing component]
 Component name: [ComponentName]
 
-IMPORTANT: Read the current file first and diff it against the spec.
-Apply ALL differences, not just the ones the user explicitly mentioned.
+Read the current file first and diff it against the spec.
+Apply every difference, not just the ones the user mentioned.
 This includes: text copy, placeholder text, button labels, component types,
 variant/appearance props, spacing/gap structure, and grouping wrappers.
 
-Use ONLY the tokens specified in the spec.
+Use only the tokens specified in the spec, so the result matches what the extractor mapped.
 Run `atlas ads docs a11y <topic>` for the relevant control types before finalizing.
 Run `ads_analyze_a11y` (MCP — no CLI equivalent), then use `ads_suggest_a11y_fixes`
 (MCP — no CLI equivalent) for any material violation instead of improvising a

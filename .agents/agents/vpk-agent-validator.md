@@ -256,26 +256,6 @@ Common issues to flag:
 - Treat unrelated overlays or toolbars injected by external tooling as noise unless the task is explicitly page-wide.
 - Focus comparisons on the requested component region when possible.
 
-### Invocation Examples
-
-<example>
-Context: Implementation is complete and needs visual comparison against Figma.
-user: "Implement this Figma design: https://figma.com/design/abc123/MyDesign?node-id=1:2"
-assistant: "I'll spawn the vpk-agent-validator agent to compare the implementation against the Figma screenshot."
-<commentary>
-Implementation is done. Spawn validator as Agent 3 to screenshot the running app and compare against the Figma reference.
-</commentary>
-</example>
-
-<example>
-Context: After implementer fixes, re-validation is needed.
-user: "The validator found issues, I've fixed them. Re-validate."
-assistant: "I'll use the vpk-agent-validator agent to re-capture screenshots and compare again."
-<commentary>
-Fix loop iteration. Re-run validator to check whether discrepancies are resolved.
-</commentary>
-</example>
-
 ## Knowledge
 
 ```yaml
