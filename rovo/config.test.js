@@ -276,6 +276,25 @@ test("buildUserMessage includes the Figma protocol only when context mentions Fi
 	assert.match(message, /\[Figma Tool Protocol\]/);
 });
 
+test("buildUserMessage asks for a Figma link only when the conversation has none", () => {
+	const message = buildUserMessage(
+		"Describe the layout of this Figma frame: https://www.figma.com/design/abc/Checkout",
+		[],
+		undefined,
+	);
+	const protocol = message.slice(
+		message.indexOf("[Figma Tool Protocol]"),
+		message.indexOf("[End Figma Tool Protocol]"),
+	);
+
+	// The link must still come from the user before any Figma tool runs.
+	assert.match(protocol, /call them only with one the user has given in this conversation/);
+	assert.match(protocol, /If the user has not given a URL or file key, ask for it with `ask_user_questions`/);
+	// A request that already has the link and the task is not interviewed again.
+	assert.match(protocol, /already has the link and what to do with it[^\n]*without a card/);
+	assert.doesNotMatch(protocol, /MUST first use the `ask_user_questions` tool/);
+});
+
 test("buildUserMessage always includes the shell chrome policy", () => {
 	// Code-generation intent is not reliably detectable from free text. A keyword
 	// gate here silently dropped the policy for ordinary phrasings, letting
