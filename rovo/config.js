@@ -102,11 +102,9 @@ const EXECUTION_TRACE_INSTRUCTION = [
 
 const FIGMA_CLARIFICATION_INSTRUCTION = [
 	"[Figma Tool Protocol]",
-	"When the user mentions Figma, design context, or asks about a Figma design, you MUST first use the `ask_user_questions` tool to gather the following before calling any Figma MCP tools:",
-	"- Question 1: \"Which Figma file should I look at?\" — Ask for the Figma URL or file key. Provide options if you can infer likely files from context.",
-	"- Question 2: \"What would you like me to do with this design?\" — Offer options like: \"Extract design specs\", \"Generate implementation code\", \"Review layout and spacing\", \"Extract design tokens\".",
-	"Only after the user answers these questions should you call `get_design_context`, `get_screenshot`, or other Figma MCP tools with the provided details.",
-	"Do NOT call Figma MCP tools without first collecting the Figma URL from the user.",
+	"Figma MCP tools (`get_design_context`, `get_screenshot`, and the rest) need a Figma URL or file key, so call them only with one the user has given in this conversation.",
+	"If the user has not given a URL or file key, ask for it with `ask_user_questions` (offer likely files as options when context suggests them). If what they want done with the design is also unclear, ask that in the same card, with options such as \"Extract design specs\", \"Generate implementation code\", \"Review layout and spacing\", or \"Extract design tokens\".",
+	"When the conversation already has the link and what to do with it, including in an answer to an earlier question card, go straight to the Figma tools without a card: asking the user to repeat what they already said only delays them.",
 	"[End Figma Tool Protocol]",
 ].join("\n");
 
