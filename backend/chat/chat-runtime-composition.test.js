@@ -43,6 +43,7 @@ function createDependencies(overrides = {}) {
 		refreshRovoAvailability: async () => {},
 		registerActiveDeferredToolCall: () => {},
 		registerPausedRovoToolCall: () => {},
+		releaseAnsweredPausedClarification: async () => false,
 		replayViaRovo: async () => {},
 		requestUserInputQuestionMetaStore: new Map(),
 		resolvePreferredBackend: async () => "rovo",

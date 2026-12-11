@@ -163,6 +163,84 @@ test("cancels an existing paused Rovo tool call before replacing it", async () =
 	state.clearPausedRovoToolCall("paused-replace");
 });
 
+test("ends an answered paused clarification and waits for its port to be freed", async () => {
+	const events = [];
+	const state = createDeferredToolCallState({
+		cancelChat: async () => {},
+		cancelPausedToolCallRecord: async (record) => {
+			events.push(`cancel-start:${record.toolCallId}`);
+			await wait(5);
+			events.push("cancel-done");
+		},
+		logger: createSilentLogger(),
+		ttlMs: 1_000,
+		waitForReady: async () => {},
+	});
+	state.registerPausedRovoToolCall({
+		toolCallId: "answered-card",
+		port: 8126,
+		handle: { settleLease: () => true },
+		threadId: "thread-1",
+	});
+
+	const released = await state.releaseAnsweredPausedClarification("answered-card", { threadId: "thread-1" });
+	events.push("released");
+
+	assert.equal(released, true);
+	assert.deepEqual(events, ["cancel-start:answered-card", "cancel-done", "released"]);
+	assert.equal(state.pausedRovoToolCallStore.size, 0);
+});
+
+test("leaves approvals and unknown ids alone when ending an answered clarification", async () => {
+	const cancelled = [];
+	const state = createDeferredToolCallState({
+		cancelChat: async () => {},
+		cancelPausedToolCallRecord: async (record) => {
+			cancelled.push(record.toolCallId);
+		},
+		logger: createSilentLogger(),
+		ttlMs: 1_000,
+		waitForReady: async () => {},
+	});
+	state.registerPausedRovoToolCall({
+		toolCallId: "approval-1",
+		port: 8126,
+		handle: { settleLease: () => true },
+		kind: "tool-approval",
+		batch: [],
+	});
+
+	assert.equal(await state.releaseAnsweredPausedClarification("approval-1"), false);
+	assert.equal(await state.releaseAnsweredPausedClarification("missing"), false);
+	assert.equal(await state.releaseAnsweredPausedClarification(""), false);
+	assert.deepEqual(cancelled, []);
+	assert.equal(state.pausedRovoToolCallStore.has("approval-1"), true);
+
+	state.clearPausedRovoToolCall("approval-1");
+});
+
+test("still frees an answered clarification when cancelling it fails", async () => {
+	const warnings = [];
+	const state = createDeferredToolCallState({
+		cancelChat: async () => {},
+		cancelPausedToolCallRecord: async () => {
+			throw new Error("cancel failed");
+		},
+		logger: { info() {}, warn: (...args) => warnings.push(args) },
+		ttlMs: 1_000,
+		waitForReady: async () => {},
+	});
+	state.registerPausedRovoToolCall({
+		toolCallId: "answered-card",
+		port: 8126,
+		handle: { settleLease: () => true },
+	});
+
+	assert.equal(await state.releaseAnsweredPausedClarification("answered-card"), true);
+	assert.equal(state.pausedRovoToolCallStore.size, 0);
+	assert.equal(warnings.length, 1);
+});
+
 test("expires paused Rovo tool calls through the cancellation path", async () => {
 	const cancelled = [];
 	const state = createDeferredToolCallState({

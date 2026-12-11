@@ -19,6 +19,7 @@ function createHarness(overrides = {}) {
 		pausedRovoToolCallStore: new Map([["tool-1", { port: 4100 }]]),
 		registerActiveDeferredToolCall: () => "register-active",
 		registerPausedRovoToolCall: () => "register-paused",
+		releaseAnsweredPausedClarification: async () => false,
 		takePausedRovoToolCall: () => "take-paused",
 	};
 	const availabilityService = {
@@ -112,6 +113,7 @@ test("createRovoRuntimeAvailabilityComposition wires Rovo availability and defer
 	assert.equal(result.pausedRovoToolCallStore, deferredToolCallState.pausedRovoToolCallStore);
 	assert.equal(result.registerActiveDeferredToolCall, deferredToolCallState.registerActiveDeferredToolCall);
 	assert.equal(result.registerPausedRovoToolCall, deferredToolCallState.registerPausedRovoToolCall);
+	assert.equal(result.releaseAnsweredPausedClarification, deferredToolCallState.releaseAnsweredPausedClarification);
 	assert.equal(result.takePausedRovoToolCall, deferredToolCallState.takePausedRovoToolCall);
 	assert.equal(result.getRovoAvailability, availabilityService.getRovoAvailability);
 	assert.equal(result.getRovoPool, availabilityService.getRovoPool);

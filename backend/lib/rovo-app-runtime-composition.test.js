@@ -25,6 +25,7 @@ function createRequiredDependencies(overrides = {}) {
 			warn() {},
 		},
 		mapUiMessagesToConversation: () => [],
+		releaseAnsweredPausedClarification: async () => false,
 		requestUserInputQuestionMetaStore: new Map(),
 		rovoAppDocumentManager: { name: "documents" },
 		rovoAppGeneratedFilesManager: { name: "generated-files" },

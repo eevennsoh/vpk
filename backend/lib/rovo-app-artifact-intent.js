@@ -99,7 +99,7 @@ function buildRovoAppArtifactIntentPrompt({
 	return `Classify the user's latest request for a chat app with a document workspace.
 Return ONLY valid JSON with this shape:
 {
-  "action": "chat" | "createDocument" | "updateDocument",
+  "action": "chat" | "clarify" | "createDocument" | "updateDocument",
   "title": "string | null",
   "kind": "text" | "code" | "html" | "sheet" | "image" | null${streamingArtifact ? ',\n  "cancelStreaming": true | false' : ""}
 }
@@ -109,6 +109,7 @@ Rules:
 - Use "updateDocument" when an artifact is currently open and the user is asking to revise, rewrite, shorten, expand, polish, convert, format, or otherwise modify that current artifact. Pronoun references like "it", "this", or "that" usually indicate updateDocument when an artifact is open.
 - When an artifact is currently open, requests to turn it into a report, translate it, compare or add detail to it, or otherwise transform that same artifact should stay in updateDocument and create a new version instead of a new artifact.
 - Use "chat" for normal conversational responses, explanations, questions, or analysis that should stay in the transcript.
+- Use "clarify" when the user asks for a new document but nothing says what it should be about or contain: not the request, not the conversation, and not an open artifact. Examples with no other context: "Draft an email", "Create a page", "Make a presentation", "Write a status update", "Create a work item for the bug". A document written from guesses is no use to the user, so the assistant asks first. A request that names its subject or brings its own source material is never "clarify", however short it is.
 - Prefer "createDocument" for explicit mentions of "artifact", "document", "memo", "spec", "proposal", "code", "component", "table", or "sheet" unless the user is clearly only asking about them.
 - For "updateDocument", preserve the current artifact title unless the user clearly asks to rename it.
 - For generic follow-ups like "create an artifact about it", infer a sensible title from the previous conversation instead of echoing that phrase literally.
@@ -140,9 +141,20 @@ function parseRovoAppArtifactIntent(rawText, { activeArtifact, streamingArtifact
 				? "updateDocument"
 				: rawAction === "chat"
 					? "chat"
-					: null;
+					: rawAction === "clarify"
+						? "clarify"
+						: null;
 	if (!action) {
 		return null;
+	}
+
+	if (action === "clarify") {
+		return {
+			action,
+			title: null,
+			kind: null,
+			cancelStreaming: null,
+		};
 	}
 
 	const title = getNonEmptyString(parsed.title);
