@@ -45,13 +45,13 @@ Save the working connection under ignored `output/protobox/<vpk-slug>/connection
 
 ## Add a component or design preview
 
-Use `vpk-protobox --add` with the Protobox component, view, or design state to bring into VPK. Accept a native preview URL, a named view, or a target identified from the conversation. Follow [Add a native component preview](references/add-component-preview.md) to connect the VPK entry to the native dev server, register the live route, and verify that a save reaches it. Future pulls use the same connection.
+Use `vpk-protobox --add` with the Protobox component, view, or design state to bring into VPK. Accept a native preview URL, a named view, or a target identified from the conversation. Follow [Add a native component preview](references/add-component-preview.md) to connect the VPK entry to the native dev server, register the live route, and verify that a save reaches it. When the entry also registers a saved build, build its snapshot in the checkout that shows VPK and verify the saved route. Future pulls use the same connection.
 
 ## Iterate on native changes
 
 Edit the native source in the registered personal checkout and watch the connected VPK project route. A live dev runtime hot-reloads the frame on save, so the loop needs no build and no reload. [Check hot reload](references/setup-preview.md#check-hot-reload) once per session, before the first edit.
 
-Harvested component previews are built snapshots. Refresh them on `--pull` or when the user asks for one, and use the live project route for each edit in between.
+Component previews registered as live follow the same checkout. Their saved snapshots are the fallback when the native dev server is not running. [Build the snapshots](references/setup-preview.md#build-saved-snapshots) after adding a component and when the user asks for them to match the checkout; they are not part of the edit loop.
 
 ## Match a VPK design
 

@@ -104,7 +104,18 @@ The repository is public. Keep the native remote, worktree paths, and ports in t
 
 Register each local native component preview under `previews` in the project's [link record](#record-the-project-link). Give each component its own entry. A live entry has `name`, `"live": true`, and `routes` with the actual VPK URLs: its catalog, standalone, and gallery routes. Mark the project itself with `"live": true` at the top of the record when its own routes share the connection. Add `directory` and `script` if that view also publishes a saved snapshot. Prefer one build per component, as Butter's Work Item, Board, and List have, so each can be refreshed and reported on its own. When two components must come from one build, they repeat its `directory` and `script`, and the refresh builds it once for both. Saved-build-only entries, without `live`, use their build script on a normal refresh. Run `pnpm run list:protobox-links` afterwards and confirm the new entry and its routes appear.
 
-The normal refresh lists live routes for verification. For a requested saved snapshot, run `pnpm run refresh:protobox-previews <vpk-slug> <personal-checkout> --saved`. The build script takes the checkout path as its first argument, writes the versioned entry under `output/protobox/<vpk-slug>/<directory>/builds/<buildId>/index.html`, and publishes `latest.json` only after success.
+The normal refresh lists live routes for verification and builds nothing for them. [Build the saved snapshots](#build-saved-snapshots) when an entry registers one.
+
+## Build saved snapshots
+
+A saved snapshot is the fallback a live entry shows when the native dev server is not running, and the only source for a saved-build-only entry. Build one after registering a `directory` and `script`, after the change that adds them merges, and whenever the user asks for the snapshots to match the checkout.
+
+1. Build in the checkout whose server shows VPK to the user, normally the persistent main checkout. Snapshots live in that checkout's ignored `output/protobox/<vpk-slug>/<directory>/`. A snapshot built in another worktree stays there, and merging a pull request does not carry it across.
+2. Build every registered snapshot with `pnpm run refresh:protobox-previews <vpk-slug> <personal-checkout> --saved`. It skips a snapshot that already matches a clean checkout and rebuilds the rest one after another. To build one component, run its registered script, for example `pnpm run build:butter-list`. The script takes the checkout path as its first argument; Butter's use the connected personal checkout when none is given. It writes the versioned entry under `builds/<buildId>/index.html` and publishes `latest.json` only after success, so a failed build leaves the previous snapshot in place.
+3. Run builds one at a time and in the background. A Butter build takes three to four minutes and up to 12 GB of memory.
+4. Confirm what is served. `pnpm run list:protobox-links` must show `Saved build:` with the checkout's revision for each entry, and whether it includes uncommitted edits. Then open each registered route in its saved mode (Butter: add `?previewRuntime=saved`) and check that the frame loads `/api/.../<directory>/<buildId>/index.html`, opens on the registered view, and shows no surrounding product chrome.
+
+A new saved Butter component also needs its build kind in [the build library](../../../../lib/butter-v2-preview-build.mjs), a `build:butter-<kind>` package script, and its catalog slug in [the catalog resolver](../../../../components/projects/butter-v2/catalog-preview.server.ts). A view of Full Butter gets its own build through [the view adapter](../../../../scripts/butter-view-preview-plugin.mjs), as Board and List do.
 
 ## Butter live previews
 

@@ -17,5 +17,6 @@
 
 1. [Verify the catalog entry and fullscreen](setup-preview.md#check-what-the-user-sees). Confirm the embedded frame loads from the dev server and replay the requested interaction. Save and restore a small reversible local change to prove it reaches the open view. If the dev server requires a browser reload for that file, verify the reload reads the saved source and report that behavior.
 2. Run the [refresh command](branch-sync.md#pull-team-changes) to confirm the new routes are registered and the normal path skips snapshot builds for them. Report their VPK links and the serving native branch, revision, and local edits.
+3. If the entry registers a saved build, [build its snapshot](setup-preview.md#build-saved-snapshots) in the checkout that shows VPK to the user and verify the route in its saved mode. Do this again in the main checkout after the change merges, because a snapshot built in a worktree does not reach it. Report the snapshot's revision, or say that the entry has no snapshot yet.
 
 A request can be as short as `vpk-protobox --add the Work Item from Project Butter v2 as a Jira Work Item variant`.
