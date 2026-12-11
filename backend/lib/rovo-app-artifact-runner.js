@@ -70,6 +70,45 @@ function unwrapSingleCodeFence(content) {
 	return fenced && !/^```/mu.test(fenced[1]) ? fenced[1].trim() : content;
 }
 
+/**
+ * Passes streamed code through without the Markdown fence a model may wrap it in,
+ * so the preview does not show the fence while the code streams. The opening fence
+ * line is dropped, and a trailing run of backticks and whitespace is held back until
+ * more text follows it, so a closing fence is never sent. The saved artifact is
+ * unwrapped separately by normalizeGeneratedArtifactContent.
+ */
+function createCodeFenceDeltaFilter() {
+	let opening = "";
+	let openingResolved = false;
+	let held = "";
+
+	return (delta) => {
+		let text = typeof delta === "string" ? delta : "";
+		if (!openingResolved) {
+			opening += text;
+			const start = opening.trimStart();
+			if (start.length < 3 && "```".startsWith(start)) {
+				return "";
+			}
+			if (start.startsWith("```")) {
+				const lineEnd = start.indexOf("\n");
+				if (lineEnd === -1) {
+					return "";
+				}
+				text = start.slice(lineEnd + 1);
+			} else {
+				text = opening;
+			}
+			openingResolved = true;
+		}
+
+		const combined = held + text;
+		const tail = combined.match(/\n[`\s]*$/u)?.[0] ?? "";
+		held = tail;
+		return combined.slice(0, combined.length - tail.length);
+	};
+}
+
 function validateGeneratedArtifactContent({
 	content,
 	kind,
@@ -219,6 +258,7 @@ async function generateAndPersistRovoAppArtifact({
 }
 
 module.exports = {
+	createCodeFenceDeltaFilter,
 	generateAndPersistRovoAppArtifact,
 	normalizeGeneratedArtifactContent,
 	resolvePersistedRovoAppArtifactTitle,

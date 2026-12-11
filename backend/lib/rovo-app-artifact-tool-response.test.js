@@ -193,6 +193,37 @@ test("artifact tool response streams Work Item HTML through the shared artifact 
 	);
 });
 
+test("artifact tool response keeps the code fence out of the streamed preview", async () => {
+	const fencedDeltas = ["```tsx\n", "export const a = 1;\n", "```"];
+	const { calls, streamRovoAppArtifactToolResponse, writes } = createHarness({
+		generateRovoAppArtifactText: async (options) => {
+			for (const delta of fencedDeltas) {
+				options.onTextDelta?.(delta);
+			}
+			return fencedDeltas.join("");
+		},
+	});
+
+	const response = streamRovoAppArtifactToolResponse(createBaseRequest({
+		artifactDocument: {
+			id: "doc-code",
+			title: "Draft artifact",
+			kind: "code",
+		},
+		latestUserMessage: "Write a TSX constant",
+	}));
+	await response.run();
+
+	assert.equal(
+		writes.filter((part) => part.type === "data-codeDelta").map((part) => part.data).join(""),
+		"export const a = 1;",
+	);
+	assert.deepEqual(
+		calls.filter((call) => call[0] === "persistDelta").map((call) => call[1]),
+		fencedDeltas,
+	);
+});
+
 test("artifact tool response cleans up create shells when persistence fails", async () => {
 	const failure = new Error("artifact generation failed");
 	const { calls, streamRovoAppArtifactToolResponse } = createHarness({
