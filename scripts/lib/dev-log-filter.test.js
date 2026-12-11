@@ -45,7 +45,49 @@ test("lines are masked whole even when a chunk splits them", () => {
 	filter.push("first line\nAuthorization: Bear");
 	filter.push(`er ${FAKE}\npartial`);
 	filter.end();
-	assert.equal(written.join(""), "first line\nAuthorization: [masked]\npartial");
+	assert.equal(written.join(""), "first line\nAuthorization: [masked]\npartial\n");
+});
+
+// A key printed to a pane spans many lines, and only its BEGIN line names what it is.
+test("a private key printed over several lines leaves one masked line", () => {
+	const body = ["MIIEfixtureFIXTUREfixtureFIXTUREfixtureFIXTUREfixtureFIXTUREfixtu", "QUJDfixture+FIXTURE/fixtureFIXTUREfixtureFIXTUREfixtureFIXTURE=="];
+	const run = (chunks) => {
+		const written = [];
+		const filter = createLineFilter((text) => written.push(text));
+		for (const chunk of chunks) filter.push(chunk);
+		filter.end();
+		return written.join("");
+	};
+
+	const key = `-----BEGIN RSA PRIVATE KEY-----\n${body.join("\n")}\n-----END RSA PRIVATE KEY-----\n`;
+	assert.equal(run([`before\n${key}after\n`]), "before\n-----BEGIN PRIVATE KEY----- [masked]\nafter\n");
+	// A terminal pane ends lines with CR LF and delivers the key in pieces.
+	assert.equal(
+		run([`before\r\n-----BEGIN PRIVATE KEY-----\r\n${body[0]}`, `\r\n${body[1]}\r\n-----END PRIV`, "ATE KEY-----\r\nafter\r\n"]),
+		"before\r\n-----BEGIN PRIVATE KEY----- [masked]\nafter\r\n",
+	);
+	// An encrypted key carries headers and a blank line before its body.
+	assert.equal(
+		run([`-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,0123456789ABCDEF\n\n${body.join("\n")}\n-----END RSA PRIVATE KEY-----\n`]),
+		"-----BEGIN PRIVATE KEY----- [masked]\n",
+	);
+	// A key cut short before its END line does not swallow the log that follows.
+	assert.equal(
+		run([`-----BEGIN PRIVATE KEY-----\n${body[0]}\n[backend] listening on 8100\nready\n`]),
+		"-----BEGIN PRIVATE KEY----- [masked]\n[backend] listening on 8100\nready\n",
+	);
+	// One line holding the whole key closes its own block.
+	assert.equal(run([`-----BEGIN PRIVATE KEY-----${body[0]}-----END PRIVATE KEY-----\nready\n`]), "-----BEGIN PRIVATE KEY----- [masked]\nready\n");
+});
+
+// Two panes share one log: a pane that ends mid-line must not have the other pane's next line joined to it.
+test("a pane's last partial line is closed with a newline", () => {
+	const written = [];
+	const filter = createLineFilter((text) => written.push(text));
+	filter.push("done\nexiting");
+	filter.end();
+	filter.end();
+	assert.equal(written.join(""), "done\nexiting\n");
 });
 
 test("the log stays under its cap and keeps its newest lines behind a marker", (t) => {

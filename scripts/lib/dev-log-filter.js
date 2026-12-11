@@ -25,7 +25,8 @@ const MASK = "[masked]";
 const SECRET_KEY = String.raw`[A-Za-z0-9_.-]*(?:token|secret|passw(?:or)?d|api[_-]?key|apikey|private[_-]?key|session[_-]?id|session[_-]?token|client[_-]?secret|access[_-]?key|credential)[A-Za-z0-9_.-]*`;
 
 const RULES = [
-	// -----BEGIN … PRIVATE KEY----- … -----END … PRIVATE KEY----- on one line, or its opening line.
+	// -----BEGIN … PRIVATE KEY----- … -----END … PRIVATE KEY----- on one line, or its opening line
+	// (createLineMasker drops the lines that follow an opening line).
 	[/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/gu, `-----BEGIN PRIVATE KEY----- ${MASK}`],
 	// Header values: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-…-Token / X-Api-Key.
 	[/\b((?:proxy-)?authorization|set-cookie|cookie|x-[a-z-]*(?:token|key|secret))(["']?\s*[:=]\s*["']?)[^"'\r\n]+/giu, `$1$2${MASK}`],
@@ -115,20 +116,51 @@ function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
 	};
 }
 
+const KEY_BEGIN = /-----BEGIN [A-Z ]*PRIVATE KEY-----/u;
+const KEY_END = /-----END [A-Z ]*PRIVATE KEY-----/u;
+// What sits between a key's BEGIN and END lines: base64, an RFC 1421 header, or a blank line.
+const KEY_BODY = /^\s*(?:[A-Za-z0-9+/=]+|[A-Za-z-]+: .*)?\s*$/u;
+
+// maskSecrets sees one line, and a private key is printed over many. Its BEGIN line is masked
+// there; the lines after it are dropped here, up to and including the END line. The first line
+// that is not key material ends the block, so a key cut short cannot swallow the log.
+// Returns the masked line, or null for a line to drop.
+function createLineMasker() {
+	let inKeyBlock = false;
+	return function maskLine(line) {
+		if (inKeyBlock) {
+			if (KEY_END.test(line)) {
+				inKeyBlock = false;
+				return null;
+			}
+			if (KEY_BODY.test(line)) return null;
+			inKeyBlock = false;
+		}
+		inKeyBlock = KEY_BEGIN.test(line) && !KEY_END.test(line);
+		return maskSecrets(line);
+	};
+}
+
 // Masks complete lines as they arrive; a trailing partial line waits for its newline (or the end).
 function createLineFilter(write) {
 	let pending = "";
+	const maskLine = createLineMasker();
+	const writeLines = (lines) => {
+		const kept = lines.map(maskLine).filter((line) => line !== null);
+		if (kept.length > 0) write(`${kept.join("\n")}\n`);
+	};
 	return {
 		push(chunk) {
 			pending += chunk;
 			const lastNewline = pending.lastIndexOf("\n");
 			if (lastNewline === -1) return;
-			const complete = pending.slice(0, lastNewline + 1);
+			const complete = pending.slice(0, lastNewline);
 			pending = pending.slice(lastNewline + 1);
-			write(complete.split("\n").map(maskSecrets).join("\n"));
+			writeLines(complete.split("\n"));
 		},
+		// The other pane keeps appending to the same file, so the last line is closed here.
 		end() {
-			if (pending) write(maskSecrets(pending));
+			if (pending) writeLines([pending]);
 			pending = "";
 		},
 	};
