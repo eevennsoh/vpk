@@ -65,6 +65,7 @@ function createRetryLifecycleInput(overrides = {}) {
 		releaseCompletedUseChatTurnIfNeeded: async () => {
 			calls.push(["release-turn"]);
 		},
+		retriedRequestIdRef: { current: null },
 		rovoMessagesRef: {
 			current: [
 				createTextMessage("assistant-baseline", "assistant", "Initial"),
@@ -166,6 +167,18 @@ test("runRovoAppPlanRetryLifecycle waits when the response asks clarification qu
 	assert.equal(result, "awaiting-clarification");
 	assert.deepEqual(getPlanningSession(), createSession());
 	assert.deepEqual(calls, []);
+});
+
+test("two runs that see the same session before a render send one retry", async () => {
+	const { calls, input } = createRetryLifecycleInput();
+
+	const results = await Promise.all([
+		runRovoAppPlanRetryLifecycle(input),
+		runRovoAppPlanRetryLifecycle(input),
+	]);
+
+	assert.deepEqual(results, ["retried", "awaiting-stream"]);
+	assert.equal(calls.filter((call) => call[0] === "send").length, 1);
 });
 
 test("runRovoAppPlanRetryLifecycle sends the hidden retry when no plan is produced", async () => {

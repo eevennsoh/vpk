@@ -50,6 +50,8 @@ export interface RunRovoAppPlanRetryLifecycleInput {
 	messages: ReadonlyArray<RovoUIMessage>;
 	planningSession: RovoAppPlanningSession | null;
 	releaseCompletedUseChatTurnIfNeeded: () => Promise<void>;
+	/** The planning request whose one retry has already been sent. */
+	retriedRequestIdRef: MutableRef<number | null>;
 	rovoMessagesRef: MutableRef<RovoUIMessage[]>;
 	scheduleMicrotask?: (callback: () => void) => void;
 	sendMessage: (
@@ -84,6 +86,7 @@ export async function runRovoAppPlanRetryLifecycle({
 	messages,
 	planningSession,
 	releaseCompletedUseChatTurnIfNeeded,
+	retriedRequestIdRef,
 	rovoMessagesRef,
 	scheduleMicrotask = queueMicrotask,
 	sendMessage,
@@ -140,6 +143,13 @@ export async function runRovoAppPlanRetryLifecycle({
 		});
 		return "cleared";
 	}
+
+	// `retryUsed` reaches this function only after a render. A second run in the
+	// same tick still sees the old session, so the claim is taken here, synchronously.
+	if (retriedRequestIdRef.current === planningSession.requestId) {
+		return "awaiting-stream";
+	}
+	retriedRequestIdRef.current = planningSession.requestId;
 
 	scheduleRovoAppPlanRetryUpdate(scheduleMicrotask, () => {
 		setPlanningSession((previousSession) =>
