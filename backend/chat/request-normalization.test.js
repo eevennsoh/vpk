@@ -413,7 +413,7 @@ test("the seen-message cursor is read only for a turn that restores a Rovo sessi
 	);
 });
 
-test("resolveChatSdkRequestState: a Rovo session is sent only the turns it has not seen", () => {
+test("resolveChatSdkRequestState: a Rovo session is sent only what came after the last message it covered", () => {
 	const { state } = resolveStateFor({
 		messages: replayMessages,
 		sessionId: "session-1",
@@ -424,7 +424,7 @@ test("resolveChatSdkRequestState: a Rovo session is sent only the turns it has n
 	assert.equal(state.conversationHistory.length, 5, "every other consumer keeps the whole history");
 	assert.deepEqual(
 		state.sessionConversationHistory.map((message) => message.id),
-		["u2", "a2", "u3"],
+		["a1", "u2", "a2", "u3"],
 	);
 });
 

@@ -364,7 +364,7 @@ function createRovoTurnRunner(dependencies = {}) {
 			});
 			const totalToolFirstAttempts = toolFirstRetryLimit + 1;
 			// The thread's Rovo session already holds the turns it ran, so its first message
-			// carries only what it has not seen. Everything else keeps the full prompt.
+			// carries only what came after the last one. Everything else keeps the full prompt.
 			const initialActiveAttemptMessage = buildRovoInitialActiveAttemptMessage({
 				rawDeferredToolResponse,
 				userMessageText: sessionMessageText || userMessageText,

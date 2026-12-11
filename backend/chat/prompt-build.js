@@ -143,8 +143,9 @@ function buildChatSdkPrompt({
 		},
 	);
 	// A thread's Rovo session keeps the turns it ran, so a turn sent to it carries only
-	// the history it has not seen (lib/rovo-session-replay.js). Every other consumer of
-	// the prompt (the gateway, media, the repair call) has no session and keeps it all.
+	// the history after the last message it covered (lib/rovo-session-replay.js). Every
+	// other consumer of the prompt (the gateway, media, the repair call) has no session
+	// and keeps it all.
 	const sessionPromptHistory = Array.isArray(sessionConversationHistory)
 		? compressConversationHistory(sessionConversationHistory, compressionOptions)
 			.conversationHistory

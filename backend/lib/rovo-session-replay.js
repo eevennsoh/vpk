@@ -4,9 +4,9 @@ const { getNonEmptyString } = require("./shared-utils");
 
 /**
  * A thread's Rovo session keeps its own history, so a turn only has to carry what
- * that session has not seen: turns the AI Gateway answered, and anything said since
- * the last Rovo turn finished. The thread records the last user message a completed
- * Rovo turn covered as a cursor bound to that session.
+ * came after the last user message that session was sent: the reply the user saw,
+ * turns the AI Gateway answered, and anything said since. The thread records that
+ * message as a cursor bound to the session.
  */
 
 function isUserMessage(message) {
@@ -46,12 +46,15 @@ function normalizeSessionReplayCursor(rawCursor, sessionId) {
 }
 
 /**
- * The messages the session has not seen: everything from the first user message
- * after the cursor. When the cursor is the latest user message (a regenerate, or an
- * answered card) that message alone is returned with what follows it. Returns null
+ * The messages to send the session: everything after the cursor's user message. That
+ * starts with the reply to it as the user saw it, which is not always what the session
+ * holds: a classifier-leak repair, a tool-first fallback or a direct output replaces
+ * the session's own text through the AI Gateway. Replaying that one reply costs little
+ * and keeps a follow-up about it answerable. When the cursor is the latest user message
+ * (a regenerate, or an answered card) the slice starts at that message. Returns null
  * when the cursor is missing from the messages, which means replay everything.
  */
-function selectMessagesUnseenByRovoSession(messages, seenMessageId) {
+function selectMessagesAfterSessionCursor(messages, seenMessageId) {
 	const cursorId = getNonEmptyString(seenMessageId);
 	if (!cursorId || !Array.isArray(messages)) {
 		return null;
@@ -64,14 +67,14 @@ function selectMessagesUnseenByRovoSession(messages, seenMessageId) {
 		return null;
 	}
 
-	const nextUserIndex = messages.findIndex(
+	const hasLaterUserMessage = messages.some(
 		(message, index) => index > cursorIndex && isUserMessage(message),
 	);
-	return messages.slice(nextUserIndex === -1 ? cursorIndex : nextUserIndex);
+	return messages.slice(hasLaterUserMessage ? cursorIndex + 1 : cursorIndex);
 }
 
 module.exports = {
 	getLatestUserMessageId,
 	normalizeSessionReplayCursor,
-	selectMessagesUnseenByRovoSession,
+	selectMessagesAfterSessionCursor,
 };

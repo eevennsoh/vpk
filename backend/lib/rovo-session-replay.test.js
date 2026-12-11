@@ -6,7 +6,7 @@ const test = require("node:test");
 const {
 	getLatestUserMessageId,
 	normalizeSessionReplayCursor,
-	selectMessagesUnseenByRovoSession,
+	selectMessagesAfterSessionCursor,
 } = require("./rovo-session-replay");
 
 const user = (id) => ({ id, role: "user", parts: [{ type: "text", text: id }] });
@@ -19,10 +19,20 @@ test("the latest user message id ignores later assistant messages", () => {
 	assert.equal(getLatestUserMessageId(null), null);
 });
 
-test("a turn right after a Rovo turn carries only the new message", () => {
-	const messages = [user("u1"), assistant("a1"), user("u2")];
+test("a turn right after a Rovo turn carries the last reply and the new message, not older turns", () => {
+	const messages = [user("u0"), assistant("a0"), user("u1"), assistant("a1"), user("u2")];
 
-	assert.deepEqual(ids(selectMessagesUnseenByRovoSession(messages, "u1")), ["u2"]);
+	assert.deepEqual(ids(selectMessagesAfterSessionCursor(messages, "u1")), ["a1", "u2"]);
+});
+
+test("a reply the AI Gateway wrote in place of the session's own text is replayed", () => {
+	// Classifier-leak repair: the session holds router JSON, the user saw the repaired reply.
+	const messages = [user("u1"), assistant("a1-repaired-by-gateway"), user("u2")];
+
+	assert.deepEqual(
+		ids(selectMessagesAfterSessionCursor(messages, "u1")),
+		["a1-repaired-by-gateway", "u2"],
+	);
 });
 
 test("turns the AI Gateway answered since the last Rovo turn are replayed", () => {
@@ -37,24 +47,24 @@ test("turns the AI Gateway answered since the last Rovo turn are replayed", () =
 	];
 
 	assert.deepEqual(
-		ids(selectMessagesUnseenByRovoSession(messages, "u1")),
-		["u2", "a2-gateway", "u3", "a3-gateway", "u4"],
+		ids(selectMessagesAfterSessionCursor(messages, "u1")),
+		["a1", "u2", "a2-gateway", "u3", "a3-gateway", "u4"],
 	);
 });
 
 test("a cursor on the latest user message keeps that message and drops the history", () => {
 	const messages = [user("u1"), assistant("a1"), user("u2"), assistant("a2")];
 
-	assert.deepEqual(ids(selectMessagesUnseenByRovoSession(messages, "u2")), ["u2", "a2"]);
+	assert.deepEqual(ids(selectMessagesAfterSessionCursor(messages, "u2")), ["u2", "a2"]);
 });
 
 test("a cursor that is missing from the messages means replay everything", () => {
 	const messages = [user("u1"), assistant("a1"), user("u2")];
 
-	assert.equal(selectMessagesUnseenByRovoSession(messages, "deleted"), null);
-	assert.equal(selectMessagesUnseenByRovoSession(messages, null), null);
-	assert.equal(selectMessagesUnseenByRovoSession(messages, "a1"), null);
-	assert.equal(selectMessagesUnseenByRovoSession(undefined, "u1"), null);
+	assert.equal(selectMessagesAfterSessionCursor(messages, "deleted"), null);
+	assert.equal(selectMessagesAfterSessionCursor(messages, null), null);
+	assert.equal(selectMessagesAfterSessionCursor(messages, "a1"), null);
+	assert.equal(selectMessagesAfterSessionCursor(undefined, "u1"), null);
 });
 
 test("a cursor counts only for the session it was recorded against", () => {

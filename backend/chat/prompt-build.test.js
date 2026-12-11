@@ -247,14 +247,14 @@ test("buildChatSdkPrompt reports zero context chars and skips compression log wh
 	assert.equal(Object.hasOwn(result.promptBuiltTraceData, "sessionHistoryCount"), false);
 });
 
-test("buildChatSdkPrompt builds a second prompt from the history a Rovo session has not seen", () => {
+test("buildChatSdkPrompt builds a second prompt from the history after a Rovo session's cursor", () => {
 	const fullHistory = [
 		{ type: "user", content: "First ask" },
 		{ type: "assistant", content: "First answer" },
 		{ type: "user", content: "Second ask" },
 		{ type: "assistant", content: "Gateway answer" },
 	];
-	const unseenHistory = fullHistory.slice(2);
+	const historyAfterCursor = fullHistory.slice(2);
 	const result = buildChatSdkPrompt({
 		buildUserMessage: (latestUserMessage, history, context) =>
 			[context, ...history.map((entry) => entry.content), latestUserMessage].join("|"),
@@ -269,7 +269,7 @@ test("buildChatSdkPrompt builds a second prompt from the history a Rovo session 
 		latestUserMessage: "Third ask",
 		logger: { info() {} },
 		promptProfile: "default",
-		sessionConversationHistory: unseenHistory,
+		sessionConversationHistory: historyAfterCursor,
 	});
 
 	assert.equal(

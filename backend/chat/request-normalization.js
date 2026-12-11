@@ -2,7 +2,7 @@
 
 const { resolveChatSdkThreadId } = require("../lib/chat-sdk-thread-id");
 const { isUsableByCurrentTurn } = require("./deferred-tool-state");
-const { selectMessagesUnseenByRovoSession } = require("../lib/rovo-session-replay");
+const { selectMessagesAfterSessionCursor } = require("../lib/rovo-session-replay");
 const { getNonEmptyString } = require("../lib/shared-utils");
 const {
 	buildCreationModeContextPrefix,
@@ -329,19 +329,19 @@ function resolveChatSdkRequestState({
 		message: latestUserMessage,
 		conversationHistory,
 	} = mapUiMessagesToConversation(envelope.messages);
-	// What the thread's Rovo session has not seen yet. The slice is used only when it
-	// ends on the same user message as the whole conversation; anything else replays
-	// the full history.
-	const unseenMessages = selectMessagesUnseenByRovoSession(
+	// What came after the last user message the thread's Rovo session was sent. The
+	// slice is used only when it ends on the same user message as the whole
+	// conversation; anything else replays the full history.
+	const messagesAfterCursor = selectMessagesAfterSessionCursor(
 		envelope.messages,
 		envelope.rovoSessionSeenMessageId,
 	);
-	const unseenConversation = unseenMessages
-		? mapUiMessagesToConversation(unseenMessages)
+	const conversationAfterCursor = messagesAfterCursor
+		? mapUiMessagesToConversation(messagesAfterCursor)
 		: null;
 	const sessionConversationHistory =
-		latestUserMessage && unseenConversation?.message === latestUserMessage
-			? unseenConversation.conversationHistory
+		latestUserMessage && conversationAfterCursor?.message === latestUserMessage
+			? conversationAfterCursor.conversationHistory
 			: null;
 	const latestVisiblePromptText =
 		getNonEmptyString(envelope.latestVisibleUserMessage?.text) ||
