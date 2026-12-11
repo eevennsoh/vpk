@@ -1,5 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ComponentProps } from "react";
 
-export default dynamic(() => import("@/components/projects/butter-v1/page"), { ssr: false });
+const ButterV1Page = dynamic(() => import("@/components/projects/butter-v1/page"), { ssr: false });
+
+export default function ButterV1Demo(props: ComponentProps<typeof ButterV1Page>) {
+	return <ButterV1Page {...props} />;
+}

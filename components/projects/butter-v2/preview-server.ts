@@ -6,7 +6,11 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 
-import { BUTTER_V2_LIVE_BASE, isButterV2GalleryPath, resolveButterV2FrameSrc } from "@/lib/butter-v2-runtime";
+import {
+	BUTTER_V2_LIVE_BASE, getButterV2LiveRuntime, isButterV2GalleryPath,
+	isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2LivePort,
+	type ButterV2SearchParams,
+} from "@/lib/butter-v2-runtime";
 
 const checkoutSchema = z.object({ branch: z.string().min(1), worktree: z.string().refine(isAbsolute) });
 const connectionSchema = z.object({
@@ -79,6 +83,37 @@ export async function readButterV2LivePreview(port: number | undefined, root = p
 	} catch {
 		return undefined;
 	}
+}
+
+type WorkspacePreview =
+	| { frameSrc: string }
+	| { canStartPreview: boolean; protoboxHref?: string; teamPreview?: string; personalPreview?: string };
+
+export async function readButterV2WorkspacePreview(
+	requestHeaders: Pick<Headers, "get"> | null,
+	searchParams: Promise<ButterV2SearchParams>,
+): Promise<WorkspacePreview> {
+	if (!requestHeaders || !isLocalButterV2Request(requestHeaders)) return { canStartPreview: false };
+
+	const livePort = resolveButterV2LivePort(process.env.VPK_BUTTER_V2_LIVE_PORT);
+	const runtimeSetting = livePort ? getButterV2LiveRuntime(livePort) : process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN;
+	if (runtimeSetting) {
+		const frameSrc = await resolveButterV2FrameSrc(runtimeSetting, await searchParams);
+		if (frameSrc) return { frameSrc };
+	}
+
+	const [preview, live] = await Promise.all([
+		readButterV2Preview(runtimeSetting),
+		readButterV2LivePreview(livePort),
+	]);
+	const canStartPreview = Boolean(livePort ? live : preview.gallery)
+		&& (requestHeaders.get("sec-fetch-site") !== "cross-site" || requestHeaders.get("sec-fetch-user") === "?1");
+	return {
+		canStartPreview,
+		protoboxHref: preview.protoboxHref,
+		teamPreview: process.env.VPK_BUTTER_V2_TEAM_PREVIEW_URL,
+		personalPreview: process.env.VPK_BUTTER_V2_PERSONAL_PREVIEW_URL,
+	};
 }
 
 type LivePreview = NonNullable<Awaited<ReturnType<typeof readButterV2LivePreview>>>;
