@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
 	runRovoAppPlanRetryLifecycle,
 	type RunRovoAppPlanRetryLifecycleInput,
 } from "@/components/projects/rovo-core/lib/rovo-app-plan-retry-lifecycle";
 
-export type UseRovoAppPlanRetryOptions = RunRovoAppPlanRetryLifecycleInput;
+export type UseRovoAppPlanRetryOptions = Omit<
+	RunRovoAppPlanRetryLifecycleInput,
+	"retriedRequestIdRef"
+>;
 
 export function useRovoAppPlanRetry({
 	activeThreadIdRef,
@@ -23,6 +26,8 @@ export function useRovoAppPlanRetry({
 	threads,
 	useChatStatusRef,
 }: UseRovoAppPlanRetryOptions): void {
+	const retriedRequestIdRef = useRef<number | null>(null);
+
 	useEffect(() => {
 		void runRovoAppPlanRetryLifecycle({
 			activeThreadIdRef,
@@ -32,6 +37,7 @@ export function useRovoAppPlanRetry({
 			messages,
 			planningSession,
 			releaseCompletedUseChatTurnIfNeeded,
+			retriedRequestIdRef,
 			rovoMessagesRef,
 			sendMessage,
 			setPlanningSession,

@@ -1,3 +1,5 @@
+import { parsePlanWidgetPayload } from "@/components/projects/shared/lib/plan-widget";
+
 interface PlanningSessionMessagePart {
 	type: string;
 	text?: string;
@@ -55,23 +57,14 @@ export function getRovoAppPlanningArtifactsSinceBaseline(
 	const latestAssistantMessage = nextMessages.findLast(
 		(message) => message.role === "assistant",
 	) ?? null;
+	// A plan is whatever the plan card renders: Rovo's own plans are prose with no task list.
 	const latestPlanPayload = nextMessages.findLast((message) =>
 		message.role === "assistant" &&
 		message.parts.some((part) => {
 			const widgetData = narrowWidgetData(part);
-			const payload = widgetData?.payload;
 			return (
 				widgetData?.type === "plan" &&
-				typeof payload === "object" &&
-				payload !== null &&
-				Array.isArray(
-					(payload as {
-						tasks?: unknown;
-					}).tasks,
-				) &&
-				((payload as {
-					tasks?: unknown[];
-				}).tasks?.length ?? 0) > 0
+				parsePlanWidgetPayload(widgetData.payload) !== null
 			);
 		}),
 	);
