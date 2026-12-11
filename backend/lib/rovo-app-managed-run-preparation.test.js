@@ -149,6 +149,35 @@ test("prepareRovoAppManagedRunRequest resolves delegated prompts and cleans requ
 	assert.equal(calls.some((call) => call[0] === "getDocument"), true);
 });
 
+test("prepareRovoAppManagedRunRequest reports a plan card acceptance from the message marker", async () => {
+	const { prepareRovoAppManagedRunRequest } = createHarness();
+	const prepare = (metadata) =>
+		prepareRovoAppManagedRunRequest({
+			requestBody: {
+				id: "thread-1",
+				messages: [
+					{
+						id: "request-1",
+						role: "user",
+						metadata,
+						parts: [{ type: "text", text: "Accepted the plan." }],
+					},
+				],
+			},
+			requestOriginHint: "text",
+			signal: null,
+		});
+
+	const accepted = await prepare({
+		source: "plan-approval-submit",
+		planApprovalDecision: "auto-accept",
+	});
+	assert.equal(accepted.requestPlanAccepted, true);
+
+	const typed = await prepare(undefined);
+	assert.equal(typed.requestPlanAccepted, false);
+});
+
 test("prepareRovoAppManagedRunRequest routes Work Item report intents into HTML artifacts", async () => {
 	const activeContext = [
 		ACTIVE_WORK_ITEM_CONTEXT_START,

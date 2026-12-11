@@ -9,6 +9,7 @@ function resolveManagedRunDeterministicRouteDecision({
 	requestCreationMode = null,
 	requestIsPlanMode = false,
 	requestOrigin = "text",
+	requestPlanAccepted = false,
 	workItemReportRequest = {},
 } = {}) {
 	if (requestCreationMode === "agent") {
@@ -47,6 +48,19 @@ function resolveManagedRunDeterministicRouteDecision({
 			presentation: "text",
 			confidence: 1,
 			reason: "plan_mode_active",
+			origin: requestOrigin,
+		});
+	}
+
+	// The plan card's Accept goes to the artifact route, which decides between writing
+	// the planned document and resuming the paused plan in chat. Routing it by its
+	// marker keeps that true whatever the acceptance message says.
+	if (requestPlanAccepted) {
+		return buildRouteDecision({
+			intent: activeArtifact?.id ? "artifact_update" : "artifact_create",
+			presentation: "artifact_preview",
+			confidence: 1,
+			reason: "plan_accepted",
 			origin: requestOrigin,
 		});
 	}

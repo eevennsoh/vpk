@@ -44,6 +44,7 @@ function createRovoAppManagedRunRouteResolver({
 		requestCreationMode,
 		requestIsPlanMode,
 		requestOrigin,
+		requestPlanAccepted = false,
 		requestVoiceMetadata,
 		resolvedProvider,
 		signal,
@@ -53,7 +54,8 @@ function createRovoAppManagedRunRouteResolver({
 	}) {
 		const routeDecisionStartedAtMs = now();
 		let autoPlanTriggered = false;
-		if (!requestIsPlanMode && latestUserMessage) {
+		// Accepting a plan never starts another one.
+		if (!requestIsPlanMode && !requestPlanAccepted && latestUserMessage) {
 			const complexity = assessPromptComplexityForPlanMode(latestUserMessage);
 			if (complexity.shouldPlan) {
 				autoPlanTriggered = true;
@@ -76,6 +78,7 @@ function createRovoAppManagedRunRouteResolver({
 			requestCreationMode,
 			requestIsPlanMode,
 			requestOrigin,
+			requestPlanAccepted,
 			workItemReportRequest,
 		});
 		if (routingDecision) {
