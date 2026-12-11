@@ -193,6 +193,7 @@ function createBackendRuntimeComposition({
 	const debugLog = createDebugLogger({ debugMode, logger });
 	const {
 		clearActiveDeferredToolCall,
+		clearPausedRovoToolCallsForThread,
 		detachPausedRovoToolCall,
 		getRovoAvailability,
 		getRovoPool,
@@ -362,6 +363,7 @@ function createBackendRuntimeComposition({
 			cancelChat: rovoCancelChat,
 			cancelPausedDeferredToolCallRecord,
 			clearActiveDeferredToolCall,
+			clearPausedRovoToolCallsForThread,
 			clearPlanSession,
 			createRovoUnavailableError,
 			detachPausedRovoToolCall,

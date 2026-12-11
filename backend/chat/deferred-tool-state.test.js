@@ -163,6 +163,33 @@ test("cancels an existing paused Rovo tool call before replacing it", async () =
 	state.clearPausedRovoToolCall("paused-replace");
 });
 
+test("cancels every paused card of a deleted thread and leaves other threads' cards", async () => {
+	const cancelled = [];
+	const state = createDeferredToolCallState({
+		cancelChat: async () => {},
+		cancelPausedToolCallRecord: async (record) => {
+			cancelled.push(record.toolCallId);
+		},
+		logger: createSilentLogger(),
+		ttlMs: 1_000,
+		waitForReady: async () => {},
+	});
+	const handle = { settleLease: () => true };
+	state.registerPausedRovoToolCall({ toolCallId: "approval-a", port: 8131, handle, threadId: "thread-a", kind: "tool-approval" });
+	state.registerPausedRovoToolCall({ toolCallId: "question-a", port: 8132, handle, threadId: "thread-a" });
+	state.registerPausedRovoToolCall({ toolCallId: "plan-b", port: 8133, handle, threadId: "thread-b", kind: "plan-approval" });
+
+	assert.equal(state.clearPausedRovoToolCallsForThread("thread-a"), 2);
+	await wait(0);
+
+	assert.deepEqual(cancelled.sort(), ["approval-a", "question-a"]);
+	assert.deepEqual([...state.pausedRovoToolCallStore.keys()], ["plan-b"]);
+	assert.equal(state.clearPausedRovoToolCallsForThread("thread-a"), 0);
+	assert.equal(state.clearPausedRovoToolCallsForThread(""), 0);
+
+	state.clearPausedRovoToolCall("plan-b");
+});
+
 test("ends an answered paused clarification and waits for its port to be freed", async () => {
 	const events = [];
 	const state = createDeferredToolCallState({

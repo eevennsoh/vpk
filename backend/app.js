@@ -133,6 +133,7 @@ function registerBackendAppRoutes(app, dependencies = {}) {
 		checkpointManager,
 		chromiumPreviewManager,
 		clearActiveDeferredToolCall,
+		clearPausedRovoToolCallsForThread,
 		clearPlanSession,
 		collectUploadIdsFromMessages,
 		createRovoUnavailableError,
@@ -274,6 +275,7 @@ function registerBackendAppRoutes(app, dependencies = {}) {
 	registerRovoAppRoutes(app, {
 		cancelChat,
 		checkpointManager,
+		clearPausedRovoToolCallsForThread,
 		collectUploadIdsFromMessages,
 		deleteThreadBrowserWorkspace,
 		destroyMirrorBrowser,

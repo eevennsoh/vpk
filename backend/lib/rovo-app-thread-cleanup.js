@@ -5,6 +5,7 @@ const BROWSER_CLEANUP_TIMEOUT_MS = 5_000;
 function createRovoAppThreadCleanup({
 	browserCleanupTimeoutMs = BROWSER_CLEANUP_TIMEOUT_MS,
 	cancelChat,
+	clearPausedRovoToolCallsForThread,
 	deleteThreadBrowserWorkspace,
 	destroyMirrorBrowser,
 	rovoAppRunManager,
@@ -20,16 +21,39 @@ function createRovoAppThreadCleanup({
 		return settleRun(run, "cancelled");
 	}
 
+	// A turn that stopped at an approval, question or plan card has no run left to cancel,
+	// but its card still holds a Rovo port. Once the thread is deleted nothing can answer
+	// the card, so every other Rovo turn would wait on that port until the card expires.
+	function releaseThreadCards(threadIds) {
+		for (const threadId of threadIds) {
+			try {
+				clearPausedRovoToolCallsForThread(threadId);
+			} catch {}
+		}
+	}
+
+	// For a thread that is being deleted: its run, then its unanswered cards.
+	async function cancelThread(threadId) {
+		const cancelled = await cancelRun(rovoAppRunManager.getRun(threadId));
+		releaseThreadCards([threadId]);
+		return cancelled;
+	}
+
+	// For threads that are being deleted: their runs, then their unanswered cards.
 	async function cancelThreadRuns(threadIds) {
 		// Capture the actual runs before awaiting any cancel,
 		// so settlement names those runs even if another run starts during the wait.
 		const runs = threadIds.map((threadId) => rovoAppRunManager.getRun(threadId));
 		await Promise.all(runs.map(cancelRun));
+		releaseThreadCards(threadIds);
 	}
 
-	function cancelAllRuns() {
+	// Every run, then the unanswered cards of `deletedThreadIds`.
+	async function cancelAllRuns(deletedThreadIds = []) {
 		// listRuns returns summaries, not the run objects settlement needs.
-		return cancelThreadRuns(rovoAppRunManager.listRuns().map(({ threadId }) => threadId));
+		const runs = rovoAppRunManager.listRuns().map(({ threadId }) => rovoAppRunManager.getRun(threadId));
+		await Promise.all(runs.map(cancelRun));
+		releaseThreadCards(deletedThreadIds);
 	}
 
 	async function deleteThreadBrowsers(threadId, isExpired = () => false) {
@@ -67,7 +91,7 @@ function createRovoAppThreadCleanup({
 		}
 	}
 
-	return { cancelAllRuns, cancelRun, cancelThreadRuns, deleteAllThreadBrowsers, deleteThreadBrowsers };
+	return { cancelAllRuns, cancelRun, cancelThread, cancelThreadRuns, deleteAllThreadBrowsers, deleteThreadBrowsers };
 }
 
 module.exports = { createRovoAppThreadCleanup };

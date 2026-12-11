@@ -247,6 +247,10 @@ function createDependencies(overrides = {}) {
 			state.calls.push({ method: "cancelChat", port });
 		},
 		checkpointManager: createCheckpointManager(state),
+		clearPausedRovoToolCallsForThread: (threadId) => {
+			state.calls.push({ method: "clearPausedRovoToolCallsForThread", threadId });
+			return 0;
+		},
 		collectUploadIdsFromMessages: (messages) => {
 			const ids = [];
 			for (const message of messages || []) {

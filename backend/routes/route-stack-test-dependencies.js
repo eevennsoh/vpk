@@ -84,6 +84,7 @@ function createRuntimeRouteStackTestDependencies() {
 			"wheel",
 		]),
 		clearActiveDeferredToolCall: noop,
+		clearPausedRovoToolCallsForThread: () => 0,
 		clearPlanSession: noop,
 		collectUploadIdsFromMessages: () => [],
 		createRovoUnavailableError: () => new Error("Rovo unavailable"),
