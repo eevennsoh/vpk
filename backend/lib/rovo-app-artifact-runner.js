@@ -5,6 +5,7 @@ const {
 	isExcalidrawArtifactOutput,
 } = require("./excalidraw-artifact");
 const {
+	DEFAULT_ROVO_APP_ARTIFACT_TITLE,
 	extractRovoAppArtifactTitleFromContent,
 	sanitizeRovoAppArtifactTitle,
 } = require("./rovo-app-artifact-titles");
@@ -13,6 +14,7 @@ async function resolvePersistedRovoAppArtifactTitle({
 	artifactAction,
 	content,
 	fallbackTitle,
+	kind,
 	latestUserMessage,
 	resolveGeneratedTitle,
 }) {
@@ -24,9 +26,19 @@ async function resolvePersistedRovoAppArtifactTitle({
 		return requestedTitle;
 	}
 
-	const extractedTitle = extractRovoAppArtifactTitleFromContent(content);
-	if (extractedTitle) {
-		return extractedTitle;
+	// Code has no heading to read: its first lines are comments and imports, and a
+	// `# comment` or a `title: string` field is not a title. Keep the title the code
+	// was generated under unless it is only the placeholder.
+	if (kind === "code") {
+		const codeTitle = sanitizeRovoAppArtifactTitle(fallbackTitle);
+		if (codeTitle && codeTitle !== DEFAULT_ROVO_APP_ARTIFACT_TITLE) {
+			return codeTitle;
+		}
+	} else {
+		const extractedTitle = extractRovoAppArtifactTitleFromContent(content);
+		if (extractedTitle) {
+			return extractedTitle;
+		}
 	}
 
 	if (isExcalidrawArtifactOutput(content)) {
@@ -46,7 +58,16 @@ async function resolvePersistedRovoAppArtifactTitle({
 		}
 	}
 
-	return sanitizeRovoAppArtifactTitle(fallbackTitle) || "Artifact draft";
+	return sanitizeRovoAppArtifactTitle(fallbackTitle) || DEFAULT_ROVO_APP_ARTIFACT_TITLE;
+}
+
+/**
+ * The code inside a reply that is one fenced block and nothing else. A reply with
+ * several blocks (several files) is left as it is.
+ */
+function unwrapSingleCodeFence(content) {
+	const fenced = content.match(/^```[^\n`]*\n([\s\S]*)\n```$/u);
+	return fenced && !/^```/mu.test(fenced[1]) ? fenced[1].trim() : content;
 }
 
 function validateGeneratedArtifactContent({
@@ -79,6 +100,9 @@ function normalizeGeneratedArtifactContent({
 	kind,
 }) {
 	const normalizedContent = typeof content === "string" ? content.trim() : "";
+	if (kind === "code") {
+		return unwrapSingleCodeFence(normalizedContent);
+	}
 	if (kind !== "html") {
 		return normalizedContent;
 	}
@@ -115,25 +139,31 @@ async function generateAndPersistRovoAppArtifact({
 			throw new Error("Rovo artifact generation returned no content.");
 		}
 
-		const contentToPersist = normalizedAssistantText;
 		validateGeneratedArtifactContent({
-			content: contentToPersist,
+			content: normalizedAssistantText,
 			kind: artifactDocument.kind,
+		});
+		const persistedKind = inferArtifactKindFromContent(
+			normalizedAssistantText,
+			artifactDocument.kind,
+		);
+		// The reply can turn out to be code when the request was not classified as code.
+		const contentToPersist = normalizeGeneratedArtifactContent({
+			content: normalizedAssistantText,
+			kind: persistedKind,
 		});
 		const finalArtifactTitle = await resolvePersistedRovoAppArtifactTitle({
 			artifactAction,
 			content: contentToPersist,
 			fallbackTitle,
+			kind: persistedKind,
 			latestUserMessage,
 			resolveGeneratedTitle,
 		});
 		const persistedArtifactDocument = {
 			...artifactDocument,
 			title: finalArtifactTitle,
-			kind: inferArtifactKindFromContent(
-				contentToPersist,
-				artifactDocument.kind,
-			),
+			kind: persistedKind,
 		};
 
 		let persistedDocument = null;

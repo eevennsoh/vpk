@@ -48,6 +48,23 @@ test("extractRovoAppArtifactTitleFromContent prefers markdown headings", () => {
 	);
 });
 
+test("a title: line inside the body is not the document's title", () => {
+	assert.equal(
+		extractRovoAppArtifactTitleFromContent(
+			"# API Guide\n\n```ts\ninterface WorkItem {\n\ttitle: string;\n}\n```",
+		),
+		"API Guide",
+	);
+});
+
+test("a title the document opens with is still read", () => {
+	assert.equal(
+		extractRovoAppArtifactTitleFromContent("---\ntitle: Launch Plan\nowner: me\n---\n\nBody."),
+		"Launch Plan",
+	);
+	assert.equal(extractRovoAppArtifactTitleFromContent("Title: Launch Plan\n\nBody."), "Launch Plan");
+});
+
 test("extractRovoAppArtifactTitleFromContent can read HTML title tags", () => {
 	assert.equal(
 		extractRovoAppArtifactTitleFromContent("<html><head><title>Apple Inc. Overview</title></head><body></body></html>"),

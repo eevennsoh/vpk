@@ -1,5 +1,7 @@
 const { getNonEmptyString } = require("./shared-utils");
 
+const DEFAULT_ROVO_APP_ARTIFACT_TITLE = "Artifact draft";
+
 const GENERIC_ARTIFACT_TITLE_REGEX =
 	/^(?:an?\s+)?artifact(?:\s+(?:about|from|for|of|based on)\s+(?:it|this|that|them))?$/i;
 
@@ -77,7 +79,7 @@ function deriveRovoAppArtifactTitle({
 	}
 
 	if (action === "updateDocument") {
-		return sanitizeRovoAppArtifactTitle(activeArtifact?.title) || "Artifact draft";
+		return sanitizeRovoAppArtifactTitle(activeArtifact?.title) || DEFAULT_ROVO_APP_ARTIFACT_TITLE;
 	}
 
 	const candidateMessages = [latestUserMessage];
@@ -97,7 +99,7 @@ function deriveRovoAppArtifactTitle({
 		}
 	}
 
-	return "Artifact draft";
+	return DEFAULT_ROVO_APP_ARTIFACT_TITLE;
 }
 
 function extractRovoAppArtifactTitleFromContent(content) {
@@ -112,7 +114,11 @@ function extractRovoAppArtifactTitleFromContent(content) {
 		return htmlTitle;
 	}
 
-	const frontmatterTitleMatch = normalizedContent.match(/^\s*title:\s*(.+)$/imu);
+	// Only a title the document opens with counts. A "title:" line further down is
+	// body text, for example a field in a code sample.
+	const frontmatterBlock = normalizedContent.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u)?.[1];
+	const frontmatterTitleMatch = (frontmatterBlock ?? normalizedContent.split(/\r?\n/u, 1)[0])
+		.match(/^\s*title:\s*(.+)$/imu);
 	const frontmatterTitle = sanitizeRovoAppArtifactTitle(frontmatterTitleMatch?.[1]);
 	if (frontmatterTitle) {
 		return frontmatterTitle;
@@ -147,6 +153,7 @@ function extractRovoAppArtifactTitleFromContent(content) {
 }
 
 module.exports = {
+	DEFAULT_ROVO_APP_ARTIFACT_TITLE,
 	deriveRovoAppArtifactTitle,
 	extractRovoAppArtifactTitleFromContent,
 	sanitizeRovoAppArtifactTitle,

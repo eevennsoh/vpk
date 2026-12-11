@@ -6,6 +6,7 @@ const {
 	normalizeGeneratedArtifactContent,
 	resolvePersistedRovoAppArtifactTitle,
 } = require("./rovo-app-artifact-runner");
+const { inferRovoAppArtifactKindFromContent } = require("./rovo-app-artifact-kind");
 
 test("resolvePersistedRovoAppArtifactTitle uses extracted content titles before model fallback", async () => {
 	let generatedTitleCalls = 0;
@@ -210,4 +211,97 @@ test("generateAndPersistRovoAppArtifact persists fenced HTML after normalization
 
 	assert.equal(result.contentToPersist, "<!doctype html><html><head><title>Report</title></head><body><h1>Report</h1></body></html>");
 	assert.equal(finalized[0].version.content, result.contentToPersist);
+});
+
+const FENCED_DASHBOARD_CODE = [
+	"```tsx",
+	"// app/delivery-dashboard/page.tsx",
+	"\"use client\";",
+	"",
+	"interface WorkItem {",
+	"\tid: string;",
+	"\ttitle: string;",
+	"}",
+	"",
+	"export default function Page() {",
+	"\treturn null;",
+	"}",
+	"```",
+].join("\n");
+
+test("a code artifact keeps the title it was generated under, not a field in the code", async () => {
+	let generatedTitleCalls = 0;
+
+	const title = await resolvePersistedRovoAppArtifactTitle({
+		artifactAction: "createDocument",
+		content: "interface WorkItem {\n\tid: string;\n\ttitle: string;\n}\n# not a heading",
+		fallbackTitle: "Delivery Blockers and Deadlines Dashboard",
+		kind: "code",
+		latestUserMessage: "Accepted the plan.",
+		resolveGeneratedTitle: async () => {
+			generatedTitleCalls += 1;
+			return "Model title";
+		},
+	});
+
+	assert.equal(title, "Delivery Blockers and Deadlines Dashboard");
+	assert.equal(generatedTitleCalls, 0);
+});
+
+test("a code artifact with only the placeholder title asks the model for one", async () => {
+	const title = await resolvePersistedRovoAppArtifactTitle({
+		artifactAction: "createDocument",
+		content: "interface WorkItem {\n\ttitle: string;\n}",
+		fallbackTitle: "Artifact draft",
+		kind: "code",
+		latestUserMessage: "Accepted the plan.",
+		resolveGeneratedTitle: async () => "Work item types",
+	});
+
+	assert.equal(title, "Work item types");
+});
+
+test("normalizeGeneratedArtifactContent unwraps code that is one fenced block", () => {
+	const content = normalizeGeneratedArtifactContent({ content: FENCED_DASHBOARD_CODE, kind: "code" });
+
+	assert.equal(content.startsWith("// app/delivery-dashboard/page.tsx"), true);
+	assert.equal(content.includes("```"), false);
+});
+
+test("normalizeGeneratedArtifactContent leaves several fenced files as they are", () => {
+	const content = "```tsx\nexport const a = 1;\n```\n\n```css\n.a { color: red; }\n```";
+
+	assert.equal(normalizeGeneratedArtifactContent({ content, kind: "code" }), content);
+});
+
+test("generateAndPersistRovoAppArtifact saves fenced code unwrapped under its own title", async () => {
+	const finalized = [];
+
+	const result = await generateAndPersistRovoAppArtifact({
+		artifactAction: "createDocument",
+		artifactDocument: {
+			id: "doc-code-fenced",
+			title: "Delivery Blockers and Deadlines Dashboard",
+			kind: "text",
+		},
+		changeLabel: "Created",
+		fallbackTitle: "Delivery Blockers and Deadlines Dashboard",
+		latestUserMessage: "Accepted the plan.",
+		generateArtifactText: async () => FENCED_DASHBOARD_CODE,
+		inferArtifactKindFromContent: inferRovoAppArtifactKindFromContent,
+		rovoAppDocumentManager: {
+			appendDocumentVersion: async () => null,
+			finalizeDocumentShell: async (documentId, version) => {
+				finalized.push({ documentId, version });
+				return { id: documentId, title: version.title, kind: version.kind };
+			},
+		},
+		onCreateFailure: async () => {},
+	});
+
+	assert.equal(result.contentToPersist.startsWith("// app/delivery-dashboard/page.tsx"), true);
+	assert.equal(result.contentToPersist.includes("```"), false);
+	assert.equal(finalized[0].version.content, result.contentToPersist);
+	assert.equal(result.persistedArtifactDocument.title, "Delivery Blockers and Deadlines Dashboard");
+	assert.equal(result.persistedArtifactDocument.kind, "code");
 });
