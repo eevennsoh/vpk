@@ -529,6 +529,11 @@ async function replayViaRovo({
 		const boundaryIds = new Set(replayDecisions?.boundaryIds);
 		if (normalizedSkipReplayUntilToolCallId) boundaryIds.add(normalizedSkipReplayUntilToolCallId);
 		let hasCaughtUpToReplayBoundary = boundaryIds.size === 0;
+		// Serve runs an ALLOWED call whatever the resume decided, so an answered
+		// question comes back as a deferred request. The caller holds the answer
+		// for these ids: report them instead of raising the same card again.
+		const deferredResultIds = new Set(replayDecisions?.deferredResultIds);
+		const reissuedToolCallIds = [];
 		const toolEventDispatcher = createRovoToolEventDispatcher({
 			onTextDelta,
 			onThinkingStatus,
@@ -545,13 +550,20 @@ async function replayViaRovo({
 					return;
 				}
 
+				const reissuedToolCallId =
+					chunk?.type === "deferred-tool-request" ? getNonEmptyString(chunk.toolCallId) : null;
+				if (reissuedToolCallId && deferredResultIds.has(reissuedToolCallId)) {
+					reissuedToolCallIds.push(reissuedToolCallId);
+					return;
+				}
+
 				return toolEventDispatcher.handleChunk(chunk);
 			},
 			onDone: () => {
 				if (signal && onAbort) {
 					signal.removeEventListener("abort", onAbort);
 				}
-				resolve();
+				resolve({ reissuedToolCallIds });
 			},
 			onError: (err) => {
 				if (signal && onAbort) {

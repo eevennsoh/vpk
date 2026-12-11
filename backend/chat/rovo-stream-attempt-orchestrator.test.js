@@ -309,6 +309,105 @@ test("createRovoStreamAttemptRunner dispatches fresh turns when no paused record
 	]]);
 });
 
+test("an answered question Serve re-issues gets its answer as a deferred tool result on the same port", async () => {
+	const handle = { settleLease: () => true };
+	const record = { handle, kind: "clarification", port: 3200, toolCallId: "call-question-1" };
+	const resumed = [];
+	const delegated = [];
+	const freshTurns = [];
+	const { options } = createBaseCommonOptions({
+		adaptClarificationAnswersForToolContract: (_sessionId, answers) => ({ "Which file?": [answers["q-1"]] }),
+		clarificationSubmission: {
+			sessionId: "request-user-input-call-question-1",
+			status: "answered",
+			answers: { "q-1": "https://www.figma.com/design/abc/Checkout" },
+		},
+		createRovoStreamToolCallbacksFn: () => ({
+			onPausedToolCalls: async (pauseEvent) => {
+				delegated.push(pauseEvent.rawEvent.parts.map((part) => part.tool_call_id));
+				return { disconnect: true };
+			},
+		}),
+		hasPausedClarificationToolCall: true,
+		logger: { info() {} },
+		pausedContinuationToolCallId: "call-question-1",
+		runFreshRovoStreamTurnFn: async (freshOptions) => {
+			freshTurns.push(freshOptions);
+		},
+		runPausedRovoToolContinuationFn: async (pausedOptions) => {
+			assert.deepEqual(pausedOptions.deferredToolResult, {
+				tool_call_id: "call-question-1",
+				result: { "Which file?": ["https://www.figma.com/design/abc/Checkout"] },
+			});
+			return { reissuedAsDeferred: true };
+		},
+		takePausedRovoToolCall: () => record,
+	});
+
+	await createRovoStreamAttemptRunner(options)({
+		activeAttemptMessage: { message: "ignored" },
+		currentToolFirstAttempt: 1,
+	});
+
+	assert.equal(freshTurns.length, 1);
+	const [{ activeAttemptMessage, streamCommonOptions }] = freshTurns;
+	assert.deepEqual(activeAttemptMessage, {
+		message: {
+			tool_call_id: "call-question-1",
+			result: { "Which file?": ["https://www.figma.com/design/abc/Checkout"] },
+		},
+		enableDeepPlan: false,
+	});
+	// Same port and lease, and no saved session to restore over the pending request.
+	assert.equal(streamCommonOptions.port, 3200);
+	assert.equal(streamCommonOptions.portHandle, handle);
+	assert.equal(streamCommonOptions.sessionId, undefined);
+
+	// Serve pauses once more at the answered call: let through, not asked again.
+	const control = { resume: async (body) => resumed.push(body) };
+	assert.deepEqual(
+		await streamCommonOptions.onPausedToolCalls({
+			rawEvent: { parts: [{ tool_name: "ask_user_questions", tool_call_id: "call-question-1" }] },
+			control,
+		}),
+		{ disconnect: false },
+	);
+	assert.deepEqual(resumed, [{ decisions: [{ tool_call_id: "call-question-1", deny_message: null }] }]);
+	assert.deepEqual(delegated, []);
+
+	// Any other pause still goes to the normal handler.
+	assert.deepEqual(
+		await streamCommonOptions.onPausedToolCalls({
+			rawEvent: { parts: [{ tool_name: "ask_user_questions", tool_call_id: "call-question-2" }] },
+			control,
+		}),
+		{ disconnect: true },
+	);
+	assert.deepEqual(delegated, [["call-question-2"]]);
+});
+
+test("a paused continuation Serve finishes normally starts no second turn", async () => {
+	const { options } = createBaseCommonOptions({
+		adaptClarificationAnswersForToolContract: () => ({ "Which file?": ["a link"] }),
+		clarificationSubmission: { sessionId: "request-user-input-call-question-1", status: "answered", answers: {} },
+		hasPausedClarificationToolCall: true,
+		logger: { info() {} },
+		pausedContinuationToolCallId: "call-question-1",
+		runFreshRovoStreamTurnFn: async () => {
+			throw new Error("fresh stream should not run");
+		},
+		runPausedRovoToolContinuationFn: async () => ({ reissuedAsDeferred: false }),
+		takePausedRovoToolCall: () => ({
+			handle: { settleLease: () => true }, kind: "clarification", port: 3200, toolCallId: "call-question-1",
+		}),
+	});
+
+	await createRovoStreamAttemptRunner(options)({
+		activeAttemptMessage: { message: "ignored" },
+		currentToolFirstAttempt: 1,
+	});
+});
+
 test("a paused record taken before the stream options fail to build is abandoned, not left reserved", async () => {
 	const settles = [];
 	const cancels = [];

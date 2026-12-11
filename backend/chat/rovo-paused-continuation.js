@@ -70,6 +70,7 @@ async function runPausedRovoToolContinuation({
 	buildClarificationResumeDecision,
 	buildClarificationResumeDenyMessage,
 	clarificationSubmission,
+	deferredToolResult = null,
 	getPausedToolCallHandled = () => false,
 	hasPausedApprovalToolCall = false,
 	hasPausedClarificationToolCall = false,
@@ -110,6 +111,7 @@ async function runPausedRovoToolContinuation({
 	}
 
 	let replayCompleted = false;
+	let reissuedToolCallIds = [];
 	try {
 		logger.info("[CHAT-SDK] Resuming paused tool continuation", {
 			threadId,
@@ -140,7 +142,7 @@ async function runPausedRovoToolContinuation({
 			resumeDecisionCount: resumeDecisions.length,
 		});
 
-		await Promise.race([
+		const replayResult = await Promise.race([
 			replayViaRovo({
 				port: pausedToolCallRecord.port,
 				portHandle: pausedToolCallRecord.handle,
@@ -158,6 +160,9 @@ async function runPausedRovoToolContinuation({
 				skipReplayUntilToolCallId: pausedToolCallRecord.toolCallId,
 				replayDecisions: {
 					boundaryIds: resumeDecisions.map((decision) => decision.tool_call_id),
+					deferredResultIds: resumeDecisions
+						.map((decision) => decision.tool_call_id)
+						.filter((toolCallId) => toolCallId === deferredToolResult?.tool_call_id),
 					// A boundary batch can hold calls decided by an earlier resume of
 					// this turn (a question answered before its gated sibling).
 					isDecided: (toolCallId) => history.has(toolCallId),
@@ -174,6 +179,11 @@ async function runPausedRovoToolContinuation({
 				onPausedToolCalls: streamCommonOptions.onPausedToolCalls,
 			}),
 		]);
+		// Serve ran the answered call instead of taking the answer from the resume;
+		// the caller delivers it as a deferred tool result.
+		reissuedToolCallIds = Array.isArray(replayResult?.reissuedToolCallIds)
+			? replayResult.reissuedToolCallIds
+			: [];
 		logger.info("[CHAT-SDK] Paused tool continuation replay completed", {
 			threadId,
 			runId,
@@ -183,7 +193,9 @@ async function runPausedRovoToolContinuation({
 		});
 		replayCompleted = true;
 	} finally {
-		if (!getPausedToolCallHandled()) {
+		// A re-issued call keeps its port: the caller answers it there, on the session
+		// Serve still holds in memory, and that stream ends the lease.
+		if (!getPausedToolCallHandled() && reissuedToolCallIds.length === 0) {
 			if (!replayCompleted) {
 				await rovoCancelChat(pausedToolCallRecord.port, {
 					timeoutMs: 3_000,
@@ -192,6 +204,7 @@ async function runPausedRovoToolContinuation({
 			pausedToolCallRecord.handle?.settleLease?.("release");
 		}
 	}
+	return { reissuedAsDeferred: reissuedToolCallIds.length > 0 };
 }
 
 module.exports = {
