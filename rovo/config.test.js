@@ -59,6 +59,24 @@ test("buildAIGatewaySystemPrompt says when to ask through the card instead of pr
 	assert.ok(protocol.indexOf("do not ask in prose") < protocol.indexOf("```deferred-tool"));
 });
 
+test("buildAIGatewaySystemPrompt shows a card that asks only for the user's own material", () => {
+	const systemPrompt = buildAIGatewaySystemPrompt({
+		currentDate: "Thursday, May 14, 2026 at 10:30:00 AM AEST",
+	});
+	const protocol = systemPrompt.slice(
+		systemPrompt.indexOf("[AI Gateway Deferred Tool Protocol]"),
+		systemPrompt.indexOf("[End AI Gateway Deferred Tool Protocol]"),
+	);
+	const questionCards = [...protocol.matchAll(/```deferred-tool\n([\s\S]*?)\n```/gu)]
+		.map((match) => JSON.parse(match[1]))
+		.filter((envelope) => envelope.tool_name === "ask_user_questions");
+
+	// With only an options example, a lone "paste the text" ask came back as prose.
+	assert.ok(questionCards.some((envelope) => envelope.input.questions.every((question) => question.options === undefined)));
+	assert.ok(questionCards.some((envelope) => envelope.input.questions.some((question) => Array.isArray(question.options))));
+	assert.ok(protocol.includes("is missing that material: ask for it with a card"));
+});
+
 test("buildAIGatewaySystemPrompt renders provided user name and current local time", () => {
 	const systemPrompt = buildAIGatewaySystemPrompt({
 		currentDate: "Thursday, May 14, 2026 at 10:30:00 AM AEST",
