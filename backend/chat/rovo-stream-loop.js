@@ -1,12 +1,24 @@
 "use strict";
 
+const { isAIGatewayDeferredToolCallId } = require("./deferred-tool-state");
 const { createRovoChatTurn } = require("./rovo-chat-turn-machine");
 
+/**
+ * The first message of a Rovo turn. A deferred tool response is sent as the message
+ * itself only when it answers a tool call Rovo made. A card the AI Gateway route raised
+ * was never a Rovo tool call: Rovo has no request to resume and rejects the result
+ * ("Tool call results were provided, but the message history is empty"). Those answers
+ * are already in the prompt text as a result block (preprocessing-context.js).
+ */
 function buildRovoInitialActiveAttemptMessage({
 	rawDeferredToolResponse,
 	userMessageText,
 } = {}) {
-	return rawDeferredToolResponse && typeof rawDeferredToolResponse === "object"
+	const answersRovoToolCall =
+		rawDeferredToolResponse &&
+		typeof rawDeferredToolResponse === "object" &&
+		!isAIGatewayDeferredToolCallId(rawDeferredToolResponse.tool_call_id);
+	return answersRovoToolCall
 		? {
 				message: rawDeferredToolResponse,
 				enableDeepPlan: false,

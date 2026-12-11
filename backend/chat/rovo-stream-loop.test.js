@@ -89,6 +89,23 @@ test("buildRovoInitialActiveAttemptMessage prefers deferred tool responses", () 
 	);
 });
 
+test("buildRovoInitialActiveAttemptMessage sends the prompt text for an AI Gateway card's answer", () => {
+	// Rovo never made this tool call, so it has nothing to resume and rejects the result.
+	assert.deepEqual(
+		buildRovoInitialActiveAttemptMessage({
+			rawDeferredToolResponse: {
+				tool_call_id: "ai-gateway-ask_user_questions-1796951878752-nfy7rg",
+				result: { "Where should I send it?": ["Slack"] },
+			},
+			userMessageText: "prompt with the answers as a result block",
+		}),
+		{
+			message: "prompt with the answers as a result block",
+			enableDeepPlan: false,
+		},
+	);
+});
+
 test("resolveRovoToolFirstRetryLimit only enables strict soft retries", () => {
 	assert.equal(
 		resolveRovoToolFirstRetryLimit({
