@@ -99,6 +99,25 @@ test("reports an entry that cannot be built and rejects a record without project
 	await assert.rejects(collectProtoboxLinks(root), /Expected a name, the project's routes, and a list of previews/u);
 });
 
+test("lists components that come from one build as separate rows that name each other", async (t) => {
+	const root = await mkdtemp(join(tmpdir(), "list-protobox-links-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await write(root, "components/projects/roadmap/protobox.json", {
+		name: "Roadmap",
+		routes: ["/roadmap"],
+		previews: [
+			{ name: "Board", directory: "views", script: "build:roadmap-views", routes: ["/preview/blocks/board"] },
+			{ name: "List", directory: "views", script: "build:roadmap-views", routes: ["/preview/blocks/list"] },
+			{ name: "Card", directory: "card", script: "build:roadmap-card", routes: ["/preview/blocks/card"] },
+		],
+	});
+	const listing = formatProtoboxLinks(await collectProtoboxLinks(root));
+	assert.ok(listing.includes("  Board\n    Built by: pnpm run build:roadmap-views (one build, shared with List)\n"), listing);
+	assert.ok(listing.includes("  List\n    Built by: pnpm run build:roadmap-views (one build, shared with Board)\n"), listing);
+	assert.ok(listing.includes("  Card\n    Built by: pnpm run build:roadmap-card\n"), listing);
+	assert.ok(listing.endsWith("1 project, 3 component previews, 4 routes."), listing);
+});
+
 test("every recorded preview in this repository names a package script that exists", async () => {
 	const root = resolve(import.meta.dirname, "..");
 	const { scripts } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));

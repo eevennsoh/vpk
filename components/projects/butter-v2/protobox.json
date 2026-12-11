@@ -20,12 +20,19 @@
 			]
 		},
 		{
-			"name": "Jira Board and List",
+			"name": "Jira Board",
 			"directory": "board-list",
 			"script": "build:butter-board-list",
 			"routes": [
 				"/components/blocks/jira-kanban",
-				"/preview/blocks/jira-kanban",
+				"/preview/blocks/jira-kanban"
+			]
+		},
+		{
+			"name": "Jira List",
+			"directory": "board-list",
+			"script": "build:butter-board-list",
+			"routes": [
 				"/components/blocks/jira-list",
 				"/preview/blocks/jira-list"
 			]

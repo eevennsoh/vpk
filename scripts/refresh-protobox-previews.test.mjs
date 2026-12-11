@@ -95,4 +95,17 @@ test("refreshes newly registered previews with the existing builds after a team 
 	assert.deepEqual(await snapshot("work-item"), before);
 	assert.equal((await snapshot("board")).buildIncludesUncommittedEdits, true);
 	assert.deepEqual((await calls()).slice(5).map(({ directory }) => directory), ["work-item", "board"]);
+
+	// Two components that come from one build are separate entries. The checkout
+	// is dirty here, so every build reruns, and the shared one must run once.
+	const listPreview = { name: "List", directory: "board", script: "build:board", routes: ["/preview/blocks/jira-list"] };
+	await writeFile(registration, record([workItemPreview, boardPreview, listPreview]));
+	const shared = run();
+	assert.match(shared, /Board rebuilt from/u);
+	assert.match(shared, /List rebuilt from[^\n]*\n {2}\/preview\/blocks\/jira-list/u);
+	assert.deepEqual((await calls()).slice(7).map(({ directory }) => directory), ["work-item", "board"]);
+
+	await writeFile(registration, record([boardPreview, { ...listPreview, script: "build:list" }]));
+	assert.throws(() => run(), /List refresh failed\. An earlier entry builds board with build:board\./u);
+	assert.deepEqual((await calls()).slice(9).map(({ directory }) => directory), ["board"]);
 });

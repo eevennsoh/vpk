@@ -68,7 +68,7 @@ export function formatProtoboxLinks(links) {
 		lines.push("  Project");
 		for (const route of routes) lines.push(`    ${route}`);
 		routeCount += routes.length;
-		for (const { name: previewName, script, routes: previewRoutes, build, problem } of previews) {
+		for (const { name: previewName, directory, script, routes: previewRoutes, build, problem } of previews) {
 			lines.push(`  ${previewName}`);
 			if (problem) {
 				lines.push(`    Invalid entry: ${problem}`);
@@ -76,7 +76,8 @@ export function formatProtoboxLinks(links) {
 			}
 			previewCount += 1;
 			routeCount += previewRoutes.length;
-			lines.push(`    Built by: pnpm run ${script}`);
+			const sharedWith = previews.filter((other) => other.name !== previewName && other.directory === directory && !other.problem).map((other) => other.name);
+			lines.push(`    Built by: pnpm run ${script}${sharedWith.length ? ` (one build, shared with ${sharedWith.join(", ")})` : ""}`);
 			lines.push(build
 				? `    Serves: ${build.revision.slice(0, 11)} from ${build.branch || "detached HEAD"}${build.includesUncommittedEdits ? ", with uncommitted edits" : ""}`
 				: "    Serves: no local build");
