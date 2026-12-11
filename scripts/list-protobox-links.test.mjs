@@ -38,7 +38,7 @@ test("lists each linked project with its routes, component previews, and what th
 	const links = await collectProtoboxLinks(root);
 	assert.deepEqual(links.map(({ slug }) => slug), ["atlas", "roadmap"]);
 	const [atlas, roadmap] = links;
-	assert.deepEqual(atlas, { slug: "atlas", name: "Atlas", native: null, routes: ["/atlas"], stateRoot: null, connection: null, previews: [] });
+	assert.deepEqual(atlas, { slug: "atlas", name: "Atlas", native: null, live: false, routes: ["/atlas"], stateRoot: null, connection: null, previews: [] });
 	assert.deepEqual(roadmap.connection, { checkout: "personal", branch: "roadmap/me", runtimeMode: "gallery-dev-live" });
 	assert.deepEqual(roadmap.previews.map(({ name, build }) => ({ name, build })), [
 		{ name: "Timeline", build: { branch: "roadmap/me", revision: "0123456789abcdef", includesUncommittedEdits: true } },
@@ -59,12 +59,12 @@ test("lists each linked project with its routes, component previews, and what th
 		"    /roadmap",
 		"  Timeline",
 		"    Built by: pnpm run build:roadmap-timeline",
-		"    Serves: 0123456789a from roadmap/me, with uncommitted edits",
+		"    Saved build: 0123456789a from roadmap/me, with uncommitted edits",
 		"    /components/blocks/timeline",
 		"    /preview/blocks/timeline",
 		"  Card",
 		"    Built by: pnpm run build:roadmap-card",
-		"    Serves: no local build",
+		"    Saved build: none here",
 		"    /preview/blocks/card",
 		"",
 		"2 projects, 2 component previews, 5 routes.",
@@ -118,6 +118,42 @@ test("lists components that come from one build as separate rows that name each 
 	assert.ok(listing.endsWith("1 project, 3 component previews, 4 routes."), listing);
 });
 
+test("marks what is shown live and accepts a live preview without a saved build", async (t) => {
+	const root = await mkdtemp(join(tmpdir(), "list-protobox-links-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await write(root, "components/projects/roadmap/protobox.json", {
+		name: "Roadmap",
+		live: true,
+		routes: ["/roadmap"],
+		previews: [
+			{ name: "Timeline", live: true, directory: "timeline", script: "build:roadmap-timeline", routes: ["/preview/blocks/timeline"] },
+			{ name: "Card", live: true, routes: ["/preview/blocks/card"] },
+			{ name: "Legend", routes: ["/preview/blocks/legend"] },
+		],
+	});
+	const [roadmap] = await collectProtoboxLinks(root);
+	assert.equal(roadmap.live, true);
+	assert.equal(formatProtoboxLinks([roadmap]), [
+		"Roadmap (roadmap)",
+		"  Local preview: not connected",
+		"  Project",
+		"    Shown live from the connected checkout",
+		"    /roadmap",
+		"  Timeline",
+		"    Shown live from the connected checkout",
+		"    Built by: pnpm run build:roadmap-timeline",
+		"    Saved build: none here",
+		"    /preview/blocks/timeline",
+		"  Card",
+		"    Shown live from the connected checkout",
+		"    /preview/blocks/card",
+		"  Legend",
+		"    Invalid entry: Legend needs a saved build or a live preview",
+		"",
+		"1 project, 2 component previews, 3 routes.",
+	].join("\n"));
+});
+
 test("every recorded preview in this repository names a package script that exists", async () => {
 	const root = resolve(import.meta.dirname, "..");
 	const { scripts } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
@@ -126,7 +162,7 @@ test("every recorded preview in this repository names a package script that exis
 	for (const { name, previews } of links) {
 		for (const { name: preview, script, problem } of previews) {
 			assert.equal(problem, undefined, `${name}: ${problem}`);
-			assert.ok(script in scripts, `${name}: ${preview} names the missing script ${script}`);
+			if (script !== undefined) assert.ok(script in scripts, `${name}: ${preview} names the missing script ${script}`);
 		}
 	}
 });

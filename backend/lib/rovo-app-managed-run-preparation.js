@@ -2,6 +2,7 @@
 
 const {
 	createHiddenRovoAppUserMessage,
+	isLatestUserMessagePlanAcceptance,
 	resolveRovoAppDelegatedPrompt,
 } = require("./rovo-app-message-helpers");
 const {
@@ -52,6 +53,14 @@ function createRovoAppManagedRunRequestPreparer({
 		if (threadForSession?.sessionId) {
 			requestBody.sessionId = threadForSession.sessionId;
 			requestBody.sessionMode = threadForSession.sessionMode ?? "persistent";
+		}
+		// The thread's own record says what its Rovo session has seen; a value sent by
+		// the client is never used.
+		const sessionSeenMessageId = threadForSession?.sessionReplayCursor?.messageId;
+		if (sessionSeenMessageId) {
+			requestBody.rovoSessionSeenMessageId = sessionSeenMessageId;
+		} else {
+			delete requestBody.rovoSessionSeenMessageId;
 		}
 		const delegatedThread =
 			threadId && delegatedMessageId
@@ -179,6 +188,7 @@ function createRovoAppManagedRunRequestPreparer({
 
 		const requestIsPlanMode = requestBody.isPlanMode === true;
 		delete requestBody.isPlanMode;
+		const requestPlanAccepted = isLatestUserMessagePlanAcceptance(requestMessages);
 		const requestCreationMode =
 			requestBody.creationMode === "agent" || requestBody.creationMode === "skill"
 				? requestBody.creationMode
@@ -206,6 +216,7 @@ function createRovoAppManagedRunRequestPreparer({
 			requestIsPlanMode,
 			requestMessages,
 			requestOrigin,
+			requestPlanAccepted,
 			requestVoiceMetadata,
 			resolvedProvider,
 			streamingArtifact,

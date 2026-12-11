@@ -1,14 +1,18 @@
 import { execFileSync } from "node:child_process";
 import { access, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
-import { isProtoboxSlug, protoboxPreviewProblem, protoboxRecordPath, readProtoboxRecord } from "./lib/protobox-links.mjs";
+import { hasSavedProtoboxBuild, isProtoboxSlug, protoboxPreviewProblem, protoboxRecordPath, readProtoboxRecord } from "./lib/protobox-links.mjs";
 
 const vpkRoot = resolve(import.meta.dirname, "..");
-const [project, nativePath] = process.argv.slice(2);
+const { values, positionals: [project, nativePath, extra] } = parseArgs({
+	options: { saved: { type: "boolean" } },
+	allowPositionals: true,
+});
 
-if (!isProtoboxSlug(project) || !nativePath) {
-	throw new Error("Usage: pnpm run refresh:protobox-previews <project-slug> <personal-checkout>");
+if (!isProtoboxSlug(project) || !nativePath || extra !== undefined) {
+	throw new Error("Usage: pnpm run refresh:protobox-previews <project-slug> <personal-checkout> [--saved]");
 }
 
 const record = await readProtoboxRecord(vpkRoot, project);
@@ -25,7 +29,7 @@ async function readPreview(directory) {
 	}
 }
 
-if (!record?.previews.length) {
+if (!record || (!record.previews.length && !record.live)) {
 	console.log(`No harvested previews are registered for ${project}.`);
 } else {
 	const checkout = resolve(nativePath);
@@ -33,16 +37,32 @@ if (!record?.previews.length) {
 	const revision = git("rev-parse", "HEAD");
 	const branch = git("branch", "--show-current");
 	const dirty = Boolean(git("status", "--porcelain"));
+	const reportLive = (name, routes) => {
+		console.log(`${name} is registered for live preview from ${branch} at ${revision.slice(0, 11)}${dirty ? " with local edits" : ""}.`);
+		for (const route of routes) console.log(`  ${route}`);
+	};
+
+	// A live preview follows the checkout as it is, so it has nothing to rebuild.
+	// `--saved` refreshes the saved builds that back those previews instead.
+	if (record.live && !values.saved) reportLive(record.name, record.routes);
 
 	// Components that share one build are separate entries with the same
 	// directory and script. The build runs once and every entry reports it.
 	const builds = new Map();
 
 	for (const preview of record.previews) {
-		const { name, directory, script, routes } = preview;
+		const { name, directory, script, routes, live } = preview;
 		try {
 			const problem = protoboxPreviewProblem(preview);
-			if (problem) throw new Error(`Invalid build entry in ${protoboxRecordPath(vpkRoot, project)}: ${problem}.`);
+			if (problem) throw new Error(`Invalid preview entry in ${protoboxRecordPath(vpkRoot, project)}: ${problem}.`);
+			if (live && !values.saved) {
+				reportLive(name, routes);
+				continue;
+			}
+			if (!hasSavedProtoboxBuild(preview)) {
+				console.log(`${name} has no saved build registered.`);
+				continue;
+			}
 			const build = builds.get(directory) ?? { script };
 			if (build.script !== script) throw new Error(`An earlier entry builds ${directory} with ${build.script}.`);
 			if (!builds.has(directory)) {

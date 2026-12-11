@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AGENT_SESSION_ITEMS } from "@/components/blocks/agent-session";
 import { AgentSessionShowcase, ButterSessionPermissionControls, type ButterSessionPermission } from "@/components/projects/shared/components/agent-session-showcase";
 import { RetainedView } from "@/components/projects/shared/components/mount-on-first-use";
@@ -12,6 +12,7 @@ import type { ButterBoardCardState } from "./butter-board-card-controls";
 import { ButterSessionCountControls, type ButterSessionCount } from "./butter-session-count-controls";
 
 const JiraIssuePage = dynamic(() => import("@/components/blocks/jira-issue/page"));
+const ProjectButterV2WorkItem = dynamic(() => import("@/components/blocks/jira-work-item/project-butter-v2/project-butter-v2-work-item").then((module) => module.ProjectButterV2WorkItem));
 const AgentSessionDemoCloudAnimation = dynamic(() =>
 	import("@/components/website/demos/blocks/agent-session-demo").then((module) => module.AgentSessionDemoCloudAnimation),
 );
@@ -65,5 +66,20 @@ export function ButterGalleryBoardCard({ galleryOpen, state }: Readonly<{ galler
 				<JiraIssuePage boardCardState={state} chatAgents={BOARD_CARD_CHAT_AGENTS} variant="project-butter" />
 			</div>
 		</div>
+	);
+}
+
+export function ButterGalleryAgentActivity({
+	active,
+	galleryOpen,
+	preview,
+	resetKey,
+}: Readonly<{ active: boolean; galleryOpen: boolean; preview?: ReactNode; resetKey: number }>) {
+	return (
+		<RetainedView active={active} retain>
+			<div key={resetKey} className={cn("absolute inset-x-0 top-12 overflow-hidden", galleryOpen ? "bottom-56" : "bottom-0")}>
+				{preview ?? <ProjectButterV2WorkItem />}
+			</div>
+		</RetainedView>
 	);
 }

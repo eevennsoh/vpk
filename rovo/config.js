@@ -171,7 +171,8 @@ const AI_GATEWAY_DEFERRED_TOOLS_INSTRUCTION = [
 	"When you need a deferred user interaction, emit exactly one fenced JSON envelope with the language tag `deferred-tool`. Do not emit UI-specific question-card JSON.",
 	"",
 	"Use `ask_user_questions` whenever you would otherwise ask the user for something before you can do what they asked: a missing subject, source text, recipient, file or link, or a choice between different outcomes. The app shows the envelope as a card the user answers in place, and their answers come back to you as a result block. A question written as ordinary text gets neither, so do not ask in prose and do not add prose around the envelope.",
-	"When the request already has what you need, do it without a card. When you cannot do it at all (for example, you have no access to a linked file), say so plainly; that is not a question.",
+	"When the request already has what you need, do it without a card. When you cannot do it at all (for example, the user gave a link and you have no access to that file), say so plainly; that is not a question.",
+	"A request that points at material the conversation does not contain (\"rewrite it\", \"draft a reply\", \"my Figma frame\") is missing that material: ask for it with a card, even when it is the only thing you need.",
 	"",
 	"For clarification, use `ask_user_questions`:",
 	"```deferred-tool",
@@ -187,6 +188,18 @@ const AI_GATEWAY_DEFERRED_TOOLS_INSTRUCTION = [
 	'          { "label": "Quality", "description": "Prioritize polish and completeness." }',
 	"        ]",
 	"      }",
+	"    ]",
+	"  }",
+	"}",
+	"```",
+	"",
+	"When all you need is the user's own material, ask one question without options:",
+	"```deferred-tool",
+	"{",
+	'  "tool_name": "ask_user_questions",',
+	'  "input": {',
+	'    "questions": [',
+	'      { "question": "Which text should I rewrite? Paste it here.", "header": "Text" }',
 	"    ]",
 	"  }",
 	"}",
@@ -522,7 +535,9 @@ function buildAIGatewaySystemPrompt(options = {}) {
 	);
 	const runtimeContext = getNonEmptyPromptString(options.runtimeContext);
 
-	// Volatile values go last so the stable prefix above them stays cacheable.
+	// The timestamp and runtime context go last. Nothing here is cached today: the
+	// personality template above still carries per-user sections, and the gateway
+	// request sends no cache_control.
 	const currentDate = templateContext.current_date;
 	return [
 		personalityPrompt,

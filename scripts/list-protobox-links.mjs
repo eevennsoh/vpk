@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { listProtoboxRecords, protoboxPreviewProblem } from "./lib/protobox-links.mjs";
+import { hasSavedProtoboxBuild, listProtoboxRecords, protoboxPreviewProblem } from "./lib/protobox-links.mjs";
 
 async function readJson(file) {
 	try {
@@ -30,7 +30,7 @@ export async function collectProtoboxLinks(root, stateRoots = [root]) {
 		const selected = connection?.[connection.selectedCheckout];
 		const previews = await Promise.all(record.previews.map(async (preview) => {
 			const problem = protoboxPreviewProblem(preview);
-			const latest = problem ? undefined : await readJson(join(local, preview.directory, "latest.json"));
+			const latest = problem || !hasSavedProtoboxBuild(preview) ? undefined : await readJson(join(local, preview.directory, "latest.json"));
 			return {
 				...preview,
 				...(problem ? { problem } : {}),
@@ -43,6 +43,7 @@ export async function collectProtoboxLinks(root, stateRoots = [root]) {
 			slug,
 			name: record.name,
 			native: record.native ?? null,
+			live: record.live === true,
 			routes: record.routes,
 			stateRoot: stateRoot ?? null,
 			connection: typeof selected?.branch === "string"
@@ -58,7 +59,8 @@ export function formatProtoboxLinks(links) {
 	const lines = [];
 	let routeCount = 0;
 	let previewCount = 0;
-	for (const { slug, name, native, routes, stateRoot, connection, previews } of links) {
+	const shownLive = "    Shown live from the connected checkout";
+	for (const { slug, name, native, live, routes, stateRoot, connection, previews } of links) {
 		lines.push(`${name} (${slug})`);
 		if (native) lines.push(`  Native source: ${native.projectPath}, team branch ${native.teamBranch}`);
 		lines.push(connection
@@ -66,9 +68,11 @@ export function formatProtoboxLinks(links) {
 			: "  Local preview: not connected");
 		if (stateRoot) lines.push(`  Local state: ${stateRoot}`);
 		lines.push("  Project");
+		if (live) lines.push(shownLive);
 		for (const route of routes) lines.push(`    ${route}`);
 		routeCount += routes.length;
-		for (const { name: previewName, directory, script, routes: previewRoutes, build, problem } of previews) {
+		for (const preview of previews) {
+			const { name: previewName, directory, script, routes: previewRoutes, build, problem } = preview;
 			lines.push(`  ${previewName}`);
 			if (problem) {
 				lines.push(`    Invalid entry: ${problem}`);
@@ -76,11 +80,14 @@ export function formatProtoboxLinks(links) {
 			}
 			previewCount += 1;
 			routeCount += previewRoutes.length;
-			const sharedWith = previews.filter((other) => other.name !== previewName && other.directory === directory && !other.problem).map((other) => other.name);
-			lines.push(`    Built by: pnpm run ${script}${sharedWith.length ? ` (one build, shared with ${sharedWith.join(", ")})` : ""}`);
-			lines.push(build
-				? `    Serves: ${build.revision.slice(0, 11)} from ${build.branch || "detached HEAD"}${build.includesUncommittedEdits ? ", with uncommitted edits" : ""}`
-				: "    Serves: no local build");
+			if (preview.live) lines.push(shownLive);
+			if (hasSavedProtoboxBuild(preview)) {
+				const sharedWith = previews.filter((other) => other.name !== previewName && other.directory === directory && !other.problem).map((other) => other.name);
+				lines.push(`    Built by: pnpm run ${script}${sharedWith.length ? ` (one build, shared with ${sharedWith.join(", ")})` : ""}`);
+				lines.push(build
+					? `    Saved build: ${build.revision.slice(0, 11)} from ${build.branch || "detached HEAD"}${build.includesUncommittedEdits ? ", with uncommitted edits" : ""}`
+					: "    Saved build: none here");
+			}
 			for (const route of previewRoutes) lines.push(`    ${route}`);
 		}
 		lines.push("");

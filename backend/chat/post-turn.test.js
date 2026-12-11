@@ -606,3 +606,38 @@ test("finalizePlanExecutionArtifactPostStream falls back to buildArtifactPreview
 		"[PLAN-EXECUTION] Failed to generate artifact preview summary:",
 	);
 });
+
+test("completeRovoPostTurn tells the session sync which user message the turn covered", async () => {
+	const syncOptions = [];
+	await completeRovoPostTurn({
+		buildArtifactPreviewSummary: () => "",
+		buildMissingStudioAgentResultFailureParts: () => [],
+		buildRovoTurnRoutingTelemetry: (input) => input,
+		clearPlanSession: () => {},
+		createRouteDecisionPart: (data) => ({ type: "data-route-decision", data }),
+		derivePlanExecutionArtifactTitle: () => "",
+		emitRovoMissingStudioAgentResultFailure: () => {},
+		finalizePlanExecutionArtifactPostStreamFn: async () => ({ finalized: false }),
+		generatePlanMetadataViaGateway: async () => ({}),
+		getAssistantText: () => "",
+		getLatestPlanWidgetMetadata: () => null,
+		getRouteToolsDetected: () => false,
+		isPlanExecutionPhase: () => false,
+		logger: { info() {}, warn() {} },
+		requestOrigin: "studio",
+		resolvedRovoPort: 43123,
+		rovoAppDocumentManager: {},
+		rovoAppThreadManager: {},
+		sessionMode: "persistent",
+		sessionSeenMessageId: "u2",
+		stageTrace: { mark() {} },
+		syncRovoAppThreadSessionFromCurrentPort: async (threadId, port, options) => {
+			syncOptions.push(options);
+			return { id: threadId };
+		},
+		threadId: "thread-1",
+		writer: { write() {} },
+	});
+
+	assert.deepEqual(syncOptions, [{ sessionMode: "persistent", seenMessageId: "u2" }]);
+});

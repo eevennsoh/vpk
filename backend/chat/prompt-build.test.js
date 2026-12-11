@@ -240,7 +240,73 @@ test("buildChatSdkPrompt reports zero context chars and skips compression log wh
 	});
 
 	assert.equal(result.userMessageText, "Hello back");
+	assert.equal(result.sessionMessageText, null);
 	assert.deepEqual(logs, []);
 	assert.equal(result.promptBuiltTraceData.contextChars, 0);
 	assert.equal(result.promptBuiltTraceData.conversationHistoryCount, 0);
+	assert.equal(Object.hasOwn(result.promptBuiltTraceData, "sessionHistoryCount"), false);
+});
+
+test("buildChatSdkPrompt builds a second prompt from the history after a Rovo session's cursor", () => {
+	const fullHistory = [
+		{ type: "user", content: "First ask" },
+		{ type: "assistant", content: "First answer" },
+		{ type: "user", content: "Second ask" },
+		{ type: "assistant", content: "Gateway answer" },
+	];
+	const historyAfterCursor = fullHistory.slice(2);
+	const result = buildChatSdkPrompt({
+		buildUserMessage: (latestUserMessage, history, context) =>
+			[context, ...history.map((entry) => entry.content), latestUserMessage].join("|"),
+		compressConversationHistory: (history) => ({
+			compressed: false,
+			conversationHistory: history,
+			length: history.length,
+			originalLength: history.length,
+		}),
+		conversationHistory: fullHistory,
+		effectiveContextWithPortBinding: "Context",
+		latestUserMessage: "Third ask",
+		logger: { info() {} },
+		promptProfile: "default",
+		sessionConversationHistory: historyAfterCursor,
+	});
+
+	assert.equal(
+		result.userMessageText,
+		"Context|First ask|First answer|Second ask|Gateway answer|Third ask",
+	);
+	assert.equal(result.sessionMessageText, "Context|Second ask|Gateway answer|Third ask");
+	assert.equal(result.promptBuiltTraceData.conversationHistoryCount, 4);
+	assert.equal(result.promptBuiltTraceData.sessionHistoryCount, 2);
+	assert.equal(
+		result.promptBuiltTraceData.sessionPromptChars,
+		result.sessionMessageText.length,
+	);
+});
+
+test("buildChatSdkPrompt keeps the session prompt when the session has seen every earlier turn", () => {
+	const result = buildChatSdkPrompt({
+		buildUserMessage: (latestUserMessage, history) =>
+			[...history.map((entry) => entry.content), latestUserMessage].join("|"),
+		compressConversationHistory: (history) => ({
+			compressed: false,
+			conversationHistory: history,
+			length: history.length,
+			originalLength: history.length,
+		}),
+		conversationHistory: [
+			{ type: "user", content: "First ask" },
+			{ type: "assistant", content: "First answer" },
+		],
+		effectiveContextWithPortBinding: null,
+		latestUserMessage: "Second ask",
+		logger: { info() {} },
+		promptProfile: "default",
+		sessionConversationHistory: [],
+	});
+
+	assert.equal(result.userMessageText, "First ask|First answer|Second ask");
+	assert.equal(result.sessionMessageText, "Second ask");
+	assert.equal(result.promptBuiltTraceData.sessionHistoryCount, 0);
 });

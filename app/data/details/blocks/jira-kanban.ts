@@ -2,7 +2,7 @@ import type { ComponentDetail } from "@/app/data/component-detail-types";
 
 export const JIRA_KANBAN_DETAIL: ComponentDetail = {
 	description:
-		"Jira kanban board with Project Butter work-item cards, agent sessions, selection, and drag-and-drop. The local Preview uses the saved Project Butter v2 Board when available.",
+		"Jira kanban board with Project Butter work-item cards, agent sessions, selection, and drag-and-drop. The local preview opens the live Project Butter v2 Board when connected.",
 	demoLayout: { previewHeight: "fit", examplesContentWidth: "bleed" },
 	importStatement: `import { JiraKanban } from "@/components/blocks/jira-kanban";`,
 	usage: `import { JiraKanban } from "@/components/blocks/jira-kanban";

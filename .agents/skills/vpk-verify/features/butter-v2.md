@@ -1,6 +1,6 @@
 # Project Butter v2
 
-Project Butter v2 opens the locally built Full Butter workspace inside VPK. Its catalog preview includes a native VPK List for trying summary edits.
+Project Butter v2 opens Full Butter inside VPK. The local preview uses the registered personal checkout's live server when configured. Its catalog preview includes a native VPK List for trying summary edits.
 
 ## Sub-features
 
@@ -31,10 +31,12 @@ Preconditions:
 - Run `pnpm control-vpk capture /butter-v2` for the light-theme screenshot and accessibility results.
 - Run `VPK_BUTTER_V2_E2E=1 pnpm exec playwright test tests/projects/butter-v2.spec.ts --grep 'moves a Board work item'` to drag R1S-14 from Backlog to Planning inside the frame and verify its new column. Set `PLAYWRIGHT_BASE_URL` to the verified VPK origin when another checkout serves the reported URL.
 - Run `VPK_BUTTER_V2_E2E=1 pnpm exec playwright test tests/projects/butter-v2.spec.ts` to verify Grab can target a Board card, switch views, and open a Work Item deep link inside the local frame.
+- Run `VPK_BUTTER_LIVE_E2E=1 pnpm exec playwright test tests/projects/butter-v2-catalog.spec.ts --grep 'live Butter catalog'` to verify the Board and List block previews open their named tabs on the live server.
 
 ## Gotchas
 
-- To match the Jira gallery's theme and shared styles, build from the Atlassian checkout with `VITE_BIFROST_VERSION='' NODE_OPTIONS=--max-old-space-size=12288 yarn workspace @prototyping/gallery exec vite build --base /prototypes/butter/ --outDir <private-build-directory>`.
+- For local edits, use the [Butter live preview setup](../../vpk-protobox/references/setup-preview.md#butter-live-previews). The first visit can take longer while the dev server prepares dependencies.
+- To make a saved snapshot with the Jira gallery theme and styles, build from the Atlassian checkout with `VITE_BIFROST_VERSION='' NODE_OPTIONS=--max-old-space-size=12288 yarn workspace @prototyping/gallery exec vite build --base /prototypes/butter/ --outDir <private-build-directory>`.
 - Serve that build with `yarn workspace @prototyping/gallery exec vite preview --base /prototypes/butter/ --outDir <private-build-directory> --host 127.0.0.1 --port <port> --strictPort`. Set `VPK_BUTTER_V2_RUNTIME_ORIGIN` in `.env.development.local` to `http://127.0.0.1:<port>/prototypes/butter/teamwork/jira/full-butter` to use the gallery route. Use a loopback origin alone for a standalone hash-router build.
 - Restart VPK after changing the relay origin so Next reloads its rewrites. The development server relays `/prototypes/butter` for local requests, so Grab can inspect the frame on VPK's own origin.
-- Keep the build output outside tracked VPK files. When the local preview is offline, opening `/butter-v2` starts the configured gallery build and loads Full Butter in place. **Try again** appears if startup fails.
+- Keep saved build output outside tracked VPK files. When using a saved gallery, opening `/butter-v2` starts the configured gallery build on demand. **Try again** appears if startup fails.

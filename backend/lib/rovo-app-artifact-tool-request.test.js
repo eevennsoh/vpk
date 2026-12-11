@@ -262,6 +262,41 @@ test("artifact request handler leaves a question card paused when the turn goes 
 	}
 });
 
+test("artifact request handler sends an accepted plan back to its paused turn when the decision fails", async () => {
+	const failing = {
+		resolveRovoAppArtifactDecision: async () => {
+			throw new Error("Artifact intent classification returned unparseable result");
+		},
+	};
+	const acceptedPlan = {
+		messages: [],
+		deferredToolResponse: { tool_call_id: "tool-plan-1", result: "Accept." },
+	};
+
+	const { calls, handleRovoAppArtifactToolRequest } = createHarness(failing);
+	const result = await handleRovoAppArtifactToolRequest(createBaseRequest({ requestBody: acceptedPlan }));
+
+	// Not handled here, and the card stays paused for the chat route to resume.
+	assert.equal(result, false);
+	assert.equal(calls.some((call) => call[0] === "releaseAnsweredPausedCard"), false);
+	assert.equal(calls.some((call) => call[0] === "createDocumentShell"), false);
+	assert.equal(calls.filter((call) => call[0] === "warn").length, 1);
+
+	// A stopped turn, and a request that answers no card, still fail as before.
+	const aborted = new AbortController();
+	aborted.abort();
+	await assert.rejects(
+		createHarness(failing).handleRovoAppArtifactToolRequest(
+			createBaseRequest({ requestBody: acceptedPlan, signal: aborted.signal }),
+		),
+		/unparseable result/u,
+	);
+	await assert.rejects(
+		createHarness(failing).handleRovoAppArtifactToolRequest(createBaseRequest()),
+		/unparseable result/u,
+	);
+});
+
 test("artifact request handler releases nothing for a request that answers no card", async () => {
 	const { calls, handleRovoAppArtifactToolRequest } = createHarness();
 

@@ -1,7 +1,10 @@
 import { headers } from "next/headers";
 
-import { readActiveButterPreviewBuild } from "@/lib/butter-v2-preview-build.mjs";
-import { getButterV2QueryString, isLocalButterV2Request, type ButterV2SearchParams } from "@/lib/butter-v2-runtime";
+import { readButterV2LivePreview } from "@/components/projects/butter-v2/preview-server";
+import { butterPreviewBuildBase, readActiveButterPreviewBuild } from "@/lib/butter-v2-preview-build.mjs";
+import {
+	getButterV2QueryString, getButterV2WorkItemQueryString, isLocalButterV2Request, resolveButterV2LivePort, type ButterV2SearchParams,
+} from "@/lib/butter-v2-runtime";
 
 const previewsBySlug = [
 	["jira-work-item", { kind: "work-item", name: "Work Item" }],
@@ -14,18 +17,25 @@ export async function resolveButterCatalogPreview(slug: string, searchParams: Pr
 	const preview = previews.get(slug);
 	if (!preview || process.env.NODE_ENV !== "development" || !isLocalButterV2Request(await headers())) return undefined;
 
+	const params = await searchParams;
+	const query = getButterV2QueryString(preview.kind === "work-item" ? params : { role: params.role });
+	const fullscreenQuery = new URLSearchParams(query);
+	const preferSaved = params.previewRuntime === "saved";
+	if (preferSaved) fullscreenQuery.set("previewRuntime", "saved");
+	const fullscreenHref = `/preview/blocks/${slug}${fullscreenQuery.size ? `?${fullscreenQuery}` : ""}`;
+	const frameQuery = preview.kind === "work-item"
+		? getButterV2WorkItemQueryString(params)
+		: query;
+	if (!preferSaved && await readButterV2LivePreview(resolveButterV2LivePort(process.env.VPK_BUTTER_V2_LIVE_PORT))) {
+		// The live route opens Board or List from the preview kind in its path.
+		return { name: preview.name, frameSrc: `${butterPreviewBuildBase(preview.kind, "live")}index.html${frameQuery}`, fullscreenHref };
+	}
+
 	const build = await readActiveButterPreviewBuild(preview.kind);
 	if (!build) return undefined;
-
-	const params = await searchParams;
-	const item = preview.kind === "work-item" && typeof params.item === "string" ? params.item.trim() : "";
-	const fullscreenQuery = getButterV2QueryString(preview.kind === "work-item" ? params : { role: params.role });
-	const frameQuery = preview.kind === "work-item"
-		? getButterV2QueryString({ item: item || "R1S-14", role: params.role }) + "&preview=work-item"
-		: fullscreenQuery;
 	return {
 		name: preview.name,
 		frameSrc: `${build.base}index.html#${build.entryPath}${frameQuery}`,
-		fullscreenHref: `/preview/blocks/${slug}${fullscreenQuery}`,
+		fullscreenHref,
 	};
 }

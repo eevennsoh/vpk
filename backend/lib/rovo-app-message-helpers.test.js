@@ -6,6 +6,7 @@ const {
 	findRovoAppMessageById,
 	getLatestUserMessageSource,
 	getLatestVisibleUserMessage,
+	isLatestUserMessagePlanAcceptance,
 	resolveRovoAppDelegatedPrompt,
 } = require("./rovo-app-message-helpers");
 
@@ -78,6 +79,44 @@ test("getLatestUserMessageSource returns the latest user source even for hidden 
 		}),
 	]), "agent-directive");
 	assert.equal(getLatestUserMessageSource([{ role: "assistant" }]), null);
+});
+
+test("isLatestUserMessagePlanAcceptance reads the plan card's Accept marker, not the text", () => {
+	const accept = { source: "plan-approval-submit", planApprovalDecision: "auto-accept" };
+
+	assert.equal(
+		isLatestUserMessagePlanAcceptance([
+			textMessage({ id: "ask", text: "Plan a launch" }),
+			{ id: "plan", role: "assistant", parts: [] },
+			textMessage({ id: "accept", text: "Go ahead.", metadata: accept }),
+		]),
+		true,
+	);
+	// The same words typed into the composer carry no marker.
+	assert.equal(
+		isLatestUserMessagePlanAcceptance([textMessage({ id: "typed", text: "Accepted the plan." })]),
+		false,
+	);
+	// Revise uses the same source with another decision.
+	assert.equal(
+		isLatestUserMessagePlanAcceptance([
+			textMessage({
+				id: "revise",
+				text: "Add a rollback step",
+				metadata: { source: "plan-approval-submit", planApprovalDecision: "custom" },
+			}),
+		]),
+		false,
+	);
+	// An earlier acceptance does not mark a later turn.
+	assert.equal(
+		isLatestUserMessagePlanAcceptance([
+			textMessage({ id: "accept", text: "Accepted the plan.", metadata: accept }),
+			textMessage({ id: "next", text: "Now shorten it" }),
+		]),
+		false,
+	);
+	assert.equal(isLatestUserMessagePlanAcceptance(null), false);
 });
 
 test("createHiddenRovoAppUserMessage trims text and marks directive metadata", () => {

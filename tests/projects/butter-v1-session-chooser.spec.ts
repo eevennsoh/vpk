@@ -111,6 +111,29 @@ test("owned session replies progress privately and can be added publicly", async
 	await expect(publicReply).not.toContainText("Only visible to you");
 });
 
+test("Butter v1 resumes a session needing input when its agent acknowledges the reply", async ({ page }) => {
+	await page.goto(appUrl("/butter-v1"));
+	await page.getByRole("button", { name: "Select Duplicative sessions" }).click();
+	await page.getByRole("button", { name: "Close gallery" }).click();
+	const thread = page.locator('[data-jira-activity-entry-id="invocation-butter-claude"]');
+	const card = thread.getByTestId("agent-session-row-butter-claude");
+	await expect(card.getByText("Needs input", { exact: true })).toBeVisible();
+
+	await thread.getByRole("button", { name: "Reply", exact: true }).first().press("Enter");
+	const editor = page.getByRole("textbox", { name: "Comment editor" });
+	await editor.pressSequentially("Start with the first-run setup.");
+	await editor.press("Enter");
+	await expect(thread.getByText(/Start with the first-run setup/u)).toBeVisible();
+	const eyes = thread.getByRole("button", { name: "1 reacted with eyes", exact: true });
+	await expect(eyes).toHaveCount(0);
+	await expect(card.getByText("Needs input", { exact: true })).toBeVisible();
+	await expect(eyes).toBeVisible();
+	await expect(card.locator("[data-agent-session-lifecycle-state]")).toHaveAttribute("data-agent-session-lifecycle-state", "running");
+	await expect(thread.getByText(/^I've received your request/u)).toHaveCount(0);
+	await expect(card.getByText("Working", { exact: true })).toBeVisible();
+	await expect(card.locator("[data-agent-session-tool-call]:visible")).toContainText(/Reading the work item|Reviewing linked work|Drafting the follow-up/u);
+});
+
 test("session choices use the shared dropdown hover color for pointer and keyboard selection", async ({ page }) => {
 	await page.setViewportSize({ width: 1800, height: 1100 });
 	await page.goto(appUrl("/butter-v1"));

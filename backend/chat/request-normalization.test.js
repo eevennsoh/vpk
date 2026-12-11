@@ -380,3 +380,64 @@ test("resolveChatSdkRequestState: Build on a plan older than the TTL does not st
 	assert.equal(state.deferredToolResponseToolCallId, "deferred-1", "the deferred tool response still reaches Rovo");
 	assert.equal(logs.some(([message]) => String(message).includes("Transitioned to execution phase")), false);
 });
+
+const replayMessages = [
+	{ id: "u1", role: "user", content: "First ask" },
+	{ id: "a1", role: "assistant", content: "Rovo answer" },
+	{ id: "u2", role: "user", content: "Second ask" },
+	{ id: "a2", role: "assistant", content: "Gateway answer" },
+	{ id: "u3", role: "user", content: "Third ask" },
+];
+
+test("the seen-message cursor is read only for a turn that restores a Rovo session", () => {
+	const resolve = (body) =>
+		resolveChatSdkRequestEnvelope({ body, ...createEnvelopeDependencies() });
+
+	assert.equal(
+		resolve({ messages: replayMessages, sessionId: "session-1", rovoSessionSeenMessageId: " u1 " })
+			.rovoSessionSeenMessageId,
+		"u1",
+	);
+	assert.equal(
+		resolve({ messages: replayMessages, rovoSessionSeenMessageId: "u1" }).rovoSessionSeenMessageId,
+		null,
+	);
+	assert.equal(
+		resolve({
+			messages: replayMessages,
+			sessionId: "session-1",
+			sessionMode: "ephemeral",
+			rovoSessionSeenMessageId: "u1",
+		}).rovoSessionSeenMessageId,
+		null,
+	);
+});
+
+test("resolveChatSdkRequestState: a Rovo session is sent only what came after the last message it covered", () => {
+	const { state } = resolveStateFor({
+		messages: replayMessages,
+		sessionId: "session-1",
+		rovoSessionSeenMessageId: "u1",
+	});
+
+	assert.equal(state.latestUserMessage, "Third ask");
+	assert.equal(state.conversationHistory.length, 5, "every other consumer keeps the whole history");
+	assert.deepEqual(
+		state.sessionConversationHistory.map((message) => message.id),
+		["a1", "u2", "a2", "u3"],
+	);
+});
+
+test("resolveChatSdkRequestState: without a usable cursor the whole history is replayed", () => {
+	const noCursor = resolveStateFor({ messages: replayMessages, sessionId: "session-1" });
+	const deletedCursor = resolveStateFor({
+		messages: replayMessages,
+		sessionId: "session-1",
+		rovoSessionSeenMessageId: "deleted",
+	});
+	const noSession = resolveStateFor({ messages: replayMessages, rovoSessionSeenMessageId: "u1" });
+
+	assert.equal(noCursor.state.sessionConversationHistory, null);
+	assert.equal(deletedCursor.state.sessionConversationHistory, null);
+	assert.equal(noSession.state.sessionConversationHistory, null);
+});

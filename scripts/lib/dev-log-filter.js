@@ -2,7 +2,8 @@
 
 "use strict";
 
-// The dev stack's pane output, as dev-tmux-plain.sh pipes it into output/logs/<worktree>/dev.log.
+// The dev stack's pane output, as dev-tmux-plain.sh and dev-tmux.sh pipe it into
+// output/logs/<worktree>/dev.log (scripts/lib/dev-log.sh).
 // Agents read that file into their transcripts, so two rules apply on the way in:
 //
 // 1. Secret-shaped values are masked: bearer and basic credentials, Authorization, Cookie and
@@ -24,7 +25,8 @@ const MASK = "[masked]";
 const SECRET_KEY = String.raw`[A-Za-z0-9_.-]*(?:token|secret|passw(?:or)?d|api[_-]?key|apikey|private[_-]?key|session[_-]?id|session[_-]?token|client[_-]?secret|access[_-]?key|credential)[A-Za-z0-9_.-]*`;
 
 const RULES = [
-	// -----BEGIN … PRIVATE KEY----- … -----END … PRIVATE KEY----- on one line, or its opening line.
+	// -----BEGIN … PRIVATE KEY----- … -----END … PRIVATE KEY----- on one line, or its opening line
+	// (createLineMasker drops the lines that follow an opening line).
 	[/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/gu, `-----BEGIN PRIVATE KEY----- ${MASK}`],
 	// Header values: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-…-Token / X-Api-Key.
 	[/\b((?:proxy-)?authorization|set-cookie|cookie|x-[a-z-]*(?:token|key|secret))(["']?\s*[:=]\s*["']?)[^"'\r\n]+/giu, `$1$2${MASK}`],
@@ -44,16 +46,82 @@ function maskSecrets(line) {
 	return RULES.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), line);
 }
 
-function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
-	let size = 0;
+function fileSize(file) {
 	try {
-		size = fs.statSync(file).size;
+		return fs.statSync(file).size;
 	} catch {
-		size = 0;
+		return 0;
 	}
-	return function write(text) {
-		const chunk = Buffer.from(text, "utf8");
-		if (size + chunk.length > maxBytes) {
+}
+
+const LOCK_WAIT_MS = 2_000;
+const LOCK_STALE_MS = 5_000;
+const LOCK_CLAIM_MS = 100;
+const LOCK_RETRY_MS = 2;
+const sleepCell = new Int32Array(new SharedArrayBuffer(4));
+
+// dev-tmux.sh pipes two panes (frontend and backend) into one log, each through its own filter
+// process. A trim reads the file and rewrites it, so without a lock one process's trim could
+// drop a line the other appended in between. Every write therefore holds `<file>.lock` for its
+// whole append-or-trim step. The lock names its owner's pid: a lock whose owner is no longer
+// running is taken over at once, an empty one (its owner died before writing its pid) after
+// LOCK_CLAIM_MS, any lock after LOCK_STALE_MS, and a writer that cannot get the lock within
+// LOCK_WAIT_MS writes anyway: the pane must never block on its log.
+function lockOwnerIsGone(lock, ageMs) {
+	let text;
+	try {
+		text = fs.readFileSync(lock, "utf8");
+	} catch {
+		return false;
+	}
+	if (text === "") return ageMs > LOCK_CLAIM_MS;
+	const pid = Number.parseInt(text, 10);
+	if (!(pid > 0)) return false;
+	try {
+		process.kill(pid, 0);
+		return false;
+	} catch (error) {
+		return error.code === "ESRCH";
+	}
+}
+
+function withLogLock(file, operation) {
+	const lock = `${file}.lock`;
+	const deadline = Date.now() + LOCK_WAIT_MS;
+	let held = false;
+	while (!held && Date.now() < deadline) {
+		try {
+			const descriptor = fs.openSync(lock, "wx");
+			held = true;
+			try {
+				fs.writeSync(descriptor, String(process.pid));
+			} finally {
+				fs.closeSync(descriptor);
+			}
+		} catch (error) {
+			if (held || error.code !== "EEXIST") break;
+			let ageMs = 0;
+			try {
+				ageMs = Date.now() - fs.statSync(lock).mtimeMs;
+			} catch {
+				continue;
+			}
+			if (ageMs > LOCK_STALE_MS || lockOwnerIsGone(lock, ageMs)) fs.rmSync(lock, { force: true });
+			else Atomics.wait(sleepCell, 0, 0, LOCK_RETRY_MS);
+		}
+	}
+	try {
+		return operation();
+	} finally {
+		if (held) fs.rmSync(lock, { force: true });
+	}
+}
+
+// The size is read from the file on every write, not counted here, because another process
+// may have written since.
+function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
+	const writeChunk = (chunk) => {
+		if (fileSize(file) + chunk.length > maxBytes) {
 			const current = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(0);
 			const combined = Buffer.concat([current, chunk]);
 			// Keep the newest half, starting at a line boundary.
@@ -63,28 +131,61 @@ function createCappedWriter(file, { maxBytes = DEFAULT_MAX_BYTES } = {}) {
 			const marker = Buffer.from(`[dev-log: trimmed to its newest ${Math.round(maxBytes / 2 / 1024)} KB at ${new Date().toISOString()}]\n`, "utf8");
 			const kept = Buffer.concat([marker, combined.subarray(start)]);
 			fs.writeFileSync(file, kept);
-			size = kept.length;
 			return;
 		}
 		fs.appendFileSync(file, chunk);
-		size += chunk.length;
+	};
+	return function write(text) {
+		const chunk = Buffer.from(text, "utf8");
+		withLogLock(file, () => writeChunk(chunk));
+	};
+}
+
+const KEY_BEGIN = /-----BEGIN [A-Z ]*PRIVATE KEY-----/u;
+const KEY_END = /-----END [A-Z ]*PRIVATE KEY-----/u;
+// What sits between a key's BEGIN and END lines: base64, an RFC 1421 header, or a blank line.
+const KEY_BODY = /^\s*(?:[A-Za-z0-9+/=]+|[A-Za-z-]+: .*)?\s*$/u;
+
+// maskSecrets sees one line, and a private key is printed over many. Its BEGIN line is masked
+// there; the lines after it are dropped here, up to and including the END line. The first line
+// that is not key material ends the block, so a key cut short cannot swallow the log.
+// Returns the masked line, or null for a line to drop.
+function createLineMasker() {
+	let inKeyBlock = false;
+	return function maskLine(line) {
+		if (inKeyBlock) {
+			if (KEY_END.test(line)) {
+				inKeyBlock = false;
+				return null;
+			}
+			if (KEY_BODY.test(line)) return null;
+			inKeyBlock = false;
+		}
+		inKeyBlock = KEY_BEGIN.test(line) && !KEY_END.test(line);
+		return maskSecrets(line);
 	};
 }
 
 // Masks complete lines as they arrive; a trailing partial line waits for its newline (or the end).
 function createLineFilter(write) {
 	let pending = "";
+	const maskLine = createLineMasker();
+	const writeLines = (lines) => {
+		const kept = lines.map(maskLine).filter((line) => line !== null);
+		if (kept.length > 0) write(`${kept.join("\n")}\n`);
+	};
 	return {
 		push(chunk) {
 			pending += chunk;
 			const lastNewline = pending.lastIndexOf("\n");
 			if (lastNewline === -1) return;
-			const complete = pending.slice(0, lastNewline + 1);
+			const complete = pending.slice(0, lastNewline);
 			pending = pending.slice(lastNewline + 1);
-			write(complete.split("\n").map(maskSecrets).join("\n"));
+			writeLines(complete.split("\n"));
 		},
+		// The other pane keeps appending to the same file, so the last line is closed here.
 		end() {
-			if (pending) write(maskSecrets(pending));
+			if (pending) writeLines([pending]);
 			pending = "";
 		},
 	};

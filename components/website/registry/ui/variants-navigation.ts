@@ -212,6 +212,13 @@ export const UI_NAVIGATION_VARIANT_DEMOS: Record<string, ComponentType> = {
 			})),
 		{ ssr: false },
 	),
+	"avatar-demo-third-party-agents": dynamic(
+		() =>
+			import("../../demos/ui/avatar-demo").then((mod) => ({
+				default: mod.AvatarDemoThirdPartyAgents,
+			})),
+		{ ssr: false },
+	),
 	"avatar-demo-agent-group": dynamic(
 		() =>
 			import("../../demos/ui/avatar-demo").then((mod) => ({

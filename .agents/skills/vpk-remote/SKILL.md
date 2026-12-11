@@ -181,8 +181,8 @@ before naming a task or creating its worktree, and when deciding whether
    ([Landing](references/naming-and-worktrees.md#landing)).
 7. **Correct at most twice.** Reuse the worker unless model-selection guidance calls for escalation
    (GPT lane: `resume`; Claude lane: re-brief with the prior report + diff
-   summary). After two failed correction cycles, stop and report the
-   blocker — the planner does not silently take over implementation.
+   summary). After two failed correction cycles ([what counts](references/dispatch-patterns.md#planner-review-after-every-implementation-report)),
+   stop and report the task as capped, with the blocker — the planner does not silently take over implementation.
 8. **Verify with an advisor** (default-on; see *Mode: advisor*). Send the
    diff and the original goal to the other family for an independent read
    before reporting done. Skip only for a trivial diff, under

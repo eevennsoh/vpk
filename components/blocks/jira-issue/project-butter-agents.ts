@@ -1,4 +1,5 @@
 import type { AgentSelectorAgent } from "@/components/blocks/agent-selector";
+import { THIRD_PARTY_AGENT_AVATAR_SRC } from "@/lib/agent-avatar-visuals";
 
 // Catalog and SVG artwork: atlassian/prototyping 6627c513, agentic-jira-board/apps/jira/agent-data.ts.
 export const PROJECT_BUTTER_AGENTS: readonly AgentSelectorAgent[] = [
@@ -54,7 +55,7 @@ export const PROJECT_BUTTER_AGENTS: readonly AgentSelectorAgent[] = [
 		id: "canva",
 		name: "Canva",
 		byline: "",
-		avatarSrc: "/illustration/project-butter-agents/agent-canva.svg",
+		avatarSrc: THIRD_PARTY_AGENT_AVATAR_SRC.canva,
 	},
 	{
 		id: "codegen",
@@ -72,7 +73,7 @@ export const PROJECT_BUTTER_AGENTS: readonly AgentSelectorAgent[] = [
 		id: "figma",
 		name: "Figma",
 		byline: "",
-		avatarSrc: "/illustration/project-butter-agents/agent-figma.svg",
+		avatarSrc: THIRD_PARTY_AGENT_AVATAR_SRC.figma,
 	},
 	{
 		id: "cortex",

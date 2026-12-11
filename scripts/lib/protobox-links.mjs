@@ -20,14 +20,28 @@ export function protoboxRecordPath(root, slug) {
 }
 
 function isRouteList(value) {
-	return Array.isArray(value) && value.length > 0 && value.every((route) => typeof route === "string" && route.startsWith("/"));
+	return Array.isArray(value) && value.length > 0 && value.every((route) => typeof route === "string" && route.startsWith("/") && !route.startsWith("//"));
 }
 
-/** Returns what is wrong with one component preview entry, or undefined. */
+/** Whether an entry names a saved build: a build directory and the script that fills it. */
+export function hasSavedProtoboxBuild(preview) {
+	return preview?.directory !== undefined || preview?.script !== undefined;
+}
+
+/**
+ * Returns what is wrong with one component preview entry, or undefined. An
+ * entry is shown live from the connected checkout (`"live": true`), from a
+ * saved build (`directory` and `script`), or live with the build as fallback.
+ */
 export function protoboxPreviewProblem(preview) {
 	if (typeof preview?.name !== "string" || !preview.name) return "a preview needs a name";
-	if (!isProtoboxSlug(preview.directory)) return `${preview.name} needs a lowercase build directory`;
-	if (typeof preview.script !== "string" || !scriptPattern.test(preview.script)) return `${preview.name} needs a package script that builds it`;
+	if (preview.live !== undefined && typeof preview.live !== "boolean") return `${preview.name} needs live to be true or false`;
+	if (hasSavedProtoboxBuild(preview)) {
+		if (!isProtoboxSlug(preview.directory)) return `${preview.name} needs a lowercase build directory`;
+		if (typeof preview.script !== "string" || !scriptPattern.test(preview.script)) return `${preview.name} needs a package script that builds it`;
+	} else if (!preview.live) {
+		return `${preview.name} needs a saved build or a live preview`;
+	}
 	if (!isRouteList(preview.routes)) return `${preview.name} needs the VPK routes that show it`;
 	return undefined;
 }
@@ -44,6 +58,7 @@ export async function readProtoboxRecord(root, slug) {
 	const record = JSON.parse(source);
 	const native = record?.native;
 	if (typeof record?.name !== "string" || !record.name || !isRouteList(record.routes) || !Array.isArray(record.previews)
+		|| (record.live !== undefined && typeof record.live !== "boolean")
 		|| (native !== undefined && (typeof native?.projectPath !== "string" || typeof native.teamBranch !== "string"))) {
 		throw new Error(`Expected a name, the project's routes, and a list of previews in ${file}`);
 	}

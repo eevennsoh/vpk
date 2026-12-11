@@ -530,7 +530,6 @@ export function AgentSessionCard({
 	const showLifecycleLabel = showLifecycleLabelProp ?? usesLongLifecycle;
 	const usesFullLifecycle = usesLongLifecycle || (density === "short" && lifecycleLabelPlacement === "trailing" && showLifecycleLabel);
 	const hasToolCalls = usesLongLifecycle
-		&& (item.host ?? item.sessionDetails?.host) === "cloud"
 		&& role === "owner"
 		&& !item.privateTo
 		&& Boolean(item.workingLabels?.length);

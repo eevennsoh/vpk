@@ -10,6 +10,7 @@ const originPattern = new RegExp(`^${localOrigin}$`, "u");
 const FULL_BUTTER_PATH = "/teamwork/jira/full-butter";
 const BUTTER_V2_RUNTIME_ENTRY = `${runtimeBase}/index.html`;
 const BUTTER_V2_GALLERY_ENTRY = `${runtimeBase}${FULL_BUTTER_PATH}`;
+export const BUTTER_V2_LIVE_BASE = `${runtimeBase}/`;
 
 export function isButterV2GalleryPath(pathname: string): boolean {
 	return pathname.replace(/\/$/u, "") === BUTTER_V2_GALLERY_ENTRY;
@@ -18,6 +19,7 @@ export function isButterV2GalleryPath(pathname: string): boolean {
 export interface ButterV2SearchParams {
 	item?: string | string[];
 	role?: string | string[];
+	previewRuntime?: string | string[];
 }
 
 export function getButterV2QueryString({ item, role }: Readonly<ButterV2SearchParams>): string {
@@ -25,6 +27,35 @@ export function getButterV2QueryString({ item, role }: Readonly<ButterV2SearchPa
 	if (typeof item === "string") params.set("item", item);
 	if (typeof role === "string") params.set("role", role);
 	return params.size ? `?${params}` : "";
+}
+
+export function getButterV2WorkItemQueryString({ item, role }: Readonly<ButterV2SearchParams>): string {
+	const key = typeof item === "string" ? item.trim() : "";
+	return `${getButterV2QueryString({ item: key || "R1S-14", role })}&preview=work-item`;
+}
+
+export function resolveButterV2LivePort(value: string | undefined): number | undefined {
+	if (!value || !/^\d+$/u.test(value)) return undefined;
+	const port = Number(value);
+	return port > 0 && port <= 65535 ? port : undefined;
+}
+
+export function getButterV2LiveWorkItemSrc(searchParams: Readonly<ButterV2SearchParams>): string {
+	return `${BUTTER_V2_GALLERY_ENTRY}${getButterV2WorkItemQueryString(searchParams)}`;
+}
+
+export function getButterV2BoardListQueryString(view: "board" | "list", searchParams: Readonly<ButterV2SearchParams>): string {
+	const query = new URLSearchParams(getButterV2QueryString({ role: searchParams.role }));
+	query.set("vpk-view", view);
+	return `?${query}`;
+}
+
+export function getButterV2LiveBoardListSrc(view: "board" | "list", searchParams: Readonly<ButterV2SearchParams>): string {
+	return `${BUTTER_V2_GALLERY_ENTRY}${getButterV2BoardListQueryString(view, searchParams)}`;
+}
+
+export function getButterV2LiveRuntime(port: number): string {
+	return `http://127.0.0.1:${port}${BUTTER_V2_GALLERY_ENTRY}`;
 }
 
 export function resolveButterV2RuntimeOrigin(value: string | undefined): string | undefined {
@@ -60,18 +91,19 @@ export function isLocalButterV2Request(headers: Pick<Headers, "get">): boolean {
 		&& (!origin || originPattern.test(origin));
 }
 
+const loopbackRewriteBoundary = {
+	has: [{ type: "host" as const, value: localHostname }],
+	missing: [
+		{ type: "header" as const, key: "x-forwarded-host", value: `(?!${localAuthority}$).+` },
+		{ type: "header" as const, key: "origin", value: `(?!${localOrigin}$).+` },
+	],
+};
+
 export function createButterV2RuntimeRewrites(origin: string) {
 	const pickerAssets = "/__butter-deliver-agent-picker/:path*";
-	const boundary = {
-		has: [{ type: "host" as const, value: localHostname }],
-		missing: [
-			{ type: "header" as const, key: "x-forwarded-host", value: `(?!${localAuthority}$).+` },
-			{ type: "header" as const, key: "origin", value: `(?!${localOrigin}$).+` },
-		],
-	};
 	return [
-		{ ...boundary, source: runtimeBase, destination: `${origin}${runtimeBase}/index.html` },
-		{ ...boundary, source: `${runtimeBase}/:path*`, destination: `${origin}${runtimeBase}/:path*` },
-		{ ...boundary, source: pickerAssets, destination: `${origin}${pickerAssets}` },
+		{ ...loopbackRewriteBoundary, source: runtimeBase, destination: `${origin}${runtimeBase}/index.html` },
+		{ ...loopbackRewriteBoundary, source: `${runtimeBase}/:path*`, destination: `${origin}${runtimeBase}/:path*` },
+		{ ...loopbackRewriteBoundary, source: pickerAssets, destination: `${origin}${pickerAssets}` },
 	];
 }

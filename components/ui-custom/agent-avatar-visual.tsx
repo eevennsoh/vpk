@@ -9,7 +9,10 @@ import { ROVO_LOGO_DATA_URI } from "@/components/ui/data/rovo-logo";
 import { getCodingAgentLogoFrame, getCodingAgentVisual } from "@/components/ui-custom/agent-avatar-coding-appearance";
 import type { ThirdPartyLogoName } from "@/components/ui/data/logo-third-party-data";
 import { cn } from "@/lib/utils";
-import { JIRA_CODING_AGENT_GLYPH, SOFTWARE_AGENT_COLOR } from "@/lib/agent-avatar-visuals";
+import { JIRA_CODING_AGENT_GLYPH, SOFTWARE_AGENT_COLOR, THIRD_PARTY_AGENT_AVATAR_SRC } from "@/lib/agent-avatar-visuals";
+
+const THIRD_PARTY_AVATAR_IMAGES: Partial<Record<ThirdPartyLogoName, string>> = THIRD_PARTY_AGENT_AVATAR_SRC;
+const SOLID_AVATAR_SOURCES = new Set<string>(Object.values(THIRD_PARTY_AGENT_AVATAR_SRC));
 
 /** Maps a square pixel size to the nearest ADS logo size token. */
 const PX_TO_LOGO_SIZE: Record<number, LogoProps["size"]> = {
@@ -82,7 +85,7 @@ export interface AgentAvatarVisualProps {
 	vpkLogo?: "rovo";
 	/** When set, renders the ADS brand logo instead of an `avatarSrc` image. */
 	logoName?: AtlassianLogoName;
-	/** When set, renders the upstream `@atlassian/logo-third-party` mark (3P brands). */
+	/** Renders the agent’s brand artwork. */
 	brandName?: ThirdPartyLogoName;
 	/** Override the third-party logo footprint within the avatar frame. */
 	thirdPartyLogoSize?: LogoProps["size"];
@@ -106,74 +109,131 @@ export interface AgentAvatarVisualProps {
 	loading?: "eager" | "lazy";
 }
 
-/**
- * Renders every agent identity through the shared hexagon avatar. 1P agent art
- * stays full-bleed; 2P partner marks are inset from `/public/2p`; and 3P marks
- * use the borderless glyph from `@atlassian/logo-third-party`.
- *
- * External marks sit on a themed `--ds-surface` backdrop rather than a hardcoded
- * white one, so the hexagon follows light/dark. Monochrome near-black glyphs are
- * inverted for contrast by the logo components themselves — this file must NOT
- * add a wrapper inversion, because nested filters compose. The coding appearance
- * paints fixed brand canvases and recolors only glyph leaves when white is needed.
- */
-export function AgentAvatarVisual({
-	avatarSrc,
-	animate,
+function resolveAvatarArtwork({
+	avatarSrc: providedAvatarSrc,
 	vpkLogo,
 	logoName,
 	brandName,
 	thirdPartyLogoSize,
 	appearance = "default",
-	label,
 	sizePx,
 	shape = "hexagon",
 	inset = false,
 	fallbackText,
-	status,
-	children,
-	avatarClassName,
 	className,
-	loading,
 }: Readonly<AgentAvatarVisualProps>) {
+	const thirdPartyAvatarSrc = brandName && !vpkLogo && !logoName && providedAvatarSrc !== ROVO_LOGO_DATA_URI
+		? THIRD_PARTY_AVATAR_IMAGES[brandName]
+		: undefined;
+	const avatarSrc = thirdPartyAvatarSrc ?? providedAvatarSrc;
 	if (!avatarSrc && !vpkLogo && !logoName && !brandName && !fallbackText) return null;
 
+	const isRovoAvatar = vpkLogo === "rovo" || avatarSrc === ROVO_LOGO_DATA_URI;
 	const isJiraCodingAgent = avatarSrc === JIRA_CODING_AGENT_GLYPH;
 	const isSecondPartyAgent = avatarSrc?.startsWith("/2p/") ?? false;
-	const isThirdPartyAgent = Boolean(brandName);
-	const isExternalAgent = isSecondPartyAgent || isThirdPartyAgent;
-	const isRovoAvatar = vpkLogo === "rovo" || avatarSrc === ROVO_LOGO_DATA_URI;
+	const isExternalAgent = isSecondPartyAgent || Boolean(brandName && !thirdPartyAvatarSrc);
 	const hasWhiteBackdrop = isExternalAgent || logoName === "atlassian" || isRovoAvatar || isJiraCodingAgent;
-	const shouldInsetImage = inset || isExternalAgent;
-	// Keep partner marks at the previous 50% ratio when the avatar is 32px.
-	const insetImageClassName = isSecondPartyAgent && sizePx === 32 ? "size-4" : PX_TO_INSET_IMAGE_CLASS_NAME[sizePx] ?? "size-4";
-	const insetLogoSize = PX_TO_INSET_LOGO_SIZE[sizePx] ?? PX_TO_LOGO_SIZE[sizePx] ?? "xxsmall";
 	const codingVisual = appearance === "coding" ? getCodingAgentVisual(brandName, sizePx, shape) : undefined;
-	const codingLogoFrame = codingVisual ? getCodingAgentLogoFrame(sizePx) : undefined;
-	const externalLogoSize = thirdPartyLogoSize ?? codingLogoFrame?.size ?? PX_TO_EXTERNAL_LOGO_SIZE[sizePx] ?? insetLogoSize;
-	// Both explicit and data-backed Rovo identities keep the gem inset so the
-	// shared avatar hexagon, rather than the logo silhouette, owns the frame.
-	const visual = isRovoAvatar ? (
-		<RovoColorIcon label="" size="xxsmall" className="size-5/8" />
-	) : logoName ? (
-		<AtlassianLogo label="" name={logoName} size={insetLogoSize} themeAware />
-	) : brandName ? (
-		<LogoThirdParty borderless label="" name={brandName} size={externalLogoSize}
-			artwork={codingVisual?.artwork} sizePx={codingVisual?.logoFrameSizePx}
-			className={sizePx >= 30 ? codingVisual?.logoClassName : undefined} />
-	) : avatarSrc ? (
-		<>
-			<AvatarImage
-				alt=""
-				className={cn(isJiraCodingAgent ? "size-3/4" : shouldInsetImage ? insetImageClassName : "size-full", "object-contain", className)}
-				loading={loading}
-				src={avatarSrc}
-			/>
-			{fallbackText ? <AvatarFallback>{fallbackText}</AvatarFallback> : null}
-		</>
-	) : (
-		<AvatarFallback>{fallbackText}</AvatarFallback>
-	);
+	const backdrop = hasWhiteBackdrop
+		? {
+			// ADS color-scheme inherits from the nearest global or subtree theme.
+			backgroundColor: isRovoAvatar ? "light-dark(var(--ds-surface), #292A2E)" : isJiraCodingAgent ? SOFTWARE_AGENT_COLOR : codingVisual?.backgroundColor ?? (brandName === "claude" ? "#d97757" : undefined),
+			className: cn(
+				"flex size-full items-center justify-center bg-surface",
+				shape === "square" && "overflow-hidden rounded-[inherit]",
+				(brandName === "claude" || codingVisual?.whiteGlyph) && "[&_svg]:brightness-0 [&_svg]:invert [&_img]:brightness-0 [&_img]:invert",
+			),
+		}
+		: null;
+
+	if (isRovoAvatar) return { visual: { kind: "rovo" as const }, backdrop };
+	const insetLogoSize = PX_TO_INSET_LOGO_SIZE[sizePx] ?? PX_TO_LOGO_SIZE[sizePx] ?? "xxsmall";
+	if (logoName) return { visual: { kind: "atlassian" as const, name: logoName, size: insetLogoSize }, backdrop };
+	if (brandName && !thirdPartyAvatarSrc) {
+		const codingLogoFrame = codingVisual ? getCodingAgentLogoFrame(sizePx) : undefined;
+		return {
+			visual: {
+				kind: "brand" as const,
+				name: brandName,
+				size: thirdPartyLogoSize ?? codingLogoFrame?.size ?? PX_TO_EXTERNAL_LOGO_SIZE[sizePx] ?? insetLogoSize,
+				artwork: codingVisual?.artwork,
+				sizePx: codingVisual?.logoFrameSizePx,
+				className: sizePx >= 30 ? codingVisual?.logoClassName : undefined,
+			},
+			backdrop,
+		};
+	}
+	if (!avatarSrc) return { visual: { kind: "initials" as const }, backdrop };
+
+	const isSolidArtwork = SOLID_AVATAR_SOURCES.has(avatarSrc);
+	let imageSize = "size-full";
+	if (isJiraCodingAgent) {
+		imageSize = "size-3/4";
+	} else if (!isSolidArtwork && (inset || isExternalAgent)) {
+		// Keep partner marks at a 50% ratio in the 32px avatar.
+		imageSize = isSecondPartyAgent && sizePx === 32 ? "size-4" : PX_TO_INSET_IMAGE_CLASS_NAME[sizePx] ?? "size-4";
+	}
+	return {
+		visual: {
+			kind: "image" as const,
+			src: avatarSrc,
+			className: cn(imageSize, isSolidArtwork ? "object-cover" : "object-contain", className),
+		},
+		backdrop,
+	};
+}
+
+type AvatarArtworkProps = Pick<AgentAvatarVisualProps, "fallbackText" | "label" | "loading"> & {
+	visual: NonNullable<ReturnType<typeof resolveAvatarArtwork>>["visual"];
+};
+
+function renderAvatarArtwork({ visual, fallbackText, label, loading }: Readonly<AvatarArtworkProps>) {
+	switch (visual.kind) {
+		case "rovo":
+			return <RovoColorIcon label="" size="xxsmall" className="size-5/8" />;
+		case "atlassian":
+			return <AtlassianLogo label="" name={visual.name} size={visual.size} themeAware />;
+		case "brand":
+			return (
+				<LogoThirdParty
+					artwork={visual.artwork}
+					borderless
+					className={visual.className}
+					label=""
+					name={visual.name}
+					size={visual.size}
+					sizePx={visual.sizePx}
+				/>
+			);
+		case "image":
+			return (
+				<>
+					<AvatarImage alt="" className={visual.className} loading={loading} src={visual.src} />
+					{fallbackText ? <AvatarFallback aria-hidden={Boolean(label) || undefined}>{fallbackText}</AvatarFallback> : null}
+				</>
+			);
+		case "initials":
+			return <AvatarFallback aria-hidden={Boolean(label) || undefined}>{fallbackText}</AvatarFallback>;
+	}
+}
+
+/** Renders agent artwork, status, and overlays in the shared avatar frame. */
+export function AgentAvatarVisual({
+	animate,
+	avatarClassName,
+	children,
+	fallbackText,
+	label,
+	loading,
+	shape = "hexagon",
+	sizePx,
+	status,
+	...artworkProps
+}: Readonly<AgentAvatarVisualProps>) {
+	const artwork = resolveAvatarArtwork({ ...artworkProps, fallbackText, shape, sizePx });
+	if (!artwork) return null;
+	const { visual, backdrop } = artwork;
+	const content = renderAvatarArtwork({ visual, fallbackText, label, loading });
 
 	return (
 		<Avatar
@@ -184,16 +244,16 @@ export function AgentAvatarVisual({
 			size={avatarSizeFromPx(sizePx)}
 			status={status}
 		>
-			{hasWhiteBackdrop ? (
+			{backdrop ? (
 				<span
 					aria-hidden="true"
-					// ADS color-scheme inherits from the nearest global or subtree theme.
-					// Inline light-dark avoids the CSS compiler's global-theme fallback.
-					style={{ backgroundColor: isRovoAvatar ? "light-dark(var(--ds-surface), #292A2E)" : isJiraCodingAgent ? SOFTWARE_AGENT_COLOR : codingVisual?.backgroundColor ?? (brandName === "claude" ? "#d97757" : undefined) }}
-					className={cn("flex size-full items-center justify-center bg-surface", shape === "square" && "overflow-hidden rounded-[inherit]",
-						brandName === "claude" || codingVisual?.whiteGlyph ? "[&_svg]:brightness-0 [&_svg]:invert [&_img]:brightness-0 [&_img]:invert" : undefined)}>{visual}</span>
+					style={{ backgroundColor: backdrop.backgroundColor }}
+					className={backdrop.className}
+				>
+					{content}
+				</span>
 			) : (
-				visual
+				content
 			)}
 			{children}
 		</Avatar>

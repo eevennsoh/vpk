@@ -4,6 +4,7 @@
 		"projectPath": "packages/prototypes/butter",
 		"teamBranch": "jira/butter/main"
 	},
+	"live": true,
 	"routes": [
 		"/butter-v2",
 		"/components/projects/butter-v2",
@@ -12,15 +13,18 @@
 	"previews": [
 		{
 			"name": "Jira Work Item",
+			"live": true,
 			"directory": "work-item",
 			"script": "build:butter-work-item",
 			"routes": [
 				"/components/blocks/jira-work-item",
-				"/preview/blocks/jira-work-item"
+				"/preview/blocks/jira-work-item",
+				"/butter-v1"
 			]
 		},
 		{
 			"name": "Jira Board",
+			"live": true,
 			"directory": "board",
 			"script": "build:butter-board",
 			"routes": [
@@ -30,6 +34,7 @@
 		},
 		{
 			"name": "Jira List",
+			"live": true,
 			"directory": "list",
 			"script": "build:butter-list",
 			"routes": [
