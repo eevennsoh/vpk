@@ -208,18 +208,26 @@ function createDeferredToolCallState({
 	 * Cancels every paused card that belongs to `threadId` and frees its Rovo port. For a
 	 * thread that is going away: its cards can no longer be answered, and left alone each
 	 * would keep its port reserved until the TTL, with every other Rovo turn waiting on it.
-	 * @returns {number} how many paused cards were cancelled
+	 * `mayClear` decides per card, because a thread id alone does not prove the caller
+	 * owns the card: a card it refuses, or no `mayClear` at all, leaves the card in place.
+	 * @param {unknown} threadId
+	 * @param {(record: object) => boolean | Promise<boolean>} mayClear
+	 * @returns {Promise<number>} how many paused cards were cancelled
 	 */
-	function clearPausedRovoToolCallsForThread(threadId) {
+	async function clearPausedRovoToolCallsForThread(threadId, mayClear) {
 		const normalizedThreadId = getNonEmptyString(threadId);
-		if (!normalizedThreadId) {
+		if (!normalizedThreadId || typeof mayClear !== "function") {
 			return 0;
 		}
 
 		let cleared = 0;
 		for (const record of [...pausedRovoToolCallStore.values()]) {
+			if (record.threadId !== normalizedThreadId || !(await mayClear(record))) {
+				continue;
+			}
+			// The card may have been answered or replaced while its owner was checked.
 			if (
-				record.threadId === normalizedThreadId &&
+				pausedRovoToolCallStore.get(record.toolCallId) === record &&
 				clearPausedRovoToolCall(record.toolCallId, { cancel: true })
 			) {
 				cleared += 1;

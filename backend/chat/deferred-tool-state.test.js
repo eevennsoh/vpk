@@ -179,13 +179,17 @@ test("cancels every paused card of a deleted thread and leaves other threads' ca
 	state.registerPausedRovoToolCall({ toolCallId: "question-a", port: 8132, handle, threadId: "thread-a" });
 	state.registerPausedRovoToolCall({ toolCallId: "plan-b", port: 8133, handle, threadId: "thread-b", kind: "plan-approval" });
 
-	assert.equal(state.clearPausedRovoToolCallsForThread("thread-a"), 2);
+	// Without a decision per card nothing is cancelled, and a refused card stays.
+	assert.equal(await state.clearPausedRovoToolCallsForThread("thread-a"), 0);
+	assert.equal(await state.clearPausedRovoToolCallsForThread("thread-a", (record) => record.toolCallId === "question-a"), 1);
+	assert.deepEqual([...state.pausedRovoToolCallStore.keys()], ["approval-a", "plan-b"]);
+	assert.equal(await state.clearPausedRovoToolCallsForThread("thread-a", async () => true), 1);
 	await wait(0);
 
 	assert.deepEqual(cancelled.sort(), ["approval-a", "question-a"]);
 	assert.deepEqual([...state.pausedRovoToolCallStore.keys()], ["plan-b"]);
-	assert.equal(state.clearPausedRovoToolCallsForThread("thread-a"), 0);
-	assert.equal(state.clearPausedRovoToolCallsForThread(""), 0);
+	assert.equal(await state.clearPausedRovoToolCallsForThread("thread-a", () => true), 0);
+	assert.equal(await state.clearPausedRovoToolCallsForThread("", () => true), 0);
 
 	state.clearPausedRovoToolCall("plan-b");
 });

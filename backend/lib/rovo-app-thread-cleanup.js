@@ -8,6 +8,7 @@ function createRovoAppThreadCleanup({
 	clearPausedRovoToolCallsForThread,
 	deleteThreadBrowserWorkspace,
 	destroyMirrorBrowser,
+	ownsDeferredToolCall,
 	rovoAppRunManager,
 	settleRun,
 }) {
@@ -24,36 +25,38 @@ function createRovoAppThreadCleanup({
 	// A turn that stopped at an approval, question or plan card has no run left to cancel,
 	// but its card still holds a Rovo port. Once the thread is deleted nothing can answer
 	// the card, so every other Rovo turn would wait on that port until the card expires.
-	function releaseThreadCards(threadIds) {
+	// Only the deleting caller's own cards go: a thread id that is not stored proves nothing
+	// about who registered a card under it.
+	async function releaseThreadCards(threadIds, caller) {
 		for (const threadId of threadIds) {
 			try {
-				clearPausedRovoToolCallsForThread(threadId);
+				await clearPausedRovoToolCallsForThread(threadId, (record) => ownsDeferredToolCall(caller, record));
 			} catch {}
 		}
 	}
 
-	// For a thread that is being deleted: its run, then its unanswered cards.
-	async function cancelThread(threadId) {
+	// For a thread that `caller` is deleting: its run, then its unanswered cards.
+	async function cancelThread(threadId, caller) {
 		const cancelled = await cancelRun(rovoAppRunManager.getRun(threadId));
-		releaseThreadCards([threadId]);
+		await releaseThreadCards([threadId], caller);
 		return cancelled;
 	}
 
-	// For threads that are being deleted: their runs, then their unanswered cards.
-	async function cancelThreadRuns(threadIds) {
+	// For threads that `caller` is deleting: their runs, then their unanswered cards.
+	async function cancelThreadRuns(threadIds, caller) {
 		// Capture the actual runs before awaiting any cancel,
 		// so settlement names those runs even if another run starts during the wait.
 		const runs = threadIds.map((threadId) => rovoAppRunManager.getRun(threadId));
 		await Promise.all(runs.map(cancelRun));
-		releaseThreadCards(threadIds);
+		await releaseThreadCards(threadIds, caller);
 	}
 
-	// Every run, then the unanswered cards of `deletedThreadIds`.
-	async function cancelAllRuns(deletedThreadIds = []) {
+	// Every run, then the unanswered cards of the threads `caller` is deleting.
+	async function cancelAllRuns(deletedThreadIds = [], caller) {
 		// listRuns returns summaries, not the run objects settlement needs.
 		const runs = rovoAppRunManager.listRuns().map(({ threadId }) => rovoAppRunManager.getRun(threadId));
 		await Promise.all(runs.map(cancelRun));
-		releaseThreadCards(deletedThreadIds);
+		await releaseThreadCards(deletedThreadIds, caller);
 	}
 
 	async function deleteThreadBrowsers(threadId, isExpired = () => false) {
