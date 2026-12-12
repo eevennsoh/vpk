@@ -44,7 +44,7 @@ const viewPlugin = new URL("./butter-view-preview-plugin.mjs", import.meta.url);
 const buildView = `
 	import { build, loadConfigFromFile } from "vite";
 	import { butterCloneViewPreviewPlugin, butterViewPreviewPlugin } from ${JSON.stringify(viewPlugin.href)};
-	const [base, outDir, view] = process.argv.slice(1);
+	const [base, outDir, view, clone] = process.argv.slice(1);
 	process.env.NODE_ENV = "production";
 	const native = await loadConfigFromFile({ command: "build", mode: "production" }, "vite.config.ts");
 	if (!native) throw new Error("Butter's native Vite configuration is missing.");
@@ -56,14 +56,14 @@ const buildView = `
 		base,
 		build: { ...native.config.build, outDir, emptyOutDir: true },
 		logLevel: "warn",
-		plugins: [...plugins, view === "clone" ? butterCloneViewPreviewPlugin() : butterViewPreviewPlugin(view)],
+		plugins: [...plugins, view === "clone" ? butterCloneViewPreviewPlugin(clone) : butterViewPreviewPlugin(view)],
 	});
 `;
 // Board and List are separate builds of Full Butter, each fixed to its view.
 // A clone is one build that shows every surface, picked by the page's query.
 const command = preview === "work-item"
 	? ["vite", "build", "--base", base, "--outDir", outDir, "--logLevel", "warn"]
-	: ["node", "--input-type=module", "--eval", buildView, "--", base, outDir, cloneSlug ? "clone" : preview];
+	: ["node", "--input-type=module", "--eval", buildView, "--", base, outDir, ...(cloneSlug ? ["clone", cloneSlug] : [preview])];
 execFileSync("yarn", ["workspace", "@prototyping/proto-butter", "exec", ...command], {
 	cwd: checkout,
 	env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=12288", VITE_BIFROST_VERSION: revision, VITE_TELEMETRY_DISABLED: "true" },

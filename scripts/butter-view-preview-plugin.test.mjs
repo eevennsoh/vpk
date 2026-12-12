@@ -66,7 +66,7 @@ test("the live server picks the view from the page's vpk-view parameter and leav
 });
 
 test("a clone is one build that shows the project and picks Board or List from the hash route's vpk-view parameter", () => {
-	const plugin = butterCloneViewPreviewPlugin();
+	const plugin = butterCloneViewPreviewPlugin("dense");
 	assert.throws(() => plugin.generateBundle(), /did not include \/packages\/prototypes\/butter\/butter-app\.tsx/u);
 	assert.equal(
 		plugin.transform(shell, "/native/packages/prototypes/butter/butter-app.tsx").split("\n")[1],
@@ -74,7 +74,12 @@ test("a clone is one build that shows the project and picks Board or List from t
 	);
 	const [readView, , storageKey] = plugin.transform(viewStorage, "/native/packages/prototypes/butter/lib/utils/full-butter-view-storage.ts").split("\n");
 	assert.equal(readView, 'const vpkView = new URLSearchParams(globalThis.location?.hash.split("?")[1] ?? "").get("vpk-view");');
-	assert.equal(storageKey, "export const FULL_BUTTER_VIEWS_STORAGE_KEY = 'full-butter:R1S:views:v1' + (vpkInitialView ? \":vpk:\" + vpkInitialView : \"\");");
+	// Clones share the VPK origin, so each keeps its saved views under its own name.
+	assert.equal(storageKey, "export const FULL_BUTTER_VIEWS_STORAGE_KEY = 'full-butter:R1S:views:v1' + \":vpk:clone:dense\" + (vpkInitialView ? \":vpk:\" + vpkInitialView : \"\");");
+	const [, , otherKey] = butterCloneViewPreviewPlugin("wide").transform(viewStorage, "/native/packages/prototypes/butter/lib/utils/full-butter-view-storage.ts").split("\n");
+	assert.notEqual(otherKey, storageKey);
+	assert.throws(() => butterCloneViewPreviewPlugin(), /Specify the clone/u);
+	assert.throws(() => butterCloneViewPreviewPlugin('x" + alert(1) + "'), /Specify the clone/u);
 	// The clone keeps Butter's own entry, so its document is left as it is.
 	assert.equal(plugin.transformIndexHtml, undefined);
 	plugin.generateBundle();
