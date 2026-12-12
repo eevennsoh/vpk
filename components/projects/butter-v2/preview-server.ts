@@ -6,6 +6,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 
+import { getButterCloneFrameSrc } from "@/components/projects/butter-v2/clone-preview.server";
 import {
 	BUTTER_V2_LIVE_BASE, getButterV2LiveRuntime, isButterV2GalleryPath,
 	isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2LivePort,
@@ -95,10 +96,13 @@ export async function readButterV2WorkspacePreview(
 ): Promise<WorkspacePreview> {
 	if (!requestHeaders || !isLocalButterV2Request(requestHeaders)) return { canStartPreview: false };
 
+	const params = await searchParams;
+	if (typeof params.clone === "string") return { frameSrc: getButterCloneFrameSrc(params.clone, "project", params) };
+
 	const livePort = resolveButterV2LivePort(process.env.VPK_BUTTER_V2_LIVE_PORT);
 	const runtimeSetting = livePort ? getButterV2LiveRuntime(livePort) : process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN;
 	if (runtimeSetting) {
-		const frameSrc = await resolveButterV2FrameSrc(runtimeSetting, await searchParams);
+		const frameSrc = await resolveButterV2FrameSrc(runtimeSetting, params);
 		if (frameSrc) return { frameSrc };
 	}
 

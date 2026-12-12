@@ -20,12 +20,21 @@ export interface ButterV2SearchParams {
 	item?: string | string[];
 	role?: string | string[];
 	previewRuntime?: string | string[];
+	/** The clone a VPK route shows in place of the connected checkout. */
+	clone?: string | string[];
 }
 
 export function getButterV2QueryString({ item, role }: Readonly<ButterV2SearchParams>): string {
 	const params = new URLSearchParams();
 	if (typeof item === "string") params.set("item", item);
 	if (typeof role === "string") params.set("role", role);
+	return params.size ? `?${params}` : "";
+}
+
+/** The query a link to another VPK route keeps: Butter's own parameters and the clone being shown. */
+export function getButterV2PageQueryString(searchParams: Readonly<ButterV2SearchParams>): string {
+	const params = new URLSearchParams(getButterV2QueryString(searchParams));
+	if (typeof searchParams.clone === "string") params.set("clone", searchParams.clone);
 	return params.size ? `?${params}` : "";
 }
 

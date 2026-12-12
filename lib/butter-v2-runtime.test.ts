@@ -6,6 +6,8 @@ import {
 	getButterV2LiveBoardListSrc,
 	getButterV2LiveRuntime,
 	getButterV2LiveWorkItemSrc,
+	getButterV2PageQueryString,
+	getButterV2QueryString,
 	isLocalButterV2Request,
 	resolveButterV2FrameSrc,
 	resolveButterV2LivePort,
@@ -70,6 +72,13 @@ test("the Butter runtime rewrites preview and picker paths only for local browse
 			assert.equal(rejectedValue.test(externalValue), true);
 		}
 	}
+});
+
+test("a link to another Butter page keeps the clone being shown, and the frame's own query never carries it", () => {
+	assert.equal(getButterV2PageQueryString({ item: "DEMO-101", role: "member", clone: "dense" }), "?item=DEMO-101&role=member&clone=dense");
+	assert.equal(getButterV2PageQueryString({ clone: "dense", previewRuntime: "saved" }), "?clone=dense");
+	assert.equal(getButterV2PageQueryString({ clone: ["dense", "wide"] }), "");
+	assert.equal(getButterV2QueryString({ role: "member", clone: "dense" }), "?role=member");
 });
 
 test("the Butter frame keeps direct work-item and role queries in its same-origin URL", async (t) => {
