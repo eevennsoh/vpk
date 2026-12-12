@@ -58,13 +58,15 @@ export function butterViewPreviewPlugin(view) {
 }
 
 /**
- * Adapts the live gallery server, which serves every Butter route from one
- * process. The page's `vpk-view` query parameter picks Board or List there;
- * without it Full Butter keeps its own chrome and saved views.
+ * Adapts one copy of Butter that shows every surface. The `vpk-view` query
+ * parameter picks Board or List; without it Full Butter keeps its own chrome
+ * and saved views. `documentQuery` is the expression that reads the query of
+ * the page as the router sees it.
  */
-export function butterLiveViewPreviewPlugin() {
+function queryViewPlugin(name, documentQuery) {
+	const adapted = new Set();
 	return {
-		name: "vpk-butter-live-view-preview",
+		name,
 		enforce: "pre",
 		transform(source, id) {
 			const file = id.split("?")[0];
@@ -81,6 +83,7 @@ export function butterLiveViewPreviewPlugin() {
 				);
 			}
 			if (file.endsWith(shell)) {
+				adapted.add(shell);
 				return replace(
 					source,
 					/\bconst hideChrome = /u,
@@ -89,15 +92,36 @@ export function butterLiveViewPreviewPlugin() {
 				);
 			}
 			if (!file.endsWith(viewStorage)) return;
+			adapted.add(viewStorage);
 			return scopeSavedViews(
 				source,
 				[
-					'const vpkView = new URLSearchParams(globalThis.location?.search).get("vpk-view");',
+					`const vpkView = ${documentQuery}.get("vpk-view");`,
 					'const vpkInitialView = vpkView === "list" || vpkView === "board" ? vpkView : null;',
 					'$1 + (vpkInitialView ? ":vpk:" + vpkInitialView : "");',
 				].join("\n"),
 				"vpkInitialView",
 			);
 		},
+		// Runs for builds only. The dev server adapts files as the page asks for them.
+		generateBundle() {
+			for (const file of [shell, viewStorage]) {
+				if (!adapted.has(file)) throw new Error(`The Butter build did not include ${file}.`);
+			}
+		},
 	};
+}
+
+/** The live gallery server, which serves every Butter route from one process. */
+export function butterLiveViewPreviewPlugin() {
+	return queryViewPlugin("vpk-butter-live-view-preview", "new URLSearchParams(globalThis.location?.search)");
+}
+
+/**
+ * A clone's saved build: one build of the whole branch that shows the project
+ * and each of its components. A built Butter routes by URL hash, so the query
+ * is the part of the hash after its path.
+ */
+export function butterCloneViewPreviewPlugin() {
+	return queryViewPlugin("vpk-butter-clone-view-preview", 'new URLSearchParams(globalThis.location?.hash.split("?")[1] ?? "")');
 }

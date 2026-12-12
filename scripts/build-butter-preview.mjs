@@ -1,11 +1,18 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { BUTTER_PREVIEW_BUILD_ROOT, butterPreviewBuildBase, isButterPreviewBuild } from "../lib/butter-v2-preview-build.mjs";
+import { BUTTER_PREVIEW_BUILD_ROOT, butterCloneBuild, butterPreviewBuildBase, isButterPreviewBuild } from "../lib/butter-v2-preview-build.mjs";
+import { readProtoboxClones } from "../lib/protobox-clones.mjs";
 
 const vpkRoot = resolve(import.meta.dirname, "..");
-const [preview, checkoutArgument] = process.argv.slice(2);
-if (!isButterPreviewBuild(preview)) throw new Error("Specify a Butter preview build: work-item, board, or list.");
+// `clone <slug>` builds a registered clone; a build name builds that component.
+const [first, ...rest] = process.argv.slice(2);
+const cloneSlug = first === "clone" ? rest.shift() : undefined;
+const preview = first === "clone" ? butterCloneBuild(cloneSlug) : first;
+const [checkoutArgument] = rest;
+if (!preview || (!cloneSlug && !isButterPreviewBuild(preview))) {
+	throw new Error("Specify a Butter preview build: work-item, board, list, or clone <slug>.");
+}
 const previewRoot = join(vpkRoot, BUTTER_PREVIEW_BUILD_ROOT, preview);
 
 async function personalCheckout() {
@@ -14,7 +21,13 @@ async function personalCheckout() {
 	return connection?.personal?.worktree;
 }
 
-const nativePath = checkoutArgument ?? await personalCheckout();
+async function cloneCheckout() {
+	const clone = (await readProtoboxClones(vpkRoot, "butter-v2")).find(({ slug }) => slug === cloneSlug);
+	if (!clone) throw new Error(`No clone named ${cloneSlug} is registered here. Create it with pnpm run protobox:clone create butter-v2 ${cloneSlug}.`);
+	return clone.worktree;
+}
+
+const nativePath = checkoutArgument ?? await (cloneSlug ? cloneCheckout() : personalCheckout());
 if (!nativePath) throw new Error("Pass the personal Butter checkout path or connect Butter to this VPK worktree first.");
 const checkout = resolve(nativePath);
 const git = (...args) => execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
@@ -30,25 +43,27 @@ await mkdir(outDir, { recursive: true });
 const viewPlugin = new URL("./butter-view-preview-plugin.mjs", import.meta.url);
 const buildView = `
 	import { build, loadConfigFromFile } from "vite";
-	import { butterViewPreviewPlugin } from ${JSON.stringify(viewPlugin.href)};
+	import { butterCloneViewPreviewPlugin, butterViewPreviewPlugin } from ${JSON.stringify(viewPlugin.href)};
 	const [base, outDir, view] = process.argv.slice(1);
 	process.env.NODE_ENV = "production";
 	const native = await loadConfigFromFile({ command: "build", mode: "production" }, "vite.config.ts");
 	if (!native) throw new Error("Butter's native Vite configuration is missing.");
-	const plugins = (native.config.plugins ?? []).filter((plugin) => plugin?.name !== "butter-jira-slack-document");
+	// A view build enters past the Jira for Slack document; a clone keeps the native entry.
+	const plugins = (native.config.plugins ?? []).filter((plugin) => view === "clone" || plugin?.name !== "butter-jira-slack-document");
 	await build({
 		...native.config,
 		configFile: false,
 		base,
 		build: { ...native.config.build, outDir, emptyOutDir: true },
 		logLevel: "warn",
-		plugins: [...plugins, butterViewPreviewPlugin(view)],
+		plugins: [...plugins, view === "clone" ? butterCloneViewPreviewPlugin() : butterViewPreviewPlugin(view)],
 	});
 `;
 // Board and List are separate builds of Full Butter, each fixed to its view.
+// A clone is one build that shows every surface, picked by the page's query.
 const command = preview === "work-item"
 	? ["vite", "build", "--base", base, "--outDir", outDir, "--logLevel", "warn"]
-	: ["node", "--input-type=module", "--eval", buildView, "--", base, outDir, preview];
+	: ["node", "--input-type=module", "--eval", buildView, "--", base, outDir, cloneSlug ? "clone" : preview];
 execFileSync("yarn", ["workspace", "@prototyping/proto-butter", "exec", ...command], {
 	cwd: checkout,
 	env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=12288", VITE_BIFROST_VERSION: revision, VITE_TELEMETRY_DISABLED: "true" },

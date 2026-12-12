@@ -7863,7 +7863,7 @@
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-html"
 			},
 			{
-				"description": "Connect Protobox projects to VPK, troubleshoot previews and hot reload, add synced native component or design previews with --add, implement a VPK design in the native source with --match, list every linked project and component with --list, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.",
+				"description": "Connect Protobox projects to VPK, troubleshoot previews and hot reload, add synced native component or design previews with --add, implement a VPK design in the native source with --match, list every linked project and component with --list, copy a project or one component into a side branch for variants with --clone, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.",
 				"name": "vpk-protobox",
 				"path": ".agents/skills/vpk-protobox/SKILL.md",
 				"validationCommand": "node scripts/validate-skills.js --target .agents/skills/vpk-protobox"

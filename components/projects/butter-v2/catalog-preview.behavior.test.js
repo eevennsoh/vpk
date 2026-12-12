@@ -51,6 +51,19 @@ test("the local Butter catalog defaults to live previews and keeps saved preview
 			expected: `${saved.list.base}index.html#${saved.list.entryPath}?role=member`,
 			fullscreenQuery: "?role=member&previewRuntime=saved",
 		},
+		// A clone is shown from its own saved build, whether or not the live preview runs.
+		{
+			slug: "jira-work-item", params: { item: "R1S-2", clone: "dense" }, live: true,
+			expected: "/api/butter-v2/clone/latest/index.html?clone=dense&surface=work-item&item=R1S-2", fullscreenQuery: "?item=R1S-2&clone=dense",
+		},
+		{
+			slug: "jira-kanban", params: { item: "R1S-2", role: "member", clone: "dense" }, live: false, builds: {},
+			expected: "/api/butter-v2/clone/latest/index.html?clone=dense&surface=board&role=member", fullscreenQuery: "?role=member&clone=dense",
+		},
+		{
+			slug: "jira-list", params: { clone: "dense", previewRuntime: "saved" }, live: true,
+			expected: "/api/butter-v2/clone/latest/index.html?clone=dense&surface=list", fullscreenQuery: "?clone=dense",
+		},
 	]) {
 		const view = await renderComponent({
 			source: catalogPreview(slug, params),
@@ -59,6 +72,8 @@ test("the local Butter catalog defaults to live previews and keeps saved preview
 				"@/components/projects/butter-v2/preview-server": `export const readButterV2LivePreview = async (port) => port === 52060 && ${live};`,
 				"@/lib/butter-v2-preview-build.mjs": `
 					export const butterPreviewBuildBase = (kind, id) => "/api/butter-v2/" + kind + "/" + id + "/";
+					export const BUTTER_CLONE_ENTRY = "/api/butter-v2/clone/latest/index.html";
+					export const butterCloneBuild = (slug) => "clone-" + slug;
 					export const readActiveButterPreviewBuild = async (kind) => (${JSON.stringify(builds)})[kind];
 				`,
 			},
