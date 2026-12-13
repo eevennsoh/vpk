@@ -119,7 +119,7 @@ A new saved Butter component also needs its build kind in [the build library](..
 
 ## Butter live previews
 
-Use the registered personal checkout for VPK. Keep a free loopback port in `VPK_BUTTER_V2_LIVE_PORT` in this VPK worktree's ignored `.env.development.local` (reuse the existing port if configured). With that setting, VPK starts the native dev server when needed. The Work Item and Agent activity gallery share the Work Item entry, Board and List each open on their named view, and Project Butter v2 uses the same server. Keep the saved-build configuration available for fallback.
+Use the registered personal checkout for VPK. Keep a free loopback port in `VPK_BUTTER_V2_LIVE_PORT` in this VPK worktree's ignored `.env.development.local` (reuse the existing port if configured). With that setting, VPK starts the native dev server when needed. Work Item, Board and List open on their named views, and Project Butter v2 uses the same server. Keep the saved-build configuration available for fallback. The Butter v1 Agent activity gallery instead opens the saved `v1-agent-activity` Work Item clone when it is registered in this checkout; rebuild that clone after editing or syncing it. Without the clone, the gallery uses its local fixture.
 
 Verify every affected catalog or project route and its fullscreen view. The iframe should serve the same-origin `/prototypes/butter/` runtime and its `@vite/client` module. Check the named Board or List tab, a Work Item, and the actual changed behavior. After a cold start or Vite config restart, wait for dependency preparation to finish and retry the live route. Choose a saved snapshot explicitly with `?previewRuntime=saved` on a Butter block catalog or standalone preview when checking offline behavior.
 

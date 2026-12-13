@@ -9,8 +9,7 @@
 		"script": "build:butter-clone",
 		"install": "yarn install",
 		"skipRoutes": [
-			"/preview/projects/butter-v2",
-			"/butter-v1"
+			"/preview/projects/butter-v2"
 		]
 	},
 	"routes": [
