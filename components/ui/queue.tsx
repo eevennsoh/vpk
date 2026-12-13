@@ -879,7 +879,7 @@ export const QueueSectionContent = ({ className, children, ...props }: QueueSect
 				{...props}
 			>
 				<div
-					className="translate-y-0 opacity-100 transition-[opacity,transform] duration-medium ease-out group-data-starting-style/queue-panel:-translate-y-1 group-data-starting-style/queue-panel:opacity-0 group-data-ending-style/queue-panel:-translate-y-1 group-data-ending-style/queue-panel:opacity-0 group-data-ending-style/queue-panel:duration-normal group-data-ending-style/queue-panel:ease-in"
+					className="opacity-100 transition-opacity duration-medium ease-out group-data-starting-style/queue-panel:opacity-0 group-data-ending-style/queue-panel:opacity-0 group-data-ending-style/queue-panel:duration-normal group-data-ending-style/queue-panel:ease-in"
 					data-slot="queue-section-content-inner"
 				>
 					{children}

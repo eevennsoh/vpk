@@ -133,6 +133,18 @@ test("project-butter Queue shows Next preview while collapsed and keeps row acti
 	assert.equal(trigger?.getAttribute("aria-expanded"), "true");
 	assert.equal(trigger?.classList.contains("rounded-t-xl"), true, "expanded trigger keeps rounded top corners");
 	assert.equal(trigger?.classList.contains("rounded-b-none"), true, "expanded trigger squares bottom corners");
+	const contentInner = view.container.querySelector("[data-slot=queue-section-content-inner]");
+	assert.equal(contentInner !== null, true, "renders inner panel wrapper");
+	assert.equal(
+		contentInner?.className.includes("translate-y"),
+		false,
+		"inner panel wrapper avoids vertical translate offsets that skew Collapsible height measurement or snap on collapse",
+	);
+	assert.equal(
+		contentInner?.classList.contains("transition-opacity"),
+		true,
+		"inner panel wrapper fades opacity cleanly while Collapsible animates height",
+	);
 	await React.act(async () => {
 		await new Promise((resolve) => setTimeout(resolve, 150));
 	});
