@@ -801,8 +801,9 @@ test("Full Butter drags an unlinked session with the v1 pill and carry motion", 
 			return attachShadow.call(this, options);
 		};
 	});
-	await page.goto(appUrl("/butter-v2?feedback=off"), { waitUntil: "domcontentloaded" });
+	await page.goto(appUrl("/butter-v2"), { waitUntil: "domcontentloaded" });
 	const workspace = page.frameLocator('iframe[title="Full Butter"]');
+	await expect(workspace.getByRole("toolbar", { name: "Feedback and annotation tools", exact: true, includeHidden: true })).toHaveCount(0);
 	const row = workspace.locator('[data-column-id="untracked-work"] [data-unattached-session-row][draggable="true"]').first();
 	await row.hover({ timeout: 50_000 });
 	await expect(workspace.locator('[data-unattached-session-flyout-layer] [data-butter-native="deliver-agent-picker"]')).toBeVisible({ timeout: 20_000 });
@@ -938,7 +939,7 @@ test("the gallery Filter keeps its search divider through theme changes", async 
 	await page.goto(appUrl("/butter-v2"));
 	const iframe = 'iframe[title="Full Butter"]';
 	const frameSource = await page.locator(iframe).getAttribute("src");
-	test.skip(frameSource !== "/prototypes/butter/teamwork/jira/full-butter", "Requires the gallery build.");
+	test.skip(!frameSource || new URL(frameSource, appUrl("/")).pathname !== "/prototypes/butter/teamwork/jira/full-butter", "Requires the gallery build.");
 	const workspace = page.frameLocator(iframe);
 	const account = workspace.getByRole("button", { name: "Account", exact: true });
 	const filter = workspace.getByRole("button", { name: "Filter", exact: true });

@@ -113,6 +113,44 @@ test("forwards the hot-reload socket in both directions", async (t) => {
 	assert.equal(received.length, 1);
 });
 
+test("disables the gallery feedback layer on App.tsx without affecting other modules", async (t) => {
+	const requests = [];
+	const galleryApp = "function GalleryShell() {\n\tconst showFeedbackLayer = isFullScreenPrototype && feedbackCapabilities.inspect;\n\treturn showFeedbackLayer;\n}\n";
+	const upstream = await listen(createServer((incoming, response) => {
+		requests.push({
+			url: incoming.url,
+			revalidates: "if-none-match" in incoming.headers || "if-modified-since" in incoming.headers,
+		});
+		const body = incoming.url?.startsWith("/prototypes/butter/src/app/App.tsx") ? galleryApp : "export const ok = true;\n";
+		response.writeHead(200, {
+			"content-type": "text/javascript",
+			etag: 'W/"app"',
+			"last-modified": "Tue, 08 Dec 2026 13:05:41 GMT",
+		}).end(body);
+	}), t);
+	const relay = await listen(createViteRelay({ upstream, prefixes: ["/prototypes/butter"] }), t);
+
+	const app = await fetch(relay + "/prototypes/butter/src/app/App.tsx?t=123", {
+		headers: { "if-none-match": 'W/"app"', "if-modified-since": "Tue, 08 Dec 2026 13:05:41 GMT" },
+	});
+	const appBody = await app.text();
+	assert.equal(app.status, 200);
+	assert.ok(appBody.includes("const showFeedbackLayer = false && isFullScreenPrototype && feedbackCapabilities.inspect;"), appBody);
+	assert.equal(app.headers.get("etag"), null);
+	assert.equal(app.headers.get("last-modified"), null);
+	assert.equal(Number(app.headers.get("content-length")), Buffer.byteLength(appBody));
+
+	const other = await fetch(relay + "/prototypes/butter/src/app/other.ts", {
+		headers: { "if-none-match": 'W/"app"' },
+	});
+	assert.equal(await other.text(), "export const ok = true;\n");
+	assert.equal(other.headers.get("etag"), 'W/"app"');
+	assert.deepEqual(requests, [
+		{ url: "/prototypes/butter/src/app/App.tsx?t=123", revalidates: false },
+		{ url: "/prototypes/butter/src/app/other.ts", revalidates: true },
+	]);
+});
+
 test("rejects upstreams outside loopback", () => {
 	assert.throws(() => createViteRelay({
 		upstream: "http://example.org",

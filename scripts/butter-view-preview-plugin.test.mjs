@@ -60,7 +60,7 @@ test("the live server picks the view from the page's vpk-view parameter and leav
 		"};",
 	]);
 	const feedback = plugin.transform("\tconst showFeedbackLayer = isGallery;", "/native/services/gallery/src/app/App.tsx");
-	assert.match(feedback, /vpkCatalogView !== "board" && vpkCatalogView !== "list" && isGallery;$/u);
+	assert.equal(feedback, "\tconst showFeedbackLayer = false && isGallery;");
 	assert.equal(plugin.transformIndexHtml, undefined);
 	assert.equal(plugin.transform("export {};", "/native/packages/prototypes/butter/other.ts"), undefined);
 });

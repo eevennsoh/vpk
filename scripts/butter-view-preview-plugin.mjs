@@ -72,11 +72,7 @@ export function butterLiveViewPreviewPlugin() {
 				return replace(
 					source,
 					/\bconst showFeedbackLayer =\s*/u,
-					[
-						"const vpkCatalogSearch = new URLSearchParams(window.location.search);",
-						'\tconst vpkCatalogView = vpkCatalogSearch.get("vpk-view");',
-						'\tconst showFeedbackLayer = vpkCatalogSearch.get("preview") !== "work-item" && vpkCatalogView !== "board" && vpkCatalogView !== "list" && ',
-					].join("\n"),
+					"const showFeedbackLayer = false && ",
 					gallery,
 				);
 			}
