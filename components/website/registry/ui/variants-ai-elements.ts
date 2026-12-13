@@ -408,6 +408,13 @@ export const UI_AI_ELEMENTS_VARIANT_DEMOS: Record<string, ComponentType> = {
 			})),
 		{ ssr: false },
 	),
+	"queue-demo-project-butter": dynamic(
+		() =>
+			import("../../demos/ui/queue-project-butter-demo").then((mod) => ({
+				default: mod.QueueDemoProjectButter,
+			})),
+		{ ssr: false },
+	),
 	"queue-demo-inline": dynamic(
 		() =>
 			import("../../demos/ui/queue-demo").then((mod) => ({

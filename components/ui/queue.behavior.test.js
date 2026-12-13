@@ -1,10 +1,11 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const test = require("node:test");
+const React = require("react");
 
-const { renderComponent } = require(path.join(process.cwd(), "scripts/lib/render-component.js"));
+const { accessibleName, renderComponent } = require(path.join(process.cwd(), "scripts/lib/render-component.js"));
 
-const SOURCE = `
+const INLINE_SOURCE = `
 import { Queue, QueueSection, QueueSectionContent, QueueSectionTrigger } from "@/components/ui/queue";
 
 export default function Demo() {
@@ -21,12 +22,240 @@ export default function Demo() {
 }
 `;
 
+const PROJECT_BUTTER_SOURCE = `
+import {
+	Queue,
+	QueueItem,
+	QueueItemAction,
+	QueueItemActions,
+	QueueItemContent,
+	QueueItemDragHandle,
+	QueueList,
+	QueueSection,
+	QueueSectionContent,
+	QueueSectionLabel,
+	QueueSectionTrigger,
+} from "@/components/ui/queue";
+
+export default function Demo() {
+	return (
+		<Queue variant="project-butter">
+			<QueueSection defaultOpen={false}>
+				<QueueSectionTrigger data-testid="butter-trigger">
+					<QueueSectionLabel
+						count={2}
+						label="messages queued"
+						nextPreview="Review pull request #42"
+					/>
+				</QueueSectionTrigger>
+				<QueueSectionContent>
+					<QueueList>
+						<QueueItem>
+							<div className="flex min-w-0 items-center gap-2">
+								<QueueItemDragHandle aria-label="Reorder Review pull request #42" />
+								<QueueItemContent>Review pull request #42</QueueItemContent>
+								<QueueItemActions>
+									<QueueItemAction aria-label="Delete Review pull request #42">D</QueueItemAction>
+									<QueueItemAction aria-label="Edit Review pull request #42">E</QueueItemAction>
+									<QueueItemAction aria-label="Send Review pull request #42 immediately">S</QueueItemAction>
+								</QueueItemActions>
+							</div>
+						</QueueItem>
+					</QueueList>
+				</QueueSectionContent>
+			</QueueSection>
+		</Queue>
+	);
+}
+`;
+
+const PROJECT_BUTTER_DEMO_ENTRY = path.join(
+	process.cwd(),
+	"components/website/demos/ui/queue-project-butter-demo.tsx",
+);
+
 test("the inline Queue trigger keeps the button props it is given", async () => {
-	const view = await renderComponent({ source: SOURCE });
+	const view = await renderComponent({ source: INLINE_SOURCE });
 	const trigger = view.container.querySelector("[data-testid=trigger]");
 	assert.equal(trigger !== null, true, "the trigger forwards data attributes");
 	assert.equal(trigger.getAttribute("aria-label"), "2 to do");
 	assert.equal(trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true", true, "disabled reaches the trigger");
 	await view.click(trigger);
 	assert.equal(trigger.getAttribute("aria-expanded"), "false", "a disabled trigger does not open the section");
+});
+
+test("project-butter Queue shows Next preview while collapsed and keeps row actions reachable by Tab", async () => {
+	const view = await renderComponent({ source: PROJECT_BUTTER_SOURCE });
+	const root = view.container.querySelector("[data-slot=queue]");
+	assert.equal(root?.getAttribute("data-variant"), "project-butter");
+
+	const trigger = view.container.querySelector("[data-testid=butter-trigger]");
+	assert.equal(trigger?.getAttribute("aria-expanded"), "false");
+	assert.equal(
+		accessibleName(trigger),
+		"2 messages queued Next: Review pull request #42",
+		"accessible trigger name reads cleanly without leaking slot digits",
+	);
+	assert.equal(trigger?.classList.contains("rounded-xl"), true, "collapsed trigger rounds all corners");
+	assert.equal(trigger?.classList.contains("rounded-b-none"), false, "collapsed trigger does not flatten bottom corners");
+	const countSlot = trigger?.querySelector("[data-slot=queue-section-count]");
+	assert.equal(countSlot !== null, true, "renders the queue count wrapper");
+	assert.equal(
+		countSlot?.querySelector('[aria-hidden="true"]')?.querySelectorAll("[aria-hidden]").length,
+		10,
+		"renders the 0-9 vertical slot digit column inside the aria-hidden visual layer",
+	);
+	const nextPreview = view.container.querySelector("[data-slot=queue-next-preview]");
+	assert.equal(nextPreview !== null, true, "collapsed strip displays Next preview");
+	assert.equal(nextPreview?.textContent?.includes("Review pull request #42"), true);
+
+	const collapsedTabLabels = view.tabOrder();
+	assert.equal(
+		collapsedTabLabels.includes("Reorder Review pull request #42"),
+		false,
+		"collapsed rows are not focusable by keyboard Tab",
+	);
+	assert.equal(
+		collapsedTabLabels.includes("Delete Review pull request #42"),
+		false,
+		"collapsed row actions are not focusable by keyboard Tab",
+	);
+
+	await view.click(trigger);
+	assert.equal(trigger?.getAttribute("aria-expanded"), "true");
+	assert.equal(trigger?.classList.contains("rounded-t-xl"), true, "expanded trigger keeps rounded top corners");
+	assert.equal(trigger?.classList.contains("rounded-b-none"), true, "expanded trigger squares bottom corners");
+	await React.act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 150));
+	});
+	assert.equal(
+		view.container.querySelector("[data-slot=queue-next-preview]") === null,
+		true,
+		"expanded header hides Next preview",
+	);
+	assert.equal(accessibleName(trigger), "2 messages queued", "expanded trigger name reads cleanly as count + label");
+
+	const tabLabels = view.tabOrder();
+	assert.equal(
+		tabLabels.includes("Reorder Review pull request #42"),
+		true,
+		"drag handle is reachable by keyboard Tab",
+	);
+	assert.equal(
+		tabLabels.includes("Edit Review pull request #42"),
+		true,
+		"hover-revealed row actions remain in Tab order without prior pointer hover",
+	);
+});
+
+test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, send immediately, and queueing", async () => {
+	const view = await renderComponent({
+		entry: PROJECT_BUTTER_DEMO_ENTRY,
+		exportName: "QueueDemoProjectButter",
+	});
+
+	const trigger = view.container.querySelector("[data-slot=queue-section-trigger]");
+	assert.equal(trigger?.getAttribute("aria-expanded"), "false", "starts collapsed as a single summary row");
+	assert.equal(accessibleName(trigger), "3 messages queued Next: Review pull request #42");
+	assert.equal(trigger?.textContent?.includes("3"), true);
+	assert.equal(trigger?.textContent?.includes("messages queued"), true);
+	assert.equal(trigger?.textContent?.includes("Next:Review pull request #42") || trigger?.textContent?.includes("Next: Review pull request #42"), true);
+
+	// Expand the list
+	await view.click(trigger);
+	assert.equal(trigger?.getAttribute("aria-expanded"), "true");
+
+	// Assert action button left-to-right order is Delete, Edit, Send
+	const firstRow = view.container.querySelector("[data-slot=queue-item]");
+	assert.equal(firstRow !== null, true);
+	const actionLabels = Array.from(firstRow.querySelectorAll("[data-slot=queue-item-actions] button")).map((button) =>
+		button.getAttribute("aria-label"),
+	);
+	assert.deepEqual(
+		actionLabels,
+		[
+			"Delete Review pull request #42",
+			"Edit Review pull request #42",
+			"Send Review pull request #42 immediately",
+		],
+		"row actions are ordered left-to-right as Delete, Edit, Send",
+	);
+
+	// Reorder the first item down with keyboard ArrowDown on its drag handle
+	const firstGrip = view.container.querySelector("[data-slot=queue-item-drag-handle]");
+	assert.equal(firstGrip !== null, true);
+	await view.focus(firstGrip);
+	await view.press(firstGrip, "ArrowDown");
+
+	const rowsAfterMove = Array.from(view.container.querySelectorAll("[data-slot=queue-item-content]")).map((el) =>
+		el.textContent?.trim(),
+	);
+	assert.equal(rowsAfterMove[0]?.startsWith("Update documentation"), true, "second item moved to first");
+	assert.equal(rowsAfterMove[1], "Review pull request #42", "first item moved to second");
+
+	const liveRegion = view.container.querySelector("[role=status]");
+	assert.equal(
+		liveRegion?.textContent?.includes("moved to position 2 of 3"),
+		true,
+		"keyboard reorder announces the new position",
+	);
+
+	// Edit a queued item and save with Enter
+	const editButton = view.container.querySelector('button[aria-label="Edit Fix CI pipeline"]');
+	assert.equal(editButton !== null, true);
+	await view.click(editButton);
+
+	const editingBadge = view.container.querySelector("[data-slot=queue-item-editing-badge]");
+	assert.equal(editingBadge?.textContent?.trim(), "Editing", "active row displays the Editing badge");
+
+	const textarea = view.container.querySelector("textarea");
+	assert.equal(textarea !== null, true);
+	assert.equal(textarea.value, "Fix CI pipeline");
+	await view.fill(textarea, "Fix flaky CI pipeline");
+	await view.press(textarea, "Enter");
+
+	const rowsAfterEdit = Array.from(view.container.querySelectorAll("[data-slot=queue-item-content]")).map((el) =>
+		el.textContent?.trim(),
+	);
+	assert.equal(rowsAfterEdit.includes("Fix flaky CI pipeline"), true, "Enter saves the edit in place");
+	assert.equal(view.container.querySelector("[data-slot=queue-item-editing-badge]") === null, true);
+
+	// Send immediately removes the item and reports status
+	const sendNowButton = view.container.querySelector('button[aria-label="Send Fix flaky CI pipeline immediately"]');
+	assert.equal(sendNowButton !== null, true);
+	await view.click(sendNowButton);
+	assert.equal(view.container.textContent?.includes("Sent immediately: Fix flaky CI pipeline"), true);
+	assert.equal(view.container.querySelectorAll("[data-slot=queue-item]").length, 2);
+	assert.equal(
+		accessibleName(trigger).startsWith("2 messages queued"),
+		true,
+		"count decrements to 2 after send immediately",
+	);
+
+	// Collapse again and queue a new message via Enter
+	await view.click(trigger);
+	assert.equal(trigger?.getAttribute("aria-expanded"), "false");
+	await view.fill(textarea, "Follow up with design team");
+	await view.press(textarea, "Enter");
+
+	// Wait for the meteor arrival timer (~500ms) so the count increments to 3
+	await React.act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 650));
+	});
+	assert.equal(
+		accessibleName(trigger).startsWith("3 messages queued"),
+		true,
+		"accessible count increments to 3 after meteor arrival",
+	);
+	assert.equal(trigger?.textContent?.includes("3"), true, "count increments after meteor arrival");
+
+	// Expand and delete the first item
+	await view.click(trigger);
+	const deleteButton = view.container.querySelector('button[aria-label^="Delete "]');
+	assert.equal(deleteButton !== null, true);
+	await view.click(deleteButton);
+	await React.act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 300));
+	});
+	assert.equal(view.container.querySelectorAll("[data-slot=queue-item]").length, 2, "delete removes the row");
 });

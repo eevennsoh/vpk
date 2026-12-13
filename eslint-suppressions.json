@@ -3850,11 +3850,6 @@
       "count": 1
     }
   },
-  "components/ui/queue.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "components/ui/radio-group.source.test.js": {
     "no-restricted-syntax": {
       "count": 14
