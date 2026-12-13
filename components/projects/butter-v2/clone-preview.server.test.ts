@@ -50,3 +50,83 @@ test("a clone route opens the clone's latest saved build on the surface the rout
 	assert.deepEqual(await resolveButterCloneEntry("card", "board", {}, root), { problem: "Card was cloned for work-item, so it doesn’t show this component." });
 	assert.deepEqual(await resolveButterCloneEntry("card", "project", {}, root), { problem: "Card was cloned for work-item, so it doesn’t show this project." });
 });
+
+test("a clone with a configured live port prefers live HMR and falls back cleanly to saved builds", async (t) => {
+	const root = await mkdtemp(join(tmpdir(), "butter-clone-live-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const worktree = join(root, "native-clone");
+	await mkdir(join(worktree, "services/gallery"), { recursive: true });
+	await writeFile(join(worktree, "services/gallery/vite.config.ts"), "export default {};\n");
+	await writeProtoboxClones(root, "butter-v2", [
+		{
+			slug: "v1-agent-activity",
+			name: "Butter v1 Agent Activity",
+			branch: "jira/butter-v1-agent-activity/me",
+			worktree,
+			source: "jira/butter/me",
+			scope: ["work-item"],
+		},
+		{
+			slug: "full",
+			name: "Full Clone",
+			branch: "jira/butter-full/me",
+			worktree,
+			source: "jira/butter/me",
+			scope: "project",
+		},
+	]);
+
+	const livePorts = new Map([["v1-agent-activity", 61860], ["full", 61861]]);
+	const started: Array<{ base: string; port: number; readyFile: string }> = [];
+	const startOk = async (preview: { base: string; port: number; readyFile: string }) => {
+		started.push({ base: preview.base, port: preview.port, readyFile: preview.readyFile });
+		return true;
+	};
+
+	// Works live even when no saved snapshot has been built yet.
+	assert.deepEqual(
+		await resolveButterCloneEntry("v1-agent-activity", "work-item", { item: "R1S-2", role: "member" }, root, {
+			livePorts,
+			startLivePreview: startOk,
+		}),
+		{ location: "/prototypes/butter-clone/v1-agent-activity/teamwork/jira/full-butter?item=R1S-2&role=member&preview=work-item" },
+	);
+	assert.equal(started.length, 1);
+	assert.equal(started[0]?.base, "/prototypes/butter-clone/v1-agent-activity/");
+	assert.equal(started[0]?.port, 61860);
+
+	// Supports board, list, and project surfaces on a project-scoped live clone.
+	assert.deepEqual(
+		await resolveButterCloneEntry("full", "board", {}, root, { livePorts, startLivePreview: startOk }),
+		{ location: "/prototypes/butter-clone/full/teamwork/jira/full-butter?vpk-view=board" },
+	);
+	assert.deepEqual(
+		await resolveButterCloneEntry("full", "project", { role: "member" }, root, { livePorts, startLivePreview: startOk }),
+		{ location: "/prototypes/butter-clone/full/teamwork/jira/full-butter?role=member&feedback=off" },
+	);
+
+	// Create a saved build to verify ?previewRuntime=saved and failed-start fallback.
+	const savedDir = join(root, "output/protobox/butter-v2/clone-v1-agent-activity");
+	await mkdir(join(savedDir, "builds/0123456789a-saved"), { recursive: true });
+	await writeFile(join(savedDir, "builds/0123456789a-saved/index.html"), "<main>Saved</main>");
+	await writeFile(join(savedDir, "latest.json"), JSON.stringify({ buildId: "0123456789a-saved", entryPath: "/teamwork/jira/full-butter" }));
+
+	let startCalls = 0;
+	const savedLocation = "/api/butter-v2/clone-v1-agent-activity/0123456789a-saved/index.html#/teamwork/jira/full-butter?item=R1S-14&preview=work-item";
+	assert.deepEqual(
+		await resolveButterCloneEntry("v1-agent-activity", "work-item", { previewRuntime: "saved" }, root, {
+			livePorts,
+			startLivePreview: async () => { startCalls += 1; return true; },
+		}),
+		{ location: savedLocation },
+	);
+	assert.equal(startCalls, 0);
+
+	assert.deepEqual(
+		await resolveButterCloneEntry("v1-agent-activity", "work-item", {}, root, {
+			livePorts,
+			startLivePreview: async () => false,
+		}),
+		{ location: savedLocation },
+	);
+});

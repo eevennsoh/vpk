@@ -24,13 +24,17 @@ async function openLivePreview(preview: "work-item" | "board" | "list", request:
 	return new Response(null, { status: 302, headers: { Location: `${saved.base}index.html#${saved.entryPath}${query}`, "Cache-Control": "no-store" } });
 }
 
-/** A clone is shown from its latest saved build; a clone that can't be shown says why in the frame. */
+/** A clone is shown from its live dev server when configured, or from its latest saved build. */
 async function openClonePreview(request: Request) {
 	const search = new URL(request.url).searchParams;
 	const clone = search.get("clone");
 	const surface = BUTTER_CLONE_SURFACES.find((candidate) => candidate === search.get("surface"));
 	if (!clone || !surface) return new Response(null, { status: 404 });
-	const entry = await resolveButterCloneEntry(clone, surface, { item: search.get("item") ?? undefined, role: search.get("role") ?? undefined });
+	const entry = await resolveButterCloneEntry(clone, surface, {
+		item: search.get("item") ?? undefined,
+		role: search.get("role") ?? undefined,
+		previewRuntime: search.get("previewRuntime") ?? undefined,
+	});
 	if ("problem" in entry) {
 		return new Response(entry.problem, { status: 404, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
 	}

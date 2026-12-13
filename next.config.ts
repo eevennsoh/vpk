@@ -3,8 +3,10 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+	createButterCloneRuntimeRewrites,
 	createButterV2RuntimeRewrites,
 	getButterV2LiveRuntime,
+	resolveButterCloneLivePorts,
 	resolveButterV2LivePort,
 	resolveButterV2RuntimeOrigin,
 } from "./lib/butter-v2-runtime";
@@ -21,6 +23,12 @@ const butterV2LivePort = localDevelopment ? resolveButterV2LivePort(process.env.
 const butterV2RuntimeOrigin = localDevelopment
 	? resolveButterV2RuntimeOrigin(butterV2LivePort ? getButterV2LiveRuntime(butterV2LivePort) : process.env.VPK_BUTTER_V2_RUNTIME_ORIGIN)
 	: undefined;
+const butterCloneLivePorts = localDevelopment ? resolveButterCloneLivePorts(process.env.VPK_BUTTER_CLONE_LIVE_PORTS) : new Map<string, number>();
+const butterRuntimeRewrites = [
+	...(butterV2RuntimeOrigin ? createButterV2RuntimeRewrites(butterV2RuntimeOrigin) : []),
+	...createButterCloneRuntimeRewrites(butterCloneLivePorts),
+];
+const hasButterLiveProxy = Boolean(butterV2LivePort || butterCloneLivePorts.size > 0);
 const motionPlusAvailable = process.env.VPK_DISABLE_MOTION_PLUS !== "1"
 	&& existsSync(join(projectRoot, "node_modules/motion-plus/dist/react-entry.d.ts"));
 const motionFallbackAliases: Record<string, string> = motionPlusAvailable ? {} : {
@@ -43,8 +51,8 @@ const visualDocEntry = "app/visual/[slug]/page";
 
 const nextConfig: NextConfig = {
 	...(process.env.VPK_DISABLE_MOTION_PLUS === "1" && { distDir: "output/next-motion-fallback" }),
-	...(butterV2RuntimeOrigin && {
-		rewrites: () => Promise.resolve(createButterV2RuntimeRewrites(butterV2RuntimeOrigin)),
+	...(butterRuntimeRewrites.length > 0 && {
+		rewrites: () => Promise.resolve(butterRuntimeRewrites),
 	}),
 	devIndicators: false,
 	allowedDevOrigins: [
@@ -65,7 +73,7 @@ const nextConfig: NextConfig = {
 
 	experimental: {
 		// The live native server can spend longer transforming a module on its first load.
-		...(butterV2LivePort && { proxyTimeout: 120_000 }),
+		...(hasButterLiveProxy && { proxyTimeout: 120_000 }),
 		// VPK typechecks with native TypeScript 7, while Next uses the official
 		// TypeScript 6 compatibility API for tsconfig paths and plugin support.
 		useTypeScriptCli: false,

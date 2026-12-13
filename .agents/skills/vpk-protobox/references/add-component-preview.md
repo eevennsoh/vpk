@@ -1,6 +1,6 @@
 # Add a native component preview
 
-`vpk-protobox --add` connects a VPK catalog entry or example to the requested live Protobox view. The native checkout owns the design, data, and interactions. VPK owns the route, preview frame, and registration.
+`vpk-protobox --add` connects a VPK catalog entry or example to the requested live Protobox view. The native checkout owns the design, data, and interactions. VPK owns the route, preview frame, and registration. Read [Integration architecture](integration-architecture.md) for the live-first runtime hierarchy, single-server reuse rule, and serving-checkout rules.
 
 ## Resolve the source and destination
 

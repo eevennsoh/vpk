@@ -151,9 +151,9 @@ export const PromptInputSubmit = ({
   const canStopGeneration = isGenerating && Boolean(onStop);
   const shouldUseStatusIcon =
     status === "submitted" || status === "streaming" || status === "error";
-  const resolvedVariant = isGenerating ? "ghost" : variant;
+  const resolvedVariant = isGenerating ? "outline" : variant;
   const stateClassName = isGenerating
-    ? "bg-transparent text-icon-rovo [&_svg]:text-icon-rovo hover:bg-bg-neutral-hovered active:bg-bg-neutral-pressed"
+    ? "border-border bg-bg-neutral-subtle text-icon-rovo [&_svg]:text-icon-rovo hover:bg-bg-neutral-subtle-hovered active:bg-bg-neutral-subtle-pressed"
     : variant === "default" && status !== "error"
       ? "enabled:bg-rovo-brand enabled:text-rovo-icon-inverse enabled:hover:bg-rovo-brand/90 enabled:active:bg-rovo-brand/80"
       : undefined;

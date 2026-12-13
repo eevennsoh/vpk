@@ -351,18 +351,20 @@
 	outline: none;
 }
 
-.rich-text-editor-content[data-empty="true"] .tiptap-editor > p:first-child::before {
+.rich-text-editor-content[data-empty="true"] .tiptap-editor > p:first-child:not(:has(.node-mention, [data-mention-id]))::before {
 	content: var(--rich-text-placeholder);
 	float: left;
 	height: 0;
 	color: var(--ds-text-subtlest, #626f86);
 	pointer-events: none;
+	user-select: none;
 }
 
 .rich-text-editor-content[data-instruction-placeholder="true"] .tiptap-editor > p:last-child::after {
 	content: "write your instructions";
 	color: var(--ds-text-subtlest, #626f86);
 	pointer-events: none;
+	user-select: none;
 }
 
 .rich-text-editor-content[data-instruction-placeholder="true"] .tiptap-editor > p:last-child > br.ProseMirror-trailingBreak {

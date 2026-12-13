@@ -9,6 +9,15 @@ metadata:
 
 The native Git repository owns the prototype source, fixtures, and assets. VPK owns its route, catalog entry, and preview connection.
 
+## Integration principles (non-negotiable)
+
+Read [Integration architecture and rules](references/integration-architecture.md) before onboarding a new Protobox project, adding component/view previews, matching a VPK design, or starting an iterative clone session.
+
+- **Live HMR first, saved snapshots last:** Never put static production builds (`protobox:clone build`, `build:butter-work-item`, `refresh:protobox-previews --saved`) inside an iterative edit loop. Production builds take 3–4 minutes and up to 12 GB RAM; always iterate against a live Vite dev server (`<1s` HMR) and build the saved snapshot once at the end when the user signs off or asks to update the saved VPK route.
+- **One live dev server per active worktree:** Reuse a single Vite dev server for a checkout's project route and all of its harvested component/view previews (selecting views via native route or query param). When running a clone worktree concurrently alongside the personal checkout, isolate its loopback port and Vite `cacheDir`, run it detached outside the VPK worktree, and stop it once the final snapshot is built.
+- **Fallback hierarchy:** Prefer live HMR runtime -> versioned saved snapshot (`builds/<buildId>/` promoted atomically via `latest.json`) -> local fixture or explicit diagnostic message.
+- **Serving-checkout discipline:** Machine-local Protobox state (`output/protobox/<vpk-slug>/connection.json`, `clones.json`, saved `builds/`, `.env.development.local`) is gitignored and lives per VPK checkout — always run clone/snapshot commands in the VPK checkout that serves the user's browser URL.
+
 ## Identify the project
 
 - Resolve the native repository, prototype directory, and VPK slug and route. Start with the saved project connection, the user's links, and the native repository's worktree list and collaboration rules. For a VPK route, match it in a project's [link record](#list-linked-projects-and-components), `components/projects/*/protobox.json`, and use the owning project directory as the VPK slug.
@@ -49,17 +58,28 @@ Use `vpk-protobox --add` with the Protobox component, view, or design state to b
 
 ## Iterate on native changes
 
-Edit the native source in the registered personal checkout and watch the connected VPK project route. A live dev runtime hot-reloads the frame on save, so the loop needs no build and no reload. [Check hot reload](references/setup-preview.md#check-hot-reload) once per session, before the first edit.
+Edit the native source in the target checkout (registered personal checkout or clone worktree) and verify against a **live HMR dev server** so every saved edit appears in `<1s` with zero rebuilds. [Check hot reload](references/setup-preview.md#check-hot-reload) once per session, before the first edit. Use fast targeted native unit tests (`node --test ...`) to check logic during iteration — never trigger a full production build between edits.
 
-Component previews registered as live follow the same checkout. Their saved snapshots are the fallback when the native dev server is not running. [Build the snapshots](references/setup-preview.md#build-saved-snapshots) after adding a component and when the user asks for them to match the checkout; they are not part of the edit loop.
+Component previews registered as live follow the personal checkout's single dev server. Saved snapshots are strictly the offline/fallback artifact (and the final publication step for `?clone=<slug>` routes): [build snapshots](references/setup-preview.md#build-saved-snapshots) only after adding a component, after syncing a saved-only surface, or once at the end of an iterative round when the user is ready.
 
 ## Match a VPK design
 
-Use `vpk-protobox --match` when a VPK component, block, or route is the design the native prototype should follow. Follow [Match a VPK design in the native source](references/match-vpk-design.md) to implement it in the registered personal checkout in the native project's own idiom and compare the two side by side. The native checkout remains the only owner of the prototype's code.
+Use `vpk-protobox --match` when a VPK component, block, or route is the design the native prototype should follow. Follow [Match a VPK design in the native source](references/match-vpk-design.md) to implement it in the target native checkout in the native project's own idiom and compare the two side by side over live HMR. The native checkout remains the only owner of the prototype's code.
 
 ## Clone a project or component
 
-Use `vpk-protobox --clone` when the user wants a copy to change without touching the personal or team branch: a variant, a fork, another direction for the content, layout, interaction, motion, or UI. Name what to copy and a short clone name. Follow [Clone a project or component](references/clone.md): `pnpm run protobox:clone create <vpk-slug> <clone-slug>` copies the whole project, and `--component <directory>` copies one component such as the Work Item. The clone is a native branch in its own worktree, shown on the existing VPK routes with `?clone=<clone-slug>` from its own saved build. It never merges into the team branch; the user adopts a clone by merging it into the personal branch.
+Use `vpk-protobox --clone` when the user wants a copy to change without touching the personal or team branch: a variant, a fork, another direction for the content, layout, interaction, motion, or UI. Name what to copy and a short clone name. Follow [Clone a project or component](references/clone.md).
+
+**Distinguish single-component vs. whole-project clone up front** (the user will usually specify which one they want; if it is ambiguous, ask before creating or wiring the clone):
+
+| Scope | Create command | `clones.json` `scope` | What VPK renders |
+| --- | --- | --- | --- |
+| **Single component** (e.g., Work Item, Board, List) | `pnpm run protobox:clone create <vpk-slug> <clone-slug> --component <directory>` | `["<directory>"]` | **Only the isolated component** on its component routes or host slot (e.g., `surface="work-item"` with no app top nav, left sidebar, or surrounding project/board chrome). |
+| **Whole project** | `pnpm run protobox:clone create <vpk-slug> <clone-slug>` | `"project"` | The full project route (full app chrome and views, `surface="project"`) plus every component route. |
+
+A native clone worktree always holds the whole prototype repo, so scope enforcement lives in VPK's clone registry, route resolver, and live/saved entry URL. When setting up a **single-component clone**, always wire the component's isolated surface/query (never the whole-project shell) and verify in a browser screenshot that only the cloned component renders.
+
+**During active iteration, run a dedicated live Vite HMR server on a free loopback port against the clone worktree** so edits update in `<1s` without rebuilding. Only run `pnpm run protobox:clone build <vpk-slug> <clone-slug>` once the iterative edits are approved (or when updating the saved `?clone=<clone-slug>` fallback). A clone never merges into the team branch; the user adopts a clone by merging it into the personal branch.
 
 ## Pull team changes
 

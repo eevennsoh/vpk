@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 
-import { getButterCloneFrameSrc } from "@/components/projects/butter-v2/clone-preview.server";
 import { readButterV2LivePreview } from "@/components/projects/butter-v2/preview-server";
 import { butterPreviewBuildBase, readActiveButterPreviewBuild } from "@/lib/butter-v2-preview-build.mjs";
 import {
-	getButterV2PageQueryString, getButterV2QueryString, getButterV2WorkItemQueryString, isLocalButterV2Request, resolveButterV2LivePort,
+	getButterCloneFrameSrc, getButterV2PageQueryString, getButterV2QueryString, getButterV2WorkItemQueryString,
+	isLocalButterV2Request, resolveButterV2LivePort,
 	type ButterV2SearchParams,
 } from "@/lib/butter-v2-runtime";
 
@@ -20,17 +20,21 @@ export async function resolveButterCatalogPreview(slug: string, searchParams: Pr
 	if (!preview || process.env.NODE_ENV !== "development" || !isLocalButterV2Request(await headers())) return undefined;
 
 	const params = await searchParams;
+	const preferSaved = params.previewRuntime === "saved";
 	if (typeof params.clone === "string") {
-		const shown = preview.kind === "work-item" ? params : { role: params.role, clone: params.clone };
+		const shown = preview.kind === "work-item"
+			? params
+			: { role: params.role, clone: params.clone, previewRuntime: params.previewRuntime };
+		const fullscreenQuery = new URLSearchParams(getButterV2PageQueryString(shown));
+		if (preferSaved) fullscreenQuery.set("previewRuntime", "saved");
 		return {
 			name: preview.name,
 			frameSrc: getButterCloneFrameSrc(params.clone, preview.kind, shown),
-			fullscreenHref: `/preview/blocks/${slug}${getButterV2PageQueryString(shown)}`,
+			fullscreenHref: `/preview/blocks/${slug}${fullscreenQuery.size ? `?${fullscreenQuery}` : ""}`,
 		};
 	}
 	const query = getButterV2QueryString(preview.kind === "work-item" ? params : { role: params.role });
 	const fullscreenQuery = new URLSearchParams(query);
-	const preferSaved = params.previewRuntime === "saved";
 	if (preferSaved) fullscreenQuery.set("previewRuntime", "saved");
 	const fullscreenHref = `/preview/blocks/${slug}${fullscreenQuery.size ? `?${fullscreenQuery}` : ""}`;
 	const frameQuery = preview.kind === "work-item"
