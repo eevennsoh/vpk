@@ -2,13 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+	createButterCloneRuntimeRewrites,
 	createButterV2RuntimeRewrites,
+	getButterCloneFrameSrc,
+	getButterCloneLiveBase,
+	getButterCloneLiveSrc,
 	getButterV2LiveBoardListSrc,
 	getButterV2LiveRuntime,
 	getButterV2LiveWorkItemSrc,
 	getButterV2PageQueryString,
 	getButterV2QueryString,
 	isLocalButterV2Request,
+	resolveButterCloneLivePorts,
 	resolveButterV2FrameSrc,
 	resolveButterV2LivePort,
 	resolveButterV2RuntimeOrigin,
@@ -119,4 +124,47 @@ test("the Butter relay forwards agent picker assets under the same local checks 
 
 	assert.ok(board);
 	assert.deepEqual(picker, { ...board, source: pickerPath, destination: `${origin}${pickerPath}` });
+});
+
+test("live clone ports parse valid slug=port pairs and emit loopback-guarded clone rewrites", () => {
+	const ports = resolveButterCloneLivePorts("v1-agent-activity=61860, dense-rows = 61861, BadSlug=61862, bad=99999, missing, a=b=1, ../evil=61863");
+	assert.deepEqual([...ports.entries()], [
+		["v1-agent-activity", 61860],
+		["dense-rows", 61861],
+	]);
+	assert.equal(resolveButterCloneLivePorts(undefined).size, 0);
+	assert.equal(getButterCloneLiveBase("v1-agent-activity"), "/prototypes/butter-clone/v1-agent-activity/");
+	assert.equal(
+		getButterCloneLiveSrc("v1-agent-activity", "work-item", { item: "R1S-15", role: "member" }),
+		"/prototypes/butter-clone/v1-agent-activity/teamwork/jira/full-butter?item=R1S-15&role=member&preview=work-item",
+	);
+	assert.equal(
+		getButterCloneLiveSrc("v1-agent-activity", "board", { role: "member" }),
+		"/prototypes/butter-clone/v1-agent-activity/teamwork/jira/full-butter?role=member&vpk-view=board",
+	);
+	assert.equal(
+		getButterCloneLiveSrc("v1-agent-activity", "project", { role: "member" }),
+		"/prototypes/butter-clone/v1-agent-activity/teamwork/jira/full-butter?role=member&feedback=off",
+	);
+	assert.equal(
+		getButterCloneFrameSrc("v1-agent-activity", "work-item", { previewRuntime: "saved" }),
+		"/api/butter-v2/clone/latest/index.html?clone=v1-agent-activity&surface=work-item&previewRuntime=saved",
+	);
+
+	const rewrites = createButterCloneRuntimeRewrites(new Map([["v1-agent-activity", 61860], ["../bad", 61861], ["zero", 0]]));
+	assert.deepEqual(rewrites.map(({ source, destination }) => ({ source, destination })), [
+		{
+			source: "/prototypes/butter-clone/v1-agent-activity",
+			destination: "http://127.0.0.1:61860/prototypes/butter-clone/v1-agent-activity/index.html",
+		},
+		{
+			source: "/prototypes/butter-clone/v1-agent-activity/:path*",
+			destination: "http://127.0.0.1:61860/prototypes/butter-clone/v1-agent-activity/:path*",
+		},
+	]);
+	for (const rewrite of rewrites) {
+		assert.ok(rewrite.has.some(({ type }) => type === "host"));
+		assert.ok(rewrite.missing.some(({ key }) => key === "x-forwarded-host"));
+		assert.ok(rewrite.missing.some(({ key }) => key === "origin"));
+	}
 });

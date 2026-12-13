@@ -194,7 +194,9 @@ export default function SubmitHarness({ status, disabled, onStop, onSubmit }) {
 		const stop = view.getByRole("button", { name: "Stop" });
 		assert.equal(stop.disabled, false);
 		assert.equal(stop.type, "button");
-		assert.equal(stop.className.includes("bg-transparent"), true);
+		assert.equal(stop.dataset.variant, "outline");
+		assert.equal(stop.className.includes("border-border"), true);
+		assert.equal(stop.className.includes("bg-transparent"), false);
 		assert.equal(stop.className.includes("text-icon-danger"), false);
 		await view.click(stop);
 	}

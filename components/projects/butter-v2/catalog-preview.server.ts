@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 
-import { getButterCloneFrameSrc } from "@/components/projects/butter-v2/clone-preview.server";
 import { readButterV2LivePreview } from "@/components/projects/butter-v2/preview-server";
 import { butterPreviewBuildBase, readActiveButterPreviewBuild } from "@/lib/butter-v2-preview-build.mjs";
 import {
-	getButterV2PageQueryString, getButterV2QueryString, getButterV2WorkItemQueryString, isLocalButterV2Request, resolveButterV2LivePort,
+	getButterCloneFrameSrc, getButterV2PageQueryString, getButterV2QueryString, getButterV2WorkItemQueryString,
+	isLocalButterV2Request, resolveButterV2LivePort,
 	type ButterV2SearchParams,
 } from "@/lib/butter-v2-runtime";
 
@@ -21,7 +21,9 @@ export async function resolveButterCatalogPreview(slug: string, searchParams: Pr
 
 	const params = await searchParams;
 	if (typeof params.clone === "string") {
-		const shown = preview.kind === "work-item" ? params : { role: params.role, clone: params.clone };
+		const shown = preview.kind === "work-item"
+			? params
+			: { role: params.role, clone: params.clone, previewRuntime: params.previewRuntime };
 		return {
 			name: preview.name,
 			frameSrc: getButterCloneFrameSrc(params.clone, preview.kind, shown),

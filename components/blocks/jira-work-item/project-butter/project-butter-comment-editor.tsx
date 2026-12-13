@@ -208,12 +208,17 @@ export function ProjectButterCommentEditor({ agents, ariaLabel = "Comment editor
 	});
 	const contentState = useEditorState({
 		editor,
-		selector: ({ editor }) => {
-			if (!editor || editor.isDestroyed) return { isEmpty: true, canSubmit: false, showInstructionPlaceholder: false };
+		selector: ({ editor: snapshotEditor }) => {
+			// Under `immediatelyRender: false`, `EditorStateManager` initializes its snapshot with `null`
+			// and `watch(editor)` does not bump `transactionNumber` until the first transaction fires.
+			// Fall back to the live `editor` instance so pre-populated drafts (e.g. an @mention on remount)
+			// never render `data-empty="true"` behind a mention chip.
+			const activeEditor = editor ?? snapshotEditor;
+			if (!activeEditor || activeEditor.isDestroyed) return { isEmpty: true, canSubmit: false, showInstructionPlaceholder: false };
 			return {
-				isEmpty: editor.isEmpty,
-				canSubmit: Boolean(replyAgent ? getTextWithoutAgentMention(editor, replyAgent.name) : editor.getText().trim()),
-				showInstructionPlaceholder: placeholderAgent !== undefined && getBlankAgentMention(editor.state.doc)?.name === placeholderAgent,
+				isEmpty: activeEditor.isEmpty,
+				canSubmit: Boolean(replyAgent ? getTextWithoutAgentMention(activeEditor, replyAgent.name) : activeEditor.getText().trim()),
+				showInstructionPlaceholder: placeholderAgent !== undefined && getBlankAgentMention(activeEditor.state.doc)?.name === placeholderAgent,
 			};
 		},
 	});

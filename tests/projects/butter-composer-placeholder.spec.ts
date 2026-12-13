@@ -11,8 +11,12 @@ test("Backspace keeps the instruction hint in place before removing the agent me
 	await page.getByRole("listbox", { name: "Mention" }).getByRole("option", { name: "Claude", exact: true }).click();
 	const input = editor.locator("xpath=..");
 	const paragraph = editor.locator("p");
+	await expect(input).not.toHaveAttribute("data-empty", "true");
+	await expect.poll(() => paragraph.evaluate((node) => getComputedStyle(node, "::before").content)).toBe("none");
 	await expect(input).toHaveAttribute("data-instruction-placeholder", "true");
 	const emptyInstruction = await paragraph.textContent();
+	expect(emptyInstruction ?? "").not.toContain("Give an instruction");
+	expect(emptyInstruction ?? "").not.toContain("write your instructions");
 	await editor.pressSequentially("abc");
 	await expect(input).not.toHaveAttribute("data-instruction-placeholder");
 	for (let index = 0; index < 3; index++) await editor.press("Backspace");

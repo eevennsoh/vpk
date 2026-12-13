@@ -6,12 +6,12 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 
-import { getButterCloneFrameSrc } from "@/components/projects/butter-v2/clone-preview.server";
 import {
-	BUTTER_V2_LIVE_BASE, getButterV2LiveRuntime, isButterV2GalleryPath,
-	isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2LivePort,
+	BUTTER_V2_LIVE_BASE, getButterCloneFrameSrc, getButterCloneLiveBase, getButterV2LiveRuntime,
+	isButterV2GalleryPath, isLocalButterV2Request, resolveButterV2FrameSrc, resolveButterV2LivePort,
 	type ButterV2SearchParams,
 } from "@/lib/butter-v2-runtime";
+import { isProtoboxCloneSlug } from "@/lib/protobox-clones.mjs";
 
 const checkoutSchema = z.object({ branch: z.string().min(1), worktree: z.string().refine(isAbsolute) });
 const connectionSchema = z.object({
@@ -73,17 +73,73 @@ export async function readButterV2Preview(runtimeSetting: string | undefined, ro
 	};
 }
 
-export async function readButterV2LivePreview(port: number | undefined, root = process.cwd()) {
+export interface ButterLivePreview {
+	directory: string;
+	port: number;
+	root: string;
+	base: string;
+	readyFile: string;
+	logFile: string;
+}
+
+export function withLivePreviewHeapLimit(env: Readonly<Record<string, string | undefined>> = process.env): Record<string, string | undefined> {
+	const existing = env.NODE_OPTIONS?.trim() ?? "";
+	if (/(?:^|\s)--max-old-space-size(?:=|\s|$)/u.test(existing)) return { ...env };
+	const nodeOptions = existing ? `${existing} --max-old-space-size=8192` : "--max-old-space-size=8192";
+	return { ...env, NODE_OPTIONS: nodeOptions };
+}
+
+async function resolveGalleryLivePreview(
+	worktree: string,
+	port: number | undefined,
+	base: string,
+	stateDirectory: string,
+	root: string,
+): Promise<ButterLivePreview | undefined> {
 	if (!port) return undefined;
-	const connection = await readConnection(root);
-	if (!connection) return undefined;
 	try {
-		const directory = await realpath(join(connection.personal.worktree, "services/gallery"));
+		const directory = await realpath(join(worktree, "services/gallery"));
 		await access(join(directory, "vite.config.ts"));
-		return { directory, port, root };
+		return {
+			directory,
+			port,
+			root,
+			base,
+			readyFile: join(stateDirectory, "live-preview.json"),
+			logFile: join(stateDirectory, "live-preview.log"),
+		};
 	} catch {
 		return undefined;
 	}
+}
+
+export async function readButterV2LivePreview(port: number | undefined, root = process.cwd()): Promise<ButterLivePreview | undefined> {
+	if (!port) return undefined;
+	const connection = await readConnection(root);
+	if (!connection) return undefined;
+	return resolveGalleryLivePreview(
+		connection.personal.worktree,
+		port,
+		BUTTER_V2_LIVE_BASE,
+		join(root, "output/protobox/butter-v2"),
+		root,
+	);
+}
+
+export async function readButterCloneLivePreview(
+	slug: string,
+	worktree: string,
+	port: number | undefined,
+	root = process.cwd(),
+): Promise<ButterLivePreview | undefined> {
+	if (!isProtoboxCloneSlug(slug) || !port) return undefined;
+	return resolveGalleryLivePreview(
+		worktree,
+		port,
+		getButterCloneLiveBase(slug),
+		join(root, "output/protobox/butter-v2", `clone-${slug}`),
+		root,
+	);
 }
 
 type WorkspacePreview =
@@ -120,18 +176,21 @@ export async function readButterV2WorkspacePreview(
 	};
 }
 
-type LivePreview = NonNullable<Awaited<ReturnType<typeof readButterV2LivePreview>>>;
-let pendingLiveStart: Promise<boolean> | undefined;
+const pendingLiveStarts = new Map<string, Promise<boolean>>();
 
-export function startButterV2LivePreview(preview: Readonly<LivePreview>): Promise<boolean> {
-	pendingLiveStart ??= launchLivePreview(preview).catch(() => false).finally(() => { pendingLiveStart = undefined; });
-	return pendingLiveStart;
+export function startButterV2LivePreview(preview: Readonly<ButterLivePreview>): Promise<boolean> {
+	const key = `${preview.port}:${preview.base}`;
+	const existing = pendingLiveStarts.get(key);
+	if (existing) return existing;
+	const started = launchLivePreview(preview).catch(() => false).finally(() => {
+		pendingLiveStarts.delete(key);
+	});
+	pendingLiveStarts.set(key, started);
+	return started;
 }
 
-async function launchLivePreview({ directory, port, root }: Readonly<LivePreview>) {
-	const logs = join(root, "output/protobox/butter-v2");
-	const readyFile = join(logs, "live-preview.json");
-	const readyUrl = `http://127.0.0.1:${port}${BUTTER_V2_LIVE_BASE}ready`;
+async function launchLivePreview({ directory, port, root, base, readyFile, logFile }: Readonly<ButterLivePreview>) {
+	const readyUrl = `http://127.0.0.1:${port}${base}ready`;
 	const ready = async () => {
 		if (await hasLiveProcess(readyFile, directory, port) && await livePortIsListening(port)) return true;
 		try {
@@ -145,13 +204,18 @@ async function launchLivePreview({ directory, port, root }: Readonly<LivePreview
 	if (await hasLiveProcess(readyFile, directory, port)) return waitForReady(ready, undefined, 30_000);
 	if (await livePortIsListening(port)) return waitForReady(ready);
 
-	await mkdir(logs, { recursive: true });
-	const log = await open(join(logs, "live-preview.log"), "a");
+	await mkdir(dirname(readyFile), { recursive: true });
+	const log = await open(logFile, "a");
 	try {
 		const child = spawn(process.execPath, [
-			join(root, "scripts/butter-live-preview.mjs"), directory, String(port), BUTTER_V2_LIVE_BASE, readyFile,
-		], { cwd: directory, detached: true, stdio: ["ignore", log.fd, log.fd] });
-		return waitForPreview(child, ready);
+			join(root, "scripts/butter-live-preview.mjs"), directory, String(port), base, readyFile,
+		], {
+			cwd: directory,
+			detached: true,
+			env: { ...process.env, NODE_OPTIONS: withLivePreviewHeapLimit(process.env).NODE_OPTIONS },
+			stdio: ["ignore", log.fd, log.fd],
+		});
+		return waitForPreview(child, ready, 30_000);
 	} finally {
 		await log.close();
 	}
@@ -197,13 +261,13 @@ async function launchGallery({ runtimeSetting, galleryDirectory, buildDirectory,
 	return waitForPreview(child, async () => Boolean(await resolveButterV2FrameSrc(runtimeSetting, {})));
 }
 
-async function waitForPreview(child: ChildProcess, ready: () => Promise<boolean>) {
+async function waitForPreview(child: ChildProcess, ready: () => Promise<boolean>, timeoutMs = 12_000) {
 	let exited = false;
 	child.once("exit", () => { exited = true; });
 	child.once("error", () => { exited = true; });
 	child.unref();
 
-	const started = await waitForReady(ready, () => exited);
+	const started = await waitForReady(ready, () => exited, timeoutMs);
 	if (!started && !exited) child.kill();
 	return started;
 }
