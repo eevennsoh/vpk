@@ -259,3 +259,120 @@ test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, s
 	});
 	assert.equal(view.container.querySelectorAll("[data-slot=queue-item]").length, 2, "delete removes the row");
 });
+
+test("project-butter QueueItemContent reattaches ResizeObserver when switching between plain span and Tooltip", async () => {
+	const TRUNCATION_SOURCE = `
+import { Queue, QueueItem, QueueItemContent, QueueList } from "@/components/ui/queue";
+
+export default function Demo() {
+	return (
+		<Queue variant="project-butter">
+			<QueueList>
+				<QueueItem>
+					<QueueItemContent>Update documentation for the new queue interactions</QueueItemContent>
+				</QueueItem>
+			</QueueList>
+		</Queue>
+	);
+}
+`;
+
+	const OriginalResizeObserver = globalThis.ResizeObserver;
+	const activeObservers = new Set();
+	let isOverflowing = false;
+	const originalScrollWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollWidth");
+	const originalClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+
+	Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+		configurable: true,
+		get() {
+			if (this.getAttribute?.("data-slot") === "queue-item-content") {
+				return isOverflowing ? 240 : 120;
+			}
+			return originalScrollWidth?.get ? originalScrollWidth.get.call(this) : 0;
+		},
+	});
+	Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+		configurable: true,
+		get() {
+			if (this.getAttribute?.("data-slot") === "queue-item-content") {
+				return 120;
+			}
+			return originalClientWidth?.get ? originalClientWidth.get.call(this) : 0;
+		},
+	});
+
+	class MockResizeObserver {
+		constructor(callback) {
+			this.callback = callback;
+			this.targets = new Set();
+			activeObservers.add(this);
+		}
+		observe(target) {
+			this.targets.add(target);
+		}
+		unobserve(target) {
+			this.targets.delete(target);
+		}
+		disconnect() {
+			this.targets.clear();
+			activeObservers.delete(this);
+		}
+	}
+
+	globalThis.ResizeObserver = MockResizeObserver;
+	try {
+		const view = await renderComponent({ source: TRUNCATION_SOURCE });
+		const initialSpan = view.container.querySelector("[data-slot=queue-item-content]");
+		assert.equal(initialSpan !== null, true);
+		assert.equal(initialSpan.getAttribute("data-slot"), "queue-item-content");
+		assert.equal(activeObservers.size, 1, "attaches one ResizeObserver to initial span");
+
+		// Shrink width so text overflows -> switches to TooltipTrigger-wrapped span
+		isOverflowing = true;
+		await React.act(async () => {
+			for (const observer of Array.from(activeObservers)) {
+				observer.callback([], observer);
+			}
+		});
+
+		const tooltipSpan = view.container.querySelector("[data-slot=queue-item-content]");
+		assert.equal(tooltipSpan !== null, true);
+		assert.equal(tooltipSpan.isConnected, true, "replacement Tooltip span is connected");
+		assert.equal(activeObservers.size, 1, "disconnects old observer and attaches one new observer");
+		const [currentObserver] = Array.from(activeObservers);
+		assert.equal(
+			currentObserver.targets.has(tooltipSpan),
+			true,
+			"ResizeObserver is attached to the live Tooltip-wrapped span, not the detached span",
+		);
+
+		// Widen container again -> live observer clears truncation and reattaches to plain span
+		isOverflowing = false;
+		await React.act(async () => {
+			currentObserver.callback([], currentObserver);
+		});
+
+		const restoredSpan = view.container.querySelector("[data-slot=queue-item-content]");
+		assert.equal(restoredSpan !== null, true);
+		assert.equal(activeObservers.size, 1);
+		const [restoredObserver] = Array.from(activeObservers);
+		assert.equal(
+			restoredObserver.targets.has(restoredSpan),
+			true,
+			"ResizeObserver reattaches to the restored plain span after truncation clears",
+		);
+	} finally {
+		globalThis.ResizeObserver = OriginalResizeObserver;
+		if (originalScrollWidth) {
+			Object.defineProperty(HTMLElement.prototype, "scrollWidth", originalScrollWidth);
+		} else {
+			delete HTMLElement.prototype.scrollWidth;
+		}
+		if (originalClientWidth) {
+			Object.defineProperty(HTMLElement.prototype, "clientWidth", originalClientWidth);
+		} else {
+			delete HTMLElement.prototype.clientWidth;
+		}
+	}
+});

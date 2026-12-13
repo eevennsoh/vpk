@@ -8,7 +8,6 @@ import {
 	use,
 	useCallback,
 	useLayoutEffect,
-	useRef,
 	useState,
 	type ComponentProps,
 	type ReactNode,
@@ -136,6 +135,81 @@ export type QueueItemProps = ComponentProps<typeof motion.li> & {
 	isArriving?: boolean;
 };
 
+const PROJECT_BUTTER_REMOVING_ANIMATE = {
+	marginBottom: -2,
+	maxHeight: 0,
+	opacity: 0,
+	paddingBottom: 0,
+	paddingTop: 0,
+	x: -8,
+};
+
+function getProjectButterItemAnimate(isRemoving: boolean, isDragging: boolean) {
+	if (isRemoving) {
+		return PROJECT_BUTTER_REMOVING_ANIMATE;
+	}
+	return isDragging ? "hover" : "rest";
+}
+
+function getProjectButterItemClassName({
+	isEditing,
+	isDragging,
+	isRemoving,
+	isArriving,
+	className,
+}: {
+	isEditing: boolean;
+	isDragging: boolean;
+	isRemoving: boolean;
+	isArriving: boolean;
+	className?: string;
+}) {
+	return cn(
+		"group/queue-row group relative flex h-8 w-full flex-col justify-center gap-1 rounded-2xl bg-transparent pr-1 pl-2 text-xs leading-4 font-normal text-text-subtle transition-[background-color,box-shadow] duration-xxshort ease-out-practical",
+		"hover:bg-muted has-[:focus-visible]:bg-muted",
+		"group-data-[dragging=true]/queue-list:hover:bg-transparent",
+		isEditing ? "bg-muted" : null,
+		isDragging ? "z-10 bg-surface! shadow-2xl!" : null,
+		isRemoving ? "pointer-events-none min-h-0 overflow-hidden" : null,
+		isArriving ? "opacity-0" : null,
+		className,
+	);
+}
+
+function ProjectButterQueueItem({
+	className,
+	isDragging = false,
+	isEditing = false,
+	isRemoving = false,
+	isArriving = false,
+	children,
+	...props
+}: Readonly<Omit<QueueItemProps, "status">>) {
+	return (
+		<motion.li
+			animate={getProjectButterItemAnimate(isRemoving, isDragging)}
+			className={getProjectButterItemClassName({
+				isEditing,
+				isDragging,
+				isRemoving,
+				isArriving,
+				className,
+			})}
+			data-arriving={isArriving ? "true" : undefined}
+			data-dragging={isDragging ? "true" : undefined}
+			data-editing={isEditing ? "true" : undefined}
+			data-removing={isRemoving ? "true" : undefined}
+			data-slot="queue-item"
+			initial="rest"
+			transition={isRemoving ? { duration: motionDuration.normal, ease: motionEase.in } : undefined}
+			whileHover={isRemoving ? undefined : "hover"}
+			{...props}
+		>
+			{children}
+		</motion.li>
+	);
+}
+
 export const QueueItem = ({
 	className,
 	status,
@@ -157,43 +231,16 @@ export const QueueItem = ({
 			);
 		case "project-butter":
 			return (
-				<motion.li
-					animate={
-						isRemoving
-							? {
-									marginBottom: -2,
-									maxHeight: 0,
-									opacity: 0,
-									paddingBottom: 0,
-									paddingTop: 0,
-									x: -8,
-								}
-							: isDragging
-								? "hover"
-								: "rest"
-					}
-					className={cn(
-						"group/queue-row group relative flex h-8 w-full flex-col justify-center gap-1 rounded-2xl bg-transparent pr-1 pl-2 text-xs leading-4 font-normal text-text-subtle transition-[background-color,box-shadow] duration-xxshort ease-out-practical",
-						"hover:bg-muted has-[:focus-visible]:bg-muted",
-						"group-data-[dragging=true]/queue-list:hover:bg-transparent",
-						isEditing ? "bg-muted" : null,
-						isDragging ? "z-10 bg-surface! shadow-2xl!" : null,
-						isRemoving ? "pointer-events-none min-h-0 overflow-hidden" : null,
-						isArriving ? "opacity-0" : null,
-						className,
-					)}
-					data-arriving={isArriving ? "true" : undefined}
-					data-dragging={isDragging ? "true" : undefined}
-					data-editing={isEditing ? "true" : undefined}
-					data-removing={isRemoving ? "true" : undefined}
-					data-slot="queue-item"
-					initial="rest"
-					transition={isRemoving ? { duration: motionDuration.normal, ease: motionEase.in } : undefined}
-					whileHover={isRemoving ? undefined : "hover"}
+				<ProjectButterQueueItem
+					className={className}
+					isArriving={isArriving}
+					isDragging={isDragging}
+					isEditing={isEditing}
+					isRemoving={isRemoving}
 					{...props}
 				>
 					{children}
-				</motion.li>
+				</ProjectButterQueueItem>
 			);
 		case "composer":
 			return (
@@ -299,18 +346,33 @@ function ProjectButterQueueItemContent({
 	isTooltipDisabled = false,
 	className,
 	children,
+	ref,
 	...props
 }: Readonly<QueueItemContentProps>) {
-	const textRef = useRef<HTMLSpanElement | null>(null);
+	const [textElement, setTextElement] = useState<HTMLSpanElement | null>(null);
 	const [isTruncated, setIsTruncated] = useState(false);
 
+	const handleTextRef = useCallback(
+		(node: HTMLSpanElement | null) => {
+			setTextElement(node);
+			if (typeof ref === "function") {
+				ref(node);
+			} else if (ref) {
+				ref.current = node;
+			}
+		},
+		[ref],
+	);
+
 	useLayoutEffect(() => {
-		const element = textRef.current;
-		if (!element) {
+		if (!textElement) {
 			return undefined;
 		}
 		const measure = () => {
-			const nextTruncated = element.scrollWidth > element.clientWidth + 1;
+			if (!textElement.isConnected) {
+				return;
+			}
+			const nextTruncated = textElement.scrollWidth > textElement.clientWidth + 1;
 			setIsTruncated((prev) => (prev === nextTruncated ? prev : nextTruncated));
 		};
 		measure();
@@ -318,9 +380,9 @@ function ProjectButterQueueItemContent({
 			return undefined;
 		}
 		const observer = new ResizeObserver(measure);
-		observer.observe(element);
+		observer.observe(textElement);
 		return () => observer.disconnect();
-	}, [children]);
+	}, [children, textElement]);
 
 	const textClasses = cn(
 		"min-w-0 flex-1 truncate text-xs leading-4",
@@ -337,7 +399,7 @@ function ProjectButterQueueItemContent({
 			<Tooltip>
 				<TooltipTrigger
 					render={
-						<span ref={textRef} className={textClasses} data-slot="queue-item-content" {...props}>
+						<span ref={handleTextRef} className={textClasses} data-slot="queue-item-content" {...props}>
 							{children}
 						</span>
 					}
@@ -348,7 +410,7 @@ function ProjectButterQueueItemContent({
 	}
 
 	return (
-		<span ref={textRef} className={textClasses} data-slot="queue-item-content" {...props}>
+		<span ref={handleTextRef} className={textClasses} data-slot="queue-item-content" {...props}>
 			{children}
 		</span>
 	);
