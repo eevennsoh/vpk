@@ -38,7 +38,7 @@ test("lists each linked project with its routes, component previews, and what th
 	const links = await collectProtoboxLinks(root);
 	assert.deepEqual(links.map(({ slug }) => slug), ["atlas", "roadmap"]);
 	const [atlas, roadmap] = links;
-	assert.deepEqual(atlas, { slug: "atlas", name: "Atlas", native: null, live: false, routes: ["/atlas"], stateRoot: null, connection: null, previews: [] });
+	assert.deepEqual(atlas, { slug: "atlas", name: "Atlas", native: null, live: false, routes: ["/atlas"], stateRoot: null, connection: null, previews: [], clones: [] });
 	assert.deepEqual(roadmap.connection, { checkout: "personal", branch: "roadmap/me", runtimeMode: "gallery-dev-live" });
 	assert.deepEqual(roadmap.previews.map(({ name, build }) => ({ name, build })), [
 		{ name: "Timeline", build: { branch: "roadmap/me", revision: "0123456789abcdef", includesUncommittedEdits: true } },
@@ -165,4 +165,53 @@ test("every recorded preview in this repository names a package script that exis
 			if (script !== undefined) assert.ok(script in scripts, `${name}: ${preview} names the missing script ${script}`);
 		}
 	}
+});
+
+test("lists each clone with its branch, what it shows, its build and the routes that open it", async (t) => {
+	const root = await mkdtemp(join(tmpdir(), "list-protobox-links-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await write(root, "components/projects/roadmap/protobox.json", {
+		name: "Roadmap",
+		clone: { script: "build:roadmap-clone", skipRoutes: ["/roadmap-classic"] },
+		routes: ["/roadmap"],
+		previews: [
+			{ name: "Timeline", directory: "timeline", script: "build:roadmap-timeline", routes: ["/preview/blocks/timeline", "/roadmap-classic"] },
+			{ name: "Card", directory: "card", script: "build:roadmap-card", routes: ["/preview/blocks/card"] },
+		],
+	});
+	const clone = { branch: "roadmap/plan-dense/me", worktree: "/native/dense", source: "roadmap/plan/me" };
+	await write(root, "output/protobox/roadmap/clones.json", { clones: [
+		{ ...clone, slug: "dense", name: "Dense rows", scope: "project" },
+		{ ...clone, slug: "card-only", name: "Card only", branch: "roadmap/plan-card-only/me", scope: ["card"] },
+	] });
+	await write(root, "output/protobox/roadmap/clone-dense/latest.json", {
+		buildId: "0123456789a-x", branch: "roadmap/plan-dense/me", revision: "0123456789abcdef", buildIncludesUncommittedEdits: false,
+	});
+
+	const [roadmap] = await collectProtoboxLinks(root);
+	assert.deepEqual(roadmap.clones.map(({ slug, routes, build }) => ({ slug, routes, build: build?.revision ?? null })), [
+		{ slug: "dense", routes: ["/roadmap?clone=dense", "/preview/blocks/timeline?clone=dense", "/preview/blocks/card?clone=dense"], build: "0123456789abcdef" },
+		{ slug: "card-only", routes: ["/preview/blocks/card?clone=card-only"], build: null },
+	]);
+	assert.deepEqual(formatProtoboxLinks([roadmap]).split("\n").slice(-16), [
+		"  Clone: Dense rows (dense)",
+		"    Branch roadmap/plan-dense/me, copied from roadmap/plan/me",
+		"    Shows: the whole project",
+		"    Built by: pnpm run protobox:clone build roadmap dense",
+		"    Saved build: 0123456789a from roadmap/plan-dense/me",
+		"    /roadmap?clone=dense",
+		"    /preview/blocks/timeline?clone=dense",
+		"    /preview/blocks/card?clone=dense",
+		"  Clone: Card only (card-only)",
+		"    Branch roadmap/plan-card-only/me, copied from roadmap/plan/me",
+		"    Shows: card",
+		"    Built by: pnpm run protobox:clone build roadmap card-only",
+		"    Saved build: none here",
+		"    /preview/blocks/card?clone=card-only",
+		"",
+		"1 project, 2 component previews, 2 clones, 8 routes.",
+	]);
+
+	await write(root, "components/projects/roadmap/protobox.json", { name: "Roadmap", clone: { install: "yarn install" }, routes: ["/roadmap"], previews: [] });
+	await assert.rejects(collectProtoboxLinks(root), /Expected clone to name the package script that builds a clone/u);
 });

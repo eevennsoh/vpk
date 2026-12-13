@@ -1,6 +1,7 @@
 import { defaultStyle } from "distortion-waves";
-import type { PaletteName, WaveStyle, WaveType } from "distortion-waves";
+import type { PaletteName, WaveOptions, WaveStyle, WaveType } from "distortion-waves";
 
+type DistortionWaveAppearance = NonNullable<WaveOptions["appearance"]>;
 type DistortionWavePaletteChoice = PaletteName | "type" | "custom";
 type DistortionWaveLiveMode = "on" | "animations" | "off";
 type DistortionWaveReducedMotion = "system" | "always" | "never";
@@ -35,6 +36,7 @@ type DistortionWaveStyleGroup = Readonly<{
 
 export type DistortionWaveControlConfig = Readonly<{
 	type: WaveType;
+	appearance: DistortionWaveAppearance;
 	palette: DistortionWavePaletteChoice;
 	customColor: string;
 	scrubEnabled: boolean;
@@ -58,6 +60,12 @@ export const DISTORTION_WAVE_TYPE_OPTIONS: readonly DistortionWaveOption<WaveTyp
 	{ value: "vertical", label: "Vertical", description: "Rises from a button at the bottom edge." },
 	{ value: "horizontal", label: "Horizontal", description: "Sweeps right from a tall source on the left edge." },
 	{ value: "center", label: "Center", description: "A ring that opens from an avatar or point." },
+];
+
+export const DISTORTION_WAVE_APPEARANCE_OPTIONS: readonly DistortionWaveOption<DistortionWaveAppearance>[] = [
+	{ value: "auto", label: "Auto", description: "Match the wave to the preview surface." },
+	{ value: "light", label: "Light", description: "Softer colour and blur, with dark sparks." },
+	{ value: "dark", label: "Dark", description: "Brighter glow and light sparks." },
 ];
 
 export const DISTORTION_WAVE_PALETTE_OPTIONS: readonly DistortionWaveOption<DistortionWavePaletteChoice>[] = [
@@ -160,6 +168,7 @@ export function getDistortionWaveStyleDefaults(type: WaveType): DistortionWaveSt
 
 export const DEFAULT_DISTORTION_WAVE_CONFIG: DistortionWaveControlConfig = {
 	type: "vertical",
+	appearance: "auto",
 	palette: "type",
 	customColor: "#1868DB",
 	scrubEnabled: false,

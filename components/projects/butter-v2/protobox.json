@@ -5,6 +5,14 @@
 		"teamBranch": "jira/butter/main"
 	},
 	"live": true,
+	"clone": {
+		"script": "build:butter-clone",
+		"install": "yarn install",
+		"skipRoutes": [
+			"/preview/projects/butter-v2",
+			"/butter-v1"
+		]
+	},
 	"routes": [
 		"/butter-v2",
 		"/components/projects/butter-v2",

@@ -1,8 +1,8 @@
 ---
 name: vpk-protobox
-description: Connect Protobox projects to VPK, troubleshoot previews and hot reload, add synced native component or design previews with --add, implement a VPK design in the native source with --match, list every linked project and component with --list, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.
+description: Connect Protobox projects to VPK, troubleshoot previews and hot reload, add synced native component or design previews with --add, implement a VPK design in the native source with --match, list every linked project and component with --list, copy a project or one component into a side branch for variants with --clone, open native branches with --preview, sync team changes with --pull, ship native changes with --ship, and update hosted previews with --publish.
 metadata:
-  validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs scripts/refresh-protobox-previews.test.mjs scripts/list-protobox-links.test.mjs
+  validation_command: node --test .agents/skills/vpk-protobox/scripts/vite-relay.test.mjs scripts/refresh-protobox-previews.test.mjs scripts/list-protobox-links.test.mjs scripts/protobox-clone.test.mjs lib/protobox-clones.test.mjs
 ---
 
 # VPK Protobox
@@ -18,7 +18,7 @@ The native Git repository owns the prototype source, fixtures, and assets. VPK o
 
 ## List linked projects and components
 
-Use `vpk-protobox --list` to show everything VPK takes from Protobox. Run `pnpm run list:protobox-links` from the VPK checkout (`-- --json` for structured output) and relay its result: each linked project with its routes, each component preview with its routes and build script, and the branch and build this machine currently serves.
+Use `vpk-protobox --list` to show everything VPK takes from Protobox. Run `pnpm run list:protobox-links` from the VPK checkout (`-- --json` for structured output) and relay its result: each linked project with its routes, each component preview with its routes and build script, each [clone](#clone-a-project-or-component) with its branch and routes, and the branch and build this machine currently serves.
 
 Each project's tracked `components/projects/<vpk-slug>/protobox.json` is the system of record. It holds the project's name, native project path and team branch, its own VPK routes, and its component previews. Create it when [connecting a project](#connect-a-vpk-preview) and add to it on every [`--add`](#add-a-component-or-design-preview), so the list stays complete. Keep the native remote, worktree paths, and ports in the ignored connection file.
 
@@ -57,9 +57,13 @@ Component previews registered as live follow the same checkout. Their saved snap
 
 Use `vpk-protobox --match` when a VPK component, block, or route is the design the native prototype should follow. Follow [Match a VPK design in the native source](references/match-vpk-design.md) to implement it in the registered personal checkout in the native project's own idiom and compare the two side by side. The native checkout remains the only owner of the prototype's code.
 
+## Clone a project or component
+
+Use `vpk-protobox --clone` when the user wants a copy to change without touching the personal or team branch: a variant, a fork, another direction for the content, layout, interaction, motion, or UI. Name what to copy and a short clone name. Follow [Clone a project or component](references/clone.md): `pnpm run protobox:clone create <vpk-slug> <clone-slug>` copies the whole project, and `--component <directory>` copies one component such as the Work Item. The clone is a native branch in its own worktree, shown on the existing VPK routes with `?clone=<clone-slug>` from its own saved build. It never merges into the team branch; the user adopts a clone by merging it into the personal branch.
+
 ## Pull team changes
 
-Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch. Keep live previews connected to that worktree and verify the registered routes after sync. Refresh saved snapshots when explicitly requested or when a route has a saved-build-only registration. Keep the sync local. Use `--ship` or an explicitly requested push to send commits to the remote.
+Use `vpk-protobox --pull` for the current project, with its name or slug when needed. Follow [Pull team changes](references/branch-sync.md#pull-team-changes) to bring the latest canonical team tip into the registered personal branch. Then [bring each clone up to date](references/clone.md#keep-clones-current). Keep live previews connected to that worktree and verify the registered routes after sync. Refresh saved snapshots when explicitly requested or when a route has a saved-build-only registration. Keep the sync local. Use `--ship` or an explicitly requested push to send commits to the remote.
 
 For a standalone branch refresh, follow [Refresh the selected checkout](references/branch-sync.md#refresh-the-selected-checkout). To make a change from VPK, edit the native source and verify it in the connected preview. Use the VPK shipping skills for changes to the VPK host itself.
 

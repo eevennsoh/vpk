@@ -202,7 +202,7 @@ export function DistortionWaveScene({
 			source={sourceRef}
 			revealedContent={<RevealedView hidden={!revealed} type={type} />}
 			overlay={<SceneTrigger ref={sourceRef} revealed={revealed} type={type} onToggle={toggle} />}
-			className={cn("h-[480px] w-full max-w-sm overflow-hidden rounded-3xl border border-border shadow-sm", className)}
+			className={cn("h-[480px] w-full max-w-sm overflow-hidden rounded-3xl border border-border bg-surface shadow-sm", className)}
 		>
 			<ContentView hidden={revealed} type={type} />
 		</DistortionWave>
@@ -233,9 +233,9 @@ export function DistortionWaveSingleViewScene({ className }: Readonly<{ classNam
 			ref={waveRef}
 			overlay={overlay}
 			onFinish={() => setSaved(true)}
-			className={cn("h-80 w-full max-w-xs overflow-hidden rounded-3xl border border-border shadow-sm", className)}
+			className={cn("h-80 w-full max-w-xs overflow-hidden rounded-3xl border border-border bg-surface shadow-sm", className)}
 		>
-			<div className="flex size-full flex-col gap-3 bg-surface p-6 text-text">
+			<div className="flex size-full flex-col gap-3 p-6 text-text">
 				<p className="text-sm font-semibold">Release notes</p>
 				<p className="text-sm text-text-subtle">
 					Faster sync, a calmer notification digest and keyboard shortcuts for every board action.

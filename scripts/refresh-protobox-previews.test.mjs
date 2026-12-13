@@ -35,8 +35,9 @@ test("refreshes newly registered previews with the existing builds after a team 
 	const bin = join(root, "bin");
 	await Promise.all([checkout, project, join(root, "scripts"), bin].map((path) => mkdir(path, { recursive: true })));
 	await copyFile(new URL("./refresh-protobox-previews.mjs", import.meta.url), executable);
-	await mkdir(join(root, "scripts/lib"));
+	await Promise.all([mkdir(join(root, "scripts/lib")), mkdir(join(root, "lib"))]);
 	await copyFile(new URL("./lib/protobox-links.mjs", import.meta.url), join(root, "scripts/lib/protobox-links.mjs"));
+	await copyFile(new URL("../lib/protobox-clones.mjs", import.meta.url), join(root, "lib/protobox-clones.mjs"));
 	await writeFile(join(bin, "pnpm"), fakePnpm, { mode: 0o755 });
 	const registration = join(project, "protobox.json");
 	const record = (previews, project = {}) => JSON.stringify({ name: "Example", routes: ["/example"], ...project, previews });

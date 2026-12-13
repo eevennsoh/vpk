@@ -3,6 +3,7 @@
 	{"query": "the Protobox preview for my prototype is blank in VPK, can you find out why", "should_trigger": true, "note": "Troubleshoot a preview."},
 	{"query": "vpk-protobox --add the new checkout component from the native repo as a synced preview", "should_trigger": true, "note": "Add a synced preview."},
 	{"query": "pull my teammates' latest changes into the Protobox prototype", "should_trigger": true, "note": "Paraphrased --pull."},
+	{"query": "make a copy of the Butter work item from Protobox so I can try a different layout without touching the real one", "should_trigger": true, "note": "Paraphrased --clone."},
 	{"query": "ship the changes I made in the native Protobox repo", "should_trigger": true, "note": "Paraphrased --ship."},
 	{"query": "refresh the hosted Protobox previews so they match the native branch", "should_trigger": true, "note": "Paraphrased --publish."},
 	{"query": "host this static export on Statlas", "should_trigger": false, "note": "Sibling: vpk-host."},

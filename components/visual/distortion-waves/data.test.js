@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { PALETTES, defaultStyle } from "distortion-waves";
+import { LIGHT_PALETTES, PALETTES, defaultStyle, lightStyle } from "distortion-waves";
 
 import {
 	DEFAULT_DISTORTION_WAVE_CONFIG,
+	DISTORTION_WAVE_APPEARANCE_OPTIONS,
 	DISTORTION_WAVE_PALETTE_OPTIONS,
 	DISTORTION_WAVE_SOURCE_METADATA,
 	DISTORTION_WAVE_STYLE_GROUPS,
@@ -54,4 +55,19 @@ test("type and palette options cover upstream", () => {
 	for (const name of Object.keys(PALETTES)) {
 		assert.ok(paletteValues.has(name), `palette ${name} not offered`);
 	}
+});
+
+test("appearance offers automatic surface detection and both manual overrides", () => {
+	assert.deepEqual(DISTORTION_WAVE_APPEARANCE_OPTIONS.map(({ value }) => value), ["auto", "light", "dark"]);
+	assert.equal(DEFAULT_DISTORTION_WAVE_CONFIG.appearance, "auto");
+});
+
+test("the installed renderer includes the upstream light-surface treatment", () => {
+	const style = defaultStyle("vertical");
+	const light = lightStyle(style);
+	assert.equal(style.palette, PALETTES.colorful);
+	assert.equal(light.palette, LIGHT_PALETTES.colorful);
+	assert.ok(light.strength < style.strength);
+	assert.ok(light.blur < style.blur);
+	assert.equal(lightStyle({ ...style, palette: PALETTES.mono }).hairlineOpacity, 0);
 });

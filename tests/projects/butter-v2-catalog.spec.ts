@@ -699,3 +699,56 @@ test("the live Butter catalog opens Board and List on their named tabs", async (
 		await assertLiveView();
 	}
 });
+
+test("a Butter clone shows on the project and component routes from its own saved build", async ({ page }) => {
+	const clone = process.env.VPK_BUTTER_CLONE_E2E;
+	test.skip(!clone, "Requires the slug of a built Butter project clone.");
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	// A clone never needs the live checkout.
+	await page.route(/\/prototypes\/butter(?:\/|\?|$)/u, (route) => route.abort());
+	const cloneBuild = new RegExp(`^/api/butter-v2/clone-${clone}/[a-z0-9-]+/index\\.html$`, "u");
+	const frameLocation = async (selector: string) => new URL(await page.locator(selector).evaluate((frame: HTMLIFrameElement) => frame.contentWindow?.location.href ?? ""));
+
+	// The project route shows the whole clone, with Butter's own navigation.
+	await page.goto(appUrl(`/butter-v2?clone=${clone}`), { waitUntil: "domcontentloaded" });
+	const project = page.frameLocator('iframe[title="Full Butter"]');
+	await expect(project.getByRole("tab", { name: "Board", exact: true })).toBeVisible({ timeout: 60_000 });
+	await expect(project.getByRole("navigation", { name: "Sidebar", exact: true })).toBeVisible();
+	expect((await frameLocation('iframe[title="Full Butter"]')).pathname).toMatch(cloneBuild);
+
+	// Board and List come from the same build, each opening on its view without the product chrome.
+	for (const { slug, name, content } of [
+		{ slug: "jira-kanban", name: "Board", content: "[data-board-column-content]" },
+		{ slug: "jira-list", name: "List", content: "[data-row-id]" },
+	]) {
+		await page.goto(appUrl(`/components/blocks/${slug}?clone=${clone}`), { waitUntil: "domcontentloaded" });
+		const selector = `iframe[aria-label="Project Butter v2 ${name}"]`;
+		const frame = page.frameLocator(selector);
+		await expect(frame.getByRole("tab", { name, exact: true })).toHaveAttribute("aria-selected", "true", { timeout: 60_000 });
+		await expect(frame.locator(content).first()).toBeVisible();
+		await expect(frame.getByRole("navigation", { name: "Sidebar", exact: true, includeHidden: true })).toHaveCount(0);
+		await expect(frame.getByRole("toolbar", { name: "Feedback and annotation tools", exact: true, includeHidden: true })).toHaveCount(0);
+		expect((await frameLocation(selector)).pathname).toMatch(cloneBuild);
+
+		await page.locator("#preview").getByLabel(`Open ${slug} preview fullscreen`, { exact: true }).press("Enter");
+		await expect(page).toHaveURL(appUrl(`/preview/blocks/${slug}?clone=${clone}`));
+		await expect(frame.locator(content).first()).toBeVisible({ timeout: 60_000 });
+	}
+
+	await page.goto(appUrl(`/preview/blocks/jira-work-item?clone=${clone}`), { waitUntil: "domcontentloaded" });
+	const workItem = 'iframe[aria-label="Project Butter v2 Work Item"]';
+	await expect(page.frameLocator(workItem).locator("[data-full-butter-work-item]")).toBeVisible({ timeout: 60_000 });
+	await expect(page.frameLocator(workItem).getByRole("navigation", { name: "Sidebar", exact: true, includeHidden: true })).toHaveCount(0);
+	const workItemUrl = await frameLocation(workItem);
+	expect(workItemUrl.pathname).toMatch(cloneBuild);
+	expect(workItemUrl.hash).toContain("preview=work-item");
+
+	// The same route without the clone never shows it.
+	await page.goto(appUrl("/components/blocks/jira-kanban?previewRuntime=saved"), { waitUntil: "load" });
+	await expect(page.locator('iframe[src*="clone"]')).toHaveCount(0);
+
+	// A name that isn't a clone says so in the frame.
+	await page.goto(appUrl("/butter-v2?clone=no-such-clone"), { waitUntil: "domcontentloaded" });
+	await expect(project.getByText("This VPK checkout has no Butter clone named no-such-clone.")).toBeVisible();
+});

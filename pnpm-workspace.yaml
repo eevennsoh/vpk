@@ -14,9 +14,6 @@ minimumReleaseAgeExclude:
   - agent-browser
   # Latest Portless requested ahead of the seven-day gate; remove after it matures.
   - portless@0.18.0
-  # distortion-waves (libraries.dev/waves) requested ahead of the seven-day gate; zero deps,
-  # no install scripts. Remove after it matures.
-  - distortion-waves@0.1.0
   # Voice Glow's MIT release with all five requested looks. Remove after it matures.
   - voice-glow@0.4.0
   # Glimm's requested origin sweeps and CSS palettes. Remove after it matures.
@@ -174,5 +171,6 @@ peerDependencyRules:
 patchedDependencies:
   # Remove once CMake.js supports the tar 8 extraction API.
   cmake-js@8.0.0: patches/cmake-js@8.0.0.patch
+  distortion-waves@0.1.0: patches/distortion-waves@0.1.0.patch
   # Remove once Happy DOM handles property event receivers and animation start times.
   happy-dom@21.0.4: patches/happy-dom@21.0.4.patch

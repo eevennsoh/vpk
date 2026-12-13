@@ -1,10 +1,10 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { hasSavedProtoboxBuild, listProtoboxRecords, protoboxPreviewProblem } from "./lib/protobox-links.mjs";
+import { protoboxCloneBuildDirectory, readProtoboxClones } from "../lib/protobox-clones.mjs";
+import { hasSavedProtoboxBuild, listProtoboxRecords, mainCheckout, protoboxCloneRoutes, protoboxPreviewProblem } from "./lib/protobox-links.mjs";
 
 async function readJson(file) {
 	try {
@@ -15,9 +15,17 @@ async function readJson(file) {
 	}
 }
 
+/** The revision a saved build was made from, or null when there is none. */
+async function readBuild(directory) {
+	const latest = await readJson(join(directory, "latest.json"));
+	return typeof latest?.revision === "string"
+		? { branch: latest.branch, revision: latest.revision, includesUncommittedEdits: latest.buildIncludesUncommittedEdits === true }
+		: null;
+}
+
 /**
- * Joins each tracked record with the local preview state: the saved connection
- * and the build each component preview currently serves. That state is ignored
+ * Joins each tracked record with the local preview state: the saved connection,
+ * the build each component preview currently serves, and the project's clones. That state is ignored
  * output, so a worktree usually has none and the main checkout holds it;
  * `stateRoots` lists the checkouts to look in, first match first.
  */
@@ -30,15 +38,17 @@ export async function collectProtoboxLinks(root, stateRoots = [root]) {
 		const selected = connection?.[connection.selectedCheckout];
 		const previews = await Promise.all(record.previews.map(async (preview) => {
 			const problem = protoboxPreviewProblem(preview);
-			const latest = problem || !hasSavedProtoboxBuild(preview) ? undefined : await readJson(join(local, preview.directory, "latest.json"));
 			return {
 				...preview,
 				...(problem ? { problem } : {}),
-				build: typeof latest?.revision === "string"
-					? { branch: latest.branch, revision: latest.revision, includesUncommittedEdits: latest.buildIncludesUncommittedEdits === true }
-					: null,
+				build: problem || !hasSavedProtoboxBuild(preview) ? null : await readBuild(join(local, preview.directory)),
 			};
 		}));
+		const clones = await Promise.all((await readProtoboxClones(stateRoot ?? root, slug)).map(async (clone) => ({
+			...clone,
+			routes: protoboxCloneRoutes(record, clone),
+			build: await readBuild(join(local, protoboxCloneBuildDirectory(clone.slug))),
+		})));
 		return {
 			slug,
 			name: record.name,
@@ -50,8 +60,15 @@ export async function collectProtoboxLinks(root, stateRoots = [root]) {
 				? { checkout: connection.selectedCheckout, branch: selected.branch, runtimeMode: connection.runtimeMode }
 				: null,
 			previews,
+			clones,
 		};
 	}));
+}
+
+function savedBuildLine(build) {
+	return build
+		? `    Saved build: ${build.revision.slice(0, 11)} from ${build.branch || "detached HEAD"}${build.includesUncommittedEdits ? ", with uncommitted edits" : ""}`
+		: "    Saved build: none here";
 }
 
 export function formatProtoboxLinks(links) {
@@ -60,7 +77,8 @@ export function formatProtoboxLinks(links) {
 	let routeCount = 0;
 	let previewCount = 0;
 	const shownLive = "    Shown live from the connected checkout";
-	for (const { slug, name, native, live, routes, stateRoot, connection, previews } of links) {
+	let cloneCount = 0;
+	for (const { slug, name, native, live, routes, stateRoot, connection, previews, clones } of links) {
 		lines.push(`${name} (${slug})`);
 		if (native) lines.push(`  Native source: ${native.projectPath}, team branch ${native.teamBranch}`);
 		lines.push(connection
@@ -84,28 +102,26 @@ export function formatProtoboxLinks(links) {
 			if (hasSavedProtoboxBuild(preview)) {
 				const sharedWith = previews.filter((other) => other.name !== previewName && other.directory === directory && !other.problem).map((other) => other.name);
 				lines.push(`    Built by: pnpm run ${script}${sharedWith.length ? ` (one build, shared with ${sharedWith.join(", ")})` : ""}`);
-				lines.push(build
-					? `    Saved build: ${build.revision.slice(0, 11)} from ${build.branch || "detached HEAD"}${build.includesUncommittedEdits ? ", with uncommitted edits" : ""}`
-					: "    Saved build: none here");
+				lines.push(savedBuildLine(build));
 			}
 			for (const route of previewRoutes) lines.push(`    ${route}`);
+		}
+		for (const clone of clones) {
+			cloneCount += 1;
+			routeCount += clone.routes.length;
+			lines.push(`  Clone: ${clone.name} (${clone.slug})`);
+			lines.push(`    Branch ${clone.branch}, copied from ${clone.source}`);
+			lines.push(`    Shows: ${clone.scope === "project" ? "the whole project" : clone.scope.join(", ")}`);
+			lines.push(`    Built by: pnpm run protobox:clone build ${slug} ${clone.slug}`);
+			lines.push(savedBuildLine(clone.build));
+			for (const route of clone.routes) lines.push(`    ${route}`);
 		}
 		lines.push("");
 	}
 	const plural = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
-	lines.push(`${plural(links.length, "project")}, ${plural(previewCount, "component preview")}, ${plural(routeCount, "route")}.`);
+	const counts = [plural(links.length, "project"), plural(previewCount, "component preview"), ...(cloneCount ? [plural(cloneCount, "clone")] : []), plural(routeCount, "route")];
+	lines.push(`${counts.join(", ")}.`);
 	return lines.join("\n");
-}
-
-/** The checkout that owns the shared Git directory, when this one is a worktree of it. */
-function mainCheckout(root) {
-	try {
-		const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-		const main = dirname(common);
-		return main === root ? undefined : main;
-	} catch {
-		return undefined;
-	}
 }
 
 const entry = process.argv[1];
