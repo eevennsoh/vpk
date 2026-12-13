@@ -78,7 +78,7 @@ function queryViewPlugin(name, documentQuery, savedViewsScope = "") {
 					source,
 					/\bconst showFeedbackLayer =\s*/u,
 					[
-						"const vpkCatalogSearch = new URLSearchParams(window.location.search);",
+						`const vpkCatalogSearch = ${documentQuery};`,
 						'\tconst vpkCatalogView = vpkCatalogSearch.get("vpk-view");',
 						'\tconst showFeedbackLayer = vpkCatalogSearch.get("preview") !== "work-item" && vpkCatalogView !== "board" && vpkCatalogView !== "list" && ',
 					].join("\n"),

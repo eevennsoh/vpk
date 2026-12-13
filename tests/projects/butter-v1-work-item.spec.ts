@@ -4,7 +4,7 @@ import { activityHeaderTimeLabel } from "@/components/blocks/jira-work-item/proj
 
 const ACTIVITY_TIMESTAMP = '[data-slot="jira-activity-timestamp"]';
 
-test("Agent activity uses the Work Item catalog preview and supports gallery reset", async ({ page }) => {
+test("Agent activity uses its Work Item clone when available and supports gallery reset", async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 1600, height: 1000 });
@@ -19,11 +19,15 @@ test("Agent activity uses the Work Item catalog preview and supports gallery res
 	await tile.press("Enter");
 	await expect(tile).toHaveAttribute("aria-pressed", "true");
 
-	const workItem = nativeSrc
-		? nativeFrame.contentFrame().getByRole("main", { name: "Work item full screen view", exact: true })
+	const activityFrame = page.locator('iframe[aria-label="Project Butter v1 Agent activity"]');
+	if (process.env.VPK_BUTTER_V1_AGENT_ACTIVITY_CLONE_E2E) await expect(activityFrame).toBeVisible();
+	const cloneSrc = await activityFrame.evaluateAll(([frame]) => frame?.getAttribute("src"));
+	const workItem = cloneSrc
+		? activityFrame.contentFrame().getByRole("main", { name: "Work item full screen view", exact: true })
 		: page.getByRole("region", { name: "Work item R1S-14", exact: true });
-	if (nativeSrc) {
-		await expect(nativeFrame).toHaveAttribute("src", nativeSrc);
+	if (cloneSrc) {
+		expect(cloneSrc).toContain("clone=v1-agent-activity");
+		expect(cloneSrc).not.toBe(nativeSrc);
 	} else {
 		await expect(workItem.getByRole("region", { name: "Activity", exact: true })).toBeVisible();
 	}
@@ -43,14 +47,14 @@ test("Agent activity uses the Work Item catalog preview and supports gallery res
 });
 
 test("Activity agent lockups keep the portrait outside the 24px agent tile", async ({ page }) => {
-	test.skip(!process.env.VPK_BUTTER_WORK_ITEM_BUILD_E2E, "Requires a saved Butter Work Item build.");
+	test.skip(!process.env.VPK_BUTTER_V1_AGENT_ACTIVITY_CLONE_E2E, "Requires the saved Butter v1 Agent activity clone.");
 	test.setTimeout(60_000);
 	await page.setViewportSize({ width: 1600, height: 1100 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Agent activity", exact: true }).click();
 
-	const frame = page.frameLocator('iframe[aria-label="Project Butter v2 Work Item"]');
+	const frame = page.frameLocator('iframe[aria-label="Project Butter v1 Agent activity"]');
 	const pinned = frame.locator('[data-reply-id="open-session-canva"]');
 	const replyToCanva = pinned.getByRole("button", { name: "Reply to Canva", exact: true });
 	await expect(replyToCanva).toBeVisible({ timeout: 30_000 });
