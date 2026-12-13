@@ -62,7 +62,13 @@ test("the local Butter catalog defaults to live previews and keeps saved preview
 		},
 		{
 			slug: "jira-list", params: { clone: "dense", previewRuntime: "saved" }, live: true,
-			expected: "/api/butter-v2/clone/latest/index.html?clone=dense&surface=list&previewRuntime=saved", fullscreenQuery: "?clone=dense",
+			expected: "/api/butter-v2/clone/latest/index.html?clone=dense&surface=list&previewRuntime=saved",
+			fullscreenQuery: "?clone=dense&previewRuntime=saved",
+		},
+		{
+			slug: "jira-work-item", params: { item: "R1S-2", clone: "dense", previewRuntime: "saved" }, live: true,
+			expected: "/api/butter-v2/clone/latest/index.html?clone=dense&surface=work-item&item=R1S-2&previewRuntime=saved",
+			fullscreenQuery: "?item=R1S-2&clone=dense&previewRuntime=saved",
 		},
 	]) {
 		const view = await renderComponent({

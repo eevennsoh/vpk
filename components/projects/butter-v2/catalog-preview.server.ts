@@ -20,19 +20,21 @@ export async function resolveButterCatalogPreview(slug: string, searchParams: Pr
 	if (!preview || process.env.NODE_ENV !== "development" || !isLocalButterV2Request(await headers())) return undefined;
 
 	const params = await searchParams;
+	const preferSaved = params.previewRuntime === "saved";
 	if (typeof params.clone === "string") {
 		const shown = preview.kind === "work-item"
 			? params
 			: { role: params.role, clone: params.clone, previewRuntime: params.previewRuntime };
+		const fullscreenQuery = new URLSearchParams(getButterV2PageQueryString(shown));
+		if (preferSaved) fullscreenQuery.set("previewRuntime", "saved");
 		return {
 			name: preview.name,
 			frameSrc: getButterCloneFrameSrc(params.clone, preview.kind, shown),
-			fullscreenHref: `/preview/blocks/${slug}${getButterV2PageQueryString(shown)}`,
+			fullscreenHref: `/preview/blocks/${slug}${fullscreenQuery.size ? `?${fullscreenQuery}` : ""}`,
 		};
 	}
 	const query = getButterV2QueryString(preview.kind === "work-item" ? params : { role: params.role });
 	const fullscreenQuery = new URLSearchParams(query);
-	const preferSaved = params.previewRuntime === "saved";
 	if (preferSaved) fullscreenQuery.set("previewRuntime", "saved");
 	const fullscreenHref = `/preview/blocks/${slug}${fullscreenQuery.size ? `?${fullscreenQuery}` : ""}`;
 	const frameQuery = preview.kind === "work-item"
