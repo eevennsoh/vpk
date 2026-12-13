@@ -9,8 +9,9 @@ validation_command: zsh scripts/status.sh
 Use this skill to diagnose and safely remediate recurring VPK development-Mac
 pressure: sustained-hot or memory-bloated `next-server`/Turbopack processes,
 oversized idle `.next` caches, leftover unattached worktree port stacks,
-orphaned worktree tmux sessions, sustained-hot exact-path Atlassian `almd`, and
-ballooned `fseventsd`.
+orphaned worktree tmux sessions, orphaned Protobox/Butter preview servers,
+orphaned `dev-frontend`/`dev-backend` wrappers, stale headless `agent-browser`
+daemons, sustained-hot exact-path Atlassian `almd`, and ballooned `fseventsd`.
 
 ## When to use
 
@@ -27,8 +28,11 @@ for arbitrary process killing, repository cleanup, or generated-artifact removal
   only repository data eligible for scheduled deletion is a qualifying `.next`
   cache chosen by the canonical script while no dev server uses it.
 - Target only exact guarded processes: the selected `next-server` and parent,
-  exact `/usr/local/bin/almd`, `vpk-dev-*` sessions, and `fseventsd` when its
-  sudoers guard exists. Do not broaden names or paths.
+  exact `/usr/local/bin/almd`, `vpk-dev-*` sessions, stale headless
+  `agent-browser` daemons (`ppid 1`), childless `ppid 1` `dev-frontend.js` /
+  `dev-backend.js` wrappers, unconfigured idle Protobox/Butter preview servers
+  and relays, and `fseventsd` when its sudoers guard exists. Do not broaden
+  names or paths.
 - Do not run global `portless prune`; it may kill another worktree after port
   reuse. The cleanup never touches the long-lived Portless `:443` proxy. Idle
   private-socket stacks are stopped through that worktree's own
@@ -131,8 +135,11 @@ The sweep samples sustained-hot `next-server` and rechecks memory-bloated but
 idle servers (true CPU average over a settle window). Under memory pressure (swap or
 the kernel pressure level past its limits) it uses lower limits, and a
 separate LaunchAgent runs it every five minutes while pressure lasts. It stops eligible unattached `vpk-dev-*` stacks and their worktree
-routes, deletes only oversized inactive `.next` caches, and stops unattached
-tmux sessions whose worktree path is gone. It also samples old exact-path
+routes, deletes only oversized inactive `.next` caches, stops unattached
+tmux sessions whose worktree path is gone, reaps stale unrecorded headless
+`agent-browser` daemons, childless `ppid 1` `dev-frontend`/`dev-backend`
+wrappers, and idle orphaned Protobox/Butter preview servers whose port is not
+configured in any live worktree's `.env.development.local`. It also samples old exact-path
 `almd` before TERM and guarded KILL, and restarts oversized `fseventsd` only
   when the least-privilege sudoers rule exists.
 
@@ -160,6 +167,18 @@ script-only handoff, report status, the log path
   thread-recency probe returns `idle`: its most recently active thread was
   last active at least 24 hours ago, or 6 hours under memory pressure. The probe opens Codex's database
   read-only and never changes it; SQLite may create its `-shm`/`-wal` sidecars.
+- Unrecorded `agent-browser` daemons are stopped only when `ppid == 1`, older
+  than `ORPHAN_BROWSER_MAX_AGE_SECS` (2h), idle (`%cpu < 5`), and strictly
+  headless (any child Chrome/Chromium without `--headless` is kept).
+- Orphaned `node scripts/dev-frontend.js` / `dev-backend.js` wrappers are
+  stopped only when `ppid == 1`, older than 30 minutes, and with zero live
+  child processes.
+- Orphaned Protobox/Butter preview servers (`butter-live-preview.mjs`,
+  `vite preview --base /prototypes/butter/`, and Protobox `relay.mjs` /
+  `vite-relay.mjs` relays) are kept whenever their port is wired
+  in the main checkout's or any active worktree's `.env.development.local`,
+  they are younger than the idle threshold (2h normal / 1h under pressure), or
+  they have an active `ESTABLISHED` TCP connection.
 - If sandbox permissions block a cache or log path, report the exact failure;
   do not attempt alternate deletion, permission repair, or schedule changes.
 

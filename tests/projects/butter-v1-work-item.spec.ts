@@ -4,7 +4,7 @@ import { activityHeaderTimeLabel } from "@/components/blocks/jira-work-item/proj
 
 const ACTIVITY_TIMESTAMP = '[data-slot="jira-activity-timestamp"]';
 
-test("Agent activity uses its Work Item clone when available and supports gallery reset", async ({ page }) => {
+test("Agent activity uses the shared Butter v2 Work Item preview when available and supports gallery reset", async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 1600, height: 1000 });
@@ -20,14 +20,13 @@ test("Agent activity uses its Work Item clone when available and supports galler
 	await expect(tile).toHaveAttribute("aria-pressed", "true");
 
 	const activityFrame = page.locator('iframe[aria-label="Project Butter v1 Agent activity"]');
-	if (process.env.VPK_BUTTER_V1_AGENT_ACTIVITY_CLONE_E2E) await expect(activityFrame).toBeVisible();
-	const cloneSrc = await activityFrame.evaluateAll(([frame]) => frame?.getAttribute("src"));
-	const workItem = cloneSrc
+	if (process.env.VPK_BUTTER_V2_E2E) await expect(activityFrame).toBeVisible();
+	const activitySrc = await activityFrame.evaluateAll(([frame]) => frame?.getAttribute("src"));
+	const workItem = activitySrc
 		? activityFrame.contentFrame().getByRole("main", { name: "Work item full screen view", exact: true })
 		: page.getByRole("region", { name: "Work item R1S-14", exact: true });
-	if (cloneSrc) {
-		expect(cloneSrc).toContain("clone=v1-agent-activity");
-		expect(cloneSrc).not.toBe(nativeSrc);
+	if (activitySrc) {
+		expect(activitySrc).toBe(nativeSrc);
 	} else {
 		await expect(workItem.getByRole("region", { name: "Activity", exact: true })).toBeVisible();
 	}
@@ -47,7 +46,7 @@ test("Agent activity uses its Work Item clone when available and supports galler
 });
 
 test("Activity agent lockups keep the portrait outside the 24px agent tile", async ({ page }) => {
-	test.skip(!process.env.VPK_BUTTER_V1_AGENT_ACTIVITY_CLONE_E2E, "Requires the saved Butter v1 Agent activity clone.");
+	test.skip(!process.env.VPK_BUTTER_V2_E2E, "Requires the Butter v2 Work Item preview.");
 	test.setTimeout(60_000);
 	await page.setViewportSize({ width: 1600, height: 1100 });
 	await page.emulateMedia({ reducedMotion: "reduce" });

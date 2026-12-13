@@ -70,6 +70,25 @@ The top of `scripts/vpk-system-clean.sh` defines:
   which keeps the stack and logs the reason. Install copies the probe next to
   the installed sweep.
 
+- `ORPHAN_BROWSER_MAX_AGE_SECS` (7200), `ORPHAN_BROWSER_ACTIVE_CPU` (5),
+  `KILL_ORPHAN_BROWSERS` (1): reaps unrecorded `agent-browser/bin/agent-browser-*`
+  daemons (`ppid == 1`) that are at least 2 hours old, idle (`%cpu` below 5% on
+  daemon and children), and strictly headless (any child Chrome/Chromium lacking
+  `--headless` is kept so visible user browsers are never closed).
+- `ORPHAN_WRAPPER_MIN_AGE_SECS` (1800), `KILL_ORPHAN_WRAPPERS` (1): reaps
+  orphaned `node scripts/dev-frontend.js` / `node scripts/dev-backend.js`
+  wrappers whose parent is PID 1, that are at least 30 minutes old, and that
+  have zero live child processes.
+- `ORPHAN_PREVIEW_MIN_AGE_SECS` (7200), `PRESSURE_ORPHAN_PREVIEW_MIN_AGE_SECS`
+  (3600), `KILL_ORPHAN_PREVIEWS` (1): reaps orphaned VPK Protobox / Butter
+  preview servers and relays (`scripts/butter-live-preview.mjs`,
+  `vite preview --base /prototypes/butter/`, and Protobox `vite-relay.mjs` /
+  `relay.mjs` relays). Keeps any server whose port appears in
+  `.env.development.local` (`VPK_BUTTER_V2_LIVE_PORT`,
+  `VPK_BUTTER_V2_RUNTIME_ORIGIN`, `VPK_BUTTER_CLONE_LIVE_PORTS`) in the primary
+  checkout or any active worktree, any server younger than the age threshold,
+  or any server with an `ESTABLISHED` TCP connection.
+
 Do not replace the Next memory measure with `ps` RSS. The observed arm64
 `MAP_JIT` leak lives in JIT/native mappings: an 11.1 GB physical-footprint
 process was visible as roughly 0.19 GB RSS.
@@ -136,7 +155,8 @@ and sudoers result through `scripts/status.sh`.
 
 `scripts/records.sh` aggregates total runs, servers restarted, caches removed,
 approximate GB reclaimed, orphaned tmux sessions stopped, idle leftover stacks
-stopped, `almd` resets, `fseventsd` resets, and the last eight runs.
+stopped, `almd` resets, `fseventsd` resets, orphaned previews/wrappers/browsers
+stopped, and the last eight runs.
 
 ```bash
 zsh scripts/records.sh
@@ -157,10 +177,13 @@ worktree launcher on the private socket, or SIGINT and an exact session stop
 on tmux's legacy default socket), qualifying inactive `.next` caches, orphaned
 unattached `vpk-dev-*` tmux sessions on their discovered socket, old
 sustained-hot exact `/usr/local/bin/almd`, over-threshold `fseventsd` with
-the sudoers guard, and agent browsers that `control-vpk` recorded whose owner
+the sudoers guard, agent browsers that `control-vpk` recorded whose owner
 session is gone or that sat unused for 2 hours (through
-`pnpm control-vpk cleanup --orphaned-browsers`; unrecorded browsers are never
-touched).
+`pnpm control-vpk cleanup --orphaned-browsers`), unrecorded stale headless
+`agent-browser` daemons (`ppid 1`, >= 2h old, idle, strictly headless),
+childless `ppid 1` `dev-frontend.js`/`dev-backend.js` wrappers (>= 30m old),
+and idle orphaned Protobox/Butter preview servers and relays whose port is not
+configured in `.env.development.local` and that have no active TCP connections.
 
 It never targets `artifacts/**`, active build caches, attached tmux sessions,
 the primary checkout, worktrees with a matching tool-process cwd, the

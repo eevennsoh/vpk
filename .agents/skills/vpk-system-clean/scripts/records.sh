@@ -26,6 +26,9 @@ removals=$(grep -cE "removed .* \([0-9]+G\)" "$LOG")
 tmux_kills=$(grep -c "killed stale tmux session" "$LOG")
 idle_stops=$(grep -c "stopped idle tmux session" "$LOG")
 almd_resets=$(grep -c "stopped runaway almd" "$LOG")
+orphan_previews=$(grep -c "stopped orphaned Protobox preview" "$LOG")
+orphan_wrappers=$(grep -c "stopped orphaned dev wrapper" "$LOG")
+orphan_browsers=$(grep -c "stopped unrecorded headless agent-browser" "$LOG")
 
 # Total GB reclaimed: prefer the per-run "summary: freed NG" lines; if a log
 # predates summaries, fall back to summing individual "removed ... (NG)" lines.
@@ -45,6 +48,9 @@ print -- "stale tmux kills: ${tmux_kills}"
 print -- "idle stack stops: ${idle_stops}"
 print -- "almd resets      : ${almd_resets}"
 print -- "fseventsd resets: ${resets}"
+print -- "orphan previews : ${orphan_previews}"
+print -- "orphan wrappers : ${orphan_wrappers}"
+print -- "orphan browsers : ${orphan_browsers}"
 
 print -- "\n── recent runs (last 8) ──"
 grep "summary:" "$LOG" | tail -n 8 | sed -E 's/^\[([^]]+)\] summary: /\1  /' || print -- "(none yet)"

@@ -68,6 +68,8 @@ function runSweep({
 	pressureState = null,
 	activityHelper = ACTIVITY_HELPER_PATH,
 	installed = false,
+	processes = [],
+	envDevLocal = null,
 } = {}) {
 	const root = mkdtempSync(join(tmpdir(), "vpk-system-clean-test-"));
 	const home = join(root, "home");
@@ -81,6 +83,9 @@ function runSweep({
 	const repositoryRoot = join(home, "Labs/project");
 	mkdirSync(join(home, "Library/Logs"), { recursive: true });
 	mkdirSync(repositoryRoot, { recursive: true });
+	if (envDevLocal !== null) {
+		writeFileSync(join(repositoryRoot, ".env.development.local"), envDevLocal);
+	}
 	mkdirSync(fakeBin, { recursive: true });
 	mkdirSync(zDotDir, { recursive: true });
 	writeFileSync(join(zDotDir, ".zshenv"), "disable kill\n");
@@ -159,10 +164,25 @@ ${operatorPids}
 esac
 `,
 	);
+	const processTableFile = join(root, "ps-table");
+	const processLines = processes.map((proc) => `${proc.pid} ${proc.ppid ?? 1} ${proc.command}`);
+	writeFileSync(processTableFile, `${processLines.join("\n")}${processLines.length ? "\n" : ""}`);
+	const processCpuCases = processes
+		.filter((proc) => proc.cpu !== undefined)
+		.map((proc) => `	*%cpu=*"-p ${proc.pid}"*) echo "${proc.cpu}" ;;`)
+		.join("\n");
+	const processElapsedCases = processes
+		.filter((proc) => proc.elapsed !== undefined)
+		.map((proc) => `	*etime=*"-p ${proc.pid}"*) echo "${proc.elapsed}" ;;`)
+		.join("\n");
 	writeExecutable(
 		join(fakeBin, "ps"),
 		`#!/bin/sh
 case "$*" in
+	"-eo pid=,ppid=,command=")
+		cat "${processTableFile}"
+		exit 0
+		;;
 ${
 	server
 		? `	*time=*"-p ${server.pid}"*)
@@ -175,6 +195,8 @@ ${
 	*%cpu=*"-p ${server.pid}"*) echo "0.0" ;;`
 		: ""
 }
+${processCpuCases}
+${processElapsedCases}
 	*%cpu=*) echo "${cpu}" ;;
 	*etime=*) echo "${elapsed}" ;;
 	*) exit 1 ;;
@@ -190,6 +212,15 @@ esac
 		;;`,
 		)
 		.join("\n");
+	const processTcpCases = processes
+		.filter((proc) => proc.establishedTcp)
+		.map(
+			(proc) => `	*"-p ${proc.pid}"*"ESTABLISHED"*)
+		printf 'node ${proc.pid} user 22u IPv4 0x1 0t0 TCP 127.0.0.1:50000->127.0.0.1:51000 (ESTABLISHED)\\n'
+		exit 0
+		;;`,
+		)
+		.join("\n");
 	writeExecutable(
 		join(fakeBin, "lsof"),
 		`#!/bin/sh
@@ -200,6 +231,7 @@ case " $* " in
 		;;
 esac
 case "$*" in
+${processTcpCases}
 ${operatorCwdCases}
 ${
 	server
@@ -777,4 +809,181 @@ test("a node too old for node:sqlite keeps the Codex stack and logs why", ZSH_TE
 	assert.equal(result.status, 0, result.stderr);
 	assert.equal(stopLog, "");
 	assert.match(cleanupLog, /kept tmux session vpk-dev-codex on vpk-dev socket \(Codex threads unknown: probe failed under .*\/node \(v20\.11\.0\): Error \[ERR_UNKNOWN_BUILTIN_MODULE\]: No such built-in module: node:sqlite\)/);
+});
+
+test("reaps stale unrecorded headless agent-browser daemons while keeping headed or active ones", ZSH_TEST_OPTIONS, () => {
+	const { cleanupLog, killLog, result } = runSweep({
+		almd: false,
+		processes: [
+			// Stale headless daemon + child Chrome -> should be stopped
+			{
+				pid: 8100,
+				ppid: 1,
+				command: "/Users/me/.npm/_npx/123/node_modules/agent-browser/bin/agent-browser-darwin-arm64",
+				elapsed: "10:00:00",
+				cpu: "0.0",
+			},
+			{
+				pid: 8101,
+				ppid: 8100,
+				command: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless --remote-debugging-port=9222",
+				elapsed: "10:00:00",
+				cpu: "0.1",
+			},
+			// Headed (visible) Chrome child -> must be kept
+			{
+				pid: 8200,
+				ppid: 1,
+				command: "/Users/me/.npm/_npx/123/node_modules/agent-browser/bin/agent-browser-darwin-arm64",
+				elapsed: "10:00:00",
+				cpu: "0.0",
+			},
+			{
+				pid: 8201,
+				ppid: 8200,
+				command: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9223",
+				elapsed: "10:00:00",
+				cpu: "0.0",
+			},
+			// Busy headless daemon -> must be kept
+			{
+				pid: 8300,
+				ppid: 1,
+				command: "/Users/me/.npm/_npx/123/node_modules/agent-browser/bin/agent-browser-darwin-arm64",
+				elapsed: "10:00:00",
+				cpu: "0.0",
+			},
+			{
+				pid: 8301,
+				ppid: 8300,
+				command: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless",
+				elapsed: "10:00:00",
+				cpu: "12.5",
+			},
+		],
+	});
+
+	assert.equal(result.status, 0, result.stderr);
+	const killed = killLog.trim().split(/\s+/u).filter(Boolean);
+	assert.ok(killed.includes("8100"), `expected stale daemon 8100 killed, got: ${killLog}`);
+	assert.ok(killed.includes("8101"), `expected stale headless child 8101 killed, got: ${killLog}`);
+	assert.ok(!killed.includes("8200") && !killed.includes("8201"), `headed browser must not be killed: ${killLog}`);
+	assert.ok(!killed.includes("8300") && !killed.includes("8301"), `active browser must not be killed: ${killLog}`);
+	assert.match(cleanupLog, /stopped unrecorded headless agent-browser pid 8100/);
+	assert.match(cleanupLog, /kept unrecorded agent-browser pid 8200 \(headed browser window\)/);
+	assert.match(cleanupLog, /kept unrecorded agent-browser pid 8300 \(active CPU/);
+	assert.match(cleanupLog, /orphans 0 preview\(s\), 0 wrapper\(s\), 1 browser\(s\)/);
+});
+
+test("reaps childless ppid-1 dev-frontend/dev-backend wrappers while keeping ones with live children or young age", ZSH_TEST_OPTIONS, () => {
+	const { cleanupLog, killLog, result } = runSweep({
+		almd: false,
+		processes: [
+			// Old childless ppid-1 wrapper -> stop
+			{ pid: 8400, ppid: 1, command: "node scripts/dev-frontend.js", elapsed: "2-00:00:00", cpu: "0.0" },
+			{ pid: 8401, ppid: 1, command: "/opt/homebrew/bin/node scripts/dev-backend.js", elapsed: "01:00:00", cpu: "0.0" },
+			// Has a live child -> keep
+			{ pid: 8410, ppid: 1, command: "node scripts/dev-frontend.js", elapsed: "2-00:00:00", cpu: "0.0" },
+			{ pid: 8411, ppid: 8410, command: "next-server (v16.3.0)", elapsed: "2-00:00:00", cpu: "0.0" },
+			// Too young (< 30m) -> keep
+			{ pid: 8420, ppid: 1, command: "node scripts/dev-backend.js", elapsed: "00:05:00", cpu: "0.0" },
+		],
+	});
+
+	assert.equal(result.status, 0, result.stderr);
+	const killed = killLog.trim().split(/\s+/u).filter(Boolean);
+	assert.deepEqual(killed.sort(), ["8400", "8401"]);
+	assert.match(cleanupLog, /stopped orphaned dev wrapper pid 8400/);
+	assert.match(cleanupLog, /stopped orphaned dev wrapper pid 8401/);
+	assert.match(cleanupLog, /orphans 0 preview\(s\), 2 wrapper\(s\), 0 browser\(s\)/);
+});
+
+test("reaps idle unconfigured Protobox/Butter preview servers while protecting configured, active-TCP, and young ones", ZSH_TEST_OPTIONS, () => {
+	const { cleanupLog, killLog, result } = runSweep({
+		almd: false,
+		envDevLocal: [
+			'VPK_BUTTER_V2_LIVE_PORT="61856"',
+			'VPK_BUTTER_CLONE_LIVE_PORTS="v1-agent-activity=61860"',
+		].join("\n"),
+		processes: [
+			// Configured live port 61856 -> MUST be kept
+			{
+				pid: 8500,
+				ppid: 1,
+				command: "node /Users/me/labs/vpk/scripts/butter-live-preview.mjs /Users/me/wt 61856 /prototypes/butter/teamwork/jira/full-butter",
+				elapsed: "3-00:00:00",
+			},
+			// Configured clone live port 61860 -> MUST be kept
+			{
+				pid: 8501,
+				ppid: 1,
+				command: "node /Users/me/labs/vpk/scripts/butter-live-preview.mjs /Users/me/wt2 61860 /prototypes/butter/teamwork/jira/full-butter",
+				elapsed: "3-00:00:00",
+			},
+			// Unconfigured old idle butter-live-preview on 52060 -> MUST be stopped
+			{
+				pid: 8510,
+				ppid: 1,
+				command: "node /Users/me/.codex/worktrees/98e7/vpk/scripts/butter-live-preview.mjs /Users/me/wt3 52060 /prototypes/butter/teamwork/jira/full-butter",
+				elapsed: "2-04:00:00",
+			},
+			// Unconfigured old idle vite preview + yarn wrapper -> both stopped
+			{
+				pid: 8520,
+				ppid: 1,
+				command: "node /Users/me/.yarn/releases/yarn-4.js workspace @prototyping/gallery exec vite preview --port 64530 --base /prototypes/butter/",
+				elapsed: "4-00:00:00",
+			},
+			{
+				pid: 8521,
+				ppid: 8520,
+				command: "node /Users/me/wt/node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 64530 --strictPort --base /prototypes/butter/",
+				elapsed: "4-00:00:00",
+			},
+			// Unconfigured old idle relay -> stopped
+			{
+				pid: 8530,
+				ppid: 1,
+				command: "node /Users/me/.codex/worktrees/58d8/vpk/output/butter-v2-preview/relay.mjs",
+				elapsed: "3-00:00:00",
+			},
+			// Stale Protobox watch.py from an inactive worktree -> stopped
+			{
+				pid: 8535,
+				ppid: 1,
+				command: "/opt/homebrew/bin/python3 -u /Users/me/.codex/worktrees/383a/vpk/output/protobox/butter-v2/auto-refresh/watch.py",
+				elapsed: "5-00:00:00",
+			},
+			// Unconfigured preview WITH active TCP connection -> MUST be kept
+			{
+				pid: 8540,
+				ppid: 1,
+				command: "node /Users/me/wt/node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5398 --base /prototypes/butter/",
+				elapsed: "3-00:00:00",
+				establishedTcp: true,
+			},
+			// Unconfigured preview younger than 2h threshold -> MUST be kept
+			{
+				pid: 8550,
+				ppid: 1,
+				command: "node /Users/me/wt/node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5399 --base /prototypes/butter/",
+				elapsed: "00:30:00",
+			},
+		],
+	});
+
+	assert.equal(result.status, 0, result.stderr);
+	const killed = killLog.trim().split(/\s+/u).filter(Boolean);
+	assert.ok(killed.includes("8510"), `expected orphaned live preview 8510 killed: ${killLog}`);
+	assert.ok(killed.includes("8521"), `expected orphaned vite preview 8521 killed: ${killLog}`);
+	assert.ok(killed.includes("8520"), `expected yarn parent 8520 killed: ${killLog}`);
+	assert.ok(killed.includes("8530"), `expected orphaned relay 8530 killed: ${killLog}`);
+	assert.ok(killed.includes("8535"), `expected stale watch.py 8535 killed: ${killLog}`);
+	assert.ok(!killed.includes("8500") && !killed.includes("8501"), `configured Butter ports must be kept: ${killLog}`);
+	assert.ok(!killed.includes("8540"), `active TCP preview must be kept: ${killLog}`);
+	assert.ok(!killed.includes("8550"), `young preview must be kept: ${killLog}`);
+	assert.match(cleanupLog, /kept Protobox preview pid 8500 .*port 61856 configured/);
+	assert.match(cleanupLog, /kept Protobox preview pid 8501 .*port 61860 configured/);
+	assert.match(cleanupLog, /kept Protobox preview pid 8540 .*active TCP connection\(s\)/);
+	assert.match(cleanupLog, /orphans 4 preview\(s\), 0 wrapper\(s\), 0 browser\(s\)/);
 });

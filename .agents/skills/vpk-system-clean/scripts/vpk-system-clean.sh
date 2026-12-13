@@ -45,6 +45,18 @@
 #     CPU core for hours. Restarted only after exact-path verification, a
 #     minimum process age, and three sustained-hot samples. Its user LaunchAgent
 #     retries it automatically.
+#  6b. RECORDED AGENT BROWSERS: control-vpk closes recorded browser sessions
+#     whose owner ended or that sat unused past its 2h limit.
+#  6c. UNRECORDED HEADLESS AGENT BROWSERS: detached (ppid 1) agent-browser
+#     daemons running headless Chrome past 2h with idle CPU (headed visible
+#     browsers are always kept).
+#  6d. ORPHANED DEV WRAPPERS: reparented (ppid 1) `node scripts/dev-frontend.js`
+#     and `dev-backend.js` processes with zero live children past 30m.
+#  6e. ORPHANED PROTOBOX PREVIEWS: stale VPK-launched Butter/Protobox preview
+#     servers and relays (`butter-live-preview.mjs`, `vite.js preview --base
+#     /prototypes/butter/`, `vite-relay.mjs`, `butter-v2-preview/relay.mjs`)
+#     older than 2h (1h under pressure) with no active TCP connections and whose
+#     port is not configured in any active checkout's `.env.development.local`.
 #  7. fseventsd LEAK: the FS-events daemon leaks CPU/RAM over long uptimes
 #     (22GB seen). Restarted if ballooned (needs the sudoers rule from install).
 #
@@ -87,6 +99,14 @@ ALMD_TERM_GRACE_SECS=5   # allow graceful exit before a guarded SIGKILL fallback
 KILL_RUNAWAY_ALMD=1      # 1 = reset sustained-hot almd; 0 = report only
 IDLE_STACK_MIN_AGE_SECS=1800  # leftover stacks younger than 30m are still warming
 KILL_IDLE_STACKS=1       # 1 = stop idle unattached leftover stacks; 0 = report only
+ORPHAN_BROWSER_MAX_AGE_SECS=7200  # unrecorded headless agent-browser daemons older than 2h
+ORPHAN_BROWSER_ACTIVE_CPU=5       # keep an unrecorded headless browser that is actively using CPU
+KILL_ORPHAN_BROWSERS=1            # 1 = stop stale unrecorded headless agent-browser daemons; 0 = report only
+ORPHAN_WRAPPER_MIN_AGE_SECS=1800  # orphaned dev-frontend/dev-backend wrappers (ppid 1, no children) older than 30m
+KILL_ORPHAN_WRAPPERS=1            # 1 = stop orphaned dev wrappers; 0 = report only
+ORPHAN_PREVIEW_MIN_AGE_SECS=7200  # unconfigured Protobox/Butter previews older than 2h with no TCP clients
+PRESSURE_ORPHAN_PREVIEW_MIN_AGE_SECS=3600  # shorter threshold (1h) under memory pressure
+KILL_ORPHAN_PREVIEWS=1            # 1 = stop orphaned Protobox/Butter preview servers; 0 = report only
 # Read-only Codex thread-recency probe; install.sh copies it next to this
 # script. Its IDLE_HOURS (PRESSURE_IDLE_HOURS in pressure mode) is the Codex
 # idle threshold.
@@ -134,6 +154,7 @@ if (( ${#pressure_reasons} )); then
 	MODE_LINE="pressure|${(j:, :)pressure_reasons}"
 	NEXT_MEM_MAX_GB=$PRESSURE_NEXT_MEM_MAX_GB
 	NEXT_MEM_IDLE_CPU_MAX=$PRESSURE_NEXT_MEM_IDLE_CPU_MAX
+	ORPHAN_PREVIEW_MIN_AGE_SECS=$PRESSURE_ORPHAN_PREVIEW_MIN_AGE_SECS
 else
 	MODE_LINE="normal|swap ${swap_gb:-unknown}GB in use, memory-pressure level ${pressure_level:-unknown}"
 fi
@@ -342,6 +363,7 @@ fi
 log "run start"
 log "mode: $MODE_NOTE; bloat limit ${NEXT_MEM_MAX_GB}GB, idle below ${NEXT_MEM_IDLE_CPU_MAX}% CPU over the window"
 freed=0; count=0; killed=0; bloated=0; almd_resets=0; idle_stopped=0; stale_killed=0
+orphan_browsers_killed=0; orphan_wrappers_killed=0; orphan_previews_killed=0
 
 # --- 1. runaway dev server -----------------------------------------------------
 # First pass: which next-server pids are hot right now?
@@ -681,13 +703,223 @@ fi
 # --- 6b. orphaned agent browsers ----------------------------------------------
 # control-vpk records every browser it starts with its owning agent session.
 # Close only recorded browsers whose owner is gone or that sat unused past
-# control-vpk's limit; unrecorded browsers are never touched.
+# control-vpk's limit; unrecorded browsers are handled by 6c below.
 CONTROL_VPK="$MAIN_WORKTREE/.agents/skills/vpk-verify/scripts/control-vpk"
 if [[ -f "$CONTROL_VPK" ]] && command -v node >/dev/null 2>&1; then
 	for line in ${(f)"$(cd "$MAIN_WORKTREE" && node "$CONTROL_VPK" cleanup --orphaned-browsers 2>&1)"}; do
 		[[ -n "$line" ]] && log "agent browser: $line"
 	done
 fi
+
+# Snapshot process table once for guards 6c-6e.
+typeset -a ps_pids=()
+typeset -A ps_ppid ps_cmd
+while IFS= read -r ps_line; do
+	ps_line="${ps_line#"${ps_line%%[![:space:]]*}"}"
+	[[ -n "$ps_line" ]] || continue
+	_pid="${ps_line%%[[:space:]]*}"
+	_rest="${ps_line#"$_pid"}"
+	_rest="${_rest#"${_rest%%[![:space:]]*}"}"
+	_ppid="${_rest%%[[:space:]]*}"
+	_cmd="${_rest#"$_ppid"}"
+	_cmd="${_cmd#"${_cmd%%[![:space:]]*}"}"
+	[[ "$_pid" == <-> && "$_ppid" == <-> && -n "$_cmd" ]] || continue
+	ps_pids+="$_pid"
+	ps_ppid[$_pid]="$_ppid"
+	ps_cmd[$_pid]="$_cmd"
+done < <(ps -eo pid=,ppid=,command= 2>/dev/null)
+
+stop_pids_batch() {
+	local p
+	local -a signaled=()
+	for p in "$@"; do
+		[[ -n "$p" ]] || continue
+		if kill "$p" 2>/dev/null; then
+			signaled+="$p"
+		fi
+	done
+	(( ${#signaled} )) || return 0
+	sleep 1
+	for p in $signaled; do
+		if kill -0 "$p" 2>/dev/null; then
+			kill -9 "$p" 2>/dev/null || true
+		fi
+	done
+}
+
+# Ports configured in `.env.development.local` for the primary checkout or any
+# worktree with a live dev server. Configured Protobox previews are always kept.
+collect_protected_preview_ports() {
+	local root env_file line val port
+	local -a roots=( "$MAIN_WORKTREE" $busy_roots )
+	local -A seen_roots seen_ports
+	for root in $roots; do
+		[[ -n "$root" ]] || continue
+		(( ${+seen_roots[$root]} )) && continue
+		seen_roots[$root]=1
+		env_file="$root/.env.development.local"
+		[[ -f "$env_file" ]] || continue
+		while IFS= read -r line || [[ -n "$line" ]]; do
+			line="${line%%#*}"
+			case "$line" in
+				*VPK_BUTTER_V2_LIVE_PORT=*)
+					val=$(print -r -- "${line#*VPK_BUTTER_V2_LIVE_PORT=}" | tr -d "\"'[:space:]")
+					[[ "$val" == <-> ]] && seen_ports[$val]=1
+					;;
+				*VPK_BUTTER_V2_RUNTIME_ORIGIN=*)
+					val="${line#*VPK_BUTTER_V2_RUNTIME_ORIGIN=}"
+					port=$(print -r -- "$val" | sed -nE 's|.*https?://(127\.0\.0\.1|localhost):([0-9]+).*|\2|p' | head -1)
+					[[ "$port" == <-> ]] && seen_ports[$port]=1
+					;;
+				*VPK_BUTTER_CLONE_LIVE_PORTS=*)
+					val="${line#*VPK_BUTTER_CLONE_LIVE_PORTS=}"
+					for port in ${(f)"$(print -r -- "$val" | grep -oE '=[0-9]+' | tr -d '=')"}; do
+						[[ "$port" == <-> ]] && seen_ports[$port]=1
+					done
+					;;
+			esac
+		done < "$env_file"
+	done
+	print -rl -- ${(k)seen_ports}
+}
+
+# --- 6c. unrecorded stale headless agent-browser daemons ----------------------
+# Sessions opened directly via `npx agent-browser` (bypassing control-vpk) are
+# not in control-vpk's registry. Close only detached (ppid 1) headless daemons
+# older than ORPHAN_BROWSER_MAX_AGE_SECS with idle CPU; visible headed browsers
+# are always kept.
+typeset -a browser_kill_pids=()
+for _p in $ps_pids; do
+	[[ "${ps_cmd[$_p]}" == *"agent-browser/bin/agent-browser-"* ]] || continue
+	[[ "${ps_ppid[$_p]}" == "1" ]] || continue
+	_age=$(elapsed_secs_of "$_p"); _age=${_age:-0}
+	if (( _age < ORPHAN_BROWSER_MAX_AGE_SECS )); then
+		log "kept unrecorded agent-browser pid $_p (${_age}s old < ${ORPHAN_BROWSER_MAX_AGE_SECS}s minimum)"
+		continue
+	fi
+	typeset -a _children=()
+	_headed=0
+	_busy_cpu=0
+	_c=$(cpu_of "$_p"); _c=${_c:-0}
+	(( ${_c%%.*} >= ORPHAN_BROWSER_ACTIVE_CPU )) && _busy_cpu=1
+	for _cp in $ps_pids; do
+		[[ "${ps_ppid[$_cp]}" == "$_p" ]] || continue
+		_children+="$_cp"
+		if [[ "${ps_cmd[$_cp]}" == *(Chrome|Chromium)* && "${ps_cmd[$_cp]}" != *"--headless"* ]]; then
+			_headed=1
+		fi
+		_cc=$(cpu_of "$_cp"); _cc=${_cc:-0}
+		(( ${_cc%%.*} >= ORPHAN_BROWSER_ACTIVE_CPU )) && _busy_cpu=1
+	done
+	if (( _headed )); then
+		log "kept unrecorded agent-browser pid $_p (headed browser window)"
+		continue
+	fi
+	if (( _busy_cpu )); then
+		log "kept unrecorded agent-browser pid $_p (active CPU >= ${ORPHAN_BROWSER_ACTIVE_CPU}%)"
+		continue
+	fi
+	if (( ! KILL_ORPHAN_BROWSERS )); then
+		log "unrecorded headless agent-browser pid $_p (${_age}s old) — KILL_ORPHAN_BROWSERS=0, left running"
+		continue
+	fi
+	browser_kill_pids+=( "$_p" $_children )
+	orphan_browsers_killed=$(( orphan_browsers_killed + 1 ))
+	log "stopped unrecorded headless agent-browser pid $_p (${_age}s old; ${#_children} direct child(ren))"
+done
+(( ${#browser_kill_pids} )) && stop_pids_batch $browser_kill_pids
+
+# --- 6d. orphaned dev-frontend.js / dev-backend.js wrappers -------------------
+# When a worktree dev stack exits abruptly, its node wrapper can be reparented
+# to launchd (ppid 1) with zero live children. Reap only exact wrappers past
+# ORPHAN_WRAPPER_MIN_AGE_SECS with ppid 1 and no children.
+typeset -a wrapper_kill_pids=()
+_wrapper_re='^([^ ]*/)?node scripts/dev-(frontend|backend)\.js$'
+for _p in $ps_pids; do
+	[[ "${ps_cmd[$_p]}" =~ $_wrapper_re ]] || continue
+	[[ "${ps_ppid[$_p]}" == "1" ]] || continue
+	_has_child=0
+	for _cp in $ps_pids; do
+		if [[ "${ps_ppid[$_cp]}" == "$_p" ]]; then
+			_has_child=1
+			break
+		fi
+	done
+	(( _has_child )) && continue
+	_age=$(elapsed_secs_of "$_p"); _age=${_age:-0}
+	if (( _age < ORPHAN_WRAPPER_MIN_AGE_SECS )); then
+		continue
+	fi
+	if (( ! KILL_ORPHAN_WRAPPERS )); then
+		log "orphaned dev wrapper pid $_p (${ps_cmd[$_p]}, ${_age}s old) — KILL_ORPHAN_WRAPPERS=0, left running"
+		continue
+	fi
+	wrapper_kill_pids+="$_p"
+	orphan_wrappers_killed=$(( orphan_wrappers_killed + 1 ))
+	log "stopped orphaned dev wrapper pid $_p (${ps_cmd[$_p]}, ${_age}s old, ppid 1, no children)"
+done
+(( ${#wrapper_kill_pids} )) && stop_pids_batch $wrapper_kill_pids
+
+# --- 6e. orphaned VPK Protobox / Butter preview servers & relays --------------
+# Reap stale VPK-launched Butter/Protobox preview processes whose port is not
+# configured in any active checkout's `.env.development.local`, has no active
+# TCP connections, and is older than ORPHAN_PREVIEW_MIN_AGE_SECS.
+typeset -A protected_preview_ports
+for _port in ${(f)"$(collect_protected_preview_ports)"}; do
+	[[ -n "$_port" ]] && protected_preview_ports[$_port]=1
+done
+typeset -a preview_kill_pids=()
+for _p in $ps_pids; do
+	_cmd="${ps_cmd[$_p]}"
+	[[ "$_cmd" == *tmux* || "$_cmd" == *yarn* ]] && continue
+	_kind=""; _port=""
+	if [[ "$_cmd" == *"scripts/butter-live-preview.mjs "* ]]; then
+		_kind="butter-live-preview"
+		_port=$(print -r -- "$_cmd" | sed -nE 's|.*scripts/butter-live-preview\.mjs .* ([0-9]+) /prototypes/.*|\1|p')
+		[[ -n "$_port" ]] || _port=$(print -r -- "$_cmd" | sed -nE 's|.*scripts/butter-live-preview\.mjs [^ ]+ ([0-9]+).*|\1|p')
+	elif [[ "$_cmd" == *vite*" preview "*"--base /prototypes/butter/"* ]]; then
+		_kind="butter-vite-preview"
+		_port=$(print -r -- "$_cmd" | sed -nE 's|.*--port ([0-9]+).*|\1|p')
+	elif [[ "$_cmd" == *"scripts/vite-relay.mjs"* || "$_cmd" == *"output/butter-v2-preview/relay.mjs"* ]]; then
+		_kind="butter-relay"
+		_port=$(print -r -- "$_cmd" | sed -nE 's|.*--port ([0-9]+).*|\1|p')
+	elif [[ "$_cmd" == *"/output/protobox/"*"/auto-refresh/watch.py"* ]]; then
+		_kind="protobox-watch"
+		_wroot=$(print -r -- "$_cmd" | sed -nE 's|.* ([^ ]+)/output/protobox/.*|\1|p')
+		if [[ -n "$_wroot" ]] && { [[ "$_wroot" == "$MAIN_WORKTREE" ]] || (( ${busy_roots[(Ie)$_wroot]} )); }; then
+			log "kept Protobox watcher pid $_p (worktree $_wroot is active)"
+			continue
+		fi
+	else
+		continue
+	fi
+	if [[ -n "$_port" ]] && (( ${+protected_preview_ports[$_port]} )); then
+		log "kept Protobox preview pid $_p ($_kind, port $_port configured in active .env.development.local)"
+		continue
+	fi
+	_age=$(elapsed_secs_of "$_p"); _age=${_age:-0}
+	if (( _age < ORPHAN_PREVIEW_MIN_AGE_SECS )); then
+		log "kept Protobox preview pid $_p ($_kind${_port:+, port $_port}, ${_age}s old < ${ORPHAN_PREVIEW_MIN_AGE_SECS}s minimum)"
+		continue
+	fi
+	_est=$(lsof -nP -a -p "$_p" -iTCP -sTCP:ESTABLISHED 2>/dev/null | grep -c 'ESTABLISHED' || true)
+	if (( ${_est:-0} > 0 )); then
+		log "kept Protobox preview pid $_p ($_kind${_port:+, port $_port}, ${_est} active TCP connection(s))"
+		continue
+	fi
+	if (( ! KILL_ORPHAN_PREVIEWS )); then
+		log "orphaned Protobox preview pid $_p ($_kind${_port:+, port $_port}, ${_age}s old) — KILL_ORPHAN_PREVIEWS=0, left running"
+		continue
+	fi
+	preview_kill_pids+="$_p"
+	_pp="${ps_ppid[$_p]}"
+	if [[ "$_pp" != "1" && "${ps_cmd[$_pp]:-}" == *yarn*" workspace @prototyping/gallery exec vite preview"* ]]; then
+		preview_kill_pids+="$_pp"
+	fi
+	orphan_previews_killed=$(( orphan_previews_killed + 1 ))
+	log "stopped orphaned Protobox preview pid $_p ($_kind${_port:+, port $_port}, ${_age}s old)"
+done
+(( ${#preview_kill_pids} )) && stop_pids_batch $preview_kill_pids
 
 # --- 7. fseventsd reset --------------------------------------------------------
 fse_action="not-checked"
@@ -712,5 +944,5 @@ if [[ -f "$MAIN_WORKTREE/scripts/machine-state.js" ]]; then
 	(cd "$MAIN_WORKTREE" && node scripts/machine-state.js --write-cache) >/dev/null 2>&1 || true
 fi
 
-log "summary: ${MODE_LINE%%|*} mode; killed ${killed} runaway server(s); bloated ${bloated} server(s); freed ${freed}G from ${count} cache(s); tmux ${tmux_action}; almd ${almd_action}; fseventsd ${fse_action}"
+log "summary: ${MODE_LINE%%|*} mode; killed ${killed} runaway server(s); bloated ${bloated} server(s); freed ${freed}G from ${count} cache(s); tmux ${tmux_action}; almd ${almd_action}; fseventsd ${fse_action}; orphans ${orphan_previews_killed} preview(s), ${orphan_wrappers_killed} wrapper(s), ${orphan_browsers_killed} browser(s)"
 log "run done"

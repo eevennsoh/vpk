@@ -152,6 +152,12 @@ else
 	print -- "(tmux not installed)"
 fi
 
+print -- "\n── orphaned helpers ──"
+_ab_count=$(pgrep -f 'agent-browser/bin/agent-browser-' 2>/dev/null | wc -l | tr -d ' ')
+_wrap_count=$(ps -eo ppid=,command= 2>/dev/null | awk '$1 == 1 && $2 ~ /(^|\/)node$/ && $3 ~ /^scripts\/dev-(frontend|backend)\.js$/ && NF == 3 { c++ } END { print c+0 }')
+_prev_count=$(ps -eo command= 2>/dev/null | grep -E 'scripts/butter-live-preview\.mjs |vite(\.js)? preview .*--base /prototypes/butter/|scripts/vite-relay\.mjs|output/butter-v2-preview/relay\.mjs' | grep -vE 'tmux|yarn|grep' | wc -l | tr -d ' ')
+print -- "Protobox previews: ${_prev_count}  |  ppid-1 dev wrappers: ${_wrap_count}  |  agent-browser daemons: ${_ab_count}"
+
 print -- "\n── .next caches ──"
 any=0
 for nx in ${(u)NEXT_DIRS}; do

@@ -67,6 +67,10 @@ work, or clean Symphony issue state managed by `vpk-symphony`.
   pass. Preserve interactive shells, editors, other agents, and any process
   whose ownership or purpose remains unclear. Never use global
   `tmux kill-server` or `portless prune`.
+- A running preview does not by itself require retaining a landed branch.
+  When its worktree stays, [prove the service can survive same-commit
+  detachment](references/retain-worktrees.md) and keep it running; otherwise
+  retain the branch or stop only a specifically authorized, isolated service.
 - Do not reset, restore, clean, stash, fake ancestry, create commits, or use
   raw filesystem deletion to make a candidate removable.
 

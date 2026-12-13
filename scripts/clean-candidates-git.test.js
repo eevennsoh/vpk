@@ -7,6 +7,7 @@
 
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
+const { once } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -15,6 +16,7 @@ const test = require("node:test");
 const { collectCleanCandidates, formatCleanCandidates } = require("./clean-candidates");
 const { collectShipStatus, formatShipStatus } = require("./ship-status");
 const { REFLOG_LIMIT, createRunner } = require("./lib/branch-facts");
+const { killGroup, spawnInGroup } = require("./lib/test-process");
 const { fetchPullRequests } = require("./vpk-remote-status");
 
 function setup(t) {
@@ -373,6 +375,53 @@ test("R-9: a landed worktree that is young, or has a process in it, is retained"
 	const unknown = entry(await run({ now: later, processCwds: async () => null }), byWorktree(dir));
 	assert.deepEqual(unknown.blockers, ["process check unavailable; unknown is never safe"]);
 	assert.equal(entry(await run({ now: later, processCwds: async () => [] }), byWorktree(dir)).cleanable, true);
+});
+
+test("a retained worktree can detach a landed branch without interrupting an independent preview or losing edits", async (t) => {
+	const { repo, landed, report, entry, sh, write } = setup(t);
+	const dir = landed("feat");
+	write(dir, "feat.txt", "uncommitted preview content\n");
+	write(dir, "local-notes.txt", "untracked notes\n");
+	write(dir, "artifacts/kept.html", "ignored artifact\n");
+	const head = sh(dir, "rev-parse", "HEAD");
+	const status = sh(dir, "status", "--porcelain", "--untracked-files=all");
+	const diff = sh(dir, "diff", "--binary");
+	const preview = spawnInGroup(process.execPath, ["-e", `
+		const fs = require("node:fs");
+		process.on("message", () => process.send({ pid: process.pid, content: fs.readFileSync("feat.txt", "utf8") }));
+		process.send({ ready: true });
+	`], { cwd: dir, stdio: ["ignore", "ignore", "pipe", "ipc"] }, { t });
+	try {
+		await once(preview, "message");
+		const readPreview = async () => {
+			const response = once(preview, "message");
+			preview.send("read");
+			return (await response)[0];
+		};
+		const before = await readPreview();
+		const found = entry(await report(new Map(), {
+			processCwds: async () => [{ pid: preview.pid, command: "node", cwd: dir }],
+		}), byWorktree(dir));
+		assert.equal(found.evidence.landed, true);
+		assert.equal(found.cleanable, false, "an occupied directory must remain registered");
+		assert.ok(found.staleness.reasons.some((reason) => reason.includes(`pid ${preview.pid} (node) works here`)));
+		sh(repo, "update-ref", `refs/tags/rescue/vpk-git-clean/${head}`, head, "0".repeat(40));
+		sh(dir, "-c", "core.hooksPath=/dev/null", "switch", "--detach", "--no-recurse-submodules", head);
+		assert.deepEqual(await readPreview(), before);
+		assert.equal(sh(dir, "status", "--porcelain", "--untracked-files=all"), status);
+		assert.equal(sh(dir, "diff", "--binary"), diff);
+		sh(repo, "update-ref", "-d", "refs/heads/feat", head);
+		assert.equal(sh(repo, "branch", "--list", "feat"), "");
+		assert.equal(sh(dir, "rev-parse", "HEAD"), head);
+		assert.equal(sh(dir, "status", "--porcelain", "--untracked-files=all"), status);
+		assert.equal(sh(dir, "diff", "--binary"), diff);
+		assert.equal(sh(repo, "rev-parse", `refs/tags/rescue/vpk-git-clean/${head}`), head);
+		assert.equal(fs.readFileSync(path.join(dir, "local-notes.txt"), "utf8"), "untracked notes\n");
+		assert.equal(fs.readFileSync(path.join(dir, "artifacts/kept.html"), "utf8"), "ignored artifact\n");
+		assert.deepEqual(await readPreview(), before);
+	} finally {
+		await killGroup(preview);
+	}
 });
 
 // Second adversarial review of #2154 (items A to F, and the suspected gaps).
