@@ -12,6 +12,7 @@ const zlib = require("node:zlib");
 const {
 	FALLBACK_HTML,
 	buildPreloadLinkHeader,
+	createCleanUrlMiddleware,
 	registerStaticExportServing,
 } = require("./static-export-serving");
 
@@ -83,7 +84,9 @@ test("compressed HTML fallback revalidates and stale siblings never replace newe
 			assert.equal(response.headers["content-encoding"], "gzip");
 			assert.equal(response.headers["cache-control"], "public, max-age=0");
 			assert.equal(zlib.gunzipSync(response.body).toString(), content);
-			fs.utimesSync(`${file}.gz`, new Date(0), new Date(0));
+		});
+		fs.utimesSync(`${file}.gz`, new Date(0), new Date(0));
+		await withStaticServer(publicPath, async (baseUrl) => {
 			const fresh = await rawRequest(baseUrl, { "Accept-Encoding": "gzip" });
 			assert.equal(fresh.headers["content-encoding"], undefined);
 			assert.equal(fresh.body.toString(), content);
@@ -140,30 +143,59 @@ async function withStaticServer(publicPath, run) {
 	}
 }
 
-test("buildPreloadLinkHeader selects the largest CSS and chunk JS assets", () => {
+test("buildPreloadLinkHeader preloads only root stylesheets referenced by index.html", () => {
 	const publicPath = createTempPublicDir();
 	try {
-		writeFile(path.join(publicPath, "_next/static/a-small.css"), "a");
-		writeFile(path.join(publicPath, "_next/static/b-large.css"), "bbbb");
-		writeFile(path.join(publicPath, "_next/static/root-large.js"), "rrrrrrrr");
-		writeFile(path.join(publicPath, "_next/static/chunks/chunk-small.js"), "c");
-		writeFile(path.join(publicPath, "_next/static/chunks/chunk-large.js"), "cccccc");
-
-		assert.equal(
-			buildPreloadLinkHeader({
-				logger: { warn() {} },
-				publicPath,
-			}),
-			"</_next/static/b-large.css>; rel=preload; as=style, </_next/static/chunks/chunk-large.js>; rel=preload; as=script; crossorigin",
+		writeFile(
+			path.join(publicPath, "index.html"),
+			[
+				"<!DOCTYPE html><html><head>",
+				'<link rel="stylesheet" href="/_next/static/css/root.css" data-precedence="next"/>',
+				"<link href='/_next/static/css/extra.css' rel='stylesheet'>",
+				'<link rel="stylesheet" href="/_next/static/css/root.css"/>',
+				'<link rel="stylesheet" href="/_next/static/css/missing.css"/>',
+				'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"/>',
+				'<link rel="preload" as="style" href="/_next/static/css/unreferenced.css"/>',
+				'<script src="/_next/static/chunks/heavy-lazy.js"></script>',
+				"</head><body></body></html>",
+			].join(""),
 		);
+		writeFile(path.join(publicPath, "_next/static/css/root.css"), "body{}");
+		writeFile(path.join(publicPath, "_next/static/css/extra.css"), "a{}");
+		writeFile(path.join(publicPath, "_next/static/css/unreferenced.css"), "b".repeat(500));
+		writeFile(path.join(publicPath, "_next/static/chunks/heavy-lazy.js"), "c".repeat(10000));
+
+		const header = buildPreloadLinkHeader({
+			logger: { warn() {} },
+			publicPath,
+		});
+		assert.equal(
+			header,
+			"</_next/static/css/root.css>; rel=preload; as=style, </_next/static/css/extra.css>; rel=preload; as=style",
+		);
+		assert.doesNotMatch(header, /as=script/u);
+		assert.doesNotMatch(header, /crossorigin/u);
+		assert.doesNotMatch(header, /heavy-lazy\.js/u);
+		assert.doesNotMatch(header, /unreferenced\.css/u);
 	} finally {
 		fs.rmSync(publicPath, { force: true, recursive: true });
 	}
 });
 
-test("buildPreloadLinkHeader returns empty when static export chunks are absent", () => {
+test("buildPreloadLinkHeader returns empty when index.html is absent or lacks root stylesheets", () => {
 	const publicPath = createTempPublicDir();
 	try {
+		writeFile(path.join(publicPath, "_next/static/b-large.css"), "bbbb");
+		writeFile(path.join(publicPath, "_next/static/chunks/chunk-large.js"), "cccccc");
+		assert.equal(
+			buildPreloadLinkHeader({
+				logger: { warn() {} },
+				publicPath,
+			}),
+			"",
+		);
+
+		writeFile(path.join(publicPath, "index.html"), "<main>No stylesheet links</main>");
 		assert.equal(
 			buildPreloadLinkHeader({
 				logger: { warn() {} },
@@ -196,7 +228,8 @@ test("static export fallback returns JSON for unmatched API routes", async () =>
 test("static export fallback serves index.html with preload links for app routes", async () => {
 	const publicPath = createTempPublicDir();
 	try {
-		writeFile(path.join(publicPath, "index.html"), "<main>App shell</main>");
+		const html = '<!DOCTYPE html><html><head><link rel="stylesheet" href="/_next/static/app.css"></head><body><main>App shell</main></body></html>';
+		writeFile(path.join(publicPath, "index.html"), html);
 		writeFile(path.join(publicPath, "_next/static/app.css"), "cccc");
 		writeFile(path.join(publicPath, "_next/static/chunks/app.js"), "jjjj");
 
@@ -204,10 +237,10 @@ test("static export fallback serves index.html with preload links for app routes
 			const response = await fetch(`${baseUrl}/projects/rovo`);
 
 			assert.equal(response.status, 200);
-			assert.equal(await response.text(), "<main>App shell</main>");
+			assert.equal(await response.text(), html);
 			assert.equal(
 				response.headers.get("link"),
-				"</_next/static/app.css>; rel=preload; as=style, </_next/static/chunks/app.js>; rel=preload; as=script; crossorigin",
+				"</_next/static/app.css>; rel=preload; as=style",
 			);
 		});
 	} finally {
@@ -451,4 +484,55 @@ test("catch-all deep links still use the page's precompressed variants", async (
 	} finally {
 		fs.rmSync(publicPath, { force: true, recursive: true });
 	}
+});
+
+test("createCleanUrlMiddleware indexes HTML pages at startup and avoids per-request fs.statSync", () => {
+	const publicPath = createTempPublicDir();
+	try {
+		writeExportFixture(publicPath);
+		let requestStatCalls = 0;
+		let startupDone = false;
+		const countingFs = {
+			readdirSync: (...args) => fs.readdirSync(...args),
+			statSync: (...args) => {
+				if (startupDone) requestStatCalls += 1;
+				return fs.statSync(...args);
+			},
+		};
+		const middleware = createCleanUrlMiddleware(publicPath, { fsModule: countingFs });
+		startupDone = true;
+
+		const existingReq = { method: "GET", path: "/a/b", url: "/a/b?tab=1" };
+		let nextCalls = 0;
+		middleware(existingReq, {}, () => { nextCalls += 1; });
+		assert.equal(existingReq.url, "/a/b.html?tab=1");
+		assert.equal(nextCalls, 1);
+
+		const missingReq = { method: "GET", path: "/no/such/page", url: "/no/such/page" };
+		middleware(missingReq, {}, () => { nextCalls += 1; });
+		assert.equal(missingReq.url, "/no/such/page");
+		assert.equal(nextCalls, 2);
+		assert.equal(requestStatCalls, 0);
+	} finally {
+		fs.rmSync(publicPath, { force: true, recursive: true });
+	}
+});
+
+test("createCleanUrlMiddleware falls back to fsModule.statSync when readdirSync is absent", () => {
+	const root = path.resolve("/tmp/vpk-mock-public");
+	const expectedFile = path.join(root, "docs/intro.html");
+	const mockFs = {
+		statSync(file) {
+			if (file === expectedFile) return { isFile: () => true };
+			const error = new Error("ENOENT");
+			error.code = "ENOENT";
+			throw error;
+		},
+	};
+	const middleware = createCleanUrlMiddleware(root, { catchAllRoots: [], fsModule: mockFs });
+	const req = { method: "GET", path: "/docs/intro", url: "/docs/intro" };
+	let called = false;
+	middleware(req, {}, () => { called = true; });
+	assert.equal(called, true);
+	assert.equal(req.url, "/docs/intro.html");
 });

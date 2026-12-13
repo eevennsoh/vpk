@@ -3,6 +3,10 @@
 // oxlint-disable react-doctor/no-multi-comp -- Code Block parts are one compound primitive.
 
 import * as React from "react"
+import CheckMarkIcon from "@atlaskit/icon/core/check-mark"
+import ChevronDownIcon from "@atlaskit/icon/core/chevron-down"
+import CopyIcon from "@atlaskit/icon/core/copy"
+import DownloadIcon from "@atlaskit/icon/core/download"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { Button, type ButtonProps } from "@/components/ui/button"
@@ -16,12 +20,7 @@ import {
 	type DropdownMenuContentProps,
 	type DropdownMenuRadioItemProps,
 } from "@/components/ui/dropdown-menu"
-import {
-	CheckIcon,
-	ChevronDownIcon,
-	CopyIcon,
-	DownloadIcon,
-} from "@/components/ui/vpk-icons"
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 const codeBlockVariants = cva(
@@ -143,7 +142,9 @@ function CodeBlockCopyButton({
 				}}
 				{...props}
 			>
-				{copied ? <CheckIcon label="" /> : <CopyIcon label="" />}
+				{copied
+					? <Icon className="shrink-0" render={<CheckMarkIcon label="" size="medium" spacing="none" />} />
+					: <Icon className="shrink-0" render={<CopyIcon label="" size="medium" spacing="none" />} />}
 			</Button>
 			<span aria-live="polite" className="sr-only">
 				{copied ? "Copied" : ""}
@@ -198,7 +199,7 @@ function CodeBlockDownloadButton({
 			}}
 			{...props}
 		>
-			<DownloadIcon label="" />
+			<Icon className="shrink-0" render={<DownloadIcon label="" size="medium" spacing="none" />} />
 		</Button>
 	)
 }
@@ -349,7 +350,7 @@ function CodeBlockLanguageSelectorTrigger({
 			}
 		>
 			{children ?? <CodeBlockLanguageSelectorValue />}
-			<ChevronDownIcon label="" className="size-3" />
+			<Icon className="size-3 shrink-0" render={<ChevronDownIcon label="" size="small" spacing="none" />} />
 		</DropdownMenuTrigger>
 	)
 }

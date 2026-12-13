@@ -3,13 +3,14 @@
 // oxlint-disable react-doctor/no-multi-comp -- Trace parts are one compound primitive.
 
 import * as React from "react"
+import ChevronRightIcon from "@atlaskit/icon/core/chevron-right"
 
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
 } from "@/components/ui/collapsible"
-import { ChevronRightIcon } from "@/components/ui/vpk-icons"
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 export type TraceProps = React.ComponentProps<"div">
@@ -121,7 +122,7 @@ function TraceCollapsibleTrigger({
 		>
 			{children}
 			<TraceIcon className="transition-transform duration-medium ease-in-out group-aria-expanded/trace-collapsible-trigger:rotate-90 [&_[data-slot=icon]]:size-3! [&_svg]:size-3!">
-				<ChevronRightIcon label="" />
+				<Icon className="shrink-0" render={<ChevronRightIcon label="" size="medium" spacing="none" />} />
 			</TraceIcon>
 		</CollapsibleTrigger>
 	)

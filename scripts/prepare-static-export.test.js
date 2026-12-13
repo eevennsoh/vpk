@@ -98,3 +98,21 @@ test("packaging dependency reporting is conservative and sanitizes malformed met
 	fs.writeFileSync(path.join(root, "package.json"), '{"private":"fixture-secret" invalid}');
 	assert.throws(() => inspectPackaging(root), error => error.message === "Invalid packaging metadata JSON");
 });
+
+test("brotliQualityForFile uses quality 11 for JS/CSS assets and quality 6 for other text assets", async (t) => {
+	const { brotliQualityForFile, prepareExport } = await exportModule;
+	for (const high of ["_next/static/chunks/app.js", "_next/static/chunks/mod.mjs", "_next/static/css/root.css"]) {
+		assert.equal(brotliQualityForFile(high), 11, high);
+	}
+	for (const standard of ["index.html", "rovo/__next._full.txt", "manifest.json", "website/hero.svg", "sitemap.xml"]) {
+		assert.equal(brotliQualityForFile(standard), 6, standard);
+	}
+
+	const root = fixture(t);
+	const cssPath = path.join(root, "_next/static/css/app.css");
+	fs.mkdirSync(path.dirname(cssPath), { recursive: true });
+	const cssContent = ".card{display:flex;gap:8px;padding:12px;background:var(--ds-surface);}\n".repeat(120);
+	fs.writeFileSync(cssPath, cssContent);
+	await prepareExport(root);
+	assert.equal(brotliDecompressSync(fs.readFileSync(`${cssPath}.br`)).toString(), cssContent);
+});

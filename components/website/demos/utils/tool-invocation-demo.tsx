@@ -16,6 +16,7 @@ import {
 import { getToolDisplayInfo, renderResolvedToolIcon, resolveToolIcon } from "@/components/projects/shared/lib/tool-icon-resolver";
 import { Lozenge } from "@/components/ui/lozenge";
 import { Spinner } from "@/components/ui/spinner";
+import { EnsureRovoChatProvider } from "@/components/website/demos/with-rovo-chat-provider";
 
 /* -------------------------------------------------------------------------- */
 /*  Constants                                                                 */
@@ -729,7 +730,7 @@ function DemoPromptInput({
 /*  Main demo                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export default function ToolInvocationDemo(): ReactElement {
+function ToolInvocationDemoContent(): ReactElement {
 	const {
 		uiMessages: rawUiMessages,
 		sendPrompt,
@@ -956,5 +957,13 @@ export default function ToolInvocationDemo(): ReactElement {
 				isStreaming={isActive}
 			/>
 		</div>
+	);
+}
+
+export default function ToolInvocationDemo(): ReactElement {
+	return (
+		<EnsureRovoChatProvider>
+			<ToolInvocationDemoContent />
+		</EnsureRovoChatProvider>
 	);
 }

@@ -3,15 +3,16 @@
 // oxlint-disable react-doctor/no-multi-comp -- Checkpoint parts compose one Marker pattern.
 
 import * as React from "react"
+import BookWithBookmarkIcon from "@atlaskit/icon/core/book-with-bookmark"
 
 import { Button, type ButtonProps } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { BookmarkIcon } from "@/components/ui/vpk-icons"
 import { cn } from "@/lib/utils"
 
 export type CheckpointProps = React.ComponentProps<"div">
@@ -29,7 +30,11 @@ function Checkpoint({ className, children, ...props }: Readonly<CheckpointProps>
 export type CheckpointIconProps = React.ComponentProps<"span">
 
 function CheckpointIcon({ children, ...props }: Readonly<CheckpointIconProps>) {
-	return <MarkerIcon {...props}>{children ?? <BookmarkIcon label="" />}</MarkerIcon>
+	return (
+		<MarkerIcon {...props}>
+			{children ?? <Icon className="shrink-0" render={<BookWithBookmarkIcon label="" size="medium" spacing="none" />} />}
+		</MarkerIcon>
+	)
 }
 
 export type CheckpointTriggerProps = ButtonProps & {

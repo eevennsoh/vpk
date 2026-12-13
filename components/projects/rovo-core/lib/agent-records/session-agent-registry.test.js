@@ -30,7 +30,7 @@ const MOCK_MODULES = new Map([
 		`,
 	],
 	[
-		"@/components/blocks/conversation-starter",
+		"@/components/blocks/conversation-starter/starter-icons",
 		`
 			export const DEFAULT_STARTER_ICON = "ai-chat";
 			export function getStarterIcon(key) {

@@ -35,36 +35,25 @@ function requirePublicPath(publicPath) {
 	return publicPath;
 }
 
-function findLargestFile(dir, predicate, { fsModule = fs, pathModule = path } = {}) {
-	let best = null;
-	const walk = (current) => {
-		let entries;
-		try {
-			entries = fsModule.readdirSync(current, { withFileTypes: true });
-		} catch {
-			return;
+function extractRootStylesheetHrefs(html) {
+	const hrefs = [];
+	const seen = new Set();
+	for (const match of html.matchAll(/<link\b[^>]*>/giu)) {
+		const tag = match[0];
+		const relMatch = /\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/iu.exec(tag);
+		const relValue = (relMatch?.[1] ?? relMatch?.[2] ?? relMatch?.[3] ?? "").toLowerCase();
+		if (!relValue.split(/\s+/u).includes("stylesheet")) {
+			continue;
 		}
-		for (const entry of entries) {
-			const full = pathModule.join(current, entry.name);
-			if (entry.isDirectory()) {
-				walk(full);
-				continue;
-			}
-			if (!entry.isFile() || !predicate(entry.name)) {
-				continue;
-			}
-			try {
-				const { size } = fsModule.statSync(full);
-				if (!best || size > best.size) {
-					best = { full, size };
-				}
-			} catch {
-				/* ignore stat failures */
-			}
+		const hrefMatch = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/iu.exec(tag);
+		const href = hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? "";
+		if (!href.startsWith("/_next/static/") || /[\s,;<>"']/u.test(href) || seen.has(href)) {
+			continue;
 		}
-	};
-	walk(dir);
-	return best?.full ?? null;
+		seen.add(href);
+		hrefs.push(href);
+	}
+	return hrefs;
 }
 
 function buildPreloadLinkHeader({
@@ -75,37 +64,26 @@ function buildPreloadLinkHeader({
 } = {}) {
 	requirePublicPath(publicPath);
 	try {
-		const staticRoot = pathModule.join(publicPath, "_next", "static");
-		if (!fsModule.existsSync(staticRoot)) {
+		const root = pathModule.resolve(publicPath);
+		const indexPath = pathModule.join(root, "index.html");
+		if (!fsModule.existsSync(indexPath)) {
 			return "";
 		}
 
-		const toHref = (absolutePath) => {
-			const rel = pathModule.relative(publicPath, absolutePath).split(pathModule.sep).join("/");
-			return `/${rel}`;
-		};
-
-		const cssFile = findLargestFile(staticRoot, (name) => name.endsWith(".css"), {
-			fsModule,
-			pathModule,
-		});
-		const chunksDir = pathModule.join(staticRoot, "chunks");
-		const jsFile = fsModule.existsSync(chunksDir)
-			? findLargestFile(chunksDir, (name) => name.endsWith(".js"), {
-				fsModule,
-				pathModule,
-			})
-			: findLargestFile(staticRoot, (name) => name.endsWith(".js"), {
-				fsModule,
-				pathModule,
-			});
-
+		const html = fsModule.readFileSync(indexPath, "utf8");
 		const entries = [];
-		if (cssFile) {
-			entries.push(`<${toHref(cssFile)}>; rel=preload; as=style`);
-		}
-		if (jsFile) {
-			entries.push(`<${toHref(jsFile)}>; rel=preload; as=script; crossorigin`);
+		for (const href of extractRootStylesheetHrefs(html)) {
+			let pathname;
+			try {
+				pathname = decodeURIComponent(new URL(href, "https://export.invalid").pathname);
+			} catch {
+				continue;
+			}
+			const resolved = pathModule.resolve(root, `.${pathname}`);
+			if (!isFileInside(root, resolved, { fsModule, pathModule })) {
+				continue;
+			}
+			entries.push(`<${href}>; rel=preload; as=style`);
 		}
 
 		return entries.join(", ");
@@ -172,6 +150,33 @@ function isFileInside(root, file, { fsModule = fs, pathModule = path } = {}) {
 	}
 }
 
+function indexHtmlPages(publicPath, { fsModule = fs, pathModule = path } = {}) {
+	if (typeof fsModule.readdirSync !== "function") {
+		return null;
+	}
+	const htmlFiles = new Set();
+	const walk = (relativeDir) => {
+		let entries;
+		try {
+			entries = fsModule.readdirSync(pathModule.join(publicPath, relativeDir), { withFileTypes: true });
+		} catch {
+			return;
+		}
+		for (const entry of entries) {
+			if (entry.name.startsWith(".")) continue;
+			if (entry.isDirectory()) {
+				if (!(relativeDir === "" && entry.name === "_next")) {
+					walk(pathModule.join(relativeDir, entry.name));
+				}
+			} else if (entry.isFile() && entry.name.endsWith(".html")) {
+				htmlFiles.add(pathModule.resolve(publicPath, relativeDir, entry.name));
+			}
+		}
+	};
+	walk("");
+	return htmlFiles;
+}
+
 // Next.js export writes `a/b.html` beside an `a/b/` directory of RSC segment files, while links
 // address the page as `/a/b`. express.static would redirect that to the directory, so point an
 // extensionless page path (with or without a trailing slash) at its `.html` file first. A path
@@ -180,6 +185,7 @@ function isFileInside(root, file, { fsModule = fs, pathModule = path } = {}) {
 function createCleanUrlMiddleware(publicPath, { catchAllRoots, fsModule = fs, pathModule = path } = {}) {
 	const root = pathModule.resolve(requirePublicPath(publicPath));
 	const roots = catchAllRoots ?? findCatchAllRoots(root, { fsModule, pathModule });
+	const htmlFiles = indexHtmlPages(root, { fsModule, pathModule });
 	return function cleanUrlMiddleware(req, res, next) {
 		if (!["GET", "HEAD"].includes(req.method) || req.path === "/" || req.path.startsWith("/api/")) return next();
 		let decoded;
@@ -193,7 +199,11 @@ function createCleanUrlMiddleware(publicPath, { catchAllRoots, fsModule = fs, pa
 		if (segments.some((segment) => segment.startsWith(".")) || pathModule.extname(segments.at(-1)) !== "") return next();
 		const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
 		// An encoded separator is not a path separator, so it never names a page file.
-		if (!/%(?:2f|5c)/iu.test(req.path) && isFileInside(root, pathModule.resolve(root, `.${pagePath}.html`), { fsModule, pathModule })) {
+		const resolved = pathModule.resolve(root, `.${pagePath}.html`);
+		const hasHtmlPage = htmlFiles
+			? resolved.startsWith(`${root}${pathModule.sep}`) && htmlFiles.has(resolved)
+			: isFileInside(root, resolved, { fsModule, pathModule });
+		if (!/%(?:2f|5c)/iu.test(req.path) && hasHtmlPage) {
 			req.url = `${encodeURI(pagePath)}.html${query}`;
 			return next();
 		}
@@ -270,7 +280,7 @@ function registerStaticExportServing(app, {
 
 	app.use(rejectRetiredControlPlaneRoute);
 	app.use(createCleanUrlMiddleware(publicPath, { fsModule, pathModule }));
-	app.use(createPrecompressedMiddleware(publicPath));
+	app.use(createPrecompressedMiddleware(publicPath, { fsModule, pathModule }));
 	app.use(expressImpl.static(publicPath, {
 		setHeaders: (res, filePath) => setStaticCacheHeaders(res, filePath, pathModule.resolve(publicPath)),
 	}));
@@ -288,6 +298,7 @@ module.exports = {
 	FALLBACK_HTML,
 	createCleanUrlMiddleware,
 	findCatchAllRoots,
+	indexHtmlPages,
 	isRetiredControlPlanePath,
 	rejectRetiredControlPlaneRoute,
 	buildPreloadLinkHeader,

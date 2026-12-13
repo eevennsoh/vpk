@@ -5,7 +5,11 @@
 
 import { createContext, use, type ComponentProps, type ReactNode } from "react";
 
+import AttachmentIcon from "@atlaskit/icon/core/attachment";
+import CheckCircleIcon from "@atlaskit/icon/core/check-circle";
+import ChevronDownIcon from "@atlaskit/icon/core/chevron-down";
 import DragHandleVerticalIcon from "@atlaskit/icon/core/drag-handle-vertical";
+import RadioUncheckedIcon from "@atlaskit/icon/core/radio-unchecked";
 import StrokeWeightLargeIcon from "@atlaskit/icon/core/stroke-weight-large";
 import { motion, type Variants } from "motion/react";
 
@@ -24,12 +28,6 @@ import {
 	TraceTitle,
 	type TraceLineProps,
 } from "@/components/ui/trace";
-import {
-	ChevronDownIcon,
-	CircleCheckIcon,
-	CircleIcon,
-	PaperclipIcon,
-} from "@/components/ui/vpk-icons";
 import { cn } from "@/lib/utils";
 
 export interface QueueMessagePart {
@@ -145,7 +143,9 @@ export const QueueItemIndicator = ({ completed = false, className, children, ...
 	if (variant === "inline") {
 		return (
 			<TraceIcon className={className} {...props}>
-				{children ?? (completed ? <CircleCheckIcon label="" /> : <CircleIcon label="" />)}
+				{children ?? (completed
+					? <Icon className="shrink-0" render={<CheckCircleIcon label="" size="medium" spacing="none" />} />
+					: <Icon className="shrink-0" render={<RadioUncheckedIcon label="" size="medium" spacing="none" />} />)}
 			</TraceIcon>
 		);
 	}
@@ -225,7 +225,7 @@ export type QueueItemFileProps = ComponentProps<"span">;
 
 export const QueueItemFile = ({ children, className, ...props }: QueueItemFileProps) => (
 	<span className={cn("flex items-center gap-1 rounded border bg-muted px-2 py-1 text-xs", className)} {...props}>
-		<PaperclipIcon size={12} />
+		<Icon className="shrink-0" render={<AttachmentIcon label="" size="small" spacing="none" />} />
 		<span className="max-w-[100px] truncate">{children}</span>
 	</span>
 );
@@ -317,7 +317,10 @@ export const QueueSectionLabel = ({ count, label, icon, className, ...props }: Q
 
 	return (
 		<span className={cn("flex items-center gap-2", className)} {...props}>
-			<ChevronDownIcon className="size-3 transition-transform group-data-[state=closed]:-rotate-90" size={12} />
+			<Icon
+				className="size-3 shrink-0 transition-transform group-data-[state=closed]:-rotate-90"
+				render={<ChevronDownIcon label="" size="small" spacing="none" />}
+			/>
 			{icon}
 			<span>
 				{count} {label}

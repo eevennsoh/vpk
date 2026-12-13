@@ -6,8 +6,6 @@ import { useCallback, useState } from "react";
 import { useInstantTransition } from "motion/react";
 
 import { RovoChatProvider } from "@/app/contexts/context-rovo-chat";
-import { ROVO_DIRECTORY_AGENT_PROFILES } from "@/app/data/directory/agents";
-import { DEFAULT_SKILLS } from "@/app/data/directory/skills";
 import { useDesignVariants } from "@/components/hooks/use-design-variants";
 import { MountOnFirstUse } from "@/components/projects/shared/components/mount-on-first-use";
 import type { AgentSessionItem } from "@/components/blocks/agent-session";
@@ -25,11 +23,11 @@ import {
 	type PulseLooseWork,
 } from "@/components/blocks/jira-kanban/experimental/pulse/types";
 import { linkJiraKanbanAgentSession, moveJiraKanbanAgentSession, unlinkJiraKanbanAgentSession } from "@/components/blocks/jira-kanban/state";
-import {
-	useJiraListRowFlashSource,
-	type JiraListAssignedAgent,
-	type JiraListInsertion,
-} from "@/components/blocks/jira-list";
+import { useJiraListRowFlashSource } from "@/components/blocks/jira-list/jira-list-row-flash";
+import type {
+	JiraListAssignedAgent,
+	JiraListInsertion,
+} from "@/components/blocks/jira-list/jira-list-types";
 
 import { HeaderLanyards } from "@/components/projects/shared/components/eu26-header-lanyards";
 import { statusVariant } from "@/components/blocks/jira-work-item/team-eu26/components/detail-field-editor-data";
@@ -50,7 +48,6 @@ import {
 } from "@/components/projects/jira/lib/jira-tab-model";
 import AppLayout from "@/components/projects/page";
 import { cn } from "@/lib/utils";
-import { JiraTeamEu26List } from "./components/jira-team-eu26-list";
 
 import { renderJiraTeamEu26AgentActivityIndicator } from "./data/agent-activity-indicators";
 import { JIRA_TEAM_EU26_BOARD_AGENTS } from "@/components/projects/jira-team-eu26/data/presentation-board";
@@ -78,6 +75,10 @@ import {
 
 const AgentsDirectoryDialog = dynamic(() => import("@/components/blocks/agent-directory").then((module) => module.AgentsDirectoryDialog));
 const SkillDirectoryDialog = dynamic(() => import("@/components/blocks/skill-directory").then((module) => module.SkillDirectoryDialog));
+const JiraTeamEu26List = dynamic(
+	() => import("./components/jira-team-eu26-list").then((module) => module.JiraTeamEu26List),
+	{ ssr: false },
+);
 
 const JIRA_TEAM_EU26_TABS = getJiraTabs(false);
 const JIRA_TEAM_EU26_DEFAULT_TAB_LABEL = getJiraWorkItemsTabLabel(JIRA_TEAM_EU26_TABS);
@@ -503,7 +504,6 @@ function JiraTeamEu26App(): React.ReactElement {
 			</span>
 			<MountOnFirstUse active={agentsDirectoryOpen}>
 				<AgentsDirectoryDialog
-					agents={ROVO_DIRECTORY_AGENT_PROFILES}
 					onCreateAgent={() => router.push("/studio")}
 					onOpenChange={setAgentsDirectoryOpen}
 					onSelectAgent={() => setAgentsDirectoryOpen(false)}
@@ -515,7 +515,6 @@ function JiraTeamEu26App(): React.ReactElement {
 					onCreateSkill={() => router.push("/skills")}
 					onOpenChange={setSkillDirectoryOpen}
 					open={skillDirectoryOpen}
-					skills={DEFAULT_SKILLS}
 				/>
 			</MountOnFirstUse>
 			<JgpRovoOverlay

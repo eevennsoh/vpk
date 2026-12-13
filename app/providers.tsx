@@ -1,7 +1,7 @@
 "use client";
 
 import { MotionConfig } from "motion/react";
-import { ThemeWrapper } from "@/components/utils/theme-wrapper";
+import { ThemeWrapper } from "@/components/utils/theme-context";
 import { SlauthSessionWatcher } from "@/components/utils/slauth-session-watcher";
 import { UserInvalidSync } from "@/components/utils/user-invalid-sync";
 import { SidebarProvider } from "@/app/contexts/context-sidebar";

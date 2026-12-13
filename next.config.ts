@@ -70,11 +70,24 @@ const nextConfig: NextConfig = {
 		// TypeScript 6 compatibility API for tsconfig paths and plugin support.
 		useTypeScriptCli: false,
 		// Rewrite named barrel imports to deep paths at build time so only the
-		// used symbols ship to the client. recharts (~86 files) and the motion
-		// package (~175 files) are NOT in Next's default optimizePackageImports
-		// list (the older framer-motion was); date-fns benefits too. Preserves
-		// types and autocomplete with zero source changes.
-		optimizePackageImports: ["recharts", "motion/react", "date-fns"],
+		// used symbols ship to the client. recharts (~86 files), the motion
+		// packages (~175 files), d3 submodules, @dnd-kit, and @atlaskit/tokens
+		// are NOT in Next's default optimizePackageImports list; date-fns
+		// benefits too. Preserves types and autocomplete with zero source changes.
+		optimizePackageImports: [
+			"recharts",
+			"motion/react",
+			"motion",
+			"date-fns",
+			"d3-shape",
+			"d3-scale",
+			"d3-array",
+			"d3-geo",
+			"d3-sankey",
+			"@dnd-kit/core",
+			"@dnd-kit/sortable",
+			"@atlaskit/tokens",
+		],
 		// The custom `webpack` hook below would otherwise switch the build to the main process;
 		// the build worker keeps webpack's memory out of it, as before the hook existed.
 		webpackBuildWorker: true,
@@ -120,7 +133,7 @@ const nextConfig: NextConfig = {
 					enforce: true,
 					name: "ui-primitives",
 					priority: 30,
-					test: /[\\/](?:components[\\/](?:ui[\\/](?:button|empty|spinner(?:-bloom)?|select(?:-tags)?|tag|tooltip)|utils[\\/]theme-wrapper)\.tsx|node_modules[\\/](?:class-variance-authority[\\/]dist[\\/]index|clsx[\\/]dist[\\/]clsx)\.mjs)$/,
+					test: /[\\/](?:components[\\/]ui[\\/](?:button|empty|spinner(?:-bloom)?|select(?:-tags)?|tag|tooltip)\.tsx|node_modules[\\/](?:class-variance-authority[\\/]dist[\\/]index|clsx[\\/]dist[\\/]clsx)\.mjs)$/,
 				},
 				logoMaps: { chunks: "all", enforce: true, name: "logo-maps", priority: 30, test: /[\\/]components[\\/]ui[\\/](data[\\/]logo-data\.ts|data[\\/]logo-third-party-(?:data|icons)\.ts|lazy-glyph\.tsx)$/ },
 				// Share modules only across the entries that already use them.

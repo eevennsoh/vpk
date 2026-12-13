@@ -12,6 +12,7 @@ import type { ComponentProps, ReactElement } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { LinkSafetyConfig } from "streamdown";
 import { Streamdown } from "streamdown";
+import "streamdown/styles.css";
 
 const streamdownPlugins = { cjk, code, math, mermaid };
 

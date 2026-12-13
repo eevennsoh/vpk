@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useEffect, useMemo } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerViewport, useMessageScroller } from "@/components/ui/message-scroller";
 import { ChatScrollerItem } from "@/components/projects/shared/components/chat-scroller-item";
 import {
@@ -77,6 +77,66 @@ function AwaitingScrollSync({ awaiting }: Readonly<{ awaiting: boolean }>) {
 	return null;
 }
 
+const TURN_CONTAINER_FIRST_STYLE: CSSProperties = { marginTop: "0" };
+const TURN_CONTAINER_FOLLOWING_STYLE: CSSProperties = { marginTop: "24px" };
+const USER_MESSAGE_CONTAINER_STYLE: CSSProperties = {
+	display: "flex",
+	justifyContent: "flex-end",
+	marginTop: "0",
+};
+const ASSISTANT_MESSAGE_CONTAINER_STYLE: CSSProperties = {
+	display: "flex",
+	justifyContent: "flex-start",
+	marginTop: "0",
+};
+const ASSISTANT_MESSAGE_FOLLOWING_CONTAINER_STYLE: CSSProperties = {
+	display: "flex",
+	justifyContent: "flex-start",
+	marginTop: "24px",
+};
+
+function isUserMessage(message: RovoRenderableUIMessage): boolean {
+	return message.role === "user";
+}
+
+function getTurnContainerClassName(): string {
+	return "w-full";
+}
+
+function getTurnContainerStyle(
+	_turn: ReadonlyArray<RovoRenderableUIMessage>,
+	turnIndex: number,
+): CSSProperties {
+	return turnIndex > 0 ? TURN_CONTAINER_FOLLOWING_STYLE : TURN_CONTAINER_FIRST_STYLE;
+}
+
+function getMessageContainerStyle(
+	message: RovoRenderableUIMessage,
+	messageIndex: number,
+	turn: ReadonlyArray<RovoRenderableUIMessage>,
+): CSSProperties {
+	if (message.role === "user") {
+		return USER_MESSAGE_CONTAINER_STYLE;
+	}
+	const hasPrecedingTurnMessage =
+		messageIndex > 0 &&
+		(turn[messageIndex - 1]?.role === "user" || turn[messageIndex - 1]?.role === "assistant");
+	return hasPrecedingTurnMessage
+		? ASSISTANT_MESSAGE_FOLLOWING_CONTAINER_STYLE
+		: ASSISTANT_MESSAGE_CONTAINER_STYLE;
+}
+
+function renderTurnContainer(
+	turn: ReadonlyArray<RovoRenderableUIMessage>,
+	children: ReactNode,
+): ReactNode {
+	return (
+		<ChatScrollerItem messageId={turn[0]?.id} scrollAnchor={turn[0]?.role === "user"}>
+			{children}
+		</ChatScrollerItem>
+	);
+}
+
 export function ChatMessages({
 	uiMessages,
 	contentClassName,
@@ -129,6 +189,67 @@ export function ChatMessages({
 	});
 
 	const isRequestInFlight = isStreaming || isSubmitPending;
+	const shouldShowFeedback = showFeedbackActions ?? true;
+	const shouldShowSuggestions = showFollowUpSuggestions ?? true;
+	const resolvedRenderWidget = shouldShowWidgetSections ? renderWidget : undefined;
+
+	const contentStyle = useMemo<CSSProperties>(
+		() => ({
+			paddingTop: contentTopPadding,
+			paddingBottom: contentBottomPadding ?? "80px",
+		}),
+		[contentBottomPadding, contentTopPadding],
+	);
+
+	const messageChildren = useMemo(
+		() => (
+			<>
+				<ThreadMessage.Widget position="before-content" />
+				{/* Agent text first; chain-of-thought / tool calls follow beneath it. */}
+				<ThreadMessage.Content />
+				<ThreadMessage.Reasoning />
+				<ThreadMessage.ThinkingStatus />
+				{shouldShowFeedback ? <ThreadMessage.Feedback /> : null}
+				{!isPureMode ? (
+					<>
+						<ThreadMessage.Tools />
+						<ThreadMessage.ToolFirstWarning />
+					</>
+				) : null}
+				<ThreadMessage.Sources />
+				{shouldShowSuggestions ? (
+					<ThreadMessage.Suggestions onSuggestionClick={onSuggestedQuestionClick} />
+				) : null}
+				<ThreadMessage.Widget position="after-content" />
+			</>
+		),
+		[isPureMode, onSuggestedQuestionClick, shouldShowFeedback, shouldShowSuggestions],
+	);
+
+	const renderMessage = useCallback(
+		(message: RovoRenderableUIMessage) => (
+			<ThreadMessage.Root
+				message={message}
+				surface="fullscreen"
+				isThinkingLifecycleStreaming={
+					isRequestInFlight && message.id === lastAssistantMessageId
+				}
+				assistantStreamingRenderMode={assistantStreamingRenderMode}
+				onDeleteMessage={onDeleteMessage}
+				renderWidget={resolvedRenderWidget}
+			>
+				{messageChildren}
+			</ThreadMessage.Root>
+		),
+		[
+			assistantStreamingRenderMode,
+			isRequestInFlight,
+			lastAssistantMessageId,
+			messageChildren,
+			onDeleteMessage,
+			resolvedRenderWidget,
+		],
+	);
 
 	return (
 		<MessageScroller
@@ -142,77 +263,21 @@ export function ChatMessages({
 			<MessageScrollerViewport>
 				<MessageScrollerContent
 					className={cn("flex w-full shrink-0 flex-col gap-6 p-3", contentClassName)}
-					style={{
-						paddingTop: contentTopPadding,
-						paddingBottom: contentBottomPadding ?? "80px",
-					}}
+					style={contentStyle}
 				>
 					{renderableMessages.length === 0 ? (
 						<ChatScrollerItem>{renderEmptyState?.() ?? null}</ChatScrollerItem>
 					) : (
 						<MessageTurns
-							renderTurnContainer={(turn, children) => (
-								<ChatScrollerItem messageId={turn[0]?.id} scrollAnchor={turn[0]?.role === "user"}>
-									{children}
-								</ChatScrollerItem>
-							)}
-							isUserMessage={(message) => message.role === "user"}
-							getTurnContainerClassName={() => "w-full"}
-							getTurnContainerStyle={(_turn, turnIndex) => ({
-								marginTop: turnIndex > 0 ? "24px" : "0",
-							})}
-							getMessageContainerStyle={(message, messageIndex, turn) => {
-								return {
-									display: "flex",
-									justifyContent: message.role === "user" ? "flex-end" : "flex-start",
-									marginTop:
-										message.role === "assistant" &&
-										messageIndex > 0 &&
-										(
-											turn[messageIndex - 1]?.role === "user" ||
-											turn[messageIndex - 1]?.role === "assistant"
-										)
-											? "24px"
-											: "0",
-								};
-							}}
+							renderTurnContainer={renderTurnContainer}
+							isUserMessage={isUserMessage}
+							getTurnContainerClassName={getTurnContainerClassName}
+							getTurnContainerStyle={getTurnContainerStyle}
+							getMessageContainerStyle={getMessageContainerStyle}
 							latestTurnClassName={turnEnterClassName}
 							latestTurnDataAttribute="data-rovo-latest-turn"
 							messages={renderableMessages}
-							renderMessage={(message) => {
-								const shouldShowFeedback = showFeedbackActions ?? true;
-								const shouldShowSuggestions = showFollowUpSuggestions ?? true;
-								return (
-									<ThreadMessage.Root
-										message={message}
-										surface="fullscreen"
-										isThinkingLifecycleStreaming={
-											isRequestInFlight && message.id === lastAssistantMessageId
-										}
-										assistantStreamingRenderMode={assistantStreamingRenderMode}
-										onDeleteMessage={onDeleteMessage}
-										renderWidget={shouldShowWidgetSections ? renderWidget : undefined}
-									>
-										<ThreadMessage.Widget position="before-content" />
-										{/* Agent text first; chain-of-thought / tool calls follow beneath it. */}
-										<ThreadMessage.Content />
-										<ThreadMessage.Reasoning />
-										<ThreadMessage.ThinkingStatus />
-										{shouldShowFeedback ? <ThreadMessage.Feedback /> : null}
-										{!isPureMode ? (
-											<>
-												<ThreadMessage.Tools />
-												<ThreadMessage.ToolFirstWarning />
-											</>
-										) : null}
-										<ThreadMessage.Sources />
-										{shouldShowSuggestions ? (
-											<ThreadMessage.Suggestions onSuggestionClick={onSuggestedQuestionClick} />
-										) : null}
-										<ThreadMessage.Widget position="after-content" />
-									</ThreadMessage.Root>
-								);
-							}}
+							renderMessage={renderMessage}
 						/>
 					)}
 					{indicator.shouldShowPreloader ? (

@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 import { mermaid } from "@streamdown/mermaid";
 import { Streamdown } from "streamdown";
+import "streamdown/styles.css";
 
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";

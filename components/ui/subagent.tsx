@@ -19,7 +19,9 @@ import {
 	type TraceCollapsibleTriggerProps,
 	type TraceLineProps,
 } from "@/components/ui/trace"
-import { BotIcon, CircleCheckIcon } from "@/components/ui/vpk-icons"
+import AiBotIcon from "@atlaskit/icon-lab/core/ai-bot"
+import CheckCircleIcon from "@atlaskit/icon/core/check-circle"
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 export type AgentProps = React.ComponentProps<"div"> & {
@@ -64,7 +66,7 @@ function AgentHeader({
 }: Readonly<AgentHeaderProps>) {
 	const line = (
 		<TraceLine status={status}>
-			<TraceIcon>{icon ?? <BotIcon label="" />}</TraceIcon>
+			<TraceIcon>{icon ?? <Icon className="shrink-0" render={<AiBotIcon label="" size="medium" spacing="none" />} />}</TraceIcon>
 			<TraceTitle>{name}</TraceTitle>
 			{model ? (
 				<Badge variant="neutral" className="shrink-0 font-mono">
@@ -127,7 +129,7 @@ function AgentTool({ tool, value: _value, icon, output, children, ...props }: Re
 	const description = typeof tool?.description === "string" ? tool.description : "No description"
 	const line = (
 		<TraceLine data-slot="agent-tool" {...props}>
-			<TraceIcon>{icon ?? <CircleCheckIcon label="" />}</TraceIcon>
+			<TraceIcon>{icon ?? <Icon className="shrink-0" render={<CheckCircleIcon label="" size="medium" spacing="none" />} />}</TraceIcon>
 			<TraceTitle>{children ?? description}</TraceTitle>
 		</TraceLine>
 	)

@@ -193,27 +193,31 @@ test("Rovo app empty state renders selected custom agent profile and starters", 
 });
 
 test("Rovo app empty state keeps directory autocomplete rows below the composer", () => {
+	const DIRECTORY_ROWS_SOURCE = fs.readFileSync(
+		path.join(__dirname, "rovo-app-directory-autocomplete-rows.tsx"),
+		"utf8",
+	);
 	assert.doesNotMatch(CORE_MESSAGES_SOURCE, /function RovoAppDirectoryAutocompleteRows/u);
 	assert.doesNotMatch(CORE_MESSAGES_SOURCE, /directoryAutocompleteState\?: DirectoryAutocompleteState \| null;/u);
 	assert.doesNotMatch(CORE_MESSAGES_SOURCE, /onDirectoryAutocompleteActiveChange\?: \(index: number\) => void;/u);
 	assert.match(CORE_MESSAGES_SOURCE, /hideCustomAgentStarters\?: boolean;/u);
 	assert.match(CORE_MESSAGES_SOURCE, /hideCustomAgentStarters = false/u);
 	assert.match(EMPTY_STATE_SOURCE, /hideStarters=\{hideCustomAgentStarters\}/u);
-	assert.match(SHELL_SOURCE, /import \{ Kbd \} from "@\/components\/ui\/kbd";/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /import \{ Kbd \} from "@\/components\/ui\/kbd";/u);
 	assert.doesNotMatch(SHELL_SOURCE, /import \{ ReturnIcon \} from "@\/components\/ui\/vpk-icons";/u);
 	assert.match(SHELL_SOURCE, /import type \{ ComposerDirectoryAutocompleteController \} from "@\/components\/ui-custom\/rich-text-editor";/u);
-	assert.match(SHELL_SOURCE, /function RovoAppDirectoryAutocompleteRows/u);
-	assert.match(SHELL_SOURCE, /useWideLayout \? "grid-cols-2 gap-x-6" : "grid-cols-1"/u);
-	assert.match(SHELL_SOURCE, /state\.matches\.map/u);
-	assert.doesNotMatch(SHELL_SOURCE, /const active = state\.activeIndex === index;/u);
-	assert.doesNotMatch(SHELL_SOURCE, /active=\{active\}/u);
-	assert.match(SHELL_SOURCE, /shortcut=\{<RovoAppDirectoryAutocompleteShortcut index=\{index\} \/>\}/u);
-	assert.match(SHELL_SOURCE, /onClick=\{\(\) => onSelect\?\.\(index\)\}/u);
-	assert.doesNotMatch(SHELL_SOURCE, /onMouseEnter=\{\(\) => onActiveChange\?\.\(index\)\}/u);
-	assert.doesNotMatch(SHELL_SOURCE, /onFocus=\{\(\) => onActiveChange\?\.\(index\)\}/u);
-	assert.match(SHELL_SOURCE, /<RichTextMentionVisualMark/u);
-	assert.doesNotMatch(SHELL_SOURCE, /<ReturnIcon className="size-3\.5 text-icon-subtlest" \/>/u);
-	assert.match(SHELL_SOURCE, /⌘\{index \+ 1\}/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /export function RovoAppDirectoryAutocompleteRows/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /useWideLayout \? "grid-cols-2 gap-x-6" : "grid-cols-1"/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /state\.matches\.map/u);
+	assert.doesNotMatch(DIRECTORY_ROWS_SOURCE, /const active = state\.activeIndex === index;/u);
+	assert.doesNotMatch(DIRECTORY_ROWS_SOURCE, /active=\{active\}/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /shortcut=\{<RovoAppDirectoryAutocompleteShortcut index=\{index\} \/>\}/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /onClick=\{\(\) => onSelect\?\.\(index\)\}/u);
+	assert.doesNotMatch(DIRECTORY_ROWS_SOURCE, /onMouseEnter=\{\(\) => onActiveChange\?\.\(index\)\}/u);
+	assert.doesNotMatch(DIRECTORY_ROWS_SOURCE, /onFocus=\{\(\) => onActiveChange\?\.\(index\)\}/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /<RichTextMentionVisualMark/u);
+	assert.doesNotMatch(DIRECTORY_ROWS_SOURCE, /<ReturnIcon className="size-3\.5 text-icon-subtlest" \/>/u);
+	assert.match(DIRECTORY_ROWS_SOURCE, /⌘\{index \+ 1\}/u);
 	assert.match(SHELL_SOURCE, /<motion\.div[\s\S]*className="relative overflow-visible"[\s\S]*<RovoAppComposer[\s\S]*\/>[\s\S]*<RovoAppDirectoryAutocompleteRows/u);
 	assert.match(SHELL_SOURCE, /className="absolute inset-x-0 top-full z-20 mt-6"/u);
 	assert.match(SHELL_SOURCE, /state=\{directoryAutocompleteState\}/u);

@@ -3,7 +3,12 @@
 // oxlint-disable react-doctor/no-multi-comp -- Plan parts are one compound component on Trace.
 
 import * as React from "react"
+import CheckCircleIcon from "@atlaskit/icon/core/check-circle"
+import RadioCheckedIcon from "@atlaskit/icon/core/radio-checked"
+import RadioUncheckedIcon from "@atlaskit/icon/core/radio-unchecked"
+import RoadmapIcon from "@atlaskit/icon/core/roadmap"
 
+import { Icon } from "@/components/ui/icon"
 import {
 	Trace,
 	TraceCollapsible,
@@ -15,12 +20,6 @@ import {
 	TraceTitle,
 	type TraceCollapsibleProps,
 } from "@/components/ui/trace"
-import {
-	CircleCheckIcon,
-	CircleDotIcon,
-	CircleIcon,
-	RouteIcon,
-} from "@/components/ui/vpk-icons"
 import { cn } from "@/lib/utils"
 
 /**
@@ -69,7 +68,7 @@ export type PlanIconProps = React.ComponentProps<typeof TraceIcon>
 function PlanIcon({ children, ...props }: Readonly<PlanIconProps>) {
 	return (
 		<TraceIcon data-slot="plan-icon" {...props}>
-			{children ?? <RouteIcon label="" />}
+			{children ?? <Icon className="shrink-0" render={<RoadmapIcon label="" size="medium" spacing="none" />} />}
 		</TraceIcon>
 	)
 }
@@ -111,11 +110,17 @@ export type PlanStepProps = Omit<React.ComponentProps<typeof TraceLine>, "status
 	status: PlanStepStatus
 }
 
+type PlanStepGlyph = React.ComponentType<{
+	label: string
+	size?: "small" | "medium"
+	spacing?: "none" | "default"
+}>
+
 const PLAN_STEP_ICONS = {
-	done: CircleCheckIcon,
-	running: CircleDotIcon,
-	pending: CircleIcon,
-} satisfies Record<PlanStepStatus, React.ComponentType<{ label: string }>>
+	done: CheckCircleIcon as PlanStepGlyph,
+	running: RadioCheckedIcon as PlanStepGlyph,
+	pending: RadioUncheckedIcon as PlanStepGlyph,
+} satisfies Record<PlanStepStatus, PlanStepGlyph>
 
 function PlanStep({ status, children, ...props }: Readonly<PlanStepProps>) {
 	const isStreaming = usePlanStreaming()
@@ -125,7 +130,7 @@ function PlanStep({ status, children, ...props }: Readonly<PlanStepProps>) {
 	return (
 		<TraceLine data-slot="plan-step" data-step-status={status} status={lineStatus} {...props}>
 			<TraceIcon>
-				<StepIcon label="" />
+				<Icon className="shrink-0" render={<StepIcon label="" size="medium" spacing="none" />} />
 			</TraceIcon>
 			<TraceTitle>{children}</TraceTitle>
 		</TraceLine>

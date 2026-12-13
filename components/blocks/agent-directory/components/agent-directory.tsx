@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import CrossIcon from "@atlaskit/icon/core/cross";
 
+import { ROVO_DIRECTORY_AGENT_PROFILES } from "@/app/data/directory/agents";
 import {
 	AgentBrowserDialog,
 	type AgentBrowserAgent,
@@ -29,7 +30,7 @@ export type AgentsDirectoryTemplateBuildOptions = AgentBrowserTemplateBuildOptio
 export type AgentsDirectoryTemplateBuildResult = AgentBrowserTemplateBuildResult;
 
 export interface AgentsDirectoryDialogProps {
-	agents: readonly AgentsDirectoryAgent[];
+	agents?: readonly AgentsDirectoryAgent[];
 	onCreateAgent?: () => void;
 	onSelectAgent?: (agent: AgentsDirectoryAgent) => void;
 	onSelectTemplateAgent?: (agent: AgentsDirectoryTemplateAgent) => void;
@@ -87,7 +88,7 @@ function mergeDirectoryAgents({
 }
 
 export function AgentsDirectoryDialog({
-	agents,
+	agents = ROVO_DIRECTORY_AGENT_PROFILES,
 	onCreateAgent,
 	onSelectAgent,
 	onSelectTemplateAgent,

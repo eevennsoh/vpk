@@ -9,6 +9,10 @@ import {
 } from "react";
 
 import LiquidGlass from "@/components/website/demos/visual/shaders/liquid-glass";
+import {
+	DOTGOTHIC16_GOOGLE_FONT_HREF,
+	useGoogleFontsStylesheet,
+} from "@/components/utils/google-fonts-stylesheet";
 import { cn } from "@/lib/utils";
 
 import {
@@ -63,6 +67,7 @@ export function GlassTabs<TValue extends string>({
 	onShellStretchChange,
 	onParentMagnetChange,
 }: Readonly<GlassTabsProps<TValue>>) {
+	useGoogleFontsStylesheet(DOTGOTHIC16_GOOGLE_FONT_HREF);
 	const [isFocusVisibleWithin, setIsFocusVisibleWithin] = useState(false);
 	const {
 		containerRef,

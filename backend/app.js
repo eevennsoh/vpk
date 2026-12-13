@@ -2,6 +2,9 @@ const express = require("express");
 const { describeAtlassianSiteHostsProblem } = require("./lib/jira-query-inputs");
 const { createLocalFolderRouter } = require("./routes/local-folder");
 const {
+	registerApiCompressionMiddleware,
+} = require("./middleware/api-compression");
+const {
 	registerBodyLimitMiddleware,
 } = require("./middleware/body-limits");
 const {
@@ -80,6 +83,7 @@ function createBackendApp(dependencies = {}, options = {}) {
 		createCallerIdentity = createCallerIdentityMiddleware,
 		createRuntimeAdmin = createRuntimeAdminControls,
 		registerAiCostRateLimit = registerAiCostRateLimitMiddleware,
+		registerApiCompression = registerApiCompressionMiddleware,
 		registerBodyLimit = registerBodyLimitMiddleware,
 		registerRoutes = registerBackendAppRoutes,
 		registerSecurity = registerSecurityMiddleware,
@@ -96,6 +100,7 @@ function createBackendApp(dependencies = {}, options = {}) {
 
 	registerAiCostRateLimit(app);
 	registerBodyLimit(app, { expressImpl });
+	registerApiCompression(app);
 
 	logger.log("[STARTUP] Middleware configured");
 	const atlassianSiteHostsProblem = describeAtlassianSiteHostsProblem();

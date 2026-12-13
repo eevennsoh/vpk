@@ -16,13 +16,14 @@ async function loadWebsiteHeaderHarness() {
 				import { ThemeWrapper } from "./components/utils/theme-wrapper.tsx";
 				import { WebsiteHeader } from "./components/website/website-header.tsx";
 
-				export function renderHeader() {
+				export function renderHeader(lastUpdatedAt?: string | null) {
 					return renderToString(
 						React.createElement(
 							ThemeWrapper,
 							null,
 							React.createElement(WebsiteHeader, {
 								packageName: "@vpk",
+								lastUpdatedAt,
 								leftContent: React.createElement("div", null, "tabs"),
 							}),
 						),
@@ -51,6 +52,13 @@ test("WebsiteHeader keeps the sticky docs navigation above preview content", asy
 	const markup = harness.renderHeader();
 
 	assert.match(markup, /<header class="sticky top-0 z-20 flex h-14 items-center border-b border-border bg-surface">/);
+});
+
+test("WebsiteHeader renders the Updated badge during SSR to prevent CLS and delayed LCP", async () => {
+	const harness = await loadWebsiteHeaderHarness();
+	const markup = harness.renderHeader("2026-12-12T09:32:00Z");
+
+	assert.match(markup, /Updated Dec 12, 2026, 9:32 AM UTC/);
 });
 
 test("CategoryTabs masks tight horizontal overflow without fading the start edge", () => {

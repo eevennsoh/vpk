@@ -32,7 +32,7 @@ const MOCK_MODULES = new Map([
 		`,
 	],
 	[
-		"@/components/blocks/conversation-starter",
+		"@/components/blocks/conversation-starter/starter-icons",
 		`
 			export const DEFAULT_STARTER_ICON = "ai-chat";
 			export function getStarterIcon(key) {
@@ -83,6 +83,7 @@ async function loadSessionAgentEntryModule() {
 					buildSessionAgentProfileFromResult,
 					createSessionAgentEntryFromResult,
 					getStudioSessionAgentDisplayName,
+					loadGeneratedCatalogRepairer,
 					normalizeSessionAgentResult,
 				} from "@/components/projects/rovo-core/lib/agent-records/session-agent-entry";
 				export {
@@ -182,7 +183,9 @@ test("normalizes legacy names and starter variants into display-ready results", 
 test("creates session entries with suffixed identities, repaired catalog fields, and stable avatars", async () => {
 	const {
 		createSessionAgentEntryFromResult,
+		loadGeneratedCatalogRepairer,
 	} = await modulePromise;
+	await loadGeneratedCatalogRepairer();
 	const originalNow = Date.now;
 	Date.now = () => 1_700_000_000_001;
 	try {

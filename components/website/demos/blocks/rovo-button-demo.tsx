@@ -9,13 +9,18 @@ import { useSuggestionReview } from "@/components/blocks/jira-suggestion/hooks/u
 import type { RovoButtonDemoVariantId } from "./rovo-button/demo-types";
 import RovoButtonPage from "./rovo-button/page";
 import { useProjectDemoEmbedded } from "../projects/use-project-demo-embedded";
+import { EnsureRovoChatProvider } from "@/components/website/demos/with-rovo-chat-provider";
 
 export default function RovoButtonDemo() {
 	const embedded = useProjectDemoEmbedded();
 	const pathname = usePathname();
 	const embeddedHeight = pathname.startsWith("/components/") ? "parent" : "viewport";
 
-	return <RovoButtonPage embedded={embedded} embeddedHeight={embeddedHeight} />;
+	return (
+		<EnsureRovoChatProvider>
+			<RovoButtonPage embedded={embedded} embeddedHeight={embeddedHeight} />
+		</EnsureRovoChatProvider>
+	);
 }
 
 function RovoButtonExample({ variant }: Readonly<{ variant: RovoButtonDemoVariantId }>) {

@@ -29,8 +29,9 @@ import {
 	type TraceCollapsibleProps,
 	type TraceLineProps,
 } from "@/components/ui/trace"
+import ToolsIcon from "@atlaskit/icon/core/tools"
+import { Icon } from "@/components/ui/icon"
 import { toToolOutputDisplay, toToolValuePreview } from "@/components/ui/tool-value"
-import { WrenchIcon } from "@/components/ui/vpk-icons"
 import { cn } from "@/lib/utils"
 
 export type ToolPart = ToolUIPart | DynamicToolUIPart
@@ -76,7 +77,7 @@ function ToolHeader({ className, leadingIcon, title, label, type, state, toolNam
 	return (
 		<TraceCollapsibleTrigger className={className}>
 			<TraceLine status={status}>
-				<TraceIcon>{leadingIcon ?? <WrenchIcon label="" />}</TraceIcon>
+				<TraceIcon>{leadingIcon ?? <Icon className="shrink-0" render={<ToolsIcon label="" size="medium" spacing="none" />} />}</TraceIcon>
 				<TraceTitle>{label ?? `${verb} ${name}`}</TraceTitle>
 			</TraceLine>
 		</TraceCollapsibleTrigger>

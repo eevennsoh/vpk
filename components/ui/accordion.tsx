@@ -1,8 +1,10 @@
 "use client"
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
+import ChevronDownIcon from "@atlaskit/icon/core/chevron-down"
+import ChevronUpIcon from "@atlaskit/icon/core/chevron-up"
 
-import { ChevronDownIcon, ChevronUpIcon } from "@/components/ui/vpk-icons"
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
@@ -41,8 +43,8 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <span data-slot="accordion-trigger-icon" className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"><ChevronDownIcon size="small" /></span>
-        <span data-slot="accordion-trigger-icon" className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"><ChevronUpIcon size="small" /></span>
+        <span data-slot="accordion-trigger-icon" className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"><Icon className="shrink-0" render={<ChevronDownIcon label="" size="small" spacing="none" />} /></span>
+        <span data-slot="accordion-trigger-icon" className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"><Icon className="shrink-0" render={<ChevronUpIcon label="" size="small" spacing="none" />} /></span>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

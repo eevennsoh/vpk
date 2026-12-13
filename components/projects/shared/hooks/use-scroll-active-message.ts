@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { createLatestAnimationFrame } from "@/lib/latest-animation-frame";
 
 /** Distance from a scroll edge, in px, that still counts as being at that edge. */
 const SCROLL_EDGE_TOLERANCE_PX = 10;
@@ -42,6 +43,8 @@ export function resolveScrollActiveMessageId(
 	for (const message of messages) {
 		if (message.node.getBoundingClientRect().top <= activeLine) {
 			activeId = message.id;
+		} else {
+			break;
 		}
 	}
 	return activeId;
@@ -72,14 +75,29 @@ export function useScrollActiveMessage({
 		const scrollElement = scrollRef.current;
 		if (!scrollElement) return;
 
-		function handleScroll() {
+		function resolveActiveMessage() {
 			const container = scrollRef.current;
 			if (!container) return;
-			onActiveChangeRef.current(resolveScrollActiveMessageId(container, getMessages(container), { snapToEnd, fallback }));
+			onActiveChangeRef.current(
+				resolveScrollActiveMessageId(container, getMessages(container), { snapToEnd, fallback }),
+			);
 		}
 
-		handleScroll();
+		const scrollFrame = createLatestAnimationFrame<null>({
+			requestFrame: (callback) => window.requestAnimationFrame(callback),
+			cancelFrame: (id) => window.cancelAnimationFrame(id),
+			onFrame: resolveActiveMessage,
+		});
+
+		function handleScroll() {
+			scrollFrame.schedule(null);
+		}
+
+		resolveActiveMessage();
 		scrollElement.addEventListener("scroll", handleScroll, { passive: true });
-		return () => scrollElement.removeEventListener("scroll", handleScroll);
+		return () => {
+			scrollFrame.dispose();
+			scrollElement.removeEventListener("scroll", handleScroll);
+		};
 	}, [fallback, getMessages, scrollRef, snapToEnd]);
 }

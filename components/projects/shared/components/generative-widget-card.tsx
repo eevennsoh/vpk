@@ -192,7 +192,7 @@ function getBodySpecificFooterActions({
 		return [];
 	}
 
-	const sceneJson = JSON.stringify(bodyWidget.body.scene, null, 2);
+	const { scene } = bodyWidget.body;
 	const filename = `${slugifyFilename(metadata.title, "diagram")}.excalidraw`;
 
 	return [
@@ -201,6 +201,7 @@ function getBodySpecificFooterActions({
 			variant="outline"
 			className="h-8 min-w-0 flex-shrink-0 px-3 text-sm sm:min-w-[117px]"
 			onClick={() => {
+				const sceneJson = JSON.stringify(scene, null, 2);
 				downloadBlob(
 					new Blob([sceneJson], { type: "application/json" }),
 					filename,
@@ -214,7 +215,10 @@ function getBodySpecificFooterActions({
 			key="copy-excalidraw-json"
 			variant="outline"
 			className="h-8 min-w-0 flex-shrink-0 px-3 text-sm sm:min-w-[117px]"
-			onClick={() => void navigator.clipboard.writeText(sceneJson)}
+			onClick={() => {
+				const sceneJson = JSON.stringify(scene, null, 2);
+				void navigator.clipboard.writeText(sceneJson);
+			}}
 			type="button"
 		>
 			Copy JSON
@@ -319,6 +323,13 @@ function GenerativeWidgetCardShell({
 		bodyWidget,
 		metadata,
 	});
+	const cardSpecOverride = useMemo(
+		() =>
+			!previewMode && bodyWidget.body.kind === "json-render"
+				? createBodyOnlySpec(bodyWidget)
+				: null,
+		[bodyWidget, previewMode],
+	);
 	const shouldAnimateDistortion =
 		!previewMode &&
 		bodyWidget.body.kind === "json-render" &&
@@ -369,11 +380,7 @@ function GenerativeWidgetCardShell({
 						summary={bodyWidget.summary}
 						progressive={!previewMode && !shouldAnimateDistortion}
 						onStateChange={onStateChange}
-						cardSpecOverride={
-							!previewMode && bodyWidget.body.kind === "json-render"
-								? createBodyOnlySpec(bodyWidget)
-								: null
-						}
+						cardSpecOverride={cardSpecOverride}
 					/>
 				</GenerativeCardContent>
 				<GenerativeCardFooter className="flex-wrap gap-2">

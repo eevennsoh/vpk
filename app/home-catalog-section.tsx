@@ -2,7 +2,7 @@
 
 // oxlint-disable react-doctor/iframe-missing-sandbox -- These iframes render first-party internal preview routes; same-origin is required for Next dev assets and theme messaging.
 
-import { useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import ChevronDownIcon from "@atlaskit/icon/core/chevron-down";
 import {
 	compareHomeCatalogEntriesByLastUpdated,
@@ -61,6 +61,13 @@ export function HomeCatalogSection({
 }: Readonly<HomeCatalogSectionProps>) {
 	const [catalogSort, setCatalogSort] =
 		useState<HomeCatalogSortOption>("last-updated");
+	const [framesReady, setFramesReady] = useState(false);
+
+	useEffect(() => {
+		startTransition(() => {
+			setFramesReady(true);
+		});
+	}, []);
 
 	const sortedComponentEntries = useMemo(() => {
 		return [
@@ -134,13 +141,15 @@ export function HomeCatalogSection({
 							fillHeight={fillsViewport}
 							deferOffscreen={index > 0}
 						>
-							<iframe
-								src={`${previewHrefPrefix}/${component.slug}?embedded=1`}
-								title={component.name}
-								className="absolute inset-0 h-full w-full border-0"
-								loading={index === 0 ? "eager" : "lazy"}
-								sandbox="allow-same-origin allow-scripts"
-							/>
+							{framesReady ? (
+								<iframe
+									src={`${previewHrefPrefix}/${component.slug}?embedded=1`}
+									title={component.name}
+									className="absolute inset-0 h-full w-full border-0"
+									loading={index === 0 ? "eager" : "lazy"}
+									sandbox="allow-same-origin allow-scripts"
+								/>
+							) : null}
 						</WebsiteCard>
 					))
 				) : (

@@ -3,6 +3,7 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import { useChat } from "@ai-sdk/react";
 import { Streamdown, useIsCodeFenceIncomplete, type ExtraProps } from "streamdown";
+import "streamdown/styles.css";
 
 import { createChat, getMessageText } from "@/lib/ai";
 import { useHighlightedCode } from "@/hooks/use-highlighted-code";

@@ -15,19 +15,29 @@ import type { FileUIPart } from "ai";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, ViewTransition } from "react";
 import dynamic from "next/dynamic";
-import { ArtifactPanel } from "@/components/blocks/artifact";
 import { ChatTimelineNavigator } from "@/components/blocks/chat-timeline/chat-timeline-navigator";
 import { useLazyRef } from "@/lib/use-lazy-ref";
 import type { RovoAgentProfile } from "@/app/data/directory/agents";
 import { CreateButton } from "@/components/blocks/top-navigation/components/create-button";
-import { AgentsDirectoryDialog, type AgentsDirectoryTemplateBuildOptions } from "@/components/blocks/agent-directory";
+import type { AgentsDirectoryTemplateBuildOptions } from "@/components/blocks/agent-directory";
 import { inferAutomationRules } from "@/components/blocks/trigger/data/trigger-catalog";
-import { AGENT_TEMPLATE_CATEGORIES, AgentTemplateDialog, type AgentTemplateAgent } from "@/components/blocks/agent-template";
+import type { AgentTemplateAgent } from "@/components/blocks/agent-template";
 import {
 	DEMO_AGENT_TEMPLATES,
 	DEMO_AGENT_TEMPLATES_SESSION,
 } from "@/components/blocks/agent-template/data/demo-template-agents";
-import { RovoAppBrowserArtifact } from "@/components/projects/rovo-core/components/rovo-app-browser-artifact";
+import {
+	AgentTemplateDialog,
+	AgentsDirectoryDialog,
+	ArtifactPanel,
+	ClickyOverlay,
+	RovoAppBrowserArtifact,
+	RovoCursorOnboardingTour,
+	ScreenAssistantRegionOverlay,
+	SearchSuggestionsPanel,
+} from "@/components/projects/studio/components/studio-app-shell-lazy";
+import { MountOnFirstUse } from "@/components/projects/shared/components/mount-on-first-use";
+import { preloadMessageMarkdownForReply } from "@/components/projects/rovo-core/hooks/use-preload-message-markdown";
 import { RovoAppComposer } from "@/components/projects/studio/components/rovo-app-composer";
 import type { RovoAppEmptyStateHeadingAs } from "@/components/projects/rovo-core/components/rovo-app-empty-state-config";
 import { RovoAppHomeStarterBento } from "@/components/projects/studio/components/rovo-app-home-starter-bento";
@@ -47,7 +57,6 @@ import {
 	RovoAppMessages,
 } from "@/components/projects/studio/components/rovo-app-messages";
 import type { AgentConfigView } from "@/components/projects/studio/lib/studio-main-surface-machine";
-import { RovoCursorOnboardingTour } from "@/components/projects/studio/components/rovo-cursor-onboarding-tour";
 import { useAgentOnboardingTour } from "@/components/projects/studio/hooks/use-agent-onboarding-tour";
 import {
 	RovoAppShellPaneLayoutCore as RovoAppShellPaneLayout,
@@ -115,7 +124,6 @@ import { type DelegationRequest, useRealtimeVoice } from "@/components/projects/
 import { useRovoRealtimeShellBridge } from "@/components/projects/rovo-core/hooks/use-rovo-realtime-shell-bridge";
 import { LeftNavigation } from "@/components/blocks/top-navigation/components/left-navigation";
 import { RightNavigation } from "@/components/blocks/top-navigation/components/right-navigation";
-import SearchSuggestionsPanel from "@/components/blocks/top-navigation/components/search-suggestions-panel";
 import { useTopNavigation } from "@/components/blocks/top-navigation/hooks/use-top-navigation";
 import {
 	TOP_NAV_COLLAPSED_HEADER_PADDING_PX,
@@ -134,8 +142,6 @@ import { SidebarProvider, SidebarResizeHandle } from "@/components/ui/sidebar";
 import { Footer } from "@/components/ui-custom/footer";
 import { useClicky } from "@/components/projects/rovo-core/hooks/use-clicky";
 import { useClickyVoice } from "@/components/projects/studio/hooks/use-clicky-voice";
-import { ClickyOverlay } from "@/components/projects/rovo-core/components/clicky/clicky-overlay";
-import { ScreenAssistantRegionOverlay } from "@/components/screen-assistant/screen-assistant-region-overlay";
 import {
 	activateStudioScreenAssistantTarget,
 	createStudioScreenAssistantSnapshot,
@@ -232,16 +238,9 @@ const STUDIO_LANDING_ENTER_TRANSITION = {
 const STUDIO_LANDING_REDUCED_TRANSITION = {
 	duration: 0.08,
 } as const;
-const STUDIO_LANDING_CONTENT_INITIAL = {
-	opacity: 0,
-	transform: "translateY(8px)",
-} as const;
 const STUDIO_LANDING_CONTENT_VISIBLE = {
 	opacity: 1,
 	transform: "translateY(0px)",
-} as const;
-const STUDIO_LANDING_REDUCED_CONTENT_INITIAL = {
-	opacity: 0,
 } as const;
 const STUDIO_LANDING_REDUCED_CONTENT_VISIBLE = {
 	opacity: 1,
@@ -1060,6 +1059,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	}, []);
 
 	const handleGallerySelect = useCallback((prompt: string, template?: StudioCreationTemplateContext) => {
+		preloadMessageMarkdownForReply();
 		setPrefillText(prompt);
 		setPreviewPrompt(null);
 		creationTemplateRef.current = template ?? null;
@@ -1076,7 +1076,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	// always land the directory on the first template tab ("Planning") for a
 	// predictable entry point, so the cycling tab is intentionally ignored.
 	const handleBrowseAgentsDirectory = useCallback(() => {
-		dispatchMainSurface({ type: "open-directory", category: AGENT_TEMPLATE_CATEGORIES[0].id });
+		dispatchMainSurface({ type: "open-directory", category: HOME_STARTER_DEFAULT_CATEGORY });
 	}, [dispatchMainSurface]);
 
 	// The empty-instructions "start with a template" link opens the same agents
@@ -1129,6 +1129,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 
 	const handleRovoAppSuggestionSelect = useCallback(
 		async (prompt: string) => {
+			preloadMessageMarkdownForReply();
 			const contextDescription = annotationContextRef.current ?? undefined;
 			try {
 				await chat.submitPrompt({
@@ -1849,6 +1850,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 
 	const handleComposerSubmit = useCallback(
 		async ({ files, text }: { files: FileUIPart[]; text: string }) => {
+			preloadMessageMarkdownForReply();
 			const realtimeChat = chatRef.current as RovoAppRealtimeShellAdapter;
 			const trimmedText = text.trim();
 			const isAutomationDiscoveryDemoPrompt = isStudioAutomationDiscoveryDemoPrompt(trimmedText);
@@ -2287,22 +2289,15 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	}, [isDefaultAgentHomeState]);
 	const shouldReduceMotion = useReducedMotion();
 	const shouldReduceStudioLandingMotion = Boolean(shouldReduceMotion);
-	const [landingMotionReady, setLandingMotionReady] = useState(false);
 	const [bentoDismissed, setBentoDismissed] = useState(false);
-	const shouldGateDefaultLandingContent = isDefaultAgentHomeState && !landingMotionReady;
-	const shouldShowDefaultLandingContent = !shouldGateDefaultLandingContent;
-	const shouldShowStudioAgentsSection = isDefaultAgentHomeState && shouldShowDefaultLandingContent;
-	const shouldShowHomeStarterBento = isDefaultAgentHomeState && shouldShowDefaultLandingContent && !bentoDismissed;
-	const shouldShowComposerDock = shouldShowDefaultLandingContent;
+	const shouldShowStudioAgentsSection = isDefaultAgentHomeState;
+	const shouldShowHomeStarterBento = isDefaultAgentHomeState && !bentoDismissed;
 	const shouldShowTimelineNavigator = !showHomeState && !isArtifactOpen && timelineItems.length > 1;
 	const composerPreviewState = resolveRovoAppComposerPlaceholder({
 		defaultPlaceholder: DEFAULT_COMPOSER_PLACEHOLDER,
 		previewPrompt,
 		showHomeState,
 	});
-	const studioLandingMotionInitial = shouldReduceStudioLandingMotion
-		? STUDIO_LANDING_REDUCED_CONTENT_INITIAL
-		: STUDIO_LANDING_CONTENT_INITIAL;
 	const studioLandingMotionVisible = shouldReduceStudioLandingMotion
 		? STUDIO_LANDING_REDUCED_CONTENT_VISIBLE
 		: STUDIO_LANDING_CONTENT_VISIBLE;
@@ -2317,13 +2312,10 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	}, [composerPreviewState.placeholder, prefillText, voiceTranscript]);
 
 	useEffect(() => {
-		if (landingMotionReady || shellSize.width <= 0 || shellSize.height <= 0) {
-			return;
+		if (initialThreadId || visibleMessages.length > 0 || chat.isStreaming) {
+			preloadMessageMarkdownForReply();
 		}
-
-		const frame = requestAnimationFrame(() => setLandingMotionReady(true));
-		return () => cancelAnimationFrame(frame);
-	}, [landingMotionReady, shellSize.height, shellSize.width]);
+	}, [chat.isStreaming, initialThreadId, visibleMessages.length]);
 
 	useEffect(() => {
 		if (showHomeState || !isDefaultHomeSubmitTransition) {
@@ -2578,13 +2570,13 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 		priorityActive: shouldShowAgentConfigPane,
 	});
 	const { shouldSplitArtifactPane, registerArtifactCard, prepareArtifactOpen } = panePresentation;
-	const defaultHomeTopSpacerMeasurementKey = isDefaultAgentHomeState && landingMotionReady ? `${shellSize.width}:${shellSize.height}` : null;
+	const defaultHomeTopSpacerMeasurementKey = isDefaultAgentHomeState && shellSize.width > 0 && shellSize.height > 0 ? `${shellSize.width}:${shellSize.height}` : null;
 	const defaultHomeTopSpacerHeight = defaultHomeTopSpacerMeasurement?.key === defaultHomeTopSpacerMeasurementKey
 		? defaultHomeTopSpacerMeasurement.height
 		: null;
 
 	useLayoutEffect(() => {
-		if (!landingMotionReady || !defaultHomeTopSpacerMeasurementKey || !isDefaultAgentHomeState || shouldSplitArtifactPane || shouldShowAgentConfigPane || defaultHomeTopSpacerHeight !== null) {
+		if (!defaultHomeTopSpacerMeasurementKey || !isDefaultAgentHomeState || shouldSplitArtifactPane || shouldShowAgentConfigPane || defaultHomeTopSpacerHeight !== null) {
 			return;
 		}
 
@@ -2600,7 +2592,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 				height: spacerHeight,
 			});
 		}
-	}, [defaultHomeTopSpacerHeight, defaultHomeTopSpacerMeasurementKey, isDefaultAgentHomeState, landingMotionReady, shouldShowAgentConfigPane, shouldSplitArtifactPane]);
+	}, [defaultHomeTopSpacerHeight, defaultHomeTopSpacerMeasurementKey, isDefaultAgentHomeState, shouldShowAgentConfigPane, shouldSplitArtifactPane]);
 
 	useEffect(() => {
 		if (!isRealtimeActive) {
@@ -2788,7 +2780,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 					pendingArtifactResult={chat.pendingArtifactResult}
 					scrollAnchorMessageId={scrollAnchorMessageId}
 					selectedAgent={selectedAgent}
-					showEmptyState={showHomeState && shouldShowDefaultLandingContent}
+					showEmptyState={showHomeState}
 					shouldSuppressLatestAssistantSuggestions={chat.shouldSuppressLatestAssistantSuggestions}
 					streamingArtifact={chat.streamingArtifact}
 					streamingArtifactMessageId={chat.streamingArtifactMessageId}
@@ -2810,57 +2802,56 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 				templatesDialogOpen={agentTemplateDialog.open || agentDirectoryDialog.open}
 			/>
 
-			{shouldShowComposerDock ? (
-				<div
-					ref={composerDockRef}
-					className={cn(
-						"relative z-10 mx-auto flex min-w-0 w-full flex-col gap-3 overflow-visible",
-						!showHomeState && "sticky bottom-0 bg-background/90 backdrop-blur",
-						isArtifactOpen || shouldShowAgentConfigPane ? "max-w-none px-3" : "max-w-[800px]",
-						// The question/approval card carries a soft 50px-blur shadow that the
-						// home-state scrollport (chatPaneContainer overflow-y-auto) clips on the
-						// left/right/bottom. When a card is shown, reserve room for that blur with
-						// inner padding and bump max-w by the same amount so the card content width
-						// is unchanged. Padding is scoped to the card case so the regular sticky
-						// composer keeps its flush bottom alignment.
-						isShowingDockCard && !(isArtifactOpen || shouldShowAgentConfigPane) && "max-w-[848px] px-6 pb-6",
-					)}
-				>
-					{realtimeStatusMessage ? <div className="px-1 text-text-subtle text-xs">{realtimeStatusMessage}</div> : null}
-					{shouldShowReopenBrowserPreviewControl ? (
-						<div className="flex justify-center px-1">
-							<Button onClick={handleOpenBrowserPreview} size="default" type="button" variant="outline">
-								Reopen browser preview
-							</Button>
-						</div>
-					) : null}
-					<div>
-						{chat.pendingToolApproval && !chat.isStreaming ? <PendingToolApprovalCard key={chat.pendingToolApproval.payload.approvalId} approval={chat.pendingToolApproval} /> : shouldShowQuestionCard && activeQuestionCard ? (
-							<>
-								<ClarificationQuestionCard
-									key={activeQuestionCardKey ?? undefined}
-									questionCard={renderedQuestionCard ?? activeQuestionCard}
-									isSubmitting={submittingQuestionCardKey === (activeQuestionCardKey ?? `${activeQuestionCard.sessionId}:${activeQuestionCard.round}`)}
-									onSubmit={(answers) => {
-										void handleClarificationSubmit(answers);
-									}}
-									onDismiss={() => {
-										dismissQuestionCard();
-										hideQuestionCard();
-									}}
-								/>
-								<QuestionCardShortcutsFooter />
-							</>
-						) : shouldShowApprovalCard && activePendingPlan ? (
+			<div
+				ref={composerDockRef}
+				className={cn(
+					"relative z-10 mx-auto flex min-w-0 w-full flex-col gap-3 overflow-visible",
+					!showHomeState && "sticky bottom-0 bg-background/90 backdrop-blur",
+					isArtifactOpen || shouldShowAgentConfigPane ? "max-w-none px-3" : "max-w-[800px]",
+					// The question/approval card carries a soft 50px-blur shadow that the
+					// home-state scrollport (chatPaneContainer overflow-y-auto) clips on the
+					// left/right/bottom. When a card is shown, reserve room for that blur with
+					// inner padding and bump max-w by the same amount so the card content width
+					// is unchanged. Padding is scoped to the card case so the regular sticky
+					// composer keeps its flush bottom alignment.
+					isShowingDockCard && !(isArtifactOpen || shouldShowAgentConfigPane) && "max-w-[848px] px-6 pb-6",
+				)}
+			>
+				{realtimeStatusMessage ? <div className="px-1 text-text-subtle text-xs">{realtimeStatusMessage}</div> : null}
+				{shouldShowReopenBrowserPreviewControl ? (
+					<div className="flex justify-center px-1">
+						<Button onClick={handleOpenBrowserPreview} size="default" type="button" variant="outline">
+							Reopen browser preview
+						</Button>
+					</div>
+				) : null}
+				<div>
+					{chat.pendingToolApproval && !chat.isStreaming ? <PendingToolApprovalCard key={chat.pendingToolApproval.payload.approvalId} approval={chat.pendingToolApproval} /> : shouldShowQuestionCard && activeQuestionCard ? (
+						<>
+							<ClarificationQuestionCard
+								key={activeQuestionCardKey ?? undefined}
+								questionCard={renderedQuestionCard ?? activeQuestionCard}
+								isSubmitting={submittingQuestionCardKey === (activeQuestionCardKey ?? `${activeQuestionCard.sessionId}:${activeQuestionCard.round}`)}
+								onSubmit={(answers) => {
+									void handleClarificationSubmit(answers);
+								}}
+								onDismiss={() => {
+									dismissQuestionCard();
+									hideQuestionCard();
+								}}
+							/>
+							<QuestionCardShortcutsFooter />
+						</>
+					) : shouldShowApprovalCard && activePendingPlan ? (
 						<>
 							<ApprovalCard key={pendingPlanKey ?? undefined} onDismiss={handleDismissApprovalCard} onSelect={handlePlanApprovalSubmit} isSubmitting={isSubmittingPlanApproval} />
 							<QuestionCardShortcutsFooter escLabel="cancel" />
 						</>
 					) : (
 						<>
-														<motion.div
+							<motion.div
 								animate={showHomeState ? studioLandingMotionVisible : { opacity: 1, transform: "translateY(0px)" }}
-								initial={showHomeState ? studioLandingMotionInitial : false}
+								initial={false}
 								transition={showHomeState ? studioLandingMotionTransition : { duration: 0 }}
 								style={{ willChange: "transform, opacity" }}
 							>
@@ -2909,9 +2900,8 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 							{!showHomeState ? <Footer className="relative z-10" /> : null}
 						</>
 					)}
-					</div>
 				</div>
-			) : null}
+			</div>
 		</>
 	);
 
@@ -2974,7 +2964,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 			{shouldShowStudioAgentsSection ? (
 				<motion.div
 					animate={studioLandingMotionVisible}
-					initial={studioLandingMotionInitial}
+					initial={false}
 					transition={studioLandingMotionTransition}
 					style={{ willChange: "transform, opacity" }}
 				>
@@ -3024,6 +3014,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 				onNewChat={handleReturnToAgentsHome}
 				onSelectAgent={handleStudioSidebarAgentSelect}
 				onSelectThread={async (threadId) => {
+					preloadMessageMarkdownForReply();
 					setOptimisticUserMessage(null);
 					startTransition(async () => {
 						await chat.loadThread(threadId);
@@ -3052,31 +3043,35 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 				threadsLoaded={chat.threadsLoaded}
 				topOffset={!embedded}
 			/>
-			<AgentTemplateDialog
-				key={agentTemplateDialog.initialCategory}
-				open={agentTemplateDialog.open}
-				onOpenChange={handleAgentTemplateDialogOpenChange}
-				agents={DEMO_AGENT_TEMPLATES}
-				initialCategoryId={agentTemplateDialog.initialCategory}
-				onSelectAgent={handleTemplateAgentSelect}
-				sessionAgents={DEMO_AGENT_TEMPLATES_SESSION}
-			/>
+			<MountOnFirstUse active={agentTemplateDialog.open}>
+				<AgentTemplateDialog
+					key={agentTemplateDialog.initialCategory}
+					open={agentTemplateDialog.open}
+					onOpenChange={handleAgentTemplateDialogOpenChange}
+					agents={DEMO_AGENT_TEMPLATES}
+					initialCategoryId={agentTemplateDialog.initialCategory}
+					onSelectAgent={handleTemplateAgentSelect}
+					sessionAgents={DEMO_AGENT_TEMPLATES_SESSION}
+				/>
+			</MountOnFirstUse>
 			{/* Opened by the home bento's "Browse all" pill, landing straight on the
 			    category the user was exploring (e.g. "Planning"). The `key` remounts
 			    AgentBrowser so its `initialTemplateCategory` re-seeds per category. */}
-			<AgentsDirectoryDialog
-				key={`agent-directory-${agentDirectoryDialog.initialCategory}`}
-				open={agentDirectoryDialog.open}
-				onOpenChange={handleAgentDirectoryOpenChange}
-				agents={ROVO_DIRECTORY_AGENT_PROFILES}
-				onSelectAgent={handleSidebarBrowseAgentSelect}
-				onSelectTemplateAgent={handleTemplateAgentSelect}
-				onBuildTemplateAgent={handleBuildTemplateAgent}
-				onOpenBuiltTemplateAgentConfig={handleOpenBuiltTemplateAgentConfig}
-				sessionAgents={studioAgentRegistry.sessionAgentEntries.map((entry) => entry.profile)}
-				initialTemplateCategory={agentDirectoryDialog.initialCategory}
-				variant="experimental"
-			/>
+			<MountOnFirstUse active={agentDirectoryDialog.open}>
+				<AgentsDirectoryDialog
+					key={`agent-directory-${agentDirectoryDialog.initialCategory}`}
+					open={agentDirectoryDialog.open}
+					onOpenChange={handleAgentDirectoryOpenChange}
+					agents={ROVO_DIRECTORY_AGENT_PROFILES}
+					onSelectAgent={handleSidebarBrowseAgentSelect}
+					onSelectTemplateAgent={handleTemplateAgentSelect}
+					onBuildTemplateAgent={handleBuildTemplateAgent}
+					onOpenBuiltTemplateAgentConfig={handleOpenBuiltTemplateAgentConfig}
+					sessionAgents={studioAgentRegistry.sessionAgentEntries.map((entry) => entry.profile)}
+					initialTemplateCategory={agentDirectoryDialog.initialCategory}
+					variant="experimental"
+				/>
+			</MountOnFirstUse>
 
 			{!embedded ? (
 				<div
@@ -3183,14 +3178,16 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 										className="h-full text-sm placeholder:text-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-webkit-search-results-button]:hidden [&::-webkit-search-results-decoration]:hidden"
 									/>
 								</InputGroup>
-								<SearchSuggestionsPanel
-									anchorRef={searchContainerRef}
-									isVisible={nav.isSearchFocused}
-									onSearchAllApps={nav.handleSearchAllApps}
-									onRecentItemClick={nav.handleRecentItemClick}
-									onRecentSearchClick={nav.handleRecentSearchClick}
-									panelRef={searchPanelRef}
-								/>
+								<MountOnFirstUse active={nav.isSearchFocused}>
+									<SearchSuggestionsPanel
+										anchorRef={searchContainerRef}
+										isVisible={nav.isSearchFocused}
+										onSearchAllApps={nav.handleSearchAllApps}
+										onRecentItemClick={nav.handleRecentItemClick}
+										onRecentSearchClick={nav.handleRecentSearchClick}
+										panelRef={searchPanelRef}
+									/>
+								</MountOnFirstUse>
 							</div>
 
 							<CreateButton />
@@ -3291,20 +3288,24 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 					</div>
 				) : null}
 			</div>
-			<ClickyOverlay
-				state={clicky.state}
-				paintingActive={screenAssistantRegionPainting}
-				pointTarget={clicky.pointTarget}
-				responseText={clicky.responseText}
-				onReturnToIdle={clickyReturnToIdle}
-			/>
-			<ScreenAssistantRegionOverlay
-				active={isClickyActive}
-				getVisibleTargets={getScreenAssistantVisibleTargets}
-				onPaintingChange={setScreenAssistantRegionPainting}
-				onRegionChange={setScreenAssistantRegion}
-				region={screenAssistantRegion}
-			/>
+			<MountOnFirstUse active={isClickyActive}>
+				<ClickyOverlay
+					state={clicky.state}
+					paintingActive={screenAssistantRegionPainting}
+					pointTarget={clicky.pointTarget}
+					responseText={clicky.responseText}
+					onReturnToIdle={clickyReturnToIdle}
+				/>
+			</MountOnFirstUse>
+			<MountOnFirstUse active={isClickyActive}>
+				<ScreenAssistantRegionOverlay
+					active={isClickyActive}
+					getVisibleTargets={getScreenAssistantVisibleTargets}
+					onPaintingChange={setScreenAssistantRegionPainting}
+					onRegionChange={setScreenAssistantRegion}
+					region={screenAssistantRegion}
+				/>
+			</MountOnFirstUse>
 			{agentOnboardingTour.step ? (
 				<RovoCursorOnboardingTour
 					isActive={agentOnboardingTour.isActive && Boolean(agentOnboardingTour.anchorElement) && Boolean(liveChatAnchorElement)}

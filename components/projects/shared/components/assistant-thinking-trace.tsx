@@ -367,12 +367,12 @@ export function useAssistantThinkingTraceState({
 		setThinkingUserOverrideState(resolvedThinkingUserOverrideState);
 	}
 	const thinkingUserOverride = resolvedThinkingUserOverrideState.value;
-	const setThinkingUserOverride = (value: boolean | null) => {
+	const setThinkingUserOverride = useCallback((value: boolean | null) => {
 		setThinkingUserOverrideState((currentState) => ({
 			...currentState,
 			value,
 		}));
-	};
+	}, []);
 	const thinkingTimestamps = getMessageReasoningTimestamps(message);
 	const { phase: lifecyclePhase, duration: reasoningDuration } = useReasoningPhase({
 		isStreaming: isThinkingStreaming,
@@ -410,7 +410,7 @@ export function useAssistantThinkingTraceState({
 		if (shouldCollapseOnPhaseChange && thinkingUserOverride !== false) {
 			setThinkingUserOverride(false);
 		}
-	}, [reasoningPhase, shouldCollapseOnPhaseChange, thinkingUserOverride]);
+	}, [reasoningPhase, setThinkingUserOverride, shouldCollapseOnPhaseChange, thinkingUserOverride]);
 
 	const thinkingUpdateSignal = [
 		message.id,
@@ -435,24 +435,44 @@ export function useAssistantThinkingTraceState({
 				reasoningPhase,
 				duration: reasoningDuration,
 			});
-	return {
-		accumulatedThinkingContent,
-		data,
-		hasPlanNarrationText,
-		hasThinkingDetails,
-		isOpen,
-		isThinkingStreaming,
-		message,
-		onOpenChange: setThinkingUserOverride,
-		planNarrationStreaming,
-		planNarrationText,
-		reasoningDuration,
-		reasoningPhase,
-		shouldShowResponseGenerationStep,
-		shouldShowThinkingSection,
-		thinkingActive,
-		triggerLabel,
-	};
+	return useMemo<AssistantThinkingTraceState>(
+		() => ({
+			accumulatedThinkingContent,
+			data,
+			hasPlanNarrationText,
+			hasThinkingDetails,
+			isOpen,
+			isThinkingStreaming,
+			message,
+			onOpenChange: setThinkingUserOverride,
+			planNarrationStreaming,
+			planNarrationText,
+			reasoningDuration,
+			reasoningPhase,
+			shouldShowResponseGenerationStep,
+			shouldShowThinkingSection,
+			thinkingActive,
+			triggerLabel,
+		}),
+		[
+			accumulatedThinkingContent,
+			data,
+			hasPlanNarrationText,
+			hasThinkingDetails,
+			isOpen,
+			isThinkingStreaming,
+			message,
+			setThinkingUserOverride,
+			planNarrationStreaming,
+			planNarrationText,
+			reasoningDuration,
+			reasoningPhase,
+			shouldShowResponseGenerationStep,
+			shouldShowThinkingSection,
+			thinkingActive,
+			triggerLabel,
+		],
+	);
 }
 
 /**

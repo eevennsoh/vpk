@@ -42,10 +42,9 @@ export type FloatingComposerProps = Omit<
 	 * editor above the control row (e.g. the Pull Request Review card). `compact`
 	 * pins the opposite: the editor cell stays inside the single
 	 * `[ + ] [ cell ] [ actions ]` row and is never promoted. Use it when the cell
-	 * holds something other than a text field — the `auto` probe hunts for a
-	 * `textarea` or `[contenteditable]` inside it and polls every 50ms until one
-	 * appears, so a non-text cell would leave a 20Hz timer running for the life of
-	 * the composer.
+	 * holds something other than a text field so the `auto` observer does not
+	 * keep watching the cell waiting for a `textarea` or `[contenteditable]` to
+	 * appear.
 	 */
 	layout?: "auto" | "stacked" | "compact";
 };
@@ -125,8 +124,7 @@ export function FloatingComposer({
 	useEffect(() => {
 		// Both pinned layouts skip the probe: it would only burn frames measuring a
 		// decision that cannot change the rendered rows, and under `compact` the
-		// cell may hold no text field at all, which would leave the 50ms bind poll
-		// below running forever.
+		// cell may hold no text field at all.
 		if (layout !== "auto") {
 			return () => undefined;
 		}
@@ -163,6 +161,31 @@ export function FloatingComposer({
 		};
 
 		let frameId: number | null = null;
+		let probeElement: HTMLDivElement | null = null;
+
+		const getOrCreateProbe = (): HTMLDivElement => {
+			if (probeElement?.isConnected) {
+				return probeElement;
+			}
+			const probe = document.createElement("div");
+			probe.setAttribute("aria-hidden", "true");
+			Object.assign(probe.style, {
+				position: "absolute",
+				left: "-10000px",
+				top: "0",
+				minWidth: "0",
+				height: "auto",
+				maxHeight: "none",
+				whiteSpace: "pre-wrap",
+				wordBreak: "break-word",
+				overflow: "visible",
+				pointerEvents: "none",
+				visibility: "hidden",
+			});
+			document.body.appendChild(probe);
+			probeElement = probe;
+			return probe;
+		};
 
 		const getDistinctLineCount = (element: HTMLElement): number => {
 			const range = document.createRange();
@@ -207,32 +230,18 @@ export function FloatingComposer({
 				return;
 			}
 
-			const probe = document.createElement("div");
-			probe.removeAttribute("id");
-			probe.removeAttribute("contenteditable");
-			probe.removeAttribute("tabindex");
-			probe.setAttribute("aria-hidden", "true");
+			const probe = getOrCreateProbe();
+			if (probe.className !== field.className) {
+				probe.className = field.className;
+			}
+			const widthPx = `${compactFieldWidth}px`;
+			if (probe.style.width !== widthPx) {
+				probe.style.width = widthPx;
+				probe.style.maxWidth = widthPx;
+			}
 			probe.textContent = fieldText;
-			probe.className = field.className;
-			Object.assign(probe.style, {
-				position: "absolute",
-				left: "-10000px",
-				top: "0",
-				width: `${compactFieldWidth}px`,
-				maxWidth: `${compactFieldWidth}px`,
-				minWidth: "0",
-				height: "auto",
-				maxHeight: "none",
-				whiteSpace: "pre-wrap",
-				wordBreak: "break-word",
-				overflow: "visible",
-				pointerEvents: "none",
-				visibility: "hidden",
-			});
-
-			document.body.appendChild(probe);
 			const lineCount = getDistinctLineCount(probe);
-			document.body.removeChild(probe);
+			probe.textContent = "";
 			setIsMeasuredExpanded(lineCount > 1);
 		};
 
@@ -263,14 +272,18 @@ export function FloatingComposer({
 			return true;
 		};
 
-		let pollId: ReturnType<typeof setInterval> | null = null;
+		let fieldMountObserver: MutationObserver | null = null;
 		if (!bindField()) {
-			pollId = setInterval(() => {
-				if (bindField() && pollId) {
-					clearInterval(pollId);
-					pollId = null;
+			fieldMountObserver = new MutationObserver(() => {
+				if (bindField() && fieldMountObserver) {
+					fieldMountObserver.disconnect();
+					fieldMountObserver = null;
 				}
-			}, 50);
+			});
+			fieldMountObserver.observe(textFieldContainer, {
+				childList: true,
+				subtree: true,
+			});
 		}
 		scheduleMeasure();
 
@@ -278,8 +291,13 @@ export function FloatingComposer({
 			if (frameId !== null) {
 				window.cancelAnimationFrame(frameId);
 			}
-			if (pollId) {
-				clearInterval(pollId);
+			if (fieldMountObserver) {
+				fieldMountObserver.disconnect();
+				fieldMountObserver = null;
+			}
+			if (probeElement) {
+				probeElement.remove();
+				probeElement = null;
 			}
 			resizeObserver.disconnect();
 			mutationObserver.disconnect();

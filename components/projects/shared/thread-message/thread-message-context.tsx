@@ -83,6 +83,8 @@ export interface ThreadMessageContextValue {
 	widgetType: string | undefined;
 	/** Whether the widget is currently loading. */
 	isWidgetLoading: boolean;
+	/** Whether a widget data payload is present on the message. */
+	hasWidgetPayload: boolean;
 	/** Whether the plan widget should render before message content. */
 	shouldRenderPlanWidgetFirst: boolean;
 	/** Whether a widget was rendered (affects feedback/suggestion gating). */

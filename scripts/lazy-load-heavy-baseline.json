@@ -1,37 +1,13 @@
 {
 	"note": "Heavy runtimes each route entry reaches through static imports today (verify:lazy-load). Shrink-only: a new entry/runtime pair fails; rewrite with --update-baseline after removing one.",
 	"entries": {
-		"app/admin/layout.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
-		],
 		"app/admin/page.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json",
 			"recharts"
 		],
 		"app/arts/personal-graph/page.tsx": [
 			"@web-kits/audio"
 		],
 		"app/butter-v0/page.tsx -> components/website/demos/projects/butter-demo.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json",
-			"@tiptap/"
-		],
-		"app/butter/page.tsx -> components/website/demos/projects/butter-demo.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json",
-			"@tiptap/"
-		],
-		"app/confluence/page.tsx -> components/website/demos/projects/confluence-demo.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
@@ -47,32 +23,28 @@
 			"./skills.json",
 			"./tools.json",
 			"@/app/data/directory/skills.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"app/jira-golden-journey-v1/page.tsx -> components/website/demos/projects/jira-golden-journey-v1-demo.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"app/jira-golden-journey-v2/page.tsx -> components/website/demos/projects/jira-golden-journey-v2-demo.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"app/jira-golden-journey-v3/page.tsx -> components/website/demos/projects/jira-golden-journey-v3-demo.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"app/jira-golden-journey-v4/page.tsx -> components/website/demos/projects/jira-golden-journey-v4-demo.tsx": [
 			"./agent-templates.json",
@@ -93,12 +65,6 @@
 			"./skills.json",
 			"./tools.json",
 			"three"
-		],
-		"app/jira-team-eu26/page.tsx -> components/website/demos/projects/jira-team-eu26-demo.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
 		],
 		"app/jira/page.tsx -> components/website/demos/projects/jira-demo.tsx": [
 			"./agent-templates.json",
@@ -134,16 +100,14 @@
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"app/preview/blocks/jira-kanban-experimental-v2/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"app/preview/blocks/jira-kanban-experimental/page.tsx": [
 			"./agent-templates.json",
@@ -185,41 +149,14 @@
 			"./skills.json",
 			"./tools.json"
 		],
-		"app/rovo-button/layout.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
-		],
 		"app/rovo/[[...id]]/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@streamdown/",
-			"@tiptap/",
-			"recharts",
-			"streamdown"
-		],
-		"app/rovo/layout.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
+			"@tiptap/"
 		],
 		"app/sandbox/screen-assistant/page.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
-		],
-		"app/search/page.tsx -> components/website/demos/projects/search-demo.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
-		],
-		"app/sidebar-chat/layout.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
@@ -230,14 +167,7 @@
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
-		],
-		"app/skills/layout.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
+			"@tiptap/"
 		],
 		"app/skills/page.tsx -> components/website/demos/projects/skills-demo.tsx": [
 			"./agent-templates.json",
@@ -252,22 +182,9 @@
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@streamdown/",
-			"@tiptap/",
-			"recharts",
-			"streamdown"
-		],
-		"app/studio/layout.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json"
+			"@tiptap/"
 		],
 		"components/projects/admin/page.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json",
 			"recharts"
 		],
 		"components/projects/butter-v1/page.tsx": [
@@ -278,13 +195,6 @@
 			"@tiptap/"
 		],
 		"components/projects/butter/page.tsx": [
-			"./agent-templates.json",
-			"./knowledge.json",
-			"./skills.json",
-			"./tools.json",
-			"@tiptap/"
-		],
-		"components/projects/confluence/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
@@ -303,32 +213,28 @@
 			"./skills.json",
 			"./tools.json",
 			"@/app/data/directory/skills.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"components/projects/jira-golden-journey-v1/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"components/projects/jira-golden-journey-v2/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"components/projects/jira-golden-journey-v3/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"components/projects/jira-golden-journey-v4/page.tsx": [
 			"./agent-templates.json",
@@ -367,18 +273,14 @@
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@streamdown/",
-			"@tiptap/",
-			"recharts",
-			"streamdown"
+			"@tiptap/"
 		],
 		"components/projects/sidebar-chat/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@tiptap/",
-			"recharts"
+			"@tiptap/"
 		],
 		"components/projects/skills/page.tsx": [
 			"./agent-templates.json",
@@ -393,10 +295,7 @@
 			"./knowledge.json",
 			"./skills.json",
 			"./tools.json",
-			"@streamdown/",
-			"@tiptap/",
-			"recharts",
-			"streamdown"
+			"@tiptap/"
 		]
 	}
 }

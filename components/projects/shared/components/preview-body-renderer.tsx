@@ -3,8 +3,9 @@
 // oxlint-disable react-doctor/media-has-caption -- These media previews render generated or user-supplied media where no caption asset is available; transcript or metadata is rendered separately when provided.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { JsonRenderView } from "@/lib/json-render/renderer";
+import type { Spec } from "@json-render/react";
 import { useProgressiveSpec } from "@/lib/json-render/use-progressive-spec";
 import { cn } from "@/lib/utils";
 import { MessageResponse } from "@/components/ui-custom/message-markdown";
@@ -21,6 +22,11 @@ import type {
 	PreviewVideoBody,
 } from "@/components/projects/shared/lib/generative-widget";
 import type { BundledLanguage } from "shiki";
+
+const JsonRenderView = dynamic(
+	() => import("@/lib/json-render/renderer").then((module) => module.JsonRenderView),
+	{ ssr: false },
+);
 
 const SUMMARY_STREAM_INTERVAL_MS = 24;
 const SUMMARY_STREAM_STEP_CHARS = 18;
@@ -50,7 +56,7 @@ interface PreviewBodyRendererProps {
 	isStreaming?: boolean;
 	progressive?: boolean;
 	onStateChange?: (changes: Array<{ path: string; value: unknown }>) => void;
-	cardSpecOverride?: import("@json-render/react").Spec | null;
+	cardSpecOverride?: Spec | null;
 }
 
 function estimateTranscriptSegments(
@@ -392,7 +398,7 @@ function JsonRenderPreview({
 	surface,
 }: Readonly<{
 	body: Extract<PreviewBody, { kind: "json-render" }>;
-	cardSpecOverride?: import("@json-render/react").Spec | null;
+	cardSpecOverride?: Spec | null;
 	onStateChange?: (changes: Array<{ path: string; value: unknown }>) => void;
 	progressive?: boolean;
 	summary?: string;
@@ -419,6 +425,24 @@ function JsonRenderPreview({
 				onStateChange={onStateChange}
 			/>
 		</div>
+	);
+}
+
+function JsonValuePreview({
+	surface,
+	value,
+}: Readonly<{
+	surface: PreviewSurface;
+	value: unknown;
+}>): ReactNode {
+	const formattedJson = useMemo(() => JSON.stringify(value, null, 2), [value]);
+
+	return (
+		<CodePreview
+			code={formattedJson}
+			language="json"
+			surface={surface}
+		/>
 	);
 }
 
@@ -526,10 +550,9 @@ export function PreviewBodyRenderer({
 	}
 
 	return (
-		<CodePreview
-			code={JSON.stringify(body.value, null, 2)}
-			language="json"
+		<JsonValuePreview
 			surface={surface}
+			value={body.value}
 		/>
 	);
 }

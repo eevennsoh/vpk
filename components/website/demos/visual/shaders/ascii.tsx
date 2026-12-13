@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
+import {
+	JETBRAINS_MONO_GOOGLE_FONT_HREF,
+	useGoogleFontsStylesheet,
+} from "@/components/utils/google-fonts-stylesheet";
 
 import {
 	ASCII_ANIMATION_STYLES,
@@ -1177,6 +1181,7 @@ export default function Ascii({
 	speed = 1,
 	transparentBackground = false,
 }: AsciiProps) {
+	useGoogleFontsStylesheet(JETBRAINS_MONO_GOOGLE_FONT_HREF);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const animRef = useRef<number>(0);
 	const elapsedTimeRef = useRef(0);

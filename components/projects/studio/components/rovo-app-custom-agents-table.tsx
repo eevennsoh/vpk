@@ -245,14 +245,17 @@ export function StudioAgentsSection({
 	const [activeTab, setActiveTab] = useState<StudioAgentSectionTab>("my-agents");
 	const [pinnedAgentIds, setPinnedAgentIds] = useState<ReadonlySet<string>>(() => new Set());
 	const [searchQuery, setSearchQuery] = useState("");
+	const [hasHydratedEntries, setHasHydratedEntries] = useState(false);
 
 	// Hydrate from localStorage after mount to keep the SSR/first client render
-	// in sync (both start empty) and avoid a hydration mismatch.
+	// in sync (both start empty) and avoid a hydration mismatch or empty-state CLS
+	// flash before client-seeded session agents populate.
 	useEffect(() => {
 		const stored = readPinnedAgentIds();
 		if (stored.size > 0) {
 			setPinnedAgentIds(stored);
 		}
+		setHasHydratedEntries(true);
 	}, []);
 
 	const sortedEntries = useMemo(() => {
@@ -345,10 +348,14 @@ export function StudioAgentsSection({
 
 			{activeTab === "my-agents" ? (
 				sortedEntries.length === 0 ? (
-					<StudioAgentsEmptyState
-						onBrowseTemplates={onBrowseTemplates}
-						onCreateAgent={onCreateAgent}
-					/>
+					hasHydratedEntries ? (
+						<StudioAgentsEmptyState
+							onBrowseTemplates={onBrowseTemplates}
+							onCreateAgent={onCreateAgent}
+						/>
+					) : (
+						<div className="min-h-14" aria-hidden="true" />
+					)
 				) : filteredEntries.length > 0 ? (
 					<StudioCustomAgentsList
 						entries={filteredEntries}

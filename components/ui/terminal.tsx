@@ -3,11 +3,16 @@
 // oxlint-disable react-doctor/no-multi-comp -- Terminal parts compose one Trace pattern.
 
 import * as React from "react"
+import CheckMarkIcon from "@atlaskit/icon/core/check-mark"
+import CopyIcon from "@atlaskit/icon/core/copy"
+import DeleteIcon from "@atlaskit/icon/core/delete"
+import TerminalIcon from "@atlaskit/icon-lab/core/terminal"
 
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { CodeBlock, CodeBlockContent, CodeBlockLine, type CodeBlockContentProps } from "@/components/ui/code-block"
+import { Icon } from "@/components/ui/icon"
 import {
 	Trace,
 	TraceCollapsible,
@@ -19,7 +24,6 @@ import {
 	type TraceCollapsibleTriggerProps,
 	type TraceLineProps,
 } from "@/components/ui/trace"
-import { CheckIcon, CopyIcon, TerminalIcon, Trash2Icon } from "@/components/ui/vpk-icons"
 import { splitChildrenByType } from "@/lib/split-children-by-type"
 import { cn } from "@/lib/utils"
 
@@ -123,7 +127,7 @@ export type TerminalTitleProps = React.ComponentProps<"span"> & {
 function TerminalTitle({ icon, children, ...props }: Readonly<TerminalTitleProps>) {
 	return (
 		<>
-			<TraceIcon>{icon ?? <TerminalIcon label="" />}</TraceIcon>
+			<TraceIcon>{icon ?? <Icon className="shrink-0" render={<TerminalIcon label="" size="medium" spacing="none" />} />}</TraceIcon>
 			<TraceTitle data-slot="terminal-title" {...props}>
 				{children ?? "Terminal"}
 			</TraceTitle>
@@ -188,7 +192,9 @@ function TerminalCopyButton({
 			}}
 			{...props}
 		>
-			{children ?? (copied ? <CheckIcon label="" /> : <CopyIcon label="" />)}
+			{children ?? (copied
+				? <Icon className="shrink-0" render={<CheckMarkIcon label="" size="medium" spacing="none" />} />
+				: <Icon className="shrink-0" render={<CopyIcon label="" size="medium" spacing="none" />} />)}
 		</Button>
 	)
 }
@@ -216,7 +222,7 @@ function TerminalClearButton({
 			onClick={onClear}
 			{...props}
 		>
-			{children ?? <Trash2Icon label="" />}
+			{children ?? <Icon className="shrink-0" render={<DeleteIcon label="" size="medium" spacing="none" />} />}
 		</Button>
 	)
 }

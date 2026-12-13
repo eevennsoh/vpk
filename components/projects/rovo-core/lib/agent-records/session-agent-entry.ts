@@ -3,17 +3,20 @@ import {
 	ROVO_AGENT_ID,
 	type RovoAgentProfile,
 } from "@/app/data/directory/agents";
-import { repairGeneratedAgentCatalog } from "@/app/data/directory/repair-agent-result";
 import {
 	DEFAULT_STARTER_ICON,
 	getStarterIcon,
 	type StarterIconKey,
-} from "@/components/blocks/conversation-starter";
+} from "@/components/blocks/conversation-starter/starter-icons";
 import { getDeterministicAgentAvatarSrc } from "@/lib/agent-avatars";
 import type { RovoDataParts } from "@/lib/rovo-ui-messages";
 import { resolveConversationStarterVisualIdentity, type RovoSuggestion } from "@/lib/rovo-suggestions";
 import { isPlainRecord } from "@/lib/utils";
-import { applyTemplateDefaultsToResult } from "./agent-creation-context";
+import {
+	getGeneratedCatalogRepairer,
+	registerGeneratedCatalogRepairer,
+	type GeneratedCatalogRepairer,
+} from "./generated-catalog-repair-registry";
 import type { PersistedSessionAgentRecord } from "./session-agent-storage";
 import type { StudioSessionAgentEntry } from "./types";
 
@@ -307,6 +310,42 @@ export function buildSessionAgentProfileFromResult(params: {
 	};
 }
 
+let generatedCatalogRepairerPromise: Promise<GeneratedCatalogRepairer> | null = null;
+
+/**
+ * Loads the directory-backed catalog repair pipeline on demand so routes that
+ * mount `RovoChatProvider` without creating agents stay free of the ~350 KB
+ * directory JSON catalogs. Studio's `agent-creation-context` also registers
+ * this repairer synchronously on module load.
+ */
+export function loadGeneratedCatalogRepairer(): Promise<GeneratedCatalogRepairer> {
+	const existingRepairer = getGeneratedCatalogRepairer();
+	if (existingRepairer) {
+		return Promise.resolve(existingRepairer);
+	}
+	if (!generatedCatalogRepairerPromise) {
+		generatedCatalogRepairerPromise = Promise.all([
+			import("@/app/data/directory/repair-agent-result"),
+			import("./agent-creation-context"),
+		]).then(([repairModule, creationModule]) => {
+			const repairer: GeneratedCatalogRepairer = (result) => {
+				const enriched = creationModule.applyTemplateDefaultsToResult(result);
+				return { ...enriched, ...repairModule.repairGeneratedAgentCatalog(enriched) };
+			};
+			const registered = getGeneratedCatalogRepairer();
+			if (registered) {
+				return registered;
+			}
+			registerGeneratedCatalogRepairer(repairer);
+			return repairer;
+		}).catch((error) => {
+			generatedCatalogRepairerPromise = null;
+			throw error;
+		});
+	}
+	return generatedCatalogRepairerPromise;
+}
+
 /**
  * Repairs an LLM-generated agent-result against the real catalog before it
  * becomes a session entry: fuzzy-repairs each tools/skills/knowledge/subagents
@@ -316,8 +355,8 @@ export function buildSessionAgentProfileFromResult(params: {
 export function applyGeneratedCatalogRepair(
 	result: RovoDataParts["agent-result"],
 ): RovoDataParts["agent-result"] {
-	const enriched = applyTemplateDefaultsToResult(result);
-	return { ...enriched, ...repairGeneratedAgentCatalog(enriched) };
+	const repairer = getGeneratedCatalogRepairer();
+	return repairer ? repairer(result) : result;
 }
 
 export function createSessionAgentEntryFromResult(params: {

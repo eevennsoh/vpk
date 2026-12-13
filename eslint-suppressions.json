@@ -2198,11 +2198,6 @@
       "count": 1
     }
   },
-  "components/projects/shared/components/butter-gallery-placeholder.tsx": {
-    "vpk-tokens/no-tailwind-heading-type": {
-      "count": 1
-    }
-  },
   "components/projects/jira-for-you/jira-for-you-details.source.test.js": {
     "no-restricted-syntax": {
       "count": 35
@@ -2748,6 +2743,11 @@
       "count": 1
     }
   },
+  "components/projects/shared/components/butter-gallery-placeholder.tsx": {
+    "vpk-tokens/no-tailwind-heading-type": {
+      "count": 1
+    }
+  },
   "components/projects/shared/components/chat-context-bar.source.test.js": {
     "no-restricted-syntax": {
       "count": 7
@@ -2894,7 +2894,7 @@
   },
   "components/projects/studio/components/rovo-app-agent-creation-flow.source.test.js": {
     "no-restricted-syntax": {
-      "count": 785
+      "count": 783
     }
   },
   "components/projects/studio/components/rovo-app-automation-discovery-widget.source.test.js": {
@@ -3958,11 +3958,6 @@
   "components/utils/gui.test.js": {
     "no-restricted-syntax": {
       "count": 44
-    }
-  },
-  "components/utils/theme-wrapper.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
     }
   },
   "components/visual/border-beam/source.source.test.js": {

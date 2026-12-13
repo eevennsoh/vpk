@@ -24,7 +24,8 @@ import {
 	shouldScheduleTimelineAutoCollapse,
 	shouldScheduleToolIdleAutoCollapse,
 } from "@/components/ui/reasoning-open-state"
-import { RovoIcon } from "@/components/ui/vpk-icons"
+import RovoIcon from "@atlaskit/icon-lab/core/rovo"
+import { Icon } from "@/components/ui/icon"
 import { getDefaultThinkingLabel, getReasoningCompletedLabel } from "@/lib/reasoning-labels"
 import { cn } from "@/lib/utils"
 
@@ -301,7 +302,7 @@ function ReasoningTrigger({
 	const line = children ?? (
 		<TraceLine status={isStreaming && !isComplete ? "running" : undefined}>
 			<TraceIcon>
-				<RovoIcon label="" />
+				<Icon className="shrink-0" render={<RovoIcon label="" size="medium" spacing="none" />} />
 			</TraceIcon>
 			<TraceTitle>{title}</TraceTitle>
 		</TraceLine>

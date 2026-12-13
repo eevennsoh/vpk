@@ -7,13 +7,13 @@ import type {
 	ReactElement,
 	ReactNode,
 } from "react";
-import { Children, cloneElement, Fragment, isValidElement, memo, use } from "react";
-import type { ExtraProps, LinkSafetyConfig } from "streamdown";
+import dynamic from "next/dynamic";
+import { Children, cloneElement, Fragment, isValidElement, memo, use, useEffect, useMemo, useState } from "react";
+import type { ExtraProps, LinkSafetyConfig, PluginConfig } from "streamdown";
 import { Streamdown, StreamdownContext } from "streamdown";
+import "streamdown/styles.css";
 import { cjk } from "@streamdown/cjk";
-import { code as baseCodePlugin } from "@streamdown/code";
-import { math } from "@/components/ui-custom/streamdown-math";
-import { mermaid } from "@streamdown/mermaid";
+import type { math as StreamdownMathPlugin } from "@/components/ui-custom/streamdown-math";
 
 import {
 	CodeBlock,
@@ -29,6 +29,36 @@ import { resolveImageRenderSrc } from "@/lib/image-proxy";
 import { cn } from "@/lib/utils";
 import { MarkdownAnchor, registerMessageMarkdownRuntime } from "./message-markdown";
 
+const MessageMarkdownMermaid = dynamic(
+	() => import("./message-markdown-mermaid").then((module) => module.MessageMarkdownMermaid),
+	{ ssr: false },
+);
+
+type MathPlugin = typeof StreamdownMathPlugin;
+let loadedMathPlugin: MathPlugin | null = null;
+let mathPluginLoad: Promise<MathPlugin> | null = null;
+
+function loadMathPlugin(): Promise<MathPlugin> {
+	mathPluginLoad ??= import("@/components/ui-custom/streamdown-math").then(
+		(module) => {
+			loadedMathPlugin = module.math;
+			return module.math;
+		},
+		(error: unknown) => {
+			mathPluginLoad = null;
+			throw error;
+		},
+	);
+	return mathPluginLoad;
+}
+
+function hasMarkdownMath(children: unknown): boolean {
+	return (
+		typeof children === "string" &&
+		(children.includes("$$") || children.includes("\\[") || children.includes("\\("))
+	);
+}
+
 const linkSafetyConfig: LinkSafetyConfig = {
 	enabled: true,
 	onLinkCheck: () => true,
@@ -43,23 +73,8 @@ export type MessageResponseProps = ComponentProps<typeof Streamdown> & {
 	plain?: boolean;
 };
 
-/**
- * Wraps the Shiki code plugin to skip languages not in the Shiki bundle.
- * Without this, languages like "spec" (used by GenUI) cause a ShikiError
- * when Shiki tries to create a highlighter for an unknown language.
- */
-const safeCodePlugin: typeof baseCodePlugin = {
-	...baseCodePlugin,
-	highlight(options, callback) {
-		if (!baseCodePlugin.supportsLanguage(options.language)) {
-			return null;
-		}
-		return baseCodePlugin.highlight(options, callback);
-	},
-};
-
 // react-doctor-disable-next-line react-doctor/only-export-components -- This module intentionally exports colocated non-component API used by consumers.
-export const streamdownPlugins = { cjk, code: safeCodePlugin, math, mermaid };
+export const streamdownPlugins: PluginConfig = { cjk };
 
 const inlineStreamTags = new Set([
 	"a",
@@ -249,23 +264,12 @@ function MarkdownCodeBlock({
 	const meta = getCodeFenceMeta(node);
 
 	if (rawLanguage === "mermaid" || rawLanguage === "mmd") {
-		const mermaidMarkdown = ["```mermaid", code.trim(), "```"].join("\n");
-
 		return (
-			<Streamdown
-				className="not-typeset text-sm [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_[data-streamdown=mermaid-block]]:overflow-hidden [&_p]:m-0"
-				components={{
-					img: MarkdownImage,
-					inlineCode: MarkdownInlineCode,
-					p: MarkdownParagraph,
-				}}
-				controls
+			<MessageMarkdownMermaid
+				code={code}
+				components={mermaidComponents}
 				linkSafety={linkSafetyConfig}
-				mode="static"
-				plugins={streamdownPlugins}
-			>
-				{mermaidMarkdown}
-			</Streamdown>
+			/>
 		);
 	}
 
@@ -391,8 +395,43 @@ export const streamdownComponents = {
 	td: bareEl("td"),
 };
 
+const mermaidComponents = {
+	img: MarkdownImage,
+	inlineCode: MarkdownInlineCode,
+	p: MarkdownParagraph,
+};
+
 export const MessageResponse = memo(
-	function MessageResponse({ className, plain, ...props }: Readonly<MessageResponseProps>) {
+	function MessageResponse({ className, plain, plugins, ...props }: Readonly<MessageResponseProps>) {
+		const needsMath = !plugins?.math && hasMarkdownMath(props.children);
+		const [mathPlugin, setMathPlugin] = useState<MathPlugin | null>(() => loadedMathPlugin);
+		const activeMathPlugin = loadedMathPlugin ?? mathPlugin;
+
+		useEffect(() => {
+			if (!needsMath || activeMathPlugin) {
+				return;
+			}
+			let cancelled = false;
+			void loadMathPlugin()
+				.then((plugin) => {
+					if (!cancelled) {
+						setMathPlugin(plugin);
+					}
+				})
+				.catch(() => {});
+			return () => {
+				cancelled = true;
+			};
+		}, [activeMathPlugin, needsMath]);
+
+		const resolvedPlugins = useMemo(() => {
+			const base = plugins ?? streamdownPlugins;
+			if (!needsMath || !activeMathPlugin || base.math) {
+				return base;
+			}
+			return { ...base, math: activeMathPlugin };
+		}, [activeMathPlugin, needsMath, plugins]);
+
 		return (
 			<Streamdown
 				animated={{
@@ -406,7 +445,7 @@ export const MessageResponse = memo(
 					className,
 				)}
 				mode="streaming"
-				plugins={streamdownPlugins}
+				plugins={resolvedPlugins}
 				components={streamdownComponents}
 				linkSafety={linkSafetyConfig}
 				{...props}

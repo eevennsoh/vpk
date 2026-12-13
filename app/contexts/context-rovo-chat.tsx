@@ -6,6 +6,7 @@ import { type RovoChatTransitionKind } from "@/app/contexts/rovo-chat-transition
 import { useLatestRef } from "@/lib/use-latest-ref";
 import {
 	createContext,
+	startTransition,
 	use,
 	useCallback,
 	useEffect,
@@ -333,6 +334,7 @@ export function RovoChatProvider({
 	const sessionAgentSavedAt = selectSessionAgentSavedAt(sessionAgentSaveState);
 	const hasRehydratedPublishedAgentsRef = useRef(false);
 	const lastSeenSessionAgentEntriesRef = useRef<SessionAgentEntry[] | null>(null);
+	const rehydratedSessionAgentEntriesRef = useRef<SessionAgentEntry[] | null>(null);
 
 	const errorCounterRef = useRef(0);
 	const pendingTurnErrorRef = useRef<RovoUIMessage | null>(null);
@@ -394,6 +396,7 @@ export function RovoChatProvider({
 		const normalizedEntries = entries.map(normalizeSessionAgentEntry);
 		sessionAgentEntriesRef.current = normalizedEntries;
 		setSessionAgentEntries(normalizedEntries);
+		return normalizedEntries;
 	}, []);
 	const applySessionAgentMutation = useCallback((
 		result: SessionAgentEntryMutationResult,
@@ -416,10 +419,7 @@ export function RovoChatProvider({
 		() => agentProfiles ?? ROVO_AGENT_PROFILES,
 		[agentProfiles]
 	);
-	const normalizedSessionAgentEntries = useMemo(
-		() => sessionAgentEntries.map(normalizeSessionAgentEntry),
-		[sessionAgentEntries],
-	);
+	const normalizedSessionAgentEntries = sessionAgentEntries;
 	const agentProfileById = useMemo(() => {
 		const profiles = [
 			...staticAgentProfiles,
@@ -478,7 +478,8 @@ export function RovoChatProvider({
 		lastSeenSessionAgentEntriesRef.current = normalizedSessionAgentEntries;
 		if (
 			previousSessionAgentEntries === null ||
-			previousSessionAgentEntries === normalizedSessionAgentEntries
+			previousSessionAgentEntries === normalizedSessionAgentEntries ||
+			rehydratedSessionAgentEntriesRef.current === normalizedSessionAgentEntries
 		) {
 			return;
 		}
@@ -509,19 +510,22 @@ export function RovoChatProvider({
 			return;
 		}
 
+		const hadLocalEntries = sessionAgentEntriesRef.current.length > 0;
 		const mergeResult = mergeRehydratedSessionAgentEntries(
 			sessionAgentEntriesRef.current,
 			rehydrated,
 		);
 		if (mergeResult.changed) {
-			// Rehydration writes the persisted agents back to storage unchanged;
-			// run that persist silently so a plain reload (no user edits) never
-			// flashes the "Saving…/Saved just now" indicator. Only set here, in
-			// the branch that actually changes the entries and re-triggers the
-			// debounced save effect, so the flag can't linger and swallow the
-			// user's next real save.
-			dispatchSessionAgentSave({ type: "changed", silent: true });
-			commitSessionAgentEntries(mergeResult.entries);
+			const committedEntries = commitSessionAgentEntries(mergeResult.entries);
+			if (hadLocalEntries) {
+				// A child mount effect already seeded local entries; keep the merge
+				// write silent so only the child's own save drives the indicator.
+				dispatchSessionAgentSave({ type: "changed", silent: true });
+			} else {
+				// Pure rehydration from storage: remember this exact committed array so
+				// the persistence effect skips re-serializing unchanged localStorage data.
+				rehydratedSessionAgentEntriesRef.current = committedEntries;
+			}
 		}
 	}, [commitSessionAgentEntries]);
 	// oxlint-enable react-doctor/no-initialize-state
@@ -1061,17 +1065,17 @@ export function RovoChatProvider({
 	const { ensureCompactThread, dropThreadCreation } = useRovoChatThreadCreation({ turnRef, activeThreadIdRef, adopt: adoptCreatedThread });
 
 	useEffect(() => {
-		if (!activeThreadId || rawUiMessages.length === 0) {
-			return;
-		}
-
-		const sanitizedMessages = sanitizeRovoUiMessages(rawUiMessages);
-		const persistKey = buildCompactThreadPersistKey(activeThreadId, sanitizedMessages);
-		if (persistKey === lastPersistedThreadKeyRef.current) {
+		if (!activeThreadId || isStreaming || rawUiMessages.length === 0) {
 			return;
 		}
 
 		const timeout = window.setTimeout(() => {
+			const sanitizedMessages = sanitizeRovoUiMessages(rawUiMessages);
+			const persistKey = buildCompactThreadPersistKey(activeThreadId, sanitizedMessages);
+			if (persistKey === lastPersistedThreadKeyRef.current) {
+				return;
+			}
+
 			void updateRovoAppThread(activeThreadId, {
 				messages: sanitizedMessages,
 			})
@@ -1091,7 +1095,7 @@ export function RovoChatProvider({
 		}, COMPACT_THREAD_PERSIST_DEBOUNCE_MS);
 
 		return () => window.clearTimeout(timeout);
-	}, [activeThreadId, rawUiMessages]);
+	}, [activeThreadId, isStreaming, rawUiMessages]);
 
 	const sendChatMessage = useCallback(
 		async (promptItem: QueuedPromptItem) => {
@@ -1326,14 +1330,15 @@ export function RovoChatProvider({
 				return;
 			}
 
-			const message = rawUiMessages.find((item) => item.id === messageId);
+			const currentMessages = rawUiMessagesRef.current;
+			const message = currentMessages.find((item) => item.id === messageId);
 			if (!message || message.role !== "user") {
 				return;
 			}
 			if (localScriptedTurns) {
 				const applyScriptedTurn = scriptedTurnRef.current;
 				if (!applyScriptedTurn) throw new Error("Scripted chat is not ready");
-				const priorMessages = rawUiMessages.slice(0, rawUiMessages.indexOf(message));
+				const priorMessages = currentMessages.slice(0, currentMessages.indexOf(message));
 				rawUiMessagesRef.current = priorMessages;
 				setMessages(priorMessages);
 				setEditingMessageId(null);
@@ -1363,7 +1368,7 @@ export function RovoChatProvider({
 			clearSubmitPending();
 			setSubmissionErrorMessage(null);
 			pendingTurnErrorRef.current = null;
-			setTurnErrors((previous) => pruneTurnErrorsFrom(previous, rawUiMessages, messageId));
+			setTurnErrors((previous) => pruneTurnErrorsFrom(previous, currentMessages, messageId));
 			dispatchTurn({ type: "editStarted" });
 			const editId = turnRef.current.editId;
 			const files = message.parts.filter(
@@ -1410,7 +1415,6 @@ export function RovoChatProvider({
 			ensureCompactThread,
 			localScriptedTurns,
 			queueTick,
-			rawUiMessages,
 			rawUiMessagesRef,
 			refreshThreads,
 			selectedAgent,
@@ -1576,7 +1580,9 @@ export function RovoChatProvider({
 				setActiveThreadId(thread.id);
 				lastPersistedThreadKeyRef.current = buildCompactThreadPersistKey(thread.id, thread.messages);
 				setThreads((previousThreads) => [thread, ...previousThreads.filter((item) => item.id !== thread.id)]);
-				setMessages(sanitizeRovoUiMessages(thread.messages));
+				startTransition(() => {
+					setMessages(sanitizeRovoUiMessages(thread.messages));
+				});
 				setIsHistoryOpen(false);
 			} finally {
 				if (finishTransition(transitionToken)) {

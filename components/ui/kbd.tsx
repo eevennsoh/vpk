@@ -1,36 +1,40 @@
-import { Children, isValidElement, type ComponentProps, type ReactNode } from "react"
+import { Children, isValidElement, type ComponentProps, type ComponentType, type ReactNode } from "react"
+import ArrowDownIconGlyph from "@atlaskit/icon/core/arrow-down"
+import ArrowLeftIconGlyph from "@atlaskit/icon/core/arrow-left"
+import ArrowRightIconGlyph from "@atlaskit/icon/core/arrow-right"
+import ArrowUpIconGlyph from "@atlaskit/icon/core/arrow-up"
+import ReturnIconGlyph from "@atlaskit/icon-lab/core/return"
 
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
-import {
-  ArrowDownIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
-  ReturnIcon,
-  type VpkIconComponent,
-} from "@/components/ui/vpk-icons"
+
+type KeyGlyphComponent = ComponentType<{
+  label: string
+  size?: "small" | "medium"
+  spacing?: "none" | "default"
+}>
 
 /**
  * Keys that render as a VPK icon rather than a glyph. Arrows and the
  * return/enter key always use the icon treatment so they read consistently
  * with the rest of the design system. Lookups are case-insensitive.
  */
-const KEY_ICONS: Record<string, VpkIconComponent> = {
-  up: ArrowUpIcon,
-  arrowup: ArrowUpIcon,
-  "↑": ArrowUpIcon,
-  down: ArrowDownIcon,
-  arrowdown: ArrowDownIcon,
-  "↓": ArrowDownIcon,
-  left: ArrowLeftIcon,
-  arrowleft: ArrowLeftIcon,
-  "←": ArrowLeftIcon,
-  right: ArrowRightIcon,
-  arrowright: ArrowRightIcon,
-  "→": ArrowRightIcon,
-  enter: ReturnIcon,
-  return: ReturnIcon,
-  "↵": ReturnIcon,
+const KEY_ICONS: Record<string, KeyGlyphComponent> = {
+  up: ArrowUpIconGlyph as KeyGlyphComponent,
+  arrowup: ArrowUpIconGlyph as KeyGlyphComponent,
+  "↑": ArrowUpIconGlyph as KeyGlyphComponent,
+  down: ArrowDownIconGlyph as KeyGlyphComponent,
+  arrowdown: ArrowDownIconGlyph as KeyGlyphComponent,
+  "↓": ArrowDownIconGlyph as KeyGlyphComponent,
+  left: ArrowLeftIconGlyph as KeyGlyphComponent,
+  arrowleft: ArrowLeftIconGlyph as KeyGlyphComponent,
+  "←": ArrowLeftIconGlyph as KeyGlyphComponent,
+  right: ArrowRightIconGlyph as KeyGlyphComponent,
+  arrowright: ArrowRightIconGlyph as KeyGlyphComponent,
+  "→": ArrowRightIconGlyph as KeyGlyphComponent,
+  enter: ReturnIconGlyph as KeyGlyphComponent,
+  return: ReturnIconGlyph as KeyGlyphComponent,
+  "↵": ReturnIconGlyph as KeyGlyphComponent,
 }
 
 /**
@@ -72,8 +76,15 @@ const KEY_GLYPHS: Record<string, string> = {
 function renderToken(token: string): ReactNode {
   const trimmed = token.trim()
   const key = trimmed.toLowerCase()
-  const Icon = KEY_ICONS[key]
-  if (Icon) return <Icon size="small" />
+  const KeyGlyph = KEY_ICONS[key]
+  if (KeyGlyph) {
+    return (
+      <Icon
+        className="shrink-0"
+        render={<KeyGlyph label="" size="small" spacing="none" />}
+      />
+    )
+  }
   return KEY_GLYPHS[key] ?? trimmed
 }
 

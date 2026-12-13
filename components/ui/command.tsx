@@ -11,8 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import CheckMarkIcon from "@atlaskit/icon/core/check-mark"
 import { DropdownMenuSearchField } from "@/components/ui/dropdown-menu"
-import { CheckIcon } from "@/components/ui/vpk-icons"
+import { Icon } from "@/components/ui/icon"
 
 type CommandPrimitiveInputProps = React.ComponentProps<typeof CommandPrimitive.Input> & {
   asChild?: boolean
@@ -189,10 +190,10 @@ function CommandItem({
     >
       {children}
       {showCheckIcon ? (
-        <CheckIcon
+        <Icon
           aria-hidden={true}
-          className="ml-auto self-center text-icon-subtle opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100 [&_svg]:text-icon-subtle!"
-          size="small"
+          className="ml-auto shrink-0 self-center text-icon-subtle opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100 [&_svg]:text-icon-subtle!"
+          render={<CheckMarkIcon label="" size="small" spacing="none" />}
         />
       ) : null}
     </CommandPrimitive.Item>

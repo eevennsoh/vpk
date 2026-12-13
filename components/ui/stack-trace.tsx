@@ -3,9 +3,15 @@
 // oxlint-disable react-doctor/no-multi-comp -- Stack Trace parts compose one Trace pattern.
 
 import * as React from "react"
+import AngleBracketsIcon from "@atlaskit/icon/core/angle-brackets"
+import CheckMarkIcon from "@atlaskit/icon/core/check-mark"
+import CopyIcon from "@atlaskit/icon/core/copy"
+import CrossCircleIcon from "@atlaskit/icon/core/cross-circle"
+import PagesIcon from "@atlaskit/icon/core/pages"
 
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { Button, type ButtonProps } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import {
 	Trace,
 	TraceCollapsible,
@@ -17,7 +23,6 @@ import {
 	type TraceCollapsibleContentProps,
 	type TraceCollapsibleTriggerProps,
 } from "@/components/ui/trace"
-import { CheckIcon, CircleXIcon, CopyIcon, FileCodeIcon, LayersIcon } from "@/components/ui/vpk-icons"
 import { splitChildrenByType } from "@/lib/split-children-by-type"
 import { cn } from "@/lib/utils"
 
@@ -156,7 +161,7 @@ function StackTraceHeader({ icon, children, ...props }: Readonly<StackTraceHeade
 		<div data-slot="stack-trace-header" className="flex max-w-full min-w-0 items-center gap-1">
 			<TraceCollapsibleTrigger {...props}>
 				<TraceLine status="error">
-					<TraceIcon>{icon ?? <CircleXIcon label="" />}</TraceIcon>
+					<TraceIcon>{icon ?? <Icon className="shrink-0" render={<CrossCircleIcon label="" size="medium" spacing="none" />} />}</TraceIcon>
 					{line}
 				</TraceLine>
 			</TraceCollapsibleTrigger>
@@ -248,7 +253,9 @@ function StackTraceCopyButton({
 			}}
 			{...props}
 		>
-			{children ?? (copied ? <CheckIcon label="" /> : <CopyIcon label="" />)}
+			{children ?? (copied
+				? <Icon className="shrink-0" render={<CheckMarkIcon label="" size="medium" spacing="none" />} />
+				: <Icon className="shrink-0" render={<CopyIcon label="" size="medium" spacing="none" />} />)}
 		</Button>
 	)
 }
@@ -367,7 +374,7 @@ function StackTraceFrameLinks({ getHref = defaultFrameHref, className, ...props 
 					>
 						<TraceLine>
 							<TraceIcon>
-								<FileCodeIcon label="" />
+								<Icon className="shrink-0" render={<AngleBracketsIcon label="" size="medium" spacing="none" />} />
 							</TraceIcon>
 							<TraceTitle>
 								{frame.functionName ? `${frame.functionName} in ` : null}
@@ -381,7 +388,7 @@ function StackTraceFrameLinks({ getHref = defaultFrameHref, className, ...props 
 						<TraceCollapsibleTrigger>
 							<TraceLine>
 								<TraceIcon>
-									<LayersIcon label="" />
+									<Icon className="shrink-0" render={<PagesIcon label="" size="medium" spacing="none" />} />
 								</TraceIcon>
 								<TraceTitle>{internalFrames.length} framework frames</TraceTitle>
 							</TraceLine>

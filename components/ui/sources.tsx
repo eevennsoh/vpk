@@ -3,7 +3,10 @@
 // oxlint-disable react-doctor/no-multi-comp -- Sources parts compose one Trace pattern.
 
 import * as React from "react"
+import ArrowUpRightIcon from "@atlaskit/icon/core/arrow-up-right"
+import GlobeIcon from "@atlaskit/icon/core/globe"
 
+import { Icon } from "@/components/ui/icon"
 import {
 	Trace,
 	TraceCollapsible,
@@ -16,7 +19,6 @@ import {
 	type TraceCollapsibleProps,
 	type TraceCollapsibleTriggerProps,
 } from "@/components/ui/trace"
-import { ArrowUpRightIcon, GlobeIcon } from "@/components/ui/vpk-icons"
 import { cn } from "@/lib/utils"
 
 export type SourcesProps = TraceCollapsibleProps
@@ -39,7 +41,7 @@ function SourcesTrigger({ count, children, ...props }: Readonly<SourcesTriggerPr
 			{children ?? (
 				<TraceLine>
 					<TraceIcon>
-						<GlobeIcon label="" />
+						<Icon className="shrink-0" render={<GlobeIcon label="" size="medium" spacing="none" />} />
 					</TraceIcon>
 					<TraceTitle>Used {count} sources</TraceTitle>
 				</TraceLine>
@@ -73,14 +75,14 @@ function Source({ href, title, className, children, ...props }: Readonly<SourceP
 			{children ?? (
 				<TraceLine>
 					<TraceIcon>
-						<GlobeIcon label="" />
+						<Icon className="shrink-0" render={<GlobeIcon label="" size="medium" spacing="none" />} />
 					</TraceIcon>
 					<TraceTitle>
 						{title}
 						<span className="sr-only"> (opens in a new tab)</span>
 					</TraceTitle>
 					<TraceIcon>
-						<ArrowUpRightIcon label="" />
+						<Icon className="shrink-0" render={<ArrowUpRightIcon label="" size="medium" spacing="none" />} />
 					</TraceIcon>
 				</TraceLine>
 			)}
