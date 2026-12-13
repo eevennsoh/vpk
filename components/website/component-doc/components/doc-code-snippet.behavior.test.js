@@ -48,6 +48,7 @@ test("DocCodeSnippet stays a Server Component and keeps Shiki out of client acti
 	const snippetSource = fs.readFileSync(SNIPPET_PATH, "utf8");
 	const actionsSource = fs.readFileSync(ACTIONS_PATH, "utf8");
 
+	assert.match(snippetSource, /@\/components\/ui\/code-block-primitives/u);
 	assert.doesNotMatch(snippetSource, /^\s*["']use client["']/mu);
 	assert.match(actionsSource, /^\s*["']use client["']/mu);
 	assert.doesNotMatch(actionsSource, /shiki|lib\/highlighter|dropdown-menu|highlighted-code-content/u);
@@ -64,7 +65,7 @@ test("DocCodeSnippet pre-highlights static TSX on the server with dual-theme tok
 
 	assert.match(html, /data-slot="code-block"/u);
 	assert.match(html, /data-slot="code-block-title"[^>]*>Import</u);
-	assert.match(html, /data-slot="code-block-content"[^>]*data-language="tsx"[^>]*tabindex="0"/u);
+	assert.match(html, /data-slot="code-block-content"[^>]*tabindex="0"[^>]*data-language="tsx"/u);
 	assert.match(html, /--shiki-light:/u);
 	assert.match(html, /--shiki-dark:/u);
 	assert.match(html, /text-\(--shiki-light\) dark:text-\(--shiki-dark\)/u);

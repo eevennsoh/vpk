@@ -83,19 +83,24 @@ export function UserInvalidSync() {
 		};
 
 		const syncTargetAndTracking = (target: EventTarget | null) => {
+			const wasTracked = isUserInvalidSyncControl(target) && trackedTargets.has(target);
 			syncUserInvalidAriaState(target);
 			if (!isUserInvalidSyncControl(target)) {
 				return;
 			}
 			const isBridgeOwned = target.getAttribute(USER_INVALID_SYNC_ATTRIBUTE) === "true";
 			if (isBridgeOwned) {
-				if (!trackedTargets.has(target)) {
+				if (!wasTracked) {
+					// The initial bridge mutation ran before this control was observed,
+					// so clear its pending marker before attaching the observer.
+					consumeBridgeOwnedMutation(target);
 					trackedTargets.add(target);
 					observeTrackedTarget(target);
 				}
 				return;
 			}
 			if (trackedTargets.delete(target)) {
+				consumeBridgeOwnedMutation(target);
 				syncObserverTargets();
 			}
 		};
