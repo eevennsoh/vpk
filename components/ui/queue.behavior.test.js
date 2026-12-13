@@ -163,9 +163,9 @@ test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, s
 
 	const trigger = view.container.querySelector("[data-slot=queue-section-trigger]");
 	assert.equal(trigger?.getAttribute("aria-expanded"), "false", "starts collapsed as a single summary row");
-	assert.equal(accessibleName(trigger), "3 messages queued Next: Review pull request #42");
+	assert.equal(accessibleName(trigger), "3 Queued Next: Review pull request #42");
 	assert.equal(trigger?.textContent?.includes("3"), true);
-	assert.equal(trigger?.textContent?.includes("messages queued"), true);
+	assert.equal(trigger?.textContent?.includes("Queued"), true);
 	assert.equal(trigger?.textContent?.includes("Next:Review pull request #42") || trigger?.textContent?.includes("Next: Review pull request #42"), true);
 
 	// Expand the list
@@ -213,7 +213,8 @@ test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, s
 	await view.click(editButton);
 
 	const editingBadge = view.container.querySelector("[data-slot=queue-item-editing-badge]");
-	assert.equal(editingBadge?.textContent?.trim(), "Editing", "active row displays the Editing badge");
+	assert.equal(editingBadge?.textContent?.trim(), "Editing", "active row displays the neutral Editing lozenge");
+	assert.equal(editingBadge?.getAttribute("data-variant"), "neutral", "editing lozenge uses neutral variant");
 
 	const cancelEditButton = view.container.querySelector('button[aria-label="Cancel editing"]');
 	const saveEditButton = view.container.querySelector('button[aria-label="Save queued message"]');
@@ -247,7 +248,7 @@ test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, s
 	assert.equal(view.container.textContent?.includes("Sent immediately: Fix flaky CI pipeline"), true);
 	assert.equal(view.container.querySelectorAll("[data-slot=queue-item]").length, 2);
 	assert.equal(
-		accessibleName(trigger).startsWith("2 messages queued"),
+		accessibleName(trigger).startsWith("2 Queued"),
 		true,
 		"count decrements to 2 after send immediately",
 	);
@@ -263,7 +264,7 @@ test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, s
 		await new Promise((resolve) => setTimeout(resolve, 650));
 	});
 	assert.equal(
-		accessibleName(trigger).startsWith("3 messages queued"),
+		accessibleName(trigger).startsWith("3 Queued"),
 		true,
 		"accessible count increments to 3 after meteor arrival",
 	);

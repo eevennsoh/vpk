@@ -60,7 +60,6 @@ import {
 	PromptInputBody,
 	PromptInputButton,
 	PromptInputFooter,
-	PromptInputHeader,
 	PromptInputPreferencesButton,
 	PromptInputSubmit,
 	PromptInputTools,
@@ -602,7 +601,7 @@ export function QueueDemoProjectButter() {
 							<QueueSectionLabel
 								count={displayedCount}
 								countRef={countRef}
-								label={displayedCount === 1 ? "message queued" : "messages queued"}
+								label="Queued"
 								nextPreview={items[0]?.title}
 							/>
 						</QueueSectionTrigger>
@@ -671,15 +670,6 @@ export function QueueDemoProjectButter() {
 					className={cn(composerPromptInputClassName, "relative z-10")}
 					onSubmit={() => handleSubmit("queue")}
 				>
-					{isEditing ? (
-						<PromptInputHeader className="px-2 pt-0 pb-1.5">
-							<div className="flex items-center gap-1.5 text-xs leading-4 font-medium text-text-subtle">
-								<Icon aria-hidden className="size-3 text-icon-subtle" render={<EditIcon label="" size="small" />} />
-								<span>Editing queued message</span>
-							</div>
-						</PromptInputHeader>
-					) : null}
-
 					<PromptInputBody>
 						<InputGroupTextarea
 							ref={inputRef}

@@ -28,7 +28,7 @@ export const QUEUE_DETAIL: ComponentDetail = {
     <QueueSectionTrigger>
       <QueueSectionLabel
         count={3}
-        label="messages queued"
+        label="Queued"
         nextPreview="Review pull request #42"
       />
     </QueueSectionTrigger>
@@ -95,7 +95,7 @@ export const QUEUE_DETAIL: ComponentDetail = {
 		{ name: "QueueItemDescription", description: "Secondary descriptive text aligned under item content, including drag-handle hover offset." },
 		{ name: "QueueItemActions", description: "Container for hover- and focus-revealed action buttons." },
 		{ name: "QueueItemAction", description: "Ghost icon button that appears on item hover or keyboard focus." },
-		{ name: "QueueItemEditingBadge", description: "Information pill displayed on a row while its queued prompt is being edited." },
+		{ name: "QueueItemEditingBadge", description: "Neutral Lozenge displayed on a row while its queued prompt is being edited." },
 		{ name: "QueueItemAttachment", description: "Flex-wrap container for file and image attachments." },
 		{ name: "QueueItemFile", description: "File badge with paperclip icon and truncated filename." },
 		{ name: "QueueItemImage", description: "Small thumbnail image (32x32) with rounded border." },

@@ -26,6 +26,7 @@ import { AnimatePresence, motion, type Variants } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Icon } from "@/components/ui/icon";
+import { Lozenge, type LozengeProps } from "@/components/ui/lozenge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -166,7 +167,7 @@ function getProjectButterItemClassName({
 	className?: string;
 }) {
 	return cn(
-		"group/queue-row group relative flex h-8 w-full flex-col justify-center gap-1 rounded-2xl bg-transparent pr-1 pl-2 text-xs leading-4 font-normal text-text-subtle transition-[background-color,box-shadow] duration-xxshort ease-out-practical",
+		"group/queue-row group relative flex h-8 w-full flex-col justify-center gap-1 rounded-lg bg-transparent pr-1 pl-2 text-xs leading-4 font-normal text-text-subtle transition-[background-color,box-shadow] duration-xxshort ease-out-practical",
 		"hover:bg-muted has-[:focus-visible]:bg-muted",
 		"group-data-[dragging=true]/queue-list:hover:bg-transparent",
 		isEditing ? "bg-muted" : null,
@@ -537,19 +538,17 @@ export const QueueItemAction = ({ className, ...props }: QueueItemActionProps) =
 	);
 };
 
-export type QueueItemEditingBadgeProps = ComponentProps<"span">;
+export type QueueItemEditingBadgeProps = Omit<LozengeProps, "variant">;
 
 export const QueueItemEditingBadge = ({ className, children = "Editing", ...props }: QueueItemEditingBadgeProps) => (
-	<span
-		className={cn(
-			"ml-auto shrink-0 rounded-sm bg-bg-information px-1 text-xs leading-4 font-medium text-text-information",
-			className,
-		)}
+	<Lozenge
+		className={cn("ml-auto shrink-0", className)}
 		data-slot="queue-item-editing-badge"
+		variant="neutral"
 		{...props}
 	>
 		{children}
-	</span>
+	</Lozenge>
 );
 
 export type QueueItemAttachmentProps = ComponentProps<"div">;
