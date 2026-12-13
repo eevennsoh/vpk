@@ -74,6 +74,8 @@ test("a clone is one build that shows the project and picks Board or List from t
 	);
 	const [readView, , storageKey] = plugin.transform(viewStorage, "/native/packages/prototypes/butter/lib/utils/full-butter-view-storage.ts").split("\n");
 	assert.equal(readView, 'const vpkView = new URLSearchParams(globalThis.location?.hash.split("?")[1] ?? "").get("vpk-view");');
+	const feedback = plugin.transform("\tconst showFeedbackLayer = isGallery;", "/native/services/gallery/src/app/App.tsx");
+	assert.equal(feedback, "\tconst showFeedbackLayer = false && isGallery;");
 	// Clones share the VPK origin, so each keeps its saved views under its own name.
 	assert.equal(storageKey, "export const FULL_BUTTER_VIEWS_STORAGE_KEY = 'full-butter:R1S:views:v1' + \":vpk:clone:dense\" + (vpkInitialView ? \":vpk:\" + vpkInitialView : \"\");");
 	const [, , otherKey] = butterCloneViewPreviewPlugin("wide").transform(viewStorage, "/native/packages/prototypes/butter/lib/utils/full-butter-view-storage.ts").split("\n");

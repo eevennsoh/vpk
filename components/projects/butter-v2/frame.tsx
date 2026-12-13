@@ -16,7 +16,7 @@ const FEEDBACK_HIDE_CSS = [
 	"}",
 ].join("\n");
 
-export function injectHideFeedbackStyle(doc: Document | null | undefined): boolean {
+function injectHideFeedbackStyle(doc: Document | null | undefined): boolean {
 	if (!doc) return false;
 	const container = doc.head ?? doc.documentElement;
 	if (!container) return false;
