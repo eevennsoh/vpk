@@ -6,7 +6,7 @@ import { readProtoboxClones } from "@/lib/protobox-clones.mjs";
 
 const AGENT_ACTIVITY_CLONE = "v1-agent-activity";
 
-export async function ButterV1Workspace({ searchParams }: Readonly<{ searchParams?: Promise<ButterV2SearchParams> }> = {}) {
+export async function ButterV1Workspace({ searchParams }: Readonly<{ searchParams?: Promise<ButterV2SearchParams> }>) {
 	const params: ButterV2SearchParams = process.env.NODE_ENV === "development" && searchParams ? await searchParams : {};
 	const requestedClone = typeof params.clone === "string" ? params.clone : undefined;
 	const clone = requestedClone ?? AGENT_ACTIVITY_CLONE;
