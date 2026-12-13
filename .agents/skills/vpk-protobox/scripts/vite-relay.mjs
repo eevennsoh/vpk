@@ -14,10 +14,17 @@ const usage = "Usage: node vite-relay.mjs --upstream http://127.0.0.1:<port> --p
 const hotReloadSegment = "__vite-relay-hmr";
 const viteClientPath = "/@vite/client";
 const viteClientSocketPath = /(\bconst socketHost = `[^`\n]*\$\{")([^"\n]*\/)("\}`;)/u;
+const galleryAppPath = "/src/app/App.tsx";
+const galleryFeedbackLayer = /\bconst showFeedbackLayer =\s*/u;
 
 /** Leaves the module untouched when a Vite release changes that line; hot reload then needs a manual reload. */
 export function moveHotReloadSocket(viteClient) {
 	return viteClient.replace(viteClientSocketPath, `$1$2${hotReloadSegment}$3`);
+}
+
+/** Suppresses the gallery's floating feedback overlay when a prototype is hosted inside VPK. */
+export function disableGalleryFeedbackLayer(galleryApp) {
+	return galleryApp.replace(galleryFeedbackLayer, "const showFeedbackLayer = false && ");
 }
 
 function restoreViteFlags(requestTarget) {
@@ -58,16 +65,23 @@ export function createViteRelay({ upstream, prefixes }) {
 			return { options: { method: incoming.method, path: target.pathname.slice(0, -hotReloadSegment.length) + target.search, headers } };
 		}
 		const servesViteClient = incoming.method === "GET" && target.pathname.endsWith(viteClientPath);
-		if (servesViteClient) {
+		const servesGalleryApp = incoming.method === "GET" && target.pathname.endsWith(galleryAppPath);
+		const rewriteBody = servesViteClient
+			? moveHotReloadSocket
+			: servesGalleryApp
+				? disableGalleryFeedbackLayer
+				: null;
+		if (rewriteBody) {
 			// The rewritten module needs a full, uncompressed body on every request.
 			delete headers["if-none-match"];
+			delete headers["if-modified-since"];
 			headers["accept-encoding"] = "identity";
 		}
-		return { options: { method: incoming.method, path: restoreViteFlags(rawTarget), headers }, servesViteClient };
+		return { options: { method: incoming.method, path: restoreViteFlags(rawTarget), headers }, rewriteBody };
 	}
 
 	const relay = createServer((incoming, outgoing) => {
-		const { options, status, servesViteClient } = route(incoming);
+		const { options, status, rewriteBody } = route(incoming);
 		if (!options) {
 			outgoing.writeHead(status).end();
 			return;
@@ -75,7 +89,7 @@ export function createViteRelay({ upstream, prefixes }) {
 
 		const forwarded = request(origin, options, (response) => {
 			response.on("error", () => outgoing.destroy());
-			if (!servesViteClient || response.statusCode !== 200) {
+			if (!rewriteBody || response.statusCode !== 200) {
 				outgoing.writeHead(response.statusCode, response.headers);
 				response.pipe(outgoing);
 				return;
@@ -83,8 +97,8 @@ export function createViteRelay({ upstream, prefixes }) {
 			const chunks = [];
 			response.on("data", (chunk) => chunks.push(chunk));
 			response.on("end", () => {
-				const body = Buffer.from(moveHotReloadSocket(Buffer.concat(chunks).toString("utf8")));
-				const { etag: _etag, "transfer-encoding": _encoding, ...headers } = response.headers;
+				const body = Buffer.from(rewriteBody(Buffer.concat(chunks).toString("utf8")));
+				const { etag: _etag, "last-modified": _lastModified, "transfer-encoding": _encoding, ...headers } = response.headers;
 				outgoing.writeHead(200, { ...headers, "content-length": body.length }).end(body);
 			});
 		});

@@ -87,8 +87,11 @@ export async function resolveButterV2FrameSrc(setting: string, searchParams: Rea
 	}).then((response) => response.ok, () => false);
 	if (!ready) return undefined;
 
+	const params = new URLSearchParams(getButterV2QueryString(searchParams));
+	if (usesGalleryRoute) params.set("feedback", "off");
+	const query = params.size ? `?${params}` : "";
 	const framePath = usesGalleryRoute ? entry : `${entry}#${FULL_BUTTER_PATH}`;
-	return `${framePath}${getButterV2QueryString(searchParams)}`;
+	return `${framePath}${query}`;
 }
 
 export function isLocalButterV2Request(headers: Pick<Headers, "get">): boolean {

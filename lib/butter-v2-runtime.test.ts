@@ -96,12 +96,16 @@ test("an unavailable Butter runtime leaves the native preview available", async 
 	assert.equal(await resolveButterV2FrameSrc("http://127.0.0.1:4310", {}), undefined);
 });
 
-test("the gallery runtime keeps its Full Butter route and work-item query inside VPK", async (t) => {
+test("the gallery runtime hides the feedback toolbar and keeps its Full Butter route and work-item query inside VPK", async (t) => {
 	const runtime = "http://127.0.0.1:4310/prototypes/butter/teamwork/jira/full-butter";
 	const probe = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 200 }));
 	assert.equal(
+		await resolveButterV2FrameSrc(`${runtime}/`, {}),
+		"/prototypes/butter/teamwork/jira/full-butter?feedback=off",
+	);
+	assert.equal(
 		await resolveButterV2FrameSrc(`${runtime}/`, { item: "R1S-14", role: "member" }),
-		"/prototypes/butter/teamwork/jira/full-butter?item=R1S-14&role=member",
+		"/prototypes/butter/teamwork/jira/full-butter?item=R1S-14&role=member&feedback=off",
 	);
 	assert.equal(String(probe.mock.calls[0]?.arguments[0]), runtime);
 });
