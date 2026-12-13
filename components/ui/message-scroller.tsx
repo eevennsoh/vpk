@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDownIcon } from "@/components/ui/vpk-icons"
+import ArrowDownIcon from "@atlaskit/icon/core/arrow-down"
 import {
 	MessageScroller as MessageScrollerPrimitive,
 	useMessageScroller,
@@ -10,6 +10,7 @@ import {
 } from "@shadcn/react/message-scroller"
 
 import { Button, type ButtonProps } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import { token } from "@/lib/tokens"
 import { cn } from "@/lib/utils"
 
@@ -148,7 +149,7 @@ function MessageScrollerButton({
 		>
 			{children ?? (
 				<>
-					<ArrowDownIcon className="size-3" />
+					<Icon className="size-3 shrink-0" render={<ArrowDownIcon label="" size="small" spacing="none" />} />
 					<span className="sr-only">
 						{direction === "end" ? "Scroll to bottom" : "Scroll to top"}
 					</span>

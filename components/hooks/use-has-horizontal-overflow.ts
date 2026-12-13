@@ -17,12 +17,21 @@ export interface HasHorizontalOverflowResult<T extends HTMLElement> {
 	scrollToStart: () => void;
 }
 
+interface HorizontalOverflowState {
+	canScrollLeft: boolean;
+	canScrollRight: boolean;
+}
+
+const INITIAL_OVERFLOW_STATE: HorizontalOverflowState = {
+	canScrollLeft: false,
+	canScrollRight: false,
+};
+
 /**
  * Tracks horizontal scroll position of an overflow-x element and reports whether
- * it can scroll further left/right. Mirrors `useHasVerticalOverflow` (scroll
- * listener + ResizeObserver on the element AND its children + SSR fallback + a
- * bare re-sync effect so it recomputes after the consumer re-renders or remounts
- * the deck). Shared by the studio and agent-config bento carousels.
+ * it can scroll further left/right. Uses a passive scroll listener, ResizeObserver
+ * on the container and its direct children, and rAF-coalesced measurements without
+ * per-render layout reads. Shared by the studio and agent-config bento carousels.
  */
 export function useHasHorizontalOverflow<T extends HTMLElement>(
 	options?: Readonly<{ edgeThreshold?: number; reduceMotion?: boolean }>,
@@ -30,77 +39,122 @@ export function useHasHorizontalOverflow<T extends HTMLElement>(
 	const edgeThreshold = options?.edgeThreshold ?? HORIZONTAL_OVERFLOW_EDGE_THRESHOLD;
 	const reduceMotion = options?.reduceMotion ?? false;
 	const elementRef = useRef<T | null>(null);
+	const frameRef = useRef<number | null>(null);
 	const [element, setElement] = useState<T | null>(null);
-	const [canScrollLeft, setCanScrollLeft] = useState(false);
-	const [canScrollRight, setCanScrollRight] = useState(false);
+	const [scrollState, setScrollState] = useState<HorizontalOverflowState>(INITIAL_OVERFLOW_STATE);
 
 	const updateScrollState = useCallback(() => {
-		const element = elementRef.current;
-		if (!element) {
-			setCanScrollLeft(false);
-			setCanScrollRight(false);
+		const node = elementRef.current;
+		if (!node) {
+			setScrollState((prev) =>
+				!prev.canScrollLeft && !prev.canScrollRight ? prev : INITIAL_OVERFLOW_STATE,
+			);
 			return;
 		}
 
-		const maxScrollLeft = element.scrollWidth - element.clientWidth;
-		setCanScrollLeft(element.scrollLeft > edgeThreshold);
-		setCanScrollRight(element.scrollLeft < maxScrollLeft - edgeThreshold);
+		const maxScrollLeft = node.scrollWidth - node.clientWidth;
+		const nextCanScrollLeft = node.scrollLeft > edgeThreshold;
+		const nextCanScrollRight = node.scrollLeft < maxScrollLeft - edgeThreshold;
+
+		setScrollState((prev) =>
+			prev.canScrollLeft === nextCanScrollLeft && prev.canScrollRight === nextCanScrollRight
+				? prev
+				: { canScrollLeft: nextCanScrollLeft, canScrollRight: nextCanScrollRight },
+		);
 	}, [edgeThreshold]);
 
-	const ref = useCallback<RefCallback<T>>(
-		(node) => {
-			elementRef.current = node;
-			setElement(node);
+	const scheduleUpdate = useCallback(() => {
+		if (typeof window === "undefined") {
+			return;
+		}
+		if (frameRef.current !== null) {
+			return;
+		}
+		frameRef.current = window.requestAnimationFrame(() => {
+			frameRef.current = null;
 			updateScrollState();
-			// Widths aren't laid out yet on first attach — recompute next frame.
-			if (node && typeof window !== "undefined") {
-				window.requestAnimationFrame(updateScrollState);
-			}
-		},
-		[updateScrollState],
-	);
+		});
+	}, [updateScrollState]);
+
+	const ref = useCallback<RefCallback<T>>((node) => {
+		elementRef.current = node;
+		setElement(node);
+	}, []);
 
 	useEffect(() => {
-		updateScrollState();
-	});
+		if (!element) {
+			return undefined;
+		}
 
-	useEffect(() => {
-		if (!element) return undefined;
-
-		element.addEventListener("scroll", updateScrollState, { passive: true });
+		element.addEventListener("scroll", scheduleUpdate, { passive: true });
+		scheduleUpdate();
 
 		if (typeof ResizeObserver === "undefined") {
-			window.addEventListener("resize", updateScrollState);
+			window.addEventListener("resize", scheduleUpdate, { passive: true });
 
 			return () => {
-				element.removeEventListener("scroll", updateScrollState);
-				window.removeEventListener("resize", updateScrollState);
+				element.removeEventListener("scroll", scheduleUpdate);
+				window.removeEventListener("resize", scheduleUpdate);
+				if (frameRef.current !== null) {
+					window.cancelAnimationFrame(frameRef.current);
+					frameRef.current = null;
+				}
 			};
 		}
 
-		const resizeObserver = new ResizeObserver(updateScrollState);
+		const observedChildren = new Set<Element>();
+		const resizeObserver = new ResizeObserver(scheduleUpdate);
 		resizeObserver.observe(element);
 
-		for (const child of element.children) {
-			resizeObserver.observe(child);
-		}
+		const syncChildObservers = () => {
+			const currentChildren = new Set<Element>(Array.from(element.children));
+			for (const tracked of observedChildren) {
+				if (!currentChildren.has(tracked)) {
+					resizeObserver.unobserve(tracked);
+					observedChildren.delete(tracked);
+				}
+			}
+			for (const child of currentChildren) {
+				if (!observedChildren.has(child)) {
+					resizeObserver.observe(child);
+					observedChildren.add(child);
+				}
+			}
+		};
+
+		syncChildObservers();
+
+		const mutationObserver =
+			typeof MutationObserver === "undefined"
+				? null
+				: new MutationObserver(() => {
+					syncChildObservers();
+					scheduleUpdate();
+				});
+		mutationObserver?.observe(element, { childList: true });
 
 		return () => {
-			element.removeEventListener("scroll", updateScrollState);
+			element.removeEventListener("scroll", scheduleUpdate);
 			resizeObserver.disconnect();
+			mutationObserver?.disconnect();
+			observedChildren.clear();
+			if (frameRef.current !== null) {
+				window.cancelAnimationFrame(frameRef.current);
+				frameRef.current = null;
+			}
 		};
-	}, [element, updateScrollState]);
+	}, [element, scheduleUpdate]);
 
 	const scrollByDir = useCallback(
 		(direction: -1 | 1) => {
-			const element = elementRef.current;
-			if (!element) return;
+			const node = elementRef.current;
+			if (!node) return;
 
-			const firstCard = element.firstElementChild as HTMLElement | null;
-			const step = firstCard ? firstCard.offsetWidth + BENTO_CAROUSEL_GAP_PX : element.clientWidth;
-			const previousScrollLeft = element.scrollLeft;
+			const firstCard = node.firstElementChild as HTMLElement | null;
+			const step = firstCard ? firstCard.offsetWidth + BENTO_CAROUSEL_GAP_PX : node.clientWidth;
+			const previousScrollLeft = node.scrollLeft;
 
-			element.scrollBy({ left: step * direction, behavior: reduceMotion ? "auto" : "smooth" });
+			node.scrollBy({ left: step * direction, behavior: reduceMotion ? "auto" : "smooth" });
 
 			if (reduceMotion) {
 				updateScrollState();
@@ -109,8 +163,8 @@ export function useHasHorizontalOverflow<T extends HTMLElement>(
 
 			// Fallback: if smooth scroll was a no-op (interrupted/unsupported), jump instantly.
 			window.setTimeout(() => {
-				if (element.scrollLeft !== previousScrollLeft) return;
-				element.scrollBy({ left: step * direction });
+				if (node.scrollLeft !== previousScrollLeft) return;
+				node.scrollBy({ left: step * direction });
 				updateScrollState();
 			}, 150);
 		},
@@ -118,11 +172,17 @@ export function useHasHorizontalOverflow<T extends HTMLElement>(
 	);
 
 	const scrollToStart = useCallback(() => {
-		const element = elementRef.current;
-		if (!element) return;
-		element.scrollLeft = 0;
+		const node = elementRef.current;
+		if (!node) return;
+		node.scrollLeft = 0;
 		updateScrollState();
 	}, [updateScrollState]);
 
-	return { ref, canScrollLeft, canScrollRight, scrollByDir, scrollToStart };
+	return {
+		ref,
+		canScrollLeft: element !== null && scrollState.canScrollLeft,
+		canScrollRight: element !== null && scrollState.canScrollRight,
+		scrollByDir,
+		scrollToStart,
+	};
 }

@@ -1,18 +1,12 @@
 "use client";
 
-import { Suspense, createElement, use } from "react";
-import { loadDemoComponent } from "@/components/website/demo-registry-loader";
+import dynamic from "next/dynamic";
 
-function ButterContent() {
-	const Demo = use(loadDemoComponent("butter", "projects"));
-	if (!Demo) return null;
-	return createElement(Demo);
-}
+const ButterProjectPage = dynamic(
+	() => import("@/components/projects/butter/page"),
+	{ ssr: false },
+);
 
 export default function ButterPage() {
-	return (
-		<Suspense>
-			<ButterContent />
-		</Suspense>
-	);
+	return <ButterProjectPage />;
 }

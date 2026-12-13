@@ -351,7 +351,7 @@ test("RovoAppShell seeds the published RFP Drafter into the default Studio landi
 	assert.match(SESSION_AGENT_ENTRY_SOURCE, /const staticReservedProfiles = explicitId[\s\S]*params\.staticAgentProfiles\.filter\(\(profile\) => profile\.id !== baseId\)/u);
 	assert.match(rfpSeedSource, /studioAgentRegistry\.commitSessionAgentPublishReady\?\.\(profileId\);/u);
 	assert.match(rfpSeedSource, /studioAgentRegistry\.publishSessionAgent\?\.\(profileId\);/u);
-	assert.match(SHELL_SOURCE, /const shouldShowStudioAgentsSection = isDefaultAgentHomeState && shouldShowDefaultLandingContent;/u);
+	assert.match(SHELL_SOURCE, /const shouldShowStudioAgentsSection = isDefaultAgentHomeState;/u);
 	assert.match(SHELL_SOURCE, /<StudioAgentsSection[\s\S]*entries=\{studioAgentRegistry\.sessionAgentEntries\}[\s\S]*onEditAgent=\{handleStudioSidebarAgentSelect\}/u);
 	assert.doesNotMatch(rfpSeedSource, /dispatchMainSurface/u);
 });
@@ -374,9 +374,9 @@ test("Studio landing empty state is title-only by default", () => {
 test("Studio default landing prompt growth pushes below the initial home position", () => {
 	assert.match(SHELL_SOURCE, /const defaultHomeTopSpacerRef = useRef<HTMLDivElement \| null>\(null\);/u);
 	assert.match(SHELL_SOURCE, /const \[defaultHomeTopSpacerMeasurement, setDefaultHomeTopSpacerMeasurement\] = useState<\{ key: string; height: number \} \| null>\(null\);/u);
-	assert.match(SHELL_SOURCE, /const defaultHomeTopSpacerMeasurementKey = isDefaultAgentHomeState && landingMotionReady \? `\$\{shellSize\.width\}:\$\{shellSize\.height\}` : null;/u);
+	assert.match(SHELL_SOURCE, /const defaultHomeTopSpacerMeasurementKey = isDefaultAgentHomeState && shellSize\.width > 0 && shellSize\.height > 0 \? `\$\{shellSize\.width\}:\$\{shellSize\.height\}` : null;/u);
 	assert.match(SHELL_SOURCE, /const defaultHomeTopSpacerHeight = defaultHomeTopSpacerMeasurement\?\.key === defaultHomeTopSpacerMeasurementKey/u);
-	assert.match(SHELL_SOURCE, /useLayoutEffect\(\(\) => \{[\s\S]*!landingMotionReady \|\| !defaultHomeTopSpacerMeasurementKey[\s\S]*spacerElement\.getBoundingClientRect\(\)\.height[\s\S]*setDefaultHomeTopSpacerMeasurement\(\{[\s\S]*key: defaultHomeTopSpacerMeasurementKey,[\s\S]*height: spacerHeight,[\s\S]*\}\);[\s\S]*\}, \[defaultHomeTopSpacerHeight, defaultHomeTopSpacerMeasurementKey, isDefaultAgentHomeState, landingMotionReady/u);
+	assert.match(SHELL_SOURCE, /useLayoutEffect\(\(\) => \{[\s\S]*!defaultHomeTopSpacerMeasurementKey[\s\S]*spacerElement\.getBoundingClientRect\(\)\.height[\s\S]*setDefaultHomeTopSpacerMeasurement\(\{[\s\S]*key: defaultHomeTopSpacerMeasurementKey,[\s\S]*height: spacerHeight,[\s\S]*\}\);[\s\S]*\}, \[defaultHomeTopSpacerHeight, defaultHomeTopSpacerMeasurementKey, isDefaultAgentHomeState/u);
 	assert.match(SHELL_SOURCE, /ref=\{isDefaultAgentHomeState \? defaultHomeTopSpacerRef : undefined\}/u);
 	assert.match(SHELL_SOURCE, /isDefaultAgentHomeState && defaultHomeTopSpacerHeight !== null \? "shrink-0" : "flex-1 shrink"/u);
 	assert.match(SHELL_SOURCE, /style=\{isDefaultAgentHomeState && defaultHomeTopSpacerHeight !== null \? \{ flexBasis: defaultHomeTopSpacerHeight \} : undefined\}/u);
@@ -384,7 +384,7 @@ test("Studio default landing prompt growth pushes below the initial home positio
 
 test("Studio default landing shows the agents card section below the composer", () => {
 	assert.match(SHELL_SOURCE, /import \{ StudioAgentsSection \} from "@\/components\/projects\/studio\/components\/rovo-app-custom-agents-table";/u);
-	assert.match(SHELL_SOURCE, /const shouldShowStudioAgentsSection = isDefaultAgentHomeState && shouldShowDefaultLandingContent;/u);
+	assert.match(SHELL_SOURCE, /const shouldShowStudioAgentsSection = isDefaultAgentHomeState;/u);
 	assert.doesNotMatch(SHELL_SOURCE, /shouldShowStudioCustomAgentsTable|isDefaultAgentHomeState && studioAgentRegistry\.sessionAgentEntries\.length > 0/u);
 	assert.match(SHELL_SOURCE, /<motion\.div[\s\S]*animate=\{studioLandingMotionVisible\}[\s\S]*<StudioAgentsSection[\s\S]*directoryAgents=\{ROVO_DIRECTORY_AGENT_PROFILES\}[\s\S]*entries=\{studioAgentRegistry\.sessionAgentEntries\}/u);
 	assert.match(SHELL_SOURCE, /<StudioAgentsSection[\s\S]*onBrowseTemplates=\{\(\) => handleBrowseAgentTemplate\(\)\}/u);
@@ -442,16 +442,13 @@ test("Studio default landing shows the agents card section below the composer", 
 	assert.match(COMPOSER_SOURCE, /textareaRef\.current\?\.focus\(\);/u);
 });
 
-test("Studio landing motion gates first paint and removes bento instantly after prompt submit", () => {
+test("Studio landing renders immediately on first paint and removes bento instantly after prompt submit", () => {
 	assert.match(SHELL_SOURCE, /import \{ motion, useReducedMotion \} from "motion\/react";/u);
 	assert.match(SHELL_SOURCE, /const STUDIO_LANDING_ENTER_TRANSITION = \{[\s\S]*visualDuration: 0\.32,[\s\S]*bounce: 0,[\s\S]*\} as const;/u);
 	assert.match(HOME_STARTER_BENTO_SOURCE, /const STUDIO_HOME_BENTO_INSTANT_EXIT = \{[\s\S]*height: 0,[\s\S]*marginBottom: 0,[\s\S]*opacity: 0,[\s\S]*transition: \{ duration: 0 \},[\s\S]*\} as const;/u);
 	assert.match(HOME_STARTER_BENTO_SOURCE, /const STUDIO_HOME_BENTO_VARIANTS = \{[\s\S]*exit: \(\{ instant, reduceMotion \}: StudioHomeBentoExitContext\) =>[\s\S]*instant \|\| reduceMotion \? STUDIO_HOME_BENTO_INSTANT_EXIT : STUDIO_HOME_BENTO_COLLAPSE_EXIT/u);
-	assert.match(SHELL_SOURCE, /const \[landingMotionReady, setLandingMotionReady\] = useState\(false\);/u);
-	assert.match(SHELL_SOURCE, /const shouldGateDefaultLandingContent = isDefaultAgentHomeState && !landingMotionReady;/u);
-	assert.match(SHELL_SOURCE, /const shouldShowDefaultLandingContent = !shouldGateDefaultLandingContent;/u);
-	assert.match(SHELL_SOURCE, /showEmptyState=\{showHomeState && shouldShowDefaultLandingContent\}/u);
-	assert.match(SHELL_SOURCE, /if \(landingMotionReady \|\| shellSize\.width <= 0 \|\| shellSize\.height <= 0\) \{[\s\S]*requestAnimationFrame\(\(\) => setLandingMotionReady\(true\)\)/u);
+	assert.doesNotMatch(SHELL_SOURCE, /shouldGateDefaultLandingContent|landingMotionReady/u);
+	assert.match(SHELL_SOURCE, /showEmptyState=\{showHomeState\}/u);
 	assert.match(SHELL_SOURCE, /const \[isDefaultHomeSubmitTransition, setIsDefaultHomeSubmitTransition\] = useState\(false\);/u);
 	assert.match(SHELL_SOURCE, /if \(isDefaultAgentHomeStateRef\.current\) \{[\s\S]*setIsDefaultHomeSubmitTransition\(true\);[\s\S]*\}[\s\S]*setOptimisticUserMessage/u);
 	assert.match(SHELL_SOURCE, /<RovoAppHomeStarterBento[\s\S]*instantExit=\{isDefaultHomeSubmitTransition\}[\s\S]*isVisible=\{shouldShowHomeStarterBento\}[\s\S]*reduceMotion=\{shouldReduceStudioLandingMotion\}/u);
@@ -718,7 +715,8 @@ test("Studio agent results use guarded session-agent registration with preserve-
 	assert.match(STUDIO_AGENT_RESULT_REGISTRATION_HOOK_SOURCE, /handledAgentResultKeys\.add\(agentResultKey\);[\s\S]*unmarkStudioAgentCreationThread\(runtimeThreadId\);[\s\S]*unmarkStudioAgentCreationThread\(activeThreadId \?\? null\);[\s\S]*return true;/u);
 	assert.match(SHELL_SOURCE, /const unmarkStudioAgentCreationThread = useCallback[\s\S]*studioAgentCreationThreadKeysRef\.current\.delete\(threadId\);/u);
 	assert.doesNotMatch(SHELL_SOURCE, /!studioAgentCreationThreadKeysRef\.current\.has\(chat\.runtimeThreadId\) &&[\s\S]*return;[\s\S]*for \(const message of chat\.messages/u);
-	assert.match(SHELL_SOURCE, /import \{ AgentsDirectoryDialog, type AgentsDirectoryTemplateBuildOptions \} from "@\/components\/blocks\/agent-directory";/u);
+	assert.match(SHELL_SOURCE, /import type \{ AgentsDirectoryTemplateBuildOptions \} from "@\/components\/blocks\/agent-directory";/u);
+	assert.match(SHELL_SOURCE, /AgentsDirectoryDialog,[\s\S]*from "@\/components\/projects\/studio\/components\/studio-app-shell-lazy";/u);
 	assert.match(SHELL_SOURCE, /sessionAgentEntries=\{studioAgentRegistry\.sessionAgentEntries\}/u);
 	assert.match(SHELL_SOURCE, /sessionAgents=\{studioAgentRegistry\.sessionAgentEntries\.map\(\(entry\) => entry\.profile\)\}/u);
 	assert.match(SHELL_SOURCE, /agents=\{ROVO_DIRECTORY_AGENT_PROFILES\}/u);
@@ -967,10 +965,10 @@ test("Studio agent config panel renders the shared block agent config fields", (
 	assert.match(SHELL_SOURCE, /onTest=\{handleTestAgent\}/u);
 	assert.match(SHELL_SOURCE, /<RovoAppAgentConfigPanel[\s\S]*testPanel=\{agentConfigTestPanel\}[\s\S]*chatContextBar=\{agentEditContextBar\}[\s\S]*chatGreeting=\{agentEditGreeting\}[\s\S]*onChatInterceptSubmit=\{handleAgentEditInterceptSubmit\}[\s\S]*onUpdateDraft=\{handleUpdateAgentDraft\}[\s\S]*\/>/u);
 	// "Browse all" (and the "start with a template" link) open the Agent Directory
-	// on the first template tab (AGENT_TEMPLATE_CATEGORIES[0].id) via the config
+	// on the first template tab (HOME_STARTER_DEFAULT_CATEGORY) via the config
 	// panel, regardless of the bento's auto-cycling category.
-	assert.match(SHELL_SOURCE, /import \{ AGENT_TEMPLATE_CATEGORIES,[\s\S]*\} from "@\/components\/blocks\/agent-template";/u);
-	assert.match(SHELL_SOURCE, /const handleBrowseAgentsDirectory = useCallback\(\(\) => \{[\s\S]*dispatchMainSurface\(\{ type: "open-directory", category: AGENT_TEMPLATE_CATEGORIES\[0\]\.id \}\);[\s\S]*\}, \[dispatchMainSurface\]\);/u);
+	assert.match(SHELL_SOURCE, /import \{ HOME_STARTER_DEFAULT_CATEGORY, type HomeStarterCategory \} from "@\/components\/projects\/studio\/data\/home-starter-templates";/u);
+	assert.match(SHELL_SOURCE, /const handleBrowseAgentsDirectory = useCallback\(\(\) => \{[\s\S]*dispatchMainSurface\(\{ type: "open-directory", category: HOME_STARTER_DEFAULT_CATEGORY \}\);[\s\S]*\}, \[dispatchMainSurface\]\);/u);
 	assert.match(SHELL_SOURCE, /const handleStartAgentWithTemplate = handleBrowseAgentsDirectory;/u);
 	assert.match(SHELL_SOURCE, /<RovoAppAgentConfigPanel[\s\S]*onStartWithTemplate=\{handleStartAgentWithTemplate\}[\s\S]*\/>/u);
 	assert.match(AGENT_CONFIG_PANEL_SOURCE, /onStartWithTemplate=\{onStartWithTemplate\}/u);
@@ -1174,7 +1172,7 @@ test("Studio agent test conversation starters use contextual visual identity til
 	assert.match(STUDIO_AGENT_RESULT_NORMALIZATION_SOURCE, /const conversationStarterIcons = Array\.isArray\(agentResult\.conversationStarterIcons\)[\s\S]*agentResult\.conversationStarterIcons/u);
 	assert.match(STUDIO_AGENT_RESULT_NORMALIZATION_SOURCE, /icon: getStarterIcon\(\(conversationStarterIcons\[index\] as StarterIconKey \| undefined\) \?\? DEFAULT_STARTER_ICON\)/u);
 	assert.match(SESSION_AGENT_ENTRY_SOURCE, /resolveConversationStarterVisualIdentity/u);
-	assert.match(SESSION_AGENT_ENTRY_SOURCE, /from "@\/components\/blocks\/conversation-starter";/u);
+	assert.match(SESSION_AGENT_ENTRY_SOURCE, /from "@\/components\/blocks\/conversation-starter\/starter-icons";/u);
 	assert.match(SESSION_AGENT_ENTRY_SOURCE, /function getAgentResultStarterIconKeys\(payload: AgentResultPayload\): string\[\] \{[\s\S]*"conversationStarterIcons", "starterIcons", "suggestionIcons"/u);
 	assert.match(SESSION_AGENT_ENTRY_SOURCE, /starterIcons: getAgentResultStarterIconKeys\(payload\)/u);
 	assert.match(SESSION_AGENT_ENTRY_SOURCE, /icon: getStarterIcon\(\(iconKey as StarterIconKey \| undefined\) \?\? DEFAULT_STARTER_ICON\)/u);
@@ -1338,7 +1336,7 @@ test("Studio cursor overlay streams assistant text only through the cursor toolt
 });
 
 test("Studio post-create onboarding uses a local Rovo Cursor tour instead of Spotlight", () => {
-	assert.match(SHELL_SOURCE, /import \{ RovoCursorOnboardingTour \} from "@\/components\/projects\/studio\/components\/rovo-cursor-onboarding-tour";/u);
+	assert.match(SHELL_SOURCE, /RovoCursorOnboardingTour,[\s\S]*from "@\/components\/projects\/studio\/components\/studio-app-shell-lazy";/u);
 	assert.doesNotMatch(SHELL_SOURCE, /SpotlightTarget|SpotlightCard|SpotlightPrimaryAction|SpotlightSecondaryAction/u);
 	assert.match(SHELL_SOURCE, /const STUDIO_LIVE_CHAT_ANCHOR_CANDIDATES = \[[\s\S]*root: "right",[\s\S]*"\[data-screen-assistant-target='sidebar-composer:voice'\]"[\s\S]*"\[data-screen-assistant-target='sidebar-composer'\] button\[aria-label='Stop live voice'\]"[\s\S]*"\[data-screen-assistant-target='sidebar-composer'\] button\[aria-label='Start live voice'\]"[\s\S]*root: "document"[\s\S]*\] as const;/u);
 	assert.doesNotMatch(SHELL_SOURCE, /root: "center"[\s\S]*STUDIO_LIVE_CHAT_ANCHOR_CANDIDATES/u);

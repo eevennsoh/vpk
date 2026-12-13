@@ -3,6 +3,7 @@
 import CursorIcon from "@atlaskit/icon-lab/core/cursor";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useRef } from "react";
+import { createLatestAnimationFrame } from "@/lib/latest-animation-frame";
 
 const CURSOR_NATURAL_ANGLE = -135;
 const ROTATION_SPRING = { damping: 18, stiffness: 260, mass: 0.35 };
@@ -41,6 +42,16 @@ export function RovoCursorTrackingIcon({
 			centerY = rect.top + rect.height / 2;
 		};
 
+		const centerFrame = createLatestAnimationFrame<null>({
+			requestFrame: (callback) => window.requestAnimationFrame(callback),
+			cancelFrame: (id) => window.cancelAnimationFrame(id),
+			onFrame: updateCenter,
+		});
+
+		const scheduleUpdateCenter = () => {
+			centerFrame.schedule(null);
+		};
+
 		const handlePointerMove = (event: PointerEvent) => {
 			const angle = Math.atan2(event.clientY - centerY, event.clientX - centerX) * (180 / Math.PI);
 			rotation.set(angle - CURSOR_NATURAL_ANGLE);
@@ -48,13 +59,14 @@ export function RovoCursorTrackingIcon({
 
 		updateCenter();
 		window.addEventListener("pointermove", handlePointerMove, { passive: true });
-		window.addEventListener("resize", updateCenter);
-		window.addEventListener("scroll", updateCenter, { passive: true, capture: true });
+		window.addEventListener("resize", scheduleUpdateCenter, { passive: true });
+		window.addEventListener("scroll", scheduleUpdateCenter, { capture: true, passive: true });
 
 		return () => {
+			centerFrame.dispose();
 			window.removeEventListener("pointermove", handlePointerMove);
-			window.removeEventListener("resize", updateCenter);
-			window.removeEventListener("scroll", updateCenter, { capture: true });
+			window.removeEventListener("resize", scheduleUpdateCenter);
+			window.removeEventListener("scroll", scheduleUpdateCenter, { capture: true });
 		};
 	}, [active, prefersReducedMotion, rotation]);
 

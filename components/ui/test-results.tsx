@@ -3,8 +3,15 @@
 // oxlint-disable react-doctor/no-multi-comp -- Test Results parts compose one Trace pattern.
 
 import * as React from "react"
+import AngleBracketsIcon from "@atlaskit/icon/core/angle-brackets"
+import CheckMarkIcon from "@atlaskit/icon/core/check-mark"
+import CrossIcon from "@atlaskit/icon/core/cross"
+import FlaskIcon from "@atlaskit/icon/core/flask"
+import RadioUncheckedIcon from "@atlaskit/icon/core/radio-unchecked"
+import RefreshIcon from "@atlaskit/icon/core/refresh"
 
 import { CodeBlock, CodeBlockContent, type CodeBlockProps } from "@/components/ui/code-block"
+import { Icon } from "@/components/ui/icon"
 import {
 	Trace,
 	TraceCollapsible,
@@ -19,14 +26,6 @@ import {
 	type TraceCollapsibleTriggerProps,
 	type TraceLineProps,
 } from "@/components/ui/trace"
-import {
-	CheckIcon,
-	CircleDashedIcon,
-	FileCodeIcon,
-	FlaskConicalIcon,
-	LoaderCircleIcon,
-	XIcon,
-} from "@/components/ui/vpk-icons"
 import { cn } from "@/lib/utils"
 
 type TestStatusValue = "passed" | "failed" | "skipped" | "running"
@@ -106,7 +105,7 @@ function TestResultHeader({ status, children, ...props }: Readonly<TestResultHea
 	const line = (
 		<TraceLine status={status ?? (summary && summary.failed > 0 ? "error" : undefined)}>
 			<TraceIcon>
-				<FlaskConicalIcon label="" />
+				<Icon className="shrink-0" render={<FlaskIcon label="" size="medium" spacing="none" />} />
 			</TraceIcon>
 			{children}
 		</TraceLine>
@@ -227,7 +226,7 @@ function TestSuiteName({ children, ...props }: Readonly<TestSuiteNameProps>) {
 		<TraceCollapsibleTrigger data-slot="test-suite-name" {...props}>
 			<TraceLine status={lineStatus(status)}>
 				<TraceIcon>
-					<FileCodeIcon label="" />
+					<Icon className="shrink-0" render={<AngleBracketsIcon label="" size="medium" spacing="none" />} />
 				</TraceIcon>
 				<TraceTitle>{children ?? name}</TraceTitle>
 			</TraceLine>
@@ -318,10 +317,10 @@ function Test({ name, status, duration, error, defaultOpen, children, ...props }
 }
 
 const statusIcons: Record<TestStatusValue, React.ReactNode> = {
-	passed: <CheckIcon label="" />,
-	failed: <XIcon label="" />,
-	skipped: <CircleDashedIcon label="" />,
-	running: <LoaderCircleIcon label="" className="animate-spin" />,
+	passed: <Icon className="shrink-0" render={<CheckMarkIcon label="" size="medium" spacing="none" />} />,
+	failed: <Icon className="shrink-0" render={<CrossIcon label="" size="medium" spacing="none" />} />,
+	skipped: <Icon className="shrink-0" render={<RadioUncheckedIcon label="" size="medium" spacing="none" />} />,
+	running: <Icon className="shrink-0 animate-spin" render={<RefreshIcon label="" size="medium" spacing="none" />} />,
 }
 
 export type TestStatusProps = React.ComponentProps<"span">

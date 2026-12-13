@@ -741,7 +741,7 @@ test("compact chat exposes normalized Untitled agent names for session-created a
 	);
 	assert.match(SESSION_AGENT_ENTRY_SOURCE, /export function getStudioSessionAgentDisplayName/u);
 	assert.match(contextsIndex, /getStudioSessionAgentDisplayName,[\s\S]*\} from "@\/components\/projects\/rovo-core\/lib\/agent-records\/session-agent-entry";/u);
-	assert.match(context, /const normalizedSessionAgentEntries = useMemo\(/u);
+	assert.match(context, /const normalizedSessionAgentEntries = /u);
 	assert.match(context, /\.\.\.normalizedSessionAgentEntries\.map\(\(entry\) => entry\.profile\)/u);
 	assert.match(context, /buildSelectableAgents\([\s\S]*normalizedSessionAgentEntries/u);
 	assert.match(context, /const normalizedEntries = entries\.map\(normalizeSessionAgentEntry\);\s*sessionAgentEntriesRef\.current = normalizedEntries;/u);

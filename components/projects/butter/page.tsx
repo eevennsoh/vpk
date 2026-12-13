@@ -6,7 +6,6 @@ import { Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect,
 import { useInstantTransition } from "motion/react";
 
 import { RovoChatProvider } from "@/app/contexts/context-rovo-chat";
-import { DEFAULT_SKILLS } from "@/app/data/directory";
 import { useDesignVariants } from "@/components/hooks/use-design-variants";
 import { MountOnFirstUse } from "@/components/projects/shared/components/mount-on-first-use";
 import type { AgentSessionItem } from "@/components/blocks/agent-session";
@@ -19,7 +18,7 @@ import type {
 	JiraIssueCompletedAgentRun,
 } from "@/components/blocks/jira-issue";
 import { toJiraIssueDemoAttachedActivity } from "@/components/blocks/jira-issue/agent-session-demo-attach";
-import { ProjectButterJiraWorkItem } from "@/components/blocks/jira-work-item/project-butter/project-butter-jira-work-item";
+import type { ProjectButterJiraWorkItemProps } from "@/components/blocks/jira-work-item/project-butter/project-butter-jira-work-item";
 import type { ProjectButterSessionItem } from "@/components/blocks/jira-work-item/project-butter/data";
 import type { ProjectButterDevelopmentJourneyProps } from "@/components/blocks/jira-work-item/project-butter/project-butter-development-journey";
 import { AGENT_BRAND_TINT_FALLBACK, resolveAgentBrandTintColor, resolveAgentTintSeed } from "@/components/blocks/agent-session/agent-brand-tint";
@@ -34,11 +33,11 @@ import {
 	type PulseLooseWork,
 } from "@/components/blocks/jira-kanban/experimental/pulse/types";
 import { linkJiraKanbanAgentSession, moveJiraKanbanAgentSession, unlinkJiraKanbanAgentSession } from "@/components/blocks/jira-kanban/state";
-import {
-	useJiraListRowFlashSource,
-	type JiraListAssignedAgent,
-	type JiraListInsertion,
-} from "@/components/blocks/jira-list";
+import { useJiraListRowFlashSource } from "@/components/blocks/jira-list/jira-list-row-flash";
+import type {
+	JiraListAssignedAgent,
+	JiraListInsertion,
+} from "@/components/blocks/jira-list/jira-list-types";
 
 import { HeaderLanyards } from "./components/header-lanyards";
 import { statusVariant } from "@/components/blocks/jira-work-item/team-eu26/components/detail-field-editor-data";
@@ -59,7 +58,6 @@ import {
 } from "@/components/projects/jira/lib/jira-tab-model";
 import AppLayout from "@/components/projects/page";
 import { cn } from "@/lib/utils";
-import { ButterList } from "./components/butter-list";
 import { MerchantJourneyCompactControls, MerchantJourneyControls } from "./components/merchant-journey-controls";
 import { applyMerchantJourneyToBoard, merchantJourneyAuthoredCard, type MerchantJourneyPhase } from "./data/merchant-journey";
 
@@ -93,6 +91,16 @@ import {
 
 const AgentsDirectoryDialog = dynamic(() => import("@/components/blocks/agent-directory").then((module) => module.AgentsDirectoryDialog));
 const SkillDirectoryDialog = dynamic(() => import("@/components/blocks/skill-directory").then((module) => module.SkillDirectoryDialog));
+const loadProjectButterJiraWorkItem = () =>
+	import("@/components/blocks/jira-work-item/project-butter/project-butter-jira-work-item");
+const ProjectButterJiraWorkItem = dynamic(
+	() => loadProjectButterJiraWorkItem().then((module) => module.ProjectButterJiraWorkItem),
+	{ ssr: false },
+);
+const ButterList = dynamic(
+	() => import("./components/butter-list").then((module) => module.ButterList),
+	{ ssr: false },
+);
 
 const BUTTER_DEFAULT_REPORTER = { name: BUTTER_PAY_CURRENT_USER.name, avatarUrl: BUTTER_PAY_CURRENT_USER.avatarSrc };
 const WAC_DEFAULT_REPORTER = { name: WAC_CURRENT_USER.name, avatarUrl: WAC_CURRENT_USER.avatarSrc };
@@ -125,7 +133,7 @@ type ButterWorkItemHandle = {
 	close: () => void;
 };
 
-function ButterWorkItemDialog(props: ComponentProps<typeof ProjectButterJiraWorkItem>) {
+function ButterWorkItemDialog(props: ProjectButterJiraWorkItemProps) {
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => {
 		const frame = window.requestAnimationFrame(() => setMounted(true));
@@ -140,8 +148,8 @@ function ButterWorkItemSurface({ ref, defaultReporter, journeyPhase, journeySess
 	/** Board cards as related-work matches, so composers offer this project's items. */
 	relatedCatalog: readonly ProjectButterRelatedSearchItem[];
 	ref: Ref<ButterWorkItemHandle>;
-	defaultReporter: ComponentProps<typeof ProjectButterJiraWorkItem>["defaultReporter"];
-	journeyPhase?: ComponentProps<typeof ProjectButterJiraWorkItem>["journeyPhase"];
+	defaultReporter: ProjectButterJiraWorkItemProps["defaultReporter"];
+	journeyPhase?: ProjectButterJiraWorkItemProps["journeyPhase"];
 	journeySession?: ProjectButterSessionItem;
 	journeyControls?: React.ReactNode;
 	developmentJourney?: ProjectButterDevelopmentJourneyProps;
@@ -150,7 +158,7 @@ function ButterWorkItemSurface({ ref, defaultReporter, journeyPhase, journeySess
 	onAgentSessionStart: (issueKey: string, session: ProjectButterSessionItem) => void;
 	onOpenCloudSession: (issueKey: string, issueSummary: string, session: AgentSessionItem & { message: string; prompt?: string }, draft?: string) => Promise<boolean>;
 	onStoryPointsChange: (issueKey: string, storyPoints: number | undefined) => void;
-	onAssigneeChange: (issueKey: string, assignee: NonNullable<ComponentProps<typeof ProjectButterJiraWorkItem>["currentUser"]>) => void;
+	onAssigneeChange: (issueKey: string, assignee: NonNullable<ProjectButterJiraWorkItemProps["currentUser"]>) => void;
 	onWorkItemClose: () => void;
 }) {
 	const workItem = useButterWorkItem();
@@ -303,6 +311,7 @@ function ButterApp({ ref, phase, pullRequestVisible, setPhase, journeySession, s
 	const pendingWorkItemAssignment = useRef<Readonly<{ issueKey: string; session: AgentSessionItem }> | null>(null);
 	const [agentAssignmentRequest, setAgentAssignmentRequest] = useState<Readonly<{ issueKey: string; session: AgentSessionItem }>>();
 	const openButterWorkItem = useCallback((card: JiraKanbanCardData, columnTitle: string) => {
+		void loadProjectButterJiraWorkItem();
 		pendingWorkItemAssignment.current = null;
 		setAgentAssignmentRequest(undefined);
 		workItemRef.current?.open(card.code === BUTTER_SUGGESTION_DEMO_KEY ? merchantJourneyAuthoredCard(card) : card, columnTitle);
@@ -819,7 +828,6 @@ function ButterApp({ ref, phase, pullRequestVisible, setPhase, journeySession, s
 					onCreateSkill={() => router.push("/skills")}
 					onOpenChange={setSkillDirectoryOpen}
 					open={skillDirectoryOpen}
-					skills={DEFAULT_SKILLS}
 				/>
 			</MountOnFirstUse>
 			<ButterWorkItemSurface

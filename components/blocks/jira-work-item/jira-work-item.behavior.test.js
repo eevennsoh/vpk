@@ -243,29 +243,44 @@ test("the docs page opens a variant and uses outline buttons for every session",
 	await view.unmount();
 });
 
-const DOC_LAYOUT = `
-import { Suspense, use } from "react";
-import ComponentDocLayout from "@/app/components/[category]/[slug]/layout";
-function Resolved({ result }) { return use(result); }
-export default function Probe({ category, slug }) {
-	const result = ComponentDocLayout({ children: <p>doc body</p>, params: Promise.resolve({ category, slug }) });
-	return <Suspense fallback={<p>loading</p>}><Resolved result={result} /></Suspense>;
+const DEMO_CHAT_RUNTIME_PROBE = `
+import JiraWorkItemDemo, { JiraWorkItemDemoStandard } from "@/components/website/demos/blocks/jira-work-item-demo";
+export default function Probe({ variant }) {
+	return variant === "standard" ? <JiraWorkItemDemoStandard /> : <JiraWorkItemDemo />;
 }
 `;
-const DOC_LAYOUT_MOCKS = {
-	"@/app/components/[category]/[slug]/chat-runtime-provider": "export function ComponentDocChatRuntimeProvider({ children }) { return <div data-chat-runtime=\"\">{children}</div>; }",
+const DEMO_CHAT_RUNTIME_MOCKS = {
+	"@/components/website/demos/with-rovo-chat-provider":
+		'export function EnsureRovoChatProvider({ children }) { return <div data-chat-runtime="">{children}</div>; }',
+	"@/components/blocks/jira-work-item":
+		'export default function JiraWorkItem({ variant }) { return <p>{variant}</p>; }',
+	"@/components/blocks/jira-work-item/page":
+		"export default function JiraWorkItemPage() { return null; }",
+	"@/components/website/demos/blocks/jira-work-item-project-butter-demo":
+		"export function ProjectButterDemo() { return null; }",
+	"@/components/website/demos/blocks/project-butter-chat-work-item":
+		"export function ProjectButterChatWorkItem() { return null; }",
 };
 
-for (const [slug, expected] of [["jira-work-item", true], ["button", false]]) {
-	test(`the component docs layout ${expected ? "wraps" : "does not wrap"} blocks/${slug} in the chat runtime`, async () => {
-		const view = await renderComponent({ mocks: DOC_LAYOUT_MOCKS, props: { category: "blocks", slug }, source: DOC_LAYOUT });
-		for (let attempt = 0; attempt < 5 && view.container.textContent === "loading"; attempt += 1) {
-			await React.act(async () => {
-				await new Promise((resolve) => setTimeout(resolve, 10));
-			});
-		}
-		assert.equal(view.container.textContent, "doc body");
-		assert.equal(view.container.querySelector("[data-chat-runtime]") !== null, expected);
+test("jira-work-item demos supply their own chat runtime instead of a shared component-doc layout", async () => {
+	assert.equal(
+		fs.existsSync(path.join(process.cwd(), "app/components/[category]/[slug]/layout.tsx")),
+		false,
+		"component-doc route layout should not force RovoChatProvider into every doc page",
+	);
+	assert.equal(
+		fs.existsSync(path.join(process.cwd(), "app/components/[category]/[slug]/chat-runtime-provider.tsx")),
+		false,
+	);
+
+	for (const [variant, expectedText] of [["default", "project-butter-v2"], ["standard", "default"]]) {
+		const view = await renderComponent({
+			mocks: DEMO_CHAT_RUNTIME_MOCKS,
+			props: { variant },
+			source: DEMO_CHAT_RUNTIME_PROBE,
+		});
+		assert.equal(view.container.querySelector("[data-chat-runtime]") !== null, true);
+		assert.equal(view.container.textContent, expectedText);
 		await view.unmount();
-	});
-}
+	}
+});

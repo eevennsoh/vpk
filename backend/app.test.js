@@ -47,6 +47,10 @@ test("createBackendApp wires middleware before routes and does not listen", () =
 				assert.equal(app, fakeApp);
 				calls.push(["rate-limit"]);
 			},
+			registerApiCompression: (app) => {
+				assert.equal(app, fakeApp);
+				calls.push(["api-compression"]);
+			},
 			registerBodyLimit: (app, { expressImpl }) => {
 				assert.equal(app, fakeApp);
 				assert.equal(typeof expressImpl, "function");
@@ -79,6 +83,7 @@ test("createBackendApp wires middleware before routes and does not listen", () =
 		["runtime-admin", ["https://vpk.localhost"]],
 		["rate-limit"],
 		["body-limit"],
+		["api-compression"],
 		["log", "[STARTUP] Middleware configured"],
 		["routes"],
 	]);

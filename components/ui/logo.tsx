@@ -8,7 +8,7 @@ import * as React from "react";
 import Image from "next/image";
 import { type LogoProps as AtlaskitLogoProps } from "@atlaskit/logo";
 import { cn } from "@/lib/utils";
-import { useTheme } from "@/components/utils/theme-wrapper";
+import { useTheme } from "@/components/utils/theme-context";
 import { useIsMounted } from "@/components/hooks/use-is-mounted";
 import {
 	type AtlassianLogoName,

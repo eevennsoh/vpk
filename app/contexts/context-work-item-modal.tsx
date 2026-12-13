@@ -155,7 +155,9 @@ export interface WorkItemModalContextValue {
 	meta: WorkItemModalMeta;
 }
 
-const WorkItemModalContext = createContext<WorkItemModalContextValue | null>(null);
+const WorkItemModalStateContext = createContext<WorkItemModalState | null>(null);
+const WorkItemModalActionsContext = createContext<WorkItemModalActions | null>(null);
+const WorkItemModalMetaContext = createContext<WorkItemModalMeta | null>(null);
 
 interface WorkItemModalProviderProps {
 	children: ReactNode;
@@ -254,19 +256,25 @@ export function WorkItemModalProvider({
 		[isOpen, onClose, onAttachmentOpen, highlightedAttachmentId, highlightedAttachmentKey, workItem],
 	);
 
-	const contextValue = useMemo<WorkItemModalContextValue>(
-		() => ({ state, actions, meta }),
-		[state, actions, meta],
-	);
-
 	// Don't render children if modal is closed
 	if (!isOpen) return null;
 
 	return (
-		<WorkItemModalContext value={contextValue}>
-			{children}
-		</WorkItemModalContext>
+		<WorkItemModalActionsContext value={actions}>
+			<WorkItemModalMetaContext value={meta}>
+				<WorkItemModalStateContext value={state}>
+					{children}
+				</WorkItemModalStateContext>
+			</WorkItemModalMetaContext>
+		</WorkItemModalActionsContext>
 	);
+}
+
+function useRequiredWorkItemModalContext<T>(value: T | null, hookName: string): T {
+	if (value === null) {
+		throw new Error(`${hookName} must be used within a WorkItemModalProvider`);
+	}
+	return value;
 }
 
 /**
@@ -274,30 +282,39 @@ export function WorkItemModalProvider({
  * Must be used within a WorkItemModalProvider.
  */
 export function useWorkItemModal(): WorkItemModalContextValue {
-	const context = use(WorkItemModalContext);
-	if (context === null) {
-		throw new Error("useWorkItemModal must be used within a WorkItemModalProvider");
-	}
-	return context;
+	const state = useRequiredWorkItemModalContext(use(WorkItemModalStateContext), "useWorkItemModal");
+	const actions = useRequiredWorkItemModalContext(use(WorkItemModalActionsContext), "useWorkItemModal");
+	const meta = useRequiredWorkItemModalContext(use(WorkItemModalMetaContext), "useWorkItemModal");
+	return useMemo<WorkItemModalContextValue>(
+		() => ({ state, actions, meta }),
+		[state, actions, meta],
+	);
 }
 
 /**
  * Hook to access only the state
  */
 export function useWorkItemModalState(): WorkItemModalState {
-	return useWorkItemModal().state;
+	return useRequiredWorkItemModalContext(use(WorkItemModalStateContext), "useWorkItemModalState");
 }
 
 /**
  * Hook to access only the actions
  */
 export function useWorkItemModalActions(): WorkItemModalActions {
-	return useWorkItemModal().actions;
+	return useRequiredWorkItemModalContext(use(WorkItemModalActionsContext), "useWorkItemModalActions");
+}
+
+/**
+ * Hook to access only the modal metadata (open state, handlers, work item).
+ */
+export function useWorkItemModalMeta(): WorkItemModalMeta {
+	return useRequiredWorkItemModalContext(use(WorkItemModalMetaContext), "useWorkItemModalMeta");
 }
 
 /**
  * Hook to access the work item data
  */
 export function useWorkItemData(): WorkItemData {
-	return useWorkItemModal().meta.workItem;
+	return useRequiredWorkItemModalContext(use(WorkItemModalMetaContext), "useWorkItemData").workItem;
 }

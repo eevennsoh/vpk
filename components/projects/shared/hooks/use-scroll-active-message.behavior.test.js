@@ -52,6 +52,28 @@ test("the scroll end snaps to the last message only when asked", () => {
 	assert.equal(resolveScrollActiveMessageId(container, [], { snapToEnd: true }), null);
 });
 
+test("resolveScrollActiveMessageId stops reading geometry once a message sits past the active line", () => {
+	const container = stubScrollport(document.createElement("div"), { scrollTop: 600 });
+	const calls = [];
+	const trackedNode = (id, top) => {
+		const node = document.createElement("div");
+		node.getBoundingClientRect = () => {
+			calls.push(id);
+			return { bottom: top + 40, height: 40, left: 0, right: 0, top, width: 0, x: 0, y: top };
+		};
+		return { id, node };
+	};
+	const messages = [
+		trackedNode("a", -400),
+		trackedNode("b", 100),
+		trackedNode("c", 200),
+		trackedNode("d", 400),
+		trackedNode("e", 600),
+	];
+	assert.equal(resolveScrollActiveMessageId(container, messages), "b");
+	assert.deepEqual(calls, ["a", "b", "c"], "messages below the first node past activeLine must not trigger layout reads");
+});
+
 function buildRovoThread() {
 	const container = stubScrollport(document.body.appendChild(document.createElement("div")), { scrollTop: 0 });
 	const nodes = {};
@@ -64,7 +86,39 @@ function buildRovoThread() {
 	return { container, nodes };
 }
 
-test("RovoAppScrollActiveTracker reports the active user message on mount and on scroll, and stops on unmount", async () => {
+function createFrameQueue(t) {
+	const frames = new Map();
+	let nextId = 0;
+	let cancelled = 0;
+	t.mock.method(window, "requestAnimationFrame", (callback) => {
+		const id = ++nextId;
+		frames.set(id, callback);
+		return id;
+	});
+	t.mock.method(window, "cancelAnimationFrame", (id) => {
+		if (frames.delete(id)) {
+			cancelled += 1;
+		}
+	});
+	return {
+		flush() {
+			const pending = Array.from(frames.values());
+			frames.clear();
+			for (const callback of pending) {
+				callback(0);
+			}
+		},
+		get cancelled() {
+			return cancelled;
+		},
+		get pendingCount() {
+			return frames.size;
+		},
+	};
+}
+
+test("RovoAppScrollActiveTracker reports the active user message on mount and on scroll, and stops on unmount", async (t) => {
+	const raf = createFrameQueue(t);
 	const { container, nodes } = buildRovoThread();
 	stubTop(nodes.u1, 0);
 	stubTop(nodes.a1, 60);
@@ -82,15 +136,26 @@ test("RovoAppScrollActiveTracker reports the active user message on mount and on
 	stubTop(nodes.a1, 100);
 	stubTop(nodes.u2, 300);
 	container.dispatchEvent(new Event("scroll"));
+	container.dispatchEvent(new Event("scroll"));
+	container.dispatchEvent(new Event("scroll"));
+	assert.equal(raf.pendingCount, 1, "multiple scroll events in one frame coalesce into a single rAF");
+	assert.deepEqual(reported, ["u1"], "scroll events wait for the animation frame instead of reading synchronously");
+	raf.flush();
 	assert.deepEqual(reported, ["u1", "u1"], "an assistant message across the line never becomes active");
 
 	stubTop(nodes.a1, -300);
 	stubTop(nodes.u2, 100);
 	container.dispatchEvent(new Event("scroll"));
+	raf.flush();
 	assert.deepEqual(reported, ["u1", "u1", "u2"]);
 
-	await view.unmount();
+	// Pending frame is cancelled on unmount so stale geometry reads never run.
 	container.dispatchEvent(new Event("scroll"));
+	assert.equal(raf.pendingCount, 1);
+	await view.unmount();
+	assert.equal(raf.cancelled, 1, "unmount cancels any pending scroll rAF");
+	container.dispatchEvent(new Event("scroll"));
+	raf.flush();
 	assert.equal(reported.length, 3, "the scroll listener is removed on unmount");
 });
 

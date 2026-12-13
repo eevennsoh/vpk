@@ -1,18 +1,12 @@
 "use client";
 
-import { Suspense, createElement, use } from "react";
-import { loadDemoComponent } from "@/components/website/demo-registry-loader";
+import dynamic from "next/dynamic";
 
-function JiraTeamEu26Content() {
-	const Demo = use(loadDemoComponent("jira-team-eu26", "projects"));
-	if (!Demo) return null;
-	return createElement(Demo);
-}
+const JiraTeamEu26ProjectPage = dynamic(
+	() => import("@/components/projects/jira-team-eu26/page"),
+	{ ssr: false },
+);
 
 export default function JiraTeamEu26Page() {
-	return (
-		<Suspense>
-			<JiraTeamEu26Content />
-		</Suspense>
-	);
+	return <JiraTeamEu26ProjectPage />;
 }

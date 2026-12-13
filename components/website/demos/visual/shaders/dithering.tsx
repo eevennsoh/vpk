@@ -2,6 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import {
+	JETBRAINS_MONO_GOOGLE_FONT_HREF,
+	useGoogleFontsStylesheet,
+} from "@/components/utils/google-fonts-stylesheet";
+import {
 	DITHERING_BLEND_MODES,
 	DITHERING_COMPOSITE_MODES,
 	getDitheringPresetDefaults,
@@ -477,6 +481,7 @@ export default function Dithering({
 	highlightColor,
 	speed = 1,
 }: DitheringProps) {
+	useGoogleFontsStylesheet(JETBRAINS_MONO_GOOGLE_FONT_HREF);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const animRef = useRef<number>(0);
 	const presetDefaults = getDitheringPresetDefaults(preset);

@@ -15,10 +15,9 @@ import {
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import {
-	ArrowLeftIcon,
-	ArrowRightIcon,
-} from "@/components/ui/vpk-icons";
+import ArrowLeftIcon from "@atlaskit/icon/core/arrow-left";
+import ArrowRightIcon from "@atlaskit/icon/core/arrow-right";
+import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import {
 	createContext,
@@ -261,7 +260,7 @@ export function InlineCitationCarouselPrev({
 			variant="ghost"
 			{...props}
 		>
-			<ArrowLeftIcon />
+			<Icon className="shrink-0" render={<ArrowLeftIcon label="" size="medium" spacing="none" />} />
 		</Button>
 	);
 }
@@ -288,7 +287,7 @@ export function InlineCitationCarouselNext({
 			variant="ghost"
 			{...props}
 		>
-			<ArrowRightIcon />
+			<Icon className="shrink-0" render={<ArrowRightIcon label="" size="medium" spacing="none" />} />
 		</Button>
 	);
 }

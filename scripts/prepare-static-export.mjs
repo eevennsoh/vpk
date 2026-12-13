@@ -9,6 +9,11 @@ import { brotliCompress, constants, gzip } from "node:zlib";
 const gzipAsync = promisify(gzip);
 const brotliAsync = promisify(brotliCompress);
 const textExtension = /\.(?:html|css|m?js|json|svg|txt|xml)$/iu;
+const highCompressionExtension = /\.(?:css|m?js)$/iu;
+
+export function brotliQualityForFile(filePath) {
+	return highCompressionExtension.test(filePath) ? 11 : 6;
+}
 
 function filesIn(root) {
 	const files = [];
@@ -102,7 +107,13 @@ export async function prepareExport(exportDirectory) {
 		const source = fs.readFileSync(file);
 		const [gz, br] = await Promise.all([
 			gzipAsync(source, { level: 9 }),
-			brotliAsync(source, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } }),
+			brotliAsync(source, {
+				params: {
+					[constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT,
+					[constants.BROTLI_PARAM_QUALITY]: brotliQualityForFile(file),
+					[constants.BROTLI_PARAM_SIZE_HINT]: source.length,
+				},
+			}),
 		]);
 		for (const [extension, bytes] of [["gz", gz], ["br", br]]) {
 			// Always refresh both codecs, including small files. Delta images must

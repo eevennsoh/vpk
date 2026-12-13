@@ -1,7 +1,6 @@
-/* eslint-disable @next/next/no-page-custom-font -- App Router root layout applies these fonts globally. */
 import type { Metadata } from "next";
 import "./globals.css";
-import "streamdown/styles.css";
+import { ATLASSIAN_FONTS_CSS } from "./atlassian-fonts";
 import { getSSRAutoScript } from "@atlaskit/tokens/get-ssr-auto-script";
 import { getThemeStyles } from "@atlaskit/tokens/get-theme-styles";
 import { PROJECT_COMPONENTS } from "@/app/data/component-manifest";
@@ -18,18 +17,21 @@ const arkEsSolidLight = localFont({
 	src: "../public/fonts/ark-es/ARK-ES-SolidLight.woff",
 	variable: "--font-ark-es",
 	display: "swap",
+	preload: false,
 });
 
 const affigere = localFont({
 	src: "../public/fonts/affigere/Affigere-Regular.woff2",
 	variable: "--font-affigere",
 	display: "swap",
+	preload: false,
 });
 
 const departureMono = localFont({
 	src: "../public/fonts/DepartureMono/DepartureMono-Regular.woff2",
 	variable: "--font-departure-mono",
 	display: "swap",
+	preload: false,
 });
 
 configurePlatformFeatureFlags();
@@ -195,7 +197,9 @@ ${devStylesheetGuardScript}
 
 	let themeStyles: Awaited<ReturnType<typeof getThemeStyles>> = [];
 	try {
-		themeStyles = await getThemeStyles(THEME_STATE);
+		themeStyles = (await getThemeStyles(THEME_STATE)).filter(
+			(themeStyle) => themeStyle.id !== "motion",
+		);
 	} catch {
 		// Fallback: theme styles loaded via globals.css
 	}
@@ -233,16 +237,10 @@ ${devStylesheetGuardScript}
 						dangerouslySetInnerHTML={{ __html: themeStyle.css }}
 					/>
 				))}
-				{/* Atlassian DS-CDN Font Integration */}
-				<link rel="preconnect" href="https://ds-cdn.prod-east.frontend.public.atl-paas.net" />
+				{/* Atlassian DS-CDN Font Integration (inlined @font-face rules eliminate external stylesheet RTT without bloating globals.css) */}
+				<link rel="preconnect" href="https://ds-cdn.prod-east.frontend.public.atl-paas.net" crossOrigin="anonymous" />
 				<link rel="preload" href="https://ds-cdn.prod-east.frontend.public.atl-paas.net/assets/fonts/atlassian-sans/v3/AtlassianSans-latin.woff2" as="font" type="font/woff2" fetchPriority="high" crossOrigin="anonymous" />
-				<link rel="preload" href="https://ds-cdn.prod-east.frontend.public.atl-paas.net/assets/font-rules/v5/atlassian-fonts.css" as="style" fetchPriority="high" crossOrigin="anonymous" />
-				{/* oxlint-disable-next-line react-doctor/nextjs-no-css-link -- Atlassian DS font CSS is served by the design-system CDN and must load before first paint. */}
-				<link rel="stylesheet" href="https://ds-cdn.prod-east.frontend.public.atl-paas.net/assets/font-rules/v5/atlassian-fonts.css" fetchPriority="high" crossOrigin="anonymous" />
-				{/* Bitcount Grid Single + DotGothic16 + BBH Bartle + JetBrains Mono */}
-				<link rel="preconnect" href="https://fonts.googleapis.com" />
-				<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-				<link href="https://fonts.googleapis.com/css2?family=BBH+Bartle&family=Bitcount+Grid+Single:wght@100..900&family=DotGothic16&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" crossOrigin="anonymous" />
+				<style data-atlassian-fonts="" dangerouslySetInnerHTML={{ __html: ATLASSIAN_FONTS_CSS }} />
 			</head>
 			<body suppressHydrationWarning className="antialiased">
 				<PreHydrationScript id="vpk-pre-hydration" html={preHydrationScript} />

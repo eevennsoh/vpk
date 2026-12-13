@@ -92,20 +92,23 @@ function bundle({ entry, mocks, source }) {
 	if (bundleCache.has(key)) {
 		return bundleCache.get(key);
 	}
+	const effectiveModules = Object.hasOwn(modules, "@/components/utils/theme-wrapper") && !Object.hasOwn(modules, "@/components/utils/theme-context")
+		? { ...modules, "@/components/utils/theme-context": modules["@/components/utils/theme-wrapper"] }
+		: modules;
 	// `@/…` mock keys also intercept relative imports that resolve to the same file.
-	const repoMocks = new Map(Object.keys(modules).filter((specifier) => specifier.startsWith("@/"))
+	const repoMocks = new Map(Object.keys(effectiveModules).filter((specifier) => specifier.startsWith("@/"))
 		.map((specifier) => [path.join(REPO_ROOT, specifier.slice(2)), specifier]));
 	const mockPlugin = {
 		name: "render-component-mocks",
 		setup(build) {
 			// esbuild filters are Go regular expressions, so no `u` flag here.
 			build.onResolve({ filter: /.*/ }, (args) => {
-				const specifier = Object.hasOwn(modules, args.path)
+				const specifier = Object.hasOwn(effectiveModules, args.path)
 					? args.path
 					: args.path.startsWith(".") ? repoMocks.get(path.resolve(args.resolveDir, args.path).replace(/\.[cm]?[jt]sx?$/u, "")) : undefined;
 				return specifier === undefined ? undefined : { namespace: "render-component-mock", path: specifier };
 			});
-			build.onLoad({ filter: /.*/, namespace: "render-component-mock" }, (args) => ({ contents: modules[args.path], loader: "tsx", resolveDir: REPO_ROOT }));
+			build.onLoad({ filter: /.*/, namespace: "render-component-mock" }, (args) => ({ contents: effectiveModules[args.path], loader: "tsx", resolveDir: REPO_ROOT }));
 		},
 	};
 	const built = esbuild.build({
@@ -113,7 +116,7 @@ function bundle({ entry, mocks, source }) {
 			? { entryPoints: [path.resolve(REPO_ROOT, entry)] }
 			: { stdin: { contents: source, loader: "tsx", resolveDir: REPO_ROOT, sourcefile: "inline-component.tsx" } }),
 		bundle: true,
-		external: ["react", "react-dom"],
+		external: ["react", "react-dom", "zod", "zod/*"],
 		format: "cjs",
 		jsx: "automatic",
 		loader: { ".css": "empty" },

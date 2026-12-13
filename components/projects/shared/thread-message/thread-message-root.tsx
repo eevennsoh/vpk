@@ -2,9 +2,16 @@
 
 // oxlint-disable react-doctor/exhaustive-deps -- Effects in this file intentionally coordinate refs, external animation loops, timers, subscriptions, or measured DOM state; dependencies are constrained to avoid restarting those bridges.
 
-import { useMemo, type ReactNode } from "react";
-import { type RovoRenderableUIMessage } from "@/lib/rovo-ui-messages";
-import { readAssistantMessage, presentAssistantMessageText } from "../lib/process-assistant-message";
+import { memo, useMemo, type ReactNode } from "react";
+import {
+	type RovoRenderableUIMessage,
+	type ThinkingToolCallSummary,
+} from "@/lib/rovo-ui-messages";
+import {
+	readAssistantMessage,
+	presentAssistantMessageText,
+	type AssistantMessageFacts,
+} from "../lib/process-assistant-message";
 import { Message as UiMessage, MessageContent } from "@/components/ui/message";
 import {
 	sanitizeQuestionCardMessageText,
@@ -17,6 +24,7 @@ import { useAssistantThinkingTraceState } from "../components/assistant-thinking
 import { ThreadMessageContext, type ThreadMessageContextValue } from "./thread-message-context";
 import {
 	selectLatestRenderableWidgetPart,
+	type NormalizedWidgetDataPart,
 } from "./lib/widget-selection";
 import { filterThinkingToolCallsForVisibleWidget } from "./lib/thinking-tool-visibility";
 import {
@@ -49,6 +57,42 @@ interface ThreadMessageRootProps {
 	children: ReactNode;
 }
 
+const EMPTY_THINKING_TOOL_CALLS: ThinkingToolCallSummary[] = [];
+
+function resolveWidgetPayloadForRender(
+	widgetType: string | undefined,
+	rawPayload: unknown,
+	facts: AssistantMessageFacts,
+): unknown {
+	if (widgetType !== "plan") {
+		return rawPayload;
+	}
+
+	const parsedPlanWidgetPayload = parsePlanWidgetPayload(rawPayload);
+	if (!parsedPlanWidgetPayload) {
+		return rawPayload;
+	}
+
+	if (
+		parsedPlanWidgetPayload.description &&
+		parsedPlanWidgetPayload.description.trim().length > 0
+	) {
+		return parsedPlanWidgetPayload;
+	}
+
+	const { normalizedWidgetText } = presentAssistantMessageText(facts, "plan");
+	const planDescriptionFallback = buildPlanDescriptionFallback({
+		messageText: normalizedWidgetText,
+		planPayload: parsedPlanWidgetPayload,
+	});
+	return planDescriptionFallback.length > 0
+		? {
+				...parsedPlanWidgetPayload,
+				description: planDescriptionFallback,
+			}
+		: parsedPlanWidgetPayload;
+}
+
 function useThreadMessageDerived(
 	message: RovoRenderableUIMessage,
 	surface: "sidebar" | "fullscreen",
@@ -58,7 +102,7 @@ function useThreadMessageDerived(
 	getWidgetPosition: ThreadMessageRootProps["getWidgetPosition"],
 	treatQuestionToolCallsAsAnswered: boolean,
 ): ThreadMessageContextValue {
-	const facts = readAssistantMessage(message);
+	const facts = useMemo(() => readAssistantMessage(message), [message]);
 	const { rawMessageText, isStreaming, isCreatePlanSkillFlow, suggestedQuestions, reasoning, sources, toolFirstWarning, toolParts, thinkingToolCalls, hasArtifactResult, hasAgentResult, hasTurnComplete, routeDecision } = facts;
 
 	// ---------- widget loading state (needed for thinking status) ----------
@@ -73,33 +117,76 @@ function useThreadMessageDerived(
 	// ---------- widget data (remaining) ----------
 	const widgetErrorPart = facts.widgetErrorPart;
 	const shouldShowWidgetSections = Boolean(renderWidget);
-	const selectedWidgetDataEntry = selectLatestRenderableWidgetPart(
-		widgetDataParts,
-		shouldShowWidgetSections && typeof renderWidget === "function"
-			? (widgetDataPart) => {
-					const candidateIsLoading =
-						isAnyWidgetLoading && loadingWidgetType === widgetDataPart.widgetType;
-					const shouldRenderCandidateWhileLoading =
-						widgetDataPart.widgetType === "genui-preview" ||
-						widgetDataPart.widgetType === "question-card";
-					const shouldSkipCandidate =
-						(candidateIsLoading && !shouldRenderCandidateWhileLoading) ||
-						(widgetDataPart.widgetType === "plan" && isStreaming);
-					if (shouldSkipCandidate) {
+	const {
+		selectedWidgetDataEntry,
+		matchedCachedWidget,
+	} = useMemo(() => {
+		const cachedWidgetSelection: {
+			current: {
+				entry: NormalizedWidgetDataPart;
+				payload: unknown;
+				node: ReactNode;
+			} | null;
+		} = { current: null };
+		const selected = selectLatestRenderableWidgetPart(
+			widgetDataParts,
+			shouldShowWidgetSections && typeof renderWidget === "function"
+				? (widgetDataPart) => {
+						const candidateIsLoading =
+							isAnyWidgetLoading && loadingWidgetType === widgetDataPart.widgetType;
+						const shouldRenderCandidateWhileLoading =
+							widgetDataPart.widgetType === "genui-preview" ||
+							widgetDataPart.widgetType === "question-card";
+						const shouldSkipCandidate =
+							(candidateIsLoading && !shouldRenderCandidateWhileLoading) ||
+							(widgetDataPart.widgetType === "plan" && isStreaming);
+						if (shouldSkipCandidate) {
+							return false;
+						}
+
+						const candidatePayload = resolveWidgetPayloadForRender(
+							widgetDataPart.widgetType,
+							widgetDataPart.part.data.payload,
+							facts,
+						);
+						const candidateNode = renderWidget(
+							{
+								type: widgetDataPart.widgetType,
+								data: candidatePayload,
+							},
+							message,
+						);
+						if (candidateNode !== null && candidateNode !== undefined) {
+							cachedWidgetSelection.current = {
+								entry: widgetDataPart,
+								payload: candidatePayload,
+								node: candidateNode,
+							};
+							return true;
+						}
 						return false;
 					}
-
-					const candidateNode = renderWidget(
-						{
-							type: widgetDataPart.widgetType,
-							data: widgetDataPart.part.data.payload,
-						},
-						message,
-					);
-					return candidateNode !== null && candidateNode !== undefined;
-				}
-			: undefined,
-	);
+				: undefined,
+		);
+		const matched =
+			cachedWidgetSelection.current !== null &&
+			cachedWidgetSelection.current.entry === selected
+				? cachedWidgetSelection.current
+				: null;
+		return {
+			selectedWidgetDataEntry: selected,
+			matchedCachedWidget: matched,
+		};
+	}, [
+		facts,
+		isAnyWidgetLoading,
+		isStreaming,
+		loadingWidgetType,
+		message,
+		renderWidget,
+		shouldShowWidgetSections,
+		widgetDataParts,
+	]);
 	const widgetDataPart = selectedWidgetDataEntry?.part ?? null;
 	const widgetType = selectedWidgetDataEntry?.widgetType ?? facts.widgetType;
 	const isWidgetLoading =
@@ -111,12 +198,18 @@ function useThreadMessageDerived(
 	const isFallbackTextRoute = routeDecision?.confidence !== undefined && routeDecision.confidence < 0.3;
 
 	// ---------- message text processing ----------
-	const { normalizedWidgetText, messageText: sanitizedMessageText } = presentAssistantMessageText(facts, widgetType);
+	const { messageText: sanitizedMessageText } = useMemo(
+		() => presentAssistantMessageText(facts, widgetType),
+		[facts, widgetType],
+	);
 
-	const visibleThinkingToolCalls = filterThinkingToolCallsForVisibleWidget({
-		thinkingToolCalls,
-		widgetType,
-	});
+	const visibleThinkingToolCalls = useMemo(
+		() => filterThinkingToolCallsForVisibleWidget({
+			thinkingToolCalls,
+			widgetType,
+		}),
+		[thinkingToolCalls, widgetType],
+	);
 	const hasAnyThinkingToolCalls = thinkingToolCalls.length > 0;
 	const hasRunningThinkingToolCalls = thinkingToolCalls.some(
 		(toolCall) =>
@@ -140,7 +233,7 @@ function useThreadMessageDerived(
 	const isRetryThinkingStatus =
 		facts.thinkingStatusPart?.data.label?.includes("Retrying") ?? false;
 	const thinkingToolCallsForStatus =
-		toolParts.length > 0 ? [] : visibleThinkingToolCalls;
+		toolParts.length > 0 ? EMPTY_THINKING_TOOL_CALLS : visibleThinkingToolCalls;
 	const thinkingTraceState = useAssistantThinkingTraceState({
 		message,
 		isThinkingLifecycleStreaming,
@@ -173,49 +266,12 @@ function useThreadMessageDerived(
 		Boolean(isPlanWidgetFlow) &&
 		isCreatePlanSkillFlow &&
 		assistantStreamingRenderMode !== "text-first";
-	const parsedPlanWidgetPayload =
-		widgetType === "plan" && widgetDataPart
-			? parsePlanWidgetPayload(widgetDataPart.data.payload)
-			: null;
-	const planDescriptionFallback =
-		widgetType === "plan" && parsedPlanWidgetPayload
-			? buildPlanDescriptionFallback({
-					messageText: normalizedWidgetText,
-					planPayload: parsedPlanWidgetPayload,
-				})
-			: "";
-	const planWidgetPayloadForRender =
-		parsedPlanWidgetPayload &&
-		(!parsedPlanWidgetPayload.description ||
-			parsedPlanWidgetPayload.description.trim().length === 0) &&
-		planDescriptionFallback.length > 0
-			? {
-					...parsedPlanWidgetPayload,
-					description: planDescriptionFallback,
-				}
-			: parsedPlanWidgetPayload;
-	const widgetPayloadForRender =
-		widgetType === "plan"
-			? planWidgetPayloadForRender ?? widgetDataPart?.data.payload
-			: widgetDataPart?.data.payload;
-	// GenUI payload can arrive before the trailing loading=false event.
-	// Keep the card renderable when payload exists to avoid "stuck spinner" regressions.
-	const shouldRenderWidgetWhileLoading =
-		(widgetType === "genui-preview" || widgetType === "question-card") &&
-		hasWidgetPayload;
-	const renderedWidget =
-		shouldShowWidgetSections &&
-		widgetDataPart &&
-		(!isWidgetLoading || shouldRenderWidgetWhileLoading) &&
-		(widgetType !== "plan" || !isStreaming)
-			? renderWidget?.(
-					{
-						type: widgetType ?? "widget",
-						data: widgetPayloadForRender,
-					},
-					message
-				) ?? null
-			: null;
+	const widgetPayloadForRender = matchedCachedWidget
+		? matchedCachedWidget.payload
+		: widgetDataPart
+			? resolveWidgetPayloadForRender(widgetType, widgetDataPart.data.payload, facts)
+			: undefined;
+	const renderedWidget = matchedCachedWidget ? matchedCachedWidget.node : null;
 	const shouldRenderPlanWidgetFirst =
 		widgetType !== undefined
 			? getWidgetPosition?.(widgetType) === "before-content" || widgetType === "plan"
@@ -282,6 +338,7 @@ function useThreadMessageDerived(
 			renderedWidget,
 			widgetType,
 			isWidgetLoading,
+			hasWidgetPayload,
 			shouldRenderPlanWidgetFirst,
 			hasRenderedWidget,
 			shouldRenderMessageText,
@@ -289,26 +346,38 @@ function useThreadMessageDerived(
 			routeDecision,
 			isFallbackTextRoute,
 		}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- stable key fields + thinking signals for progressive streaming
 		[
-			message.id,
+			message,
 			surface,
-			isStreaming,
+			assistantStreamingRenderMode,
 			questionCardMessageText,
-			widgetType,
-			isWidgetLoading,
+			rawMessageText,
+			isStreaming,
+			reasoning,
 			thinkingTraceState,
 			hasTurnComplete,
 			isPostToolsGenuiGeneration,
+			thinkingToolCallsForStatus,
+			sources,
+			toolParts,
+			toolFirstWarning,
 			hasToolFirstWarning,
-			suggestedQuestions.length,
-			routeDecision?.reason,
-			isThinkingLifecycleStreaming,
-		]
+			suggestedQuestions,
+			renderedWidget,
+			widgetType,
+			isWidgetLoading,
+			hasWidgetPayload,
+			shouldRenderPlanWidgetFirst,
+			hasRenderedWidget,
+			shouldRenderMessageText,
+			shouldRenderPlainTextWhileStreaming,
+			routeDecision,
+			isFallbackTextRoute,
+		],
 	);
 }
 
-export function ThreadMessageRoot({
+export const ThreadMessageRoot = memo(function ThreadMessageRoot({
 	message,
 	surface,
 	isThinkingLifecycleStreaming = false,
@@ -406,4 +475,4 @@ export function ThreadMessageRoot({
 			</UiMessage>
 		</ThreadMessageContext>
 	);
-}
+});

@@ -31,8 +31,10 @@ import {
 	type AgentTemplateConfig,
 } from "@/app/data/directory";
 import { REASONING_MODE_VALUES } from "@/app/data/directory/agent-modes";
+import { repairGeneratedAgentCatalog } from "@/app/data/directory/repair-agent-result";
 import { extractInstructionTokens, resolveCatalogNames } from "@/app/data/directory/resolve-ids";
 import type { RovoDataParts } from "@/lib/rovo-ui-messages";
+import { registerGeneratedCatalogRepairer } from "./generated-catalog-repair-registry";
 
 /**
  * Allowed `reasoningMode` values come from the canonical data-layer source
@@ -746,3 +748,8 @@ export function buildStudioAgentCreationContinuationContext(
 		"[End Studio Agent Creation Request]",
 	].join("\n");
 }
+
+registerGeneratedCatalogRepairer((result) => {
+	const enriched = applyTemplateDefaultsToResult(result);
+	return { ...enriched, ...repairGeneratedAgentCatalog(enriched) };
+});

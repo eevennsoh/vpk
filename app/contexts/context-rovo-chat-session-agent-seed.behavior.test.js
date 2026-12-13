@@ -108,10 +108,25 @@ test("with empty storage the seed survives as before", async (context) => {
 	assert.equal(probe.stored(), "Seeded Demo Agent");
 });
 
-test("a rehydrate with no seeding child is silent and writes the persisted agent back unchanged", async (context) => {
-	const probe = await renderSeed(context, { persisted: true, seeding: "none" });
-	assert.equal(probe.read(), "Persisted Agent|idle");
-	await advance(context, DEBOUNCE_MS);
-	assert.equal(probe.read(), "Persisted Agent|idle");
-	assert.equal(probe.stored(), "Persisted Agent");
+test("a rehydrate with no seeding child is silent and skips rewriting unchanged storage", async (context) => {
+	window.localStorage.clear();
+	window.localStorage.setItem(STORAGE_KEY, JSON.stringify([PERSISTED_RECORD]));
+	context.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.parse("2026-11-13T09:00:00.000Z") });
+	const setItem = context.mock.method(window.localStorage, "setItem");
+	const view = await renderComponent({
+		mocks: {
+			"@/components/projects/shared/components/chat-messages.module.css": CSS_MODULE,
+		},
+		props: { seeding: "none" },
+		source: PROBE,
+	});
+	await advance(context, 0);
+	assert.equal(view.container.querySelector("p").textContent, "Persisted Agent|idle");
+	await advance(context, DEBOUNCE_MS * 2);
+	assert.equal(view.container.querySelector("p").textContent, "Persisted Agent|idle");
+	assert.equal(setItem.mock.callCount(), 0, "unchanged rehydrated localStorage entries are not written back");
+	assert.equal(
+		JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]").map((record) => record.draftResult.name).join(","),
+		"Persisted Agent",
+	);
 });

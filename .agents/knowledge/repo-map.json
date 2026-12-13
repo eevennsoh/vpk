@@ -2507,42 +2507,102 @@
 	},
 	"appPages": {
 		"summary": {
-			"ownerImportCount": 77,
+			"ownerImportCount": 80,
 			"pageCount": 63,
 			"primaryOwnerKinds": {
-				"catalog": 20,
+				"catalog": 18,
 				"dynamic": 8,
-				"inline": 5,
+				"inline": 7,
 				"redirect": 3,
 				"shell": 27
 			}
 		},
 		"pages": [
 			{
-				"ownerCount": 1,
+				"ownerCount": 6,
 				"owners": [
 					{
-						"importPath": "@/app/home-content",
-						"source": "app/home-content",
+						"importPath": "@/app/data/category-tabs",
+						"source": "app/data/category-tabs",
 						"symbols": [
-							"HomeContent"
+							"CATEGORY_TAB_OPTIONS"
+						]
+					},
+					{
+						"importPath": "@/app/data/website-sidebar-nav",
+						"source": "app/data/website-sidebar-nav",
+						"symbols": [
+							"WEBSITE_NAV_SECTIONS",
+							"WEBSITE_STATIC_PAGES"
+						]
+					},
+					{
+						"importPath": "@/app/home-projects-section",
+						"source": "app/home-projects-section",
+						"symbols": [
+							"HomeProjectsSection"
+						]
+					},
+					{
+						"importPath": "@/components/website/category-tabs",
+						"source": "components/website/category-tabs",
+						"symbols": [
+							"CategoryTabs"
+						]
+					},
+					{
+						"importPath": "@/components/website/website-header",
+						"source": "components/website/website-header",
+						"symbols": [
+							"WebsiteHeader"
+						]
+					},
+					{
+						"importPath": "@/components/website/website-sidebar-nav",
+						"source": "components/website/website-sidebar-nav",
+						"symbols": [
+							"WebsiteSidebarNav"
 						]
 					}
 				],
 				"primaryOwner": {
 					"kind": "shell",
 					"sources": [
-						"app/home-content"
+						"app/home-projects-section",
+						"components/website/category-tabs",
+						"components/website/website-header",
+						"components/website/website-sidebar-nav"
 					]
 				},
 				"routePath": "/",
-				"shellOwnerCount": 1,
+				"shellOwnerCount": 4,
 				"shellOwners": [
 					{
-						"importPath": "@/app/home-content",
-						"source": "app/home-content",
+						"importPath": "@/app/home-projects-section",
+						"source": "app/home-projects-section",
 						"symbols": [
-							"HomeContent"
+							"HomeProjectsSection"
+						]
+					},
+					{
+						"importPath": "@/components/website/category-tabs",
+						"source": "components/website/category-tabs",
+						"symbols": [
+							"CategoryTabs"
+						]
+					},
+					{
+						"importPath": "@/components/website/website-header",
+						"source": "components/website/website-header",
+						"symbols": [
+							"WebsiteHeader"
+						]
+					},
+					{
+						"importPath": "@/components/website/website-sidebar-nav",
+						"source": "components/website/website-sidebar-nav",
+						"symbols": [
+							"WebsiteSidebarNav"
 						]
 					}
 				],
@@ -2817,26 +2877,11 @@
 				"source": "app/awake/page.tsx"
 			},
 			{
-				"ownerCount": 1,
-				"owners": [
-					{
-						"importPath": "@/components/website/demo-registry-loader",
-						"source": "components/website/demo-registry-loader",
-						"symbols": [
-							"loadDemoComponent"
-						]
-					}
-				],
+				"ownerCount": 0,
+				"owners": [],
 				"primaryOwner": {
-					"kind": "catalog",
-					"category": "projects",
-					"slug": "butter",
-					"status": "frozen",
-					"basedOn": "jira-team-eu26",
-					"loader": "loadDemoComponent",
-					"source": "components/projects/butter",
-					"entry": "components/projects/butter/page.tsx",
-					"demo": "components/website/demos/projects/butter-demo.tsx"
+					"kind": "inline",
+					"source": "app/butter/page.tsx"
 				},
 				"routePath": "/butter",
 				"shellOwnerCount": 0,
@@ -3262,26 +3307,11 @@
 				"source": "app/jira-queue/page.tsx"
 			},
 			{
-				"ownerCount": 1,
-				"owners": [
-					{
-						"importPath": "@/components/website/demo-registry-loader",
-						"source": "components/website/demo-registry-loader",
-						"symbols": [
-							"loadDemoComponent"
-						]
-					}
-				],
+				"ownerCount": 0,
+				"owners": [],
 				"primaryOwner": {
-					"kind": "catalog",
-					"category": "projects",
-					"slug": "jira-team-eu26",
-					"status": "live",
-					"basedOn": "jira-golden-journey-v4",
-					"loader": "loadDemoComponent",
-					"source": "components/projects/jira-team-eu26",
-					"entry": "components/projects/jira-team-eu26/page.tsx",
-					"demo": "components/website/demos/projects/jira-team-eu26-demo.tsx"
+					"kind": "inline",
+					"source": "app/jira-team-eu26/page.tsx"
 				},
 				"routePath": "/jira-team-eu26",
 				"shellOwnerCount": 0,

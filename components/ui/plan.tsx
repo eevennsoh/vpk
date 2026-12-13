@@ -5,7 +5,9 @@
 // oxlint-disable react-doctor/jsx-no-jsx-as-prop -- These components intentionally use slot/render-node props for icons, triggers, and adornments.
 
 import type { ComponentProps, CSSProperties, ReactNode, RefObject } from "react"
+import ChevronDownIcon from "@atlaskit/icon/core/chevron-down"
 import ChevronRightIcon from "@atlaskit/icon/core/chevron-right"
+import ChevronUpIcon from "@atlaskit/icon/core/chevron-up"
 import PeopleGroupIcon from "@atlaskit/icon/core/people-group"
 import { motion } from "motion/react"
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -32,8 +34,8 @@ import {
 	type PlanStepStatus,
 	type PlanStepsProps,
 } from "@/components/ui/plan-inline"
+import { Icon } from "@/components/ui/icon"
 import { Tag } from "@/components/ui/tag"
-import { ChevronsUpDownIcon } from "@/components/ui/vpk-icons"
 import { token } from "@/lib/tokens"
 import { cn } from "@/lib/utils"
 
@@ -396,7 +398,15 @@ export function PlanTrigger({ className, ...props }: Readonly<PlanTriggerProps>)
 				/>
 			}
 		>
-			<ChevronsUpDownIcon className="size-4" />
+			<Icon
+				className="size-4 shrink-0"
+				render={
+					<span className="flex flex-col items-center leading-none">
+						<ChevronUpIcon label="" size="medium" spacing="none" />
+						<ChevronDownIcon label="" size="medium" spacing="none" />
+					</span>
+				}
+			/>
 			<span className="sr-only">Toggle plan</span>
 		</CollapsibleTrigger>
 	)

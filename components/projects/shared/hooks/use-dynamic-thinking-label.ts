@@ -24,29 +24,32 @@ export function useDynamicThinkingLabel({
 	label: string;
 	isFallbackActive: boolean;
 } {
-	const [isFallbackActive, setIsFallbackActive] = useState(false);
+	const [state, setState] = useState<{
+		signal: string | null;
+		fallback: boolean;
+	}>({
+		signal: null,
+		fallback: false,
+	});
 
 	useEffect(() => {
-		const clearFallbackTimer = setTimeout(() => {
-			setIsFallbackActive(false);
-		}, 0);
 		if (!isStreaming) {
-			return () => {
-				clearTimeout(clearFallbackTimer);
-			};
+			return;
 		}
 
 		const activateFallbackTimer = setTimeout(() => {
-			setIsFallbackActive(true);
+			setState({ signal: updateSignal, fallback: true });
 		}, staleAfterMs);
 		return () => {
-			clearTimeout(clearFallbackTimer);
 			clearTimeout(activateFallbackTimer);
 		};
 	}, [isStreaming, staleAfterMs, updateSignal]);
 
+	const isFallbackActive =
+		isStreaming && state.signal === updateSignal && state.fallback;
+
 	return {
 		label: isFallbackActive ? fallbackLabel : baseLabel,
-		isFallbackActive: isStreaming && isFallbackActive,
+		isFallbackActive,
 	};
 }

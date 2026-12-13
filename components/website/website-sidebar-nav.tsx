@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef, type UIEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import ChevronDownIcon from "@atlaskit/icon/core/chevron-down";
 import CrossIcon from "@atlaskit/icon/core/cross";
@@ -183,9 +182,9 @@ export function WebsiteSidebarNav({
 	const savedScrollTop = useRef(0);
 	const isInitialMount = useRef(true);
 
-	useEffect(() => {
-		savedScrollTop.current = navRef.current?.scrollTop ?? 0;
-	});
+	const handleNavScroll = useCallback((event: UIEvent<HTMLElement>) => {
+		savedScrollTop.current = event.currentTarget.scrollTop;
+	}, []);
 
 	useEffect(() => {
 		if (isInitialMount.current) {
@@ -226,11 +225,22 @@ export function WebsiteSidebarNav({
 				{/* Logo */}
 				<Link
 					href="/projects"
+					prefetch={false}
 					aria-label="Go to projects"
 					className="mb-4 text-text rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
 				>
-					<Image src="/website/vpk-logo-dark.svg" alt="" width={24} height={24} priority className="dark:hidden" />
-					<Image src="/website/vpk-logo-light.svg" alt="" width={24} height={24} priority className="hidden dark:block" />
+					<svg
+						aria-hidden="true"
+						width="24"
+						height="24"
+						viewBox="0 0 24 24"
+						fill="none"
+					>
+						<circle cx="6.75" cy="17.25" r="3.75" fill="currentColor" />
+						<circle cx="17.25" cy="17.25" r="3.75" fill="currentColor" />
+						<circle cx="6.75" cy="6.75" r="3.75" fill="currentColor" />
+						<circle cx="17.25" cy="6.75" r="3.75" fill="currentColor" />
+					</svg>
 				</Link>
 
 				{/* Toggle button */}
@@ -247,7 +257,7 @@ export function WebsiteSidebarNav({
 			{/* Panel - Slides in/out (256px) */}
 			<aside
 				aria-label="Component browser"
-				className="fixed inset-y-0 z-40 flex flex-col border-r border-border bg-surface transition-transform will-change-transform"
+				className="fixed inset-y-0 z-40 flex flex-col border-r border-border bg-surface transition-transform"
 				style={{
 					left: RAIL_WIDTH,
 					width: PANEL_WIDTH,
@@ -262,6 +272,7 @@ export function WebsiteSidebarNav({
 				>
 					<Link
 						href="/projects"
+						prefetch={false}
 						className="text-lg font-semibold text-text no-underline hover:text-text"
 					>
 						{logoText}
@@ -306,6 +317,7 @@ export function WebsiteSidebarNav({
 				<nav
 					aria-label="Component navigation"
 					ref={navRef}
+					onScroll={handleNavScroll}
 					className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4"
 				>
 
@@ -341,6 +353,7 @@ export function WebsiteSidebarNav({
 									{section.href ? (
 										<Link
 											href={section.href}
+											prefetch={false}
 											data-active={isSectionLinkActive(section.href)}
 											className={NAV_SECTION_LINK_CLASSNAME}
 										>
@@ -429,6 +442,7 @@ function NavFlatItem({
 		<li>
 			<Link
 				href={item.href}
+				prefetch={false}
 				data-active={isActive}
 				className="flex items-center gap-1.5 rounded-md py-2 px-3 text-sm no-underline transition-colors text-text-subtle data-[active=true]:bg-bg-neutral data-[active=true]:font-semibold data-[active=true]:text-text"
 			>
@@ -462,6 +476,7 @@ function NavGroupItem({
 					) : (
 						<Link
 							href={item.href}
+							prefetch={false}
 							data-active={isActive(item.href)}
 							className={cn(NAV_GROUP_LINK_CLASSNAME, "gap-1.5")}
 						>

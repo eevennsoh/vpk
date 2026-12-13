@@ -12,6 +12,10 @@ export interface WebsiteHeaderProps {
 	leftContent?: ReactNode;
 }
 
+const subscribeNoop = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 function getLocalCityLabel(): string | null {
 	const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 	if (!timeZone.includes("/")) {
@@ -22,10 +26,18 @@ function getLocalCityLabel(): string | null {
 	return city ? city.replaceAll("_", " ") : null;
 }
 
-function formatLastUpdated(lastUpdatedAt: string): string | null {
+function formatLastUpdated(lastUpdatedAt: string, useLocalTimeZone: boolean): string | null {
 	const date = new Date(lastUpdatedAt);
 	if (Number.isNaN(date.getTime())) {
 		return null;
+	}
+	if (!useLocalTimeZone) {
+		const formattedUtc = new Intl.DateTimeFormat("en-US", {
+			dateStyle: "medium",
+			timeStyle: "short",
+			timeZone: "UTC",
+		}).format(date);
+		return `${formattedUtc} UTC`;
 	}
 	const formattedDate = new Intl.DateTimeFormat("en-US", {
 		dateStyle: "medium",
@@ -44,12 +56,14 @@ export function WebsiteHeader({
 	lastUpdatedAt,
 	leftContent,
 }: Readonly<WebsiteHeaderProps>) {
-	const mounted = useSyncExternalStore(
-		() => () => {},
-		() => true,
-		() => false,
+	const isClient = useSyncExternalStore(
+		subscribeNoop,
+		getClientSnapshot,
+		getServerSnapshot,
 	);
-	const lastUpdatedLabel = mounted && lastUpdatedAt ? formatLastUpdated(lastUpdatedAt) : null;
+	const lastUpdatedLabel = lastUpdatedAt
+		? formatLastUpdated(lastUpdatedAt, isClient)
+		: null;
 
 	return (
 		<header className="sticky top-0 z-20 flex h-14 items-center border-b border-border bg-surface">
@@ -64,7 +78,7 @@ export function WebsiteHeader({
 					</span>
 					{lastUpdatedLabel ? (
 						<span className="rounded-md bg-bg-neutral py-0.5 px-2 text-xs font-medium text-text" suppressHydrationWarning>
-							Updated {lastUpdatedLabel}
+							{`Updated ${lastUpdatedLabel}`}
 						</span>
 					) : null}
 				</div>

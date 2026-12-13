@@ -11,13 +11,13 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import CheckMarkIcon from "@atlaskit/icon/core/check-mark";
 import ChevronRightIcon from "@atlaskit/icon/core/chevron-right";
 import CrossCircleIcon from "@atlaskit/icon/core/cross-circle";
+import SearchIcon from "@atlaskit/icon/core/search";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { Icon } from "@/components/ui/icon";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { SearchIcon } from "@/components/ui/vpk-icons";
 import { cn } from "@/lib/utils";
 
 const menuItemBaseClassName =
@@ -196,7 +196,7 @@ function DropdownMenuSearchField({
 	return (
 		<div data-slot="dropdown-menu-search" data-icon-container-size={iconContainerSize} className={cn("rich-text-command-menu-search rich-text-command-menu-item-sticky group/search mx-1.5 mt-1.5 grid h-8 min-h-8 w-[calc(100%-12px)] shrink-0 cursor-text items-center gap-x-3 rounded-lg bg-surface-overlay py-0 pr-0.5 pl-2 hover:bg-bg-neutral-subtle-hovered [&>[data-slot=input]]:h-full [&>[data-slot=input]]:min-w-0 [&>[data-slot=input]]:border-transparent [&>[data-slot=input]]:px-0 [&>[data-slot=input]]:caret-text [&>[data-slot=input]:hover]:border-transparent [&>[data-slot=input]:hover]:bg-transparent [&>[data-slot=input]:active]:border-transparent [&>[data-slot=input]:active]:bg-transparent [&>[data-slot=input]:focus-visible]:border-transparent [&>[data-slot=input]:focus-visible]:bg-transparent [&>[data-slot=input]:focus-visible]:shadow-none", iconContainerSize === 16 ? "grid-cols-[16px_minmax(0,1fr)_auto]" : "grid-cols-[24px_minmax(0,1fr)_auto]")}>
 			<span data-slot="dropdown-menu-search-icon" className={cn("inline-flex items-center justify-center [&>svg]:size-4", icon === undefined ? "text-icon-subtlest" : null, iconContainerSize === 16 ? "size-4" : "size-6")} aria-hidden={true}>
-				{icon === undefined ? <SearchIcon className="size-4 text-icon-subtlest" /> : icon}
+				{icon === undefined ? <Icon className="size-4 shrink-0 text-icon-subtlest" render={<SearchIcon label="" size="medium" spacing="none" />} /> : icon}
 			</span>
 			{renderInput ? renderInput(input) : input}
 			{value ? (

@@ -2,13 +2,6 @@
 	"version": 1,
 	"items": [
 		{
-			"filePath": "app/layout.tsx",
-			"occurrence": 1,
-			"reason": "existing baseline",
-			"text": "/* eslint-disable @next/next/no-page-custom-font -- App Router root layout applies these fonts globally. */",
-			"type": "eslint-disable"
-		},
-		{
 			"filePath": "components/animate-ui/icons/icon.tsx",
 			"occurrence": 1,
 			"reason": "existing baseline",
@@ -287,13 +280,6 @@
 			"reason": "existing baseline",
 			"text": "icon?: ComponentType<any>;",
 			"type": "broad-any"
-		},
-		{
-			"filePath": "components/projects/shared/thread-message/thread-message-root.tsx",
-			"occurrence": 1,
-			"reason": "existing baseline",
-			"text": "// eslint-disable-next-line react-hooks/exhaustive-deps -- stable key fields + thinking signals for progressive streaming",
-			"type": "eslint-disable"
 		},
 		{
 			"filePath": "components/projects/sidebar-chat/hooks/use-chat-panel-realtime.ts",

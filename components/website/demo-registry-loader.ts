@@ -1,4 +1,10 @@
 import type { ComponentType } from "react";
+import {
+	loadUiPrimaryDemos,
+	resolveUiVariantShard,
+	UI_VARIANT_SHARD_LOADERS,
+	type UiVariantShard,
+} from "@/components/website/registry/ui-shards";
 
 export type DemoCategory =
 	| "ui-charts"
@@ -32,6 +38,8 @@ const CATEGORY_REGISTRY_LOADERS: Readonly<Record<DemoCategory, () => Promise<Cat
 };
 
 const categoryRegistryCache = new Map<DemoCategory, Promise<CategoryRegistry | null>>();
+const uiPrimaryTableCache = new Map<"ui", Promise<DemoTable>>();
+const uiVariantShardCache = new Map<UiVariantShard, Promise<DemoTable>>();
 
 function getDemoCacheKey(slug: string, category: DemoCategory): string {
 	return `${category}:${slug}`;
@@ -40,6 +48,14 @@ function getDemoCacheKey(slug: string, category: DemoCategory): string {
 function loadCategoryRegistry(category: DemoCategory): Promise<CategoryRegistry | null> {
 	const load = CATEGORY_REGISTRY_LOADERS[category];
 	return loadCachedResult(categoryRegistryCache, category, () => (load ? load() : Promise.resolve(null)));
+}
+
+function loadUiPrimaryTable(): Promise<DemoTable> {
+	return loadCachedResult(uiPrimaryTableCache, "ui", loadUiPrimaryDemos);
+}
+
+function loadUiVariantShardTable(shard: UiVariantShard): Promise<DemoTable> {
+	return loadCachedResult(uiVariantShardCache, shard, UI_VARIANT_SHARD_LOADERS[shard]);
 }
 
 // Shares one in-flight or settled load per key. A rejected load is dropped from the cache, so a
@@ -72,7 +88,10 @@ export function loadDemoComponent(
 	return loadCachedResult(
 		demoComponentCache,
 		getDemoCacheKey(slug, category),
-		() => loadCategoryRegistry(category).then((registry) => registry?.demos[slug] ?? null),
+		() =>
+			category === "ui"
+				? loadUiPrimaryTable().then((demos) => demos[slug] ?? null)
+				: loadCategoryRegistry(category).then((registry) => registry?.demos[slug] ?? null),
 	);
 }
 
@@ -83,7 +102,15 @@ export function loadVariantDemoComponent(
 	return loadCachedResult(
 		variantDemoComponentCache,
 		getDemoCacheKey(slug, category),
-		() => loadCategoryRegistry(category).then((registry) => registry?.variants?.[slug] ?? null),
+		() => {
+			if (category === "ui") {
+				const shard = resolveUiVariantShard(slug);
+				if (shard) {
+					return loadUiVariantShardTable(shard).then((variants) => variants[slug] ?? null);
+				}
+			}
+			return loadCategoryRegistry(category).then((registry) => registry?.variants?.[slug] ?? null);
+		},
 	);
 }
 

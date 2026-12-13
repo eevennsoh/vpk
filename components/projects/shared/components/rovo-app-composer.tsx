@@ -33,6 +33,15 @@ import type { DirectoryAutocompleteState } from "@/lib/directory-autocomplete";
 
 const EMPTY_QUEUED_PROMPTS: ReadonlyArray<RovoAppQueuedAction> = [];
 
+const COMPOSER_SSR_HEIGHT_CSS = `
+	${textareaCSS}
+	/* Reserve the single-line editor slot height before TipTap mounts on the client
+	   (immediatelyRender: false), preventing a 0px -> 24px vertical layout shift on SSR/mobile. */
+	.chat-composer-form [data-slot="input-group-control-container"] {
+		min-height: 1.5rem;
+	}
+`;
+
 /**
  * Visual chrome of the composer body:
  * - "card" — Rovo's bordered card with the smooth height-animation system, the
@@ -298,7 +307,7 @@ function RovoAppComposerInner({
 				)}
 			</div>
 
-			<style>{textareaCSS}</style>
+			<style>{COMPOSER_SSR_HEIGHT_CSS}</style>
 		</div>
 	);
 }

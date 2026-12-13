@@ -245,6 +245,7 @@ export function RovoAppComposerResponseGradient({
 	const renderFrameRef = useRef<(time: number) => void>(() => {});
 	const releaseStartTimeRef = useRef<number | null>(null);
 	const releasingRef = useRef(false);
+	const sizeRef = useRef({ width: 0, height: 0 });
 
 	useEffect(() => {
 		const wasActive = activeRef.current;
@@ -292,8 +293,7 @@ export function RovoAppComposerResponseGradient({
 				return;
 			}
 
-			const width = container.clientWidth;
-			const height = container.clientHeight;
+			const { width, height } = sizeRef.current;
 			if (width === 0 || height === 0) {
 				return;
 			}
@@ -511,6 +511,7 @@ export function RovoAppComposerResponseGradient({
 		const resizeCanvas = () => {
 			const width = container.clientWidth;
 			const height = container.clientHeight;
+			sizeRef.current = { width, height };
 			const dpr = Math.min(3, (window.devicePixelRatio || 1) * 1.5);
 
 			canvas.width = Math.max(1, Math.round(width * dpr));

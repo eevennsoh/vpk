@@ -3,9 +3,10 @@
 // oxlint-disable react-doctor/no-multi-comp -- Suggestions and Suggestion are one compound pattern.
 
 import * as React from "react"
+import ArrowCurvedDownRightIcon from "@atlaskit/icon-lab/core/arrow-curved-down-right"
 
 import { Button, type ButtonProps } from "@/components/ui/button"
-import { CornerDownRightIcon } from "@/components/ui/vpk-icons"
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 export type SuggestionsProps = React.ComponentProps<"div"> & {
@@ -59,7 +60,11 @@ function Suggestion({
 			onClick={() => onClick?.(suggestion)}
 			{...props}
 		>
-			<CornerDownRightIcon label="" data-icon="inline-start" />
+			<Icon
+				className="shrink-0"
+				data-icon="inline-start"
+				render={<ArrowCurvedDownRightIcon label="" size="medium" spacing="none" />}
+			/>
 			{children ?? suggestion}
 		</Button>
 	)

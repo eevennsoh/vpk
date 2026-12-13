@@ -1,7 +1,8 @@
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu"
+import ChevronDownIcon from "@atlaskit/icon/core/chevron-down"
 import { cva } from "class-variance-authority"
 
-import { ChevronDownIcon } from "@/components/ui/vpk-icons"
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 function NavigationMenu({
@@ -71,9 +72,9 @@ function NavigationMenuTrigger({
       {...props}
     >
       {children}{" "}
-      <ChevronDownIcon
-        className="relative top-px ml-1 text-icon-subtle transition duration-medium group-data-open/navigation-menu-trigger:rotate-180 group-data-popup-open/navigation-menu-trigger:rotate-180"
-        size="small"
+      <Icon
+        className="relative top-px ml-1 shrink-0 text-icon-subtle transition duration-medium group-data-open/navigation-menu-trigger:rotate-180 group-data-popup-open/navigation-menu-trigger:rotate-180"
+        render={<ChevronDownIcon label="" size="small" spacing="none" />}
       />
     </NavigationMenuPrimitive.Trigger>
   )

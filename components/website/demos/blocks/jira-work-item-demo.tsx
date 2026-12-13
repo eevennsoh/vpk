@@ -10,6 +10,7 @@ import JiraWorkItemPage from "@/components/blocks/jira-work-item/page";
 import { Button } from "@/components/ui/button";
 import { ProjectButterDemo } from "@/components/website/demos/blocks/jira-work-item-project-butter-demo";
 import { ProjectButterChatWorkItem } from "@/components/website/demos/blocks/project-butter-chat-work-item";
+import { EnsureRovoChatProvider } from "@/components/website/demos/with-rovo-chat-provider";
 
 const PRESET_OPTIONS: ReadonlyArray<{
 	value: JiraWorkItemExperimentalPreset;
@@ -33,13 +34,15 @@ function JiraWorkItemPresetDemo({
 	const [activePreset, setActivePreset] = useState<JiraWorkItemExperimentalPreset | null>(null);
 
 	return activePreset ? (
-		<JiraWorkItem
-			key={`${variant}-${activePreset}`}
-			initialExperimentalPreset={activePreset}
-			initialIssueOpen
-			onIssueClose={() => setActivePreset(null)}
-			variant={variant}
-		/>
+		<EnsureRovoChatProvider>
+			<JiraWorkItem
+				key={`${variant}-${activePreset}`}
+				initialExperimentalPreset={activePreset}
+				initialIssueOpen
+				onIssueClose={() => setActivePreset(null)}
+				variant={variant}
+			/>
+		</EnsureRovoChatProvider>
 	) : (
 		<div className="flex h-full min-h-[400px] flex-wrap content-center items-center justify-center gap-3 p-4">
 			{PRESET_OPTIONS.filter((option) => presets.includes(option.value)).map((option) => (
@@ -58,14 +61,20 @@ function JiraWorkItemPresetDemo({
 
 export default function JiraWorkItemDemo() {
 	return (
-		<div className="h-dvh [#preview_&]:h-[calc(100dvh-7rem)] [#preview_&]:max-h-[1000px]">
-			<JiraWorkItem variant="project-butter-v2" />
-		</div>
+		<EnsureRovoChatProvider>
+			<div className="h-dvh [#preview_&]:h-[calc(100dvh-7rem)] [#preview_&]:max-h-[1000px]">
+				<JiraWorkItem variant="project-butter-v2" />
+			</div>
+		</EnsureRovoChatProvider>
 	);
 }
 
 export function JiraWorkItemDemoStandard() {
-	return <JiraWorkItem variant="default" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="default" />
+		</EnsureRovoChatProvider>
+	);
 }
 
 export function JiraWorkItemDemoExperimental() {
@@ -73,11 +82,19 @@ export function JiraWorkItemDemoExperimental() {
 }
 
 export function JiraWorkItemDemoExperimentalEmpty() {
-	return <JiraWorkItem variant="experimental" initialExperimentalPreset="empty" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental" initialExperimentalPreset="empty" />
+		</EnsureRovoChatProvider>
+	);
 }
 
 export function JiraWorkItemDemoExperimentalRunning() {
-	return <JiraWorkItem variant="experimental" initialExperimentalPreset="running" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental" initialExperimentalPreset="running" />
+		</EnsureRovoChatProvider>
+	);
 }
 
 export function JiraWorkItemDemoExperimentalV2() {
@@ -85,11 +102,19 @@ export function JiraWorkItemDemoExperimentalV2() {
 }
 
 export function JiraWorkItemDemoExperimentalV2Empty() {
-	return <JiraWorkItem variant="experimental-v2" initialExperimentalPreset="empty" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v2" initialExperimentalPreset="empty" />
+		</EnsureRovoChatProvider>
+	);
 }
 
 export function JiraWorkItemDemoExperimentalV2Running() {
-	return <JiraWorkItem variant="experimental-v2" initialExperimentalPreset="running" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v2" initialExperimentalPreset="running" />
+		</EnsureRovoChatProvider>
+	);
 }
 
 export function JiraWorkItemDemoExperimentalV3() {
@@ -106,7 +131,11 @@ export function JiraWorkItemDemoTeamEu26() {
 }
 
 export function JiraWorkItemDemoTeamEu26Empty() {
-	return <JiraWorkItem variant="team-eu26" initialExperimentalPreset="empty" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="team-eu26" initialExperimentalPreset="empty" />
+		</EnsureRovoChatProvider>
+	);
 }
 
 export function JiraWorkItemDemoProjectButter() {
@@ -114,24 +143,52 @@ export function JiraWorkItemDemoProjectButter() {
 }
 
 export function JiraWorkItemDemoSessionPicker() {
-	return <JiraWorkItemPage projectButterWorkItem={ProjectButterChatWorkItem} />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItemPage projectButterWorkItem={ProjectButterChatWorkItem} />
+		</EnsureRovoChatProvider>
+	);
 }
 
 export function JiraWorkItemDemoExperimentalV3Empty() {
-	return <JiraWorkItem variant="experimental-v3" initialExperimentalPreset="empty" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v3" initialExperimentalPreset="empty" />
+		</EnsureRovoChatProvider>
+	);
 }
 export function JiraWorkItemDemoExperimentalV4Empty() {
-	return <JiraWorkItem variant="experimental-v4" initialExperimentalPreset="empty" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v4" initialExperimentalPreset="empty" />
+		</EnsureRovoChatProvider>
+	);
 }
 export function JiraWorkItemDemoExperimentalV5Empty() {
-	return <JiraWorkItem variant="experimental-v5" initialExperimentalPreset="empty" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v5" initialExperimentalPreset="empty" />
+		</EnsureRovoChatProvider>
+	);
 }
 export function JiraWorkItemDemoExperimentalV3Running() {
-	return <JiraWorkItem variant="experimental-v3" initialExperimentalPreset="running" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v3" initialExperimentalPreset="running" />
+		</EnsureRovoChatProvider>
+	);
 }
 export function JiraWorkItemDemoExperimentalV4Running() {
-	return <JiraWorkItem variant="experimental-v4" initialExperimentalPreset="running" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v4" initialExperimentalPreset="running" />
+		</EnsureRovoChatProvider>
+	);
 }
 export function JiraWorkItemDemoExperimentalV5Running() {
-	return <JiraWorkItem variant="experimental-v5" initialExperimentalPreset="running" />;
+	return (
+		<EnsureRovoChatProvider>
+			<JiraWorkItem variant="experimental-v5" initialExperimentalPreset="running" />
+		</EnsureRovoChatProvider>
+	);
 }

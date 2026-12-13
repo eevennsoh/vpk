@@ -14,13 +14,21 @@
 import type { FileUIPart } from "ai";
 import { motion, useReducedMotion } from "motion/react";
 import { startTransition, useCallback, useEffect, useMemo, useReducer, useRef, useState, ViewTransition } from "react";
-import { ArtifactPanel } from "@/components/blocks/artifact";
 import { ChatTimelineNavigator } from "@/components/blocks/chat-timeline/chat-timeline-navigator";
 import { CreateButton } from "@/components/blocks/top-navigation/components/create-button";
 import { RovoAppHeaderCore as RovoAppHeader } from "@/components/projects/rovo-core/components/rovo-app-header";
-import { RovoAppBrowserArtifact } from "@/components/projects/rovo-core/components/rovo-app-browser-artifact";
 import { RovoAppComposer } from "@/components/projects/rovo/components/rovo-app-composer";
 import { RovoAppMessages } from "@/components/projects/rovo/components/rovo-app-messages";
+import {
+	ArtifactPanel,
+	ClickyOverlay,
+	PromptGallery,
+	RovoAppBrowserArtifact,
+	ScreenAssistantRegionOverlay,
+	SearchSuggestionsPanel,
+} from "@/components/projects/rovo/components/rovo-app-shell-lazy";
+import { MountOnFirstUse } from "@/components/projects/shared/components/mount-on-first-use";
+import { preloadMessageMarkdownForReply } from "@/components/projects/rovo-core/hooks/use-preload-message-markdown";
 import type { RovoAppEmptyStateHeadingAs } from "@/components/projects/rovo-core/components/rovo-app-empty-state-config";
 import {
 	RovoAppShellPaneLayoutCore as RovoAppShellPaneLayout,
@@ -39,13 +47,10 @@ import { createRovoAppUserMessage } from "@/components/projects/rovo-core/lib/ro
 import { type DelegationRequest, useRealtimeVoice } from "@/components/projects/rovo/hooks/use-realtime-voice";
 import { useRovoRealtimeShellBridge } from "@/components/projects/rovo-core/hooks/use-rovo-realtime-shell-bridge";
 import type { ComposerDirectoryAutocompleteController } from "@/components/ui-custom/rich-text-editor";
-import { RichTextMentionVisualMark } from "@/components/ui-custom/rich-text-editor/menus";
-import PromptGallery from "@/components/blocks/prompt-gallery/page";
 import { DEFAULT_PROMPT_GALLERY_SUGGESTIONS } from "@/components/blocks/prompt-gallery/data/suggestions";
-import { GreetingPromptRow } from "@/components/projects/shared/components/greeting-prompt-row";
+import { RovoAppDirectoryAutocompleteRows } from "@/components/projects/rovo/components/rovo-app-directory-autocomplete-rows";
 import { LeftNavigation } from "@/components/blocks/top-navigation/components/left-navigation";
 import { RightNavigation } from "@/components/blocks/top-navigation/components/right-navigation";
-import SearchSuggestionsPanel from "@/components/blocks/top-navigation/components/search-suggestions-panel";
 import { useTopNavigation } from "@/components/blocks/top-navigation/hooks/use-top-navigation";
 import {
 	ROVO_APP_SEPARATOR_LINE_OFFSET_PX,
@@ -58,14 +63,11 @@ import {
 } from "@/components/blocks/top-navigation/layout-constants";
 import { InputGroup, InputGroupSearchAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import SearchIcon from "@atlaskit/icon/core/search";
 import { SidebarProvider, SidebarResizeHandle } from "@/components/ui/sidebar";
 import { Footer } from "@/components/ui-custom/footer";
 import { useClicky } from "@/components/projects/rovo-core/hooks/use-clicky";
 import { useClickyVoice } from "@/components/projects/rovo/hooks/use-clicky-voice";
-import { ClickyOverlay } from "@/components/projects/rovo-core/components/clicky/clicky-overlay";
-import { ScreenAssistantRegionOverlay } from "@/components/screen-assistant/screen-assistant-region-overlay";
 import {
 	activateStudioScreenAssistantTarget,
 	createStudioScreenAssistantSnapshot,
@@ -128,67 +130,6 @@ const DEFAULT_COMPOSER_PLACEHOLDER = "Describe what it should do";
 // Fullscreen Rovo renders directory matches as a two-column grid; 8 keeps it at
 // four rows per column while other prompt surfaces can show the default 9.
 const ROVO_APP_DIRECTORY_AUTOCOMPLETE_LIMIT = 8;
-function RovoAppDirectoryAutocompleteShortcut({
-	index,
-}: Readonly<{
-	index: number;
-}>) {
-	return (
-		<Kbd className="h-5 min-w-7 rounded-sm bg-bg-neutral px-1.5 text-[11px] text-text-subtle">
-			⌘{index + 1}
-		</Kbd>
-	);
-}
-
-function RovoAppDirectoryAutocompleteRows({
-	className,
-	shouldReduceMotion,
-	state,
-	useWideLayout,
-	onSelect,
-}: Readonly<{
-	className?: string;
-	shouldReduceMotion: boolean;
-	state: DirectoryAutocompleteState;
-	useWideLayout: boolean;
-	onSelect?: (index: number) => void;
-}>) {
-	if (state.matches.length === 0) {
-		return null;
-	}
-
-	return (
-		<motion.div
-			animate={{ opacity: 1, y: 0 }}
-			className={cn("w-full", className)}
-			initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
-			transition={{ duration: 0.18, ease: motionEase.out }}
-			style={{ willChange: "transform, opacity" }}
-		>
-			<div className={cn("grid gap-1", useWideLayout ? "grid-cols-2 gap-x-6" : "grid-cols-1")}>
-				{state.matches.map((match, index) => (
-					<GreetingPromptRow
-						description={match.mention.description}
-						key={match.mention.id}
-						label={match.mention.label}
-						onClick={() => onSelect?.(index)}
-						shortcut={<RovoAppDirectoryAutocompleteShortcut index={index} />}
-						visual={
-							match.mention.visual ? (
-								<RichTextMentionVisualMark
-									category={match.mention.category}
-									label={match.mention.label}
-									size="menu"
-									visual={match.mention.visual}
-								/>
-							) : undefined
-						}
-					/>
-				))}
-			</div>
-		</motion.div>
-	);
-}
 
 export function RovoAppShell({ embedded = false, headingAs = "h1", initialThreadId = null }: Readonly<RovoAppShellProps>) {
 	const nav = useTopNavigation();
@@ -331,6 +272,12 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	const injectedRealtimeThreadContextKeyRef = useRef<string | null>(null);
 	const injectedRealtimeArtifactContextKeyRef = useRef<string | null>(null);
 
+	useEffect(() => {
+		if (initialThreadId || visibleMessages.length > 0 || chat.isStreaming) {
+			preloadMessageMarkdownForReply();
+		}
+	}, [chat.isStreaming, initialThreadId, visibleMessages.length]);
+
 	const handleGalleryPreviewStart = useCallback((prompt: string) => {
 		setPreviewPrompt(prompt);
 	}, []);
@@ -340,6 +287,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	}, []);
 
 	const handleGallerySelect = useCallback((prompt: string) => {
+		preloadMessageMarkdownForReply();
 		setPrefillText(prompt);
 		setPreviewPrompt(null);
 	}, []);
@@ -367,6 +315,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 
 	const handleRovoAppSuggestionSelect = useCallback(
 		async (prompt: string) => {
+			preloadMessageMarkdownForReply();
 			const contextDescription = annotationContextRef.current ?? undefined;
 			try {
 				await chat.submitPrompt({
@@ -892,6 +841,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 
 	const handleComposerSubmit = useCallback(
 		async ({ files, text }: { files: FileUIPart[]; text: string }) => {
+			preloadMessageMarkdownForReply();
 			const realtimeChat = chatRef.current as RovoAppRealtimeShellAdapter;
 			const contextDescription = annotationContextRef.current ?? undefined;
 			const promptOptions = buildPromptOptions(contextDescription);
@@ -1416,6 +1366,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 					});
 				}}
 				onSelectThread={async (threadId) => {
+					preloadMessageMarkdownForReply();
 					setOptimisticUserMessage(null);
 					startTransition(async () => {
 						await chat.loadThread(threadId);
@@ -1546,14 +1497,16 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 										className="h-full text-sm placeholder:text-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-webkit-search-results-button]:hidden [&::-webkit-search-results-decoration]:hidden"
 									/>
 								</InputGroup>
-								<SearchSuggestionsPanel
-									anchorRef={searchContainerRef}
-									isVisible={nav.isSearchFocused}
-									onSearchAllApps={nav.handleSearchAllApps}
-									onRecentItemClick={nav.handleRecentItemClick}
-									onRecentSearchClick={nav.handleRecentSearchClick}
-									panelRef={searchPanelRef}
-								/>
+								<MountOnFirstUse active={nav.isSearchFocused}>
+									<SearchSuggestionsPanel
+										anchorRef={searchContainerRef}
+										isVisible={nav.isSearchFocused}
+										onSearchAllApps={nav.handleSearchAllApps}
+										onRecentItemClick={nav.handleRecentItemClick}
+										onRecentSearchClick={nav.handleRecentSearchClick}
+										panelRef={searchPanelRef}
+									/>
+								</MountOnFirstUse>
 							</div>
 
 							<CreateButton />
@@ -1578,20 +1531,24 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 					/>
 				</div>
 			</div>
-			<ClickyOverlay
-				state={clicky.state}
-				paintingActive={screenAssistantRegionPainting}
-				pointTarget={clicky.pointTarget}
-				responseText={clicky.responseText}
-				onReturnToIdle={clickyReturnToIdle}
-			/>
-			<ScreenAssistantRegionOverlay
-				active={isClickyActive}
-				getVisibleTargets={getScreenAssistantVisibleTargets}
-				onPaintingChange={setScreenAssistantRegionPainting}
-				onRegionChange={setScreenAssistantRegion}
-				region={screenAssistantRegion}
-			/>
+			<MountOnFirstUse active={isClickyActive}>
+				<ClickyOverlay
+					state={clicky.state}
+					paintingActive={screenAssistantRegionPainting}
+					pointTarget={clicky.pointTarget}
+					responseText={clicky.responseText}
+					onReturnToIdle={clickyReturnToIdle}
+				/>
+			</MountOnFirstUse>
+			<MountOnFirstUse active={isClickyActive}>
+				<ScreenAssistantRegionOverlay
+					active={isClickyActive}
+					getVisibleTargets={getScreenAssistantVisibleTargets}
+					onPaintingChange={setScreenAssistantRegionPainting}
+					onRegionChange={setScreenAssistantRegion}
+					region={screenAssistantRegion}
+				/>
+			</MountOnFirstUse>
 		</SidebarProvider>
 	);
 }
