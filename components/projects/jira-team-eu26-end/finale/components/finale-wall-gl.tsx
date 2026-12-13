@@ -704,7 +704,7 @@ export function FinaleWallGl({ wall, drops, viewport, fit, cardPrint, prints, fa
 			blank,
 			make,
 			pool,
-			free: [...pool].reverse(),
+			free: pool.toReversed(),
 			byKey: new Map(),
 			printed: new Map(),
 			faces: new Map(),

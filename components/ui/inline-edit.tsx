@@ -256,6 +256,9 @@ function InlineEdit({
 
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		if (event.key === "Enter" && !multiline) {
+			if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+				return
+			}
 			event.preventDefault()
 			finishEditing(draft)
 		}

@@ -69,16 +69,17 @@ function redactForLog(value, depth = 0) {
 		return redactLogText(value);
 	}
 	if (value instanceof Error) {
-		const copy = new Error(redactLogText(value.message));
+		const hasCause = value.cause !== undefined && depth < MAX_DEPTH;
+		const copy = new Error(
+			redactLogText(value.message),
+			hasCause ? { cause: redactForLog(value.cause, depth + 1) } : undefined,
+		);
 		copy.name = value.name;
 		copy.stack = redactLogText(value.stack ?? `${value.name}: ${value.message}`);
 		for (const key of ["code", "status", "statusCode", "type"]) {
 			if (key in value) {
 				Object.defineProperty(copy, key, { value: /** @type {any} */ (value)[key], enumerable: true });
 			}
-		}
-		if (value.cause !== undefined && depth < MAX_DEPTH) {
-			copy.cause = redactForLog(value.cause, depth + 1);
 		}
 		return copy;
 	}

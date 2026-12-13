@@ -13,6 +13,7 @@ export default function DocumentTitle({ title }: Readonly<DocumentTitleProps>) {
 
 	const handleTitleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
 		if (e.key === "Enter") {
+			if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
 			e.preventDefault();
 			titleRef.current?.blur();
 		}

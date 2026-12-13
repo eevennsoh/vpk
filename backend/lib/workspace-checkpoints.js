@@ -165,7 +165,7 @@ function createCheckpointManager({ baseDir, maxCheckpoints }) {
 	 */
 	async function list() {
 		const index = await readIndex();
-		return index.slice().reverse();
+		return index.toReversed();
 	}
 
 	/**

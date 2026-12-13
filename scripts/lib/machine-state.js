@@ -98,7 +98,7 @@ function formatMachineLine({ memory, stacks, stacksAgeMs = null, advise = true, 
 	if (stacks === null) {
 		parts.push("dev stacks unknown (run pnpm run mem --brief)");
 	} else {
-		const sized = [...stacks].sort((a, b) => (b.footprintGb ?? -1) - (a.footprintGb ?? -1));
+		const sized = stacks.toSorted((a, b) => (b.footprintGb ?? -1) - (a.footprintGb ?? -1));
 		const largest = sized[0];
 		const age = stacksAgeMs === null ? "" : `, as of ${formatAge(stacksAgeMs)} ago`;
 		parts.push(`${stacks.length} dev stack${stacks.length === 1 ? "" : "s"}${largest ? `, largest ${largest.name} ${gb(largest.footprintGb)}` : ""}${age}`);

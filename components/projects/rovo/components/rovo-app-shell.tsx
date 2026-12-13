@@ -742,7 +742,7 @@ export function RovoAppShell({ embedded = false, headingAs = "h1", initialThread
 	// Inject Rovo results back into GPT session for context continuity
 	useEffect(() => {
 		if (wasRealtimeStreamingRef.current && !chat.isStreaming && isRealtimeActive) {
-			const lastAssistantMessage = [...chat.messages].reverse().find((m) => m.role === "assistant");
+			const lastAssistantMessage = chat.messages.findLast((m) => m.role === "assistant");
 			if (lastAssistantMessage) {
 				injectRealtimeContext({
 					type: "thread_message",

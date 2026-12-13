@@ -401,10 +401,8 @@ const cancelRunCalls = () => window.testApi.calls.filter((call) => call.startsWi
 // Holds every run detach until `open`, so a test can act while a thread change
 // is in its stop phase, with the departing transcript still shown.
 function holdDetach() {
-	let openGate;
-	window.testApi.detachGate = new Promise((resolve) => {
-		openGate = resolve;
-	});
+	const { promise, resolve: openGate } = Promise.withResolvers();
+	window.testApi.detachGate = promise;
 	return {
 		reached: (threadId) => window.testApi.calls.includes(`detachRun:${threadId}`),
 		open: () => React.act(async () => {

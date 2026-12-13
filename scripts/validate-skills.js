@@ -590,8 +590,7 @@ function buildSkillIndexText(skills, {
 	targetPath = path.resolve(cwd, DEFAULT_TARGET),
 } = {}) {
 	const sortedSkills = skills
-		.slice()
-		.sort((left, right) => left.name.localeCompare(right.name));
+		.toSorted((left, right) => left.name.localeCompare(right.name));
 
 	return [
 		"# Local Skills Index",

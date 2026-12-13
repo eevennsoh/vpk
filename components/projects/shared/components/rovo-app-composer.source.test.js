@@ -434,7 +434,7 @@ test("visual trace auto-tagging uses mention nodes and hides autocomplete while 
 	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /\.\.\.getMentionNodeAttrs\(pendingMatch\.match\.mention\),[\s\S]*sourceText: pendingMatch\.expectedText,/u);
 	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /mentionType\.create\(mentionAttrs\)/u);
 	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /const shouldInsertTrailingSpace = textAfter === undefined;/u);
-	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /const conversionOrder = \[\.\.\.pendingMatches\]\.sort\(\(a, b\) => b\.from - a\.from\);/u);
+	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /const conversionOrder = pendingMatches\.toSorted\(\(a, b\) => b\.from - a\.from\);/u);
 	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /editor\.state\.doc\.forEach\(\(block, blockOffset, blockIndex\) => \{[\s\S]*text \+= "\\n";/u);
 	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /traceText: string;/u);
 	assert.match(VISUAL_TRACE_AUTO_TAGGING_SOURCE, /traceText: block\.text\.slice\(match\.from, match\.to\),/u);

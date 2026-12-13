@@ -556,7 +556,7 @@ export async function runTestFiles(testFiles, {
 		if (batchStatus !== 0 && !keepGoing) break;
 	}
 	log(`js-unit-tests: slowest batches (completed ${timings.length}/${batches.length}):`);
-	for (const timing of [...timings].sort((a, b) => b.seconds - a.seconds).slice(0, 10)) {
+	for (const timing of timings.toSorted((a, b) => b.seconds - a.seconds).slice(0, 10)) {
 		log(`  ${timing.seconds.toFixed(3)}s ${timing.id} (${timing.files} files, exit ${timing.status})`);
 	}
 	return { status, timings };
@@ -668,7 +668,7 @@ export async function runTestFilesParallel(testFiles, {
 	};
 	await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, worker));
 	log(`js-unit-tests: slowest batches (completed ${timings.length}/${batches.length}):`);
-	for (const timing of [...timings].sort((a, b) => b.seconds - a.seconds).slice(0, 10)) {
+	for (const timing of timings.toSorted((a, b) => b.seconds - a.seconds).slice(0, 10)) {
 		log(`  ${timing.seconds.toFixed(3)}s ${timing.id} (${timing.files} files, exit ${timing.status})`);
 	}
 	return { status, timings };

@@ -190,7 +190,7 @@ export function measure(el: HTMLElement, options: MeasureOptions): Measured {
 	}
 	// Too many parts: keep the largest, in document order.
 	if (parts.length > options.maxParts) {
-		const keep = new Set([...parts].sort((a, b) => area(b) - area(a)).slice(0, options.maxParts));
+		const keep = new Set(parts.toSorted((a, b) => area(b) - area(a)).slice(0, options.maxParts));
 		for (let i = parts.length - 1; i >= 0; i--) if (!keep.has(parts[i])) parts.splice(i, 1);
 	}
 	// Key elements: interactive boxes first, then the largest boxes.

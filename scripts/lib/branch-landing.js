@@ -36,7 +36,7 @@ const BRANCH_LANDING_STATUSES = Object.freeze([
 // The most recently created PR speaks for the branch, whatever its state: an older
 // merged PR must not hide newer work closed unmerged.
 function pickPr(prs) {
-	return [...prs].sort((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0) || b.number - a.number)[0] ?? null;
+	return prs.toSorted((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0) || b.number - a.number)[0] ?? null;
 }
 
 // A merged PR proves a branch landed when it merged into the default branch and the

@@ -47,7 +47,7 @@ export function deriveRovoAppTimelineItems(
 	);
 	const totalVisibleUserMessages = visibleUserMessages.length;
 
-	return [...visibleUserMessages].reverse().map((message, index) => ({
+	return visibleUserMessages.toReversed().map((message, index) => ({
 		id: message.id,
 		label: `Prompt ${totalVisibleUserMessages - index}`,
 		text: getMessageText(message),

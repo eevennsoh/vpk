@@ -47,7 +47,7 @@ class UsageError extends Error {}
  */
 function threadsBeyondRetention(threads) {
 	const time = (value) => (typeof value === "string" && value.trim() ? Date.parse(value) : Number.NaN);
-	return [...threads].sort((left, right) => time(right.updatedAt) - time(left.updatedAt)).slice(RETENTION_LIMIT);
+	return threads.toSorted((left, right) => time(right.updatedAt) - time(left.updatedAt)).slice(RETENTION_LIMIT);
 }
 
 /**

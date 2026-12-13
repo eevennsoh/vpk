@@ -50,7 +50,7 @@ export function toActivityMentionSegments(
 	if (content.length === 0) return [];
 	if (targets.length === 0) return [{ type: "text", text: content }];
 
-	const orderedTargets = [...targets].sort((left, right) => right.name.length - left.name.length);
+	const orderedTargets = targets.toSorted((left, right) => right.name.length - left.name.length);
 	const lowerContent = content.toLowerCase();
 	const segments: JiraActivitySegment[] = [];
 	let cursor = 0;

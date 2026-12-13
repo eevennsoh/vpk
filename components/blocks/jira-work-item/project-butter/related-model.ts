@@ -201,10 +201,10 @@ export function normalizeRelatedSummary(text: string): string {
 export function orderRelatedItems(items: readonly ProjectButterRelatedItem[], editor: ProjectButterRelatedListEditor) {
 	const shown = editor.hideDone ? items.filter((item) => item.status !== "Done") : [...items];
 	const sortBy = editor.sortBy;
-	if (!sortBy || sortBy === "rank") return editor.sortAscending ? shown : [...shown].reverse();
+	if (!sortBy || sortBy === "rank") return editor.sortAscending ? shown : shown.toReversed();
 	const priorities = { Highest: 0, High: 1, Medium: 2, Low: 3, Lowest: 4 };
 	const valueFor = (item: ProjectButterRelatedItem) => sortBy === "priority" ? priorities[item.priority] : sortBy === "created" ? item.createdAt ?? "" : item[sortBy];
-	return [...shown].sort((left, right) => {
+	return shown.toSorted((left, right) => {
 		const a = valueFor(left);
 		const b = valueFor(right);
 		const comparison = typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), "en-US", { numeric: true });

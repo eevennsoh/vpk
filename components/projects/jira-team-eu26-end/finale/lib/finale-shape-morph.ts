@@ -54,7 +54,7 @@ function cost(a: MorphRing, b: MorphRing, offset: number): number {
 
 /** `to`, wound the way `from` winds and started where it lines up best with `from`. */
 export function alignRing(from: MorphRing, to: MorphRing): MorphRing {
-	const wound = Math.sign(signedArea(from)) === Math.sign(signedArea(to)) ? to : [...to].reverse();
+	const wound = Math.sign(signedArea(from)) === Math.sign(signedArea(to)) ? to : to.toReversed();
 	let best = 0;
 	let bestCost = Number.POSITIVE_INFINITY;
 	for (let offset = 0; offset < wound.length; offset += 1) {

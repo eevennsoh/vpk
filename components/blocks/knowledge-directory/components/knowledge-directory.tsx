@@ -95,7 +95,7 @@ function filterApps(
 		: [...apps];
 
 	if (sortMode === "name") {
-		return [...filteredApps].sort((first, second) => first.name.localeCompare(second.name));
+		return filteredApps.toSorted((first, second) => first.name.localeCompare(second.name));
 	}
 
 	return filteredApps;

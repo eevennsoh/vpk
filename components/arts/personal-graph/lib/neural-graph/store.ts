@@ -85,7 +85,7 @@ export function createNeuralGraphStore(explorer: VaultExplorer | null): NeuralGr
 	const adjacency = new Map<string, NeuralGraphNeighbor[]>();
 	const kindGroups = new Map<VaultNodeKind, NeuralGraphNode[]>();
 
-	const sortedNodes = [...(explorer?.nodes ?? [])].sort(compareNodes);
+	const sortedNodes = (explorer?.nodes ?? []).toSorted(compareNodes);
 	const nodes: NeuralGraphNode[] = [];
 	for (const node of sortedNodes) {
 		if (nodesById.has(node.id)) continue;
@@ -115,7 +115,7 @@ export function createNeuralGraphStore(explorer: VaultExplorer | null): NeuralGr
 		nodes.push(graphNode);
 	}
 
-	const sortedEdges = [...(explorer?.edges ?? [])].sort((left, right) =>
+	const sortedEdges = (explorer?.edges ?? []).toSorted((left, right) =>
 		left.id.localeCompare(right.id),
 	);
 	const edges: NeuralGraphEdge[] = [];
@@ -155,10 +155,10 @@ export function createNeuralGraphStore(explorer: VaultExplorer | null): NeuralGr
 	}
 
 	for (const [kind, group] of kindGroups) {
-		kindGroups.set(kind, [...group].sort(compareNeuralNodes));
+		kindGroups.set(kind, group.toSorted(compareNeuralNodes));
 	}
 
-	const rankedNodes = [...nodes].sort(compareNeuralNodes);
+	const rankedNodes = nodes.toSorted(compareNeuralNodes);
 
 	return {
 		adjacency,

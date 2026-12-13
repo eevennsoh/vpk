@@ -38,7 +38,7 @@ export function getStudioSidebarRecentAgents(
 	items: readonly StudioSidebarRecentAgentItem[],
 	limit = STUDIO_SIDEBAR_RECENT_AGENT_LIMIT,
 ): StudioSidebarRecentAgentResult {
-	const sortedItems = [...items].sort(compareRecentAgentItems);
+	const sortedItems = items.toSorted(compareRecentAgentItems);
 	const visibleItems = sortedItems.slice(0, limit);
 
 	return {

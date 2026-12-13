@@ -21,11 +21,8 @@ function getNonEmptyString(value) {
 }
 
 function createVaultNotFoundError(reason, cause) {
-	const error = new Error(reason);
+	const error = new Error(reason, cause ? { cause } : undefined);
 	error.code = "VAULT_NOT_FOUND";
-	if (cause) {
-		error.cause = cause;
-	}
 	return error;
 }
 
@@ -53,9 +50,8 @@ function readLocalVaultConfig(configPath) {
 		const parsed = JSON.parse(rawConfig);
 		return getNonEmptyString(parsed?.vaultRoot);
 	} catch (error) {
-		const configError = new Error(`Personal Graph vault config is not valid JSON: ${resolvedConfigPath}`);
+		const configError = new Error(`Personal Graph vault config is not valid JSON: ${resolvedConfigPath}`, { cause: error });
 		configError.code = "VAULT_CONFIG_INVALID";
-		configError.cause = error;
 		throw configError;
 	}
 }
@@ -468,9 +464,8 @@ function readPage(slug) {
 		content = fs.readFileSync(pagePath, "utf8");
 	} catch (error) {
 		if (error?.code === "ENOENT") {
-			const pageError = new Error(`Wiki page not found: ${normalizedSlug}`);
+			const pageError = new Error(`Wiki page not found: ${normalizedSlug}`, { cause: error });
 			pageError.code = "PAGE_NOT_FOUND";
-			pageError.cause = error;
 			throw pageError;
 		}
 		throw error;

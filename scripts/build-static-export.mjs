@@ -54,7 +54,7 @@ function journalText() {
 // Move every backup that is still aside back to its source, newest first. Safe to repeat.
 function restoreMoves(moves) {
 	const restored = [];
-	for (const move of [...moves].reverse()) {
+	for (const move of moves.toReversed()) {
 		if (!existsSync(move.backup)) continue;
 		if (existsSync(move.source)) {
 			throw new Error(`Both ${move.source} and ${move.backup} exist; keep the right one and delete the other before exporting`);

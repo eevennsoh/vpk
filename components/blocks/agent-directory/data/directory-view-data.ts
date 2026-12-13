@@ -86,7 +86,7 @@ function sameIdentity(agent: Pick<AgentBrowserAgent, "id" | "name">, candidate: 
 }
 
 function orderByNames(agents: readonly AgentBrowserAgent[], names: readonly string[]): AgentBrowserAgent[] {
-	return [...agents].sort((left, right) => {
+	return agents.toSorted((left, right) => {
 		const leftIndex = names.findIndex((name) => normalizedIdentity(name) === normalizedIdentity(left.name));
 		const rightIndex = names.findIndex((name) => normalizedIdentity(name) === normalizedIdentity(right.name));
 		return (leftIndex < 0 ? names.length : leftIndex) - (rightIndex < 0 ? names.length : rightIndex);

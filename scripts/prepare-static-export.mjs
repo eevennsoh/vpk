@@ -74,7 +74,7 @@ export function inspectExport(exportDirectory) {
 			cssBytes: assets.filter((asset) => asset.path.endsWith(".css")).reduce((sum, asset) => sum + asset.rawBytes, 0),
 			fontBytes: assets.filter((asset) => /\.(?:woff2?|ttf|otf)$/iu.test(asset.path)).reduce((sum, asset) => sum + asset.rawBytes, 0),
 			assets,
-			largestAssets: [...assets].sort((a, b) => b.rawBytes - a.rawBytes).slice(0, 5),
+			largestAssets: assets.toSorted((a, b) => b.rawBytes - a.rawBytes).slice(0, 5),
 		});
 	}
 	const representationBytes = { identity: 0, gzip: 0, brotli: 0 };

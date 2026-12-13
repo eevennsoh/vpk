@@ -34,6 +34,7 @@ export function SignupForm({
                   id="name"
                   type="text"
                   placeholder="John Doe"
+                  autoComplete="name"
                   required
                 />
               </div>
@@ -43,12 +44,14 @@ export function SignupForm({
                   id="email"
                   type="email"
                   placeholder="m@example.com"
+                  autoComplete="username"
+                  spellCheck={false}
                   required
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
+                <Input id="password" type="password" autoComplete="new-password" required />
               </div>
               <Button type="submit" className="w-full">
                 Sign up

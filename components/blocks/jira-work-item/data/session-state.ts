@@ -791,7 +791,7 @@ export function selectActivityEvents(state: Readonly<JiraWorkItemState>): Activi
 	const agentEvents: ActivityEvent[] = state.sessions
 		.filter((session) => session.activityVisibility !== "private")
 		.map((session) => {
-			const lastAgentMessage = [...session.messages].reverse().find((message) => message.role === "agent");
+			const lastAgentMessage = session.messages.findLast((message) => message.role === "agent");
 			const promptMessage = session.messages.find((message) => message.role === "human");
 			const humanInvoker = promptMessage && !sessionAgentNames.has(promptMessage.authorName)
 				? promptMessage

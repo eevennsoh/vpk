@@ -142,7 +142,7 @@ export function buildAgentActivitySteps({
 	runtimeEntries: readonly AgentActivityEntry[]
 	entry: StudioSessionAgentEntry | null
 }>): AgentActivityEntry[] {
-	const newestFirst = [...runtimeEntries].reverse()
+	const newestFirst = runtimeEntries.toReversed()
 	const configEntries = entry ? buildConfigEntries(entry) : []
 
 	// Always keep the (small) config milestones; clamp runtime to fit the cap.

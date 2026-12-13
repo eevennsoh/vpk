@@ -77,7 +77,11 @@ export function JiraListPointsCell({ issueKey, onChange, points }: Readonly<{
 					onBlur={commitOnBlur}
 					onChange={(event) => setDraft(event.currentTarget.value)}
 					onKeyDown={(event) => {
-						if (event.key === "Enter") { event.preventDefault(); commit(); }
+						if (event.key === "Enter") {
+							if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+							event.preventDefault();
+							commit();
+						}
 						if (event.key === "Escape") { event.preventDefault(); setEditing(false); }
 					}}
 					step="1"

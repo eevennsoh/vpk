@@ -399,7 +399,7 @@ function isThrowaway(task) {
 }
 
 function sortTasks(tasks) {
-	return [...tasks].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
+	return tasks.toSorted((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
 		|| (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0));
 }
 
@@ -724,7 +724,7 @@ function kindFor(group) {
 }
 
 function newestFirst(dirs) {
-	return [...dirs].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+	return dirs.toSorted((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
 }
 
 // The worktree, branch candidate, and kind of one task, before any git or gh call.

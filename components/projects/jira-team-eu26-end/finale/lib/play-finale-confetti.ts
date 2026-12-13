@@ -189,10 +189,7 @@ export function createFinaleConfetti(): FinaleConfetti {
 	const play = (target: FinaleConfettiTarget): FinaleConfettiShow => {
 		const size = target.size ?? "large";
 		if (size === "large") for (const show of [...live.values()]) if (show.size === "large") show.cancel();
-		let resolveGathered = () => {};
-		const gathered = new Promise<void>((resolve) => {
-			resolveGathered = resolve;
-		});
+		const { promise: gathered, resolve: resolveGathered } = Promise.withResolvers<void>();
 		const id = ++sequence;
 		// The host drawing this show; it changes if the worker fails and the show moves to the main thread.
 		let current: Host | null = null;

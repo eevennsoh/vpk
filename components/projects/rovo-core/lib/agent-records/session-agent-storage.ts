@@ -186,7 +186,7 @@ function normalizeVersionHistory(
 	versionHistory: readonly StudioAgentVersionRecord[],
 	publishedVersion: number,
 ): readonly StudioAgentVersionRecord[] {
-	const ascendingVersion = [...versionHistory].reverse();
+	const ascendingVersion = versionHistory.toReversed();
 	let derivedVersion = 0;
 	const normalizedAscending = ascendingVersion.map((versionRecord) => {
 		if (typeof versionRecord.version === "number" && Number.isFinite(versionRecord.version)) {

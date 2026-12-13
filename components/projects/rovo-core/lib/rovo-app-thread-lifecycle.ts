@@ -505,9 +505,7 @@ export function hydrateCompletedRovoAppActiveRun({
 		return false;
 	}
 
-	const latestAssistantMessage = [...messages]
-		.reverse()
-		.find((message) => message.role === "assistant");
+	const latestAssistantMessage = messages.findLast((message) => message.role === "assistant");
 	if (!latestAssistantMessage || !hasTurnCompleteSignal(latestAssistantMessage)) {
 		return false;
 	}

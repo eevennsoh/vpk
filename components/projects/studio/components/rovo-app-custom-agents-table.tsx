@@ -259,7 +259,7 @@ export function StudioAgentsSection({
 	}, []);
 
 	const sortedEntries = useMemo(() => {
-		return [...entries].sort((a, b) => {
+		return entries.toSorted((a, b) => {
 			const aPinned = pinnedAgentIds.has(a.profile.id);
 			const bPinned = pinnedAgentIds.has(b.profile.id);
 			if (aPinned !== bPinned) {

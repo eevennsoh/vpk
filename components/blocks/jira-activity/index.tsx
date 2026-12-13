@@ -301,7 +301,7 @@ export function JiraActivity({
 		[entries, filter],
 	);
 	const orderedEntries = useMemo(
-		() => (sortOrder === "descending" ? [...visibleEntries].reverse() : visibleEntries),
+		() => (sortOrder === "descending" ? visibleEntries.toReversed() : visibleEntries),
 		[sortOrder, visibleEntries],
 	);
 

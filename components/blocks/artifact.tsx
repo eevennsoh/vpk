@@ -671,7 +671,7 @@ function ArtifactVersionHistoryPanel({
 	const currentVersionId = selectedVersionId ?? document.versions[document.versions.length - 1]?.id ?? null;
 	const groupedVersions = new Map<string, ArtifactVersionHistoryItem[]>();
 
-	for (const version of document.versions.slice().reverse()) {
+	for (const version of document.versions.toReversed()) {
 		const group = getArtifactVersionHistoryGroup(version.createdAt);
 		groupedVersions.set(group, [...(groupedVersions.get(group) ?? []), version]);
 	}

@@ -203,7 +203,7 @@ export const dataDisplayComponents = {
 		};
 
 		const sortedData = sortKey
-			? [...data].sort((a, b) => {
+			? data.toSorted((a, b) => {
 					const aVal = a[sortKey];
 					const bVal = b[sortKey];
 					const aStr = String(aVal ?? "");

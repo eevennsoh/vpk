@@ -35,7 +35,7 @@ function ChatTimelineBody({ messages }: Readonly<{ messages: ReadonlyArray<ChatT
 		() => messages.filter((message) => message.role === "user"),
 		[messages],
 	);
-	const timelineItems = [...userMessages].reverse().map((message, index) => ({
+	const timelineItems = userMessages.toReversed().map((message, index) => ({
 		id: message.id,
 		label: `Prompt ${userMessages.length - index}`,
 		text: message.text,

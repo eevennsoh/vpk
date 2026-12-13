@@ -49,7 +49,7 @@ function sortSunburstSegments(
 	segments: ReactElement<{ index: number }>[],
 	arcs: ArcDatum[]
 ): ReactElement<{ index: number }>[] {
-	return [...segments].sort((a, b) => {
+	return segments.toSorted((a, b) => {
 		const arcA = arcs[a.props.index];
 		const arcB = arcs[b.props.index];
 		const depthA = arcA?.depth ?? 0;

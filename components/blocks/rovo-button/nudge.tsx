@@ -182,7 +182,7 @@ export function FloatingRovoButtonNudge({
 			<div ref={stackRef} className="relative grid w-max max-w-full grid-cols-[minmax(0,1fr)] items-end" style={{ width: expanded ? undefined : frontWidth }}>
 				<div aria-hidden className="col-start-1 row-start-1" style={{ height: stackHeight }} />
 				<AnimatePresence initial={false} mode="sync">
-					{[...suggestions].reverse().map((suggestion, index) => {
+					{suggestions.toReversed().map((suggestion, index) => {
 						const depth = Math.min(index, 2);
 						const behind = !expanded && index > 0;
 						const width = cardWidths[suggestion.id];

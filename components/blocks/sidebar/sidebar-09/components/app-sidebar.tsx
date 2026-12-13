@@ -77,7 +77,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 											}}
 											onClick={() => {
 												setActiveItem(item)
-												const mail = [...MAIL_ITEMS].sort(() => Math.random() - 0.5)
+												const mail = MAIL_ITEMS.toSorted(() => Math.random() - 0.5)
 												setMails(
 													mail.slice(
 														0,

@@ -552,15 +552,11 @@ function parseJsonOrThrow(stdout, args) {
 			try {
 				return JSON.parse(fs.readFileSync(outputPath, "utf8"));
 			} catch (fileError) {
-				const wrapped = new Error(`twg ${args.join(" ")} output file contained malformed JSON: ${outputPath}`);
-				wrapped.cause = fileError;
-				throw wrapped;
+				throw new Error(`twg ${args.join(" ")} output file contained malformed JSON: ${outputPath}`, { cause: fileError });
 			}
 		}
 		const snippet = cleaned.slice(0, 200).replace(/\s+/gu, " ");
-		const wrapped = new Error(`twg ${args.join(" ")} returned malformed JSON: ${snippet}`);
-		wrapped.cause = error;
-		throw wrapped;
+		throw new Error(`twg ${args.join(" ")} returned malformed JSON: ${snippet}`, { cause: error });
 	}
 }
 

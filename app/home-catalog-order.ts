@@ -49,7 +49,7 @@ export function selectLatestHomeCatalogEntries(
 	entries: ReadonlyArray<HomeCatalogListEntry>,
 	limit: number,
 ): HomeCatalogListEntry[] {
-	return [...entries]
-		.sort(compareHomeCatalogEntriesByLastUpdated)
+	return entries
+		.toSorted(compareHomeCatalogEntriesByLastUpdated)
 		.slice(0, limit);
 }

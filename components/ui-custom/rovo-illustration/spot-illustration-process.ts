@@ -220,7 +220,7 @@ export function processIllustrationSvg(svgText: string, illusId: string): string
       }
     } else {
       const allChildren = Array.from(svg.children);
-      const sortedIndices = [...rotGroupConfig.elements].sort((a, b) => a - b);
+      const sortedIndices = rotGroupConfig.elements.toSorted((a, b) => a - b);
       const firstEl = allChildren[sortedIndices[0]];
       if (firstEl instanceof Element) {
         const wrapper = doc.createElementNS('http://www.w3.org/2000/svg', 'g');

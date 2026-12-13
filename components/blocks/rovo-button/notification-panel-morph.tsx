@@ -102,7 +102,7 @@ export function NotificationPanelMorph({
 		const right = Math.max(...frames.map((frame) => frame.left + frame.width));
 		const bottom = Math.max(...frames.map((frame) => frame.top + frame.height));
 		const masks = frames.map((frame) => `inset(${frame.top - top}px ${right - frame.left - frame.width}px ${bottom - frame.top - frame.height}px ${frame.left - left}px round ${frame.radius}px)`);
-		const sequence = <T,>(values: T[]) => closing ? [...values].reverse() : values;
+		const sequence = <T,>(values: T[]) => closing ? values.toReversed() : values;
 		const times = (values: number[]) => closing ? values.map((time) => 1 - time).reverse() : values;
 		const animateControls = (duration: number, includeToolbar: boolean) => {
 			const launcher = launchers.firstElementChild;

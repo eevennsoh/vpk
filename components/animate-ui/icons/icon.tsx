@@ -313,9 +313,9 @@ function AnimateIcon({
       }
 
       isAnimateInProgressRef.current = true;
-      animateEndPromiseRef.current = new Promise<void>((resolve) => {
-        resolveAnimateEndRef.current = resolve;
-      });
+      const { promise: animateEndPromise, resolve: resolveAnimateEnd } = Promise.withResolvers<void>();
+      animateEndPromiseRef.current = animateEndPromise;
+      resolveAnimateEndRef.current = resolveAnimateEnd;
 
       if (cancelledRef.current || gen !== runGenRef.current) {
         isAnimateInProgressRef.current = false;

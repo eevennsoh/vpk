@@ -338,9 +338,7 @@ async function streamViaRovo({
 								? "This conversation has become too long for the model to process. Please start a new chat session to continue."
 								: `Rovo error: ${err.message}`;
 							if (failOnError) {
-								const streamError = new Error(userFacingErrorMessage);
-								streamError.cause = err;
-								reject(streamError);
+								reject(new Error(userFacingErrorMessage, { cause: err }));
 								return;
 							}
 							onTextDelta(`\n\n⚠️ ${userFacingErrorMessage}`);
@@ -577,9 +575,7 @@ async function replayViaRovo({
 					? "This conversation has become too long for the model to process. Please start a new chat session to continue."
 					: `Rovo error: ${err.message}`;
 				if (failOnError) {
-					const replayError = new Error(userFacingErrorMessage);
-					replayError.cause = err;
-					reject(replayError);
+					reject(new Error(userFacingErrorMessage, { cause: err }));
 					return;
 				}
 				onTextDelta(`\n\n⚠️ ${userFacingErrorMessage}`);

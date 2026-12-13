@@ -60,6 +60,7 @@ export function SubtasksPopover({ trigger }: Readonly<{ trigger: ReactElement }>
 								onChange={(event) => setName(event.target.value)}
 								onKeyDown={(event) => {
 									if (event.key === "Enter") {
+										if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
 										event.preventDefault();
 										createFromName();
 									}

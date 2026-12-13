@@ -37,11 +37,11 @@ export function SignupForm({
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="first-name">First name</Label>
-                <Input id="first-name" placeholder="John" required />
+                <Input id="first-name" placeholder="John" autoComplete="given-name" required />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="last-name">Last name</Label>
-                <Input id="last-name" placeholder="Doe" required />
+                <Input id="last-name" placeholder="Doe" autoComplete="family-name" required />
               </div>
             </div>
             <div className="grid gap-2">
@@ -50,12 +50,14 @@ export function SignupForm({
                 id="email"
                 type="email"
                 placeholder="m@example.com"
+                autoComplete="username"
+                spellCheck={false}
                 required
               />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required />
+              <Input id="password" type="password" autoComplete="new-password" required />
             </div>
             <Button type="submit" className="w-full">
               Create account

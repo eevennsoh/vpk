@@ -88,14 +88,13 @@ function createCapturedResponse() {
 	const response = new EventEmitter();
 	const bodyStream = new PassThrough();
 	const headers = new Map();
-	let resolveHeadersReady;
-	const headersReadyPromise = new Promise((resolve) => {
-		resolveHeadersReady = resolve;
-	});
+	const { promise: headersReadyPromise, resolve: resolveHeadersReady } = Promise.withResolvers();
+	let headersMarkedReady = false;
 
 	function markHeadersReady() {
-		resolveHeadersReady?.();
-		resolveHeadersReady = null;
+		if (headersMarkedReady) return;
+		headersMarkedReady = true;
+		resolveHeadersReady();
 	}
 
 	response.statusCode = 200;

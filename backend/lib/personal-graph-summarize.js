@@ -22,11 +22,8 @@ function getNonEmptyString(value) {
 }
 
 function createSummarizeError(message, code, cause) {
-	const error = new Error(message);
+	const error = new Error(message, cause ? { cause } : undefined);
 	error.code = code;
-	if (cause) {
-		error.cause = cause;
-	}
 	return error;
 }
 

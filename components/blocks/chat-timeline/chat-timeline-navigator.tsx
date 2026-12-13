@@ -70,7 +70,7 @@ export function ChatTimelineNavigator({
 	const isInverseAppearance = appearance === "inverse";
 
 	const chronologicalItems = useMemo(
-		() => itemOrder === "chronological" ? items : [...items].reverse(),
+		() => itemOrder === "chronological" ? items : items.toReversed(),
 		[itemOrder, items],
 	);
 	const closedHeight =

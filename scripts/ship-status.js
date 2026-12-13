@@ -79,7 +79,7 @@ async function collectShipStatus({ cwd = process.cwd(), branch: requested = null
 	const localBranchExists = shown === 0 ? true : shown === 1 ? false : null;
 	const prsByBranch = branch ? await readPullRequests(runCommand, cwd, [branch]) : new Map();
 	const prs = prsByBranch === null ? null : prsByBranch.get(branch) ?? [];
-	const latest = prs?.length ? [...prs].sort((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0))[0] : null;
+	const latest = prs?.length ? prs.toSorted((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0))[0] : null;
 	const gate = latest?.state === "OPEN" ? await gateReader(latest) : null;
 	const facts = await collectBranchFacts({ git, branch, worktree, defaultBranch, prs, localBranchExists, gate });
 	return { defaultBranch, fetch: fetchState, ...deriveBranchLanding(facts), cleanup: CLEANUP_NOTE };

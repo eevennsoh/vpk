@@ -14,7 +14,7 @@ export interface SessionCohort<TMember extends CohortMember = CohortMember> {
 }
 
 function toSessionCohortKey(ids: readonly string[]): SessionCohortKey {
-	return [...ids].sort().join("|") as SessionCohortKey;
+	return ids.toSorted().join("|") as SessionCohortKey;
 }
 
 export function createSessionCohort<TMember extends CohortMember>(

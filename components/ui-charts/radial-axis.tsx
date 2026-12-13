@@ -425,7 +425,7 @@ function AxisValueRings({
 }) {
 	const { valueScale, startAngle, endAngle } = useRadialChart();
 	// Innermost ring first, whatever order the ticks came in.
-	const order = [...ticks].sort(
+	const order = ticks.toSorted(
 		(a, b) => Math.abs(valueScale(a)) - Math.abs(valueScale(b))
 	);
 	return (

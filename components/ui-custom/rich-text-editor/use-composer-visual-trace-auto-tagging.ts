@@ -569,7 +569,7 @@ export function useComposerVisualTraceAutoTagging({
 		}
 
 		let transaction = activeEditor.state.tr;
-		for (const pendingMatch of [...pendingMatches].sort((a, b) => b.from - a.from)) {
+		for (const pendingMatch of pendingMatches.toSorted((a, b) => b.from - a.from)) {
 			const currentText = transaction.doc.textBetween(
 				pendingMatch.from,
 				pendingMatch.to,
@@ -693,7 +693,7 @@ export function useComposerVisualTraceAutoTagging({
 		}));
 		setComposerTraceDecorations(activeEditor.view, decorations);
 
-		const conversionOrder = [...pendingMatches].sort((a, b) => b.from - a.from);
+		const conversionOrder = pendingMatches.toSorted((a, b) => b.from - a.from);
 		conversionOrder.forEach((pendingMatch, index) => {
 			const timeout = setTimeout(() => {
 				if (generation !== generationRef.current) {

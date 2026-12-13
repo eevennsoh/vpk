@@ -327,7 +327,7 @@ export function buildSunburstEnterTiming(
 	let maxDelay = 0;
 
 	for (const [, ringArcs] of byDepth) {
-		const sorted = [...ringArcs].sort(
+		const sorted = ringArcs.toSorted(
 			(a, b) => clockwiseFraction(a.a0) - clockwiseFraction(b.a0)
 		);
 		const ringIndex = (sorted[0]?.depth ?? 1) - 1;

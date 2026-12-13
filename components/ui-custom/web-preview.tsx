@@ -237,7 +237,7 @@ export function WebPreviewUrl({
 
 	const handleKeyDown = useCallback<WebPreviewUrlKeyDownHandler>(
 		(event) => {
-			if (event.key === "Enter") {
+			if (event.key === "Enter" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
 				setUrl(event.currentTarget.value);
 			}
 			onKeyDown?.(event);

@@ -213,6 +213,7 @@ export function JiraActivityComposer({
 	function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
 		if (event.key === "Escape" && onEscape && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); onEscape(); return; }
 		if (event.key === "Enter" && !event.shiftKey) {
+			if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
 			event.preventDefault();
 			submit();
 		}

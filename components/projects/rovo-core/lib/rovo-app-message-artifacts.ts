@@ -261,7 +261,7 @@ export function resolveRovoAppOrphanArtifactDisplay({
 	const targetTimestamp = getDocumentAnchorTimestamp(fallbackDocument);
 	const assistantMessages = messages.filter((message) => message.role === "assistant");
 	const anchorMessage = targetTimestamp === null
-		? [...assistantMessages].reverse()[0] ?? null
+		? assistantMessages.at(-1) ?? null
 		: assistantMessages.reduce<Pick<RovoUIMessage, "id" | "metadata" | "parts" | "role"> | null>((closestMessage, message) => {
 			const messageTimestamp = getMessageTimestamp(message);
 			if (messageTimestamp === null) {
@@ -280,7 +280,7 @@ export function resolveRovoAppOrphanArtifactDisplay({
 			const currentDistance = Math.abs(messageTimestamp - targetTimestamp);
 			const closestDistance = Math.abs(closestTimestamp - targetTimestamp);
 			return currentDistance < closestDistance ? message : closestMessage;
-		}, null) ?? [...assistantMessages].reverse()[0] ?? null;
+		}, null) ?? assistantMessages.at(-1) ?? null;
 	if (!anchorMessage) {
 		return null;
 	}

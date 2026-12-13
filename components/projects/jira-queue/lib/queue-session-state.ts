@@ -73,15 +73,7 @@ export function getUnfinishedQueueSessions(sessions: readonly AsxQueueSession[])
 export function groupQueueSessionsBySpace(
 	sessions: readonly AsxQueueSession[],
 ): Record<string, AsxQueueSession[]> {
-	const groups: Record<string, AsxQueueSession[]> = {};
-
-	for (const session of sessions) {
-		const spaceSessions = groups[session.spaceId] ?? [];
-		spaceSessions.push(session);
-		groups[session.spaceId] = spaceSessions;
-	}
-
-	return groups;
+	return Object.groupBy(sessions, (session) => session.spaceId) as Record<string, AsxQueueSession[]>;
 }
 
 export function appendQueueSessionUserMessage(
@@ -183,7 +175,7 @@ export function sortQueueSessions(
 			? "updatedRank"
 			: "manualRank";
 
-	return [...sessions].sort((left, right) => {
+	return sessions.toSorted((left, right) => {
 		const rankDifference = left[rankKey] - right[rankKey];
 		return rankDifference || left.manualRank - right.manualRank;
 	});

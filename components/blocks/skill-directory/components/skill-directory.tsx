@@ -1627,7 +1627,7 @@ function ExperimentalSkillDirectoryView({
 			// Alphabetical by name: the catalog front-loads grey (custom/marketplace)
 			// skills, so alphabetising interleaves the collection-coloured tiles and
 			// keeps the first rows multi-coloured rather than a block of grey.
-			return [...matched].sort((a, b) => a.name.localeCompare(b.name, "en"));
+			return matched.toSorted((a, b) => a.name.localeCompare(b.name, "en"));
 		},
 		[addedIds, filterAddedSkills, filterFavourites, filterYourSkills, query, selectedCompanies, skills],
 	);

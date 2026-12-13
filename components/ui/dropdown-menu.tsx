@@ -188,6 +188,9 @@ function DropdownMenuSearchField({
 			// handler skips events that are already `defaultPrevented`, so
 			// preventing here would stop Enter from picking the highlighted row.
 			if (event.key === "Enter" && !hostOwnsKeyNavigation) {
+				if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+					return;
+				}
 				event.preventDefault();
 				onSubmit?.();
 			}

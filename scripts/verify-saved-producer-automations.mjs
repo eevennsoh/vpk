@@ -80,7 +80,7 @@ export function validateAutomationStore({
 	expectedIds = EXPECTED_PRODUCER_AUTOMATION_IDS,
 }) {
 	const diagnostics = [];
-	const automationIds = [...expectedIds].sort();
+	const automationIds = expectedIds.toSorted();
 
 	for (const automationId of automationIds) {
 		const recordPath = path.join(automationRoot, automationId, "automation.toml");

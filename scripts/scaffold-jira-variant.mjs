@@ -603,7 +603,7 @@ function restoreSnapshot(root, relativePath, snapshot) {
 }
 
 function rollbackPlan(plan, registrationSnapshots, commandWriteSnapshots) {
-	for (const targetRoot of [...plan.targetRoots].sort((left, right) => right.length - left.length)) {
+	for (const targetRoot of plan.targetRoots.toSorted((left, right) => right.length - left.length)) {
 		const resolved = resolveWorkspacePath(plan.root, targetRoot, "rollback target");
 		rmSync(resolved.absolutePath, { force: true, recursive: true });
 	}

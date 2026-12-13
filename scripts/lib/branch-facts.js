@@ -438,7 +438,7 @@ async function collectBranchFacts({ git, branch, worktree = null, defaultBranch,
 	const worktreeUnknown = worktree === UNKNOWN_WORKTREE;
 	if (worktreeUnknown) worktree = null;
 	const prList = prs ?? [];
-	const latestPrHead = [...prList].sort((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0))[0]?.headRefOid ?? null;
+	const latestPrHead = prList.toSorted((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0))[0]?.headRefOid ?? null;
 	// A deleted branch is judged by its PR's head.
 	const ref = localBranchExists !== false && branch ? `refs/heads/${branch}` : worktree?.head ?? latestPrHead;
 	const head = ref ? trimmed(await git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`])) : null;

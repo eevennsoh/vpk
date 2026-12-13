@@ -537,7 +537,7 @@ test("Skill Directory experimental variation has searchable multi-select filters
 	assert.match(sharedSource, /<ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">/u);
 	// Results are alphabetised so the grey-heavy catalog order doesn't front-load a
 	// block of grey tiles — the first rows stay multi-coloured by collection.
-	assert.match(source, /\.sort\(\(a, b\) => a\.name\.localeCompare\(b\.name, "en"\)\)/u);
+	assert.match(source, /\.toSorted\(\(a, b\) => a\.name\.localeCompare\(b\.name, "en"\)\)/u);
 
 	// Results split into "My skills" / "Other skills" micro sections (agent-directory parity).
 	assert.match(source, /heading="My skills"/u);

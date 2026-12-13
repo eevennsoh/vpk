@@ -391,13 +391,10 @@ async function fetchWebLookupContext(prompt) {
 		return null;
 	}
 
-	const controller = new AbortController();
-	const timeout = setTimeout(() => controller.abort(), WEB_LOOKUP_TIMEOUT_MS);
-
 	try {
 		const endpoint = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&no_redirect=1&skip_disambig=1`;
 		const response = await fetch(endpoint, {
-			signal: controller.signal,
+			signal: AbortSignal.timeout(WEB_LOOKUP_TIMEOUT_MS),
 			headers: {
 				Accept: "application/json",
 				"User-Agent": "VPK-GenUI/1.0",
@@ -438,8 +435,6 @@ async function fetchWebLookupContext(prompt) {
 	} catch (error) {
 		console.warn("[GENUI-CHAT] Web lookup failed:", error);
 		return null;
-	} finally {
-		clearTimeout(timeout);
 	}
 }
 

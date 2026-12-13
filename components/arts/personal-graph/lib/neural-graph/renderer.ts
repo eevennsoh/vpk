@@ -779,7 +779,7 @@ function drawNodes(
 		if (selectedRelationships.nodeIds.has(node.id)) return 1;
 		return 0;
 	};
-	const sortedNodes = [...layout.nodes].sort((left, right) => {
+	const sortedNodes = layout.nodes.toSorted((left, right) => {
 		const rankDelta = getDrawRank(left) - getDrawRank(right);
 		if (rankDelta !== 0) return rankDelta;
 		return left.z - right.z;

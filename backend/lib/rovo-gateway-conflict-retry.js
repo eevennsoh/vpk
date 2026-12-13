@@ -275,11 +275,11 @@ function createAbortCancelFailedError(port, cause) {
 			? cause.message.trim()
 			: "Rovo cancel cleanup failed";
 	const error = new Error(
-		`Rovo port ${port} could not be cleared after abort: ${detail}`
+		`Rovo port ${port} could not be cleared after abort: ${detail}`,
+		{ cause },
 	);
 	error.code = "ROVO_ABORT_CANCEL_FAILED";
 	error.port = port;
-	error.cause = cause;
 	return error;
 }
 

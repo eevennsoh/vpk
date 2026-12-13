@@ -111,7 +111,11 @@ export function MemoriesTab() {
 							autoFocus
 							onChange={(event) => setDraft(event.target.value)}
 							onKeyDown={(event) => {
-								if (event.key === "Enter") addMemory()
+								if (event.key === "Enter") {
+									if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+									event.preventDefault()
+									addMemory()
+								}
 								if (event.key === "Escape") cancelAdding()
 							}}
 							placeholder="e.g. role, my main responsibilities…"

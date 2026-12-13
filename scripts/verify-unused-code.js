@@ -87,7 +87,7 @@ function collectFindings(report) {
 
 // The baseline holds only the enforced categories; anything else in the file is ignored.
 function normalizeBaseline(baseline) {
-	return Object.fromEntries(ENFORCED.map((category) => [category, [...(baseline?.[category] ?? [])].sort()]));
+	return Object.fromEntries(ENFORCED.map((category) => [category, (baseline?.[category] ?? []).toSorted()]));
 }
 
 function difference(left, right) {

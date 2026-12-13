@@ -67,8 +67,7 @@ function formatNextApiTargets(route) {
 	}
 
 	return route.targets
-		.slice()
-		.sort(compareRoutes)
+		.toSorted(compareRoutes)
 		.map((target) => `\`${escapeMarkdownTableCell(target.method)} ${escapeMarkdownTableCell(target.path)}\``)
 		.join("<br>");
 }
@@ -79,10 +78,10 @@ function formatNextApiRouteRow(route) {
 
 function buildGeneratedSection(routeManifest) {
 	const backendRoutes = Array.isArray(routeManifest.backendRoutes)
-		? routeManifest.backendRoutes.slice().sort(compareRoutes)
+		? routeManifest.backendRoutes.toSorted(compareRoutes)
 		: [];
 	const nextApiRoutes = Array.isArray(routeManifest.nextApiRoutes)
-		? routeManifest.nextApiRoutes.slice().sort(compareRoutes)
+		? routeManifest.nextApiRoutes.toSorted(compareRoutes)
 		: [];
 
 	return [

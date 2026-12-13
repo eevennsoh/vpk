@@ -92,6 +92,7 @@ export function RelatedSummaryField({ draft, editing, faded, itemKey, onDraftCha
 			else if (event.key === "Enter" || event.key === " ") event.preventDefault();
 			return;
 		}
+		if (event.key === "Enter" && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)) return;
 		if (event.key === "Enter" || event.key === "Escape") {
 			event.preventDefault();
 			event.stopPropagation();

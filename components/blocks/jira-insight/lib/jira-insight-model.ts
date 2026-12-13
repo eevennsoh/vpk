@@ -7,7 +7,7 @@ import type {
 export function sortJiraInsightCheckpoints<T extends Pick<JiraInsightCheckpoint, "capturedAtMs">>(
 	checkpoints: readonly T[],
 ): T[] {
-	return [...checkpoints].sort((a, b) => a.capturedAtMs - b.capturedAtMs);
+	return checkpoints.toSorted((a, b) => a.capturedAtMs - b.capturedAtMs);
 }
 
 function newestCheckpointId(snapshot: JiraInsightSnapshot): string | null {

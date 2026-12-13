@@ -422,8 +422,7 @@ function selectHeavyVisualRoute(routes) {
 		return null;
 	}
 	return visualRoutes
-		.slice()
-		.sort((left, right) => {
+		.toSorted((left, right) => {
 			return (
 				(right.firstLoadJs?.bytes ?? 0) - (left.firstLoadJs?.bytes ?? 0) ||
 				(right.size?.bytes ?? 0) - (left.size?.bytes ?? 0) ||
@@ -473,33 +472,27 @@ async function fetchRouteLoadTiming({ fetchImpl = globalThis.fetch, requestTimeo
 		throw new Error("Route load timing requires global fetch support.");
 	}
 
-	const controller = new AbortController();
-	const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
 	const startedAt = performance.now();
-	try {
-		const response = await fetchImpl(url, {
-			headers: {
-				"user-agent": "vpk-perf-baseline",
-			},
-			redirect: "follow",
-			signal: controller.signal,
-		});
-		const bytes = (await response.arrayBuffer()).byteLength;
-		if (!response.ok) {
-			throw new Error(`HTTP ${response.status}`);
-		}
-		const responseMs = Math.round((performance.now() - startedAt) * 10) / 10;
-		return {
-			bytes,
-			display: `${responseMs}ms`,
-			httpStatus: response.status,
-			responseMs,
-			status: "measured",
-			url,
-		};
-	} finally {
-		clearTimeout(timeout);
+	const response = await fetchImpl(url, {
+		headers: {
+			"user-agent": "vpk-perf-baseline",
+		},
+		redirect: "follow",
+		signal: AbortSignal.timeout(requestTimeoutMs),
+	});
+	const bytes = (await response.arrayBuffer()).byteLength;
+	if (!response.ok) {
+		throw new Error(`HTTP ${response.status}`);
 	}
+	const responseMs = Math.round((performance.now() - startedAt) * 10) / 10;
+	return {
+		bytes,
+		display: `${responseMs}ms`,
+		httpStatus: response.status,
+		responseMs,
+		status: "measured",
+		url,
+	};
 }
 
 async function collectRouteLoadTimings({

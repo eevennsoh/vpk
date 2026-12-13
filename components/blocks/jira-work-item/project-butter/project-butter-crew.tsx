@@ -115,7 +115,7 @@ function ProjectButterCrewContent({ assignee, extraAgents = [], cloudAgentSelect
 	const phase = useProjectButterInvocationPhase();
 	const preview = useProjectButterInvocationPreview();
 	const [view, setView] = useState<"sessions" | "picker">("sessions");
-	const orderedSessions = [...sessions].sort((left, right) => SESSION_URGENCY[left.state] - SESSION_URGENCY[right.state]);
+	const orderedSessions = sessions.toSorted((left, right) => SESSION_URGENCY[left.state] - SESSION_URGENCY[right.state]);
 	const statusPresentation = sessionStatusPresentation(orderedSessions);
 	const viewerOnly = showSessionStatus && sessions.length > 0 && statusPresentation.cohort.length === 0;
 	const agentNames = new Set<string>();

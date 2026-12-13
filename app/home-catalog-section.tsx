@@ -70,9 +70,7 @@ export function HomeCatalogSection({
 	}, []);
 
 	const sortedComponentEntries = useMemo(() => {
-		return [
-			...resolveHomeCatalogEntries(components, componentEntries),
-		].sort(
+		return resolveHomeCatalogEntries(components, componentEntries).toSorted(
 			catalogSort === "name"
 				? compareHomeCatalogEntriesByName
 				: compareHomeCatalogEntriesByLastUpdated,
