@@ -204,6 +204,7 @@ export function SlotsRenderer({
 									<motion.span
 										key={outerKey}
 										layout="position"
+										layoutDependency={text}
 										initial={false}
 										exit={isPrefix ? undefined : { opacity: 0 }}
 										style={{ display: "inline-block", whiteSpace: "pre" }}
@@ -217,7 +218,14 @@ export function SlotsRenderer({
 							digitIndex++;
 
 							return (
-								<motion.span key={outerKey} layout="position" initial={false} exit={{ opacity: 0 }} style={{ display: "inline-block" }}>
+								<motion.span
+									key={outerKey}
+									layout="position"
+									layoutDependency={text}
+									initial={false}
+									exit={{ opacity: 0 }}
+									style={{ display: "inline-block" }}
+								>
 									<SlotColumn
 										digit={Number(char)}
 										direction={dir}

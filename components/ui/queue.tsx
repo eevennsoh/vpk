@@ -5,6 +5,7 @@
 
 import {
 	createContext,
+	memo,
 	use,
 	useCallback,
 	useLayoutEffect,
@@ -726,6 +727,10 @@ export type QueueSectionLabelProps = ComponentProps<"span"> & {
 	countRef?: Ref<HTMLSpanElement>;
 };
 
+const ProjectButterCountMorph = memo(function ProjectButterCountMorph({ count }: Readonly<{ count: number }>) {
+	return <TextMorphing className="tabular-nums" config={PROJECT_BUTTER_COUNT_MORPH} text={String(count)} />;
+});
+
 function ProjectButterQueueSectionLabel({
 	count,
 	label,
@@ -744,7 +749,7 @@ function ProjectButterQueueSectionLabel({
 				{count !== undefined ? (
 					<span ref={countRef} className="mr-1 inline-flex rounded-xs" data-slot="queue-section-count">
 						<span aria-hidden="true" className="inline-flex">
-							<TextMorphing className="tabular-nums" config={PROJECT_BUTTER_COUNT_MORPH} text={String(count)} />
+							<ProjectButterCountMorph count={count} />
 						</span>
 						<span className="sr-only">{count}</span>
 						{" "}

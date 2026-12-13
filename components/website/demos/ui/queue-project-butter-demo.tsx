@@ -11,14 +11,30 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import AddIcon from "@atlaskit/icon/core/add";
 import ArrowUpIcon from "@atlaskit/icon/core/arrow-up";
 import CheckMarkIcon from "@atlaskit/icon/core/check-mark";
+import CrossIcon from "@atlaskit/icon/core/cross";
 import DeleteIcon from "@atlaskit/icon/core/delete";
 import EditIcon from "@atlaskit/icon/core/edit";
+import LinkIcon from "@atlaskit/icon/core/link";
+import MentionIcon from "@atlaskit/icon/core/mention";
+import PageIcon from "@atlaskit/icon/core/page";
+import ScreenIcon from "@atlaskit/icon/core/screen";
+import UploadIcon from "@atlaskit/icon/core/upload";
 import { motion, useReducedMotion } from "motion/react";
 
+import CustomizeMenu from "@/components/projects/shared/components/chat-configuration/customize-menu";
+import { DEFAULT_REASONING_OPTION_ID } from "@/components/projects/shared/components/chat-configuration/customize-menu-data";
+import { RovoComposerReasoningSelector } from "@/components/projects/shared/components/rovo-composer-send-controls";
+import {
+	composerPromptInputClassName,
+	composerUpwardShadow,
+} from "@/components/projects/shared/components/rovo-composer-styles";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { InputGroupTextarea } from "@/components/ui/input-group";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import {
 	Queue,
 	QueueItem,
@@ -33,6 +49,22 @@ import {
 	QueueSectionLabel,
 	QueueSectionTrigger,
 } from "@/components/ui/queue";
+import {
+	PromptInput,
+	PromptInputActionAddAttachments,
+	PromptInputActionAddScreenshot,
+	PromptInputActionMenu,
+	PromptInputActionMenuContent,
+	PromptInputActionMenuItem,
+	PromptInputActionMenuTrigger,
+	PromptInputBody,
+	PromptInputButton,
+	PromptInputFooter,
+	PromptInputHeader,
+	PromptInputPreferencesButton,
+	PromptInputSubmit,
+	PromptInputTools,
+} from "@/components/ui-custom/prompt-input";
 import { motionDuration, motionEase } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -188,6 +220,26 @@ export function QueueDemoProjectButter() {
 	const [meteorFlight, setMeteorFlight] = useState<QueueMeteorFlight | null>(null);
 	const [statusMessage, setStatusMessage] = useState<string | null>(null);
 	const [liveAnnouncement, setLiveAnnouncement] = useState("");
+	const [selectedReasoning, setSelectedReasoning] = useState(DEFAULT_REASONING_OPTION_ID);
+	const [webResultsEnabled, setWebResultsEnabled] = useState(false);
+	const [companyKnowledgeEnabled, setCompanyKnowledgeEnabled] = useState(true);
+	const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+	const [isCustomizeMenuOpen, setIsCustomizeMenuOpen] = useState(false);
+	const [isAutoMenuOpen, setIsAutoMenuOpen] = useState(false);
+
+	const handleCustomizeMenuOpenChange = useCallback((open: boolean) => {
+		setIsCustomizeMenuOpen(open);
+		if (open) {
+			setIsAutoMenuOpen(false);
+		}
+	}, []);
+
+	const handleAutoMenuOpenChange = useCallback((open: boolean) => {
+		setIsAutoMenuOpen(open);
+		if (open) {
+			setIsCustomizeMenuOpen(false);
+		}
+	}, []);
 
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const listRef = useRef<HTMLDivElement | null>(null);
@@ -542,7 +594,7 @@ export function QueueDemoProjectButter() {
 	}, [draggingId, isOpen, items, shouldReduceMotion]);
 
 	return (
-		<div ref={containerRef} className="flex w-full max-w-sm flex-col gap-1.5">
+		<div ref={containerRef} className="flex w-full max-w-md flex-col gap-1.5">
 			{items.length > 0 ? (
 				<Queue variant="project-butter">
 					<QueueSection onOpenChange={setIsOpen} open={isOpen}>
@@ -610,58 +662,164 @@ export function QueueDemoProjectButter() {
 				</Queue>
 			) : null}
 
-			<div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3 shadow-xs">
-				{isEditing ? (
-					<div className="flex items-center gap-1.5 text-xs leading-4 font-medium text-text-information">
-						<Icon aria-hidden className="size-3" render={<EditIcon label="" size="small" />} />
-						<span>Editing queued message</span>
-						<Button className="ml-auto -mr-1.5 text-text-subtle" onClick={handleCancelEdit} size="compact" type="button" variant="ghost">
-							Cancel
-						</Button>
-					</div>
-				) : null}
-				<div className="flex items-center gap-2">
-					<textarea
-						ref={inputRef}
-						aria-label={isEditing ? "Edit queued message" : "Queue a follow-up message"}
-						className={cn(
-							"min-h-8 w-full resize-none bg-transparent py-1.5 text-sm leading-5 text-text outline-none placeholder:text-text-subtlest",
-						)}
-						onChange={(event) => setDraft(event.target.value)}
-						onKeyDown={(event) => {
-							if (event.key === "Escape" && isEditing) {
-								event.preventDefault();
-								handleCancelEdit();
-								return;
-							}
-							if (event.key === "Enter" && !event.shiftKey) {
-								event.preventDefault();
-								if (event.metaKey || event.ctrlKey) {
-									handleSubmit("send-now");
-								} else {
-									handleSubmit("queue");
+			<div
+				className="relative z-10 rounded-xl border border-border bg-surface p-3"
+				style={{ boxShadow: composerUpwardShadow }}
+			>
+				<PromptInput
+					allowOverflow
+					className={cn(composerPromptInputClassName, "relative z-10")}
+					onSubmit={() => handleSubmit("queue")}
+				>
+					{isEditing ? (
+						<PromptInputHeader className="px-2 pt-0 pb-1.5">
+							<div className="flex items-center gap-1.5 text-xs leading-4 font-medium text-text-subtle">
+								<Icon aria-hidden className="size-3 text-icon-subtle" render={<EditIcon label="" size="small" />} />
+								<span>Editing queued message</span>
+							</div>
+						</PromptInputHeader>
+					) : null}
+
+					<PromptInputBody>
+						<InputGroupTextarea
+							ref={inputRef}
+							aria-label={isEditing ? "Edit queued message" : "Queue a follow-up message"}
+							className="min-h-6 max-h-[120px] px-0 py-0 text-sm font-normal leading-6 text-text shadow-none outline-none ring-0 placeholder:text-text-subtlest"
+							name="message"
+							onChange={(event) => setDraft(event.target.value)}
+							onKeyDown={(event) => {
+								if (event.key === "Escape" && isEditing) {
+									event.preventDefault();
+									handleCancelEdit();
+									return;
 								}
-							}
-						}}
-						placeholder={isEditing ? "Edit queued message..." : "Queue a follow-up message..."}
-						rows={1}
-						value={draft}
-					/>
-					<Button
-						aria-label={isEditing ? "Save queued message" : "Add to queue"}
-						disabled={!hasDraft}
-						onClick={() => handleSubmit("queue")}
-						size="icon"
-						type="button"
-						variant={hasDraft ? "default" : "secondary"}
-					>
-						{isEditing ? (
-							<Icon aria-hidden render={<CheckMarkIcon label="" size="small" />} />
-						) : (
-							<Icon aria-hidden render={<ArrowUpIcon label="" size="small" />} />
-						)}
-					</Button>
-				</div>
+								if (event.key === "Enter" && !event.shiftKey) {
+									event.preventDefault();
+									if (event.metaKey || event.ctrlKey) {
+										handleSubmit("send-now");
+									} else {
+										handleSubmit("queue");
+									}
+								}
+							}}
+							placeholder={isEditing ? "Edit queued message..." : "Queue a follow-up message..."}
+							rows={1}
+							value={draft}
+						/>
+					</PromptInputBody>
+
+					<PromptInputFooter className="mt-3 justify-between px-0 pb-0">
+						<PromptInputTools>
+							<PromptInputActionMenu open={isAddMenuOpen} onOpenChange={setIsAddMenuOpen}>
+								<PromptInputActionMenuTrigger aria-label="Add" className="rounded-md" size="icon-sm" variant="ghost">
+									<AddIcon label="" />
+								</PromptInputActionMenuTrigger>
+								<PromptInputActionMenuContent>
+									<PromptInputActionAddAttachments
+										elemBefore={<UploadIcon label="" />}
+										onSelect={() => setIsAddMenuOpen(false)}
+									>
+										Upload file
+									</PromptInputActionAddAttachments>
+									<PromptInputActionAddScreenshot
+										elemBefore={<ScreenIcon label="" />}
+										onSelect={() => setIsAddMenuOpen(false)}
+									>
+										Take screenshot
+									</PromptInputActionAddScreenshot>
+									<PromptInputActionMenuItem
+										elemBefore={<LinkIcon label="" />}
+										onSelect={() => setIsAddMenuOpen(false)}
+									>
+										Add a link
+									</PromptInputActionMenuItem>
+									<PromptInputActionMenuItem
+										elemBefore={<MentionIcon label="" />}
+										onSelect={() => setIsAddMenuOpen(false)}
+									>
+										Mention someone
+									</PromptInputActionMenuItem>
+									<PromptInputActionMenuItem
+										elemBefore={<AddIcon label="" />}
+										onSelect={() => setIsAddMenuOpen(false)}
+									>
+										More formatting
+									</PromptInputActionMenuItem>
+									<PromptInputActionMenuItem
+										elemBefore={<PageIcon label="" />}
+										onSelect={() => setIsAddMenuOpen(false)}
+									>
+										Add current page as context
+									</PromptInputActionMenuItem>
+								</PromptInputActionMenuContent>
+							</PromptInputActionMenu>
+
+							<Popover open={isCustomizeMenuOpen} onOpenChange={handleCustomizeMenuOpenChange}>
+								<PopoverTrigger render={<PromptInputPreferencesButton aria-label="Customize" />} />
+								<PopoverContent align="start" className="w-auto p-1" side="top" sideOffset={8}>
+									<PopoverTitle className="sr-only">Customize sources</PopoverTitle>
+									<CustomizeMenu
+										companyKnowledgeEnabled={companyKnowledgeEnabled}
+										onClose={() => setIsCustomizeMenuOpen(false)}
+										onCompanyKnowledgeChange={setCompanyKnowledgeEnabled}
+										onReasoningChange={setSelectedReasoning}
+										onWebResultsChange={setWebResultsEnabled}
+										selectedReasoning={selectedReasoning}
+										showReasoning={false}
+										webResultsEnabled={webResultsEnabled}
+									/>
+								</PopoverContent>
+							</Popover>
+						</PromptInputTools>
+
+						<div className="flex h-9 min-w-0 shrink-0 items-center justify-end gap-1">
+							{isEditing ? (
+								<>
+									<PromptInputButton
+										aria-label="Cancel editing"
+										className="rounded-md text-icon-subtle hover:text-icon"
+										onClick={handleCancelEdit}
+										size="icon-sm"
+										variant="ghost"
+									>
+										<CrossIcon label="" />
+									</PromptInputButton>
+									<PromptInputSubmit
+										aria-label="Save queued message"
+										className="rounded-md hover:opacity-90 active:opacity-80"
+										disabled={!hasDraft}
+										size="icon-sm"
+										status="ready"
+									>
+										<CheckMarkIcon label="" />
+									</PromptInputSubmit>
+								</>
+							) : (
+								<>
+									<RovoComposerReasoningSelector
+										companyKnowledgeEnabled={companyKnowledgeEnabled}
+										onCompanyKnowledgeChange={setCompanyKnowledgeEnabled}
+										onOpenChange={handleAutoMenuOpenChange}
+										onReasoningChange={setSelectedReasoning}
+										onWebResultsChange={setWebResultsEnabled}
+										open={isAutoMenuOpen}
+										selectedReasoning={selectedReasoning}
+										webResultsEnabled={webResultsEnabled}
+									/>
+									<PromptInputSubmit
+										aria-label="Add to queue"
+										className="rounded-md hover:opacity-90 active:opacity-80"
+										disabled={!hasDraft}
+										size="icon-sm"
+										status="ready"
+									>
+										<ArrowUpIcon label="" />
+									</PromptInputSubmit>
+								</>
+							)}
+						</div>
+					</PromptInputFooter>
+				</PromptInput>
 			</div>
 
 			{items.length === 0 || statusMessage ? (

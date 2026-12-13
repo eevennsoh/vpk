@@ -69,10 +69,18 @@ export default function Demo() {
 }
 `;
 
-const PROJECT_BUTTER_DEMO_ENTRY = path.join(
-	process.cwd(),
-	"components/website/demos/ui/queue-project-butter-demo.tsx",
-);
+const PROJECT_BUTTER_DEMO_SOURCE = `
+import { ThemeWrapper } from "@/components/utils/theme-wrapper";
+import { QueueDemoProjectButter } from "@/components/website/demos/ui/queue-project-butter-demo";
+
+export default function Demo() {
+	return (
+		<ThemeWrapper>
+			<QueueDemoProjectButter />
+		</ThemeWrapper>
+	);
+}
+`;
 
 test("the inline Queue trigger keeps the button props it is given", async () => {
 	const view = await renderComponent({ source: INLINE_SOURCE });
@@ -150,8 +158,7 @@ test("project-butter Queue shows Next preview while collapsed and keeps row acti
 
 test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, send immediately, and queueing", async () => {
 	const view = await renderComponent({
-		entry: PROJECT_BUTTER_DEMO_ENTRY,
-		exportName: "QueueDemoProjectButter",
+		source: PROJECT_BUTTER_DEMO_SOURCE,
 	});
 
 	const trigger = view.container.querySelector("[data-slot=queue-section-trigger]");
@@ -200,7 +207,7 @@ test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, s
 		"keyboard reorder announces the new position",
 	);
 
-	// Edit a queued item and save with Enter
+	// Edit a queued item, verify Cancel editing icon sits next to Save, cancel, then edit again and save with Enter
 	const editButton = view.container.querySelector('button[aria-label="Edit Fix CI pipeline"]');
 	assert.equal(editButton !== null, true);
 	await view.click(editButton);
@@ -208,6 +215,19 @@ test("QueueDemoProjectButter supports expand/collapse, keyboard reorder, edit, s
 	const editingBadge = view.container.querySelector("[data-slot=queue-item-editing-badge]");
 	assert.equal(editingBadge?.textContent?.trim(), "Editing", "active row displays the Editing badge");
 
+	const cancelEditButton = view.container.querySelector('button[aria-label="Cancel editing"]');
+	const saveEditButton = view.container.querySelector('button[aria-label="Save queued message"]');
+	assert.equal(cancelEditButton !== null, true, "renders Cancel editing cross icon button");
+	assert.equal(saveEditButton !== null, true, "renders Save queued message button");
+	assert.equal(
+		cancelEditButton.nextElementSibling === saveEditButton,
+		true,
+		"Cancel editing button sits directly next to Save queued message button",
+	);
+	await view.click(cancelEditButton);
+	assert.equal(view.container.querySelector("[data-slot=queue-item-editing-badge]") === null, true, "Cancel editing exits edit mode");
+
+	await view.click(view.container.querySelector('button[aria-label="Edit Fix CI pipeline"]'));
 	const textarea = view.container.querySelector("textarea");
 	assert.equal(textarea !== null, true);
 	assert.equal(textarea.value, "Fix CI pipeline");

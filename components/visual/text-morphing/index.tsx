@@ -57,6 +57,7 @@ function AutoSizeWrapper({ children, transition }: { children: React.ReactNode; 
 	return (
 		<motion.span
 			layout="size"
+			layoutDependency={width}
 			transition={transition}
 			style={{ display: "inline-flex", width: width > 0 ? width : "auto", willChange: "transform" }}
 		>
