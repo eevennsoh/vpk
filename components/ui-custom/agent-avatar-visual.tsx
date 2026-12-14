@@ -9,7 +9,7 @@ import { ROVO_LOGO_DATA_URI } from "@/components/ui/data/rovo-logo";
 import { getCodingAgentLogoFrame, getCodingAgentVisual } from "@/components/ui-custom/agent-avatar-coding-appearance";
 import type { ThirdPartyLogoName } from "@/components/ui/data/logo-third-party-data";
 import { cn } from "@/lib/utils";
-import { JIRA_CODING_AGENT_GLYPH, SOFTWARE_AGENT_COLOR, THIRD_PARTY_AGENT_AVATAR_SRC } from "@/lib/agent-avatar-visuals";
+import { JIRA_CODING_AGENT_GLYPH, ROVO_AVATAR_COLOR, SOFTWARE_AGENT_COLOR, THIRD_PARTY_AGENT_AVATAR_SRC } from "@/lib/agent-avatar-visuals";
 
 const THIRD_PARTY_AVATAR_IMAGES: Partial<Record<ThirdPartyLogoName, string>> = THIRD_PARTY_AGENT_AVATAR_SRC;
 const SOLID_AVATAR_SOURCES = new Set<string>(Object.values(THIRD_PARTY_AGENT_AVATAR_SRC));
@@ -128,7 +128,7 @@ function resolveAvatarArtwork({
 	const avatarSrc = thirdPartyAvatarSrc ?? providedAvatarSrc;
 	if (!avatarSrc && !vpkLogo && !logoName && !brandName && !fallbackText) return null;
 
-	const isRovoAvatar = vpkLogo === "rovo" || avatarSrc === ROVO_LOGO_DATA_URI;
+	const isRovoAvatar = vpkLogo === "rovo" || logoName === "rovo" || avatarSrc === ROVO_LOGO_DATA_URI;
 	const isJiraCodingAgent = avatarSrc === JIRA_CODING_AGENT_GLYPH;
 	const isSecondPartyAgent = avatarSrc?.startsWith("/2p/") ?? false;
 	const isExternalAgent = isSecondPartyAgent || Boolean(brandName && !thirdPartyAvatarSrc);
@@ -136,8 +136,7 @@ function resolveAvatarArtwork({
 	const codingVisual = appearance === "coding" ? getCodingAgentVisual(brandName, sizePx, shape) : undefined;
 	const backdrop = hasWhiteBackdrop
 		? {
-			// ADS color-scheme inherits from the nearest global or subtree theme.
-			backgroundColor: isRovoAvatar ? "light-dark(var(--ds-surface), #292A2E)" : isJiraCodingAgent ? SOFTWARE_AGENT_COLOR : codingVisual?.backgroundColor ?? (brandName === "claude" ? "#d97757" : undefined),
+			backgroundColor: isRovoAvatar ? ROVO_AVATAR_COLOR : isJiraCodingAgent ? SOFTWARE_AGENT_COLOR : codingVisual?.backgroundColor ?? (brandName === "claude" ? "#d97757" : undefined),
 			className: cn(
 				"flex size-full items-center justify-center bg-surface",
 				shape === "square" && "overflow-hidden rounded-[inherit]",
@@ -190,7 +189,7 @@ type AvatarArtworkProps = Pick<AgentAvatarVisualProps, "fallbackText" | "label" 
 function renderAvatarArtwork({ visual, fallbackText, label, loading }: Readonly<AvatarArtworkProps>) {
 	switch (visual.kind) {
 		case "rovo":
-			return <RovoColorIcon label="" size="xxsmall" className="size-5/8" />;
+			return <RovoColorIcon label="" size="xxsmall" className="size-9/16" />;
 		case "atlassian":
 			return <AtlassianLogo label="" name={visual.name} size={visual.size} themeAware />;
 		case "brand":
