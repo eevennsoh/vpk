@@ -107,6 +107,13 @@ function mount(markup,markNumbers){
 		}else first.append(reference)
 	}
 	opening.querySelector(".bo-index").before(intro.querySelector(".story-deck"))
+	const keyPoints=intro.querySelectorAll(".story-key-points")
+	if(keyPoints.length){
+		const block=document.createElement("div")
+		block.className="bo-key-points"
+		block.append(...keyPoints)
+		opening.querySelector(".bo-index").after(block)
+	}
 	const picker=root.querySelector("#story-chapters .story-chapter-list")
 	if(picker){
 		const chapters=picker.querySelectorAll("[data-story-jump]")

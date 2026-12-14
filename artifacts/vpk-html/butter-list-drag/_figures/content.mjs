@@ -1,11 +1,25 @@
 export const loom = "https://www.loom.com/share/83dbcb357b644eab91e4851116db478d"
 const repo = "https://bitbucket.org/atlassian/prototyping/src/"
 const list = "/packages/prototypes/butter/experiences/source-list/"
+const thread = "https://atlassian.enterprise.slack.com/archives/C0CAYK6SR4L/"
+const comment = id => loom+"?replyToComment=00000000-0b94-8000-8000-0000000"+id
+const ideas = "https://www.loom.com/share/977d4fda09e04c90b483ddb003bb859b"
 export const story = {
 	eyebrow: "Project Butter v2 / List",
 	title: "Reorder or nest?",
 	description: "One drag can change a task’s position or give it a new parent. The updated List shows you which move you’re about to make before you let go.",
 	readingHint: "Follow the title as it lifts, pause to preview the parent, then drop to see the task beside its new siblings. Esc cancels a drag. ⌘Z undoes a drop.",
+	suggestedSteps: [
+		"Agree with Magda and Andrew whether butter/main keeps the nesting changes",
+		"Choose the pending parent’s outline: neutral or blue",
+		"Tell Matt when the final drag and drop is on butter/main",
+	],
+	updates: [
+		{ text: "Drag, undo, inline create and nest states landed on butter/main", author: "Ee Venn Soh", date: "2026-12-13", source: "Bitbucket PR #2901", href: "https://bitbucket.org/atlassian/prototyping/pull-requests/2901" },
+		{ text: "The team keeps butter/main as the source of truth and work in progress on branches", date: "2026-12-14", href: thread+"p1797207667579489" },
+		{ text: "The reorder-or-nest behaviour should hold. Visual details stay open", author: "Ee Venn Soh", date: "2026-12-14", href: thread+"p1797210081525819?thread_ts=1797205608.841919&cid=C0CAYK6SR4L" },
+		{ text: "Matt needs the final treatment on butter/main for the changeboarding vignettes", date: "2026-12-14", href: thread+"p1797222484452569?thread_ts=1797205608.841919&cid=C0CAYK6SR4L" },
+	],
 	steps: [
 		{
 			id: "lift", time: 0, title: "The title gets room to move",
@@ -25,6 +39,15 @@ export const story = {
 				author: "Emily Yeung", href: loom+"?t=138", source: "Loom comment",
 				text: "I like this idea to confirm user intent first.",
 			},
+			suggestedSteps: [
+				"Try a neutral dashed outline for the pending parent",
+				"Confirm the earlier hold: 600 ms in code, 400 ms in Magda’s comment",
+			],
+			updates: [
+				{ text: "Emily proposed a neutral outline for the draft state instead of blue", author: "Emily Yeung", date: "2026-12-14", source: "Loom comment", href: comment("0542c") },
+				{ text: "Magda recalled a 400 ms delay before the parent opened", author: "Magda Bytnerowicz", date: "2026-12-14", source: "Loom comment", href: comment("010d1") },
+				{ text: "A drag either reorders or moves into a parent, so the group stays closed", author: "Ee Venn Soh", date: "2026-12-14", source: "Loom reply", href: ideas+"?t=94" },
+			],
 			href: repo+"94cc7d9cddce929cb8cc19d09b5c32df55f8849d"+list+"list-row-drag.ts", source: "Before · jira/butter/main",
 		},
 		{
@@ -35,6 +58,11 @@ export const story = {
 				author: "Ee Venn Soh", href: loom+"?t=10", source: "Walkthrough",
 				text: "when you drag one work item into another, that creates a nested relationship",
 			},
+			suggestedSteps: ["Decide how a drag of several rows nests"],
+			updates: [
+				{ text: "Magda asked what happens when the drag carries a group of items", author: "Magda Bytnerowicz", date: "2026-12-14", source: "Loom comment", href: comment("010cc") },
+				{ text: "Every drop target gets the same visual treatment", author: "Ee Venn Soh", date: "2026-12-14", source: "Loom reply", href: ideas+"?t=221" },
+			],
 			href: repo+"9dfd20b96f63237950e8444a603766c00923a0b8"+list+"list-row-drag.ts", source: "After · jira/butter/esoh",
 		},
 		{

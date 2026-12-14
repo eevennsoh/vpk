@@ -218,3 +218,17 @@ body[data-vpk-layout="story"] .bo-index-link {
 	.bo-overview {display:block}
 	.bo-chapter-group {margin-block-end:var(--space-24)}
 }
+
+/* Story-wide Suggested steps and Decisions and updates follow the chapter index in its two columns. */
+.bo-key-points {
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	column-gap:round(nearest, clamp(var(--space-32),60% - 416px,160px), var(--space-2));
+	min-inline-size:0;
+	margin-block-start:var(--space-40);
+	text-align:start;
+}
+body[data-vpk-layout="story"] [data-vpk-story] .bo-key-points > .story-key-points {margin:0;padding-inline:var(--space-10)}
+@media (max-width:640px) {
+	.bo-key-points {grid-template-columns:minmax(0,1fr);row-gap:var(--space-24)}
+}
