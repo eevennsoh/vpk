@@ -6,16 +6,31 @@ import { data } from './eu26-hero.hero.mjs';
 
 const session = process.env.EU26_TIMELINE_SESSION || `eu26-vertical-timeline-test-${process.pid}`;
 const artifact = fileURLToPath(new URL('../eu26-animation-explained.html', import.meta.url));
-const run = (...args) => execFileSync('agent-browser', ['--session', session, ...args], { encoding: 'utf8', timeout: 45000 });
+function runner(name) {
+	const execute = (...args) => execFileSync('agent-browser', ['--session', name, ...args], { encoding: 'utf8', timeout: 45000 });
+	return (...args) => {
+		const result = execute(...args);
+		// This headless driver backgrounds even a minimal native-popover page on Escape; restore its same tab without changing reader state.
+		if (args[0] === 'press' && args[1] === 'Escape' && JSON.parse(execute('eval', 'document.hidden'))) {
+			const tab = execute('tab').match(/→ \[(t\d+)\]/)?.[1];
+			assert.ok(tab, 'the owned headless session has a current tab');
+			execute('tab', tab);
+		}
+		return result;
+	};
+}
+const run = runner(session);
 const evaluate = (source, execute = run) => JSON.parse(execute('eval', '-b', Buffer.from(source).toString('base64')));
-const choice = index => `#story-player-controls [data-story-state-index="${index}"]`;
+const choice = index => `#story-player-controls [data-story-slide-index="${index}"]`;
 const scenario = (source, execute = run) => evaluate(`(async () => {
 	const ui = window.__vpkStoryTimeline, explorer = window.__vpkStoryPlayer, story = window.__vpkStory;
 	const dock = document.querySelector('#story-player-controls');
-	const tray = dock.querySelector('.story-dock-tray'), list = dock.querySelector('.story-dock-filmstrip');
-	const cards = [...list.querySelectorAll('[data-story-state-index]')];
+	const list = dock.querySelector('.story-slide-carousel');
+	const chapters = document.querySelector('#story-chapters'), chapterTrigger = document.querySelector('.story-chapter-trigger');
+	const chapterList = chapters.querySelector('.story-chapter-list'), chapterLinks = [...chapters.querySelectorAll('[data-story-jump]')];
+	const picking = () => chapters.matches(':popover-open');
+	const cards = [...list.querySelectorAll('[data-story-slide-index]')];
 	const slider = document.querySelector('#story-player-timeline');
-	const frames = dock.querySelector('[data-timeline-action="frames"]');
 	const context = dock.querySelector('.story-chapter-context');
 	const chapterNames = ${JSON.stringify(data.states.map(state => state.title))};
 	const hero = document.querySelector('[data-vpk-figure="eu26-hero"]');
@@ -28,18 +43,18 @@ const scenario = (source, execute = run) => evaluate(`(async () => {
 		throw new Error(message + ': ' + JSON.stringify({ ui:ui.getState(), explorer:explorer.getState() }));
 	};
 	const show = async index => {
-		if (!ui.getState().expanded) { ui.setExpanded(true); await wait(220); }
+		story.setMode('carousel');
 		const item = rect(cards[index]), viewport = rect(list);
-		list.scrollTop += item.top - viewport.top - (list.clientHeight - item.height) / 2;
-		await wait(60);
+		list.scrollLeft += item.left - viewport.left - (list.clientWidth - item.width) / 2;
+		await until(() => { const card=rect(cards[index]), view=rect(list); return card.left>=view.left-1&&card.right<=view.right+1; }, 'slide preview is reachable');
 	};
 	const stackFailures = () => {
 		const failures = [];
 		for (const [index, card] of cards.entries()) {
-			const box=rect(card), image=rect(card.querySelector('.story-state-thumb')), caption=rect(card.querySelector('.story-state-text'));
+			const box=rect(card), image=rect(card.querySelector('.story-state-thumb')), caption=rect(card.querySelector('.story-slide-caption'));
 			const gap=Number.parseFloat(getComputedStyle(card).rowGap)||0;
 			if(box.height+1<image.height+caption.height+gap) failures.push('card '+index+' does not contain its preview and caption');
-			if(index && rect(cards[index-1]).bottom>box.top+1) failures.push('cards '+(index-1)+' and '+index+' overlap');
+			if(index && rect(cards[index-1]).right>box.left+1) failures.push('cards '+(index-1)+' and '+index+' overlap');
 		}
 		return failures;
 	};
@@ -48,7 +63,7 @@ const scenario = (source, execute = run) => evaluate(`(async () => {
 })()`, execute);
 
 test('continuous scrubbing preserves every in-between frame with twelve Page ticks', { timeout:60000 }, () => {
-	const command = (...args) => execFileSync('agent-browser', ['--session', `${session}-continuous`, ...args], { encoding:'utf8', timeout:45000 });
+	const command = runner(`${session}-continuous`);
 	const probe = source => scenario(source, command);
 	command('set','viewport','1440','900'); command('set','media','light'); command('open',`file://${artifact}`);
 	command('wait','--fn','Boolean(window.__vpkStoryTimeline && window.__vpkStoryPlayer && window.__vpkStory)');
@@ -130,36 +145,35 @@ async function connectTouch() {
 	};
 }
 
-test('the vertical timeline reveals a reachable preview stack without taking over the page', { timeout:120000 }, async t => {
+test('the vertical timeline, chapter index and previews stay reachable without taking over the page', { timeout:120000 }, async t => {
 	run('set','viewport','1440','900'); run('set','media','light'); run('open',`file://${artifact}`);
 	run('wait','--fn','Boolean(window.__vpkStoryTimeline && window.__vpkStoryPlayer && window.__vpkStory)');
 	try {
-		await t.test('the narrow fixed rail reserves reading space and starts with inert previews', () => {
+		await t.test('the narrow fixed rail reserves reading space and starts with inaccessible inactive surfaces', () => {
 			const result = scenario(`
-				explorer.pause(); story.suspendFollowing();
+				explorer.pause(); story.suspendFollowing(); ui.dismiss();
 				const contextClosed=!ui.getState().contextVisible && context.inert && context.tabIndex===-1;
 				const before = rect(dock); window.scrollBy(0,600); await wait(80); const after = rect(dock);
-				const closed = !ui.getState().expanded && tray.inert && tray.getAttribute('aria-hidden') === 'true' && cards.every(card=>card.tabIndex===-1);
+				const closed = list.hidden && list.inert && cards.every(card=>!card.checkVisibility()) && !picking();
 				const secondary=[...dock.querySelectorAll('[data-timeline-action]')].filter(button=>['previous','next','replay'].includes(button.dataset.timelineAction));
-				return { before,after,closed,contextClosed,secondary:secondary.length,position:getComputedStyle(dock).position,hero:rect(hero),viewport:innerWidth,orientation:slider.getAttribute('aria-orientation'),count:cards.length,hidden:getComputedStyle(tray).visibility };
+				return { before,after,closed,contextClosed,secondary:secondary.length,position:getComputedStyle(dock).position,hero:rect(hero),viewport:innerWidth,orientation:slider.getAttribute('aria-orientation'),count:chapterLinks.length };
 			`);
 			assert.equal(result.position,'fixed'); assert.ok(Math.abs(result.before.width-64)<1);
-			assert.deepEqual(result.after,result.before); assert.equal(result.closed,true); assert.equal(result.hidden,'hidden');
+			assert.deepEqual(result.after,result.before); assert.equal(result.closed,true);
 			assert.equal(result.count,12); assert.equal(result.orientation,'vertical');
-			assert.equal(result.contextClosed,true);
-			assert.equal(result.secondary,0,'chapter transport is absent from the closed gallery');
+			assert.equal(result.contextClosed,true); assert.equal(result.secondary,0);
 			assert.ok(result.viewport-result.before.right>=8 && result.viewport-result.before.right<=24,'the rail stays at the right viewport edge');
 			assert.ok(result.hero.right <= result.before.left-8,'the right rail does not cover the hero');
 		});
 
-		await t.test('the compact rail stays vertically centered through resizing and all four modes', () => {
+		await t.test('the Page rail stays centered through resizing and all three modes', () => {
 			run('mouse','move','8','40');
 			const failures=[];
-			for(const [width,height] of [[1440,1000],[1440,1500],[1440,700],[390,844],[390,1200],[320,500]]) {
+			for(const [width,height] of [[1440,1000],[1440,1500],[1440,700],[1110,900],[390,844],[390,1200],[320,500]]) {
 				run('set','viewport',String(width),String(height));
 				failures.push(...scenario(`
 					const failures=[];
-					for(const mode of ['page','carousel','lifeline','theater']) {
+					for(const mode of ['page','carousel','theater']) {
 						story.setMode(mode);await wait(60);
 						if(mode==='carousel') {
 							const strip=dock.querySelector('.story-slide-carousel');
@@ -171,6 +185,9 @@ test('the vertical timeline reveals a reachable preview stack without taking ove
 							if(getComputedStyle(dock).position!=='relative'||!document.querySelector('[data-video-timeline]').contains(dock)||slider.getAttribute('aria-orientation')!=='horizontal'||r.width<Math.min(innerWidth*.6,rect(document.querySelector('[data-story-stage]')).width-1))failures.push('Video does not use its inline horizontal ruler');
 							continue;
 						}
+						if(innerWidth<=760) { if(getComputedStyle(dock).display!=='none'||chapterTrigger.checkVisibility())failures.push('compact Page exposes its hidden rail'); continue; }
+						const trigger=rect(chapterTrigger),lastTick=rect(dock.querySelector('.story-timeline-mark:last-child'));
+						if(trigger.top<lastTick.bottom+8||trigger.bottom>innerHeight-8||Math.abs(trigger.width-44)>1||Math.abs(trigger.height-44)>1)failures.push('grid trigger is not reachable below the Page ticks');
 						const r=rect(dock),style=getComputedStyle(dock),top=parseFloat(style.top),bottom=parseFloat(style.bottom);
 						const expected=(top+innerHeight-bottom)/2,center=(r.top+r.bottom)/2;
 						const rows=[...dock.querySelectorAll('.story-timeline-mark')].map(row=>rect(row).top),gaps=rows.slice(1).map((row,index)=>row-rows[index]);
@@ -197,72 +214,65 @@ test('the vertical timeline reveals a reachable preview stack without taking ove
 					pages.push({index:state.selectedIndex,time:state.time,tick:ui.getState().activeTick,text:Number(article.dataset.storyIndex),focused:document.activeElement===slider});
 				}
 				explorer.seek(12.345);const modes=[];
-				for(const mode of ['carousel','theater','page','lifeline','page']) {story.setMode(mode);await wait(40);modes.push({mode,count:dock.querySelectorAll('.story-timeline-tick').length,time:explorer.getState().time,step:slider.step});}
+				for(const mode of ['carousel','theater','page']) {story.setMode(mode);await wait(40);modes.push({mode,count:dock.querySelectorAll('.story-timeline-tick').length,time:explorer.getState().time,step:slider.step});}
 				document.querySelector('[data-vpk-story]').focus({preventScroll:true});
 				return {config,pages,modes};
 			`);
 			assert.deepEqual(result.config,{count:data.states.length,max:data.states.length-1,step:'any',navigation:'pages'});
 			for(const [index,page]of result.pages.entries())assert.deepEqual(page,{index,time:data.states[index].time,tick:index,text:index,focused:true});
-			for(const mode of result.modes){const pages=['page','carousel'].includes(mode.mode);assert.equal(mode.time,12.345);if(mode.mode==='theater')assert.ok(mode.count>12);else assert.equal(mode.count,pages?12:21);assert.equal(mode.step,pages?'any':'0.01');}
+			for(const mode of result.modes){const pages=['page','carousel'].includes(mode.mode);assert.equal(mode.time,12.345);if(mode.mode==='theater')assert.ok(mode.count>12);else assert.equal(mode.count,12);assert.equal(mode.step,pages?'any':'0.01');}
 		});
 
-		await t.test('ordinary hover and focus reveal one context, while Frames explicitly opens the gallery', () => {
-			scenario(`explorer.seek(17.1234); return null;`);
-			run('hover','#story-player-controls .story-dock-bar');
-			assert.equal(scenario(`await until(()=>ui.getState().contextVisible,'hover context');return !ui.getState().expanded && context.querySelectorAll('svg').length===1;`),true);
-			run('click','#story-player-controls [data-timeline-action="frames"]');
-			assert.equal(scenario(`await until(()=>ui.getState().expanded,'explicit gallery');return !ui.getState().contextVisible && !tray.inert;`),true);
-			scenario(`await show(8); return null;`); run('hover',choice(8));
-			const preview = scenario(`await until(()=>explorer.getState().previewIndex===8,'card hover'); return {time:explorer.getState().time,render:explorer.getState().renderTime,thumb:rect(cards[8].querySelector('.story-state-thumb'))};`);
-			assert.equal(preview.time,17.1234); assert.equal(preview.render,19); assert.ok(preview.thumb.width>=180 && preview.thumb.height>=100);
-			run('mouse','move','8','40');
-			assert.equal(scenario(`await until(()=>explorer.getState().previewIndex===null,'hover restore'); return explorer.getState().renderTime;`),17.1234);
-			scenario(`ui.setExpanded(true); ui.setExpanded(false); return null;`); run('focus','#story-player-timeline');
-			assert.equal(scenario(`await until(()=>ui.getState().contextVisible,'focus context');return !ui.getState().expanded;`),true);
+		await t.test('ordinary hover and focus reveal one numbered context while Chapters opens the index', () => {
+			scenario(`story.setMode('page');explorer.seek(17.1234);ui.dismiss();slider.blur();return null;`);
+			run('mouse','move','8','40'); run('hover','#story-player-controls .story-timeline-ruler');
+			assert.equal(scenario(`await until(()=>ui.getState().contextVisible,'hover context');return !picking() && context.querySelectorAll('svg').length===1;`),true);
+			run('click','.story-chapter-trigger');
+			assert.equal(scenario(`await until(()=>picking(),'chapter index');return !ui.getState().contextVisible&&chapterLinks.length===12&&!chapterList.inert;`),true);
+			run('hover','#story-chapters [data-story-jump="8"]');
+			assert.deepEqual(scenario(`return {time:explorer.getState().time,render:explorer.getState().renderTime,preview:explorer.getState().previewIndex};`),{time:17.1234,render:17.1234,preview:null},'browsing chapter names does not preview or commit');
+			run('press','Escape');run('focus','#story-player-timeline');
+			const focused=scenario(`await until(()=>ui.getState().contextVisible,'focus context');const index=ui.getState().contextIndex;return {index,number:context.querySelector('.story-slide-number').textContent,title:context.querySelector('.story-context-title > span:last-child').textContent,label:context.getAttribute('aria-label')};`);
+			assert.equal(focused.number,String(focused.index+1).padStart(2,'0'));assert.equal(focused.title,data.states[focused.index].title);assert.equal(focused.label,`${focused.index+1}. ${focused.title}`);
 		});
 
-		await t.test('hovering the grid immediately reveals the gallery and allows browsing', () => {
-			scenario(`ui.dismiss(); return null;`);
+		await t.test('the chapter index opens explicitly, stays open while browsing and light-dismisses outside', () => {
+			scenario(`if(picking())chapters.hidePopover();ui.dismiss();slider.blur();return null;`);
+			run('mouse','move','8','40'); run('hover','.story-chapter-trigger');
+			assert.equal(scenario(`return picking();`),false,'hover only reveals the trigger tooltip');
+			run('click','.story-chapter-trigger'); run('hover','#story-chapters [data-story-jump="8"]');
+			assert.equal(scenario(`return picking();`),true);
 			run('mouse','move','8','40');
-			run('hover','#story-player-controls [data-timeline-action="frames"]');
-			const result = scenario(`return {expanded:ui.getState().expanded,inert:tray.inert,hidden:tray.getAttribute('aria-hidden'),visibility:getComputedStyle(tray).visibility,opacity:getComputedStyle(tray).opacity};`);
-			assert.deepEqual(result,{expanded:true,inert:false,hidden:'false',visibility:'visible',opacity:'1'});
-			run('hover',choice(8));
-			assert.equal(scenario(`return ui.getState().expanded;`),true,'the gallery stays open while browsing');
-			run('mouse','move','8','40');
-			assert.equal(scenario(`return ui.getState().expanded;`),false,'an unpinned gallery closes on leaving');
-			run('click','#story-player-controls [data-timeline-action="frames"]');
-			run('mouse','move','8','40');
-			assert.equal(scenario(`return ui.getState().expanded;`),true,'click pins the gallery open');
+			assert.equal(scenario(`return picking();`),true,'an explicitly opened index remains open on pointer exit');
+			run('mouse','down');run('mouse','up');
+			assert.equal(scenario(`return picking();`),false,'an outside press closes the native popover');
 		});
 
-		await t.test('every preview button contains its image and caption without overlapping the next card', () => {
-			assert.deepEqual(scenario(`ui.setExpanded(true);await wait(220);return stackFailures();`),[]);
+		await t.test('every slide preview contains its image and numbered caption without overlapping the next card', () => {
+			assert.deepEqual(scenario(`story.setMode('carousel');await wait(80);return stackFailures();`),[]);
 		});
 
-		await t.test('keyboard focus centers cards with matching chapter text and native activation commits', () => {
-			scenario(`ui.setExpanded(true); explorer.seek(10); slider.focus({preventScroll:true}); return null;`);
-			run('focus',choice(6));
-			scenario(`await wait(80); return null;`);
-			run('press','ArrowDown');
-			const focus = scenario(`await wait(100); const a=rect(cards[7]),b=rect(list); const article=document.querySelector('[data-story-step][aria-current="step"]'),heading=rect(article.querySelector('h2')),stage=rect(document.querySelector('[data-story-stage]')); return {index:document.activeElement.dataset.storyStateIndex,textIndex:Number(article.dataset.storyIndex),clearance:heading.top-(window.__vpkStory.getState().readingLine-32),center:Math.abs((a.top+a.bottom-b.top-b.bottom)/2),tabstops:cards.filter(card=>card.tabIndex===0).length,preview:explorer.getState().previewIndex};`);
-			assert.equal(focus.index,'7'); assert.equal(focus.textIndex,7); assert.ok(focus.clearance>=20 && focus.clearance<90); assert.ok(focus.center<=12,`focused card center differs by ${focus.center}px`); assert.equal(focus.tabstops,1); assert.equal(focus.preview,7);
-			run('press','Enter');
-			assert.equal(scenario(`await until(()=>!explorer.getState().transitioning && explorer.getState().time===16,'native commit'); return explorer.getState().selectedIndex;`),7);
+		await t.test('chapter index keys reveal matching names without committing until native activation', () => {
+			scenario(`story.setMode('page');story.select(7,{animate:false});chapterTrigger.focus({preventScroll:true});return null;`);
+			run('press','ArrowDown');run('press','ArrowDown');
+			const focus=scenario(`const a=rect(chapterLinks[8]),b=rect(chapterList);return {index:document.activeElement.dataset.storyJump,text:story.getState().index,selected:explorer.getState().selectedIndex,preview:explorer.getState().previewIndex,visible:a.top>=b.top&&a.bottom<=b.bottom,label:chapterLinks[8].lastElementChild.textContent,current:chapterLinks.filter(link=>link.hasAttribute('aria-current')).length};`);
+			assert.deepEqual(focus,{index:'8',text:7,selected:7,preview:null,visible:true,label:data.states[8].title,current:1});
 			run('press','End');
-			const end = scenario(`return {index:document.activeElement.dataset.storyStateIndex,textIndex:Number(document.querySelector('[data-story-step][aria-current="step"]').dataset.storyIndex),committed:explorer.getState().selectedIndex,top:list.scrollTop};`);
-			assert.equal(end.index,'11'); assert.equal(end.textIndex,11); assert.equal(end.committed,7); assert.ok(end.top>0);
+			const end=scenario(`const a=rect(chapterLinks[11]),b=rect(chapterList);return {index:document.activeElement.dataset.storyJump,committed:explorer.getState().selectedIndex,scroll:chapterList.scrollTop,visible:a.top>=b.top&&a.bottom<=b.bottom};`);
+			assert.equal(end.index,'11');assert.equal(end.committed,7);assert.ok(end.scroll>0);assert.equal(end.visible,true);
+			run('press','Enter');
+			assert.deepEqual(scenario(`return {time:explorer.getState().time,index:explorer.getState().selectedIndex,text:story.getState().index,moving:explorer.getState().transitioning,open:picking(),focus:document.activeElement===chapterTrigger};`),{time:34,index:11,text:11,moving:false,open:false,focus:true});
 		});
 
-		await t.test('Escape moves focus before making the stack inert and latches it closed', () => {
-			scenario(`window.__timelineFocusOrder=[]; frames.addEventListener('focus',()=>window.__timelineFocusOrder.push(tray.inert),{once:true}); return null;`);
-			run('press','Escape');
-			const result = scenario(`await wait(220); frames.focus({preventScroll:true}); return {state:ui.getState(),focus:document.activeElement===frames,inert:tray.inert,tabstops:cards.filter(card=>card.tabIndex===0).length,order:window.__timelineFocusOrder};`);
-			assert.equal(result.state.expanded,false); assert.equal(result.state.dismissed,true); assert.equal(result.focus,true); assert.equal(result.inert,true); assert.equal(result.tabstops,0); assert.deepEqual(result.order,[false]);
-			run('hover','#story-player-controls .story-dock-bar');
-			assert.equal(scenario(`return ui.getState().expanded;`),false,'the dismissal stays latched while the pointer is inside');
-			run('mouse','move','8','40'); run('hover','#story-player-controls .story-dock-bar');
-			assert.equal(scenario(`await until(()=>ui.getState().contextVisible,'pointer re-entry context');return !ui.getState().expanded;`),true);
+		await t.test('Escape restores chapter-trigger focus and removes the index from keyboard reach', () => {
+			run('focus','.story-chapter-trigger');run('press','ArrowDown');run('press','Escape');
+			const result=scenario(`await until(()=>!picking()&&!chapterList.checkVisibility({visibilityProperty:true}),'chapter index closes');const returned=document.activeElement===chapterTrigger;chapterLinks[0].focus();return {open:picking(),returned,expanded:chapterTrigger.getAttribute('aria-expanded'),hiddenFocus:chapterList.contains(document.activeElement)};`);
+			assert.deepEqual(result,{open:false,returned:true,expanded:'false',hiddenFocus:false});
+			run('press','Shift+Tab');
+			assert.equal(scenario(`await until(()=>ui.getState().contextVisible,'keyboard returns to range');return document.activeElement===slider;`),true,'native backward traversal reaches the Page range');
+			run('mouse','move','8','40');
+			run('hover','#story-player-controls .story-timeline-ruler');
+			assert.equal(scenario(`await until(()=>ui.getState().contextVisible,'rail re-entry context');return !picking();`),true);
 		});
 
 		await t.test('Page range keys and direct selection navigate one page at a time', () => {
@@ -276,27 +286,22 @@ test('the vertical timeline reveals a reachable preview stack without taking ove
 			run('press','End'); assert.equal(scenario(`return explorer.getState().time;`),34);
 		});
 
-		await t.test('seeking from the first frame to the end brings the final preview and caption into view', () => {
-			scenario(`explorer.seek(0);ui.setExpanded(true);slider.focus({preventScroll:true});await wait(220);list.scrollTop=0;return null;`);
-			run('press','End');
-			const result = scenario(`
-				await until(()=>explorer.getState().time===34 && explorer.getState().selectedIndex===11,'end seek');await wait(80);
-				const caption=rect(cards[11].querySelector('.story-state-text')),viewport=rect(list);
-				return {time:explorer.getState().time,render:explorer.getState().renderTime,hero:Number(hero.dataset.heroTime),value:Number(slider.value),index:ui.getState().selectedIndex,scroll:list.scrollTop,caption,viewport};
-			`);
-			// The timeline holds at the end; the drawing keeps going because the endless wall idles past it.
-			assert.equal(result.time,34); assert.ok(result.render>=34,'the wall keeps moving past the end'); assert.ok(result.hero>=34); assert.equal(result.value,11); assert.equal(result.index,11); assert.ok(result.scroll>0);
-			assert.ok(result.caption.top>=result.viewport.top && result.caption.bottom<=result.viewport.bottom,'the final selected caption is visible after a range seek');
+		await t.test('seeking to the end reveals the final image and numbered caption', () => {
+			scenario(`explorer.seek(0);slider.focus({preventScroll:true});return null;`);run('press','End');
+			const result=scenario(`await until(()=>explorer.getState().selectedIndex===11&&ui.getState().contextVisible&&ui.getState().contextIndex===11&&context.querySelector('.story-slide-number').textContent==='12','end preview');await wait(80);return {time:explorer.getState().time,render:explorer.getState().renderTime,hero:Number(hero.dataset.heroTime),value:Number(slider.value),index:ui.getState().selectedIndex,number:context.querySelector('.story-slide-number').textContent,title:context.querySelector('.story-context-title > span:last-child').textContent,caption:rect(context.querySelector('.story-context-title')),viewport:{top:0,bottom:innerHeight},images:context.querySelectorAll('svg').length};`);
+			assert.equal(result.time,34);assert.ok(result.render>=34);assert.ok(result.hero>=34);assert.equal(result.value,11);assert.equal(result.index,11);
+			assert.equal(result.number,'12');assert.equal(result.title,data.states[11].title);assert.equal(result.images,1);
+			assert.ok(result.caption.top>=result.viewport.top&&result.caption.bottom<=result.viewport.bottom,'the final selected caption stays in the viewport');
 		});
 
 		await t.test('chapter navigation contains names without time counters and uses the accent scrollbar', () => {
 			const result=scenario(`
-				const names=cards.map(card=>({label:card.getAttribute('aria-label'),text:card.querySelector('.story-state-text').textContent.trim()}));
+				const names=cards.map(card=>({label:card.getAttribute('aria-label'),text:card.querySelector('.story-slide-title').textContent.trim(),number:card.querySelector('.story-slide-number').textContent}));
 				const probe=document.createElement('span');probe.style.color='var(--ill-accent)';document.body.append(probe);const accent=getComputedStyle(probe).color;probe.remove();
 				return {timeMarkup:timeMarkup(),names,valueText:slider.getAttribute('aria-valuetext'),selected:ui.getState().selectedIndex,scrollbar:getComputedStyle(document.documentElement).scrollbarColor,accent};
 			`);
 			assert.equal(result.timeMarkup,0,'clock and timestamp nodes are removed from navigation');
-			for(const [index,name]of result.names.entries())assert.deepEqual(name,{label:data.states[index].title,text:data.states[index].title});
+			for(const [index,name]of result.names.entries())assert.deepEqual(name,{label:(index+1)+'. '+data.states[index].title,text:data.states[index].title,number:String(index+1).padStart(2,'0')});
 			assert.equal(result.valueText,data.states[result.selected].title);
 			assert.ok(result.scrollbar.startsWith(result.accent),`root scrollbar is ${result.scrollbar}`);
 		});
@@ -314,7 +319,7 @@ test('the vertical timeline reveals a reachable preview stack without taking ove
 			assert.ok(Math.max(...after.gaps)-Math.min(...after.gaps)<.02 && after.gaps[0]>before.gaps[0],'hover expansion keeps every tick gap equal');
 			assert.ok(Math.abs(after.marker.right-after.tick.right)<.1,'playhead and tick share the same right anchor');
 			assert.equal(after.integrated,true);assert.equal(after.heads,1);assert.deepEqual(after.input,before.input,'the native hit target stays stationary');
-			assert.equal(after.state.expanded,false);assert.equal(after.state.contextVisible,true);
+			assert.equal(after.state.contextVisible,true);
 		});
 
 		await t.test('the wave engages before the input and settles completely after leaving', () => {
@@ -335,14 +340,14 @@ test('the vertical timeline reveals a reachable preview stack without taking ove
 			scenario(`ui.hideContext();explorer.pause();story.setMode('page');document.querySelector('main[data-vpk-story]').focus({preventScroll:true});story.select(3);await until(()=>!explorer.getState().transitioning,'scroll chapter');dock.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));await wait(1100);return null;`);
 			assert.equal(scenario(`return ui.getState().contextVisible;`),false);
 			run('press','PageDown');
-			const scrolled=scenario(`await until(()=>ui.getState().selectedIndex>3,'scroll chapter advances');return {visible:ui.getState().contextVisible,inert:context.inert,gallery:ui.getState().expanded};`);
-			assert.deepEqual(scrolled,{visible:false,inert:true,gallery:false},'reading scroll advances the chapter without revealing a thumbnail');
+			const scrolled=scenario(`await until(()=>explorer.getState().time>6,'scroll frame advances');return {visible:ui.getState().contextVisible,inert:context.inert,indexOpen:picking()};`);
+			assert.deepEqual(scrolled,{visible:false,inert:true,indexOpen:false},'reading scroll advances the chapter without revealing a thumbnail');
 			run('hover','#story-player-controls .story-timeline-ruler');
 			const after=scenario(`
 				await until(()=>ui.getState().contextVisible,'rail hover context');
 				return {state:ui.getState(),box:rect(context),title:context.querySelector('.story-context-title').textContent,images:context.querySelectorAll('svg').length};
 			`);
-			assert.equal(after.state.expanded,false);assert.equal(after.images,1);assert.equal(after.title,data.states[after.state.contextIndex].title);
+			assert.equal(after.images,1);assert.equal(after.title,String(after.state.contextIndex+1).padStart(2,'0')+data.states[after.state.contextIndex].title);
 			run('mouse','move','8','40');
 			assert.equal(scenario(`await until(()=>!ui.getState().contextVisible,'rail leave hides context');return context.inert;`),true);
 			const result=scenario(`
@@ -365,37 +370,26 @@ test('the vertical timeline reveals a reachable preview stack without taking ove
 		await t.test('Escape restores range focus before the single context becomes inert', () => {
 			scenario(`ui.showContext();await wait(100);context.focus({preventScroll:true});window.__contextFocusOrder=[];slider.addEventListener('focus',()=>window.__contextFocusOrder.push(context.inert),{once:true});return null;`);
 			run('press','Escape');
-			const result=scenario(`return {focused:document.activeElement===slider,inert:context.inert,hidden:!ui.getState().contextVisible,gallery:ui.getState().expanded,order:window.__contextFocusOrder};`);
-			assert.deepEqual(result,{focused:true,inert:true,hidden:true,gallery:false,order:[false]});
+			const result=scenario(`return {focused:document.activeElement===slider,inert:context.inert,hidden:!ui.getState().contextVisible,indexOpen:picking(),order:window.__contextFocusOrder};`);
+			assert.deepEqual(result,{focused:true,inert:true,hidden:true,indexOpen:false,order:[false]});
 		});
 
 		for (const theme of ['light','dark']) for (const width of [390,320]) {
-			run('set','viewport',String(width),'844'); run('set','media',theme); run('reload');
+			run('set','viewport',String(width),'844');run('set','media',theme);run('reload');
 			run('wait','--fn','Boolean(window.__vpkStoryTimeline && window.__vpkStory)');
-			await t.test(`${theme} ${width}px keeps the rail clear of content and every preview reachable`, () => {
-				const result = scenario(`
-					explorer.pause(); story.suspendFollowing(); const failures=[]; const rail=rect(dock);
-					const closed=!ui.getState().expanded && tray.inert;
-					for(const action of ['previous','next','replay'])if(dock.querySelector('[data-timeline-action="'+action+'"]'))failures.push('unexpected '+action+' button');
-					if(document.documentElement.scrollWidth>innerWidth+1)failures.push('page overflow');
-					if(Math.abs(rail.width-48)>1 || rail.left<0 || rail.right>innerWidth || rail.bottom>innerHeight)failures.push('rail bounds');
-					if(rect(hero).right>rail.left-8)failures.push('hero under right rail');
-					ui.setExpanded(true); await wait(220);
-					failures.push(...stackFailures());
-					for(let index=0;index<cards.length;index++){
-						await show(index); const card=rect(cards[index]),view=rect(list);
-						if(card.left<0 || card.right>innerWidth || card.top<view.top-1 || card.bottom>view.bottom+1 || card.width<140)failures.push('unreachable preview '+index);
-					}
-					explorer.seek(34);await wait(80);if(timeMarkup())failures.push('navigation time counters');
-					ui.dismiss(); await wait(220);
-					for(const mode of ['page','lifeline']){story.setMode(mode); for(const index of [7,9]){
-						story.select(index); await until(()=>!explorer.getState().transitioning,'heading alignment'); await wait(40);
-						const heading=document.querySelector('article[data-story-index="'+index+'"] h2'),stage=document.querySelector('[data-story-stage]');
-						if(rect(heading).top<rect(stage).bottom+20 || rect(heading).right>rail.left-8)failures.push(mode+' heading '+index);
-					}}
-					return {failures,closed,theme:document.documentElement.dataset.theme||'light'};
+			await t.test(`${theme} ${width}px hides the Page rail and keeps every slide preview reachable`, () => {
+				const result=scenario(`
+					explorer.pause();story.suspendFollowing();const failures=[];
+					const closed=getComputedStyle(dock).display==='none'&&!chapterTrigger.checkVisibility()&&!picking();
+					if(document.documentElement.scrollWidth>innerWidth+1)failures.push('Page overflow');
+					for(const index of [7,9]){story.select(index,{animate:false});const heading=rect(document.querySelector('article[data-story-index="'+index+'"] h2')),stage=rect(document.querySelector('[data-story-stage]'));if(heading.top<stage.bottom+20||heading.right>innerWidth)failures.push('Page heading '+index);}
+					story.setMode('carousel');await wait(80);failures.push(...stackFailures());
+					for(let index=0;index<cards.length;index++){await show(index);const card=rect(cards[index]),view=rect(list);if(card.left<view.left-1||card.right>view.right+1||card.height<44||card.bottom>innerHeight)failures.push('unreachable slide '+index);}
+					if(document.documentElement.scrollWidth>innerWidth+1)failures.push('Slides overflow');
+					explorer.seek(34);if(timeMarkup())failures.push('navigation time counters');
+					return {closed,failures,theme:document.documentElement.dataset.theme||'light'};
 				`);
-				assert.equal(result.closed,true); assert.equal(result.theme,theme); assert.deepEqual(result.failures,[]);
+				assert.equal(result.closed,true);assert.equal(result.theme,theme);assert.deepEqual(result.failures,[]);
 			});
 		}
 
@@ -406,115 +400,82 @@ test('the vertical timeline reveals a reachable preview stack without taking ove
 				const before=explorer.getState().time, original=window.requestAnimationFrame; let calls=0;
 				window.requestAnimationFrame=function(...args){calls++;return original.apply(this,args);};
 				try{await wait(200);}finally{window.requestAnimationFrame=original;}
-				return {reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,calls,same:explorer.getState().time===before,closed:!ui.getState().expanded};
+				return {reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,calls,same:explorer.getState().time===before,closed:!picking()};
 			`);
 			assert.deepEqual(result,{reduced:true,calls:0,same:true,closed:true});
 		});
 
 		run('set','media','light'); run('reload'); run('wait','--fn','Boolean(window.__vpkStoryTimeline)');
-		await t.test('native touch reveals the stack and swipes it without hovering or selecting a card', async () => {
-			const touch = await connectTouch();
+		await t.test('native touch swipes the slide strip without hovering or selecting a card', async () => {
+			scenario(`story.setMode('carousel');explorer.pause();explorer.seek(10);ui.dismiss();await wait(80);return null;`);
+			const touch=await connectTouch();
 			try {
-				const target = scenario(`explorer.pause();story.suspendFollowing();explorer.seek(10);ui.dismiss();const r=rect(frames);return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2};`);
-				await touch.point('touchStart',target.x,target.y); await touch.point('touchEnd');
-				const start = scenario(`await until(()=>ui.getState().expanded,'touch reveal');await wait(220);const c=rect(cards[explorer.getState().selectedIndex]);return {x:(c.left+c.right)/2,y:c.bottom-12,scroll:list.scrollTop,time:explorer.getState().time,index:explorer.getState().selectedIndex,preview:explorer.getState().previewIndex};`);
-				assert.equal(start.preview,null);
-				await touch.point('touchStart',start.x,start.y);
-				for (const offset of [24,48,72,96,120]) { await touch.point('touchMove',start.x,start.y-offset); await new Promise(resolve=>setTimeout(resolve,20)); }
+				const start=scenario(`await show(5);const r=rect(list);return {x:(r.left+r.right)/2,y:r.bottom-14,scroll:list.scrollLeft,time:explorer.getState().time,index:explorer.getState().selectedIndex,preview:explorer.getState().previewIndex};`);
+				assert.equal(start.preview,null);await touch.point('touchStart',start.x,start.y);
+				for(const offset of [24,48,72,96,120]){await touch.point('touchMove',start.x-offset,start.y);await new Promise(resolve=>setTimeout(resolve,20));}
 				await touch.point('touchEnd');
-				const after = scenario(`await wait(120);return {scroll:list.scrollTop,time:explorer.getState().time,index:explorer.getState().selectedIndex,preview:explorer.getState().previewIndex};`);
-				assert.ok(Math.abs(after.scroll-start.scroll)>30,'the native gesture scrolls the vertical stack');
-				assert.equal(after.time,start.time); assert.equal(after.index,start.index); assert.equal(after.preview,null);
-			} finally { await touch.close(); }
+				const after=scenario(`await wait(120);return {scroll:list.scrollLeft,time:explorer.getState().time,index:explorer.getState().selectedIndex,preview:explorer.getState().previewIndex};`);
+				assert.ok(Math.abs(after.scroll-start.scroll)>30,'the native gesture scrolls the horizontal strip');
+				assert.equal(after.time,start.time);assert.equal(after.index,start.index);assert.equal(after.preview,null);
+			} finally {await touch.close();}
 		});
 	} finally { run('close'); }
 });
 
-test('Frames galleries follow their view orientation and keep horizontal navigation in sync', { timeout:90000 }, async t => {
-	const command = (...args) => execFileSync('agent-browser', ['--session', `${session}-frames`, ...args], { encoding: 'utf8', timeout: 45000 });
-	const probe = source => scenario(source, command);
+test('current chapter surfaces follow their view orientation and keep navigation in sync', { timeout:90000 }, async t => {
+	const command=runner(`${session}-views`);
+	const probe=source=>scenario(source,command);
 	command('set','viewport','1440','900');command('set','media','light');command('open',`file://${artifact}`);
 	command('wait','--fn','Boolean(window.__vpkStoryTimeline && window.__vpkStoryPlayer && window.__vpkStory)');
 	try {
-		await t.test('every gallery omits chapter transport while Video keeps its replay button', () => {
-			const result = probe(`
-				const samples=[];
-				for(const mode of ['page','carousel','lifeline','theater','page','theater']) {
-					story.setMode(mode);explorer.pause();explorer.seek(16);ui.setExpanded(true);await wait(80);
-					const replay=dock.querySelector('[data-video-action="replay"]');
-					samples.push({mode,transport:tray.querySelectorAll('[data-timeline-action="previous"],[data-timeline-action="replay"],[data-timeline-action="next"]').length,
-						chapterButtons:dock.querySelectorAll('[data-timeline-action="previous"],[data-timeline-action="next"]').length,
-						replay:!!replay&&dock.querySelector('.story-dock-transport').contains(replay)&&rect(replay).width>0&&!replay.closest('[inert]'),
-						caption:!!tray.querySelector('.eu26-preview-caption'),label:cards[7].querySelector('.story-state-title').textContent});
-					ui.dismiss();
-				}
-				return samples;
-			`);
-			for(const sample of result) assert.deepEqual(sample,{mode:sample.mode,transport:0,chapterButtons:0,replay:sample.mode==='theater',caption:false,label:data.states[7].title});
+		await t.test('chapter surfaces omit duplicate transport while Video retains replay',()=>{
+			const samples=probe(`const samples=[];for(const mode of ['page','carousel','theater','page','theater']){story.setMode(mode);explorer.pause();explorer.seek(16);await wait(60);const replay=dock.querySelector('[data-video-action="replay"]');samples.push({mode,chapterButtons:dock.querySelectorAll('[data-timeline-action="previous"],[data-timeline-action="next"]').length,replay:!!replay&&replay.checkVisibility()&&!replay.closest('[inert]'),picker:chapterTrigger.checkVisibility(),slides:!list.hidden&&!list.inert,label:cards[7].querySelector('.story-slide-title').textContent});}return samples;`);
+			for(const sample of samples)assert.deepEqual(sample,{mode:sample.mode,chapterButtons:0,replay:sample.mode==='theater',picker:sample.mode==='page',slides:sample.mode==='carousel',label:data.states[7].title});
 		});
-		for(const mode of ['theater']) { // Slides has no Frames gallery; its carousel is the strip
-			await t.test(`${mode} lays frames left to right and centers keyboard previews`,()=>{
-				const layout=probe(`
-					story.setMode('${mode}');explorer.pause();explorer.seek(16);ui.setExpanded(true);await wait(220);
-					const bounds=rect(tray),strip=rect(list),first=rect(cards[0]),second=rect(cards[1]);
-					return {direction:getComputedStyle(list).flexDirection,overflow:list.scrollWidth>list.clientWidth,vertical:list.scrollHeight>list.clientHeight+1,
-						ordered:second.left>first.right&&Math.abs(first.top-second.top)<1,visible:bounds.left>=8&&bounds.right<=innerWidth-8,
-						width:bounds.width,thumb:rect(cards[7].querySelector('.story-state-thumb')).width,selected:rect(cards[7]),strip};
-				`);
-				assert.equal(layout.direction,'row');assert.equal(layout.overflow,true);assert.equal(layout.vertical,false);
-				assert.equal(layout.ordered,true);assert.equal(layout.visible,true);assert.ok(layout.width>=700);assert.ok(layout.thumb>=180);
-				assert.ok(Math.abs((layout.selected.left+layout.selected.right-layout.strip.left-layout.strip.right)/2)<2,'opening centers the selected frame');
-				command('focus',choice(7));command('press','ArrowRight');
-				const focused=probe(`await wait(80);const item=rect(cards[8]),viewport=rect(list);return {index:document.activeElement.dataset.storyStateIndex,
-					preview:explorer.getState().previewIndex,center:Math.abs((item.left+item.right-viewport.left-viewport.right)/2),scroll:list.scrollLeft,top:list.scrollTop};`);
-				assert.equal(focused.index,'8');assert.equal(focused.preview,8);assert.ok(focused.center<2);assert.ok(focused.scroll>0);assert.equal(focused.top,0);
-				command('press','Enter');
-				assert.equal(probe(`await until(()=>!explorer.getState().transitioning&&explorer.getState().selectedIndex===8,'horizontal frame selection');return Number(hero.dataset.heroTime);`),19);
-				command('press','Home');assert.equal(probe('return document.activeElement.dataset.storyStateIndex;'),'0');
-				command('press','End');assert.equal(probe('return document.activeElement.dataset.storyStateIndex;'),'11');
-				command('press','Escape');assert.equal(probe('return tray.inert&&document.activeElement===frames;'),true);
-			});
-		}
-		await t.test('horizontal galleries stay inside narrow and short viewports in both themes',()=>{
-			for(const [width,height] of [[390,844],[320,500]]) {
-				command('set','viewport',String(width),String(height));
-				for(const theme of ['light','dark']) {
-					command('set','media',theme);
-					const failures=probe(`
-						const failures=[];
-						for(const mode of ['theater']) {
-							story.setMode(mode);explorer.pause();ui.setExpanded(true);await wait(220);
-							const r=rect(tray),header=rect(document.querySelector('.story-bar'));
-							if(r.left<8||r.right>innerWidth-8||r.top<header.bottom+8||r.bottom>innerHeight-8)failures.push(mode+' gallery escapes viewport');
-							if(getComputedStyle(list).flexDirection!=='row'||list.scrollHeight>list.clientHeight+1)failures.push(mode+' gallery is not a single horizontal row');
-							if(document.documentElement.scrollWidth>innerWidth+1)failures.push(mode+' page overflows: '+JSON.stringify({width:document.documentElement.scrollWidth,bad:[...document.querySelectorAll('body *')].filter(e=>rect(e).right>innerWidth+1&&!e.closest('svg')&&!e.closest('.story-dock-filmstrip')).slice(0,6).map(e=>({name:e.className,rect:rect(e)}))}));
-							if(tray.querySelector('[data-timeline-action]'))failures.push(mode+' gallery contains transport controls');
-							ui.dismiss();
-						}
-						return failures;
-					`);
-					assert.deepEqual(failures,[],`${width}x${height} ${theme}`);
-				}
-			}
+		await t.test('Slides lays image-caption buttons left to right and centers immediate keyboard selection',()=>{
+			const layout=probe(`story.setMode('carousel');explorer.pause();explorer.seek(16);await wait(80);const first=rect(cards[0]),second=rect(cards[1]),selected=rect(cards[7]),strip=rect(list);return {direction:getComputedStyle(list).flexDirection,overflow:list.scrollWidth>list.clientWidth,vertical:list.scrollHeight>list.clientHeight+1,ordered:second.left>first.right&&Math.abs(first.top-second.top)<1,visible:rect(dock).left>=8&&rect(dock).right<=innerWidth-8,thumb:rect(cards[7].querySelector('.story-state-thumb')).width,center:Math.abs((selected.left+selected.right-strip.left-strip.right)/2),stops:cards.filter(card=>card.tabIndex===0).length};`);
+			assert.equal(layout.direction,'row');assert.equal(layout.overflow,true);assert.equal(layout.vertical,false);assert.equal(layout.ordered,true);assert.equal(layout.visible,true);assert.ok(layout.thumb>=100);assert.ok(layout.center<2);assert.equal(layout.stops,1);
+			command('focus',choice(7));command('press','ArrowRight');
+			const focused=probe(`const item=rect(cards[8]),viewport=rect(list);return {index:document.activeElement.dataset.storySlideIndex,selected:explorer.getState().selectedIndex,text:story.getState().displayIndex,preview:explorer.getState().previewIndex,time:explorer.getState().time,moving:explorer.getState().transitioning,center:Math.abs((item.left+item.right-viewport.left-viewport.right)/2),scroll:list.scrollLeft,top:list.scrollTop};`);
+			assert.equal(focused.index,'8');assert.equal(focused.selected,8);assert.equal(focused.text,8);assert.equal(focused.preview,null);assert.equal(focused.time,19);assert.equal(focused.moving,false);assert.ok(focused.center<2);assert.ok(focused.scroll>0);assert.equal(focused.top,0);
+			command('press','Enter');assert.equal(probe(`return Number(hero.dataset.heroTime);`),19);
+			command('press','Home');assert.equal(probe(`return document.activeElement.dataset.storySlideIndex;`),'0');
+			command('press','End');assert.equal(probe(`return document.activeElement.dataset.storySlideIndex;`),'11');
+			command('press','Escape');assert.equal(probe(`return !ui.getState().contextVisible&&explorer.getState().selectedIndex===11;`),true);
 		});
-		await t.test('Page and X Threads retain vertical frame galleries after switching back',()=>{
+		await t.test('hovering a slide image or caption previews its chapter without changing the committed pose',()=>{
+			const target=probe(`story.setMode('carousel');explorer.seek(16);await show(8);const r=rect(cards[8]);return {x:(r.left+r.right)/2,y:r.bottom-12};`);
+			command('mouse','move',String(Math.round(target.x)),String(Math.round(target.y)));
+			command('mouse','move',String(Math.round(target.x)+2),String(Math.round(target.y)+1));
+			const hovered=probe(`await until(()=>explorer.getState().previewIndex===8,'slide image preview');return {time:explorer.getState().time,render:explorer.getState().renderTime,text:story.getState().displayIndex,selected:explorer.getState().selectedIndex,current:cards.findIndex(card=>card.hasAttribute('aria-current')),number:cards[8].querySelector('.story-slide-number').textContent,title:cards[8].querySelector('.story-slide-title').textContent,label:cards[8].getAttribute('aria-label'),images:cards[8].querySelectorAll('.story-state-thumb svg').length};`);
+			assert.deepEqual(hovered,{time:16,render:19,text:8,selected:7,current:7,number:'09',title:data.states[8].title,label:'9. '+data.states[8].title,images:1});
+			command('mouse','move','8','40');
+			assert.deepEqual(probe(`await until(()=>explorer.getState().previewIndex===null,'slide preview restore');return {time:explorer.getState().time,render:explorer.getState().renderTime,text:story.getState().displayIndex};`),{time:16,render:16,text:7});
+		});
+		await t.test('Slides and the single Video preview fit narrow and short viewports in both themes',()=>{
+			for(const [width,height] of [[390,844],[320,500]]){command('set','viewport',String(width),String(height));for(const theme of ['light','dark']){
+				command('set','media',theme);const failures=probe(`const failures=[];story.setMode('carousel');explorer.pause();await wait(80);const strip=rect(dock);if(strip.left<0||strip.right>innerWidth||strip.bottom>innerHeight-8)failures.push('Slides escapes viewport');if(getComputedStyle(list).flexDirection!=='row'||list.scrollHeight>list.clientHeight+1)failures.push('Slides is not one horizontal row');for(const index of [0,11]){await show(index);const r=rect(cards[index]),view=rect(list);if(r.left<view.left-1||r.right>view.right+1)failures.push('Slides endpoint '+index);}story.setMode('theater');for(const time of [0,34]){explorer.seek(time);ui.showContext();await wait(80);const r=rect(context);if(r.left<8||r.right>innerWidth-8||r.top<0||r.bottom>innerHeight)failures.push('Video preview escapes viewport');if(context.querySelectorAll('svg').length!==1)failures.push('Video preview image count');}if(document.documentElement.scrollWidth>innerWidth+1)failures.push('page overflows');ui.dismiss();return failures;`);assert.deepEqual(failures,[],`${width}x${height} ${theme}`);
+			}}
+		});
+		await t.test('Video exposes exact endpoint seconds and its native input maps seconds to authored time',()=>{
+			const result=probe(`story.setMode('theater');explorer.pause();const labels=[...dock.querySelectorAll('.story-timeline-timestamp')];slider.focus({preventScroll:true});slider.value='5.5';slider.dispatchEvent(new Event('input',{bubbles:true}));const state=explorer.getState();return {first:labels[0].textContent,last:labels.at(-1).textContent,max:Number(slider.max),step:slider.step,time:state.time,render:state.renderTime,moving:state.transitioning,valueText:slider.getAttribute('aria-valuetext'),labelsPassPointer:labels.every(label=>getComputedStyle(label).pointerEvents==='none')};`);
+			assert.equal(result.first,'0:00');assert.equal(result.last,'0:20');assert.equal(result.max,20);assert.equal(result.step,'0.01');assert.ok(Math.abs(result.time-9.35)<1e-9);assert.equal(result.render,result.time);assert.equal(result.moving,false);assert.match(result.valueText,/^0:05 of 0:20\./);assert.equal(result.labelsPassPointer,true);
+		});
+		await t.test('switching back restores the vertical Page chapter index and all matching names',()=>{
 			command('set','viewport','1440','900');
-			assert.deepEqual(probe(`
-				const failures=[];
-				for(const mode of ['page','lifeline']) {story.setMode(mode);ui.setExpanded(true);await wait(220);const a=rect(cards[0]),b=rect(cards[1]);
-					if(getComputedStyle(list).flexDirection!=='column'||b.top<=a.bottom||Math.abs(a.left-b.left)>1||list.scrollLeft!==0)failures.push(mode);ui.dismiss();}
-				return failures;
-			`),[]);
+			const result=probe(`story.setMode('page');explorer.seek(16);chapterTrigger.click();await until(()=>picking(),'Page chapter index');const a=rect(chapterLinks[0]),b=rect(chapterLinks[1]);const result={direction:getComputedStyle(chapterList).display,ordered:b.top>=a.bottom-.1&&Math.abs(a.left-b.left)<1,horizontal:chapterList.scrollLeft,names:chapterLinks.map(link=>link.lastElementChild.textContent),current:chapterLinks.findIndex(link=>link.hasAttribute('aria-current')),slidesHidden:list.hidden&&list.inert,contextHidden:context.inert};chapters.hidePopover();return result;`);
+			assert.equal(result.ordered,true);assert.equal(result.horizontal,0);assert.deepEqual(result.names,data.states.map(state=>state.title));assert.equal(result.current,7);assert.equal(result.slidesHidden,true);assert.equal(result.contextHidden,true);
 		});
 	} finally {command('close');}
 });
 
 test('the yellow scrubhead follows the visible frame during preview, scrubbing and page scrolling', { timeout:60000 }, async t => {
-	const command = (...args) => execFileSync('agent-browser', ['--session', `${session}-head`, ...args], { encoding: 'utf8', timeout: 45000 });
+	const command = runner(`${session}-head`);
 	const probe = source => scenario(source, command);
 	command('set','viewport','1440','900'); command('set','media','light'); command('open',`file://${artifact}`);
 	command('wait','--fn','Boolean(window.__vpkStoryTimeline && window.__vpkStoryPlayer && window.__vpkStory)');
-	const position = () => probe(`
+	const position = (prepare = '') => probe(`
+		${prepare}
 		await wait(40);
 		const state=explorer.getState(),rail=rect(dock.querySelector('.story-timeline-ruler')),head=rect(dock.querySelector('.story-timeline-playhead'));
 		const marker=dock.querySelector('.story-timeline-playhead');
@@ -533,7 +494,7 @@ test('the yellow scrubhead follows the visible frame during preview, scrubbing a
 	};
 	try {
 		await t.test('hover previews move the head without committing and restore it on pointer leave', () => {
-			const target=probe(`explorer.pause();story.suspendFollowing();explorer.seek(17);const rail=rect(dock.querySelector('.story-timeline-ruler'));return {x:rail.right-10,y:rail.top+rail.height*10/11};`);
+			const target=probe(`story.setMode('page');explorer.pause();story.suspendFollowing();explorer.seek(17);const rail=rect(dock.querySelector('.story-timeline-ruler'));return {x:rail.right-10,y:rail.top+rail.height*10/11};`);
 			command('mouse','move',String(Math.round(target.x)),String(Math.round(target.y)));
 			probe(`await until(()=>explorer.getState().previewIndex!==null,'rail preview');return null;`);
 			const preview=position(); aligned(preview); assert.equal(preview.time,17); assert.ok(Math.abs(preview.render-25)<.2); assert.ok(Math.abs(preview.value-(7+1/3))<1e-12);
@@ -568,8 +529,7 @@ test('the yellow scrubhead follows the visible frame during preview, scrubbing a
 		});
 
 		await t.test('chapter jumps keep the head aligned through the animated transition', () => {
-			probe(`story.setMode('lifeline');explorer.seek(4);explorer.select(10);return null;`);
-			const moving=position(); aligned(moving); assert.equal(moving.time,25); assert.ok(moving.render<25);
+			const moving=position("story.setMode('page');explorer.seek(4);explorer.select(10);"); aligned(moving); assert.equal(moving.time,25); assert.ok(moving.render<25);
 			probe(`await until(()=>!explorer.getState().transitioning,'chapter transition');return null;`);
 			const settled=position(); aligned(settled); assert.equal(settled.render,25);
 		});

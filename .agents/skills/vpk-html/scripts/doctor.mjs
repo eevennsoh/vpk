@@ -24,7 +24,7 @@ import { FONT_FILES, checkStyleSource } from "./shared.mjs";
 export const DOCTOR_CHECK_IDS = Object.freeze(["node", "skill-files", "fonts", "styles-sync", "playwright", "chromium", "chromium-launch", "git", "gh", "twg", "artifact-scripts"]);
 const SANDBOX_FAILURE = /Target page, context or browser has been closed|EPERM|Operation not permitted/;
 const SANDBOX_FIX = "Chromium could not start: inside an OS sandbox, run Chromium commands unsandboxed";
-const CHROMIUM_PURPOSE = "--verify, --pdf, gates, --screenshot";
+const CHROMIUM_PURPOSE = "--verify, gates, --screenshot";
 
 function playwrightVersion() {
 	try { return createRequire(import.meta.url)("@playwright/test/package.json").version; } catch { return undefined; }
@@ -64,7 +64,7 @@ function readManifest(fileSystem, file) {
 	for (const line of String(fileSystem.readFileSync(file, "utf8")).split("\n")) {
 		const cells = line.split("|").map(cell => cell.trim());
 		if (cells.length < 11 || !cells[1] || cells[1] === "Family" || /^-+$/.test(cells[1])) continue;
-		rows.set(cells[1], { file: cells[2], bytes: Number(cells[8]), sha256: cells[9] });
+		rows.set(cells[1] + "/" + cells[2], { bytes: Number(cells[8]), sha256: cells[9] });
 	}
 	return rows;
 }
@@ -80,9 +80,9 @@ function fontCheck(d) {
 		const file = path.join(d.skillRoot, "assets", "fonts", font.file);
 		const bytes = d.fs.existsSync(file) ? d.fs.readFileSync(file) : null;
 		if (!bytes || bytes.length === 0) { missing.push(font.file); continue; }
-		const row = manifest.get(font.family);
+		const row = manifest.get(font.family + "/" + font.file);
 		const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
-		if (!row || row.file !== font.file || row.bytes !== bytes.length || row.sha256 !== sha256) drift.push(`${font.family} (${font.file})`);
+		if (!row || row.bytes !== bytes.length || row.sha256 !== sha256) drift.push(`${font.family} (${font.file})`);
 	}
 	if (missing.length) return { ...base, status: "missing", detail: `missing or empty: ${[...new Set(missing)].join(", ")}` };
 	if (drift.length) return { ...base, status: "degraded", detail: `size or SHA-256 differs from MANIFEST.md: ${drift.join(", ")}` };
@@ -173,7 +173,7 @@ export function formatDoctorReport(report) {
 		const fix = check.fix && check.status !== "ok" ? `\n${" ".repeat(18)}fix: ${check.fix}` : "";
 		return `${word(check).padEnd(17)} ${check.id}${version}: ${check.purpose}${detail}${fix}`;
 	});
-	lines.push(report.ok ? "OK: core render and verification ready" : "ERROR: core capability missing: --verify, --pdf and gates will fail");
+	lines.push(report.ok ? "OK: core render and verification ready" : "ERROR: core capability missing: --verify and gates will fail");
 	return lines.join("\n");
 }
 

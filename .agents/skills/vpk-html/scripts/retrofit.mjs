@@ -1,10 +1,11 @@
 import path from "node:path";
+import { anatomyGlStyleTag } from "./anatomy-gl/inline.mjs";
+import { hairlineStyleTag } from "./hairline/inline.mjs";
 import {
 	SHARED_CSS_END,
 	SHARED_CSS_START,
 	addLabeledMainLandmark,
 	ensureFaviconLinks,
-	readStylesCss,
 	wrapSharedCss,
 } from "./shared.mjs";
 import { buildChartInteractionScriptBlock } from "./chart-runtime.mjs";
@@ -56,7 +57,7 @@ function findSharedRange(html) {
 export function refreshSharedCss(html) {
 	const range = findSharedRange(html);
 	if (!range) return html;
-	const shared = wrapSharedCss(readStylesCss());
+	const shared = wrapSharedCss();
 	return replaceRange(html, range.start, range.end, shared);
 }
 
@@ -122,7 +123,9 @@ function normalizeDiagramPage(html, filePath) {
 // committed file. runtime/pipeline.mjs runs this as its `retrofit` step for demos, index,
 // diagrams, and illustrations.
 export function retrofitHtml(html, filePath) {
-	let after = refreshSharedCss(html);
+	let after = refreshSharedCss(html)
+		.replace(/<style data-vpk-hairline-css>[\s\S]*?<\/style>/g, () => hairlineStyleTag())
+		.replace(/<style data-vpk-anatomy-gl-css>[\s\S]*?<\/style>/g, () => anatomyGlStyleTag());
 	after = refreshChartRuntime(after);
 	after = ensureFaviconLinks(after);
 

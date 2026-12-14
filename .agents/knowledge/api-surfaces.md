@@ -133,8 +133,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/ticket-classify` | no | `backend/routes/demos.js` |
 | `GET` | `/api/vpk-html` | no | `backend/routes/vpk-html.js` |
 | `GET` | `/api/vpk-html/*assetPath` | no | `backend/routes/vpk-html.js` |
-| `GET` | `/api/vpk-html/notes` | no | `backend/routes/vpk-html.js` |
-| `PUT` | `/api/vpk-html/notes` | no | `backend/routes/vpk-html.js` |
 | `POST` | `/api/vpk-html/publish-gist` | no | `backend/routes/vpk-html.js` |
 | `GET` | `/api/whoami` | no | `backend/routes/status.js` |
 | `GET` | `/healthcheck` | no | `backend/routes/status.js` |
@@ -240,8 +238,6 @@ Generated from `backend/routes/route-manifest.json`.
 | `POST` | `/api/ticket-classify` | `POST /api/ticket-classify` | `app/api/ticket-classify/route.ts` |
 | `GET` | `/api/vpk-html` | `GET /api/vpk-html` | `app/api/vpk-html/route.ts` |
 | `GET` | `/api/vpk-html/*assetPath` | `GET /api/vpk-html/*assetPath` | `app/api/vpk-html/[...assetPath]/route.ts` |
-| `GET` | `/api/vpk-html/notes` | `GET /api/vpk-html/notes` | `app/api/vpk-html/notes/route.ts` |
-| `PUT` | `/api/vpk-html/notes` | `PUT /api/vpk-html/notes` | `app/api/vpk-html/notes/route.ts` |
 | `POST` | `/api/vpk-html/publish-gist` | `POST /api/vpk-html/publish-gist` | `app/api/vpk-html/publish-gist/route.ts` |
 
 <!-- generated:end -->

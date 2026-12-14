@@ -2,7 +2,7 @@
 
 An offline, interactive explanation of the Jira Team ’26 Europe finale, from a
 card drop to the scrolling mega wall. Open `eu26-animation-explained.html` for
-the Page, Slides, X Threads and coded Video views.
+the Page, Slides and coded Video views.
 
 The page is built on the vpk-html story kit
 (`.agents/skills/vpk-html/scripts/story/`, contract in its `README.md`). This
@@ -18,7 +18,7 @@ folder holds only what is Jira’s:
   copy, the hero region, the player model (the wall keeps scrolling after 27 on
   its own clock: `loop.from`) and the figure CSS, then refreshes the content
   contract.
-- `_video/`: the local Hyperframes exporter for Generate video.
+- `_video/`: the local Hyperframes exporter for Generate MP4 in Share.
 - `_figures/playback.js` and the six `*.iso.json` briefs: the earlier
   per-chapter iso figures. The story page does not use them; they are kept
   for their timings and captions. To show one of these
@@ -47,7 +47,7 @@ node artifacts/vpk-html/eu26-animation-explained/_video/prepare-project.mjs
 node artifacts/vpk-html/eu26-animation-explained/_video/render-server.mjs
 ```
 
-Open the printed local URL and click Generate video to render. Opening, playing
+Open the printed local URL and choose Share → Generate MP4 to render. Opening, playing
 or rebuilding the preview does not render a video. The exporter adds its
 temporary capability to the page it serves; the checked-in HTML carries none.
 Generating needs Hyperframes 0.7.62, which `npx` installs on the first render.

@@ -1,3 +1,4 @@
+import { wrapSharedCss } from '../shared.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { codeBlock, excerpt, CODE_BLOCK_CSS } from './highlight.mjs';
@@ -33,7 +34,7 @@ test('excerpt keeps an inclusive 1-based range and removes the shared indent', (
 
 test('the palette routes through tokens with no raw colour', () => {
 	assert.doesNotMatch(CODE_BLOCK_CSS, /#[0-9a-f]{3,8}\b/i);
-	assert.match(CODE_BLOCK_CSS, /--code-accent: color-mix\(in srgb, var\(--ill-accent\) 50%, var\(--ink\)\)/);
-	assert.match(CODE_BLOCK_CSS, /--sh-keyword: var\(--code-accent\)/);
+	assert.match(wrapSharedCss(), /--code-accent: color-mix\(in srgb, var\(--ill-accent\) 50%, var\(--ink\)\)/);
+	assert.match(wrapSharedCss(), /--sh-keyword: var\(--code-accent\)/);
 	assert.match(CODE_BLOCK_CSS, /\.vpk-code \{ display: block;/);
 });

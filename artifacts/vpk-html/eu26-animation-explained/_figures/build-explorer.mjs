@@ -35,8 +35,8 @@ ${read('eu26-figure.css')}`,
 const contract = JSON.parse(read('../eu26-animation-explained.content.json'));
 contract.brief.figure_engine = 'anatomy-hero';
 contract.brief.figure_engine_source = 'user';
-contract.brief.figures = [{ id: 'eu26-hero', kind: 'explainer', engine: 'anatomy-hero', tier: 'hero', job: 'One anchored animation follows the reader through twelve states in Page, Slides, X Threads and Video views.' }];
-contract.brief.length_target = 'Two-column Page (stacked below 1024px), Slides, X Threads and Video; twelve states and a chapter rail.';
+contract.brief.figures = [{ id: 'eu26-hero', kind: 'explainer', engine: 'anatomy-hero', tier: 'hero', job: 'One anchored animation follows the reader through twelve states in Page, Slides and Video views.' }];
+contract.brief.length_target = 'Two-column Page (stacked below 1024px), Slides and Video; twelve states and a chapter rail.';
 contract.brief.size_budget_kb = 5000;
 contract.brief.explicit_deviations = [
 	'User asked for two columns: text left, the figure right on a paper card with a live readout; stacked on narrow screens. Paper is the only style. Each step quotes real source.',
@@ -44,11 +44,11 @@ contract.brief.explicit_deviations = [
 	'Authored camera shots coordinate focus, zoom and angles. Navigation blends poses directly; scrolling and scrubbing seek exact time. Reduced motion selects still states.',
 	'Play runs a 20-second sequence, then one irregular masonry field continues until paused. A bounded pool recycles individual cards without cloning neighboring layouts.',
 	'The new reading layout omits optional floating enhancement chrome and owns its navigation. Shared embedded fonts, theme, figure runtime and offline delivery remain.',
-	'The user requested a right-side chapter navigator with one-pixel ticks anchored at their right edge and expanding toward the left. Navigation shows chapter names without timestamps; Frames opens the full chapter list.',
+	'The user requested a right-side chapter navigator with one-pixel ticks anchored at their right edge and expanding toward the left. Navigation shows chapter names without timestamps; Chapters opens the full chapter list.',
 	'The supplied marks.mov reference guides the ruler interaction. The orange indicator occupies a real tick; a magnetic approach and local proximity wave use a stationary native input, exact authored time and reduced-motion stillness.',
-	'A single chapter image follows scrolling. Video remains a coded HTML preview; only the explicit Generate video action requests a Hyperframes render.',
+	'A single chapter image follows scrolling. Video remains a coded HTML preview; only Share → Generate MP4 requests a Hyperframes render.',
 ];
-contract.brief.assumptions = ['This artifact is the first document built on the vpk-html story kit (.agents/skills/vpk-html/scripts/story/).', 'Page, Slides, X Threads and Video share the same hero and state model; switching modes preserves the selected step.', 'X Threads is a local reading view. It does not publish or post anything.'];
+contract.brief.assumptions = ['This artifact is the first document built on the vpk-html story kit (.agents/skills/vpk-html/scripts/story/).', 'Page, Slides and Video share one continuous hero and state model because each chapter builds on the preceding motion; switching modes preserves the selected step.'];
 contract.brief.evidence = [...new Set([...(contract.brief.evidence || []), 'Heerich interactive guide inspected 31 October 2026 for generous diagram framing and editorial reading rhythm: https://meodai.github.io/heerich/', 'Supplied timeline.mp4: 13.056 seconds, 1280x720 at 60fps. Its graduated ruler and large filmstrip inform the vertical adaptation. https://www.pengzhe.ng/#timeline'])];
 contract.brief.acceptance_checks = ['check-placeholders', 'verify', 'check-html', 'check-content', 'buildStory audits the hero during the build (audit: true)', 'build-hero.mjs --audit-only _figures/eu26-hero.hero.mjs', 'check-figures --strict', 'check-layout --strict', 'seven browser/model suites', 'deferred export service tests with a fake runner', 'light and dark desktop/mobile review', 'pnpm run lint', 'pnpm run typecheck'];
 fs.writeFileSync(contractFile, JSON.stringify(contract, null, 2) + '\n');

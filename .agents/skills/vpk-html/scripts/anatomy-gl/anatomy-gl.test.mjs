@@ -29,7 +29,7 @@ test("the token map sets every --anatomy-* colour the figures read from vpk toke
 		for (const [key, value] of Object.entries(tokens)) assert.doesNotMatch(value, /#[0-9a-f]{3,8}\b|rgba?\(/i, `${theme} ${key} is a token, not a raw colour`);
 	}
 	assert.equal(ANATOMY_GL_TOKENS.light["--anatomy-lit"], "var(--ill-accent)", "the lit part is the iso kit's accent");
-	assert.match(anatomyGlStyleTag(), /--ill-accent:/, "the style tag declares the accent pair");
+	assert.doesNotMatch(anatomyGlStyleTag(), /--ill-accent:/, "the plate inherits the accent pair");
 });
 
 // Hover-only accent outline: a lit solid's edge draws its own tone at rest and the accent only while the plate is hovered or
@@ -41,7 +41,7 @@ test("a lit solid's edge is neutral at rest and takes the accent only on hover o
 });
 
 test("the adopted sheet lifts upstream's 10.5px plate corners to the 11px figure text floor and wraps them on a narrow plate", () => {
-	assert.match(ANATOMY_GL_CORNER_CSS, /^\.iso-plate-corner \{ font-size: 11px; \}$/m);
+	assert.match(ANATOMY_GL_CORNER_CSS, /^\.iso-plate-corner \{ font-size: var\(--size-caption\); \}$/m);
 	assert.match(ANATOMY_GL_CORNER_CSS, /^\.iso-plate\[data-narrow\] \.iso-plate-corner\[data-corner="hint"\] \{ grid-area: hint; white-space: normal; \}$/m);
 	assert.match(ANATOMY_GL_CORNER_CSS, /^\.iso-plate\[data-narrow\] \.iso-plate-corner\[data-corner="readout"\] \{[^}]*white-space: normal;/m);
 	assert.ok(ANATOMY_GL_BOOT.includes(JSON.stringify(`${ANATOMY_GL_LIT_CSS}\n${ANATOMY_GL_CORNER_CSS}`)), "the boot adopts the corner rule with the lit rules");
@@ -72,7 +72,7 @@ test("each figure record's ratio is its vendored entry's exported ratio, and the
 		assert.equal(figure.ratio, entry.ratio, figure.slug);
 		assert.ok(anatomyGlPlate({ slug: figure.slug }).includes(`class="vpk-anatomy-gl-reserve" style="aspect-ratio: ${figure.ratio}"`), figure.slug);
 	}
-	assert.ok(anatomyGlStyleTag().includes(".vpk-anatomy-gl-reserve { box-sizing: content-box; padding: 52px 24px; }"), "the reserve carries upstream's plate padding");
+	assert.ok(anatomyGlStyleTag().includes(".vpk-anatomy-gl-reserve { box-sizing: content-box; padding: var(--space-52) var(--space-24); }"), "the reserve carries upstream's plate padding");
 });
 
 // Runs the real boot against stub figures, observers and hosts, so the lifecycle is proven without a GPU. The bug it guards:

@@ -117,12 +117,14 @@ test("B15 bites: without the runtime's own reduced-motion listener the tour neve
 	fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test("B16 bites: the round-2 --subtlest-text corners and legend fail 4.5:1 in light", { skip }, async () => {
+test("B16 bites: low-contrast corners and legend fail 4.5:1 in light", { skip }, async () => {
 	await withPage(DEMO, { reducedMotion: "reduce", colorScheme: "light" }, async page => {
 		const selector = '[data-vpk-figure="dial"]';
 		assert.deepEqual((await page.evaluate(TEXT_CONTRAST, selector)).filter(entry => entry.ratio < CONTRAST_MIN), [], "the shipped tokens pass");
-		await page.addStyleTag({ content: '[data-vpk-engine="anatomy-hero"]{--anatomy-muted:var(--subtlest-text)!important}' });
-		const low = (await page.evaluate(TEXT_CONTRAST, selector)).filter(entry => entry.ratio < CONTRAST_MIN).map(entry => entry.text);
+		await page.addStyleTag({ content: '[data-vpk-engine="anatomy-hero"]{--anatomy-muted:var(--rule)!important}' });
+		const contrast = (await page.evaluate(TEXT_CONTRAST, selector)).filter(entry => entry.ratio < CONTRAST_MIN);
+		assert.ok(contrast.every(entry => Number.isFinite(entry.ratio) && entry.ratio > 0), JSON.stringify(contrast));
+		const low = contrast.map(entry => entry.text);
 		assert.ok(low.includes("Dial indicator") && low.some(text => text.startsWith("Hover or use")) && low.length >= 5, low.join("; ") || "nothing found");
 	});
 });

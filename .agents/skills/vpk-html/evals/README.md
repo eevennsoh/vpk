@@ -24,12 +24,14 @@ Never write results into the skill folder or `artifacts/`. Save each run; never 
 | 13 | `hero-scroll-to-end-motion` | a hero’s endless final act, proven by wheel-scroll tests |
 | 14 | `modes-and-chrome-with-code` | every mode, the rail controls, quoted code and dark thumbnails |
 | 15 | `step-figures-from-supplied-numbers` | assets as step figures, redrawn when the material’s numbers differ from the asset’s |
-| 16 | `speaker-notes-for-a-talk` | speaker notes that stay out of the page and print |
+| 16 | `optional-grab-review` | a talk stays usable when VPK Grab setup is declined |
 | 17 | `long-source-distilled` | a long source cut to the steps and caveats that bear on a decision |
 | 18 | `thin-material-with-gaps` | thin notes, gaps marked instead of filled |
 | 19 | `figure-matches-a-reference` | step figures that must match a supplied diagram, nothing added or dropped |
 | 20 | `publish-only-on-request` | a requested gist publish that stops at the plan until the user confirms |
 | 21 | `redirect-out-of-scope` | a request vpk-html names but does not serve, redirected with nothing written |
+| 22 | `independent-list-comparisons` | infer independent playback for four comparisons of the same task |
+| 23 | `explicit-playback-override` | honor a request for one timeline across those comparisons |
 
 Scenarios 13 and 14 have with-skill and without-skill runs from the 2026-11-08 round 3, under their old names `story-explainer-scroll-to-end-motion` and `story-explainer-modes-and-chrome`; 13 discriminated on content and 14 scored level, so only 13 backs an improvement claim, and both predate the single layout. The rest are conformance-only: `build.mjs --check-evals` proves each is well-formed, and no claim rests on them until a round runs them 3 per side. Scenario 12 needs the production route on a live dev origin. A scenario with no run on one side backs no claim ([evaluation § Run a comparison round](../references/evaluation.md#run-a-comparison-round)).
 

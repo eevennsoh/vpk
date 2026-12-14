@@ -15,7 +15,7 @@ export const story = {
 			body: 'The app server is the focal node: it renders and routes. The CDN handles caching and SSL at the edge. The content bundle holds the *.mdx files and assets, and the database is Postgres with vectors.',
 			time: 0,
 			figure: { asset: 'diagrams/architecture.html' },
-			notes: 'Name the five parts left to right before going into the request.',
+
 		},
 		{
 			id: 'request',
@@ -24,7 +24,7 @@ export const story = {
 			body: 'Each lane is one owner: client, server and database. Validate, in the server lane, is the focal step because it carries the business logic.',
 			time: 4,
 			figure: { asset: 'diagrams/swimlane.html' },
-			notes: 'Trace the path: down to Validate, across to Route, down to Query, then up to Response.',
+
 		},
 		{
 			id: 'layers',
@@ -57,7 +57,7 @@ export const story = {
 			body: 'Active is the focal state: it is where a page spends most of its time. The dashed arc is the exceptional path, from processing back to idle.',
 			time: 20,
 			figure: { asset: 'diagrams/state-machine.html' },
-			notes: 'End on the reset path: a submit that times out returns the page to idle, not to editing.',
+
 		},
 	],
 };

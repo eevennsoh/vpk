@@ -1,17 +1,51 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { collectStoryExplainerIssues } from '../check-html-story.mjs';
 import { buildStory } from './build-story.mjs';
-import { STORY_MODES } from './story-shell.mjs';
+import { STORY_MODES, renderStoryShell } from './story-shell.mjs';
 
 const hero = '<svg viewBox="0 0 120 80" role="img" aria-label="Two squares"><rect x="10" y="20" width="40" height="40" fill="currentColor"/><rect x="70" y="20" width="40" height="40" fill="none" stroke="currentColor"/></svg>';
 const steps = [
 	{ id: 'first', title: 'The first square', description: 'A filled square starts the story.', body: 'One shape is enough to anchor the reader.', time: 0 },
 	{ id: 'second', title: 'The second square', description: 'An outlined square answers it.', body: 'The figure follows the reader’s scroll.', time: 1 },
 ];
+
+test('sources render below the opening and step descriptions, including steps with code', () => {
+	const href = 'https://www.loom.com/share/demo?t=179';
+	const html = renderStoryShell({
+		title: 'Drag a row', description: 'Overview', hero,
+		sourcesHref: 'https://www.loom.com/share/demo', sourcesLabel: 'Walkthrough', sourcesDetail: '3:19',
+		steps: [
+			{ ...steps[0], href, source: 'Drag & drop', code: '<pre>sample</pre>' },
+			{ ...steps[1], href: 'https://bitbucket.org/team/repo/src/94cc7d9cddce/list.ts', source: 'Earlier revision' },
+			{ ...steps[1], id: 'repeat', href, source: 'Replay' },
+		],
+	});
+	assert.doesNotMatch(html.split('</nav>')[0], /Sources|loom\.com|bitbucket\.org/);
+	assert.match(html, /Overview[\s\S]*?<h2>Sources<\/h2>[\s\S]*?Walkthrough<\/span> <small>3:19<\/small>[\s\S]*?<\/header>/);
+	assert.match(html, /<pre>sample<\/pre>[\s\S]*?<h3>Sources<\/h3>[\s\S]*?Drag &amp; drop<\/span> <small>2:59<\/small>/);
+	assert.match(html, /Earlier revision<\/span> <small>94cc7d9<\/small>/);
+	assert.equal(html.match(/<ul role="list"><li><a class="story-smart-link"/g)?.length, 4);
+	for (const [, article] of html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)) {
+		assert.match(article, /<div class="story-links"><h3>Links<\/h3><a class="story-step-play"[^>]*>/);
+	}
+	assert.doesNotMatch(html, /\[\d+\]|Reference \d+|story-step-time/);
+	assert.match(html, /class="story-step-index">01<\/span> \/ 03<\/p>/);
+	const logos = [...html.matchAll(/<img [^>]*src="data:image\/svg\+xml;base64,([^"]+)"/g)];
+	assert.equal(logos.length, 4);
+	for (const [, data] of logos) {
+		const svg = Buffer.from(data, 'base64').toString();
+		assert.match(svg, /var\(--tile-color,/);
+		assert.match(svg, /var\(--icon-color,/);
+		assert.doesNotMatch(svg, /--ill-accent/);
+	}
+	assert.equal(html.split('href="' + href + '"').length - 1, 2);
+	assert.doesNotMatch(renderStoryShell({ steps, hero }), /story-reference/);
+});
 
 function buildTiny(options = {}) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vpk-story-kit-'));
@@ -27,8 +61,8 @@ test('buildStory writes a complete offline single-file story from nothing', { ti
 		const html = fs.readFileSync(output, 'utf8');
 		assert.match(html, /^<!doctype html>/i);
 		assert.match(html, /<body data-vpk-layout="story" data-vpk-docnav="off" data-vpk-enhancements="off">/);
-		assert.deepEqual([...html.matchAll(/<button type="button" data-story-mode="([a-z]+)"/g)].map(match => match[1]), ['page', 'carousel', 'lifeline', 'theater']);
-		assert.deepEqual(STORY_MODES.map(([, label]) => label), ['Page', 'Slides', 'X Threads', 'Video']);
+		assert.deepEqual([...html.matchAll(/<button type="button" data-story-mode="([a-z]+)"/g)].map(match => match[1]), ['page', 'carousel', 'theater']);
+		assert.doesNotMatch(html, /aria-label="X Threads"|class="story-thread-labels"/);
 		assert.match(html, /<main id="content" tabindex="-1" data-vpk-story data-story-mode="page">/);
 		assert.equal((html.match(/<main\b/g) || []).length, 1, 'one main landmark');
 		for (const step of steps) assert.ok(html.includes(`<article id="${step.id}" class="story-step"`), `step ${step.id} is rendered`);
@@ -60,29 +94,37 @@ test('a player model adds the timeline, player and Video runtimes with a credent
 		assert.deepEqual(JSON.parse(island[1]), {});
 		const model = JSON.parse(html.match(/<script type="application\/json" data-story-player-model>([\s\S]*?)<\/script>/)[1]);
 		assert.equal(model.figure, 'squares');
-		assert.deepEqual(Object.keys(model.timelineIcons), ['previous', 'next', 'play', 'pause', 'replay', 'frames']);
+		assert.deepEqual(Object.keys(model.timelineIcons), ['previous', 'next', 'play', 'pause', 'replay', 'fullscreen', 'exitFullscreen']);
 		assert.deepEqual(collectStoryExplainerIssues(html), []);
 	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('every story carries its document actions, and authored notes stay out of the page', { timeout: 60000 }, async () => {
+test('a story build with --twitter includes X Threads between Slides and Video', { timeout: 60000 }, () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vpk-twitter-'));
+	try {
+		const output = path.join(dir, 'story.html');
+		const script = path.join(dir, 'build.mjs');
+		const kit = new URL('./build-story.mjs', import.meta.url);
+		const story = { output, title: 'Two squares', description: 'A comparison.', eyebrow: 'Test', steps, hero };
+		fs.writeFileSync(script, `import { buildStory } from '${kit.href}'; await buildStory(${JSON.stringify(story)});`);
+		execFileSync(process.execPath, [script, '--twitter']);
+		const html = fs.readFileSync(output, 'utf8');
+		assert.deepEqual([...html.matchAll(/<button type="button" data-story-mode="([a-z]+)"/g)].map(match => match[1]), STORY_MODES.map(([id]) => id));
+		assert.match(html, /aria-label="X Threads"/);
+		assert.match(html, /class="story-thread-labels"/);
+	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('stories retain download without embedding publishing controls, legacy notes or a feedback panel', { timeout: 60000 }, async () => {
 	const { dir, output, done } = buildTiny({ steps: [{ ...steps[0], notes: 'Pause on the filled square.' }, steps[1]] });
 	try {
 		await done;
 		const html = fs.readFileSync(output, 'utf8');
-		const actions = [...html.matchAll(/<button type="button" class="story-doc-action" data-story-doc="([a-z]+)" aria-label="([^"]+)" data-tip="([^"]+)"([^>]*)>/g)].map(([, id, label, tip, rest]) => ({ id, label, tip, hidden: / hidden inert/.test(rest) }));
-		assert.deepEqual(actions, [
-			{ id: 'notes', label: 'Notes', tip: 'Notes', hidden: false },
-			{ id: 'print', label: 'Export to PDF', tip: 'Export to PDF', hidden: false },
-			{ id: 'download', label: 'Download HTML', tip: 'Download', hidden: true },
-			{ id: 'publish', label: 'Publish to GitHub Gist', tip: 'Publish to Gist', hidden: true },
-		]);
-		assert.ok(html.indexOf('data-story-doc="publish"') < html.indexOf('<div data-story-theme'), 'the actions sit before the theme toggle');
-		assert.match(html, /<section id="story-notes" class="story-notes story-panel" data-story-notes aria-labelledby="story-notes-title" hidden inert>/);
-		assert.match(html, /<dialog class="story-dialog story-panel" data-story-publish /);
+		assert.match(html, /data-story-doc="share" aria-label="Share" aria-haspopup="menu"/);
+		assert.match(html, /role="menuitem"[^>]*data-share-html>[\s\S]*?Download HTML[\s\S]*?data-share-mp4 hidden>[\s\S]*?Generate MP4/);
+		assert.doesNotMatch(html, /data-story-doc="publish"|data-story-publish|publish-gist|Publish to GitHub Gist/);
 		assert.match(html, /<script data-vpk-story-actions>/);
-		assert.equal((html.match(/<aside class="speaker-notes" aria-hidden="true" hidden>/g) || []).length, 1, 'one step has notes');
-		assert.ok(html.includes('<aside class="speaker-notes" aria-hidden="true" hidden>Pause on the filled square.</aside>'));
+		assert.doesNotMatch(html, /Pause on the filled square|speaker-notes|data-story-notes|vpk-html:notes:|notesUrl/);
 		assert.doesNotMatch(html, /fetch\(\s*['"]https?:/, 'no network dependency');
 		assert.deepEqual(collectStoryExplainerIssues(html), []);
 	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -91,5 +133,104 @@ test('every story carries its document actions, and authored notes stay out of t
 test('buildStory rejects a relative output path and steps without a time', async () => {
 	await assert.rejects(buildStory({ output: 'tiny.html', steps, hero }), /absolute path/);
 	await assert.rejects(buildStory({ output: path.join(os.tmpdir(), 'never.html'), steps: [{ id: 'a' }], hero }), /finite time/);
-	await assert.rejects(buildStory({ output: path.join(os.tmpdir(), 'never.html'), steps: [{ id: 'a', time: 0, notes: 3 }], hero }), /notes must be a string/);
+});
+
+test('offline shortcut hints retain VPK keycaps and leave code, escaped content and ordinary text alone', async () => {
+	const { dir, output, done } = buildTiny({
+		readingHint: 'Esc cancels.',
+		steps: [{ ...steps[0], description: 'Undo with ⌘Z.', body: 'Esc & ⌘⇧Z <b>Escape</b>.', code: '<pre>Esc ⌘Z</pre>' }],
+	});
+	try {
+		await done;
+		const html = fs.readFileSync(output, 'utf8');
+		const { GlobalRegistrator } = await import('@happy-dom/global-registrator');
+		GlobalRegistrator.register({ settings: { disableJavaScriptEvaluation: true } });
+		try {
+			const doc = window.document;
+			doc.body.innerHTML = html.slice(html.indexOf('<main '), html.indexOf('</main>') + 7);
+			assert.equal(doc.querySelector('.story-reading-hint kbd').textContent, 'Esc');
+			const keys = selector => [...doc.querySelectorAll(selector + ' [data-slot="kbd"]')].map(el => el.textContent);
+			assert.deepEqual(keys('.story-step-summary [data-slot="kbd-group"]'), ['⌘', 'Z']);
+			assert.deepEqual(keys('.story-step-body'), ['Esc', '⌘', '⇧', 'Z']);
+			assert.equal(doc.querySelector('pre').textContent, 'Esc ⌘Z');
+			assert.equal(doc.querySelector('pre kbd, .story-step-body b'), null);
+			assert.match(doc.querySelector('.story-step-body p').textContent, /<b>Escape<\/b>/);
+		} finally { await GlobalRegistrator.unregister(); }
+	} finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('shortcut keycaps keep their VPK dimensions and theme colors', { skip: process.env.VPK_HTML_BROWSER !== '1' }, async t => {
+	const { chromium } = await import('@playwright/test');
+	const { pathToFileURL } = await import('node:url');
+	const { dir, output, done } = buildTiny({ steps: [{ ...steps[0], description: 'Esc cancels. ⌘Z undoes.' }] });
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	await done;
+	const browser = await chromium.launch();
+	t.after(() => browser.close());
+	for (const colorScheme of ['light', 'dark']) {
+		const page = await browser.newPage({ colorScheme, viewport: { width: 390, height: 844 } });
+		await page.goto(pathToFileURL(output).href);
+		await page.evaluate(() => document.fonts.ready);
+		const surface = await page.evaluate(() => {
+			const probe = document.createElement('span');
+			probe.style.backgroundColor = 'var(--neutral-selected)';
+			document.body.append(probe);
+			return getComputedStyle(probe).backgroundColor;
+		});
+		assert.notEqual(surface, 'rgba(0, 0, 0, 0)');
+		const caps = await page.locator('.story-step-summary [data-slot="kbd"]').evaluateAll(keys => keys.map(key => {
+			const css = getComputedStyle(key);
+			const { width, height } = key.getBoundingClientRect();
+			return {
+				width, height, radius: css.borderRadius, font: css.fontSize,
+				surface: css.backgroundColor,
+			};
+		}));
+		assert.equal(caps.length, 3);
+		for (const [index, cap] of caps.entries()) {
+			assert.equal(cap.height, 16);
+			assert.ok(index === 0 ? cap.width > 16 : cap.width === 16);
+			assert.equal(cap.radius, '4px');
+			assert.equal(cap.font, '12px');
+			assert.equal(cap.surface, surface);
+		}
+		await page.close();
+	}
+});
+
+test('Smart Links keep neutral feedback and provider artwork in both themes', { skip: process.env.VPK_HTML_BROWSER !== '1' }, async t => {
+	const { chromium } = await import('@playwright/test');
+	const { pathToFileURL } = await import('node:url');
+	const { dir, output, done } = buildTiny({ sourcesHref: 'https://www.loom.com/share/demo?t=41', sourcesLabel: 'Walkthrough' });
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	await done;
+	const browser = await chromium.launch();
+	t.after(() => browser.close());
+	for (const colorScheme of ['light', 'dark']) {
+		const page = await browser.newPage({ colorScheme, reducedMotion: 'reduce' });
+		await page.goto(pathToFileURL(output).href);
+		const link = page.locator('.story-smart-link');
+		await link.scrollIntoViewIfNeeded();
+		assert.ok(await link.locator('img').evaluate(image => image.naturalWidth > 0));
+		const paint = (property, role) => page.waitForFunction(({ property, role }) => {
+			const style = getComputedStyle(document.querySelector('.story-smart-link'));
+			const hex = style.getPropertyValue('--neutral-' + role).trim();
+			const channels = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16));
+			return style[property] === 'rgb(' + channels.join(', ') + ')';
+		}, { property, role }, { timeout: 2000 });
+		await paint('backgroundColor', 'rest');
+		await paint('borderColor', 'border');
+		await link.hover();
+		await paint('backgroundColor', 'hover');
+		await paint('borderColor', 'ink');
+		await page.mouse.down();
+		await paint('backgroundColor', 'pressed');
+		await page.mouse.move(0, 0);
+		await page.mouse.up();
+		await link.press('Tab');
+		await page.keyboard.press('Shift+Tab');
+		await paint('outlineColor', 'focus');
+		assert.equal(await link.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+		await page.close();
+	}
 });

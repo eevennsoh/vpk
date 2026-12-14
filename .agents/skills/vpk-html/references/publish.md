@@ -83,21 +83,21 @@ Outside the VPK repository (no `scripts/publish-artifact.mjs`), the command prin
 
 GitHub shows gist HTML as source: recipients open Raw, save the file and open it in a browser. Prefer Pages or Artifacts for viewing, and a gist for handing over the file.
 
-A story served by VPK dev (`/html?page=local/artifacts/vpk-html/<slug>/<slug>.html`, which frames `/api/vpk-html/local/…`) also publishes from its own **Publish to Gist** button, after a confirm dialog. `POST /api/vpk-html/publish-gist` accepts catalog pages and local artifacts (`local/artifacts/vpk-html/**`, `local/output/vpk-html*/**`) and creates a secret gist only after `prepublishScan` (the P rows above) finds no error; otherwise it answers 422 with the findings, which name the check, rule and offset but never any part of a matched secret, and `gh` never runs. It refuses non-local requests (403) and answers 404 in production. It does not record the gist in the registry; use `--publish gist` to update one in place.
+`vpk-html --publish` is the agent shorthand for the Gist workflow above. Run the plan first, explain who can read the gist, and wait for confirmation before publishing. Never add a publishing button to a story.
 
 ## What each viewer allows
 
 Probed 2026-10-11 in headless Chromium with the Artifacts harness (`sandbox="allow-scripts"`, the strictest plausible flags). Re-run `node .agents/skills/vpk-html/scripts/probes/artifacts-viewer-capabilities.mjs` (unsandboxed) and update this table when the numbers change.
 
-What the story’s document actions do in each viewer. The capability columns come from the probe; Download and Publish follow the kit’s host detection ([story modes](story-modes.md#one-figure-one-clock-four-ways-to-read-it)).
+What the story’s document actions do in each viewer. The capability columns come from the probe; Download follows the kit’s host detection ([story modes](story-modes.md#one-figure-one-clock-four-ways-to-read-it)).
 
-| Viewer | Renders | Reader notes | Download | Notes sync, Publish to Gist |
-| --- | --- | --- | --- | --- |
-| Local file (`file://`, Chromium) | yes | `localStorage`; all local files share one origin | hidden | hidden |
-| GitHub Pages | yes | `localStorage` | yes, the served file | hidden |
-| Atlassian Artifacts (`sandbox="allow-scripts"`) | yes (srcdoc, opaque origin) | `localStorage` throws, so notes are not saved | hidden: a srcdoc frame is not http(s) | hidden (CSP `connect-src`) |
-| Gist | source only; Raw gives the file | n/a | n/a | n/a |
-| VPK dev, `/html?page=local/artifacts/vpk-html/<slug>/<slug>.html` | yes | `localStorage` plus the host | yes, the served file | yes |
+| Viewer | Renders | Download | VPK Grab |
+| --- | --- | --- | --- |
+| Local file | yes | hidden | off |
+| GitHub Pages | yes | served file | off |
+| Atlassian Artifacts | yes in a sandboxed frame | hidden | off |
+| Gist | source only | Raw | off |
+| Local VPK development preview | yes | served file | optional with `&grab=1` on the outer `/html?page=…` link |
 
 Artifacts is a **view-and-copy** channel: a reader who needs the file gets the HTML itself. With `allow-scripts allow-downloads allow-popups`, downloads work but the Clipboard API stays blocked. The live viewer’s real flags are confirmed only by a user-approved live publish.
 

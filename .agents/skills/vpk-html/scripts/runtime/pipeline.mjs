@@ -8,7 +8,7 @@
  * which writes the whole file; no command patches an existing story.
  *
  * Kinds (classifyTarget, first match wins, relative to the realpathed skill root):
- *   index.html → index · assets/demos/*.html → demo
+ *   index.html, foundations.html → index · assets/demos/*.html → demo
  *   assets/diagrams/*.html → diagram · assets/illustrations/*.html → illustration
  *   anything else, including paths outside the skill → artifact
  * New asset directories add a row here; until then they classify as artifact.
@@ -39,13 +39,15 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT } from "../shared.mjs";
+import { assertFoundations, ROOT } from "../shared.mjs";
 import { buildIndexHtml } from "../build-index.mjs";
 import { repairFontFaces } from "../font-faces.mjs";
 import { injectEnhancements } from "../inject-enhancements.mjs";
 import { retrofitHtml } from "../retrofit.mjs";
 import { retrofitThemeRuntime } from "../theme.mjs";
 import { RUNTIME_STEPS } from "./registry.mjs";
+import { replaceMarkedBlock } from "./blocks.mjs";
+import { ANATOMY_GL_START, ANATOMY_GL_END, anatomyGlRuntimeBlock } from "../anatomy-gl/inline.mjs";
 
 export const KINDS = ["demo", "index", "diagram", "illustration", "artifact"];
 
@@ -53,7 +55,7 @@ const LIBRARY_KINDS = ["demo", "index", "diagram", "illustration"];
 const LIBRARY_DIRECTORIES = ["assets/demos", "assets/diagrams", "assets/illustrations"];
 
 const KIND_ROWS = [
-	[/^index\.html$/, "index"],
+	[/^(?:index|foundations)\.html$/, "index"],
 	[/^assets\/demos\/[^/]+\.html$/, "demo"],
 	[/^assets\/diagrams\/[^/]+\.html$/, "diagram"],
 	[/^assets\/illustrations\/[^/]+\.html$/, "illustration"],
@@ -124,10 +126,11 @@ function htmlFilesIn(directory) {
 	return fs.readdirSync(directory).filter(name => name.endsWith(".html")).sort().map(name => path.join(directory, name));
 }
 
+const GALLERY_PAGES = ["index.html", "foundations.html"];
+
 export function listLibraryFiles({ root = ROOT } = {}) {
 	const files = LIBRARY_DIRECTORIES.flatMap(directory => htmlFilesIn(path.join(root, directory)));
-	const index = path.join(root, "index.html");
-	return fs.existsSync(index) ? [...files, index] : files;
+	return files.concat(GALLERY_PAGES.map(name => path.join(root, name)).filter(file => fs.existsSync(file)));
 }
 
 // Step ids reported by the library refresh: every step whose kinds meet a library kind, then index.
@@ -143,36 +146,43 @@ function toPosix(relative) {
 
 export async function refreshLibrary({ write = true, root = ROOT, steps = RUNTIME_STEPS } = {}) {
 	const files = listLibraryFiles({ root });
-	const indexAbs = path.join(root, "index.html");
+	let total = files.length;
 	const byStep = Object.fromEntries([...reportedStepIds(steps), "index"].map(id => [id, 0]));
 	const changed = [];
-	const refreshedSizes = new Map();
 	for (const abs of files) {
 		if (classifyTarget(abs, { root }) === "index") continue;
 		const before = fs.readFileSync(abs, "utf8");
 		const result = runRuntimePipeline(before, { filePath: abs, root, steps });
+		// The WebGL engine adopts its styles inside shadow roots. Its bindings
+		// and corner styles travel in the JS bundle, outside the page CSS.
+		if (before.includes(ANATOMY_GL_START)) {
+			const slugs = [...before.matchAll(/\sdata-vpk-anatomy-gl="([\w-]+)"/g)].map(match => match[1]);
+			const block = await anatomyGlRuntimeBlock(slugs);
+			const updated = replaceMarkedBlock(result.html, ANATOMY_GL_START, ANATOMY_GL_END, block);
+			if (!updated) throw new Error("Incomplete WebGL runtime in " + abs);
+			if (updated !== result.html && !result.steps.includes("retrofit")) result.steps.unshift("retrofit");
+			result.html = updated;
+		}
+		if (root === ROOT) assertFoundations(result.html, abs);
 		if (result.html === before) continue;
 		const rel = toPosix(path.relative(root, abs));
-		refreshedSizes.set(rel, Buffer.byteLength(result.html));
 		changed.push({ file: rel, steps: result.steps });
 		for (const id of result.steps) byStep[id] = (byStep[id] ?? 0) + 1;
 		if (write) fs.writeFileSync(abs, result.html, "utf8");
 	}
 
-	const sizeOf = name => {
-		const rel = `assets/demos/${name}`;
-		if (refreshedSizes.has(rel)) return refreshedSizes.get(rel);
-		const abs = path.join(root, rel);
-		return fs.existsSync(abs) ? fs.statSync(abs).size : null;
-	};
-	const index = runRuntimePipeline(buildIndexHtml({ sizeOf }), { filePath: indexAbs, kind: "index", root, steps }).html;
-	const indexBefore = fs.existsSync(indexAbs) ? fs.readFileSync(indexAbs, "utf8") : null;
-	if (index !== indexBefore) {
-		changed.push({ file: "index.html", steps: ["index"] });
+	for (const file of GALLERY_PAGES) {
+		const filePath = path.join(root, file);
+		const before = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
+		if (before === null) total++;
+		const html = buildIndexHtml({ foundations: file === "foundations.html" });
+		const output = applyRuntimePipeline(html, { filePath, kind: "index", root, steps });
+		if (root === ROOT) assertFoundations(output, filePath);
+		if (output === before) continue;
+		changed.push({ file, steps: ["index"] });
 		byStep.index += 1;
-		if (write) fs.writeFileSync(indexAbs, index, "utf8");
+		if (write) fs.writeFileSync(filePath, output, "utf8");
 	}
-	const total = files.length + (indexBefore === null ? 1 : 0);
 	return { total, changed, byStep, write };
 }
 

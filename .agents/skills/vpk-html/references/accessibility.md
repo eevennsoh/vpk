@@ -40,19 +40,19 @@ console.log(document.querySelectorAll('[data-tip]:not([aria-label]):not(:has([ar
 | Mode ([story modes](story-modes.md)) | Hidden and inert |
 | --- | --- |
 | Page, X Threads | the Carousel and the Video panel |
-| Slides | the tick ruler and the Frames button |
+| Slides | the tick ruler |
 | Slides at every width, Video from 1024px | every chapter except the current one |
 | Video below 1024px | the reading column |
-| Closed Frames tray, closed preview | `inert` only; cards stay painted for the slide-out |
-| Every mode | the closed Notes panel; Download until the document is served over http(s); Publish to Gist until a VPK host answers |
+| Closed chapter preview | `inert` while the card fades out |
+| Every mode | Download until the document is served over http(s) |
 
-The Notes panel is a non-modal region: Notes carries `aria-expanded`, Escape inside the panel closes it and returns focus to Notes. Publish to Gist opens a modal `<dialog>`: Escape or Cancel closes it and focus returns to the button; errors show in place in a `role="alert"` line.
 
 ## Focus stays visible and stays put
 
 | Case | Rule |
 | --- | --- |
-| Focus ring | `outline: 2px solid var(--focus-ring); outline-offset: 3px` (2px offset on thumbnails), light and dark |
+| Story container | Keep the skip link targeting `main#content` with `tabindex="-1"`. Focus on this landmark must never draw a box around the whole page. |
+| Interactive controls | Keep visible keyboard focus in light and dark with `outline: 2px solid var(--focus-ring); outline-offset: 3px` (2px offset on thumbnails). |
 | Mode switch, scrolling | focus the pressed mode button with `{ preventScroll: true }`; programmatic scrolling keeps focus; links clear the pinned figure with `scroll-margin-block-start` |
 
 ## Reduced motion keeps every state and drops the movement

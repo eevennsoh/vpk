@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * screenshot: review captures at the contract viewport, plus 390 px mobile, in each requested
- * theme (ws6 §5.7, C14). Chromium launches the way gates.mjs and pdf.mjs do.
+ * theme (ws6 §5.7, C14). Chromium launches the same way as gates.mjs.
  *
  *   node scripts/build.mjs --screenshot <file> [--out <dir>] [--theme light|dark|both] [--viewport WxH]
  *

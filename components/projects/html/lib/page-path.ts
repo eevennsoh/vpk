@@ -10,7 +10,7 @@ const LOCAL_ARTIFACT_PATTERN = /^(?:artifacts\/vpk-html|output\/vpk-html[a-z0-9-
 type GalleryPageOptions = Readonly<{ allowLocal?: boolean }>;
 
 function isGalleryPage(page: string, { allowLocal = false }: GalleryPageOptions): boolean {
-	if (GALLERY_PAGE_PATTERN.test(page) || DEMO_PAGE_PATTERN.test(page)) {
+	if (page === "foundations.html" || GALLERY_PAGE_PATTERN.test(page) || DEMO_PAGE_PATTERN.test(page)) {
 		return true;
 	}
 	return allowLocal && page.startsWith(LOCAL_PAGE_PREFIX) && LOCAL_ARTIFACT_PATTERN.test(page.slice(LOCAL_PAGE_PREFIX.length));

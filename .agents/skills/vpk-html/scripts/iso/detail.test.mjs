@@ -76,7 +76,7 @@ test("emit: one path per detail role, legacy marks keep their exact path, dots a
 	assert.match(plateGroup, /data-vpk-iso-role="mark" d="[^"]*" stroke="[^"]*" stroke-width="1" stroke-dasharray="2 2"/);
 	for (const role of ["dot", "recess", "hatch"]) assert.equal((plateGroup.match(new RegExp(`data-vpk-iso-role="${role}"`, "g")) ?? []).length, 1, role);
 	assert.match(plateGroup, /data-vpk-iso-role="dot" d="(M[\d.-]+ [\d.-]+a[^Z]+Z){12}"/);
-	assert.match(plateGroup, /<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix\([^)]+\)" font-family="Geist Mono, monospace" font-size="2.5" fill="[^"]+">m 16 · k 3<\/text>/);
+	assert.match(plateGroup, /<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix\([^)]+\)" font-family="var\(--font-mono\)" font-size="2.5" fill="[^"]+">m 16 · k 3<\/text>/);
 	// The legacy mark is the same lineOnTop segment it always was.
 	const legacy = buildScene(brief([plate(), { ...dial(), marks: [[[0, 0], [8, 0]]] }]));
 	const markOf = s => /<g data-vpk-iso-part="dial"[\s\S]*?data-vpk-iso-role="mark" d="([^"]+)"/.exec(renderRegion(s))[1];

@@ -1,16 +1,13 @@
 #!/usr/bin/env node
 /*
  * vpk-html build/validate — Node port of kami's build.py, scoped to the
- * HTML-first output we ship. PDF is supported as an OPTIONAL, derived export
- * via headless Chromium (--pdf, see scripts/pdf.mjs) — never WeasyPrint/Python,
- * and it never changes the single-file HTML contract.
+ * single-file HTML output.
  *
  * Usage:
  *   node scripts/build.mjs --check-placeholders <file>
  *   node scripts/build.mjs --sync                  # check CSS token drift
  *   node scripts/build.mjs --check-evals           # eval corpus + catalog documentation health
  *   node scripts/build.mjs --verify <file>         # Playwright render + load check
- *   node scripts/build.mjs --pdf <file> [--out <f.pdf>]  # optional derived PDF export
  *   node scripts/build.mjs --github <file> [--repo owner/name] [--private] [--allow-local-paths]  # publish to GitHub Pages (runs the publish preflight)
  *   node scripts/build.mjs --doctor [--json] [--online] [--no-launch]   # environment + capability check
  *   node scripts/build.mjs --check-content <file.html|content.json> [<file.html>] [--json]   # contract + content IR + coverage
@@ -54,8 +51,13 @@ if (arg === "--check-placeholders") { args.mode = "placeholders"; args.file = ar
 		else if (arg === "--sync" || arg === "--check-theme") { args.mode = "sync"; }
 		else if (arg === "--write-styles" || arg === "--write-theme") { args.mode = "write-styles"; }
 		else if (arg === "--check-evals") { args.mode = "evals"; }
+		else if (arg === "--templates") {
+			args.mode = "templates";
+			if (argv[i + 1] && !argv[i + 1].startsWith("--")) args.file = argv[++i];
+		}
+		else if (arg === "--story") { args.mode = "story"; args.file = argv[++i]; }
+		else if (arg === "--twitter" && args.mode === "story") { /* buildStory reads the explicit flag. */ }
 		else if (arg === "--verify") { args.mode = "verify"; args.file = argv[++i]; }
-		else if (arg === "--pdf") { args.mode = "pdf"; args.file = argv[++i]; }
 		else if (arg === "--github") { args.mode = "github"; args.file = argv[++i]; }
 		else if (arg === "--refresh-library") { args.mode = "refresh-library"; }
 		else if (arg === "--check") { args.check = true; }
@@ -195,11 +197,12 @@ function help() {
 	console.log(`vpk-html build & verify
 
 Usage:
+  node scripts/build.mjs --templates [name] [--json]  # list chapter patterns or print a complete JSON starter
+  node scripts/build.mjs --story <story.json> --out <file.html> [--twitter]  # build from data with the shared reader
   node scripts/build.mjs --check-placeholders <file>
   node scripts/build.mjs --sync                    # check CSS token drift
   node scripts/build.mjs --check-evals
   node scripts/build.mjs --verify <file>
-  node scripts/build.mjs --pdf <file> [--out <file.pdf>]   # optional derived PDF export
   node scripts/build.mjs --github <file> [--repo owner/name] [--public|--private] [--allow-local-paths]   # publish index.html to GitHub Pages (runs the publish preflight)
   node scripts/build.mjs --doctor [--json] [--online] [--no-launch]   # environment + capability check
   node scripts/build.mjs --check-content <file.html|content.json> [<file.html>] [--json]   # contract + content IR + coverage
@@ -219,6 +222,22 @@ async function main() {
 	catch (error) { console.error(error.message); process.exitCode = 1; return; }
 
 	if (args.mode === "help" || args.mode === "default") return help();
+	if (args.mode === "templates") {
+		const { templates, templateStory } = await import("./story/templates.mjs");
+		const choices = templates.map(({ id, name, fields, use }) => ({ id, name, fields, use }));
+		if (args.file || args.json) console.log(JSON.stringify(args.file ? templateStory(args.file) : choices, null, 2));
+		else console.log(choices.map(item => `${item.id.padEnd(14)}${item.fields}`).join("\n") + "\nUse --templates <name> for a complete JSON starter.");
+		return;
+	}
+	if (args.mode === "story") {
+		if (!args.file || !args.out || !/\.html?$/i.test(args.out) || path.resolve(args.file) === path.resolve(args.out)) throw new Error("Use --story <story.json> --out <file.html>");
+		const { readStory } = await import("./story/templates.mjs");
+		const story = readStory(JSON.parse(fs.readFileSync(args.file, "utf8")));
+		const { buildStory } = await import("./story/build-story.mjs");
+		const { file, bytes } = await buildStory({ ...story, output: path.resolve(args.out) });
+		console.log(`Built ${path.relative(process.cwd(), file)} (${bytes} bytes)`);
+		return;
+	}
 	if (args.mode === "placeholders") {
 		const result = checkPlaceholders(args.file);
 		if (!result.ok) process.exitCode = 1;
@@ -257,18 +276,6 @@ async function main() {
 	if (args.mode === "verify") {
 		const result = await verify(args.file);
 		if (!result.ok) process.exitCode = 1;
-		return;
-	}
-	if (args.mode === "pdf") {
-		if (!args.file) { console.error("--pdf requires a file path"); process.exitCode = 1; return; }
-		const { exportPdf } = await import("./pdf.mjs");
-		const result = await exportPdf(args.file, args.out);
-		if (result.ok) {
-			console.log(`✓ ${path.relative(process.cwd(), result.out)} — ${(result.bytes / 1024).toFixed(0)} KB`);
-		} else {
-			console.error(`✗ PDF export produced an empty file: ${result.out}`);
-			process.exitCode = 1;
-		}
 		return;
 	}
 	if (args.mode === "github") {

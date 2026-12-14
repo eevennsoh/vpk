@@ -35,11 +35,11 @@ const record = (properties, required = []) => ({ type: "object", additionalPrope
 // A story shows one figure kind (buildStory() throws on a hero with step figures), so there is no "both".
 export const FIGURE_ENGINE_IDS = Object.freeze(["none", "iso-kit", "anatomy-hero"]);
 export const FIGURE_ROOT_ENGINES = Object.freeze(["static", "iso-kit", "anatomy-hero"]);
-export const BRIEF_FORMATS = Object.freeze(["html", "pdf", "github", "artifacts", "gist", "mp4"]);
+export const BRIEF_FORMATS = Object.freeze(["html", "github", "artifacts", "gist", "mp4"]);
 
 export const BRIEF_SCHEMA = deepFreeze(record({
 	reader_job: record({ quick_read: text(240), deep_audit: text(240) }, ["quick_read", "deep_audit"]),
-	formats: { type: "array", minItems: 1, maxItems: 6, items: choice(...BRIEF_FORMATS) },
+	formats: { type: "array", minItems: 1, maxItems: BRIEF_FORMATS.length, items: choice(...BRIEF_FORMATS) },
 	acceptance_checks: { type: "array", minItems: 1, maxItems: 100, items: text(240) },
 	audience: text(240),
 	length_target: text(120),

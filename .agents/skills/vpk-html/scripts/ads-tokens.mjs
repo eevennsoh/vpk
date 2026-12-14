@@ -16,6 +16,7 @@
  */
 
 import fs from "node:fs";
+import { neutralColors, stateColors } from "./interaction-states.mjs";
 import path from "node:path";
 import process from "node:process";
 import { createRequire } from "node:module";
@@ -24,6 +25,11 @@ import { resolveRepoRoot } from "./repo-root.mjs";
 
 const SKILL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TOKENS_FILE = path.join(SKILL_ROOT, "references", "tokens.json");
+
+const orangeAccent = Object.freeze({
+	light: "color.background.accent.orange.subtle",
+	dark: "color.background.accent.orange.bolder",
+});
 
 // role -> ADS token, grouped by role. This map is the only copy; references/production.md § Tokens describes it.
 export const ADS_TOKEN_MAP = Object.freeze({
@@ -69,7 +75,7 @@ export const ADS_TOKEN_MAP = Object.freeze({
 	pillFill: "color.background.neutral.bold",
 	pillFillHover: "color.background.neutral.bold.hovered",
 	searchBorder: "color.border.input",
-	searchFocus: "color.border.focused",
+	searchFocus: orangeAccent,
 	metaText: "color.text.subtlest",
 	reviewMeta: "color.text.subtlest",
 	// Heatmap: a neutral ramp that darkens towards the ink in light and lightens towards it in dark. Two quiet steps, then
@@ -81,7 +87,7 @@ export const ADS_TOKEN_MAP = Object.freeze({
 	heat2: "color.background.accent.gray.bolder.hovered",
 	heat3: "color.background.accent.gray.bolder.pressed",
 	heat4: "color.text.accent.gray.bolder",
-	// Links stay ink (underlined on hover/focus); the editorial identity keeps chrome grayscale.
+	// Interactive variants use the resolved accent and neutral surfaces.
 	link: "color.text",
 	linkPressed: "color.text",
 	selected: "color.background.selected",
@@ -96,7 +102,8 @@ export const ADS_TOKEN_MAP = Object.freeze({
 	collectionSoftware: "color.background.accent.blue.subtler",
 	collectionProduct: "color.background.accent.teal.subtler",
 	collectionService: "color.background.accent.magenta.subtler",
-	focusRing: "color.border.focused",
+	focusRing: orangeAccent,
+	dropTarget: "color.border.focused",
 	// Code.
 	codeSurface: "color.background.neutral",
 	codeInk: "color.text",
@@ -126,8 +133,8 @@ export const ADS_TOKEN_MAP = Object.freeze({
 // (tailwind-theme orange-300, #FCA700) in both themes with dark ink on it (AA). ADS names that hue `orange.subtle` in light
 // and `orange.bolder` in dark, so the map is per theme.
 export const ADS_ACCENT_MAP = Object.freeze({
-	light: Object.freeze({ accent: "color.background.accent.orange.subtle", ink: "color.text" }),
-	dark: Object.freeze({ accent: "color.background.accent.orange.bolder", ink: "color.text.inverse" }),
+	light: Object.freeze({ accent: orangeAccent.light, ink: "color.text" }),
+	dark: Object.freeze({ accent: orangeAccent.dark, ink: "color.text.inverse" }),
 });
 
 // The iso spectrum rays (scripts/iso/accent.mjs RAY): ADS icon accents red, green and blue, the same token names in both themes.
@@ -180,9 +187,7 @@ export function resolveAds(themes, map = ADS_TOKEN_MAP) {
 	return out;
 }
 
-// illAccent / illAccentInk are the iso accent pair, and illRayR / G / B the spectrum rays. They are not in the shared styles.css block (only figures that paint the
-// accent inline it, through iso/accent.mjs ACCENT_TOKENS_CSS), but tokens.json lists them so check-html accepts that block's
-// declarations as token values and --check can hold accent.mjs to ADS.
+// The shared stylesheet exposes the accent pair and the three spectrum rays in both themes.
 export async function buildTokensJson(themes) {
 	const resolved = resolveAds(themes);
 	const accent = resolveAds(themes, ADS_ACCENT_MAP);
@@ -190,6 +195,8 @@ export async function buildTokensJson(themes) {
 	const pair = theme => ({ illAccent: accent[theme].accent, illAccentInk: accent[theme].ink, illRayR: rays[theme].r, illRayG: rays[theme].g, illRayB: rays[theme].b });
 	const light = { ...resolved.light, ...pair("light"), shadow: "none" };
 	const dark = { ...resolved.dark, ...pair("dark"), shadow: "none" };
+	Object.assign(light, stateColors(light, false), neutralColors(light, false));
+	Object.assign(dark, stateColors(dark, true), neutralColors(dark, true));
 	return { semantic: { ...light }, light, dark };
 }
 

@@ -13,6 +13,12 @@ test("deep links open examples, figure assets and iso-kit collections; anything 
 	}
 });
 
+test("Foundations opens directly and mirrors the same page after gallery navigation", () => {
+	const src = resolveGalleryPageSrc("foundations.html");
+	assert.equal(src, "/api/vpk-html/foundations.html");
+	assert.equal(galleryHostUrl("http://localhost/html", galleryPageFromFramePath(src)), "/html?page=foundations.html");
+});
+
 test("local artifacts open only when the host allows them", () => {
 	const page = "local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html";
 	assert.equal(resolveGalleryPageSrc(page), VPK_HTML_INDEX_URL);

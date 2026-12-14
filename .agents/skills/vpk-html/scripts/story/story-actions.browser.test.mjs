@@ -1,10 +1,9 @@
-// Document actions and the Video panel in a real browser, on the kit's example story: the Notes panel follows the
-// current step however it moves (the player's seek and play included), reader-note saves reach a stubbed VPK host in
-// order, and Generate video exists only in a copy whose export island names an endpoint.
+// Document actions and Video on the example story.
 // Opt-in like the other browser suites (needs Playwright Chromium and the unsandboxed shell):
 //   VPK_HTML_BROWSER=1 node --test .agents/skills/vpk-html/scripts/story/story-actions.browser.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createServer } from 'node:http';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -36,349 +35,714 @@ async function open(target, url, setup) {
 	return { page, errors };
 }
 
-const notesState = page => page.evaluate(() => ({
-	index: window.__vpkStory.getState().index,
-	step: document.querySelector('[data-story-notes-step]').textContent,
-	count: document.querySelectorAll('[data-story-step]').length,
-}));
-const label = (index, count) => `${String(index + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')} · `;
+test('Share toggles on click, stays open on pointer leave and closes accessibly without keyboard motion', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const url = `${ORIGIN}/story.html`;
+		const { page, errors } = await open(browser, url, page => page.route(url, route => route.fulfill({ path: FILE })));
+		const share = page.getByRole('button', { name: 'Share' });
+		const menu = page.locator('#story-share-menu');
+		for (const [width, height] of [[1440, 900], [390, 844], [320, 640]]) {
+			await page.setViewportSize({ width, height });
+			await page.mouse.move(0, height - 1);
+			await share.hover();
+			assert.equal(await share.getAttribute('aria-expanded'), 'false');
+			assert.equal(await menu.isVisible(), false);
+			await share.click();
+			assert.equal(await share.getAttribute('aria-expanded'), 'true');
+			await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+			const geometry = await menu.evaluate(element => {
+				const box = element.getBoundingClientRect(), trigger = document.querySelector('[data-story-doc="share"]').getBoundingClientRect();
+				return { x: box.x, y: box.y, right: box.right, bottom: box.bottom, origin: getComputedStyle(element).transformOrigin, width: box.width, height: box.height, trigger: { x: trigger.x, y: trigger.y, right: trigger.right, bottom: trigger.bottom } };
+			});
+			assert.ok(geometry.x >= 0 && geometry.y >= 0 && geometry.right <= width && geometry.bottom <= height, `Share fits at ${width}px`);
+			assert.equal(geometry.origin, `${geometry.width}px ${width <= 760 ? 0 : geometry.height}px`);
+			await page.mouse.move(0, height - 1);
+			await menu.hover();
+			await share.click();
+			assert.equal(await share.getAttribute('aria-expanded'), 'false');
+			assert.equal(await menu.evaluate(element => element.inert), true);
+			await share.press('Enter');
+			assert.equal(await menu.evaluate(element => element.contains(document.activeElement)), true);
+			await page.keyboard.press('Escape');
+			assert.equal(await menu.evaluate(element => element.hidden && element.inert && element.getAttribute('aria-hidden') === 'true' && element.getAnimations().length === 0), true);
+			await share.focus();
+			await page.keyboard.press('ArrowDown');
+			assert.equal(await menu.evaluate(element => !element.hidden && !element.inert && element.getAnimations().length === 0 && element.contains(document.activeElement)), true);
+			await page.keyboard.press('Escape');
+			assert.equal(await share.evaluate(element => document.activeElement === element), true, 'keyboard dismissal restores focus');
+		}
+		await page.mouse.move(0, 600);
+		await share.click();
+		await page.mouse.move(0, 600);
+		await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+		assert.equal(await share.getAttribute('aria-expanded'), 'true', 'moving away leaves the menu open');
+		const reversal = await menu.evaluate(async element => {
+			const trigger = element.parentElement.querySelector('[data-story-doc="share"]');
+			const click = () => trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			click();
+			await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			const closing = { opacity: Number(getComputedStyle(element).opacity), inert: element.inert, hidden: element.hidden };
+			click();
+			const retargeted = Number(getComputedStyle(element).opacity);
+			await Promise.all(element.getAnimations().map(animation => animation.finished));
+			return { closing, retargeted, open: !element.hidden && !element.inert && Number(getComputedStyle(element).opacity) === 1 };
+		});
+		assert.ok(reversal.closing.inert && !reversal.closing.hidden, 'the exit becomes inert before its visual transition completes');
+		assert.ok(Math.abs(reversal.retargeted - reversal.closing.opacity) < 0.01, 'a reversal retains the displayed opacity');
+		assert.ok(reversal.open);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		assert.equal(await menu.evaluate(element => getComputedStyle(element).transform), 'none');
+		assert.deepEqual(errors, []);
+	});
+});
 
-test('the Notes panel follows the player’s seek() and play() across chapters in Page and Slides', { skip, timeout: 120000 }, async t => {
+test('touch has no hover tips and mode changes retain one time with motion only for pointer activation', { skip, timeout: 30000 }, async () => {
 	await withBrowser(async browser => {
 		const { page, errors } = await open(browser, `file://${FILE}`);
-		const times = await page.evaluate(() => JSON.parse(document.querySelector('[data-story-player-model]').textContent).states.map(state => state.time));
-		await page.evaluate(() => document.querySelector('button[data-story-doc="notes"]').click());
-		for (const mode of ['page', 'carousel']) {
-			await t.test(mode, async () => {
-				await page.evaluate(mode => { window.__vpkStoryPlayer.pause(); window.__vpkStory.setMode(mode); }, mode);
-				for (const index of [2, times.length - 1, 1]) {
-					// Halfway into the chapter: a scrub lands inside a chapter, not on its first frame.
-					const time = times[index] + ((times[index + 1] ?? times[index] + 2) - times[index]) / 2;
-					await page.evaluate(time => window.__vpkStoryPlayer.seek(time), time);
-					const sought = await notesState(page);
-					assert.equal(sought.index, index, `${mode}: seek(${time}) moves the story to step ${index + 1}`);
-					assert.ok(sought.step.startsWith(label(index, sought.count)), `${mode}: after seek(${time}) the panel reads ${sought.step}`);
+		await page.evaluate(() => window.__vpkStoryPlayer.seek(1.25));
+		await page.locator('button[data-story-mode="carousel"]').click();
+		const pointer = await page.evaluate(() => ({ time: window.__vpkStoryPlayer.getState().time, animations: document.getAnimations().filter(animation => animation.id === 'story-mode-bridge').length }));
+		assert.equal(pointer.time, 1.25);
+		assert.ok(pointer.animations > 0, 'pointer switching bridges changed content surfaces');
+		await page.locator('button[data-story-mode="theater"]').focus();
+		await page.keyboard.press('Enter');
+		assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.id === 'story-mode-bridge').length), 0, 'keyboard switching is immediate');
+		assert.equal(await page.evaluate(() => window.__vpkStoryPlayer.getState().time), 1.25);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.locator('button[data-story-mode="carousel"]').click();
+		assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.id === 'story-mode-bridge').length), 0);
+		assert.deepEqual(errors, []);
+		const url = `${ORIGIN}/touch.html`;
+		const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+		await touch.route(url, route => route.fulfill({ path: FILE }));
+		await touch.goto(url);
+		await touch.waitForFunction(() => window.__vpkStoryPlayer && document.querySelector('[data-vpk-story]')?.dataset.storyActionsMounted);
+		await touch.getByRole('button', { name: 'Share' }).tap();
+		const tips = await touch.locator('[data-tip]').evaluateAll(elements => elements.map(element => Number(getComputedStyle(element, '::after').opacity)));
+		assert.ok(tips.every(opacity => opacity === 0), 'touch does not trigger hover-only tooltip presentation');
+		assert.equal(await touch.locator('#story-share-menu').evaluate(element => !element.hidden && !element.inert), true, 'a touch tap still opens Share');
+		await touch.touchscreen.tap(5, 600);
+		assert.equal(await touch.locator('#story-share-menu').evaluate(element => element.inert && element.getAttribute('aria-hidden') === 'true'), true, 'outside touch removes menu access immediately');
+		await touch.close();
+	});
+});
+
+test('compact Video timestamps keep exact endpoints while hiding colliding intermediate labels', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const html = fs.readFileSync(FILE, 'utf8').replace(/(<script type="application\/json" data-story-player-model>)([\s\S]*?)(<\/script>)/, (match, start, content, end) => `${start}${JSON.stringify({ ...JSON.parse(content), duration: 39, playbackRate: 1 })}${end}`);
+		const url = `${ORIGIN}/long-story.html`;
+		const { page, errors } = await open(browser, url, page => page.route(url, route => route.fulfill({ contentType: 'text/html', body: html })));
+		await page.evaluate(() => window.__vpkStory.setMode('theater'));
+		for (const width of [1440, 1110, 390, 320]) {
+			await page.setViewportSize({ width, height: 844 });
+			await page.waitForFunction(width => {
+				const ruler = document.querySelector('.story-timeline-ruler').getBoundingClientRect();
+				const labels = [...document.querySelectorAll('.story-timeline-timestamp')].filter(label => getComputedStyle(label).visibility !== 'hidden');
+				if (innerWidth !== width || labels[0]?.textContent !== '0:00' || labels.at(-1)?.textContent !== '0:39' || width <= 390 && labels.length >= 9) return false;
+				const startGap = labels[0].getBoundingClientRect().left - ruler.left, endGap = ruler.right - labels.at(-1).getBoundingClientRect().right;
+				return startGap >= -0.5 && startGap <= 11 && endGap >= -0.5 && endGap <= 11
+					&& labels.every((label, index) => index === 0 || label.getBoundingClientRect().left - labels[index - 1].getBoundingClientRect().right >= 11);
+			}, width);
+			const labels = await page.locator('.story-timeline-timestamp').evaluateAll(elements => elements.filter(element => getComputedStyle(element).visibility !== 'hidden').map(element => element.textContent));
+			assert.equal(labels[0], '0:00');
+			assert.equal(labels.at(-1), '0:39');
+			if (width <= 390) assert.ok(labels.length < 9, 'the narrow ruler thins labels');
+		}
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('the chapter picker preserves pointer motion, immediate keyboard selection and reduced-motion access', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		const trigger = page.getByRole('button', { name: 'Chapters', exact: true });
+		const chapters = page.locator('#story-chapters');
+		const { inlineIcon } = await import('../icons.mjs');
+		const expected = await page.evaluate(icon => new DOMParser().parseFromString(icon, 'text/html').querySelector('svg').innerHTML, inlineIcon('grid'));
+		assert.equal(await trigger.locator('svg').innerHTML(), expected, 'the original grid glyph opens the chapter index');
+		assert.equal(await page.locator('.story-chapter-bar').count(), 0);
+		await trigger.focus();
+		const focus = await page.evaluate(() => {
+			const probe = document.createElement('span');
+			probe.style.color = 'var(--neutral-focus)';
+			document.body.append(probe);
+			const color = getComputedStyle(probe).color;
+			probe.remove();
+			return color;
+		});
+		assert.equal(await trigger.evaluate(element => getComputedStyle(element).outlineColor), focus);
+		await page.keyboard.press('ArrowDown');
+		assert.equal(await chapters.evaluate(element => element.matches(':popover-open') && element.contains(document.activeElement)), true);
+		assert.equal(await chapters.evaluate(element => element.getAnimations({ subtree: true }).length), 0, 'keyboard opens the picker at its settled geometry');
+		assert.equal(await chapters.evaluate(() => getComputedStyle(document.activeElement).outlineColor), focus);
+		await page.keyboard.press('End');
+		await page.keyboard.press('Enter');
+		const last = await page.evaluate(() => window.__vpkStory.getState().stepCount - 1);
+		assert.equal(await page.evaluate(() => window.__vpkStory.getState().index), last);
+		assert.equal(await page.evaluate(() => window.__vpkStoryPlayer.getState().transitioning), false);
+		assert.equal(await chapters.evaluate(element => element.matches(':popover-open')), false);
+		assert.equal(await trigger.evaluate(element => document.activeElement === element), true, 'selection returns focus to the trigger');
+		await trigger.click();
+		const reference = await chapters.evaluate(async element => {
+			const animations = element.getAnimations();
+			const sample = fraction => {
+				for (const animation of animations) {
+					animation.pause();
+					animation.currentTime = animation.effect.getTiming().duration * fraction;
 				}
-				await page.evaluate(time => window.__vpkStoryPlayer.seek(time - 0.3), times[2]);
-				await page.evaluate(() => window.__vpkStoryPlayer.play());
-				await page.waitForFunction(() => window.__vpkStory.getState().index === 2, null, { timeout: 5000 });
-				const played = await notesState(page);
-				await page.evaluate(() => window.__vpkStoryPlayer.pause());
-				assert.ok(played.step.startsWith(label(2, played.count)), `${mode}: play() into step 3 moves the panel (${played.step})`);
-			});
-		}
-		assert.deepEqual(errors, []);
-	});
-});
-
-// A stub VPK host for the reader-note tests. Its notes route follows the backend's rule (backend/routes/vpk-html.js):
-// it keeps the highest revision, refuses a PUT without a positive integer revision, and answers what it holds. Every
-// PUT is recorded. `hold(n)` keeps the nth PUT from landing until its release is called; `{ answer: true }` lets it
-// land and holds only its answer; `{ method: 'GET' }` holds the nth GET's answer. `fail(n)` aborts the nth PUT unlanded;
-// `downUntilGet()` aborts every PUT until the next GET (a keepalive PUT sent at unload may bypass the page's routing,
-// so a test cannot count on its order).
-function stubHost(html, { notes = '', revision = 0 } = {}) {
-	const host = { notes, revision, puts: [], gets: 0, holds: new Map(), failures: new Set(), landed: [] };
-	host.hold = (order, { method = 'PUT', answer = false } = {}) => {
-		let release;
-		host.holds.set(`${method}:${order}`, { answer, held: new Promise(resolve => { release = resolve; }) });
-		return release;
-	};
-	host.fail = order => host.failures.add(order);
-	host.downUntilGet = () => { host.down = true; };
-	host.route = async route => {
-		const request = route.request();
-		const url = new URL(request.url());
-		if (url.pathname === `/api/vpk-html/${HOST_PAGE}`) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
-		if (url.pathname === '/api/vpk-html/notes' && url.searchParams.get('page') === HOST_PAGE) {
-			if (request.method() === 'GET') {
-				host.gets += 1;
-				host.down = false;
-				await host.holds.get(`GET:${host.gets}`)?.held;
-				return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ notes: host.notes, revision: host.revision }) }).catch(() => {});
+				return { box: element.getBoundingClientRect(), opacity: Number(getComputedStyle(element).opacity) };
+			};
+			const start = sample(0);
+			const halfway = sample(.5);
+			for (const animation of animations) animation.finish();
+			await Promise.all(animations.map(animation => animation.finished));
+			const pane = getComputedStyle(element);
+			const list = element.querySelector('.story-chapter-list');
+			const box = element.getBoundingClientRect();
+			const trigger = document.querySelector('.story-chapter-trigger').getBoundingClientRect();
+			const preview = getComputedStyle(document.querySelector('.story-context-surface'));
+			return {
+				aligned: Math.abs(box.top + box.bottom - trigger.top - trigger.bottom) < 1 && box.right < trigger.left,
+				growsLeft: start.box.left > halfway.box.left && halfway.box.left > box.left,
+				anchored: [start.box, halfway.box].every(frame => Math.abs(frame.right - box.right) < .1 &&
+					Math.abs(frame.top + frame.bottom - box.top - box.bottom) < .1),
+				easesOut: halfway.box.width - start.box.width > box.width - halfway.box.width,
+				inSync: Math.abs(halfway.opacity - (halfway.box.width - start.box.width) / (box.width - start.box.width)) < .01,
+				padding: [list.firstElementChild.getBoundingClientRect().top - box.top, box.bottom - list.lastElementChild.getBoundingClientRect().bottom],
+				shadow: pane.boxShadow !== 'none' && pane.boxShadow === preview.boxShadow,
+				bounded: box.width <= 380 && element.scrollHeight === element.clientHeight,
+			};
+		});
+		assert.deepEqual(reference, {
+			aligned: true, growsLeft: true, anchored: true, easesOut: true, inSync: true,
+			padding: [8, 8], shadow: true, bounded: true,
+		});
+		const reversal = await chapters.evaluate(element => {
+			element.hidePopover();
+			for (const animation of element.getAnimations()) {
+				animation.pause();
+				animation.currentTime = animation.effect.getTiming().duration / 4;
 			}
-			const { notes, revision } = JSON.parse(request.postData());
-			const order = host.puts.push({ notes, revision });
-			if (host.down || host.failures.has(order)) return route.abort().catch(() => {});
-			const hold = host.holds.get(`PUT:${order}`);
-			if (hold && !hold.answer) await hold.held;
-			let status = 200, answer;
-			if (!Number.isSafeInteger(revision) || revision < 1) { status = 400; answer = { error: 'revision must be a positive integer' }; }
-			else if (revision < host.revision || (revision === host.revision && notes !== host.notes)) answer = { stored: false, notes: host.notes, revision: host.revision };
-			else { host.notes = notes; host.revision = revision; answer = { stored: true, notes, revision }; }
-			host.landed.push(order);
-			if (hold?.answer) await hold.held;
-			// The page that sent a held PUT may be gone by now; its answer then goes nowhere.
-			return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(answer) }).catch(() => {});
+			const closing = Number(getComputedStyle(element).opacity);
+			const left = element.getBoundingClientRect().left;
+			element.showPopover();
+			return {
+				fading: closing > 0 && closing < 1,
+				continuous: Math.abs(Number(getComputedStyle(element).opacity) - closing) < .01 &&
+					Math.abs(element.getBoundingClientRect().left - left) < .1,
+			};
+		});
+		assert.deepEqual(reversal, { fading: true, continuous: true });
+		await chapters.locator('[data-story-jump="0"]').click();
+		await page.waitForFunction(() => !window.__vpkStoryPlayer.getState().transitioning);
+		assert.equal(await page.evaluate(() => window.__vpkStory.getState().index), 0);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await trigger.click();
+		assert.equal(await chapters.evaluate(element => getComputedStyle(element).transform), 'none');
+		assert.equal(await chapters.evaluate(element => element.getAnimations({ subtree: true }).length), 0);
+		await page.keyboard.press('Escape');
+		assert.equal(await chapters.evaluate(element => element.matches(':popover-open')), false);
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('story links and menu items inherit the shared feedback timings', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const url = `${ORIGIN}/feedback.html`;
+		const { page, errors } = await open(browser, url, page => page.route(url, route => route.fulfill({ path: FILE })));
+		const timings = await page.evaluate(() => {
+			const normal = document.createElement('button');
+			normal.textContent = 'Test button'; document.body.append(normal);
+			const smart = document.createElement('a');
+			smart.className = 'story-smart-link'; smart.href = '#'; smart.textContent = 'Test source'; document.body.append(smart);
+			const targets = [smart, normal, document.querySelector('[data-share-html]')];
+			const results = targets.map(element => {
+				const style = getComputedStyle(element), properties = style.transitionProperty.split(', '), durations = style.transitionDuration.split(', ');
+				return Object.fromEntries(properties.map((property, index) => [property, durations[index % durations.length]]));
+			});
+			normal.remove();
+			smart.remove();
+			return results;
+		});
+		for (const timing of timings) {
+			assert.equal(timing['background-color'], '0.1s');
+			assert.equal(timing.opacity, '0.14s');
 		}
-		return route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"Not found"}' });
-	};
-	return host;
-}
-const until = (check, what, timeout = 10000) => new Promise((resolve, reject) => {
-	const started = Date.now();
-	const poll = () => (check() ? resolve() : Date.now() - started > timeout ? reject(new Error(`timed out waiting for ${what}`)) : setTimeout(poll, 10));
-	poll();
-});
-const hostAnswered = page => page.waitForFunction(() => !document.querySelector('button[data-story-doc="publish"]').hidden);
-const openHosted = async (target, host, { setup, answered = true } = {}) => {
-	const opened = await open(target, `${ORIGIN}/api/vpk-html/${HOST_PAGE}`, async page => { await setup?.(page); await page.route(`${ORIGIN}/**`, host.route); });
-	if (answered) await hostAnswered(opened.page);
-	await opened.page.evaluate(() => document.querySelector('button[data-story-doc="notes"]').click());
-	return opened;
-};
-const reloadHosted = async page => {
-	await page.reload();
-	await page.waitForFunction(() => window.__vpkStory && document.querySelector('[data-vpk-story]')?.dataset.storyActionsMounted);
-	await hostAnswered(page);
-};
-const boxText = page => page.evaluate(() => document.querySelector('[data-story-notes-mine]').value);
-const settleFor = ms => new Promise(resolve => setTimeout(resolve, ms));
-const typeNotes = (page, text, { blur = true } = {}) => page.evaluate(({ text, blur }) => {
-	const mine = document.querySelector('[data-story-notes-mine]');
-	mine.value = text;
-	mine.dispatchEvent(new Event('input', { bubbles: true }));
-	if (blur) mine.dispatchEvent(new Event('blur'));
-}, { text, blur });
-const localNotes = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), `vpk-html:notes:${HOST_PAGE}`);
-// Another tab's write reaches this tab's renderer asynchronously, queued behind whatever task it is running, and a scripted
-// edit can run before it lands; a test whose second tab edits on top of the first tab's entry waits until it can read it.
-const seesStoredRevision = (page, revision) => page.waitForFunction(({ key, revision }) => JSON.parse(localStorage.getItem(key))?.revision === revision, { key: `vpk-html:notes:${HOST_PAGE}`, revision });
-const notesStatusText = page => page.evaluate(() => document.querySelector('[data-story-notes-status]').textContent);
-
-test('reader-note saves reach the host in order, so the server ends with the latest text', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const releaseFirst = host.hold(1);
-		const { page, errors } = await openHosted(browser, host);
-		await typeNotes(page, 'First draft');
-		await until(() => host.puts.length === 1, 'the first PUT');
-		await typeNotes(page, 'Second draft');
-		// Give an unserialized second PUT time to overtake the held first one before releasing it.
-		await new Promise(resolve => setTimeout(resolve, 300));
-		releaseFirst();
-		await page.waitForFunction(() => document.querySelector('[data-story-notes-status]').textContent === 'Saved to VPK and this browser');
-		assert.equal(host.notes, 'Second draft', `the server ends with the latest text (PUTs: ${JSON.stringify(host.puts)})`);
-		assert.deepEqual(host.puts.map(put => put.notes), ['First draft', 'Second draft'], 'one PUT at a time, in typing order');
-		assert.ok(host.puts[1].revision > host.puts[0].revision, 'each edit takes a higher revision');
-		assert.deepEqual(await localNotes(page), { text: 'Second draft', revision: host.puts[1].revision, synced: true }, 'synced only for the text the server stored');
 		assert.deepEqual(errors, []);
 	});
 });
 
-test('a save still in flight at reload cannot replace the text typed after it', { skip, timeout: 60000 }, async () => {
+test('chapter preview position follows the spring directly while pointer exit retains its short fade', { skip, timeout: 30000 }, async () => {
 	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const releaseA = host.hold(1);
-		const { page, errors } = await openHosted(browser, host);
-		await typeNotes(page, 'Draft A');
-		await until(() => host.puts.length === 1, 'PUT A');
-		// B waits behind A within the page, so the reload's keepalive PUT is the only way it leaves.
-		await typeNotes(page, 'Draft B');
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		await page.locator('.story-timeline-ruler').hover();
+		await page.waitForFunction(() => getComputedStyle(document.querySelector('.story-context-surface')).opacity === '1');
+		assert.equal(await page.locator('.story-chapter-context').evaluate(element => getComputedStyle(element).transitionProperty.includes('transform')), false, 'the spring-controlled outer position has no CSS transform lag');
+		await page.mouse.move(0, 0);
+		const closing = await page.locator('.story-chapter-context').evaluate(element => ({ inert: element.inert, hidden: element.getAttribute('aria-hidden'), duration: getComputedStyle(element.querySelector('.story-context-surface')).transitionDuration }));
+		assert.equal(closing.inert, true);
+		assert.equal(closing.hidden, 'true');
+		assert.equal(closing.duration, '0.12s, 0.12s', 'restoring the current chapter does not erase the hover exit');
+		await page.locator('#story-player-timeline').focus();
+		assert.equal(await page.locator('.story-context-surface').evaluate(element => getComputedStyle(element).transitionDuration), '0s', 'keyboard focus presents the preview immediately');
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('vertical chapter ticks stay centred in the viewport independently of the top and bottom controls', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		for (const [width, height] of [[1440, 900], [1024, 620], [761, 844]]) {
+			await page.setViewportSize({ width, height });
+			for (const extra of [false, true]) {
+				const result = await page.evaluate(async extra => {
+					const top = document.querySelector('.story-tools');
+					const bottom = document.querySelector('.story-rail-tools');
+					document.querySelectorAll('[data-test-extra]').forEach(item => item.remove());
+					if (extra) {
+						for (const parent of [top, bottom]) {
+							const item = document.createElement('button');
+							item.dataset.testExtra = '';
+							item.style.height = parent === top ? '44px' : '84px';
+							parent.append(item);
+						}
+					}
+					await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+					const ticks = document.querySelectorAll('.story-timeline-tick');
+					const first = ticks[0].getBoundingClientRect();
+					const last = ticks[ticks.length - 1].getBoundingClientRect();
+					const tools = bottom.getBoundingClientRect();
+					const picker = document.querySelector('.story-chapter-trigger').getBoundingClientRect();
+					return {
+						gap: parseFloat(getComputedStyle(document.querySelector('#story-player-controls')).getPropertyValue('--story-tick-gap')),
+						centre: (first.top + last.bottom) / 2, toolsTop: tools.top, toolsBottom: tools.bottom,
+						aligned: Math.abs((first.left + first.right - picker.left - picker.right) / 2) <= 0.5,
+						belowTicks: picker.top > last.bottom && picker.bottom < tools.top,
+						toolGap: tools.top - picker.bottom,
+					};
+				}, extra);
+				assert.equal(result.gap % 2, 0);
+				assert.equal(result.toolGap % 2, 0);
+				assert.ok(Math.abs(result.centre - height / 2) <= 0.5, JSON.stringify({ width, height, extra, result }));
+				assert.ok(result.aligned && result.belowTicks && result.toolsBottom <= height && result.toolsBottom >= height - 48, JSON.stringify(result));
+			}
+		}
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('Chapters opens a text index on activation, selects a step and yields to other modes', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const url = `${ORIGIN}/story.html`;
+		const { page, errors } = await open(browser, url, page => page.route(url, route => route.fulfill({ path: FILE })));
+		const trigger = page.getByRole('button', { name: 'Chapters', exact: true });
+		const panel = page.getByRole('navigation', { name: 'Chapter index' });
+		const entries = panel.getByRole('button');
+		const titles = await page.locator('[data-story-step] h2').allTextContents();
+		await trigger.hover();
+		assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+		await trigger.click();
+		await panel.waitFor();
+		await entries.first().waitFor();
+		const surfaces = await page.evaluate(() => ['#story-chapters', '.story-context-surface', '#story-share-menu'].map(selector => {
+			const style = getComputedStyle(document.querySelector(selector));
+			return [style.borderRadius, style.padding, style.boxShadow];
+		}));
+		for (const surface of surfaces) assert.deepEqual(surface, ['14px', '8px', surfaces[1][2]]);
+		assert.deepEqual(await entries.locator('span:last-child').allTextContents(), titles);
+		assert.equal(await entries.first().getAttribute('aria-current'), 'step');
+		await page.locator('.story-timeline-ruler').hover();
+		assert.equal(await page.locator('#story-player-controls').getAttribute('data-context-visible'), 'false');
+		await page.getByRole('button', { name: 'Share' }).hover();
+		assert.equal(await page.getByRole('button', { name: 'Share' }).getAttribute('aria-expanded'), 'false');
+		await entries.nth(2).click();
+		assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+		await page.waitForFunction(() => window.__vpkStory.getState().index === 2 && window.__vpkStoryPlayer.getState().selectedIndex === 2);
+		await trigger.press('Enter');
+		await panel.locator('[aria-current="step"]:focus').waitFor();
+		assert.equal(await panel.locator(':focus span:first-child').innerText(), '1.3');
+		await page.keyboard.press('End');
+		assert.ok(await entries.last().evaluate(item => item === document.activeElement));
+		await page.keyboard.press('ArrowDown');
+		assert.ok(await entries.first().evaluate(item => item === document.activeElement));
+		await page.keyboard.press('Escape');
+		assert.ok(await trigger.evaluate(item => item === document.activeElement));
+		assert.equal(await page.evaluate(() => window.__vpkStory.getState().index), 2);
+		await page.setViewportSize({ width: 1024, height: 320 });
 		await page.reload();
-		await page.waitForFunction(() => window.__vpkStory && document.querySelector('[data-vpk-story]')?.dataset.storyActionsMounted && !document.querySelector('button[data-story-doc="publish"]').hidden);
-		await until(() => host.notes === 'Draft B', 'the keepalive PUT to store B');
-		await page.waitForFunction(key => JSON.parse(localStorage.getItem(key))?.synced === true, `vpk-html:notes:${HOST_PAGE}`);
-		releaseA();
-		await until(() => host.landed.includes(1), 'PUT A to land');
-		assert.equal(host.notes, 'Draft B', `the late save does not replace the newer one (PUTs: ${JSON.stringify(host.puts)})`);
-		await page.reload();
-		await page.waitForFunction(() => window.__vpkStory && document.querySelector('[data-vpk-story]')?.dataset.storyActionsMounted && !document.querySelector('button[data-story-doc="publish"]').hidden);
-		assert.equal(await page.evaluate(() => document.querySelector('[data-story-notes-mine]').value), 'Draft B', 'after another reload the box shows B');
-		assert.equal(host.notes, 'Draft B', 'the host holds B');
-		assert.deepEqual(errors, []);
-	});
-});
-
-test('the notes status never reads Saved while the box holds text the host has not acknowledged', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const releaseA = host.hold(1);
-		const releaseB = host.hold(2);
-		const { page, errors } = await openHosted(browser, host);
-		// Record the box's text every time the status changes.
-		await page.evaluate(() => {
-			const status = document.querySelector('[data-story-notes-status]');
-			const mine = document.querySelector('[data-story-notes-mine]');
-			window.__notesLog = [];
-			new MutationObserver(() => window.__notesLog.push({ status: status.textContent, box: mine.value })).observe(status, { childList: true, characterData: true, subtree: true });
+		await page.waitForFunction(() => window.__vpkStoryPlayer && document.querySelector('[data-vpk-theme-toggle]'));
+		await trigger.click();
+		await panel.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+		await panel.evaluate(element => {
+			const list = element.querySelector('.story-chapter-list');
+			list.append(...Array.from(list.children, entry => entry.cloneNode(true)));
 		});
-		await typeNotes(page, 'Draft A');
-		await until(() => host.puts.length === 1, 'PUT A');
-		// B is typed while A is in flight and still waits on its debounce when A is acknowledged.
-		await typeNotes(page, 'Draft B', { blur: false });
-		releaseA();
-		await until(() => host.landed.includes(1), 'PUT A to land');
-		await until(() => host.puts.length === 2, 'PUT B after its debounce');
-		await new Promise(resolve => setTimeout(resolve, 100));
-		assert.notEqual(await notesStatusText(page), 'Saved to VPK and this browser', 'B is not acknowledged yet');
-		const beforeB = await page.evaluate(() => window.__notesLog.slice());
-		assert.deepEqual(beforeB.filter(entry => entry.status === 'Saved to VPK and this browser'), [], `no Saved while the box held unacknowledged text (${JSON.stringify(beforeB)})`);
-		assert.equal((await localNotes(page)).synced, false);
-		releaseB();
-		await page.waitForFunction(() => document.querySelector('[data-story-notes-status]').textContent === 'Saved to VPK and this browser');
-		assert.deepEqual(await localNotes(page), { text: 'Draft B', revision: host.revision, synced: true });
-		assert.deepEqual(errors, []);
-	});
-});
-
-const statusIs = (page, text) => page.waitForFunction(text => document.querySelector('[data-story-notes-status]').textContent === text, text);
-const SAVED = 'Saved to VPK and this browser';
-const SUPERSEDED = 'The host has newer notes. Yours are kept in this browser only.';
-
-test('R5d: two tabs that load with empty storage show the host’s notes and upload nothing', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'), { notes: 'O', revision: 1 });
-		const context = await browser.newContext(PAGE_OPTIONS);
-		// Tab A loads first with empty storage; its GET answers only after tab B's GET has written the cache.
-		const releaseA = host.hold(1, { method: 'GET' });
-		const a = await openHosted(context, host, { answered: false });
-		const b = await openHosted(context, host);
-		assert.deepEqual(await localNotes(b.page), { text: 'O', revision: 1, synced: true });
-		releaseA();
-		await hostAnswered(a.page);
-		await settleFor(900);
-		assert.deepEqual(host.puts, [], 'neither tab uploads anything');
-		assert.deepEqual([host.notes, host.revision], ['O', 1]);
-		assert.deepEqual([await boxText(a.page), await boxText(b.page)], ['O', 'O']);
-		assert.deepEqual([...a.errors, ...b.errors], []);
-	});
-});
-
-test('R3: an acknowledgement never overwrites another tab’s newer entry in storage', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const context = await browser.newContext(PAGE_OPTIONS);
-		const a = await openHosted(context, host);
-		const b = await openHosted(context, host);
-		await typeNotes(a.page, 'A1');
-		await statusIs(a.page, SAVED);
-		const releaseAnswer = host.hold(2, { answer: true });
-		await typeNotes(a.page, 'A');
-		await until(() => host.landed.includes(2), 'A at 2 to land');
-		await seesStoredRevision(b.page, 2);
-		await typeNotes(b.page, 'B');
-		await statusIs(b.page, SAVED);
-		assert.deepEqual(host.puts.at(-1), { notes: 'B', revision: 3 }, 'tab B takes the revision above storage');
-		releaseAnswer();
-		await statusIs(a.page, 'Saved to VPK');
-		assert.deepEqual(await localNotes(a.page), { text: 'B', revision: 3, synced: true }, 'storage still holds B at 3');
-		assert.deepEqual([...a.errors, ...b.errors], []);
-	});
-});
-
-test('R4: a save another tab superseded stays in its box and is not resent', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const context = await browser.newContext(PAGE_OPTIONS);
-		const a = await openHosted(context, host);
-		const b = await openHosted(context, host);
-		await typeNotes(a.page, 'A1');
-		await statusIs(a.page, SAVED);
-		const releaseA = host.hold(2);
-		await typeNotes(a.page, 'A');
-		await until(() => host.puts.length === 2, 'PUT A at 2');
-		await seesStoredRevision(b.page, 2);
-		await typeNotes(b.page, 'B');
-		await until(() => host.notes === 'B', 'B at 3 to be stored');
-		releaseA();
-		await statusIs(a.page, 'The host has newer notes. Yours are only in this box.');
-		await settleFor(900);
-		assert.deepEqual(host.puts.map(put => `${put.notes}@${put.revision}`), ['A1@1', 'A@2', 'B@3'], 'A is refused and not resent');
-		assert.deepEqual([host.notes, host.revision], ['B', 3]);
-		assert.deepEqual(await localNotes(a.page), { text: 'B', revision: 3, synced: true });
-		assert.equal(await boxText(a.page), 'A', 'the superseded text stays in its box');
-		assert.deepEqual([...a.errors, ...b.errors], []);
-	});
-});
-
-test('R4: a superseded draft sends exactly one PUT, and the reader’s next edit is stored above the host', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const { page, errors } = await openHosted(browser, host);
-		// Another browser saves after this page loaded.
-		Object.assign(host, { notes: 'Other', revision: 5 });
-		await typeNotes(page, 'Mine');
-		await statusIs(page, SUPERSEDED);
-		await page.evaluate(() => document.querySelector('[data-story-notes-mine]').dispatchEvent(new Event('blur')));
-		await page.evaluate(() => document.querySelector('[data-story-notes-close]').click());
-		await settleFor(900);
-		assert.deepEqual(host.puts, [{ notes: 'Mine', revision: 1 }], 'one PUT, never resent');
-		assert.equal(await notesStatusText(page), SUPERSEDED);
-		assert.deepEqual(await localNotes(page), { text: 'Mine', revision: 1, synced: false });
-		await page.evaluate(() => document.querySelector('button[data-story-doc="notes"]').click());
-		await typeNotes(page, 'Mine, again');
-		await statusIs(page, SAVED);
-		assert.deepEqual([host.notes, host.revision], ['Mine, again', 6]);
-		assert.deepEqual(errors, []);
-	});
-});
-
-test('R5b: an unsynced draft above the host goes as it is, even with the host’s text, so a late lower save is refused', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'), { notes: 'O', revision: 1 });
-		const { page } = await openHosted(browser, host);
-		const releaseA = host.hold(1);
-		await typeNotes(page, 'A');
-		await until(() => host.puts.length === 1, 'PUT A at 2');
-		await typeNotes(page, 'O');
-		// The keepalive PUT of O at 3 fails as the page unloads; A at 2 is still held.
-		host.downUntilGet();
-		await reloadHosted(page);
-		await until(() => host.revision === 3, 'O at 3 to be stored');
-		await page.waitForFunction(key => JSON.parse(localStorage.getItem(key))?.synced === true, `vpk-html:notes:${HOST_PAGE}`);
-		releaseA();
-		await until(() => host.landed.includes(1), 'A at 2 to land');
-		assert.deepEqual([host.notes, host.revision], ['O', 3], `A is refused (PUTs: ${JSON.stringify(host.puts)})`);
-		assert.deepEqual(host.puts.filter(put => put.notes === 'A'), [{ notes: 'A', revision: 2 }], 'A is never resent');
-		assert.deepEqual(host.puts.at(-1), { notes: 'O', revision: 3 }, 'the load sends O at its own revision');
-		await reloadHosted(page);
-		assert.equal(await boxText(page), 'O');
-	});
-});
-
-test('R7: a page restored from the back/forward cache sends a draft whose keepalive PUT failed', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const { page } = await openHosted(browser, host);
-		host.fail(1);
-		await typeNotes(page, 'Draft', { blur: false });
-		await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-		await until(() => host.puts.length === 1, 'the keepalive PUT');
-		await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
-		await statusIs(page, SAVED);
-		assert.deepEqual(host.puts, [{ notes: 'Draft', revision: 1 }, { notes: 'Draft', revision: 1 }], 'sent again as it is');
-		assert.deepEqual([host.notes, host.revision], ['Draft', 1]);
-	});
-});
-
-test('R8: when storage and the PUT both fail the status claims no save in this browser', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const { page } = await openHosted(browser, host, { setup: page => page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); }; }) });
-		host.fail(1);
-		await typeNotes(page, 'Lost');
-		await until(() => host.puts.length === 1, 'the PUT');
-		await page.waitForFunction(() => document.querySelector('[data-story-notes-status]').textContent.startsWith('Not saved'));
-		const status = await notesStatusText(page);
-		assert.match(status, /^Not saved: this browser cannot keep notes\./);
-		assert.doesNotMatch(status, /Saved in this browser|and this browser/);
-	});
-});
-
-test('R9: a flush with nothing to send shows the saved status', { skip, timeout: 60000 }, async () => {
-	await withBrowser(async browser => {
-		const host = stubHost(fs.readFileSync(FILE, 'utf8'));
-		const { page, errors } = await openHosted(browser, host);
-		await typeNotes(page, 'Kept');
-		await statusIs(page, SAVED);
-		// A stale status line, then a blur with the draft already synced: the flush says where the notes are.
-		await page.evaluate(() => {
-			document.querySelector('[data-story-notes-status]').textContent = 'Saving…';
-			document.querySelector('[data-story-notes-mine]').dispatchEvent(new Event('blur'));
+		const geometry = await page.evaluate(() => {
+			const button = document.querySelector('.story-chapter-trigger').getBoundingClientRect();
+			const tools = document.querySelector('.story-rail-tools').getBoundingClientRect();
+			const list = document.querySelector('#story-chapters');
+			const ticks = [...document.querySelectorAll('.story-timeline-tick')];
+			const box = list.getBoundingClientRect();
+			return { clear: button.bottom <= tools.top && button.top > ticks.at(-1).getBoundingClientRect().bottom, scrollable: list.scrollHeight > list.clientHeight, fits: box.top >= 16 && box.bottom <= innerHeight - 16 };
 		});
-		assert.equal(await notesStatusText(page), SAVED);
-		assert.equal(host.puts.length, 1, 'nothing is sent');
+		assert.ok(geometry.clear && geometry.scrollable && geometry.fits, JSON.stringify(geometry));
+		await page.mouse.click(4, 4);
+		assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+		await page.setViewportSize(PAGE_OPTIONS.viewport);
+		for (const mode of ['carousel', 'theater']) {
+			await trigger.click();
+			await page.evaluate(mode => window.__vpkStory.setMode(mode), mode);
+			assert.ok(await trigger.isHidden() && await panel.isHidden());
+			await page.evaluate(() => window.__vpkStory.setMode('page'));
+			assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+		}
+		await trigger.click();
+		await page.setViewportSize({ width: 390, height: 844 });
+		await trigger.waitFor({ state: 'hidden' });
+		assert.ok(await panel.isHidden());
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('Page, Slides and Video frame chapter artwork separately from its caption', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		for (const [width, height] of [[1440, 900], [390, 844]]) {
+			await page.setViewportSize({ width, height });
+			const surfaces = new Set();
+			for (const mode of ['page', 'carousel', 'theater']) {
+				await page.evaluate(mode => window.__vpkStory.setMode(mode), mode);
+				const slides = mode === 'carousel';
+				if (mode === 'page' && width <= 760) {
+					assert.ok(await page.locator('#story-player-controls').isHidden());
+					continue;
+				}
+				if (!slides) await page.locator('.story-timeline-ruler').hover();
+				const card = page.locator(slides ? '.story-slide-thumb[aria-current="step"]' : '.story-chapter-context');
+				await card.waitFor({ state: 'visible' });
+				const index = Number(await card.getAttribute(slides ? 'data-story-slide-index' : 'data-story-context-index'));
+				assert.equal(await card.locator('.story-slide-number').innerText(), String(index + 1).padStart(2, '0'));
+				const preview = await card.evaluate(element => {
+					const frame = element.querySelector('.story-state-thumb');
+					const image = frame.querySelector('svg').getBoundingClientRect();
+					const bounds = frame.getBoundingClientRect();
+					const caption = element.querySelector('.story-context-title, .story-slide-caption').getBoundingClientRect();
+					const card = element.getBoundingClientRect();
+					return {
+						inset: Math.min(image.left - bounds.left, image.top - bounds.top, bounds.right - image.right, bounds.bottom - image.bottom),
+						gap: caption.top - bounds.bottom,
+						captionInsets: [caption.left - card.left, card.right - caption.right, card.bottom - caption.bottom],
+						surface: getComputedStyle(frame).backgroundColor,
+						parent: getComputedStyle(element).backgroundColor,
+					};
+				});
+				assert.ok(preview.inset >= (slides ? 4 : 8), JSON.stringify(preview));
+				assert.ok(preview.gap >= 6, JSON.stringify(preview));
+				if (slides) assert.deepEqual([preview.gap, ...preview.captionInsets], [6, 6, 6, 6]);
+				assert.notEqual(preview.surface, preview.parent);
+				surfaces.add(preview.surface);
+			}
+			assert.equal(surfaces.size, 1);
+		}
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('inactive mode icons use the same hover colour as Theme', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		const colour = button => button.locator('svg').first().evaluate(svg => getComputedStyle(svg).color);
+		const theme = page.locator('[data-vpk-theme-toggle]');
+		const idle = await colour(theme);
+		await theme.hover();
+		await theme.evaluate(button => Promise.all(button.getAnimations().map(animation => animation.finished)));
+		const hover = await colour(theme);
+		assert.notEqual(idle, hover);
+		for (const mode of ['carousel', 'theater', 'page']) {
+			if (mode === 'page') await page.locator('button[data-story-mode="carousel"]').click();
+			const button = page.locator(`button[data-story-mode="${mode}"]`);
+			await button.hover();
+			await page.waitForFunction(({ mode, hover }) => getComputedStyle(document.querySelector(`button[data-story-mode="${mode}"] svg`)).color === hover, { mode, hover }, { timeout: 2000 });
+			assert.equal(await button.getAttribute('aria-pressed'), 'false');
+		}
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('the selected view reveals its fill from the centre, with instant keys and a reduced-motion fade', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		const sample = (mode, property) => page.evaluate(({ mode, property }) => {
+			const button = document.querySelector(`button[data-story-mode="${mode}"]`);
+			const icon = button.querySelector('svg');
+			const before = icon.getBoundingClientRect().toJSON();
+			button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			const transition = button.getAnimations({ subtree: true }).find(item =>
+				item.effect.pseudoElement === '::before' && item.transitionProperty === property);
+			transition.pause();
+			transition.currentTime = transition.effect.getTiming().duration / 4;
+			const fill = getComputedStyle(button, '::before');
+			return { before, after: icon.getBoundingClientRect().toJSON(), clip: fill.clipPath, opacity: Number(fill.opacity) };
+		}, { mode, property });
+		const grow = await sample('carousel', 'clip-path');
+		const radius = Number.parseFloat(grow.clip.slice('circle('.length));
+		assert.ok(radius > 0 && radius < 50, grow.clip);
+		assert.deepEqual(grow.before, grow.after);
+		await page.locator('button[data-story-mode="theater"]').press('Enter');
+		assert.equal(await page.locator('.story-modes').evaluate(group =>
+			group.getAnimations({ subtree: true }).length), 0);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		const fade = await sample('page', 'opacity');
+		assert.equal(fade.clip, 'none');
+		assert.ok(fade.opacity > 0 && fade.opacity < 1);
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('the selected mode keeps a contrasting icon on solid grey through hover and press in both themes', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		for (const colorScheme of ['light', 'dark']) {
+			await page.emulateMedia({ colorScheme });
+			for (const mode of ['carousel', 'theater', 'page']) {
+				await page.locator(`button[data-story-mode="${mode}"]`).click();
+				await page.mouse.move(1, 1);
+				const selected = page.locator('.story-modes [aria-pressed="true"]');
+				await page.waitForFunction(mode => {
+					const active = document.querySelectorAll('.story-modes [aria-pressed="true"]');
+					return active.length === 1 && active[0].dataset.storyMode === mode
+						&& getComputedStyle(active[0], '::before').clipPath === 'circle(50%)';
+				}, mode, { timeout: 2000 });
+				const checkFill = async token => {
+					const colors = await selected.evaluate((button, token) => {
+						const style = getComputedStyle(button);
+						const rgb = name => 'rgb(' + style.getPropertyValue(name).match(/[0-9a-f]{2}/gi).map(hex => parseInt(hex, 16)).join(', ') + ')';
+						return {
+							fill: getComputedStyle(button, '::before').backgroundColor,
+							icon: getComputedStyle(button.querySelector('svg')).color,
+							expectedFill: rgb(token), expectedIcon: rgb('--neutral-on-solid'),
+						};
+					}, token);
+					assert.equal(colors.fill, colors.expectedFill);
+					assert.equal(colors.icon, colors.expectedIcon);
+				};
+				await checkFill('--neutral-solid');
+				await selected.hover();
+				await checkFill('--neutral-selected-hover');
+				await page.mouse.down();
+				await checkFill('--neutral-selected-pressed');
+				await page.mouse.up();
+			}
+		}
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('neutral previews leave the selected slide ring and video playhead orange', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		const checkPaint = async (selector, role, property = 'backgroundColor') => {
+			const [paint, expected] = await page.locator(selector).first().evaluate((node, { role, property }) => {
+				const style = getComputedStyle(node);
+				const probe = document.createElement('span');
+				probe.style.color = 'var(--' + role + ')';
+				document.body.append(probe);
+				const color = getComputedStyle(probe).color;
+				probe.remove();
+				return [style[property], color];
+			}, { role, property });
+			assert.ok(paint.includes(expected), `${selector} ${property} was ${paint}, expected ${role} (${expected})`);
+		};
+		for (const colorScheme of ['light', 'dark']) {
+			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+			await page.locator('button[data-story-mode="carousel"]').click();
+			await page.mouse.move(1, 1);
+			const next = page.locator('.story-slide-thumb:not([aria-current])').first();
+			await next.hover();
+			await page.waitForSelector('.story-slide-thumb[data-preview]:not([aria-current])', { timeout: 2000 });
+			await checkPaint('.story-slide-thumb[data-preview]', 'neutral-preview');
+			await checkPaint('.story-slide-thumb[aria-current]', 'neutral-selected');
+			await checkPaint('.story-slide-thumb[aria-current] .story-slide-image', 'ill-accent', 'boxShadow');
+			await page.locator('button[data-story-mode="theater"]').click();
+			await checkPaint('[data-timeline-action="play"]', 'neutral-solid');
+			await checkPaint('[data-timeline-action="play"]', 'neutral-on-solid', 'color');
+			await checkPaint('.story-video-playhead', 'ill-accent');
+		}
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('desktop view modes and rail tools share the same top, right and bottom inset', { skip }, async () => {
+	await withBrowser(async browser => {
+		const { page } = await open(browser, `file://${FILE}`);
+		for (const [width, height] of [[1440, 900], [844, 360]]) {
+			await page.setViewportSize({ width, height });
+			const modes = await page.locator('[aria-label="View mode"]').boundingBox();
+			const tools = await page.locator('#content > .story-rail-tools').boundingBox();
+			const right = width - modes.x - modes.width;
+			assert.equal(right, 20);
+			assert.equal(modes.y, right);
+			assert.equal(width - tools.x - tools.width, right);
+			assert.equal(height - tools.y - tools.height, right);
+		}
+	});
+});
+
+test('the theme button keeps its Page position across Slides and Video', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		const theme = page.locator('[data-vpk-theme-toggle]');
+		for (const [width, height] of [[1440, 900], [900, 720], [390, 844], [320, 640]]) {
+			await page.setViewportSize({ width, height });
+			await page.waitForFunction(compact => Boolean(document.querySelector('.story-bar .story-rail-tools')) === compact, width <= 760);
+			const anchor = await theme.boundingBox();
+			assert.ok(anchor && anchor.x > width - 80 && (width <= 760 ? anchor.y < 10 : anchor.y > height - 80));
+			for (const mode of ['carousel', 'theater', 'page']) {
+				await page.locator(`button[data-story-mode="${mode}"]`).click();
+				assert.deepEqual(await theme.boundingBox(), anchor, `${width}px in ${mode}`);
+				await theme.click({ trial: true, timeout: 2000 });
+				if (mode === 'page') continue;
+				const neighbor = await page.locator(mode === 'carousel' ? '.story-slide-carousel' : '[data-video-action="fullscreen"]').boundingBox();
+				assert.ok(neighbor && (width <= 760 ? neighbor.y >= anchor.y + anchor.height : neighbor.x + neighbor.width <= anchor.x), `${mode} overlaps the theme button at ${width}px`);
+			}
+		}
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('Video fullscreen icon follows both the toggle and browser exits', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const url = `${ORIGIN}/story.html`;
+		const { page, errors } = await open(browser, url, page => page.route(url, route => route.fulfill({ path: FILE })));
+		await page.setViewportSize({ width: 1035, height: 800 });
+		await page.evaluate(() => window.__vpkStory.setMode('theater'));
+		const button = page.locator('[data-video-action="fullscreen"]');
+		async function check(expanded) {
+			const label = expanded ? 'Exit fullscreen' : 'Enter fullscreen';
+			await page.getByRole('button', { name: label, pressed: expanded }).waitFor({ timeout: 3000 });
+			assert.equal(await button.getAttribute('data-tip'), label);
+			assert.equal(await button.innerText(), '');
+			assert.equal(await page.evaluate(() => Boolean(document.fullscreenElement)), expanded);
+			const expand = await button.boundingBox();
+			for (const control of ['[data-vpk-theme-toggle]', '[data-story-doc="share"]']) {
+				const box = await page.locator(control).boundingBox();
+				assert.ok(box.x - (expand.x + expand.width) >= 8, `${label} needs clearance from ${control}`);
+			}
+			return button.locator('svg').evaluate(svg => svg.innerHTML);
+		}
+		const enter = await check(false);
+		await button.click();
+		assert.notEqual(await check(true), enter);
+		await button.click();
+		assert.equal(await check(false), enter);
+		await button.click();
+		await check(true);
+		await page.evaluate(() => document.exitFullscreen());
+		assert.equal(await check(false), enter);
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('Video timeline card paints above the stage where they overlap', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		await page.evaluate(() => window.__vpkStory.setMode('theater'));
+		assert.equal(await page.locator('.story-video-elapsed').count(), 0);
+		assert.ok(await page.locator('.story-timeline-timestamp').first().isVisible());
+		assert.match(await page.locator('#story-player-timeline').getAttribute('aria-valuetext'), /^\d+:\d+ of \d+:\d+/);
+		await page.locator('.story-timeline-ruler').hover();
+		const card = page.locator('.story-chapter-context');
+		await card.waitFor({ state: 'visible' });
+		const above = await card.evaluate(element => {
+			const card = element.getBoundingClientRect();
+			const stage = document.querySelector('.story-stage').getBoundingClientRect();
+			const x = (Math.max(card.left, stage.left) + Math.min(card.right, stage.right)) / 2;
+			const y = (Math.max(card.top, stage.top) + Math.min(card.bottom, stage.bottom)) / 2;
+			return x > stage.left && y < stage.bottom && element.contains(document.elementFromPoint(x, y));
+		});
+		assert.ok(above, 'the overlapping portion of the card should receive pointer input');
+		assert.deepEqual(errors, []);
+	});
+});
+
+test('stories offer file and host actions without notes or feedback requests', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const html = fs.readFileSync(FILE, 'utf8');
+		for (const [url, actions] of [
+			[`file://${FILE}`, []],
+			[`${ORIGIN}/story.html`, ['share']],
+			[`${ORIGIN}/api/vpk-html/${HOST_PAGE}`, ['share']],
+		]) {
+			const requests = [];
+			const { page, errors } = await open(browser, url, page => page.route(`${ORIGIN}/**`, route => {
+				requests.push(route.request().url());
+				return route.fulfill({ status: 200, contentType: 'text/html', body: html });
+			}));
+			assert.deepEqual(await page.locator('[data-story-doc]:visible').evaluateAll(nodes => nodes.map(node => node.dataset.storyDoc).sort()), actions);
+			if (actions.includes('share')) {
+				await page.setViewportSize({ width: 390, height: 844 });
+				const controls = await page.locator('.story-modes button, .story-rail-tools button:visible').evaluateAll(buttons => buttons.map(button => {
+					const style = getComputedStyle(button);
+					return [style.width, style.height, style.borderRadius];
+				}));
+				assert.deepEqual(controls, Array(5).fill(['44px', '44px', '50%']));
+				const share = page.getByRole('button', { name: 'Share' });
+				for (const mode of ['carousel', 'theater', 'page']) {
+					await page.evaluate(mode => window.__vpkStory.setMode(mode), mode);
+					const theme = await page.locator('[data-vpk-theme-toggle]').boundingBox();
+					const box = await share.boundingBox();
+					const first = await page.locator('button[data-story-mode="page"]').boundingBox();
+					assert.equal(first.y, theme.y);
+					assert.equal(box.y, theme.y);
+					assert.equal(box.x, theme.x + theme.width + 2);
+					assert.equal(first.x, 390 - box.x - box.width);
+					await share.click();
+					await page.getByRole('menuitem', { name: 'Download HTML' }).waitFor({ timeout: 2000 });
+					assert.equal(await page.getByRole('menuitem', { name: 'Generate MP4' }).count(), 0);
+					await page.keyboard.press('Escape');
+					await page.mouse.move(0, 0);
+				}
+			}
+			assert.equal(await page.locator('[data-story-notes], .speaker-notes, [data-story-doc="notes"]').count(), 0);
+			assert.equal(await page.locator('[data-story-doc="publish"], [data-story-publish]').count(), 0);
+			assert.deepEqual(requests, url.startsWith('file:') ? [] : [url]);
+			assert.deepEqual(errors, []);
+			await page.close();
+		}
+	});
+});
+
+test('Share downloads the Video render from another mode and strips the exporter from saved HTML', { skip, timeout: 30000 }, async t => {
+	await withBrowser(async browser => {
+		const html = fs.readFileSync(FILE, 'utf8').replace('data-vpk-video-export>{}', 'data-vpk-video-export>{"endpoint":"/render","token":"fixture-only"}');
+		let jobs = 0;
+		const server = createServer((request, response) => {
+			switch (request.url) {
+				case '/story.html': return response.writeHead(200, { 'Content-Type': 'text/html' }).end(html);
+				case '/render':
+					if (request.method === 'POST') jobs++;
+					return response.end(JSON.stringify({ statusUrl: '/job' }));
+				case '/job': return response.end(JSON.stringify({ status: 'complete', downloadUrl: '/movie.mp4' }));
+				case '/movie.mp4': return response.writeHead(200, { 'Content-Type': 'video/mp4' }).end('fixture video');
+				default: return response.writeHead(204).end();
+			}
+		});
+		await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+		t.after(() => server.close());
+		const { page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/story.html`);
+		const share = page.getByRole('button', { name: 'Share' });
+		await share.focus();
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		const [video] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+		assert.equal(video.suggestedFilename(), 'story.mp4');
+		assert.equal(fs.readFileSync(await video.path(), 'utf8'), 'fixture video');
+		assert.equal(jobs, 1);
+		assert.equal(await page.evaluate(() => window.__vpkStory.getState().mode), 'page');
+		await page.waitForFunction(() => document.querySelector('#story-share-menu').inert);
+		await share.click();
+		const [copy] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Download HTML' }).click()]);
+		assert.doesNotMatch(fs.readFileSync(await copy.path(), 'utf8'), /fixture-only/);
 		assert.deepEqual(errors, []);
 	});
 });

@@ -41,23 +41,23 @@ function injectBodyScript(html, js, marker) {
 }
 
 // The section pager the library refresh gives demos and index.html: previous/next, a counter, a progress ring and a
-// short focus on the section it lands on. Stories set data-vpk-docnav="off" and carry their own navigation.
+// positional feedback without moving or dimming text. Stories set data-vpk-docnav="off" and carry their own navigation.
 export function buildDocNavCss() {
 	return `/* vpk presentation mode */
 @media screen {
 \t.docnav-controls {
 \t\talign-items: center;
 \t\tbackdrop-filter: blur(10px);
-\t\tbackground: var(--vpk-control-surface, color-mix(in srgb, var(--paper) 88%, transparent));
-\t\tborder: 1px solid var(--vpk-control-border, var(--rule));
-\t\tborder-radius: 999px;
+\t\tbackground: var(--vpk-control-surface);
+\t\tborder: var(--stroke-rule) solid var(--vpk-control-border);
+\t\tborder-radius: var(--radius-round);
 \t\tbottom: 24px;
 \t\tbox-shadow: none;
 \t\tdisplay: flex;
 \t\tfont-family: var(--font-mono);
-\t\tgap: 4px;
+\t\tgap: var(--space-4);
 \t\tletter-spacing: 0;
-\t\tpadding: 4px;
+\t\tpadding: var(--space-4);
 \t\tposition: fixed;
 \t\tright: var(--vpk-pager-right, 24px);
 \t\t/* Above the scroll fade, below the lightbox overlay. */
@@ -67,16 +67,16 @@ export function buildDocNavCss() {
 \t.docnav-controls button {
 \t\talign-items: center;
 \t\tbackground: transparent;
-\t\tborder: 1px solid var(--vpk-control-border, var(--rule));
-\t\tborder-radius: 999px;
-\t\tcolor: var(--vpk-control-text, var(--muted-text));
+\t\tborder: var(--stroke-rule) solid var(--vpk-control-border);
+\t\tborder-radius: var(--radius-round);
+\t\tcolor: var(--vpk-control-text);
 \t\tcursor: pointer;
 \t\tdisplay: flex;
 \t\tfont-family: var(--font-mono);
-\t\tfont-size: 18px;
+\t\tfont-size: var(--size-lead);
 \t\theight: 24px;
 \t\tjustify-content: center;
-\t\tline-height: 1;
+\t\tline-height: var(--leading-flat);
 \t\tpadding: 0;
 \t\twidth: 24px;
 \t}
@@ -87,20 +87,20 @@ export function buildDocNavCss() {
 
 \t.docnav-controls button:hover,
 \t.docnav-controls button:focus-visible {
-\t\tbackground: var(--vpk-control-surface-hover, var(--accent-soft));
-\t\tcolor: var(--vpk-control-text-strong, var(--ink));
+\t\tbackground: var(--vpk-control-surface-hover);
+\t\tcolor: var(--vpk-control-text-strong);
 \t\toutline: none;
 \t}
 
 \t.docnav-controls button:disabled {
 \t\tcursor: default;
-\t\topacity: 0.35;
+\t\topacity: var(--opacity-faint);
 \t}
 
 \t.docnav-counter {
-\t\tcolor: var(--vpk-control-text, var(--muted-text));
+\t\tcolor: var(--vpk-control-text);
 \t\tfont-family: var(--font-mono);
-\t\tfont-size: 11px;
+\t\tfont-size: var(--size-caption);
 \t\tfont-variant-numeric: tabular-nums;
 \t\tmin-width: 40px;
 \t\ttext-align: center;
@@ -134,28 +134,13 @@ export function buildDocNavCss() {
 \t\tstroke-dasharray: var(--vpk-progress-circumference, 72.26);
 \t\tstroke-dashoffset: var(--vpk-progress-offset, 72.26);
 \t\tstroke-linecap: round;
-\t\tstroke-width: 1;
+\t\tstroke-width: var(--stroke-rule);
 \t\topacity: 0;
-\t\ttransition: stroke-dashoffset 180ms var(--ease-out);
+\t\ttransition: stroke-dashoffset var(--vpk-dur-fast) var(--vpk-ui-move);
 \t}
 
 \tbody[data-vpk-docnav] main > section {
 \t\tscroll-margin-top: 32px;
-\t\ttransition:
-\t\t\topacity 560ms var(--ease-out),
-\t\t\tfilter 560ms var(--ease-out),
-\t\t\ttransform 420ms var(--ease-out);
-\t}
-
-\tbody[data-vpk-docnav][data-docnav-focus="true"] main > section:not(.is-docnav-active) {
-\t\topacity: 0.34 !important;
-\t\tfilter: grayscale(0.14) !important;
-\t}
-
-\tbody[data-vpk-docnav][data-docnav-focus="true"] main > section.is-docnav-active {
-\t\topacity: 1 !important;
-\t\tfilter: none !important;
-\t\ttransform: translateY(-2px) !important;
 \t}
 }
 
@@ -191,8 +176,6 @@ export function buildDocNavJs() {
 \t\t\t.filter(el => el.getBoundingClientRect().height > 0);
 \tif (targets.length < 2) return;
 \tlet activeIndex = 0;
-\tlet focusTimer = 0;
-\tlet manualTimer = 0;
 
 \tfunction progressSvg() {
 \t\treturn '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
@@ -221,28 +204,14 @@ export function buildDocNavJs() {
 \t\tarc.style.opacity = progress <= 0 ? '0' : '1';
 \t}
 
-\tfunction setActive(index) {
+\tfunction setActive(index, animate = false) {
 \t\tactiveIndex = Math.max(0, Math.min(targets.length - 1, index));
+\t\tarc.style.transition = animate ? '' : 'none';
 \t\ttargets.forEach((target, targetIndex) => {
 \t\t\ttarget.classList.toggle('is-docnav-active', targetIndex === activeIndex);
 \t\t});
 \t\tupdateControls();
 \t\tdocument.body.dataset.docnavReady = 'true';
-\t}
-
-\tfunction setFocusMode() {
-\t\tdocument.body.dataset.docnavFocus = 'true';
-\t\tclearTimeout(focusTimer);
-\t\tfocusTimer = window.setTimeout(() => {
-\t\t\tdelete document.body.dataset.docnavFocus;
-\t\t}, 1800);
-\t}
-
-\tfunction releaseFocusModeSoon() {
-\t\tclearTimeout(manualTimer);
-\t\tmanualTimer = window.setTimeout(() => {
-\t\t\tdelete document.body.dataset.docnavFocus;
-\t\t}, 120);
 \t}
 
 \tfunction currentIndex() {
@@ -259,28 +228,28 @@ export function buildDocNavJs() {
 \t\treturn selected;
 \t}
 
-\tfunction go(delta) {
-\t\tconst next = Math.max(0, Math.min(targets.length - 1, currentIndex() + delta));
-\t\tsetActive(next);
-\t\tsetFocusMode();
-\t\ttargets[next].scrollIntoView({ block: 'start', behavior: 'smooth' });
+\tfunction go(delta, pointer = false) {
+\t\tconst next = Math.max(0, Math.min(targets.length - 1, activeIndex + delta));
+\t\tsetActive(next, pointer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+\t\ttargets[next].scrollIntoView({ block: 'start', behavior: 'instant' });
 \t}
 
-\tprevButton.addEventListener('click', () => go(-1));
-\tnextButton.addEventListener('click', () => go(1));
+\tprevButton.addEventListener('click', event => go(-1, event.detail > 0));
+\tnextButton.addEventListener('click', event => go(1, event.detail > 0));
 
 \tdocument.addEventListener('keydown', event => {
 \t\tif (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-\t\tconst editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
-\t\tif (editable) return;
+\t\tconst control = event.target?.closest?.('a, button, input, textarea, select, summary, video, [role="button"], [role="slider"], [role="tab"], [role="listbox"], [contenteditable]:not([contenteditable="false"])');
+\t\tif (control) return;
 \t\tif (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 \t\tevent.preventDefault();
 \t\tgo(event.key === 'ArrowDown' ? 1 : -1);
 \t});
 
-\tdocument.addEventListener('scroll', () => setActive(currentIndex()), { passive: true });
-\tdocument.addEventListener('wheel', releaseFocusModeSoon, { passive: true });
-\tdocument.addEventListener('touchstart', releaseFocusModeSoon, { passive: true });
+\tdocument.addEventListener('scroll', () => {
+\t\tconst index = currentIndex();
+\t\tif (index !== activeIndex) setActive(index);
+\t}, { passive: true });
 \tsetActive(currentIndex());
 })();`;
 }

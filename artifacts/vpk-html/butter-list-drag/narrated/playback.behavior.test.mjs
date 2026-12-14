@@ -1,0 +1,363 @@
+import assert from "node:assert/strict"
+import {after,before,test} from "node:test"
+import {fileURLToPath} from "node:url"
+
+const enabled=process.env.VPK_HTML_BROWSER==="1"
+const options={skip:enabled?false:"set VPK_HTML_BROWSER=1 to run the browser suite",timeout:30000}
+const files=["../butter-list-drag.html","butter-stageshow.html"]
+const times=[0,14,24,32]
+let browser
+before(async()=>{
+	if(!enabled)return
+	const {chromium}=await import("@playwright/test")
+	browser=await chromium.launch({headless:true})
+})
+after(async()=>browser?.close())
+const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+async function open(file,run,settings={}){
+	const page=await browser.newPage({viewport:{width:1440,height:900},colorScheme:"light",...settings})
+	const errors=[]
+	page.on("pageerror",error=>errors.push(String(error)))
+	try{
+		await page.goto("file://"+fileURLToPath(new URL(file,import.meta.url)))
+		await page.waitForFunction(()=>window.__vpkStory&&document.querySelector("iframe.hf-walkthrough")?.contentWindow.showFrame)
+		await run(page)
+		assert.deepEqual(errors,[])
+	}finally{
+		await page.close()
+	}
+}
+async function mode(page,value,keyboard=false){
+	const button=page.locator("button[data-story-mode='"+value+"']")
+	if(keyboard){await button.focus();await button.press("Enter")}
+	else await button.click()
+	await settle(page)
+}
+const position=page=>page.evaluate(()=>{
+	const state=window.__vpkStoryPlayer.getState()
+	return {index:state.selectedIndex,time:state.time,renderTime:state.renderTime,playing:state.wantsPlay,transitioning:state.transitioning,audioPaused:document.querySelector("#narrator")?.paused}
+})
+async function assertChapter(page,index){
+	assert.deepEqual(await position(page),{index,time:times[index],renderTime:times[index],playing:false,transitioning:false,audioPaused:true})
+	if(await page.locator("[data-vpk-story]").getAttribute("data-story-mode")==="theater"){
+		await page.waitForFunction(time=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-time)<.001,times[index])
+	}
+}
+
+for(const file of files){
+	test(file+" preserves all four chapter positions through pointer and keyboard mode changes",options,async()=>{
+		await open(file,async page=>{
+			for(const [width,height] of [[1440,900],[390,844]]){
+				await page.setViewportSize({width,height})
+				for(const keyboard of [false,true]){
+					for(let index=0;index<4;index++){
+						await mode(page,"page",keyboard)
+						await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
+						await mode(page,"carousel",keyboard)
+						await assertChapter(page,index)
+						assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),null)
+						await mode(page,"page",keyboard)
+						await assertChapter(page,index)
+						await mode(page,"theater",keyboard)
+						await assertChapter(page,index)
+						await mode(page,"page",keyboard)
+						await assertChapter(page,index)
+					}
+				}
+				await page.evaluate(()=>window.scrollTo(0,0))
+				await mode(page,"theater")
+				await assertChapter(page,0)
+			}
+			await mode(page,"page")
+			assert.match(await page.locator(".butter-opening h1").evaluate(element=>getComputedStyle(element).fontFamily),/^["']?Geist["']?,/)
+			assert.match(await page.locator(".bo-chapter-group h2").first().evaluate(element=>getComputedStyle(element).fontFamily),/^["']?Geist["']?,/)
+			const quote=page.locator("#lift .story-quote blockquote")
+			assert.equal(await quote.evaluate(element=>getComputedStyle(element).fontStyle),"normal")
+			assert.match(await quote.evaluate(element=>getComputedStyle(element).fontFamily),/^["']?Geist Mono["']?,/)
+			assert.ok(await page.evaluate(async()=>{
+				await document.fonts.ready
+				return [...document.fonts].some(face=>face.family.replaceAll('"',"")==="Geist Mono"&&face.style==="normal"&&face.status==="loaded")
+			}))
+		})
+	})
+}
+
+test("the cropped board has transparent corners and Video retains its backdrop",options,async()=>{
+	await open(files[0],async page=>{
+		await page.evaluate(()=>window.__vpkStory.select(1,{animate:false}))
+		const scene=page.frameLocator(".hf-walkthrough").locator("#root")
+		for(const view of ["page","carousel","theater","page"]){
+			await mode(page,view)
+			const background=await scene.evaluate(root=>getComputedStyle(root).backgroundColor)
+			if(view==="theater")assert.notEqual(background,"rgba(0, 0, 0, 0)")
+			else assert.equal(background,"rgba(0, 0, 0, 0)")
+		}
+	})
+})
+
+test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 row clear",options,async()=>{
+	for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+		await open(files[0],async page=>{
+			await mode(page,"theater")
+			await page.evaluate(()=>window.__vpkStoryPlayer.seek(19))
+			await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentWindow.__timelines?.main.time()===19)
+			const colors=await page.frameLocator(".hf-walkthrough").locator(".prior").evaluate(list=>{
+				const style=selector=>getComputedStyle(list.querySelector(selector))
+				return [style(".family").borderLeftColor,style(".t9").backgroundColor,style(".t21").backgroundColor]
+			})
+			const [outline,moved,sibling]=colors
+			assert.notEqual(outline,"rgba(0, 0, 0, 0)")
+			assert.equal(moved,sibling)
+			assert.equal(moved,"rgba(0, 0, 0, 0)")
+			const frame=page.frameLocator(".hf-walkthrough")
+			const epic=frame.locator(".prior .t14")
+			const clip=()=>epic.evaluate(row=>getComputedStyle(row).clipPath)
+			const expected=await frame.locator(".prior .family").evaluate(group=>{
+				const style=getComputedStyle(group)
+				const edge=style.borderTopWidth
+				const radius=parseFloat(style.borderTopLeftRadius)-parseFloat(edge)
+				return "inset("+edge+" "+edge+" 0px round "+radius+"px "+radius+"px 0px 0px)"
+			})
+			assert.equal(await clip(),expected)
+			assert.equal(await frame.locator(".revised .t14").evaluate(row=>getComputedStyle(row).clipPath),"none")
+			for(const time of [27,36,27,19,9]){
+				await page.evaluate(time=>window.__vpkStoryPlayer.seek(time),time)
+				await page.waitForFunction(time=>document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()===time,time)
+				assert.equal(await clip(),time===19?expected:"none")
+				const corners=await frame.locator(".compare .t14").evaluateAll(rows=>rows.map(row=>{
+					const css=getComputedStyle(row)
+					return [css.borderTopLeftRadius,css.borderTopRightRadius,css.borderBottomLeftRadius,css.borderBottomRightRadius]
+				}))
+				const radius=viewport.width===390?"6px":"13px"
+				const closed=[radius,radius,radius,radius]
+				const expanded=[radius,radius,"0px","0px"]
+				assert.deepEqual(corners,[time===19||time===27?expanded:closed,time===27?expanded:closed])
+			}
+		},{viewport})
+	}
+})
+
+test("an interrupted chapter jump resolves to the selected chapter and Video audio stays synchronized at 17 seconds",options,async()=>{
+	await open(files[0],async page=>{
+		await mode(page,"carousel")
+		await page.evaluate(()=>{
+			window.__vpkStory.select(3)
+			window.__vpkStory.setMode("theater")
+		})
+		await assertChapter(page,3)
+		await page.evaluate(()=>window.__vpkStoryPlayer.seek(17))
+		await page.locator("[data-timeline-action='play']").click()
+		await page.waitForFunction(()=>{
+			const state=window.__vpkStoryPlayer.getState()
+			const audio=document.querySelector("#narrator")
+			const clock=document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()
+			return state.time>17.2&&!audio.paused&&Math.abs(audio.currentTime-state.time)<.28&&Math.abs(clock-state.time)<.2
+		})
+		await page.evaluate(()=>window.__vpkStoryPlayer.pause())
+		const paused=await position(page)
+		assert.equal(paused.index,1)
+		assert.equal(paused.audioPaused,true)
+		await mode(page,"page")
+		assert.equal((await position(page)).time,paused.time)
+		await mode(page,"theater")
+		assert.equal((await position(page)).time,paused.time)
+		assert.equal((await position(page)).audioPaused,true)
+	})
+})
+
+test("hidden cover resizes do no iframe work and visible breakpoint changes keep the paused chapter pose",options,async()=>{
+	await open(files[0],async page=>{
+		await mode(page,"page")
+		await page.evaluate(()=>window.__vpkStory.select(2,{animate:false}))
+		await settle(page)
+		const pause=page.locator(".list-loop button")
+		await page.locator(".story-figure").hover({position:{x:24,y:24}})
+		if(await pause.getAttribute("aria-label")==="Pause chapter")await pause.click()
+		await page.locator(".list-loop input").evaluate(element=>{element.value="2.25";element.dispatchEvent(new Event("input",{bubbles:true}))})
+		await mode(page,"carousel")
+		await page.locator(".cover-button").click()
+		await settle(page)
+		await page.evaluate(()=>{
+			window.__frameChanges=0
+			new MutationObserver(records=>{window.__frameChanges+=records.filter(record=>record.attributeName==="srcdoc").length}).observe(document.querySelector(".hf-walkthrough"),{attributes:true})
+		})
+		for(const [width,height] of [[390,844],[1110,1100],[320,568]]){
+			await page.setViewportSize({width,height})
+			await settle(page)
+		}
+		assert.equal(await page.evaluate(()=>window.__frameChanges),0)
+		await page.locator("[data-story-slide-index='2']").click()
+		await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentDocument.querySelector("#root")?.classList.contains("compact"))
+		assert.equal(await page.locator(".list-loop input").inputValue(),"2.25")
+		await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-23.95)<.001)
+		await page.setViewportSize({width:1440,height:900})
+		await page.waitForFunction(()=>!document.querySelector(".hf-walkthrough").contentDocument.querySelector("#root")?.classList.contains("compact"))
+		assert.equal(await page.locator(".list-loop input").inputValue(),"2.25")
+		await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-23.95)<.001)
+		assert.equal(await page.evaluate(()=>window.__frameChanges),2)
+	})
+})
+
+test("each local progress position survives revisits and reduced motion does not reset scrubs or explicit playback",options,async()=>{
+	await open(files[0],async page=>{
+		await mode(page,"page")
+		for(let index=0;index<4;index++){
+			await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
+			await settle(page)
+			const button=page.locator(".list-loop button")
+			await page.locator(".story-figure").hover({position:{x:24,y:24}})
+			if(await button.getAttribute("aria-label")==="Pause chapter")await button.click()
+			await page.locator(".list-loop input").evaluate((element,value)=>{element.value=String(value);element.dispatchEvent(new Event("input",{bubbles:true}))},2+index/4)
+		}
+		await mode(page,"theater")
+		await mode(page,"carousel")
+		for(let index=0;index<4;index++){
+			await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
+			assert.equal(await page.locator(".list-loop input").inputValue(),String(2+index/4))
+			assert.equal(await page.locator(".list-loop button").getAttribute("aria-label"),"Play chapter")
+		}
+		await page.emulateMedia({reducedMotion:"reduce"})
+		await settle(page)
+		assert.equal(await page.locator(".list-loop input").inputValue(),"2.75")
+		await page.locator(".story-figure").hover({position:{x:24,y:24}})
+		await page.locator(".list-loop button").click()
+		await page.waitForFunction(()=>Number(document.querySelector(".list-loop input").value)>2.8)
+		await page.locator(".list-loop button").click()
+		const paused=await page.locator(".list-loop input").inputValue()
+		await page.emulateMedia({reducedMotion:"no-preference"})
+		await settle(page)
+		assert.equal(await page.locator(".list-loop input").inputValue(),paused)
+		assert.equal(await page.locator(".list-loop button").getAttribute("aria-label"),"Play chapter")
+		assert.equal((await position(page)).audioPaused,true)
+	})
+})
+
+test("the compressed offline film decodes once and keeps rapid first-frame seeks in Chromium, Firefox and WebKit",options,async()=>{
+	const engines=await import("@playwright/test")
+	for(const name of ["chromium","firefox","webkit"]){
+		const engine=await engines[name].launch({headless:true})
+		try{
+			for(const file of files){
+				const page=await engine.newPage({viewport:{width:1440,height:900}})
+				await page.addInitScript(()=>{
+					const NativeDecompressionStream=window.DecompressionStream
+					window.__filmDecodes=0
+					window.__filmGate=new Promise(resolve=>window.__releaseFilm=resolve)
+					window.DecompressionStream=class{
+						constructor(format){
+							window.__filmDecodes++
+							const native=new NativeDecompressionStream(format)
+							this.writable=native.writable
+							this.readable=native.readable.pipeThrough(new TransformStream({async transform(chunk,controller){
+								await window.__filmGate
+								controller.enqueue(chunk)
+							}}))
+						}
+					}
+				})
+				await page.goto("file://"+fileURLToPath(new URL(file,import.meta.url)))
+				await page.waitForFunction(()=>window.__vpkStory&&document.querySelector(".hf-walkthrough")&&window.__filmDecodes===1)
+				await page.evaluate(()=>{
+					window.__vpkStory.setMode("page")
+					window.__vpkStory.select(2,{animate:false})
+					window.__vpkStory.setMode("carousel")
+					window.__vpkStory.select(3,{animate:false})
+					window.__vpkStory.setMode("theater")
+					window.__vpkStoryPlayer.seek(17)
+					window.__releaseFilm()
+				})
+				await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines?.main.time()-17)<.001)
+				assert.equal((await position(page)).time,17,name+" "+file)
+				assert.equal((await position(page)).playing,false,name+" "+file)
+				assert.equal(await page.evaluate(()=>window.__filmDecodes),1,name+" "+file)
+				await page.setViewportSize({width:390,height:844})
+				await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentDocument.querySelector("#root")?.classList.contains("compact"))
+				await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines?.main.time()-17)<.001)
+				assert.equal(await page.evaluate(()=>window.__filmDecodes),1,name+" "+file)
+				await page.close()
+			}
+		}finally{
+			await engine.close()
+		}
+	}
+})
+
+test("preview hover, keyboard and scrubbing reveal the inline controls while coarse input keeps them visible",options,async()=>{
+	await open(files[0],async page=>{
+		await mode(page,"page")
+		await page.evaluate(()=>window.__vpkStory.select(1,{animate:false}))
+		const bar=page.locator(".list-loop")
+		await page.mouse.move(0,0)
+		await page.waitForFunction(()=>getComputedStyle(document.querySelector(".list-loop")).opacity==="0")
+		await page.locator(".story-figure").hover({position:{x:24,y:24}})
+		await page.waitForFunction(()=>getComputedStyle(document.querySelector(".list-loop")).opacity==="1")
+		const range=page.locator(".list-loop input")
+		const bounds=await range.boundingBox()
+		await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2)
+		await page.mouse.down()
+		await page.mouse.move(0,0)
+		assert.equal(await bar.evaluate(element=>getComputedStyle(element).opacity),"1")
+		assert.equal(await bar.evaluate(element=>getComputedStyle(element).transitionDuration),"0s")
+		await page.mouse.up()
+		await range.focus()
+		await page.keyboard.press("ArrowRight")
+		assert.equal(await range.evaluate(element=>element===document.activeElement),true)
+		assert.equal(await bar.evaluate(element=>getComputedStyle(element).opacity),"1")
+		assert.equal(await bar.evaluate(element=>getComputedStyle(element).pointerEvents),"auto")
+	})
+	await open(files[0],async page=>{
+		await mode(page,"page")
+		await page.evaluate(()=>window.__vpkStory.select(1,{animate:false}))
+		assert.equal(await page.locator(".list-loop").evaluate(element=>getComputedStyle(element).opacity),"1")
+		assert.equal(await page.locator(".list-loop").evaluate(element=>getComputedStyle(element).pointerEvents),"auto")
+	},{viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+})
+
+test("the comparison and its destinations follow the reader palette in both themes",options,async()=>{
+	await open(files[0],async page=>{
+		await mode(page,"theater")
+		await page.evaluate(()=>window.__vpkStoryPlayer.seek(19))
+		for(const theme of ["dark","light"]){
+			await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme)
+			await page.waitForFunction(theme=>{
+				const frame=document.querySelector(".hf-walkthrough")
+				return frame.contentDocument?.documentElement?.dataset.theme===theme&&frame.contentWindow.__timelines?.main.time()===19
+			},theme)
+			const roles=await page.evaluate(()=>{
+				const frame=document.querySelector(".hf-walkthrough").contentDocument
+				const styles=selector=>getComputedStyle(frame.querySelector(selector))
+				const probe=document.createElement("span")
+				document.body.append(probe)
+				const color=token=>{probe.style.color="var(--"+token+")";return getComputedStyle(probe).color}
+				const result=[
+					[styles(".revised .t15").backgroundColor,color("ill-tone1")],
+					[styles(".t9 .task").backgroundColor,color("ill-accent")],
+					[styles(".t15 .status").backgroundColor,color("neutral-pressed")],
+					[styles(".t2 .status").backgroundColor,color("neutral-rest")],
+					[styles(".destination .task").backgroundColor,color("ill-accent")],
+					[styles(".destination .epic").color,color("neutral-muted")],
+					[styles(".destination").borderTopColor,color("drop-target")],
+					[styles(".destination").backgroundColor,color("ui-preview")],
+					[styles(".prior .t14").backgroundColor,color("ui-preview")],
+				]
+				for(const time of [3,9,36,9,3]){
+					frame.defaultView.showFrame(time)
+					for(const row of frame.querySelectorAll(".ticket:is(.t14,.t15,.t2,.t9)")){
+						const token=time===9&&row.matches(".t9")?"ui-lift":"ill-tone1"
+						result.push([getComputedStyle(row).backgroundColor,color(token)])
+						const task=row.querySelector(".task")
+						if(task){
+							const carrying=time===9&&row.matches(".t9")
+							result.push([getComputedStyle(task).backgroundColor,color(carrying?"ill-accent":"neutral-muted")])
+							result.push([getComputedStyle(task).color,color(carrying?"ill-accent-ink":"neutral-on-solid")])
+						}else result.push([styles(".t14 .epic").color,color("neutral-muted")])
+					}
+				}
+				frame.defaultView.showFrame(19)
+				probe.remove()
+				return result
+			})
+			for(const [actual,expected] of roles)assert.equal(actual,expected)
+		}
+	})
+})

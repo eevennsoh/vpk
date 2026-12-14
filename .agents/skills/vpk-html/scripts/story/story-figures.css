@@ -26,11 +26,11 @@ body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vp
 /* A phone stage is exactly the hint and the tallest band, so a shorter drawing starts at the top with its hint and the
    spare room falls below it, never as an empty band under the bar. */
 @media (max-width: 760px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] { justify-content: flex-start; } }
-body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll]:focus-visible { outline: var(--stroke-focus) solid var(--focus-ring); outline-offset: var(--space-2); }
 body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { position: sticky; left: 0; flex: none; align-self: stretch; }
 /* In the card (1024 px up) a scrolling drawing means the card’s side padding has given way to its 4 px floor, so the hint
    takes 8 px of its own and reads 12 px in from the card’s edge; the drawing stays where it is. */
-@media (min-width: 1024px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { padding-inline: 8px; } }
+@media (min-width: 1024px) { body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .vpk-chart-scroll-hint { padding-inline: var(--space-8); } }
 body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage[data-vpk-scroll] > .story-figures-frame { flex: none; display: grid; align-items: unsafe center; block-size: var(--story-figure-shown, var(--story-figure-band, auto)); overflow: clip; }
 /* A still (an iso illustration) shows its painted band, moved to the frame’s middle; with no shift set (a chart) the
    translate is invalid and stays none. */

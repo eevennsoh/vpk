@@ -36,6 +36,7 @@ const skip = process.env.VPK_HTML_BROWSER === "1" ? false : "set VPK_HTML_BROWSE
 const NEAR = 16;
 // Narrow screens: the smallest label in a scrolling drawing renders at this size or more.
 const MIN_LABEL_PX = 11;
+const SHARED_EVIDENCE = process.env.VPK_SHARED_EVIDENCE === "1" ? path.resolve(HERE, "../../../../../output/agent-browser/shared-motion") : null;
 
 test("the flat charts are discovered from their chart roots", () => {
 	const names = discoverFlatCharts();
@@ -554,6 +555,173 @@ test("a touch tap shows the value and holds it until a tap elsewhere", { skip },
 		await page.touchscreen.tap(5, 5);
 		await frame.waitForFunction(() => !document.querySelector("[data-vpk-chart] .is-active"));
 		assert.equal((await readState(frame)).tooltip, null);
+	} finally {
+		await page.close();
+	}
+});
+
+async function sharedMotionFixture(page) {
+	const { buildStylesCssFromTokens } = await import("../shared.mjs");
+	const { buildChartInteractionScriptBlock } = await import("../chart-runtime.mjs");
+	const css = buildStylesCssFromTokens();
+	const runtime = buildChartInteractionScriptBlock();
+	const html = `<!doctype html><html lang="en"><head><title>Shared motion fixture</title><style>${css}
+body { margin: 0; transform: translate(11px, 7px); }
+main { margin: 0 !important; padding: 0 !important; max-width: none; }
+.motion-fixture { display: block; width: calc(100vw - 22px); height: calc(100vh - 14px); }
+</style></head><body data-vpk-chrome="fixture" data-vpk-motion="document"><main><svg class="vpk-chart motion-fixture" data-vpk-chart data-vpk-chart-look="flat" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Pointer tracking fixture"><rect data-vpk-point aria-label="First region" data-tooltip="First region · 1" width="500" height="1000" fill="var(--ill-tone1)"/><rect data-vpk-point aria-label="Second region" data-tooltip="Second region · 2" x="500" width="500" height="1000" fill="var(--ill-tone2)"/></svg></main>${runtime}</body></html>`;
+	if (SHARED_EVIDENCE) {
+		fs.mkdirSync(SHARED_EVIDENCE, { recursive: true });
+		fs.writeFileSync(path.join(SHARED_EVIDENCE, "chart-fixture.html"), html);
+	}
+	await page.setContent(html);
+	await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
+}
+
+test("shared tooltip tracking stays direct at both edges, on resize and on keyboard selection", { skip }, async () => {
+	for (const width of [320, 390, 1110, 1440]) for (const reducedMotion of ["no-preference", "reduce"]) {
+		const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion });
+		try {
+			await sharedMotionFixture(page);
+			for (const [x, y] of [[14, 10], [width - 14, 830], [width / 2, 500], [14, 830], [width - 14, 10]]) {
+				await page.mouse.move(x, y);
+				await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+				const state = await page.locator(".vpk-chart-tooltip").evaluate(tip => {
+					const rect = tip.getBoundingClientRect();
+					return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, transition: getComputedStyle(tip).transitionDuration };
+				});
+				assertNearPointer(state, x, y, `${width} ${reducedMotion}`);
+				assert.equal(state.transition, "0s", "direct tracking has no interpolated position");
+				assert.ok(state.left >= 7.5 && state.right <= width - 7.5);
+				assert.ok(state.top >= 7.5 && state.bottom <= 836.5);
+			}
+			if (SHARED_EVIDENCE && [390, 1440].includes(width)) await page.screenshot({ path: path.join(SHARED_EVIDENCE, `chart-${width}-${reducedMotion}.png`) });
+			await page.locator("[data-vpk-point]").first().focus();
+			await page.keyboard.press("ArrowRight");
+			const key = await page.evaluate(() => ({
+				focused: document.activeElement?.getAttribute("aria-label"),
+				transition: getComputedStyle(document.activeElement).transitionDuration,
+				pending: document.getAnimations().filter(animation => animation instanceof CSSTransition && animation.playState === "running").length,
+			}));
+			assert.deepEqual(key, { focused: "Second region", transition: "0s", pending: 0 });
+			await page.setViewportSize({ width: width + 20, height: 700 });
+			await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+			const resized = await page.locator(".vpk-chart-tooltip").boundingBox();
+			assert.ok(resized.x >= 8 && resized.x + resized.width <= width + 12);
+			assert.ok(resized.y >= 8 && resized.y + resized.height <= 692, JSON.stringify({ width, reducedMotion, resized, viewport: await page.evaluate(() => ({ width: innerWidth, height: innerHeight, root: document.documentElement.clientHeight, scroll: scrollY, tip: document.querySelector('.vpk-chart-tooltip').style.cssText })) }));
+		} finally {
+			await page.close();
+		}
+	}
+});
+
+test("shared pointer tracking performance", { skip }, async t => {
+	const measurements = [];
+	for (const reducedMotion of ["no-preference", "reduce"]) {
+		const page = await browser.newPage({ viewport: { width: 1110, height: 844 }, reducedMotion });
+		try {
+			await sharedMotionFixture(page);
+			await page.mouse.move(80, 80);
+			const cdp = await page.context().newCDPSession(page);
+			await cdp.send("Performance.enable");
+			const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(({ name, value }) => [name, value]));
+			const before = await metrics();
+			const timing = await page.evaluate(async () => {
+				const point = document.querySelector("[data-vpk-point]");
+				const costs = [];
+				const latency = [];
+				let inputAt = 0;
+				const observer = new MutationObserver(() => { if (inputAt) latency.push(performance.now() - inputAt); });
+				observer.observe(document.querySelector(".vpk-chart-tooltip"), { attributes: true, attributeFilter: ["style"] });
+				for (let index = 0; index < 120; index += 1) {
+					await new Promise(resolve => requestAnimationFrame(resolve));
+					const start = performance.now();
+					inputAt = start;
+					point.dispatchEvent(new PointerEvent("pointermove", { clientX: 80 + index * 2, clientY: 80 + index }));
+					costs.push(performance.now() - start);
+				}
+				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				observer.disconnect();
+				costs.sort((a, b) => a - b);
+				latency.sort((a, b) => a - b);
+				return { inputHandlerP95Ms: costs[Math.floor(costs.length * .95)], pointerToStyleP95Ms: latency[Math.floor(latency.length * .95)], samples: costs.length };
+			});
+			const after = await metrics();
+			measurements.push({ reducedMotion, ...timing, layouts: after.LayoutCount - before.LayoutCount, layoutMs: (after.LayoutDuration - before.LayoutDuration) * 1000, styleRecalcs: after.RecalcStyleCount - before.RecalcStyleCount, taskMs: (after.TaskDuration - before.TaskDuration) * 1000 });
+		} finally {
+			await page.close();
+		}
+	}
+	t.diagnostic(JSON.stringify({ fixture: "offline chart under a translated body", measurements }));
+});
+
+test("shared document navigation and interrupted viewer motion preserve direct keyboard feedback", { skip }, async t => {
+	const { buildStylesCssFromTokens } = await import("../shared.mjs");
+	const { buildDocNavCss, buildDocNavJs } = await import("../docnav.mjs");
+	const { ENHANCEMENT_BLOCK } = await import("../inject-enhancements.mjs");
+	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+	try {
+		await page.setContent(`<!doctype html><html lang="en"><head><title>Shared controls fixture</title><style>${buildStylesCssFromTokens()}${buildDocNavCss()}
+body { margin: 0; } main { padding: 40px; } section { height: 750px; animation: none !important; } html { scroll-behavior: smooth; }
+</style></head><body data-vpk-chrome="fixture" data-vpk-motion="document" data-vpk-docnav="true"><main>${["One", "Two", "Three", "Four"].map((title, index) => `<section><h${index ? "2" : "1"}>${title}</h${index ? "2" : "1"}>${index ? "" : '<figure><svg width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Viewer fixture"><rect width="640" height="360" fill="var(--ill-tone1)"/></svg></figure>'}</section>`).join("")}</main><script>${buildDocNavJs()}</script>${ENHANCEMENT_BLOCK}</body></html>`);
+		await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
+		const cue = await page.evaluate(async () => {
+			document.querySelector('[data-docnav-next]').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			const arc = document.querySelector('[data-vpk-progress-arc]');
+			const animation = arc.getAnimations()[0];
+			animation?.pause();
+			await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			return { animations: arc.getAnimations().length, duration: animation?.effect.getTiming().duration, transition: arc.style.transition, scroll: scrollY };
+		});
+		assert.equal(cue.animations, 1, "the pointer progress cue survives the resulting scroll event");
+		assert.equal(cue.duration, 140);
+		assert.equal(cue.transition, "");
+		await page.evaluate(() => document.activeElement?.blur());
+		await page.keyboard.press("ArrowUp");
+		const keyboard = await page.evaluate(() => ({
+			scroll: scrollY,
+			active: [...document.querySelectorAll('section')].findIndex(section => section.classList.contains('is-docnav-active')),
+			animations: document.querySelector('[data-vpk-progress-arc]').getAnimations().length,
+			dimmed: [...document.querySelectorAll('section')].some(section => Number(getComputedStyle(section).opacity) < 1 || getComputedStyle(section).filter !== 'none'),
+		}));
+		assert.equal(keyboard.active, 0);
+		assert.equal(keyboard.animations, 0);
+		assert.equal(keyboard.dimmed, false);
+		await page.locator("figure svg").click();
+		const frames = await page.locator(".vpkh-lightbox").evaluate(box => {
+			const animations = box.getAnimations({ subtree: true });
+			animations.forEach(animation => { animation.pause(); animation.playbackRate = .1; });
+			return [0, 100, 200].map(time => {
+				animations.forEach(animation => { animation.currentTime = time; });
+				return { time, opacity: Number(getComputedStyle(box).opacity), transform: getComputedStyle(box.querySelector('.vpkh-lightbox__stage')).transform };
+			});
+		});
+		assert.equal(frames[0].opacity, 0);
+		assert.equal(frames[2].opacity, 1);
+		if (SHARED_EVIDENCE) for (const time of [0, 100, 200]) {
+			await page.locator(".vpkh-lightbox").evaluate((box, at) => box.getAnimations({ subtree: true }).forEach(animation => { animation.currentTime = at; }), time);
+			await page.screenshot({ path: path.join(SHARED_EVIDENCE, `viewer-${time}ms.png`) });
+		}
+		const beforeClose = await page.locator(".vpkh-lightbox").evaluate(box => {
+			box.getAnimations({ subtree: true }).forEach(animation => { animation.currentTime = 20; });
+			return Number(getComputedStyle(box).opacity);
+		});
+		await page.locator(".vpkh-lightbox__stage").click({ position: { x: 4, y: 4 } });
+		const closing = await page.locator(".vpkh-lightbox.is-closing").evaluate(box => ({ opacity: Number(getComputedStyle(box).opacity), inert: box.inert, duration: box.getAnimations()[0]?.effect.getTiming().duration }));
+		assert.ok(closing.opacity <= beforeClose + .02, "interruption never jumps back to fully opaque");
+		assert.equal(closing.inert, true);
+		assert.equal(closing.duration, 140);
+		await page.waitForSelector(".vpkh-lightbox", { state: "detached" });
+		await page.locator("figure svg").dispatchEvent("click", { detail: 0 });
+		assert.equal(await page.locator(".vpkh-lightbox").evaluate(box => box.getAnimations({ subtree: true }).length), 0, "keyboard opening has no travel");
+		await page.keyboard.press("Escape");
+		assert.equal(await page.locator(".vpkh-lightbox").count(), 0, "keyboard dismissal is immediate");
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.locator("figure svg").click();
+		assert.equal(await page.locator(".vpkh-lightbox").evaluate(box => box.getAnimations({ subtree: true }).length), 0);
+		await page.emulateMedia({ media: "print" });
+		assert.equal(await page.locator(".vpkh-lightbox").isVisible(), false);
+		t.diagnostic(JSON.stringify({ viewerFramesAt10PercentPlayback: frames, interruptedExit: { beforeClose, ...closing }, pointerCue: cue, keyboard }));
 	} finally {
 		await page.close();
 	}

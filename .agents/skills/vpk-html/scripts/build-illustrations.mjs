@@ -215,18 +215,18 @@ export const GALLERY_PAGES = Object.freeze([
 
 const GALLERY_CSS = `.gallery-figure {
 \tdisplay: grid;
-\tgap: 12px;
+\tgap: var(--space-12);
 }
 
 .gallery-figure + .gallery-figure {
-\tborder-top: 1px solid var(--rule);
-\tpadding-top: 24px;
+\tborder-top: var(--stroke-rule) solid var(--rule);
+\tpadding-top: var(--space-24);
 }
 
 .gallery-figure h2 {
 \tcolor: var(--headline);
-\tfont-size: 20px;
-\tfont-weight: 500;
+\tfont-size: var(--size-subtitle);
+\tfont-weight: var(--weight-medium);
 }
 
 .gallery-figure > p {
@@ -242,7 +242,7 @@ const GALLERY_CSS = `.gallery-figure {
 
 .gallery-pages ul {
 \tdisplay: grid;
-\tgap: 6px;
+\tgap: var(--space-6);
 \tlist-style: none;
 \tpadding: 0;
 }

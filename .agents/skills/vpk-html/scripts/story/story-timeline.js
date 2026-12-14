@@ -3,6 +3,9 @@
 		const loop = window.vpkFrameLoop;
 		const motion = window.vpkTimelineMotion;
 		const storyRoot = document.querySelector('[data-vpk-story]');
+		const picker = 'showPopover' in HTMLElement.prototype ? storyRoot.querySelector('.story-chapter-picker') : null;
+		const chapters = picker?.querySelector('[popover]');
+		const picking = () => Boolean(chapters?.matches(':popover-open'));
 		const home = document.createComment('timeline home');
 		controls.before(home);
 		let horizontal = false;
@@ -22,6 +25,7 @@
 		};
 		const durationSeconds = duration / playbackRate;
 		const timeIntervals = Math.max(12, Math.min(32, Math.ceil(durationSeconds)));
+		const spacingStep = parseFloat(getComputedStyle(controls).getPropertyValue('--space-2'));
 		let tickGap = 20;
 		controls.classList.add('story-timeline-dock');
 		controls.setAttribute('role', 'group');
@@ -56,8 +60,6 @@
 		const tickRows = [];
 		const timestampLabels = node('div', 'story-timeline-timestamps');
 		timestampLabels.setAttribute('aria-hidden', 'true');
-		const elapsed = node('output', 'story-video-elapsed');
-		elapsed.setAttribute('aria-hidden', 'true');
 		const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 		const buildTicks = videoIntervals => {
 			tickCount = pageBased ? states.length - 1 : horizontal ? videoIntervals ?? Math.max(1, Math.floor((window.innerWidth - 240) / tickGap)) : timeIntervals;
@@ -97,50 +99,51 @@
 		rulerGroup.append(label, ruler);
 		const playbackStatus = node('span', 'story-player-status story-dock-sr');
 		playbackStatus.dataset.storyPlaybackStatus = '';
-		const framesButton = actionButton('frames', '▦', 'Preview frames', 'story-dock-frames');
-		framesButton.setAttribute('aria-controls', 'story-dock-tray');
-		framesButton.setAttribute('aria-expanded', 'false');
-		const fullscreen = node('button', 'story-player-button story-video-fullscreen', 'Fullscreen');
-		fullscreen.type = 'button'; fullscreen.dataset.videoAction = 'fullscreen'; fullscreen.hidden = true;
+		const fullscreen = actionButton('fullscreen', '⛶', 'Enter fullscreen', 'story-video-fullscreen');
+		fullscreen.dataset.videoAction = 'fullscreen';
+		fullscreen.hidden = true;
+		const syncFullscreen = () => {
+			const expanded = document.fullscreenElement === storyRoot.querySelector('.story-layout');
+			const label = expanded ? 'Exit fullscreen' : 'Enter fullscreen';
+			setIcon(fullscreen.querySelector('.story-dock-icon'), expanded ? 'exitFullscreen' : 'fullscreen', expanded ? '↙' : '⛶');
+			fullscreen.dataset.tip = label;
+			fullscreen.setAttribute('aria-label', label);
+			fullscreen.setAttribute('aria-pressed', String(expanded));
+		};
+		document.addEventListener('fullscreenchange', syncFullscreen);
+		syncFullscreen();
 		const dockActions = node('div', 'story-dock-actions');
-		dockActions.append(framesButton, fullscreen);
+		dockActions.append(fullscreen);
+		const themeSlot = storyRoot.querySelector('[data-story-theme]');
+		const share = storyRoot.querySelector('.story-share');
+		const railTools = node('div', 'story-tools story-rail-tools');
+		if (themeSlot) {
+			railTools.append(themeSlot);
+			if (share) railTools.append(share);
+			const compact = matchMedia('(max-width: 760px)');
+			const layout = storyRoot.querySelector('.story-layout');
+			const header = storyRoot.querySelector('.story-bar');
+			const placeTools = () => {
+				const parent = document.fullscreenElement === layout ? layout : compact.matches ? header : storyRoot;
+				if (railTools.parentElement !== parent) parent.append(railTools);
+			};
+			placeTools();
+			compact.addEventListener('change', placeTools);
+			document.addEventListener('fullscreenchange', placeTools);
+		}
 		bar.append(transport, rulerGroup, dockActions);
 		const context = node('button', 'story-chapter-context');
 		context.type = 'button';
 		const contextThumb = node('span', 'story-state-thumb story-context-thumb');
 		contextThumb.setAttribute('aria-hidden', 'true');
-		const contextTitle = node('span', 'story-context-title');
-		context.append(contextThumb, contextTitle);
-		const tray = node('div', 'story-dock-tray');
-		tray.id = 'story-dock-tray';
-		tray.setAttribute('role', 'group');
-		tray.setAttribute('aria-label', 'All chapters');
-		const list = node('ol', 'story-dock-filmstrip');
-		list.setAttribute('role', 'list');
-		list.setAttribute('aria-label', 'Chapters');
-		const stateButtons = states.map((state, index) => {
-			const item = node('li', 'story-dock-frame');
-			const choice = node('button', 'story-state-choice');
-			choice.type = 'button';
-			choice.dataset.storyStateIndex = String(index);
-			choice.setAttribute('aria-label', state.title);
-			choice.setAttribute('aria-pressed', 'false');
-			choice.tabIndex = -1;
-			const thumbnail = node('span', 'story-state-thumb');
-			thumbnail.setAttribute('aria-hidden', 'true');
-			const image = snapshot(index);
-			thumbnail.dataset.heroVariant = image.dataset.heroVariant;
-			thumbnail.append(image);
-			const text = node('span', 'story-state-text');
-			text.append(node('span', 'story-state-title', state.title));
-			choice.append(thumbnail, text);
-			item.append(choice);
-			list.append(item);
-			return choice;
-		});
-		tray.append(list);
-		// Slides navigates with a left-to-right thumbnail carousel instead of the tick ruler. It reuses the gallery's
-		// snapshots and its select path; only the Slides view shows it (story-timeline.css).
+		const contextCaption = node('span', 'story-context-title');
+		const contextNumber = node('span', 'story-slide-number');
+		const contextTitle = node('span');
+		contextCaption.append(contextNumber, contextTitle);
+		const contextSurface = node('span', 'story-context-surface');
+		contextSurface.append(contextThumb, contextCaption);
+		context.append(contextSurface);
+		const chapterNumber = index => String(index + 1).padStart(2, '0');
 		const carousel = node('ol', 'story-slide-carousel');
 		carousel.setAttribute('role', 'list');
 		carousel.setAttribute('aria-label', 'Slides');
@@ -156,7 +159,7 @@
 			thumbnail.append(snapshot(index, 'slide'));
 			const caption = node('span', 'story-slide-caption');
 			caption.setAttribute('aria-hidden', 'true');
-			caption.append(node('span', 'story-slide-number', String(index + 1).padStart(2, '0')), node('span', 'story-slide-title', state.title));
+			caption.append(node('span', 'story-slide-number', chapterNumber(index)), node('span', 'story-slide-title', state.title));
 			choice.append(thumbnail, caption);
 			item.append(choice);
 			carousel.append(item);
@@ -166,17 +169,16 @@
 			const card = slideButtons[index].getBoundingClientRect(), track = carousel.getBoundingClientRect();
 			carousel.scrollTo({ left: Math.max(0, carousel.scrollLeft + card.left - track.left - (carousel.clientWidth - card.width) / 2), behavior: 'instant' });
 		};
-		const hint = node('p', 'story-player-hint story-dock-sr', 'Explore chapters with the rail. Select a preview to move there. Frames opens every chapter. Use the arrow keys to navigate. Escape closes previews.');
+		const hint = node('p', 'story-player-hint story-dock-sr', 'Explore chapters with the rail. Select a preview to move there. Use the arrow keys to navigate. Escape closes previews.');
 		hint.id = 'story-player-hint';
 		const announcement = node('p', 'story-player-announcement');
 		announcement.setAttribute('aria-live', 'polite');
 		announcement.setAttribute('aria-atomic', 'true');
-		controls.append(bar, carousel, context, tray, playbackStatus, hint, announcement);
+		controls.append(bar, carousel, context, playbackStatus, hint, announcement);
 
-		let expanded = false, pinned = false, pointerInside = false, focusInside = false, dismissed = false;
+		let pointerInside = false, focusInside = false, dismissed = false;
 		let dragging = false, pointerId = null, hoverLocked = false, hoverIndex = null, hoverTime = null, focusIndex = null;
-		let gestureActive = false, browseIntent = false, hoverFrameIndex = null;
-		let lastPointer = null, pointerFocus = false, selectedIndex = 0, rovingIndex = 0, gesture = null;
+		let lastPointer = null, pointerFocus = false, selectedIndex = 0;
 		let contextVisible = false, contextIndex = 0, contextFraction = 0, contextY = 0, contextClosing = false;
 		let contextImageSource = null, imageSerial = 0, scrollingUntil = 0, scrollTimer = null;
 		let rulerHeight = 0, rulerTop = 0, controlsTop = 0, controlsLeft = 0, contextHeight = 0, contextWidth = 0, geometryDirty = true, spacingDirty = false;
@@ -215,19 +217,8 @@
 			onClearPreview(source);
 		};
 		const clearSources = () => { clearSource('hover'); clearSource('focus'); };
-		const browsingFrames = () => browseIntent || gestureActive || hoverFrameIndex !== null || list.contains(document.activeElement);
-		const scrollFrame = index => {
-			const frame = stateButtons[index].getBoundingClientRect(), viewport = list.getBoundingClientRect();
-			const position = horizontal
-				? { left: Math.max(0, list.scrollLeft + frame.left - viewport.left - (list.clientWidth - frame.width) / 2), top: 0 }
-				: { top: Math.max(0, list.scrollTop + frame.top - viewport.top - (list.clientHeight - frame.height) / 2), left: 0 };
-			list.scrollTo({ ...position, behavior: 'instant' });
-		};
-		const syncTabStops = () => {
-			for (const [index, choice] of stateButtons.entries()) choice.tabIndex = expanded && index === rovingIndex ? 0 : -1;
-		};
 		const syncContextImage = () => {
-			const source = stateButtons[contextIndex].querySelector('.story-state-thumb svg');
+			const source = slideButtons[contextIndex].querySelector('.story-state-thumb svg');
 			if (!source || source === contextImageSource) return;
 			contextImageSource = source;
 			const copy = source.cloneNode(true);
@@ -247,13 +238,14 @@
 			}
 			contextThumb.dataset.heroVariant = source.dataset.heroVariant;
 			contextThumb.replaceChildren(copy);
+			setText(contextNumber, chapterNumber(contextIndex));
 			setText(contextTitle, states[contextIndex].title);
-			context.setAttribute('aria-label', states[contextIndex].title);
+			context.setAttribute('aria-label', slideButtons[contextIndex].getAttribute('aria-label'));
 			context.dataset.storyContextIndex = String(contextIndex);
 			geometryDirty = true;
 		};
 		const refreshContext = () => {
-			const visible = !expanded && !dismissed && !document.hidden && (pointerInside || focusInside || dragging || scrollingUntil > performance.now());
+			const visible = !dismissed && !document.hidden && !picking() && (pointerInside || focusInside || dragging || scrollingUntil > performance.now());
 			if (!visible && context.contains(document.activeElement)) {
 				contextClosing = true;
 				timeline.focus({ preventScroll: true });
@@ -270,6 +262,8 @@
 			contextIndex = clampIndex(index);
 			contextFraction = Math.max(0, Math.min(1, loop.reducedMotion() ? chapterFraction(contextIndex) : nextFraction));
 			controls.dataset.contextSource = source;
+			if (dragging || focusInside || ['focus', 'scroll', 'scrub'].includes(source)) controls.dataset.contextMotion = 'none';
+			else if (source === 'hover' || pointerInside) controls.dataset.contextMotion = 'hover';
 			refreshContext();
 		};
 		const reflectContext = () => {
@@ -282,28 +276,9 @@
 			scrollTimer = window.setTimeout(() => { scrollTimer = null; scrollingUntil = 0; refreshContext(); }, 1000);
 			reflectContext();
 		};
-		function setExpanded(value, options = {}) {
-			if (options.pin !== false) pinned = Boolean(value);
-			if (value) dismissed = false;
-			if (expanded === Boolean(value)) return getState();
-			if (!value && tray.contains(document.activeElement)) {
-				dismissed = true;
-				framesButton.focus({ preventScroll: true });
-			}
-			expanded = Boolean(value);
-			controls.dataset.expanded = String(expanded);
-			framesButton.setAttribute('aria-expanded', String(expanded));
-			tray.inert = !expanded;
-			tray.setAttribute('aria-hidden', String(!expanded));
-			clearSources();
-			if (expanded) { browseIntent = false; rovingIndex = selectedIndex; scrollFrame(selectedIndex); }
-			syncTabStops();
-			reflectContext();
-			return getState();
-		}
 		const lockHover = () => { hoverLocked = true; pendingRailY = null; hoverIndex = hoverTime = null; focusIndex = null; };
 		const previewFrame = (index, source, time = states[index].time) => {
-			if (dragging || (source === 'hover' && hoverLocked)) return;
+			if (dragging || picking() || (source === 'hover' && hoverLocked)) return;
 			if (source === 'hover') { if (hoverIndex === index && hoverTime === time) return; hoverIndex = index; hoverTime = time; }
 			else { if (focusIndex === index) return; focusIndex = index; }
 			onPreview(index, source, time);
@@ -311,19 +286,82 @@
 		};
 		const dismiss = () => {
 			dismissed = true;
-			pinned = pointerInside = focusInside = false;
+			pointerInside = focusInside = false;
 			scrollingUntil = 0;
 			if (scrollTimer !== null) window.clearTimeout(scrollTimer);
 			scrollTimer = null;
 			clearSources();
 			lockHover();
-			setExpanded(false, { pin: false });
 			refreshContext();
 		};
+		if (chapters) {
+			const trigger = picker.querySelector('.story-chapter-trigger');
+			const list = chapters.querySelector('.story-chapter-list');
+			const links = [...list.querySelectorAll('[data-story-jump]')];
+			const current = () => links.find(link => link.hasAttribute('aria-current')) ?? links[0];
+			const focusChapter = entry => {
+				entry.focus({ preventScroll: true });
+				entry.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			};
+			const close = () => {
+				if (picking()) chapters.hidePopover();
+			};
+			picker.dataset.chapterInput = 'keyboard';
+			picker.addEventListener('pointerdown', () => { picker.dataset.chapterInput = 'pointer'; });
+			trigger.addEventListener('click', event => { picker.dataset.chapterInput = event.detail > 0 ? 'pointer' : 'keyboard'; });
+			chapters.addEventListener('beforetoggle', event => {
+				const opening = event.newState === 'open';
+				trigger.setAttribute('aria-expanded', String(opening));
+				list.inert = !opening;
+				if (opening) {
+					dismiss();
+					latestPoint = null;
+					contextBoard.wake();
+				} else dismissed = false;
+			});
+			chapters.addEventListener('toggle', () => {
+				if (!picking() || list.contains(document.activeElement)) return;
+				if (picker.dataset.chapterInput === 'keyboard') focusChapter(current());
+				else current().scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			});
+			chapters.addEventListener('click', event => {
+				if (!event.target.closest('[data-story-jump]')) return;
+				close();
+				trigger.focus({ preventScroll: true });
+			});
+			picker.addEventListener('keydown', event => {
+				picker.dataset.chapterInput = 'keyboard';
+				if (event.key === 'Escape' && picking()) {
+					event.preventDefault();
+					close();
+					trigger.focus({ preventScroll: true });
+					return;
+				}
+				const index = links.indexOf(event.target);
+				const next = { Home: 0, End: links.length - 1, ArrowUp: index - 1, ArrowDown: index + 1 }[event.key];
+				if (next === undefined) return;
+				event.preventDefault();
+				if (!picking()) chapters.showPopover({ source: trigger });
+				focusChapter(index < 0 && event.key.startsWith('Arrow') ? current() : links[(next + links.length) % links.length]);
+			});
+			picker.addEventListener('focusout', event => {
+				if (picker.dataset.chapterInput === 'keyboard' && event.relatedTarget && !picker.contains(event.relatedTarget)) close();
+			});
+			storyRoot.addEventListener('vpk:story-mode', close);
+			window.addEventListener('beforeprint', close);
+			matchMedia('(max-width: 760px)').addEventListener('change', close);
+		}
+		let pickerMaxTop = Infinity;
 		const configureSpacing = () => {
 			spacingDirty = false;
-			const headerHeight=storyRoot.querySelector('.story-bar').getBoundingClientRect().height;
-			tickGap=Math.max(1,Math.floor(Math.min(20,(window.innerWidth-160)/Math.max(1,states.length-1),(window.innerHeight-headerHeight-144)/timeIntervals)));
+			geometryDirty = true;
+			const header = storyRoot.querySelector('.story-bar').getBoundingClientRect();
+			pickerMaxTop = railTools.getBoundingClientRect().top - (picker?.offsetHeight ?? 0);
+			const available = horizontal ? window.innerHeight - header.height - 144
+				: window.innerHeight - 2 * (Math.max(header.bottom, window.innerHeight - pickerMaxTop) + 24);
+			const intervals = !horizontal && pageBased ? Math.max(1, states.length - 1) : timeIntervals;
+			const limit = Math.min(20, (window.innerWidth - 160) / Math.max(1, states.length - 1), available / intervals);
+			tickGap = Math.max(1, Math.floor(limit / spacingStep)) * spacingStep;
 			controls.style.setProperty('--story-tick-gap',`${tickGap}px`);
 			controls.style.setProperty('--story-page-span',`${(states.length-1)*tickGap+1}px`);
 			controls.style.setProperty('--story-time-span',`${timeIntervals*tickGap+1}px`);
@@ -340,13 +378,16 @@
 			const controlsBounds = controls.getBoundingClientRect(), contextBounds = context.getBoundingClientRect();
 			controlsTop = controlsBounds.top; controlsLeft = controlsBounds.left;
 			contextHeight = contextBounds.height; contextWidth = contextBounds.width;
+			if (picker && !horizontal) {
+				const fromBottom = Math.round((window.innerHeight - controlsBounds.bottom) / spacingStep) * spacingStep;
+				picker.style.setProperty('--story-chapter-top', Math.min(pickerMaxTop, window.innerHeight - fromBottom) + 'px');
+			}
 			if (horizontal) {
 				const headerBottom = storyRoot.querySelector('.story-bar').getBoundingClientRect().bottom;
 				const above = controlsTop - Math.max(0, headerBottom) - 24;
 				const below = window.innerHeight - controlsBounds.bottom - 24;
 				const useBelow = above < Math.min(200, below);
 				controls.dataset.popupSide = useBelow ? 'below' : 'above';
-				tray.style.maxBlockSize = `${Math.max(96, useBelow ? below : above)}px`;
 			}
 			const ratio = window.devicePixelRatio || 1;
 			const spacing = tickGap;
@@ -354,7 +395,19 @@
 			for (const [index, row] of tickRows.entries()) {
 				row.style[horizontal ? 'left' : 'top'] = `${inset + index * spacing + 0.5}px`;
 			}
-			for (const label of timestampLabels.children) label.style.left = `${inset + Number(label.dataset.timelinePosition) * spacing * tickCount + 0.5}px`;
+			const labels = [...timestampLabels.children];
+			const labelWidths = labels.map(label => label.getBoundingClientRect().width);
+			const positions = labels.map(label => inset + Number(label.dataset.timelinePosition) * spacing * tickCount + 0.5);
+			const endLeft = positions.at(-1) - (labelWidths.at(-1) || 0);
+			let previousRight = positions[0] + (labelWidths[0] || 0);
+			for (const [index, label] of labels.entries()) {
+				const edge = index === 0 || index === labels.length - 1;
+				const left = positions[index] - labelWidths[index] / 2, right = left + labelWidths[index];
+				const visible = edge || left >= previousRight + 12 && right <= endLeft - 12;
+				label.style.left = `${positions[index]}px`;
+				label.style.visibility = visible ? 'visible' : 'hidden';
+				if (visible && !edge) previousRight = right;
+			}
 			geometryDirty = false;
 		};
 		const paintTicks = () => {
@@ -377,6 +430,10 @@
 				if (tick.style.opacity !== opacity) tick.style.opacity = opacity;
 			}
 		};
+		const snapToPixel = (offset, origin) => {
+			const ratio = window.devicePixelRatio || 1;
+			return Math.round((origin + offset) * ratio) / ratio - origin;
+		};
 		const writePosition = () => {
 			paintTicks();
 			if (horizontal && !pageBased) {
@@ -388,14 +445,14 @@
 			if (horizontal) {
 				const minimum = 12 - controlsLeft, maximum = Math.max(minimum, innerWidth - 12 - controlsLeft - contextWidth);
 				const position = Math.max(minimum, Math.min(maximum, rulerTop - controlsLeft + contextFraction * rulerHeight + magnet.y.value - contextWidth / 2));
-				context.style.transform = `translateX(${position}px)`;
+				context.style.transform = `translateX(${snapToPixel(position, controlsLeft)}px)`;
 				return;
 			}
 			const minimum = 12 - controlsTop;
 			const maximum = Math.max(minimum, window.innerHeight - 12 - controlsTop - contextHeight);
 			const contextOffset = motion.pose({ fraction: contextFraction }, lensCenter, rulerHeight, magnet.amount.value, false).offsetY;
 			contextY = Math.max(minimum, Math.min(maximum, rulerTop - controlsTop + contextFraction * rulerHeight + contextOffset + magnet.y.value - contextHeight / 2));
-			context.style.transform = `translateY(${contextY}px)`;
+			context.style.transform = `translateY(${snapToPixel(contextY, controlsTop)}px)`;
 		};
 		const contextBoard = loop.register(controls, dt => {
 			if(spacingDirty)configureSpacing();
@@ -422,7 +479,7 @@
 		});
 		const scheduleLens = clientY => { if (clientY === null) latestPoint = null; contextBoard.wake(); };
 		document.addEventListener('pointermove', event => {
-			latestPoint = canHover(event) ? { x: event.clientX, y: event.clientY } : null;
+			latestPoint = canHover(event) && !picking() && !picker?.contains(event.target) ? { x: event.clientX, y: event.clientY } : null;
 			if (geometryDirty || proximityTarget(latestPoint).amount > 0 || magnet.amount.value > 0) contextBoard.wake();
 		}, { passive: true });
 		document.addEventListener('pointerleave', () => scheduleLens(null));
@@ -433,10 +490,6 @@
 			controls.dataset.scrubbing = 'false';
 			refreshContext();
 		};
-		const finishGesture = event => {
-			if (!gesture || (event?.pointerId !== undefined && gesture.id !== event.pointerId)) return;
-			gestureActive = false;
-		};
 		controls.addEventListener('pointerenter', event => {
 			if (!canHover(event)) return;
 			pointerInside = true;
@@ -445,8 +498,6 @@
 		controls.addEventListener('pointerleave', event => {
 			if (event.pointerType === 'touch') return;
 			pointerInside = false;
-			if (expanded && !pinned && !tray.contains(document.activeElement)) setExpanded(false, { pin: false });
-			hoverFrameIndex = null;
 			pendingRailY = null;
 			dismissed = false;
 			clearSource('hover');
@@ -460,15 +511,12 @@
 			lastPointer = { x: event.clientX, y: event.clientY };
 			if (!moved) return;
 			hoverLocked = false;
-			if (rulerGroup.contains(event.target)) { pendingRailY = coordinate(event); scheduleLens(coordinate(event)); }
+			if (rulerGroup.contains(event.target)) { dismissed = false; pendingRailY = coordinate(event); scheduleLens(coordinate(event)); }
 			else {
 				pendingRailY = null;
 				scheduleLens(null);
-				const choice = event.target.closest('[data-story-state-index]');
-				hoverFrameIndex = choice && list.contains(choice) ? Number(choice.dataset.storyStateIndex) : null;
 				const slide = event.target.closest('[data-story-slide-index]');
 				if (slide && carousel.contains(slide)) { if (!slideHoverPaused) previewFrame(Number(slide.dataset.storySlideIndex), 'hover'); }
-				else if (expanded && hoverFrameIndex !== null) previewFrame(hoverFrameIndex, 'hover');
 				else if (!context.contains(event.target) && !(horizontal && event.target === controls) && !carousel.contains(event.target)) clearSource('hover');
 			}
 			refreshContext();
@@ -480,6 +528,7 @@
 		controls.addEventListener('focusin', event => {
 			if (contextClosing) return;
 			if (pointerFocus) { pointerFocus = false; return; }
+			if (!controls.contains(event.relatedTarget) && !picking()) dismissed = false;
 			if (dismissed) return;
 			focusInside = true;
 			if (!context.contains(event.target)) reflectContext();
@@ -494,28 +543,19 @@
 		});
 		controls.addEventListener('keydown', event => {
 			pointerFocus = false;
+			controls.dataset.contextMotion = 'none';
 			if (event.key === 'Escape') { event.preventDefault(); dismiss(); }
-			else if (event.key === 'ArrowUp' && event.target === framesButton) {
-				event.preventDefault();
-				setExpanded(true);
-				stateButtons[selectedIndex].focus({ preventScroll: true });
-			}
 		});
-		framesButton.addEventListener('pointerenter', event => { if (canHover(event)) setExpanded(true, { pin: false }); });
-		framesButton.addEventListener('click', () => { if (pinned) dismiss(); else setExpanded(true); });
-		context.addEventListener('click', () => { const index = contextIndex; clearSources(); lockHover(); onAction('select', index); });
+		context.addEventListener('click', event => { const index = contextIndex; clearSources(); lockHover(); onAction('select', index, { animate: event.detail > 0 }); });
 		context.addEventListener('focus', () => { if (!pointerFocus && !dismissed) previewFrame(contextIndex, 'focus'); });
 		context.addEventListener('blur', () => clearSource('focus'));
-		for (const button of [playButton, replayButton]) button.addEventListener('click', () => {
-			browseIntent = false;
-			hoverFrameIndex = null;
+		for (const button of [playButton, replayButton]) button.addEventListener('click', event => {
 			clearSources();
 			lockHover();
-			onAction(button.dataset.timelineAction);
+			onAction(button.dataset.timelineAction, undefined, { animate: event.detail > 0 });
 		});
 		timeline.addEventListener('pointerdown', event => {
-			browseIntent = false;
-			hoverFrameIndex = null;
+			if (dragging) return;
 			dragging = true;
 			pointerId = event.pointerId;
 			dismissed = false;
@@ -527,12 +567,8 @@
 		for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) timeline.addEventListener(type, finishDrag);
 		window.addEventListener('pointerup', finishDrag);
 		window.addEventListener('pointercancel', finishDrag);
-		window.addEventListener('pointerup', finishGesture);
-		window.addEventListener('pointercancel', finishGesture);
-		window.addEventListener('blur', () => { finishDrag(); finishGesture(); clearSources(); pendingRailY = null; pointerInside = false; focusInside = false; scheduleLens(null); refreshContext(); });
+		window.addEventListener('blur', () => { finishDrag(); clearSources(); pendingRailY = null; pointerInside = false; focusInside = false; scheduleLens(null); refreshContext(); });
 		const scrub = () => {
-			browseIntent = false;
-			hoverFrameIndex = null;
 			dismissed = false;
 			lockHover();
 			onSeek(pageBased ? pageTime(timeline.value) : Number(timeline.value) * playbackRate);
@@ -549,78 +585,39 @@
 			timeline.value = String(target);
 			scrub();
 		});
-		list.addEventListener('pointerdown', event => {
-			gestureActive = true;
-			browseIntent = true;
-			gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, position: horizontal ? list.scrollLeft : list.scrollTop, dragged: false };
-		});
-		list.addEventListener('lostpointercapture', finishGesture);
-		list.addEventListener('wheel', () => { browseIntent = true; }, { passive: true });
-		list.addEventListener('pointermove', event => {
-			if (gesture && gesture.id === event.pointerId && Math.abs(event.clientX - gesture.x) + Math.abs(event.clientY - gesture.y) > 8) gesture.dragged = true;
-		});
-		list.addEventListener('scroll', () => {
-			if (gesture && Math.abs((horizontal ? list.scrollLeft : list.scrollTop) - gesture.position) > 8) gesture.dragged = true;
-			clearSource('hover');
-			hoverLocked = true;
-		}, { passive: true });
-		for (const [index, choice] of stateButtons.entries()) {
-			choice.addEventListener('click', event => {
-				if (event.detail !== 0 && gesture?.dragged) { event.preventDefault(); return; }
-				clearSources(); lockHover(); onAction('select', index);
-			});
-			choice.addEventListener('pointerleave', () => { hoverFrameIndex = null; clearSource('hover'); });
-			choice.addEventListener('focus', () => {
-				if (pointerFocus || !expanded) return;
-				rovingIndex = index; syncTabStops(); scrollFrame(index); previewFrame(index, 'focus');
-			});
-			choice.addEventListener('blur', () => clearSource('focus'));
-			choice.addEventListener('keydown', event => {
-				let target;
-				if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') target = Math.max(0, index - 1);
-				else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') target = Math.min(states.length - 1, index + 1);
-				else if (event.key === 'Home') target = 0;
-				else if (event.key === 'End') target = states.length - 1;
-				else return;
-				event.preventDefault(); pointerFocus = false; stateButtons[target].focus({ preventScroll: true });
-			});
-		}
-		document.addEventListener('pointerdown', event => { if (!controls.contains(event.target) && (expanded || contextVisible)) dismiss(); });
+		document.addEventListener('pointerdown', event => { if (!controls.contains(event.target) && contextVisible) dismiss(); });
 		const inSlides = () => controls.dataset.timelineView === 'carousel';
 		// Selecting re-centres the strip under a still pointer; hover previews wait until the pointer really moves.
 		let slideHoverPaused = false;
 		carousel.addEventListener('pointermove', () => { slideHoverPaused = false; }, { passive: true });
-		const selectSlide = (index, focus = false) => {
+		const selectSlide = (index, focus = false, options = {}) => {
 			const target = Math.max(0, Math.min(states.length - 1, index));
 			slideHoverPaused = true;
-			clearSources(); lockHover(); onAction('select', target);
+			clearSources(); lockHover(); onAction('select', target, options);
 			if (focus) slideButtons[target].focus({ preventScroll: true });
 		};
 		for (const [index, choice] of slideButtons.entries()) {
-			choice.addEventListener('click', () => selectSlide(index));
+			choice.addEventListener('click', event => selectSlide(index, false, { animate: event.detail > 0 }));
 			choice.addEventListener('keydown', event => {
 				const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: states.length - 1 }[event.key];
 				if (target === undefined) return;
-				event.preventDefault(); selectSlide(target, true);
+				event.preventDefault(); selectSlide(target, true, { animate: false });
 			});
 		}
 		// Page-level arrow keys in Slides are owned by story-layout.js; the carousel handles only its own focused keys.
 		document.addEventListener('keydown', event => {
-			if (event.key === 'Escape' && (expanded || contextVisible) && !controls.contains(event.target)) { event.preventDefault(); dismiss(); }
+			if (event.key === 'Escape' && contextVisible && !controls.contains(event.target)) { event.preventDefault(); dismiss(); }
 		});
-		document.addEventListener('visibilitychange', () => { if (document.hidden) { finishDrag(); finishGesture(); clearSources(); pendingRailY = null; scheduleLens(null); refreshContext(); } });
+		document.addEventListener('visibilitychange', () => { if (document.hidden) { finishDrag(); clearSources(); pendingRailY = null; scheduleLens(null); refreshContext(); } });
 		loop.onReducedMotionChange(() => { scheduleLens(null); reflectContext(); });
 		if (window.ResizeObserver) {
 			const resize = new ResizeObserver(() => { geometryDirty = true; contextBoard.wake(); });
 			resize.observe(ruler); resize.observe(context);
-			// The reading controls grow when the document actions appear, so the rail re-fits its ticks below them.
-			const bar = storyRoot?.querySelector('.story-bar');
-			if (bar) new ResizeObserver(() => {
-				const fixed = getComputedStyle(bar).position === 'fixed';
-				if (fixed) document.body.style.setProperty('--story-tools-block', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
-				else document.body.style.removeProperty('--story-tools-block');
+			const tools = new ResizeObserver(() => {
 				spacingDirty = geometryDirty = true; contextBoard.wake();
-			}).observe(bar);
+			});
+			tools.observe(storyRoot.querySelector('.story-bar'));
+			tools.observe(railTools);
 		}
 		window.addEventListener('resize', () => { spacingDirty = geometryDirty = true; contextBoard.wake(); }, { passive: true });
 		document.addEventListener('scroll', event => {
@@ -629,21 +626,13 @@
 		const render = ({ time, displayTime = time, selectedIndex: currentIndex, previewIndex, playAction, status }) => {
 			const selectedChanged = currentIndex !== selectedIndex;
 			selectedIndex = currentIndex;
-			if (selectedChanged && expanded && !browsingFrames()) { rovingIndex = selectedIndex; scrollFrame(selectedIndex); syncTabStops(); }
 			setIcon(playButton.querySelector('.story-dock-icon'), playAction === 'Pause' ? 'pause' : 'play', playAction === 'Pause' ? 'Ⅱ' : '▶');
 			playButton.setAttribute('aria-label', `${playAction} ${horizontal && !pageBased ? 'video preview' : 'animation'}`);
 			playButton.dataset.tip = `${playAction} ${horizontal && !pageBased ? 'video preview' : 'animation'}`;
 			playButton.setAttribute('aria-pressed', String(playAction === 'Pause'));
 			timeline.value = String(pageBased ? pagePosition(time) : time / playbackRate);
 			timeline.setAttribute('aria-valuetext', horizontal && !pageBased ? `${formatTime(time / playbackRate)} of ${formatTime(durationSeconds)}. ${states[selectedIndex].title}` : states[selectedIndex].title);
-			if (horizontal && !pageBased) setText(elapsed, `${formatTime(Math.min(duration, time) / playbackRate)} / ${formatTime(durationSeconds)}`);
 			setText(playbackStatus, status);
-			for (const [index, choice] of stateButtons.entries()) {
-				choice.setAttribute('aria-pressed', String(index === selectedIndex));
-				if (index === selectedIndex) choice.setAttribute('aria-current', 'step');
-				else choice.removeAttribute('aria-current');
-				choice.toggleAttribute('data-preview', index === previewIndex);
-			}
 			for (const [index, choice] of slideButtons.entries()) {
 				if (index === selectedIndex) choice.setAttribute('aria-current', 'step');
 				else choice.removeAttribute('aria-current');
@@ -658,9 +647,8 @@
 			if (geometryDirty) measure();
 			writePosition();
 		};
-		const getState = () => ({ orientation: horizontal ? 'horizontal' : 'vertical', navigation: pageBased ? 'pages' : 'time', expanded, pinned, dismissed, dragging, selectedIndex, hoverLocked, hoverIndex, focusIndex, gestureActive, browseIntent, contextVisible, contextIndex, contextFraction, contextY, activeTick, magnet: { x: magnet.x.value, y: magnet.y.value, amount: magnet.amount.value }, scrolling: scrollingUntil > performance.now() });
+		const getState = () => ({ orientation: horizontal ? 'horizontal' : 'vertical', navigation: pageBased ? 'pages' : 'time', dismissed, dragging, selectedIndex, hoverLocked, hoverIndex, focusIndex, contextVisible, contextIndex, contextFraction, contextY, activeTick, magnet: { x: magnet.x.value, y: magnet.y.value, amount: magnet.amount.value }, scrolling: scrollingUntil > performance.now() });
 		const orient = () => {
-			configureSpacing();
 			const nextVideo = storyRoot?.dataset.storyMode === 'theater';
 			const nextHorizontal = nextVideo || storyRoot?.dataset.storyMode === 'carousel';
 			const nextPageBased = ['page', 'carousel'].includes(storyRoot?.dataset.storyMode);
@@ -670,23 +658,26 @@
 			const slidesView = storyRoot?.dataset.storyMode === 'carousel';
 			carousel.hidden = carousel.inert = !slidesView;
 			bar.hidden = bar.inert = slidesView;
-			if (horizontal === nextHorizontal && pageBased === nextPageBased) return;
-			dismiss(); finishDrag(); finishGesture();
+			if (horizontal === nextHorizontal && pageBased === nextPageBased) {
+				configureSpacing();
+				return;
+			}
+			dismiss(); finishDrag();
 			const focused = controls.contains(document.activeElement) ? document.activeElement : null;
 			const wasVideo = horizontal && !pageBased;
 			horizontal = nextHorizontal;
 			pageBased = nextPageBased;
 			if (nextVideo && !wasVideo) {
 				storyRoot.querySelector('[data-video-timeline]').append(controls);
-				transport.append(replayButton); rulerGroup.append(elapsed, timestampLabels);
+				transport.append(replayButton); rulerGroup.append(timestampLabels);
 				playButton.dataset.videoAction = 'play'; replayButton.dataset.videoAction = 'replay'; timeline.dataset.videoProgress = '';
 			} else if (!nextVideo && wasVideo) {
 				home.after(controls); replayButton.remove();
-				elapsed.remove(); timestampLabels.remove();
-				tray.style.maxBlockSize = '';
+				timestampLabels.remove();
 				delete playButton.dataset.videoAction; delete replayButton.dataset.videoAction; delete timeline.dataset.videoProgress;
 			}
 			fullscreen.hidden = !nextVideo;
+			configureSpacing();
 			timeline.setAttribute('aria-orientation', horizontal ? 'horizontal' : 'vertical');
 			timeline.setAttribute('aria-label', nextVideo ? 'Video preview progress' : horizontal ? 'Slide navigation' : 'Chapter navigation');
 			for (const state of Object.values(magnet)) { state.value = 0; state.velocity = 0; }
@@ -697,16 +688,28 @@
 			if (inSlides()) requestAnimationFrame(() => centreSlide(selectedIndex));
 		};
 		storyRoot?.addEventListener('vpk:story-mode', orient);
-		controls.dataset.expanded = 'false';
+		let tipTimer = null, activeTip = null;
+		storyRoot?.addEventListener('pointerover', event => {
+			if (!canHover(event)) return;
+			const tip = event.target.closest('[data-tip]');
+			if (!tip || tip === activeTip) return;
+			if (tipTimer !== null) clearTimeout(tipTimer);
+			tipTimer = null;
+			tip.dataset.tipImmediate = String(Boolean(activeTip));
+			activeTip = tip;
+		});
+		storyRoot?.addEventListener('pointerout', event => {
+			if (!activeTip || activeTip.contains(event.relatedTarget)) return;
+			if (tipTimer !== null) clearTimeout(tipTimer);
+			tipTimer = setTimeout(() => { activeTip = null; tipTimer = null; }, 120);
+		});
 		controls.dataset.scrubbing = 'false';
 		controls.dataset.contextVisible = 'false';
-		tray.inert = true;
-		tray.setAttribute('aria-hidden', 'true');
 		context.inert = true;
 		context.tabIndex = -1;
 		context.setAttribute('aria-hidden', 'true');
 		orient();
-		window.__vpkStoryTimeline = { getState, setExpanded, dismiss, showContext: () => { dismissed = false; pulseContext(); }, hideContext: dismiss };
-		return { render, lockHover, stateButtons, announcement };
+		window.__vpkStoryTimeline = { getState, dismiss, showContext: () => { dismissed = false; pulseContext(); }, hideContext: dismiss };
+		return { render, lockHover, slideButtons, announcement };
 	};
 })();

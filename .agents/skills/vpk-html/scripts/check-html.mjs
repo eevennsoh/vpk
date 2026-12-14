@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { collectFaviconIssues, cssVarName, loadTokens } from "./shared.mjs";
+import { collectFoundationIssues, collectFaviconIssues, cssVarName, loadTokens } from "./shared.mjs";
 import { collectFigureEngineIssues } from "./figures/check-figures.mjs";
 import { collectFontFaceIssues } from "./font-faces.mjs";
 import { collectStoryExplainerIssues } from "./check-html-story.mjs";
@@ -25,8 +25,6 @@ function collectMatches(regex, source) {
 }
 
 export function collectColorTokenIssues(source) {
-	if (/data-vpk-raw-colors-allowed=["']true["']/.test(source)) return [];
-
 	const stripped = source
 		// The vendored hairline engine's fade() mask (core/stage.ts) writes white gradient stops: mask luminance sets
 		// the reflection's opacity, it is never paint, so the theme has nothing to map. Exempt that literal only, and
@@ -55,10 +53,9 @@ export function collectColorTokenIssues(source) {
 		if (matches.length === 0) continue;
 
 		const isTokenDeclaration = isAllowedTokenColorDeclaration(line);
-		const isBrandOverrideFallback = /var\(--ds-brand-override,\s*#[0-9A-Fa-f]{3,8}\)/.test(line);
 		const isAllowedGeneratedNoise = /sourceMappingURL=/.test(line);
 
-		if (!isTokenDeclaration && !isBrandOverrideFallback && !isAllowedGeneratedNoise) {
+		if (!isTokenDeclaration && !isAllowedGeneratedNoise) {
 			issues.push(`line ${index + 1}: ${[...new Set(matches)].join(", ")}`);
 			if (issues.length >= 12) break;
 		}
@@ -74,19 +71,6 @@ function normalizeColorDeclarationValue(value) {
 	return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-// Token values that earlier releases shipped and later changed. Documents built before the change keep an
-// inline copy of the shared token block, so they stay valid here; new builds always use references/tokens.json.
-// B2 decision 16: light --muted-text moved from #706e6e (4.44:1 on --paper) to a value that clears AA.
-// 2026-12-08: the heat ramp left the mid band so every label on it reaches 7:1 (references/quality-gates.md § Flat chart AAA).
-const LEGACY_TOKEN_DECLARATIONS = {
-	"--muted-text": ["#706e6e"],
-	"--heat0": ["#303134"],
-	"--heat1": ["#dddee1", "#4b4d51"],
-	"--heat2": ["#8c8f97", "#63666b"],
-	"--heat3": ["#6b6e76", "#96999e"],
-	"--heat4": ["#505258", "#a9abaf"],
-};
-
 function buildAllowedTokenDeclarations() {
 	const tokens = loadTokens();
 	const declarations = new Map();
@@ -96,10 +80,6 @@ function buildAllowedTokenDeclarations() {
 			if (!declarations.has(cssName)) declarations.set(cssName, new Set());
 			declarations.get(cssName).add(normalizeColorDeclarationValue(value));
 		}
-	}
-	for (const [cssName, values] of Object.entries(LEGACY_TOKEN_DECLARATIONS)) {
-		if (!declarations.has(cssName)) declarations.set(cssName, new Set());
-		for (const value of values) declarations.get(cssName).add(normalizeColorDeclarationValue(value));
 	}
 	return declarations;
 }
@@ -129,6 +109,7 @@ export const ALLOWED_FIGURE_TOKENS = new Set([
 	"--inverse-text",
 	"--focal",
 	"--ill-line",
+	"--ill-edge",
 	"--ill-tone1",
 	"--ill-tone2",
 	"--ill-tone3",
@@ -264,7 +245,7 @@ export const RAMP_LABEL_INK = Object.freeze({
 	"var(--heat3)": Object.freeze(["var(--inverse-text)"]),
 	"var(--heat4)": Object.freeze(["var(--inverse-text)"]),
 });
-const PART_EDGE ="color-mix(in srgb, var(--ill-line) 60%, var(--paper))";
+const PART_EDGE = "var(--ill-edge)";
 const DARK_LINE_INKS = new Set(["var(--focal)", "var(--ink)", "var(--ill-line)"]);
 const FACE_TAGS = new Set(["rect", "circle", "ellipse", "polygon", "path"]);
 const ARROWHEAD_SIZE = 12;
@@ -585,6 +566,7 @@ export function validateHtmlString(html, label = "document") {
 		failures.push("does not contain inline CSS");
 	}
 
+	failures.push(...collectFoundationIssues(html));
 	failures.push(...collectColorTokenIssues(html));
 	failures.push(...collectSelfReferentialCustomPropertyIssues(html));
 	failures.push(...collectBorderStripeIssues(html));
@@ -664,11 +646,8 @@ export function validateHtmlFile(filePath) {
 
 export function auditColorTokensFile(filePath) {
 	const html = fs.readFileSync(filePath, "utf8");
-	return {
-		ok: collectColorTokenIssues(html).length === 0,
-		label: filePath,
-		failures: collectColorTokenIssues(html),
-	};
+	const failures = [...collectFoundationIssues(html), ...collectColorTokenIssues(html)];
+	return { ok: failures.length === 0, label: filePath, failures };
 }
 
 async function main() {

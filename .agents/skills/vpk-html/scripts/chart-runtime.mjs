@@ -30,8 +30,11 @@ export function buildChartInteractionScriptBlock() {
 \t\tconst root = document.documentElement;
 \t\tconst width = root.clientWidth;
 \t\tconst height = root.clientHeight;
-\t\tconst w = tooltip.offsetWidth;
-\t\tconst h = tooltip.offsetHeight;
+\t\tconst box = tooltip.getBoundingClientRect();
+\t\tconst w = box.width;
+\t\tconst h = box.height;
+\t\tconst residueX = box.left - (parseFloat(tooltip.style.left) || 0);
+\t\tconst residueY = box.top - (parseFloat(tooltip.style.top) || 0);
 \t\tconst gap = 10;
 \t\tconst edge = 8;
 \t\tconst clampX = x => Math.max(edge, Math.min(x, width - edge - w));
@@ -45,13 +48,8 @@ export function buildChartInteractionScriptBlock() {
 \t\t\tleft = clampX(rect.left + rect.width / 2 - w / 2);
 \t\t\ttop = rect.top - gap - h >= edge ? rect.top - gap - h : Math.min(rect.bottom + gap, height - edge - h);
 \t\t}
-\t\ttooltip.style.left = left + "px";
-\t\ttooltip.style.top = top + "px";
-\t\tconst box = tooltip.getBoundingClientRect();
-\t\tif (Math.abs(box.left - left) > 0.5 || Math.abs(box.top - top) > 0.5) {
-\t\t\ttooltip.style.left = 2 * left - box.left + "px";
-\t\t\ttooltip.style.top = 2 * top - box.top + "px";
-\t\t}
+\t\ttooltip.style.left = left - residueX + "px";
+\t\ttooltip.style.top = top - residueY + "px";
 \t}
 
 \t// A thin line is a small target: each data-vpk-line inside a <g data-vpk-point> gets an invisible 14 px copy
@@ -474,7 +472,13 @@ export function buildChartInteractionScriptBlock() {
 \t\tlet active = null;
 \t\tlet hovered = null;
 \t\tlet pending = null;
+\t\tlet position = null;
 \t\tlet frame = 0;
+\t\tfunction cancelFollow() {
+\t\t\tif (frame) cancelAnimationFrame(frame);
+\t\t\tframe = 0;
+\t\t\tpending = null;
+\t\t}
 \t\tconst pointerAt = event => (event && "clientX" in event ? { x: event.clientX, y: event.clientY } : null);
 \t\t// A point owns its marks and its hit area; moving between them is not leaving the point.
 \t\tconst owns = (point, target) => !!target && (point.contains(target) || target.vpkPoint === point);
@@ -485,6 +489,10 @@ export function buildChartInteractionScriptBlock() {
 \t\t\telse edges.replaceChildren();
 \t\t}
 \t\tfunction show(point, at) {
+\t\t\tif (point.closest("[hidden], [inert]")) return;
+\t\t\tcancelFollow();
+\t\t\tposition = at;
+\t\t\tchart.dataset.vpkChartInput = at ? "pointer" : "keyboard";
 \t\t\tif (active && active !== point) mark(active, false);
 \t\t\tactive = point;
 \t\t\tmark(point, true);
@@ -497,6 +505,7 @@ export function buildChartInteractionScriptBlock() {
 \t\t}
 \t\tfunction hide(point) {
 \t\t\tif (point !== active) return;
+\t\t\tcancelFollow();
 \t\t\tactive = null;
 \t\t\tmark(point, false);
 \t\t\ttooltip.hidden = true;
@@ -505,12 +514,16 @@ export function buildChartInteractionScriptBlock() {
 \t\tfunction follow(point, event) {
 \t\t\tif (point !== active || tooltip.hidden) return;
 \t\t\tpending = pointerAt(event);
+\t\t\tposition = pending;
 \t\t\tif (frame) return;
 \t\t\tframe = requestAnimationFrame(() => {
 \t\t\t\tframe = 0;
 \t\t\t\tif (active && pending && !tooltip.hidden) placeTooltip(tooltip, pending, active);
 \t\t\t});
 \t\t}
+\t\twindow.addEventListener("resize", () => {
+\t\t\tif (active && !tooltip.hidden) placeTooltip(tooltip, position, active);
+\t\t}, { passive: true });
 \t\tdocument.addEventListener("pointerdown", event => {
 \t\t\tif (active && !owns(active, event.target)) hide(active);
 \t\t});

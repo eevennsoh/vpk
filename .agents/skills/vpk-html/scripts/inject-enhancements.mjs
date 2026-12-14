@@ -3,13 +3,8 @@
  * inject-enhancements — the shared artifact enhancement block (`vpkh-enhance`).
  *
  * The block (<style data-vpkh-enhance> + <script data-vpkh-enhance>) carries:
- *   - the artifact control-chrome palette shared by the pager, theme toggle, and lightbox;
- *   - theme-toggle overrides, including the CSS that hides .vpk-theme-toggle__label/__state
- *     so older pages show the icon-only 34px toggle;
  *   - scroll fades scoped to the active page container;
  *   - the figure lightbox with zoom and pan;
- *   - design-token overrides read from localStorage["vpkh-token-overrides"] (nothing in the skill
- *     writes that key since the design-system template's token editor was deleted).
  *
  * Markers: <!-- vpkh-enhance:begin --> … <!-- vpkh-enhance:end -->. The block is stripped and
  * re-appended before the last </body>, so runtime/pipeline.mjs applies it LAST, after every
@@ -41,68 +36,6 @@ const ICON_ZOOM_OUT = inlineIcon("zoom-out");
 
 export const ENHANCEMENT_BLOCK = `${START}
 <style data-vpkh-enhance>
-/*
- * Artifact control chrome palette. Shared by the pager, theme toggle, and lightbox controls,
- * and mirrored by the host React toolbar. The aliases point to the artifact tokens so the
- * control layer follows light/dark theme changes without its own raw palette.
- */
-:root {
-	--vpk-control-surface: color-mix(in srgb, var(--surface-raised) 92%, transparent);
-	--vpk-control-surface-hover: var(--accent-soft);
-	--vpk-control-border: var(--rule);
-	--vpk-control-text: var(--ink);
-	--vpk-control-text-strong: var(--ink);
-	--vpk-control-focus: var(--focus-ring);
-}
-
-/*
- * Theme toggle — icon-only circular control on the shared palette. Overrides the base rule from
- * shared.mjs (this block cascades later, so it wins) to avoid a full artifact rebuild.
- */
-.vpk-theme-toggle {
-	position: fixed;
-	bottom: 18px;
-	left: 18px;
-	z-index: 60;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0;
-	width: 34px;
-	height: 34px;
-	padding: 0;
-	border: 1px solid var(--vpk-control-border);
-	border-radius: 999px;
-	background: var(--vpk-control-surface);
-	color: var(--vpk-control-text);
-	box-shadow: none;
-	cursor: pointer;
-	-webkit-backdrop-filter: blur(10px);
-	backdrop-filter: blur(10px);
-}
-
-.vpk-theme-toggle:hover,
-.vpk-theme-toggle:focus-visible {
-	background: var(--vpk-control-surface-hover);
-	color: var(--vpk-control-text-strong);
-	border-color: var(--vpk-control-border);
-	outline: none;
-}
-
-.vpk-theme-toggle:focus-visible {
-	outline: 2px solid var(--vpk-control-focus);
-	outline-offset: 2px;
-}
-
-.vpk-theme-toggle svg {
-	display: block;
-}
-
-.vpk-theme-toggle__label,
-.vpk-theme-toggle__state {
-	display: none;
-}
-
 .vpkh-scroll-fade {
 	position: fixed;
 	left: var(--vpkh-scroll-fade-left, 0);
@@ -111,7 +44,7 @@ export const ENHANCEMENT_BLOCK = `${START}
 	height: 72px;
 	pointer-events: none;
 	opacity: 0;
-	transition: opacity var(--vpk-dur-fast, 140ms) var(--ease-out, ease);
+	transition: opacity var(--vpk-dur-fast) var(--vpk-ui-out);
 }
 
 .vpkh-scroll-fade[data-edge="top"] {
@@ -131,11 +64,11 @@ export const ENHANCEMENT_BLOCK = `${START}
 }
 
 .vpkh-scroll-fade[data-edge="top"]::after {
-	background: linear-gradient(to bottom, color-mix(in srgb, var(--paper-background, var(--paper)) 46%, transparent) 0%, transparent 72%);
+	background: linear-gradient(to bottom, var(--mask-paper) 0%, transparent 72%);
 }
 
 .vpkh-scroll-fade[data-edge="bottom"]::after {
-	background: linear-gradient(to top, color-mix(in srgb, var(--paper-background, var(--paper)) 46%, transparent) 0%, transparent 72%);
+	background: linear-gradient(to top, var(--mask-paper) 0%, transparent 72%);
 }
 
 /*
@@ -235,7 +168,7 @@ body.vpkh-lightbox-open {
 	position: fixed;
 	inset: 0;
 	z-index: 2147483100;
-	background: color-mix(in srgb, var(--ink) 72%, transparent);
+	background: var(--scrim-lightbox);
 	-webkit-backdrop-filter: blur(12px);
 	backdrop-filter: blur(12px);
 }
@@ -266,8 +199,8 @@ body.vpkh-lightbox-open {
 	width: auto;
 	height: auto;
 	background: var(--paper);
-	border: 1px solid var(--rule-strong);
-	border-radius: 6px;
+	border: var(--stroke-rule) solid var(--rule-strong);
+	border-radius: var(--radius-tooltip);
 	box-shadow: var(--shadow);
 	object-fit: contain;
 	transform-origin: center center;
@@ -289,7 +222,7 @@ body.vpkh-lightbox-open {
 	right: 20px;
 	bottom: 20px;
 	display: flex;
-	gap: 8px;
+	gap: var(--space-8);
 	z-index: 1;
 }
 
@@ -298,11 +231,11 @@ body.vpkh-lightbox-open {
 	width: 42px;
 	height: 42px;
 	place-items: center;
-	border: 1px solid var(--vpk-control-border);
-	border-radius: 999px;
+	border: var(--stroke-rule) solid var(--vpk-control-border);
+	border-radius: var(--radius-round);
 	background: var(--vpk-control-surface);
 	color: var(--vpk-control-text);
-	font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
+	font: var(--weight-semibold) var(--size-small)/var(--leading-flat) var(--font-mono);
 	box-shadow: none;
 	cursor: pointer;
 }
@@ -317,18 +250,41 @@ body.vpkh-lightbox-open {
 }
 
 .vpkh-lightbox__control:focus-visible {
-	outline: 2px solid var(--vpk-control-focus);
-	outline-offset: 2px;
+	outline: var(--stroke-focus) solid var(--vpk-control-focus);
+	outline-offset: var(--space-2);
 }
 
 .vpkh-lightbox__status {
 	position: absolute;
 	left: 20px;
 	bottom: 28px;
-	color: var(--inverse-text, var(--paper));
-	font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
+	color: var(--inverse-text);
+	font: var(--weight-semibold) var(--size-small)/var(--leading-flat) var(--font-mono);
 	letter-spacing: 0;
 	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@keyframes vpkh-viewer-enter {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	@keyframes vpkh-viewer-scale {
+		from { transform: scale(.97); }
+		to { transform: scale(1); }
+	}
+	@keyframes vpkh-viewer-exit {
+		to { opacity: 0; }
+	}
+	.vpkh-lightbox[data-motion="pointer"] {
+		animation: vpkh-viewer-enter var(--vpk-dur-panel) var(--vpk-ui-out) both;
+	}
+	.vpkh-lightbox[data-motion="pointer"] .vpkh-lightbox__stage {
+		animation: vpkh-viewer-scale var(--vpk-dur-panel) var(--vpk-ui-out) both;
+	}
+	.vpkh-lightbox.is-closing {
+		animation: vpkh-viewer-exit var(--vpk-dur-fast) var(--vpk-ui-out) both;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -346,51 +302,22 @@ body.vpkh-lightbox-open {
 	.vpkh-scroll-fade {
 		display: none !important;
 	}
+
+	.vpkh-lightbox {
+		display: none !important;
+	}
 }
 </style>
 <script data-vpkh-enhance>
 (() => {
-	const TOKEN_KEY = "vpkh-token-overrides";
-	const root = document.documentElement;
-	const appliedTokens = new Set();
 	const visualSelector = "img, svg, video, canvas";
 	const containerSelector = "figure, .chart-figure, .figure-frame, .frame, .diagram, .illustration, .visual, .media, .svg-frame";
 	const optOutSelector = "[data-vpkh-no-lightbox]";
+	const ownedSelector = ".vpk-chart-tooltip, .vpkh-scroll-fade, .vpkh-lightbox, [data-vpk-hit-layer], [data-vpk-edge-layer]";
 	const skipSelector = "a, button, input, select, textarea, summary, label, [role='button'], [contenteditable='true'], .vpkh-lightbox, " + optOutSelector;
 	const scrollFades = new Map();
 	let lightbox = null;
 	let activeTrigger = null;
-
-	function readTokenOverrides() {
-		try {
-			const parsed = JSON.parse(localStorage.getItem(TOKEN_KEY) || "{}");
-			if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-			const clean = {};
-			for (const [name, value] of Object.entries(parsed)) {
-				if (/^--[\\w-]+$/.test(name) && typeof value === "string") clean[name] = value;
-			}
-			return clean;
-		} catch {
-			return {};
-		}
-	}
-
-	function applyTokenOverrides(next) {
-		for (const name of [...appliedTokens]) {
-			if (Object.prototype.hasOwnProperty.call(next, name)) continue;
-			root.style.removeProperty(name);
-			appliedTokens.delete(name);
-		}
-		for (const [name, value] of Object.entries(next)) {
-			root.style.setProperty(name, value);
-			appliedTokens.add(name);
-		}
-	}
-
-	applyTokenOverrides(readTokenOverrides());
-	window.addEventListener("storage", event => {
-		if (event.key === TOKEN_KEY) applyTokenOverrides(readTokenOverrides());
-	});
 
 	function createScrollFade(edge) {
 		const node = document.createElement("div");
@@ -481,12 +408,20 @@ body.vpkh-lightbox-open {
 		scrollFrame = requestAnimationFrame(() => {
 			scrollFrame = 0;
 			updateScrollFades();
+		});
+	}
+
+	let zoomFrame = 0;
+	function scheduleZoomUpdate() {
+		if (zoomFrame) return;
+		zoomFrame = requestAnimationFrame(() => {
+			zoomFrame = 0;
 			refreshZoomables();
 		});
 	}
 
 	function isSubstantial(node) {
-		if (!node || node.closest(".vpkh-lightbox")) return false;
+		if (!node || node.closest(".vpkh-lightbox, [hidden], [inert]")) return false;
 		const rect = node.getBoundingClientRect();
 		if (!rect || rect.width < 160 || rect.height < 100) return false;
 		return rect.width * rect.height >= 28000;
@@ -543,7 +478,7 @@ body.vpkh-lightbox-open {
 		return Math.min(max, Math.max(min, value));
 	}
 
-	function openLightbox(source) {
+	function openLightbox(source, pointer = false) {
 		if (lightbox) closeLightbox();
 		activeTrigger = source;
 		let scale = 1;
@@ -554,6 +489,7 @@ body.vpkh-lightbox-open {
 
 		lightbox = document.createElement("div");
 		lightbox.className = "vpkh-lightbox";
+		if (pointer) lightbox.dataset.motion = "pointer";
 		lightbox.setAttribute("role", "dialog");
 		lightbox.setAttribute("aria-modal", "true");
 		lightbox.setAttribute("aria-label", "Expanded visual viewer");
@@ -622,7 +558,7 @@ body.vpkh-lightbox-open {
 		}, { passive: false });
 
 		stage.addEventListener("pointerdown", event => {
-			if (event.button !== 0 || event.target.closest(".vpkh-lightbox__controls")) return;
+			if (drag || event.button !== 0 || event.target.closest(".vpkh-lightbox__controls")) return;
 			dragged = false;
 			drag = {
 				id: event.pointerId,
@@ -656,22 +592,34 @@ body.vpkh-lightbox-open {
 		});
 
 		stage.addEventListener("click", event => {
-			if (event.target === stage && !dragged) closeLightbox();
+			if (event.target === stage && !dragged) closeLightbox(event.detail > 0);
 		});
 
 		document.addEventListener("keydown", onLightboxKeydown, true);
 	}
 
-	function closeLightbox() {
+	function closeLightbox(pointer = false) {
 		if (!lightbox) return;
 		document.removeEventListener("keydown", onLightboxKeydown, true);
-		lightbox.remove();
+		const closing = lightbox;
 		lightbox = null;
 		document.body.classList.remove("vpkh-lightbox-open");
 		if (activeTrigger && typeof activeTrigger.focus === "function") {
 			try { activeTrigger.focus({ preventScroll: true }); } catch { /* noop */ }
 		}
 		activeTrigger = null;
+		closing.inert = true;
+		closing.setAttribute("aria-hidden", "true");
+		if (pointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof closing.getAnimations === "function") {
+			const opacity = getComputedStyle(closing).opacity;
+			const stage = closing.querySelector(".vpkh-lightbox__stage");
+			const transform = getComputedStyle(stage).transform;
+			closing.style.opacity = opacity;
+			stage.style.transform = transform;
+			delete closing.dataset.motion;
+			closing.classList.add("is-closing");
+			Promise.all(closing.getAnimations().map(animation => animation.finished.catch(() => {}))).then(() => closing.remove());
+		} else closing.remove();
 	}
 
 	function focusableNodes() {
@@ -682,6 +630,7 @@ body.vpkh-lightbox-open {
 
 	function onLightboxKeydown(event) {
 		if (!lightbox) return;
+		delete lightbox.dataset.motion;
 		if (event.key === "Escape") {
 			event.preventDefault();
 			closeLightbox();
@@ -709,7 +658,7 @@ body.vpkh-lightbox-open {
 		const trigger = findTrigger(event.target);
 		if (!trigger) return;
 		event.preventDefault();
-		openLightbox(trigger);
+		openLightbox(trigger, event.detail > 0);
 	});
 
 	function init() {
@@ -720,11 +669,26 @@ body.vpkh-lightbox-open {
 		window.addEventListener("scroll", scheduleScrollUpdate, { passive: true, capture: true });
 		document.addEventListener("scroll", scheduleScrollUpdate, { passive: true, capture: true });
 		document.documentElement.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
-		window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
+		const resize = () => { scheduleScrollUpdate(); scheduleZoomUpdate(); };
+		window.addEventListener("resize", resize, { passive: true });
+		document.addEventListener("load", event => {
+			if (event.target?.matches?.("img, video")) resize();
+		}, true);
 		window.setInterval(pollScrollFades, 250);
-		if ("ResizeObserver" in window) new ResizeObserver(scheduleScrollUpdate).observe(document.body);
+		if ("ResizeObserver" in window) new ResizeObserver(resize).observe(document.body);
 		new MutationObserver(records => {
-			if (records.some(record => !(record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest(optOutSelector))) scheduleScrollUpdate();
+			const relevant = records.some(record => {
+				const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+				if (target?.closest(optOutSelector + ", " + ownedSelector)) return false;
+				if (record.type === "attributes" && record.attributeName === "data-vpk-chart-input") return false;
+				if (record.type === "attributes" && target?.closest("[data-vpk-point]") && /^(?:class|aria-|data-)/.test(record.attributeName)) return false;
+				if (record.type === "childList") {
+					const changed = [...record.addedNodes, ...record.removedNodes];
+					if (changed.length && changed.every(node => node.nodeType === 1 && node.matches(ownedSelector))) return false;
+				}
+				return true;
+			});
+			if (relevant) resize();
 		}).observe(document.body, { childList: true, subtree: true, attributes: true });
 	}
 

@@ -163,12 +163,12 @@ test("narrow-stage CSS hides labels and dimension notes only, and pins the legen
 	assert.match(hide, /\[data-vpk-iso-annotation="dimension"\]/);
 	assert.match(hide, /\[data-vpk-iso-annotation="scale"\]/);
 	assert.doesNotMatch(ISO_CSS, /\[data-vpk-iso-labels\]/, "the label group is never hidden as a whole: it also holds the arrows");
-	assert.match(rule("[data-vpk-iso-fit] + .vpk-iso-legend"), /font: 11px\/1\.4 var\(--font-mono\);/);
+	assert.match(rule("[data-vpk-iso-fit] + .vpk-iso-legend"), /font: var\(--size-caption\)\/var\(--leading-meta\) var\(--font-mono\);/);
 	assert.match(rule(".vpk-iso-legend li"), /font: inherit !important;/);
 	// The digit disc sets no size of its own: it inherits the legend's 11 px, so it can never fall under the floor alone.
 	assert.doesNotMatch(rule(".vpk-iso-legend span"), /font(-size)?:/);
-	assert.match(rule(".vpk-iso-legend span"), /line-height: 1 !important;/);
-	assert.match(rule("[data-vpk-iso-weight=\"2\"] path"), /stroke-width: 2;/);
+	assert.match(rule(".vpk-iso-legend span"), /line-height: var\(--leading-flat\) !important;/);
+	assert.match(rule("[data-vpk-iso-weight=\"2\"] path"), /stroke-width: var\(--stroke-focus\);/);
 });
 
 test("output is byte-identical across runs; sizes are reported", () => {

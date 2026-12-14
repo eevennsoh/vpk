@@ -3,14 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { validateHtmlString } from "../check-html.mjs";
 import { ENHANCEMENT_BLOCK } from "../inject-enhancements.mjs";
 import { insertBeforeBodyEnd } from "../runtime/blocks.mjs";
 import { isoRuntimeStep } from "../runtime/iso.mjs";
 import { runRuntimePipeline } from "../runtime/pipeline.mjs";
 import { smilStarterStep } from "../runtime/smil-starter.mjs";
-import { ROOT } from "../shared.mjs";
-import { ACCENT } from "./accent.mjs";
+import { ROOT, buildSharedCssBlock } from "../shared.mjs";
 import { renderRegion } from "./emit.mjs";
 import { hasIsoFigures, ISO_BUDGET_BYTES, isoKitSource, isoRuntimeBlock, isoRuntimeScript, isoRuntimeSource, isoStyleTag } from "./inline.mjs";
 import { ISO_CSS } from "./runtime-css.mjs";
@@ -21,7 +21,7 @@ const EXEMPLAR = JSON.parse(fs.readFileSync(new URL("./briefs/exploded-stack.jso
 const BLOCK = isoRuntimeBlock();
 const SCRIPT = /<script data-vpk-iso-runtime>([\s\S]*?)<\/script>/.exec(BLOCK)[1];
 const count = (text, needle) => text.split(needle).length - 1;
-const MINIMAL = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>x</title><style>body{}</style></head><body><main>__FIG__</main></body></html>`;
+const MINIMAL = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>x</title><style>${buildSharedCssBlock()}body{}</style></head><body><main>__FIG__</main></body></html>`;
 
 test("the three inlined sources have no import statements", () => {
 	for (const source of SOURCES) assert.doesNotMatch(source, /^\s*import\b/m);
@@ -32,12 +32,8 @@ test("the block has its markers, two tags, no <svg and none of the forbidden sub
 	assert.ok(BLOCK.endsWith("</script>\n<!-- vpk-iso:end -->"));
 	assert.equal(count(BLOCK, "<style"), 1);
 	assert.equal(count(BLOCK, "<script"), 1);
-	// The only colour literals are the accent pair's token declarations (ADS orange, iso/accent.mjs), which check-html reads as
-	// token values; every rule after them paints through var().
-	const decls = [...BLOCK.matchAll(/^\t(--ill-accent(?:-ink)?): (#[0-9a-f]{6});$/gm)].map(match => `${match[1]} ${match[2]}`);
-	assert.deepEqual(decls, ["light", "dark"].flatMap(theme => [`--ill-accent ${ACCENT[theme].accent}`, `--ill-accent-ink ${ACCENT[theme].ink}`]));
-	const unlit = BLOCK.replace(/^\t(?:--ill-accent(?:-ink)?|--ill-ray-[rgb]): #[0-9a-f]{6};$/gm, "");
-	for (const bad of [/#[0-9a-f]{3,8}\b/i]) assert.doesNotMatch(unlit, bad, String(bad));
+	assert.doesNotMatch(BLOCK, /--ill-(?:accent(?:-ink)?|ray-[rgb])\s*:|#[0-9a-f]{3,8}\b/i);
+	assert.match(BLOCK, /var\(--ill-accent\)/);
 	for (const bad of [/<svg/, /\brgba?\(|\bhsla?\(/i, /<animate|<set /, /\{\{/, /\bease-in\b/, /\.repeat\(/, /"#" \+/, /https?:/]) assert.doesNotMatch(BLOCK, bad, String(bad));
 	assert.match(BLOCK, /hairline \(MIT, Copyright \(c\) 2026 Lucas Marques, github\.com\/lucasmarkes\/hairline\)/, "attribution survives minification");
 	assert.ok(BLOCK.includes(isoStyleTag()), "the CSS is not minified");
@@ -143,11 +139,36 @@ test("check-html accepts the block in a minimal page (as ws0 T-P5 does)", () => 
 	assert.deepEqual(failures, []);
 });
 
-test("ENHANCEMENT_BLOCK carries the R6 opt-out (not S5b's attributeFilter)", () => {
-	assert.ok(ENHANCEMENT_BLOCK.includes('const optOutSelector = "[data-vpkh-no-lightbox]"'));
-	// B3 decision 26b: the observer skips every record (attributes and childList) inside an opt-out root.
-	assert.ok(ENHANCEMENT_BLOCK.includes("(record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest(optOutSelector)"));
+test("ENHANCEMENT_BLOCK ignores opt-out mutations while observing real outside changes without an attributeFilter", async () => {
 	assert.doesNotMatch(ENHANCEMENT_BLOCK, /attributeFilter/);
+	GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 800 });
+	try {
+		let notify, frames = 0;
+		globalThis.MutationObserver = class {
+			constructor(callback) { notify = callback; }
+			observe() {}
+		};
+		globalThis.requestAnimationFrame = () => ++frames;
+		window.setInterval = () => 0;
+		document.body.innerHTML = '<main><div data-vpkh-no-lightbox><span>Live status</span></div><p>Other content</p></main>';
+		const script = ENHANCEMENT_BLOCK.match(/<script data-vpkh-enhance>([\s\S]*?)<\/script>/)[1];
+		new Function(script)();
+		if (!notify) document.dispatchEvent(new Event("DOMContentLoaded"));
+		assert.equal(typeof notify, "function", "the real enhancement script installed its observer");
+		const root = document.querySelector("[data-vpkh-no-lightbox]"), status = root.querySelector("span");
+		frames = 0;
+		notify([
+			{ type: "attributes", target: root, attributeName: "data-frame" },
+			{ type: "attributes", target: status, attributeName: "aria-label" },
+			{ type: "childList", target: status, addedNodes: [document.createTextNode("New status")], removedNodes: [] },
+			{ type: "characterData", target: status.firstChild },
+		]);
+		assert.equal(frames, 0, "opt-out attribute, child-list and text-target records do not schedule discovery");
+		notify([{ type: "attributes", target: document.querySelector("p"), attributeName: "data-note" }]);
+		assert.ok(frames > 0, "an ordinary outside mutation still schedules discovery");
+	} finally {
+		await GlobalRegistrator.unregister();
+	}
 });
 
 // Regression: state-runtime called core.partPoly but KIT_NAMES did not export it, so every step/scrub figure was left static.

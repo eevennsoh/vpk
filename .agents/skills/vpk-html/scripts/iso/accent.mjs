@@ -1,51 +1,16 @@
-// iso/accent — the one accent alias pair and the motion-at-rest constants, shared by the SVG iso kit and the interactive 3D
-// prototype (output/vpk-html-v2/assembly-interactive/build.mjs imports ACCENT_TOKENS_CSS and REST_MOTION from here, so the
-// two never drift). The pair is the VPK app's ADS orange (scripts/ads-tokens.mjs ADS_ACCENT_MAP checks it against
-// @atlaskit/tokens): the app's bright orange #FCA700 (tailwind-theme orange-300) in both themes, which ADS names
-// color.background.accent.orange.subtle in light and orange.bolder in dark, with dark ink on it (color.text in light,
-// color.text.inverse in dark). palette.test.mjs computes the WCAG ratio of the pair in both themes and covers the allowlist.
-// Import-free, so iso/inline.mjs could inline it by text; the inliner reads only the strings below.
+import tokens from "../../references/tokens.json" with { type: "json" };
 
-export const ACCENT = Object.freeze({
-	light: Object.freeze({ accent: "#fca700", ink: "#292a2e" }),
-	dark: Object.freeze({ accent: "#fca700", ink: "#1f1f21" }),
-});
+// Non-CSS renderers use the same two palettes as the shared stylesheet.
+function roles(keys) {
+	return Object.freeze(Object.fromEntries(["light", "dark"].map(theme => [
+		theme, Object.freeze(Object.fromEntries(Object.entries(keys).map(([role, key]) => [role, tokens[theme][key]]))),
+	])));
+}
 
-// The token layer for the two aliases, one declaration per line so check-html's raw-colour scan reads them as token
-// declarations (references/tokens.json carries the same values as illAccent / illAccentInk). The dark selector is the skill's
-// own theme switch (styles.css [data-theme="dark"]).
-export const ACCENT_TOKENS_CSS = [
-	"/* the one accent alias pair (iso/accent.mjs): ADS orange bold background, inverse text on it (AA in both themes) */",
-	":root {",
-	`\t--ill-accent: ${ACCENT.light.accent};`,
-	`\t--ill-accent-ink: ${ACCENT.light.ink};`,
-	"}",
-	'[data-theme="dark"] {',
-	`\t--ill-accent: ${ACCENT.dark.accent};`,
-	`\t--ill-accent-ink: ${ACCENT.dark.ink};`,
-	"}",
-].join("\n");
-
+export const ACCENT = roles({ accent: "illAccent", ink: "illAccentInk" });
+export const RAY = roles({ r: "illRayR", g: "illRayG", b: "illRayB" });
 export const ACCENT_TOKENS = Object.freeze(["--ill-accent", "--ill-accent-ink"]);
-
-// The spectrum rays (plan § 2 X: a light ray split into red, green and blue at a lens or prism). ADS icon accents red, green and
-// blue in each theme (scripts/ads-tokens.mjs ADS_RAY_MAP; references/tokens.json illRayR / illRayG / illRayB). They are an
-// explicit, scoped exception to the grayscale figure: only a `line` annotation with `spectrum` paints them, in role "ray", on a
-// root marked data-vpk-iso-spectrum (audit A1; check-html ISO_RAY_TOKENS). Declared after the accent pair, one per line.
-export const RAY = Object.freeze({
-	light: Object.freeze({ r: "#c9372c", g: "#22a06b", b: "#357de8" }),
-	dark: Object.freeze({ r: "#e2483d", g: "#2abb7f", b: "#4688ec" }),
-});
 export const RAY_TOKENS = Object.freeze({ r: "--ill-ray-r", g: "--ill-ray-g", b: "--ill-ray-b" });
-export const RAY_TOKENS_CSS = [
-	"/* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */",
-	":root {",
-	...Object.entries(RAY_TOKENS).map(([k, token]) => `\t${token}: ${RAY.light[k]};`),
-	"}",
-	'[data-theme="dark"] {',
-	...Object.entries(RAY_TOKENS).map(([k, token]) => `\t${token}: ${RAY.dark[k]};`),
-	"}",
-].join("\n");
 
 // Motion at rest (prototype runtime3d.js idle sway). The 3D figure sways its camera; the SVG cannot orbit, so it drifts the
 // whole drawing by DRIFT_PX on a Lissajous path (x over DRIFT_X_MS, y over DRIFT_Y_MS) and bobs the focal part BOB_PX on y

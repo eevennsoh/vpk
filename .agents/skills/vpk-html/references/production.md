@@ -29,7 +29,7 @@ node .agents/skills/vpk-html/scripts/ads-tokens.mjs --check    # fail when token
 node .agents/skills/vpk-html/scripts/build.mjs --sync          # fail when styles.css drifts from tokens.json
 ```
 
-Never hand-edit token copies into a document, an asset or a figure; route colours through `var(--…)` so dark theme follows.
+[Foundations](../foundations.html) owns the design roles. Define type, spacing, radius, stroke and effect roles in [foundation-tokens.mjs](../scripts/foundation-tokens.mjs). Use a role directly for every chart, illustration and story. Keep theme variants in the registry. The story builder, library refresh, HTML validator and sync check reject local token definitions, fallback palettes and stale copies. The SVG engines use numeric drawing units when calculating paths and label positions. Data, geometry and playback state stay local.
 
 ## Runtime pipeline and library refresh
 

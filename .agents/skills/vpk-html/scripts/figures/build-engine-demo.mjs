@@ -35,14 +35,14 @@ const toPosix = p => p.split(path.sep).join("/");
 
 const EXTRA_CSS = `.hero-notes {
 \tdisplay: grid;
-\tgap: 12px;
+\tgap: var(--space-12);
 \tmax-width: 72ch;
 }
 
 .hero-notes h2 {
 \tcolor: var(--headline);
-\tfont-size: 20px;
-\tfont-weight: 500;
+\tfont-size: var(--size-subtitle);
+\tfont-weight: var(--weight-medium);
 }
 
 .hero-notes p {
@@ -64,13 +64,13 @@ const ENGINES_CSS = `${EXTRA_CSS}
 
 .engine-figure {
 \tdisplay: grid;
-\tgap: 14px;
+\tgap: var(--space-14);
 }
 
 .engine-figure h2 {
 \tcolor: var(--headline);
-\tfont-size: 20px;
-\tfont-weight: 500;
+\tfont-size: var(--size-subtitle);
+\tfont-weight: var(--weight-medium);
 }
 
 .engine-figure > p {

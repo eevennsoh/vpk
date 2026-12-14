@@ -8,13 +8,14 @@ const path = require("node:path");
 const test = require("node:test");
 const { pathToFileURL } = require("node:url");
 
+const { wrapSharedCss } = require("../shared.mjs");
 const SCRIPTS = path.resolve(__dirname, "..");
 const load = name => import(pathToFileURL(path.join(SCRIPTS, name)).href);
 
 // sha256 of the ws0 spec §5.4 starter source (3,489 B). Change it only with the spec (frozen, R29).
 const CANONICAL_SOURCE_SHA256 = "047aae7dab13a448d81fded1b47f8a9de033bf1d1a22cf6ae2a2249990fc217b";
 const FONT = `@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); }`;
-const page = (body, extra = "") => `<!doctype html><html><head><style>${FONT} :root { color-scheme: light dark; } [data-theme="dark"] { color-scheme: light dark; }</style></head><body><main>${body}</main>${extra}</body></html>`;
+const page = (body, extra = "") => `<!doctype html><html><head><style>${FONT} ${wrapSharedCss()}</style></head><body><main>${body}</main>${extra}</body></html>`;
 const svg = inner => `<svg aria-label="demo"><rect width="10" height="10">${inner}</rect></svg>`;
 
 test("T-S1 normalizeSmilBegin gates offsets, converts animate-on-transform, and skips masked SMIL", async () => {

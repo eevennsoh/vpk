@@ -692,18 +692,6 @@
 			"source": "backend/routes/vpk-html.js"
 		},
 		{
-			"method": "GET",
-			"path": "/api/vpk-html/notes",
-			"runtimeAdmin": false,
-			"source": "backend/routes/vpk-html.js"
-		},
-		{
-			"method": "PUT",
-			"path": "/api/vpk-html/notes",
-			"runtimeAdmin": false,
-			"source": "backend/routes/vpk-html.js"
-		},
-		{
 			"method": "POST",
 			"path": "/api/vpk-html/publish-gist",
 			"runtimeAdmin": false,
@@ -1866,30 +1854,6 @@
 					"method": "GET",
 					"path": "/api/vpk-html/*assetPath",
 					"source": "app/api/vpk-html/[...assetPath]/route.ts"
-				}
-			]
-		},
-		{
-			"method": "GET",
-			"nextPath": "/api/vpk-html/notes",
-			"source": "app/api/vpk-html/notes/route.ts",
-			"targets": [
-				{
-					"method": "GET",
-					"path": "/api/vpk-html/notes",
-					"source": "app/api/vpk-html/notes/route.ts"
-				}
-			]
-		},
-		{
-			"method": "PUT",
-			"nextPath": "/api/vpk-html/notes",
-			"source": "app/api/vpk-html/notes/route.ts",
-			"targets": [
-				{
-					"method": "PUT",
-					"path": "/api/vpk-html/notes",
-					"source": "app/api/vpk-html/notes/route.ts"
 				}
 			]
 		},

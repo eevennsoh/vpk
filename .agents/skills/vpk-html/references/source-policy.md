@@ -19,13 +19,19 @@ GOOD: the material supplies “proposed annual price $228,000” and asks for a 
 
 BAD: the same page adds “about 6% above the market price for 240 seats”, a figure inferred from memory that the material never states. Leave it out, or write `[DATA NEEDED: market price for 240 seats]`.
 
+## Inline citations
+
+Use `sourcesHref` and `sourcesLabel` for an opening reference. Give each step its own `href` and `source` when the evidence is specific to that step. The builder places a Sources heading and an unnumbered list of VPK Smart Links below the relevant description. Keep Sources out of the toolbar.
+
+Use a short title that names the evidence. Preserve the destination, including timestamps, paths, revisions and anchors. Loom timestamps and Bitbucket source revisions appear automatically. Supply `sourcesDetail` or `step.sourceDetail` for other verified context such as a recording duration or document version. Leave missing information out. The builder embeds supported provider icons and uses a link icon for other sources.
+
 ## Budget the check, then mark the gap
 
 Spend at most 5 minutes, or 3 searches, on any one claim. Then act on what you found:
 
 | You found | Do |
 | --- | --- |
-| One primary source that settles it | Render the claim and list the source in a visible Sources section |
+| One primary source that settles it | Render the claim and cite the source below the description it supports |
 | Sources that conflict, or nothing within the budget | Spend the one question of [contract § Question budget](contract.md#question-budget) on it, or mark the claim `[DATA NEEDED: …]` |
 | Third-party material you copied or adapted | Render a visible Credits section |
 

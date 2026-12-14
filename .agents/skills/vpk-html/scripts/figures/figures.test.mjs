@@ -1,3 +1,4 @@
+import { wrapSharedCss } from "../shared.mjs";
 // ws4b figure-engine suite (spec ws4b section 7.2 F1–F8; integration K4, K11–K13, R4, R5). Run:
 //   OPENSSL_CONF=/dev/null node --test .agents/skills/vpk-html/scripts/figures/figures.test.mjs
 // F1/F1b compare against ws3's iso modules when they exist; F8 and F8b (Tier B) check demo-figure-engines.html.
@@ -20,7 +21,7 @@ const FIXTURE_MODULE = path.join(SCRIPTS, "anatomy", "fixtures", "carriage.hero.
 const DIAL_MODULE = path.join(SCRIPTS, "anatomy", "examples", "dial-indicator.hero.mjs");
 const load = rel => import(pathToFileURL(path.join(SCRIPTS, rel)).href);
 const count = (text, needle) => text.split(needle).length - 1;
-const MINIMAL_HEAD = `<style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } :root { color-scheme: light dark; } [data-theme="dark"] { color-scheme: light dark; }</style>`;
+const MINIMAL_HEAD = `<style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } ${wrapSharedCss()}</style>`;
 const META = '<meta name="vpk-figure-engine" content="anatomy-hero">';
 const page = (body, head = META) => `<!doctype html><html lang="en"><head><meta charset="utf-8">${head}${MINIMAL_HEAD}</head><body><main><h1>Fixture</h1><p>Visible copy.</p>\n${body}\n</main></body></html>`;
 

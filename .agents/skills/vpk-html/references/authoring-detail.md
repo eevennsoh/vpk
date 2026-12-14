@@ -10,15 +10,37 @@ Contents: [Every file lives in its slug folder](#every-file-lives-in-its-slug-fo
 artifacts/vpk-html/<slug>/
   <slug>.html                 the deliverable, written by the build
   <slug>.content.json         the contract sidecar (contract.md)
-  <slug>.pdf                  derived PDF, when asked for
-  _figures/content.mjs        the story: title, description, eyebrow, steps
-  _figures/build.mjs          calls buildStory()
+  _figures/story.json         plain story data for the template builder
+  _figures/content.mjs        module alternative to story.json for custom work
+  _figures/build.mjs          calls buildStory() for the module alternative
   _figures/<id>.hero.mjs      a hero module, when the story has one
   _figures/*.behavior.test.mjs  hero behaviour tests, when the story has a hero
 output/vpk-html/<slug>/       captures, contact sheets, logs: never inside artifacts/
 ```
 
 Never put generated HTML in the repository root or directly under `artifacts/vpk-html/`. Git ignores `artifacts/vpk-html/` apart from the EU26 exemplar, but its folders are durable deliverables: automation and housekeeping must not delete or rewrite them, and deletion needs an explicit request naming the exact path.
+
+## Chapter templates
+
+Use the smallest pattern that preserves the evidence. See the [live specimens](../foundations.html#fd-templates) or the [field map](../design.md#chapter-templates). The same [registry](../scripts/story/templates.mjs) supplies the CLI and the gallery. Choose by the data in each chapter. A document can combine any of the starters in one `steps` array.
+
+```sh
+kit=.agents/skills/vpk-html/scripts/build.mjs
+node "$kit" --templates                # compact input map
+node "$kit" --templates --json         # names, fields and uses
+node "$kit" --templates comparison     # one complete, illustrative story
+node "$kit" --story artifacts/vpk-html/my-doc/_figures/story.json --out artifacts/vpk-html/my-doc/my-doc.html
+```
+
+A story needs `title`, `description` and `steps`. Each step needs `title`, `description` and `body`. Give the first step a figure. Later steps can reuse it by omitting `figure`. Use `eyebrow` and `readingHint` for context. Under Sources, use `sourcesHref`, `sourcesLabel` and `sourcesDetail` for the opening or `href`, `source` and `sourceDetail` on a chapter. Use HTTP(S) links and keep deep links intact.
+
+- For one non-negative measure per category, supply `figure.values` as rows of `[label, value]`. For two measurements of the same thing, use `[label, before, after]` throughout. Supply `figure.unit`. Use the exact row label in `figure.focus` for a meaningful emphasis. The builder sets the scale, lengths, labels, pointer targets and keyboard behavior. Use custom figures for negative values, mixed units or a time series.
+- For a binary decision, give `figure.decision` four short text fields, `input`, `question`, `yes` and `no`. The shared flowchart supplies the connectors, outcomes and tooltip text. For other relationships, choose a diagram whose labels match the material.
+- For an existing illustration or diagram, pass `figure.asset` and an accurate `figure.label`. Check the asset’s own labels and values. For new SVG, custom replacements or time-based scenes use a module.
+- Add an `excerpt` to any step for a code sample. Supply `code`, optionally `lang`, `file`, `href`, `caption`, and one-based `start` and `mark` line numbers. The kit highlights the code at build time.
+- The JSON builder generates `step-1`, `step-2` and so on. Use explicit IDs for stable links. Omit every `time` for four-second spacing or set increasing times throughout. The content contract remains a separate file.
+
+Keep prose in the content slots. The builder owns the chapter count, source layout, preview, keyboard interaction, theme and reading modes. For a real motion comparison use the [playback guidance](#what-time-means). A numeric comparison shows two measurements.
 
 ## Inventory the material before drafting
 
@@ -33,14 +55,13 @@ Distinguish quoted or observed facts from interpretation, resolve conflicting fi
 
 ## Write steps that work in every mode
 
-A step is `{ id, title, description, body, time, seconds?, href?, source?, code?, notes?, figure? }`. Each field has one job:
+A step is `{ id, title, description, body, time, seconds?, href?, source?, code?, figure? }`. Each field has one job:
 
 | Field | Job | Shown in |
 | --- | --- | --- |
 | `title` | the step’s finding, as a sentence (“Automated remediation closes 62 of every 100 alerts”) | every mode, thumbnails’ names, print |
 | `description` | the finding in one line, with its key number | every mode, print |
 | `body` | the evidence, and what to notice in this step’s figure | Page, Slides, X Threads, Video from 1024px, print |
-| `notes` | what a presenter says; never visible on the page or in print | the Notes panel only |
 | `code` | a block from `scripts/code/highlight.mjs`, quoted from the real file ([paper system § 6](paper-system.md#6-code-blocks-quote-real-source-highlighted-at-build-time)) | below the body |
 | `href`, `source` | a link to the step’s source | below the body |
 
@@ -55,11 +76,19 @@ So: one claim per step; the title and description carry the claim without the bo
 
 ## What time means
 
-Every step has a finite `time`; the player clock runs from 0 to the last step’s time (or the hero’s `duration`), and scrolling a step into view seeks to its time.
+Every step has a finite `time` for navigation. Record the playback choice in `brief.narrative`. Follow explicit user direction, including a request to combine comparisons or split a continuous sequence. Infer the default from what the reader needs to replay. The number of headings, files or repeated work item keys cannot decide that.
+
+- **Continuous motion.** Use one player when chapters are successive poses of one evolving scene. Scrolling seeks that scene. Verify forward and reverse scrubs across a boundary without a reset.
+- **Independent demonstrations.** Give each step its own zero, duration, settled poster and playback state. A single recording can supply several clips. Include enough lead-in to see the change, then hold the result. If the user asks for separate videos, produce distinct media files. A chapter marker in a longer video does not meet that request.
+- **Before/after pairs.** Use one local playhead for both sides of a comparison. Keep the key actions aligned. A reader opening Undo directly should see the nested item before it returns, without having to watch Drag. Keep paused sections paused when revisited. Pause inactive media, hold a settled frame under reduced motion and keep keyboard and touch controls available.
+
+For independent clips, use `buildStory()` with one `hero` region containing the inlined media and omit the shared `player`. Use the story’s `scripts` hook to initialize from `root.story.getState().index` at `vpk:story-ready` and switch on `vpk:story-step` ([kit events](../scripts/story/README.md)). For authored motion, evaluate each scene from its own local time. Keep clip progress separate from page scroll, including when changing modes. Use the active clip’s elapsed time and duration for the slider. Never write playback progress back to the reading position.
+
+For the kit’s built-in player:
 
 - **Step figures:** `time` only orders the steps and spaces them on the timeline. Use even gaps (the examples use 0, 4, 8, 12, 16); a step’s drawing shows from its time until the next step’s.
 - **A hero:** `time` is the figure’s authored position, the pose `model({ time })` draws for that step’s poster, thumbnail and print still. Pick the second where the step’s point is visible, not where a move starts.
-- `seconds` overrides only the time the step displays; the figure still seeks to `time`.
+- Keep chapter headings free of timestamps. Only optional X Threads uses `seconds` for its time column. The figure still seeks to `time`.
 
 ## Hero or step figures
 
@@ -95,9 +124,11 @@ Nineteen diagram assets carry `{{placeholders}}` inside the drawing ([CHEATSHEET
 node artifacts/vpk-html/<slug>/_figures/build.mjs
 ```
 
-The build writes the file atomically, so a failed build leaves the previous document intact, and it throws on: a relative `output`; a step without `id` or finite `time`; non-string `notes`; `hero` mixed with step figures; a first step without a figure; an asset path outside `diagrams/` or `illustrations/`; a leftover `{{placeholder}}`; an inline SVG without an `aria-label`; and, for an anatomy hero, a failed audit (`audit: true` by default).
+The build writes the file atomically, so a failed build leaves the previous document intact, and it throws on: a relative `output`; a step without `id` or finite `time`; `hero` mixed with step figures; a first step without a figure; an asset path outside `diagrams/` or `illustrations/`; a leftover `{{placeholder}}`; an inline SVG without an `aria-label`; and, for an anatomy hero, a failed audit (`audit: true` by default).
 
-Optional story fields: `sourcesHref` and `sourcesLabel` add a Sources link to the rail; `readingHint`, `skipLabel`, `keywords`, `lang`; `css` adds document CSS before the layout CSS; `scripts` adds runtime after the kit’s. Reach for `css` and `scripts` only for a hero’s shading and runtime, as EU26 does.
+Use `sourcesHref` and `sourcesLabel` for a Smart Link under Sources below the opening description. Use `href` and `source` on a step for evidence specific to that step. See [source policy](source-policy.md#inline-citations).
+
+Other optional fields include `readingHint`, `skipLabel`, `keywords` and `lang`. The `css` field adds document CSS before the layout CSS and `scripts` adds runtime after the kit’s. Use `css` and `scripts` for hero shading and motion or independent preview controls.
 
 ## Everything is inlined
 

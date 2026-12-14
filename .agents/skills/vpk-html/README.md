@@ -2,26 +2,37 @@
 
 <!-- vpk-html-catalog-counts: diagrams=61 demos=91 -->
 
-vpk-html turns supplied material into one offline, single-file HTML document in one layout, the story layout: steps read beside a figure, which the reader switches between Page, Slides, X Threads and Video inside the document. The document carries its own actions: speaker notes, Export to PDF, Download and Publish to Gist. Agents start at [SKILL.md](SKILL.md). **[See the gallery →](index.html)**
+vpk-html turns supplied material into one offline, single-file HTML document in one layout, the story layout: steps read beside a figure, which the reader switches between Page, Slides and Video inside the document. Only `vpk-html --twitter` adds X Threads. Readers can download the served file. Ask the agent to run `vpk-html --publish` to prepare a secret GitHub Gist. For optional local feedback, open the development preview with `&grab=1` on `/html?page=…`. The plain link and offline file work without VPK Grab. Agents start at [SKILL.md](SKILL.md). **[See the gallery →](index.html)**
 
 The story kit lives in `scripts/story/` and imports VPK app code, so it builds only inside the VPK repository.
 
 ## What you get
 
+- **[Foundations](foundations.html)** shows theme-aware specimens and the [design reference](design.md#foundations) lists tokens, component variants and usage.
 - **The story kit** at `scripts/story/`: `buildStory()` writes the whole document from a list of steps ([kit README](scripts/story/README.md)).
 - **Two example documents** at `assets/examples/`, plus the EU26 hero story at `artifacts/vpk-html/eu26-animation-explained/`.
 - **61 SVG diagram/chart primitives** at `assets/diagrams/` and **12 technical illustrations** at `assets/illustrations/`, used as step figures ([CHEATSHEET](CHEATSHEET.md)).
 - **91 HTML demos** at `assets/demos/`, one page per asset plus the illustration and engine galleries, counted as top-level `.html` files.
 - **Figure engines** for heroes: the iso kit, the anatomy hero, hairline and anatomy-gl ([figure engines](references/figure-engines.md)).
 - **Contract and content IR**: `<slug>.content.json`, checked by `build.mjs --check-content` (schemas in `references/schemas/`).
-- PDF, MP4 and publishing tracks.
+- MP4 and publishing tracks.
 - **Evals** in `evals/`: task scenarios, trigger queries, a rubric and a critic brief ([evals](evals/README.md)).
 
 ## Invoking the skill
 
 Name the skill in Claude Code, Codex or Cursor: `/vpk-html` with the material to render. Add `--github` to go live on GitHub Pages; [publish](references/publish.md) owns every publishing track.
 
-## Quick start
+## Start from a template
+
+[Foundations → Templates](foundations.html#fd-templates) previews the real chapter drawings and highlighted code. Copy a starter story or one chapter. Replace the illustrative material, then build from JSON. The [authoring guide](references/authoring-detail.md#chapter-templates) explains the fields and gives the build command.
+
+```bash
+node .agents/skills/vpk-html/scripts/build.mjs --templates
+node .agents/skills/vpk-html/scripts/build.mjs --templates decision
+node .agents/skills/vpk-html/scripts/build.mjs --story artifacts/vpk-html/my-doc/_figures/story.json --out artifacts/vpk-html/my-doc/my-doc.html
+```
+
+## Quick start for custom figures
 
 ```bash
 mkdir -p artifacts/vpk-html/my-doc/_figures
@@ -32,7 +43,7 @@ node .agents/skills/vpk-html/scripts/build.mjs --verify artifacts/vpk-html/my-do
 node .agents/skills/vpk-html/scripts/check-html.mjs artifacts/vpk-html/my-doc/my-doc.html
 ```
 
-Each story keeps its HTML, sidecar, build file and any PDF in `artifacts/vpk-html/<slug>/`; captures go to `output/vpk-html/<slug>/`. To see a finished one, build an example: `node .agents/skills/vpk-html/assets/examples/support-automation-review/build.mjs`.
+Each story keeps its HTML, sidecar and JSON or module source in `artifacts/vpk-html/<slug>/`; captures go to `output/vpk-html/<slug>/`. To see a finished one, build an example: `node .agents/skills/vpk-html/assets/examples/support-automation-review/build.mjs`.
 
 ## Commands
 

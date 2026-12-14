@@ -49,7 +49,7 @@ test("validateHtmlString reports the url rule through its SVG grammar failure", 
 
 // Flat-look charts (references/charts.md § the chart look): in a chart the accent is one focal role, and only in a flat chart.
 const flat = body => `<svg class="vpk-chart" data-vpk-chart data-vpk-chart-look="flat" viewBox="0 0 10 10" aria-label="x" fill="none">${body}</svg>`;
-const BAR = 'width="2" height="5" rx="1" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"';
+const BAR = 'width="2" height="5" rx="1" stroke="var(--ill-edge)" stroke-width="1"';
 
 test("a flat chart may paint its one focal role in the accent", () => {
 	assert.equal(grammar(flat(`<rect x="0" ${BAR} fill="var(--ill-tone1)"/><rect x="3" ${BAR} fill="var(--ill-accent)" data-vpk-focal="mode"/><line x1="3" x2="5" y1="2" y2="2" stroke="var(--ill-accent-ink)" stroke-width="1.5" data-vpk-focal="mode"/>`)), "");
@@ -78,7 +78,7 @@ test("a flat chart fails on a mid or dark grey face, a hex colour, a gradient or
 });
 
 // Lines and links: a stroke mark (data-vpk-line) is a grey hairline at rest, the one focal series takes the accent stroke.
-const EDGE = "color-mix(in srgb, var(--ill-line) 60%, var(--paper))";
+const EDGE = "var(--ill-edge)";
 
 test("a flat chart's lines: grey hairlines, one focal stroke in the accent, never filled", () => {
 	assert.equal(grammar(flat(`<g data-vpk-point><polyline data-vpk-line points="0,0 5,5" fill="none" stroke="${EDGE}" stroke-width="1.5"/></g><g data-vpk-point><polyline data-vpk-line points="0,5 5,0" fill="none" stroke="var(--ill-accent)" stroke-width="2" data-vpk-focal="search"/></g>`)), "");

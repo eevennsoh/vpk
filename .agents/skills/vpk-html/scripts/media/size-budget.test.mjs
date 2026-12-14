@@ -1,3 +1,4 @@
+import { wrapSharedCss } from "../shared.mjs";
 // Page weight and the data-URL viewer budget (ws0 T-B*; ws4a extends this suite).
 
 import assert from "node:assert/strict";
@@ -19,7 +20,7 @@ import {
 
 const SCRIPTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL_ROOT = path.resolve(SCRIPTS, "..");
-const MINIMAL_VALID_PAGE = `<!doctype html><html><head><style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } :root { color-scheme: light dark; } [data-theme="dark"] { color-scheme: light dark; }</style></head><body><main><p>x</p></main></body></html>`;
+const MINIMAL_VALID_PAGE = `<!doctype html><html><head><style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } ${wrapSharedCss()}</style></head><body><main><p>x</p></main></body></html>`;
 
 function pageOfBytes(bytes) {
 	const filler = bytes - Buffer.byteLength(MINIMAL_VALID_PAGE) - "<!--  -->".length;
@@ -42,7 +43,7 @@ test("T-B2 weightWarnings fires one byte over budget; measureHtmlWeight tallies 
 	assert.equal(warnings.length, 1);
 	assert.match(warnings[0], /^big\.html: 1\.57 MB exceeds the 1\.57 MB data-URL viewer budget/);
 	assert.match(warnings[0], /base64 data: URL render it blank, and percent-encoded viewers fail earlier/);
-	assert.deepEqual(weightWarnings(pageOfBytes(2000), { budgetBytes: 1000 }).length, 1, "callers may pass a tighter budget");
+	assert.deepEqual(weightWarnings('x'.repeat(2000), { budgetBytes: 1000 }).length, 1, "callers may pass a tighter budget");
 
 	const html = [
 		`<video src="data:video/mp4;base64,${"A".repeat(4000)}"></video>`,

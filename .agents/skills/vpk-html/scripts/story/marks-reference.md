@@ -4,7 +4,7 @@ Source: `/Users/esoh/Desktop/marks.mov`, 26.36 seconds, 1494 × 264 at 120 fps. 
 
 The recording uses a horizontal ruler with a common baseline, varied short strokes, a local proximity wave, and an orange stroke occupying a real ruler mark. The source uses a 20px engagement zone with a further 26px approach range; tick lengths grow from 8px to roughly 32px at the wave center. Pointer pull, hover scale and settling share one motion state. A selected stroke is never drawn as an extra line between ticks.
 
-Adaptation: keep the user's right-side vertical rail, 1px stroke thickness, yellow-orange accent, right-edge anchor, chapter names, synchronized text, single image preview and explicit Frames gallery. The latest correction retains only evenly spaced normal marks and removes faint subdivisions and extra chapter inserts. Chapter timing maps independently to this uniform grid. The native 44px input remains stationary while the decorative ruler expands vertically. Exact model time remains continuous; only the visual indicator chooses a ruler tick.
+Keep the right-side vertical rail, 1px stroke thickness, yellow-orange accent, right-edge anchor, chapter names, synchronized text and single image preview. The theme control sits below the ticks. Chapter timing maps independently to evenly spaced marks. The native 44px input remains stationary while the decorative ruler expands vertically. The visual indicator chooses a tick while model time stays continuous.
 
 | Beat | Acceptance |
 | --- | --- |
