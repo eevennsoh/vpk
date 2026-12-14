@@ -62,6 +62,21 @@ Add `quote` to any step in a JSON story or a `buildStory()` module. Supply the s
 
 Only `text` and `author` are required. The optional `href` links the attribution. For a Loom link with `?t=41`, the reader appends 0:41 to the source label. The chapter’s own citation stays separate.
 
+### Suggested steps and Decisions and updates
+
+Add `suggestedSteps` and `updates` to the story for the opening, or to a step for its chapter. Both render after the body and quote, above Sources, in every mode and in print.
+
+```json
+{
+	"suggestedSteps": ["Draft the before-and-after spec", "Agree whether main keeps the changes"],
+	"updates": [
+		{ "text": "Design asked for a spec or a rollback", "author": "Sam Lee", "date": "2026-12-14", "href": "https://…slack.com/archives/…" }
+	]
+}
+```
+
+A suggested step is a short imperative the reader can act on. An update records a decision, request or change that already happened. It needs an `href`, `date` or `source`. `date` is an ISO day and reads as 14 Dec 2026. A missing `source` is named from the link (Slack, Loom, Bitbucket, Jira, Confluence, GitHub, Figma). Gather candidates with `node .agents/skills/vpk-html/scripts/twg-key-points.mjs` when the Teamwork Graph is available ([source policy](../../references/source-policy.md#key-points-from-the-teamwork-graph)).
+
 ### Citations
 
 Use `sourcesHref` and `sourcesLabel` for the main reference under the introduction. Set `href` and `source` on a step to cite its evidence under the body, including steps with code. The builder renders unnumbered Smart Links with offline icons under a Sources heading. Use `sourcesDetail` or `step.sourceDetail` to supply known metadata. See [source policy](../../references/source-policy.md#inline-citations).

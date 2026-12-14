@@ -143,8 +143,29 @@ function compileFigure(figure, title) {
 	return figure;
 }
 
+// Suggested steps are short imperatives; each decision or update names its evidence by link, date or source.
+export function checkKeyPoints({ suggestedSteps, updates }, path) {
+	if (suggestedSteps !== undefined) {
+		if (!Array.isArray(suggestedSteps) || !suggestedSteps.length) throw new Error(`${path}suggestedSteps needs a list of steps`);
+		suggestedSteps.forEach((step, i) => text(step, `${path}suggestedSteps[${i}]`));
+	}
+	if (updates !== undefined) {
+		if (!Array.isArray(updates) || !updates.length) throw new Error(`${path}updates needs a list of updates`);
+		updates.forEach((update, i) => {
+			const at = `${path}updates[${i}]`;
+			fields(update, ['text', 'author', 'date', 'source', 'href'], at);
+			text(update.text, at + '.text');
+			link(update.href, at + '.href');
+			for (const key of ['author', 'source']) if (update[key] !== undefined) text(update[key], `${at}.${key}`);
+			if (update.date !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(update.date) || Number.isNaN(Date.parse(update.date)))) throw new Error(`${at}.date must be an ISO day such as 2026-12-14`);
+			if (update.href === undefined && update.date === undefined && update.source === undefined) throw new Error(`${at} needs an href, date or source`);
+		});
+	}
+}
+
 export function prepareStep(step) {
 	const { excerpt, ...result } = step;
+	checkKeyPoints(step, '');
 	if (step.quote !== undefined) {
 		const { quote } = step;
 		fields(quote, ['text', 'author', 'href', 'source'], 'quote');
@@ -171,9 +192,10 @@ export function prepareStep(step) {
 // Plain data is the quick authoring path. Custom SVG, CSS and scripts stay in
 // trusted buildStory modules. Use explicit times throughout or derive all of them.
 export function readStory(input) {
-	fields(input, ['title', 'description', 'eyebrow', 'steps', 'sourcesHref', 'sourcesLabel', 'sourcesDetail', 'readingHint', 'lang', 'keywords', 'heroLabel', 'skipLabel'], 'story');
+	fields(input, ['title', 'description', 'eyebrow', 'steps', 'sourcesHref', 'sourcesLabel', 'sourcesDetail', 'suggestedSteps', 'updates', 'readingHint', 'lang', 'keywords', 'heroLabel', 'skipLabel'], 'story');
 	text(input.title, 'story.title');
 	text(input.description, 'story.description');
+	checkKeyPoints(input, 'story.');
 	link(input.sourcesHref, 'story.sourcesHref');
 	for (const key of ['eyebrow', 'sourcesLabel', 'sourcesDetail', 'readingHint', 'lang', 'keywords', 'heroLabel', 'skipLabel']) {
 		if (input[key] !== undefined) text(input[key], 'story.' + key);
@@ -183,7 +205,7 @@ export function readStory(input) {
 	const ids = new Set();
 	const steps = input.steps.map((step, i) => {
 		const at = `steps[${i}]`;
-		fields(step, ['id', 'time', 'title', 'description', 'body', 'quote', 'figure', 'excerpt', 'href', 'source', 'sourceDetail'], at);
+		fields(step, ['id', 'time', 'title', 'description', 'body', 'quote', 'figure', 'excerpt', 'href', 'source', 'sourceDetail', 'suggestedSteps', 'updates'], at);
 		for (const key of ['title', 'description', 'body']) text(step[key], at + '.' + key);
 		link(step.href, at + '.href');
 		for (const key of ['source', 'sourceDetail']) if (step[key] !== undefined) text(step[key], at + '.' + key);

@@ -1,0 +1,61 @@
+/* Suggested steps and Decisions and updates (story-shell.mjs renderKeyPoints). An open dashed ring marks an action the
+reader has not started; a filled dot marks a recorded decision or update. Both share the Sources heading style. */
+body[data-vpk-layout="story"] .story-key-points {
+	max-inline-size: 100%;
+	margin-block: var(--space-24) 0;
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points > :is(h2, h3) {
+	margin: 0 0 var(--space-8);
+	color: var(--muted-text);
+	font: var(--type-preview-title);
+	letter-spacing: normal;
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points ul {
+	display: grid;
+	gap: var(--space-12);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	min-inline-size: 0;
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points li {
+	display: grid;
+	grid-template-columns: var(--space-16) minmax(0, 1fr);
+	column-gap: var(--space-12);
+	margin: 0;
+	padding: 0;
+	color: var(--body-text);
+	font: var(--weight-regular) var(--size-control)/var(--leading-copy) var(--font-body);
+	overflow-wrap: anywhere;
+	hyphens: manual;
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points li::before {
+	content: "";
+	grid-row: 1;
+	align-self: start;
+	justify-self: center;
+	box-sizing: border-box;
+	margin-block-start: calc((1lh - var(--space-12)) / 2);
+	inline-size: var(--space-12);
+	block-size: var(--space-12);
+	border-radius: var(--radius-pill);
+}
+body[data-vpk-layout="story"] [data-vpk-story] [data-key-points="steps"] li::before { border: var(--stroke-rule) dashed var(--muted-text); }
+body[data-vpk-layout="story"] [data-vpk-story] [data-key-points="updates"] li::before {
+	margin-block-start: calc((1lh - var(--space-6)) / 2);
+	inline-size: var(--space-6);
+	block-size: var(--space-6);
+	background: var(--muted-text);
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points li > p { grid-column: 2; margin: 0; max-inline-size: 58ch; font: inherit; color: inherit; }
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points .story-update-meta {
+	margin-block-start: var(--space-2);
+	color: var(--muted-text);
+	font: var(--size-small)/var(--line-16) var(--font-body);
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-update-meta a { color: inherit; text-decoration: underline transparent var(--stroke-rule); text-underline-offset: var(--space-4); }
+@media (hover: hover) {
+	body[data-vpk-layout="story"] [data-vpk-story] .story-update-meta a:hover { color: var(--ink); text-decoration-color: currentColor; }
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-update-meta a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-2); }
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points + .story-reference { margin-block-start: var(--space-24); }

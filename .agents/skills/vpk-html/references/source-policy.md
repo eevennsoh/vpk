@@ -25,6 +25,21 @@ Use `sourcesHref` and `sourcesLabel` for an opening reference. Give each step it
 
 Use a short title that names the evidence. Preserve the destination, including timestamps, paths, revisions and anchors. Loom timestamps and Bitbucket source revisions appear automatically. Supply `sourcesDetail` or `step.sourceDetail` for other verified context such as a recording duration or document version. Leave missing information out. The builder embeds supported provider icons and uses a link icon for other sources.
 
+## Key points from the Teamwork Graph
+
+`suggestedSteps` and `updates` turn a story into a working record: what the reader does next, and the decisions and requests that shaped the work ([kit README](../scripts/story/README.md#suggested-steps-and-decisions-and-updates)). When the Teamwork Graph is available, gather candidates before drafting them:
+
+```bash
+node .agents/skills/vpk-html/scripts/twg-key-points.mjs artifacts/vpk-html/<slug>/_figures/content.mjs --since <YYYY-MM-DD>
+```
+
+The script reads every cited link and asks `twg` for Loom comments with author, date and video time, linked Looms, and Slack and Confluence items that mention a cited Loom. It suggests a chapter for each comment from the nearest cited moment and writes `output/vpk-html/<slug>/twg-key-points.json`, which git ignores. Without `twg`, or when signed out, it says so and exits cleanly, and the story builds without key points.
+
+- Curate, never paste. Write one plain line per point in your own words. Keep exact names, numbers and dates, and link each update to its comment, message or PR.
+- Slack search returns no author and misses thread replies that do not repeat the link. Read the thread through the Slack connector when the author or a reply matters. Omit `author` rather than guess it.
+- A suggested step follows from an open question in the evidence, such as a conflicting number or an unanswered request. Leave a chapter without key points when the graph has nothing for it.
+- Internal messages are private. A story committed to a public repository or published must not quote them. Ask the user before shipping paraphrased Slack points there.
+
 ## Budget the check, then mark the gap
 
 Spend at most 5 minutes, or 3 searches, on any one claim. Then act on what you found:

@@ -7,6 +7,7 @@ import test from 'node:test';
 import { collectStoryExplainerIssues } from '../check-html-story.mjs';
 import { buildStory } from './build-story.mjs';
 import { STORY_MODES, renderStoryShell } from './story-shell.mjs';
+import { prepareStep, readStory } from './templates.mjs';
 
 const hero = '<svg viewBox="0 0 120 80" role="img" aria-label="Two squares"><rect x="10" y="20" width="40" height="40" fill="currentColor"/><rect x="70" y="20" width="40" height="40" fill="none" stroke="currentColor"/></svg>';
 const steps = [
@@ -231,4 +232,33 @@ test('Smart Links keep neutral feedback and provider artwork in both themes', { 
 		assert.equal(await link.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
 		await page.close();
 	}
+});
+
+test('suggested steps and decisions render above Sources, each update linked to its evidence', () => {
+	const slack = 'https://atlassian.slack.com/archives/C01/p1765700000';
+	const html = renderStoryShell({
+		title: 'Drag a row', description: 'Overview', hero,
+		suggestedSteps: ['Agree whether main keeps the changes'],
+		steps: [
+			{ ...steps[0], href: 'https://www.loom.com/share/demo?t=41', source: 'Walkthrough',
+				suggestedSteps: ['Draft the before-and-after spec', 'Press ⌘Z to check undo'],
+				updates: [{ text: 'Design asked for a spec or a rollback', author: 'Sam Lee', date: '2026-12-14', href: slack }, { text: 'Spec drafted', source: 'Confluence' }] },
+			steps[1],
+		],
+	});
+	assert.match(html, /<header class="story-intro">[\s\S]*?<h2>Suggested steps<\/h2>[\s\S]*?Agree whether main keeps the changes[\s\S]*?<\/header>/);
+	assert.match(html, /<h3>Suggested steps<\/h3>[\s\S]*?Draft the before-and-after spec[\s\S]*?<kbd[\s\S]*?<h3>Decisions and updates<\/h3>[\s\S]*?<h3>Sources<\/h3>/);
+	assert.match(html, /Sam Lee<\/span><span aria-hidden="true"> · <\/span><time datetime="2026-12-14">14 Dec 2026<\/time><span aria-hidden="true"> · <\/span><a href="https:\/\/atlassian\.slack\.com[^"]*" target="_blank" rel="noopener noreferrer" aria-label="Slack, opens in a new tab">Slack<\/a>/);
+	assert.match(html, /<p class="story-update-meta">Confluence<\/p>/);
+	assert.equal(html.match(/class="story-key-points"/g).length, 3);
+	assert.doesNotMatch(renderStoryShell({ steps, hero }), /story-key-points/);
+});
+
+test('key points are validated in JSON stories and buildStory modules', () => {
+	assert.throws(() => prepareStep({ ...steps[0], suggestedSteps: [] }), /suggestedSteps needs a list/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'No evidence' }] }), /needs an href, date or source/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'x', date: '14 Dec' }] }), /ISO day/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'x', href: 'javascript:alert(1)' }] }), /HTTP\(S\)/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'x', source: 'Slack', when: 'today' }] }), /Unknown field/);
+	assert.doesNotThrow(() => readStory({ title: 'T', description: 'D', suggestedSteps: ['Ship it'], updates: [{ text: 'Agreed', date: '2026-12-15' }], steps: [{ ...steps[0], figure: { asset: 'diagrams/flowchart.html' }, suggestedSteps: ['Check'] }] }));
 });

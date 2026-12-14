@@ -16,7 +16,7 @@ import { assertFoundations, buildFaviconLinkBlock, buildQuotationCssBlock, build
 import { KEYCAP_CSS } from './story-keycaps.mjs';
 import { buildStepFigures, stepFiguresPlayer } from './story-figures.mjs';
 import { DOCUMENT_ICONS, MODE_ICONS, TIMELINE_ICONS, jsonIsland, renderStoryShell } from './story-shell.mjs';
-import { prepareStep } from './templates.mjs';
+import { checkKeyPoints, prepareStep } from './templates.mjs';
 import { createTimelineMotion } from './timeline-motion.mjs';
 import { resolveMagneticAxisOffset } from '../../../../../components/ui-custom/hooks/magnetic-proximity-model.ts';
 
@@ -62,7 +62,7 @@ ${CSS_MARKERS.end}
  * @param {string} story.title         Page title and h1.
  * @param {string} story.description   Meta description and intro deck.
  * @param {string} story.eyebrow       Kicker above the title.
- * @param {Array<{id: string, title: string, description: string, body: string, time: number, seconds?: number, href?: string, source?: string, sourceDetail?: string, quote?: {text: string, author: string, href?: string, source?: string}, code?: string, figure?: string|{asset?: string, svg?: string, label?: string, replace?: Record<string, string>}}>} story.steps
+ * @param {Array<{id: string, title: string, description: string, body: string, time: number, seconds?: number, href?: string, source?: string, sourceDetail?: string, suggestedSteps?: string[], updates?: object[], quote?: {text: string, author: string, href?: string, source?: string}, code?: string, figure?: string|{asset?: string, svg?: string, label?: string, replace?: Record<string, string>}}>} story.steps
  *        One entry per chapter; `time` is the figure’s authored position (it need not be a clock second). `figure` is the step’s own drawing
  *        (story-figures.mjs): inline SVG, or `{ asset: 'diagrams/<name>.html' | 'illustrations/<name>.html' }` read from
  *        the skill’s asset file; a step without one keeps the previous drawing. Figures replace `hero` and get a default
@@ -78,6 +78,9 @@ ${CSS_MARKERS.end}
  * @param {string} [story.controls]    Controls slot markup (defaults to the player’s timeline mount when a player is set).
  * @param {string} [story.appearance]  Appearance slot markup (defaults to the player’s variant mount when a player is set).
  * @param {string} [story.sourcesHref] Story-wide citation below the opening description.
+ * @param {string[]} [story.suggestedSteps] Story-wide next actions under the opening; steps take the same field for their own.
+ * @param {Array<{text: string, author?: string, date?: string, source?: string, href?: string}>} [story.updates]
+ *        Story-wide Decisions and updates; `date` is an ISO day. Steps take the same field for their own.
  * @param {string} [story.sourcesLabel] Descriptive title of the linked source.
  * @param {string} [story.sourcesDetail] Optional metadata such as the recording duration.
  * @param {string} [story.css]         Document CSS, after the kit’s tokens and before the layout CSS.
@@ -88,6 +91,7 @@ ${CSS_MARKERS.end}
 export async function buildStory({ steps, hero, heroLabel, player = null, ...story }) {
 	if (!story.output || !path.isAbsolute(story.output)) throw new Error('buildStory: output must be an absolute path');
 	if (!Array.isArray(steps) || !steps.length || steps.some(step => !step?.id || !Number.isFinite(step.time))) throw new Error('buildStory: every step needs an id and a finite time');
+	checkKeyPoints(story, 'story.');
 	steps = steps.map(prepareStep);
 	const figures = buildStepFigures(steps, { heroLabel });
 	if (!figures) return writeStory({ ...story, steps, hero, heroLabel, player });
@@ -112,18 +116,18 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 async function writeStory({
 	output, title, description, eyebrow, steps, hero, heroLabel, player = null, videoFile,
 	controls = player ? PLAYER_CONTROLS : '', appearance = player ? VARIANT_CONTROLS : '',
-	sourcesHref = '', sourcesLabel, sourcesDetail, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
+	sourcesHref = '', sourcesLabel, sourcesDetail, suggestedSteps, updates, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
 	css = '', scripts = [], audit = true, prelude = [],
 }) {
 	if (typeof hero !== 'string' || !hero.trim()) throw new Error('buildStory: hero markup is required');
 	const twitter = process.argv.slice(2).includes('--twitter');
-	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
+	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, suggestedSteps, updates, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
 	const styles = `${CODE_BLOCK_CSS}${shell.includes('<kbd data-slot="kbd') ? '\n' + KEYCAP_CSS : ''}
 ${kitFile('story-player.css')}
 ${css}
 ${kitFile('story-layout.css')}
 ${kitFile('story-timeline.css')}
-${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQuotationCssBlock() : ''}`;
+${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQuotationCssBlock() : ''}${shell.includes('class="story-key-points"') ? '\n' + kitFile('story-key-points.css') : ''}`;
 	const runtime = [...prelude, `<!-- vpk-story-runtime:begin -->${script('data-vpk-story-runtime', kitFile('story-layout.js'))}${script('data-vpk-story-actions', kitFile('story-actions.js'))}<!-- vpk-story-runtime:end -->`];
 	if (player) {
 		if (videoFile) runtime.push(script('type="video/mp4" data-story-mp4', fs.readFileSync(videoFile).toString('base64')));
