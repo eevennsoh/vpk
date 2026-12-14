@@ -107,6 +107,13 @@ test("parseArgs supports adding timings to an existing baseline", () => {
 	});
 });
 
+test("parseArgs accepts only request timeouts Node can schedule without overflow", () => {
+	assert.equal(parseArgs(["--request-timeout-ms=1"]).requestTimeoutMs, 1);
+	assert.equal(parseArgs(["--request-timeout-ms", "2147483647"]).requestTimeoutMs, 2_147_483_647);
+	assert.throws(() => parseArgs(["--request-timeout-ms=2147483648"]), /Invalid request timeout: 2147483648/u);
+	assert.throws(() => parseArgs(["--request-timeout-ms", "4294967296"]), /Invalid request timeout: 4294967296/u);
+});
+
 test("parseSizeToBytes handles Next bundle size units", () => {
 	assert.equal(parseSizeToBytes("0 B"), 0);
 	assert.equal(parseSizeToBytes("12.4 kB"), 12400);
