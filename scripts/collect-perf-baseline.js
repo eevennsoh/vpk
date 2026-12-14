@@ -10,6 +10,7 @@ const { spawnSync } = require("node:child_process");
 const DEFAULT_OUTPUT_PATH = "output/perf-baseline.json";
 const DEFAULT_NEXT_DIR = ".next";
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+const MAX_REQUEST_TIMEOUT_MS = 2_147_483_647; // Largest delay the Node timer can schedule.
 const ROUTE_ROW_WITH_SIZES_PATTERN = /^\s*\S+\s+(\S)\s+(.+?)\s{2,}([0-9.]+\s*(?:B|kB|MB))\s+([0-9.]+\s*(?:B|kB|MB))\s*$/u;
 const ROUTE_ROW_WITHOUT_SIZES_PATTERN = /^\s*(?:[├└│─]+\s*)?(\S)\s+(\/\S*)\s*$/u;
 const ROUTE_KIND_BY_MARKER = new Map([
@@ -152,8 +153,8 @@ function readJsonFile(inputPath, cwd = process.cwd()) {
 
 function parseRequestTimeoutMs(value) {
 	const timeoutMs = Number(value);
-	if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) {
-		throw new Error(`Invalid request timeout: ${value}`);
+	if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_REQUEST_TIMEOUT_MS) {
+		throw new Error(`Invalid request timeout: ${value}. Use a whole number from 1 to ${MAX_REQUEST_TIMEOUT_MS} ms.`);
 	}
 	return timeoutMs;
 }
@@ -620,6 +621,7 @@ function printHelp() {
 		"Use --input to parse a captured build log without running a build.",
 		"Use --baseline-input with --base-url to add HTTP load timing to an existing baseline.",
 		"Use --base-url to also record HTTP load timing for measured routes.",
+		`Use --request-timeout-ms to set the HTTP timing deadline (1 to ${MAX_REQUEST_TIMEOUT_MS} ms, default ${DEFAULT_REQUEST_TIMEOUT_MS}).`,
 	].join("\n"));
 }
 
