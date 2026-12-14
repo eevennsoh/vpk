@@ -8,7 +8,7 @@ const read=name=>readFileSync(path.join(dir,name),"utf8")
 const opening=read("../butter-list-drag.html").match(/<script data-list-opening>[\s\S]*?<\/script>/)[0]
 const names=["Drag","Hover","Nest","Undo"]
 const clips=story.steps.map(({id,title},index)=>{
-	const file=path.resolve(dir,"../../../../output/vpk-html/butter-list-drag/four-clips",id+".mp4")
+	const file=path.join(dir,"prepared",id+".mp4")
 	return {id,title,label:names[index],src:"data:video/mp4;base64,"+readFileSync(file).toString("base64")}
 })
 function mount(clips){

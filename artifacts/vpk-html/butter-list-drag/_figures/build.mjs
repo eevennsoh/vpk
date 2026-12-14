@@ -1,4 +1,4 @@
-import {readFileSync} from "node:fs"
+import {mkdirSync,readFileSync} from "node:fs"
 import {execFileSync} from "node:child_process"
 import path from "node:path"
 import {buildStory} from "../../../../.agents/skills/vpk-html/scripts/story/build-story.mjs"
@@ -9,6 +9,7 @@ import {slides} from "./slides.mjs"
 
 const root=path.resolve(import.meta.dirname,"../butter-list-drag")
 const video=path.resolve(import.meta.dirname,"../../../../output/vpk-html/butter-list-drag/inline.mp4")
+mkdirSync(path.dirname(video),{recursive:true})
 execFileSync("ffmpeg",["-v","error","-y","-i",root+".mp4","-vf","fps=20","-c:v","libx264","-preset","slow","-crf","28","-movflags","+faststart",video])
 function recording(src){
 	const button=document.createElement("button")
