@@ -202,7 +202,7 @@ test('Templates opens by fragment, shows live marks, copies both formats and rem
 	await page.getByText('Chapter anatomy', { exact: true }).click();
 	const chapter = page.locator('.fd-reader .story-step');
 	assert.equal(await chapter.locator('.story-step-kicker').textContent(), '03 / 06');
-	assert.match(await chapter.getByRole('link', { name: 'View this moment' }).getAttribute('href'), /#layers$/);
+	assert.equal(await chapter.getByRole('link', { name: 'View this moment' }).count(), 0);
 	assert.match(await chapter.locator('.story-smart-link').getAttribute('href'), /demo-diagram-layer-stack\.html$/);
 	assert.equal(await chapter.locator('.story-step-summary').evaluate(element => getComputedStyle(element).fontSize), '17px');
 	assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);

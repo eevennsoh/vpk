@@ -12,7 +12,7 @@ For example, **Reorder or nest?** introduces two outcomes of one gesture. The op
 
 On the Butter cover, centre the two-line question above four equal illustration tiles. Place the short description between the tiles and the ruled index. Use 32px rows with decimal numbers aligned to the right. On narrow screens, stack the two chapter groups. End the cover at the index. The first chapter holds the screen recording and the link to the full walkthrough.
 
-For a quotation or testimonial, set the chapter’s `quote` field. The inset follows the full-width paragraph, before **View this moment** and **Sources**. Use upright Geist Mono at 15/24 beside a 4px orange rule with a 16px inset. At widths up to 550px use 14/22 with a 12px inset. End the orange rule at the bottom of the quotation. Align the attribution below it with the surrounding paragraph. Use the same 12/16 Geist Sans Medium style for the author, source and timestamp. Link the whole attribution to the original moment. Underline the author, source and timestamp only on hover. Keep their text color unchanged. Keep the keyboard focus ring. Omit footnote numbers.
+For a quotation or testimonial, set the chapter’s `quote` field. The inset follows the full-width paragraph, before **Sources**. Use upright Geist Mono at 15/24 beside a 4px orange rule with a 16px inset. At widths up to 550px use 14/22 with a 12px inset. End the orange rule at the bottom of the quotation. Align the attribution below it with the surrounding paragraph. Use the same 12/16 Geist Sans Medium style for the author, source and timestamp. Link the whole attribution to the original moment. Underline the author, source and timestamp only on hover. Keep their text color unchanged. Keep the keyboard focus ring. Omit footnote numbers.
 
 ## Compose one spread
 
@@ -543,7 +543,6 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | Sources | Opening · per chapter | List Smart Links below Sources. Preserve provider icons, timestamps and revisions. |
 | Link metadata | Loom · Bitbucket · other | Use a timestamp for a video moment, a short revision for a source file and a link glyph for an unknown provider. |
 | Smart Link | Rest · hover · keyboard | Keep provider colors. Use --neutral-rest and --neutral-border at rest, --neutral-hover and an ink edge on hover, --neutral-pressed on press and --neutral-focus on keyboard focus. |
-| Chapter link | Rest · hover · focus | Place View this moment above Sources. Underline only the label, leaving the arrow clear. |
 | Chapter preview | Hover · focus · scrub | Show a numbered title and one still. Allow up to 272px in Page and Video. |
 | Chapter index | Closed · open · current | Centre the index beside the grid button below the vertical ticks. Fit the content up to 380px wide. Scroll long lists inside the panel. Use --selected for the current chapter, --ui-hover on hover and --ui-pressed on press. |
 | Butter cover | Page · Slides | Follow the question with a 2×2 illustration grid, the description and two ruled chapter groups. Use 32px rows with right-aligned decimal numbers. The index ends the cover. |
@@ -599,7 +598,7 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | Overview grid | One illustration and short title per chapter | For a custom cover, use equal tile dimensions, consistent insets and one clear subject per tile. Keep controls with the comparison. |
 | Chapter | steps[] → title · description · body | State one finding, point to its visual evidence and give enough context for the chapter to work alone. The reader adds its number. |
 | Step figure | steps[].figure → values, decision or asset | Use the matching drawing for each chapter. Omit figure on a later step to keep the previous drawing in view. |
-| Source link | sourcesHref · sourcesLabel · sourcesDetail | Cite the whole story under the opening. On a chapter, use href, source and sourceDetail beneath View this moment. |
+| Source link | sourcesHref · sourcesLabel · sourcesDetail | Cite the whole story under the opening. On a chapter, use href, source and sourceDetail below the chapter. |
 | Evidence in code | steps[].excerpt → code · lang · file · start · mark | Keep the snippet with its explanation. Mark specific source lines and let the reader scroll long lines. |
 | Reading order | steps[].id · steps[].time | The JSON builder assigns stable positions four seconds apart. Supply every time to set a different rhythm. Use explicit IDs for links that must survive reordering. |
 | Shared scene | buildStory() → hero · player | When one move leads into the next, keep one clock. Use a hero module for the continuous scene and its settled frames. |

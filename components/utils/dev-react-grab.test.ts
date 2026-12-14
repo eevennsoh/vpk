@@ -18,6 +18,20 @@ test("treats Atlas Tunnel public and private hosts as share hosts", () => {
 	assert.equal(isAtlasTunnelHostname(null), false);
 });
 
+test("only an opted-in local HTML host loads Grab, never the artifact iframe", () => {
+	const host = { pathname: "/html", hostname: "review.localhost", isInIframe: false };
+	assert.equal(shouldDisableReactGrab(host), true);
+	const review = { ...host, htmlReview: true };
+	for (const hostname of ["localhost", "review.localhost", "127.0.0.1", "[::1]"]) {
+		assert.equal(shouldDisableReactGrab({ ...review, hostname }), false);
+	}
+	assert.equal(shouldDisableReactGrab({ ...review, isInIframe: true }), true);
+	assert.equal(shouldDisableReactGrab({ ...review, hostname: "shared.atlastunnel.com" }), true);
+	assert.equal(shouldDisableReactGrab({ ...review, hostname: "example.com" }), true);
+	assert.equal(shouldDisableReactGrab({ ...review, pathname: "/make" }), true);
+	assert.equal(shouldDisableReactGrab({ ...review, pathname: "/preview/projects/html" }), true);
+});
+
 test("keeps existing local-dev path exclusions", () => {
 	assert.equal(isReactGrabDisabledPath("/make"), true);
 	assert.equal(isReactGrabDisabledPath("/jira-team-eu26-end"), true);

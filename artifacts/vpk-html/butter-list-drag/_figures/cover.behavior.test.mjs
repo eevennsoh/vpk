@@ -84,7 +84,7 @@ test("the cover keeps the reference type, exact chapter titles and decimal folio
 			assert.equal(state.links[2].folio,state.links[3].folio)
 		}
 		assert.equal(await page.locator(".butter-opening :is(.bo-footer,.watch-list,.story-reference,.story-reading-hint)").count(),0)
-		assert.equal(await page.locator("#lift .watch-list").count(),1)
+		assert.equal(await page.locator("#lift .watch-list").count(),0)
 		assert.equal(await page.locator("#lift .story-reference a").count(),2)
 		assert.equal(await page.locator(".bo-folio").first().evaluate(element=>getComputedStyle(element).fontWeight),"420")
 	})
@@ -249,53 +249,7 @@ test("inline playback uses neutral button and progress colors in both themes",op
 	}
 })
 
-test("text links keep their color, underline only on hover and stack playback actions",options,async()=>{
-	await open(async page=>{
-		await page.evaluate(()=>window.__vpkStory.select(0,{animate:false}))
-		const chapter=page.locator("#lift")
-		const heading=chapter.getByRole("heading",{name:"Links",level:3,exact:true})
-		const source=chapter.getByRole("heading",{name:"Sources",level:3,exact:true})
-		const headingStyle=node=>[getComputedStyle(node).font,getComputedStyle(node).color]
-		assert.deepEqual(await heading.evaluate(headingStyle),await source.evaluate(headingStyle))
-		const style=locator=>locator.evaluate(node=>{
-			const {color,textDecorationLine}=getComputedStyle(node)
-			return [color,textDecorationLine]
-		})
-		const color=await chapter.locator(".story-step-play").evaluate(node=>getComputedStyle(node).color)
-		const labels=chapter.locator(".story-action-label")
-		assert.equal(await labels.count(),2)
-		for(const link of await chapter.locator(".story-smart-link").all()){
-			await link.hover()
-			assert.equal((await style(link))[1],"none")
-			assert.equal((await style(link.locator(":scope > span")))[1],"none")
-		}
-		for(const text of await labels.all()){
-			const label=await text.innerText()
-			await page.mouse.move(1,1)
-			assert.deepEqual(await style(text),[color,"none"],label)
-			await text.hover()
-			assert.deepEqual(await style(text),[color,"underline"],label)
-			await page.mouse.move(1,1)
-			assert.deepEqual(await style(text),[color,"none"],label)
-		}
-		for(const width of [1440,390]){
-			await page.setViewportSize({width,height:900})
-			await settle(page)
-			const moment=await chapter.locator(".story-step-play").boundingBox()
-			const moments=await page.locator(".story-reading .story-step-play").evaluateAll(links=>links.map(link=>{
-				const {font,color,gap,height}=getComputedStyle(link)
-				return {font,color,gap,height}
-			}))
-			assert.equal(moments.length,story.steps.length)
-			for(const link of moments.slice(1))assert.deepEqual(link,moments[0])
-			const recording=await chapter.locator(".watch-list").boundingBox()
-			assert.ok(Math.abs(recording.y-moment.y-moment.height)<1)
-			assert.ok(Math.abs(recording.x-moment.x)<1)
-		}
-	})
-})
-
-test("each chapter groups its actions under a Links heading",options,async()=>{
+test("chapter sources remain available without redundant Links sections",options,async()=>{
 	await open(async page=>{
 		for(const mode of ["page","carousel","theater"]){
 			await page.evaluate(mode=>window.__vpkStory.setMode(mode,{animate:false}),mode)
@@ -303,11 +257,8 @@ test("each chapter groups its actions under a Links heading",options,async()=>{
 				await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
 				await settle(page)
 				const chapter=page.locator("[data-story-step]").nth(index)
-				const group=chapter.locator(".story-links")
-				assert.deepEqual(await group.locator("h3").allTextContents(),["Links"])
-				assert.equal(await group.locator(".story-step-play").count(),1)
-				if(mode==="page")assert.equal(await group.isVisible(),true)
-				if(mode!=="page"&&index>0)assert.equal(await group.isVisible(),false)
+				assert.equal(await chapter.locator(".story-links, .story-step-play, .watch-list").count(),0)
+				assert.ok(await chapter.locator(".story-reference .story-smart-link").count()>0)
 			}
 		}
 	},{reducedMotion:"reduce"})
@@ -327,7 +278,7 @@ test("the cover's dotted rule follows the last paragraph or the full quote and a
 					const ruleBottom=()=>body.getBoundingClientRect().bottom-parseFloat(getComputedStyle(body).paddingBottom)
 					const gap=()=>ruleBottom()-parseFloat(rule.height)-body.lastElementChild.getBoundingClientRect().bottom
 					const afterQuote=gap()
-					const label=body.closest(".story-step").querySelector(".story-links h3")
+					const label=body.closest(".story-step").querySelector(".story-reference h3")
 					const below=label.getBoundingClientRect().top-ruleBottom()
 					quote.remove()
 					const afterText=gap()
@@ -338,7 +289,7 @@ test("the cover's dotted rule follows the last paragraph or the full quote and a
 			assert.equal(measurements.length,story.steps.length)
 			for(const {below,...layout} of measurements){
 				assert.deepEqual(layout,{matchesCover:true,height:"1px",afterQuote:24,afterText:20})
-				assert.ok(Math.abs(below-layout.afterQuote)<=1,JSON.stringify({width,below,layout}))
+				assert.ok(below>=layout.afterQuote-1,JSON.stringify({width,below,layout}))
 			}
 		}
 	})
@@ -432,96 +383,6 @@ test("Slides cover navigation owns only its thumbnails and keeps chapter selecti
 		await page.locator("button[data-story-mode='carousel']").click()
 		assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),"")
 	})
-})
-
-test("recording semantics close immediately and a rapid reopen cannot pause or close the new presentation",options,async()=>{
-	await open(async page=>{
-		await page.locator(".watch-list").click()
-		await page.waitForFunction(()=>document.querySelector(".list-recording").open)
-		assert.equal(await page.locator(".list-recording").evaluate(element=>element.contains(document.activeElement)),true)
-		await page.locator(".list-recording button").click()
-		assert.equal(await page.locator(".list-recording").evaluate(element=>element.open),false)
-		assert.equal(await page.locator(".list-recording video").evaluate(element=>element.paused),true)
-		assert.equal(await page.locator(".watch-list").evaluate(element=>element===document.activeElement),true)
-		await page.evaluate(()=>{
-			document.querySelector(".watch-list").click()
-			document.querySelector(".list-recording button").click()
-			document.querySelector(".watch-list").click()
-		})
-		await settle(page)
-		assert.equal(await page.locator(".list-recording").evaluate(element=>element.open),true)
-		await page.waitForFunction(()=>!document.querySelector(".list-recording video").paused)
-		await page.keyboard.press("Escape")
-		assert.equal(await page.locator(".list-recording").evaluate(element=>element.open),false)
-		assert.equal(await page.locator(".list-recording video").evaluate(element=>element.paused),true)
-	})
-})
-
-test("recording pointer actions keep their timings while keyboard, Escape and reduced motion are immediate",options,async()=>{
-	const timings=page=>page.locator(".list-recording").evaluate(element=>{
-		const dialog=getComputedStyle(element)
-		const backdrop=getComputedStyle(element,"::backdrop")
-		return {open:element.open,source:element.dataset.recordingMotion,duration:dialog.transitionDuration,transform:dialog.transform,opacity:dialog.opacity,backdropDuration:backdrop.transitionDuration,animations:element.getAnimations().length}
-	})
-	const assertInstant=state=>{
-		assert.equal(state.duration,"0s")
-		assert.equal(state.backdropDuration,"0s")
-		assert.equal(state.transform,"none")
-		assert.equal(state.animations,0)
-	}
-	await open(async page=>{
-		await page.locator(".watch-list").click()
-		let state=await timings(page)
-		assert.equal(state.source,"pointer")
-		assert.equal(state.duration,"0.24s")
-		assert.equal(state.backdropDuration,"0.24s")
-		await page.locator(".list-recording button").click()
-		state=await timings(page)
-		assert.equal(state.open,false)
-		assert.ok(state.duration.split(", ").every(duration=>duration==="0.14s"))
-		assert.ok(state.backdropDuration.split(", ").every(duration=>duration==="0.14s"))
-		await page.locator(".watch-list").focus()
-		await page.keyboard.press("Enter")
-		state=await timings(page)
-		assert.equal(state.open,true)
-		assert.equal(state.source,"instant")
-		assert.equal(state.opacity,"1")
-		assertInstant(state)
-		await page.locator(".list-recording button").focus()
-		await page.keyboard.press("Enter")
-		state=await timings(page)
-		assert.equal(state.open,false)
-		assertInstant(state)
-		await page.locator(".watch-list").focus()
-		await page.keyboard.press("Space")
-		assertInstant(await timings(page))
-		await page.keyboard.press("Escape")
-		assert.equal((await timings(page)).open,false)
-		assertInstant(await timings(page))
-		await page.locator(".watch-list").click()
-		await page.keyboard.press("Escape")
-		state=await timings(page)
-		assert.equal(state.source,"instant")
-		assert.equal(state.open,false)
-		assertInstant(state)
-		await page.evaluate(()=>{
-			const pointer=()=>new MouseEvent("click",{bubbles:true,detail:1})
-			document.querySelector(".watch-list").dispatchEvent(pointer())
-			document.querySelector(".list-recording button").dispatchEvent(pointer())
-			document.querySelector(".watch-list").dispatchEvent(pointer())
-		})
-		await settle(page)
-		assert.equal((await timings(page)).open,true)
-		assert.equal((await timings(page)).source,"pointer")
-		await page.waitForFunction(()=>!document.querySelector(".list-recording video").paused)
-	})
-	await open(async page=>{
-		await page.locator(".watch-list").click()
-		assertInstant(await timings(page))
-		await page.locator(".list-recording button").click()
-		assert.equal((await timings(page)).open,false)
-		assertInstant(await timings(page))
-	},{reducedMotion:"reduce"})
 })
 
 test("each cover tile shows its orange subject without hover in both themes",options,async()=>{
@@ -630,13 +491,10 @@ test("all four tiles animate together, loop seamlessly, pause offscreen and resp
 	await open(async page=>{
 		assert.equal(await page.locator(".bo-grid").evaluate(element=>element.getAnimations({subtree:true}).length),0)
 		assert.equal(await page.locator(".bo-connect").first().evaluate(element=>getComputedStyle(element).strokeDashoffset),"0px")
-		await page.locator(".watch-list").click()
-		assert.equal(await page.locator(".list-recording").evaluate(element=>getComputedStyle(element).transform),"none")
-		await page.keyboard.press("Escape")
 	},{reducedMotion:"reduce"})
 })
 
-test("coarse-input emulation retains readable index links and native recording targets",options,async()=>{
+test("coarse-input emulation retains readable index links",options,async()=>{
 	await open(async page=>{
 		assert.equal(await page.evaluate(()=>matchMedia("(pointer:coarse)").matches),true)
 		for(let index=0;index<4;index++){
@@ -645,10 +503,6 @@ test("coarse-input emulation retains readable index links and native recording t
 			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),index)
 		}
 		await cover(page)
-		await page.locator(".watch-list").tap()
-		assert.equal(await page.locator(".list-recording").evaluate(element=>element.open),true)
-		await page.locator(".list-recording button").tap()
-		assert.equal(await page.locator(".list-recording").evaluate(element=>element.open),false)
 		assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
 	},{viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 })

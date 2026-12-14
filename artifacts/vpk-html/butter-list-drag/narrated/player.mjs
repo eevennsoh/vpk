@@ -140,7 +140,12 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	launch.className="watch-list"
 	launch.textContent=soundtrack?"Play narrated walkthrough · 0:39":"Play walkthrough · 0:39"
 	launch.onclick=()=>{window.__vpkStory.setMode("theater");player.replay()}
-	document.querySelector("#lift .story-step-play").after(launch)
+	const links=document.createElement("div")
+	links.className="story-links"
+	const heading=document.createElement("h3")
+	heading.textContent="Links"
+	links.append(heading,launch)
+	document.querySelector("#lift .story-reference").before(links)
 	window.__vpkStory.setMode("theater")
 	player.seek(0)
 	fit()

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { resolveReactGrabScriptSources, shouldDisableReactGrab } from "@/components/utils/dev-react-grab";
 
 const REACT_GRAB_SCRIPT_ID = "vpk-dev-react-grab-script";
@@ -73,6 +73,7 @@ async function ensureFirstAvailableScript({
 
 export function DevReactGrabMount() {
 	const pathname = usePathname();
+	const htmlReview = useSearchParams().get("grab") === "1";
 
 	useEffect(() => {
 		if (process.env.NODE_ENV !== "development") {
@@ -80,6 +81,7 @@ export function DevReactGrabMount() {
 		}
 
 		if (shouldDisableReactGrab({
+			htmlReview,
 			hostname: window.location.hostname,
 			isInIframe: window.self !== window.top,
 			pathname,
@@ -104,17 +106,12 @@ export function DevReactGrabMount() {
 					return;
 				}
 
+				const reactGrab = (window as ReactGrabWindow).__REACT_GRAB__;
+				reactGrab?.setEnabled?.(true);
 				await ensureScript({
 					id: REACT_GRAB_MCP_SCRIPT_ID,
 					src: REACT_GRAB_MCP_SCRIPT_SRC,
 				});
-
-				if (cancelled) {
-					return;
-				}
-
-				const reactGrab = (window as ReactGrabWindow).__REACT_GRAB__;
-				reactGrab?.setEnabled?.(true);
 			} catch {
 				// Ignore script loading errors in local dev helper tooling.
 			}
@@ -125,7 +122,7 @@ export function DevReactGrabMount() {
 		return () => {
 			cancelled = true;
 		};
-	}, [pathname]);
+	}, [pathname, htmlReview]);
 
 	return null;
 }

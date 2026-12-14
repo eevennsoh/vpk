@@ -30,9 +30,7 @@ test('sources render below the opening and step descriptions, including steps wi
 	assert.match(html, /<pre>sample<\/pre>[\s\S]*?<h3>Sources<\/h3>[\s\S]*?Drag &amp; drop<\/span> <small>2:59<\/small>/);
 	assert.match(html, /Earlier revision<\/span> <small>94cc7d9<\/small>/);
 	assert.equal(html.match(/<ul role="list"><li><a class="story-smart-link"/g)?.length, 4);
-	for (const [, article] of html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)) {
-		assert.match(article, /<div class="story-links"><h3>Links<\/h3><a class="story-step-play"[^>]*>/);
-	}
+	assert.doesNotMatch(html, /story-step-play|View this moment/);
 	assert.doesNotMatch(html, /\[\d+\]|Reference \d+|story-step-time/);
 	assert.match(html, /class="story-step-index">01<\/span> \/ 03<\/p>/);
 	const logos = [...html.matchAll(/<img [^>]*src="data:image\/svg\+xml;base64,([^"]+)"/g)];

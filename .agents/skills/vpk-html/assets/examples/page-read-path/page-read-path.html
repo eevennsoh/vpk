@@ -2181,7 +2181,7 @@ body[data-vpk-layout="story"] .story-step-kicker { display: flex; align-items: b
 body[data-vpk-layout="story"] .story-step-kicker .story-step-index { margin: 0; color: inherit; font: inherit; }
 body[data-vpk-layout="story"] .story-step-time { display: none; }
 body[data-vpk-layout="story"] .story-links { display: flex; flex-direction: column; align-items: flex-start; margin-block-start: var(--space-16); }
-body[data-vpk-layout="story"] .story-step-play { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--target-reader); color: var(--ink); font-size: var(--size-small); text-decoration-line: none !important; }
+body[data-vpk-layout="story"] .story-clip-replay { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--target-reader); padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--size-small); cursor: pointer; }
 body[data-vpk-layout="story"] .story-action-label { text-decoration: underline transparent .08em; text-underline-offset: .18em; }
 body[data-vpk-layout="story"] :is(a, button):is(:hover, :focus-visible) > .story-action-label { text-decoration-color: currentColor; }
 body[data-vpk-layout="story"] .story-step-detail { margin: 0; padding: 0; border: 0; }
@@ -2290,7 +2290,7 @@ body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail > 
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail[open] > summary { display: flex; gap: var(--space-12); min-block-size: var(--target-reader); color: var(--muted-text); font-size: var(--size-label); }
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail > summary::after { content: ""; inline-size: 5px; block-size: 5px; border-inline-end: var(--stroke-rule) solid currentColor; border-block-end: var(--stroke-rule) solid currentColor; transform: rotate(45deg); }
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail[open] > summary::after { transform: rotate(225deg); }
-body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-play { color: var(--muted-text); }
+body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-clip-replay { color: var(--muted-text); }
 @media (prefers-reduced-motion: reduce) {
 	body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step { transition: none; }
 }
@@ -2532,8 +2532,8 @@ body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline 
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-reading { display: flex; flex-direction: column; block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 	/* Centred against the figure card like Page; auto margins fall back to top-aligned scrolling when a chapter is taller. */
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-step { min-block-size: 0; justify-content: start; margin-block: auto; padding-block: var(--space-24); }
-	/* "View this moment" scrolls Page to a chapter; Slides and Video already show the moment, so the link only adds height. */
-	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-step-play { display: none; }
+	/* Inline replay is useful in Page while Slides and Video show their own controls. */
+	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-clip-replay { display: none; }
 	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-links:not(:has(.watch-list)) { display: none; }
 }
 
@@ -4069,32 +4069,32 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 				<p class="story-step-kicker"><span class="story-step-index">01</span> / 06</p>
 				<h2 id="system-heading">Five parts serve every page</h2><p class="story-step-summary">The browser connects to a CDN over HTTPS. The CDN sends server-rendered requests to the app server, which reads the content bundle and queries the database.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>The app server is the focal node: it renders and routes. The CDN handles caching and SSL at the edge. The content bundle holds the *.mdx files and assets, and the database is Postgres with vectors.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#system" data-story-jump="0"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="request" class="story-step" data-story-step data-story-index="1" aria-labelledby="request-heading">
 				<p class="story-step-kicker"><span class="story-step-index">02</span> / 06</p>
 				<h2 id="request-heading">One request crosses three lanes and comes back</h2><p class="story-step-summary">The client sends a request, the server validates and routes it, the database answers a query, and the response returns to the client.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Each lane is one owner: client, server and database. Validate, in the server lane, is the focal step because it carries the business logic.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#request" data-story-jump="1"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="layers" class="story-step" data-story-step data-story-index="2" aria-labelledby="layers-heading">
 				<p class="story-step-kicker"><span class="story-step-index">03</span> / 06</p>
 				<h2 id="layers-heading">Business logic sits between presentation and data</h2><p class="story-step-summary">Requests travel down from presentation through business logic, data access and storage to infrastructure. Responses travel back up.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>The focal layer is business logic, where the most domain-specific code lives. The layers above it carry what the reader sees, and the layers below carry infrastructure.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#layers" data-story-jump="2"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="components" class="story-step" data-story-step data-story-index="3" aria-labelledby="components-heading">
 				<p class="story-step-kicker"><span class="story-step-index">04</span> / 06</p>
 				<h2 id="components-heading">The presentation layer builds each page from parts</h2><p class="story-step-summary">A card pulled apart shows its layers: surface, media, heading, body text and a primary button inside its focus ring.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>The exploded view separates parts that sit flat on the page. The accent marks the primary button, and the dashed ring around it is its focus ring.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#components" data-story-jump="3"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="pipeline" class="story-step" data-story-step data-story-index="4" aria-labelledby="pipeline-heading">
 				<p class="story-step-kicker"><span class="story-step-index">05</span> / 06</p>
 				<h2 id="pipeline-heading">Content passes three stages before it is served</h2><p class="story-step-summary">Source files are transformed, then delivered as the content bundle that the app server reads.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Each module is one stage: source, transform and deliver. The arrows mark the handoff from one stage to the next.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#pipeline" data-story-jump="4"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="lifecycle" class="story-step" data-story-step data-story-index="5" aria-labelledby="lifecycle-heading">
 				<p class="story-step-kicker"><span class="story-step-index">06</span> / 06</p>
 				<h2 id="lifecycle-heading">A page stays editable until it is submitted</h2><p class="story-step-summary">A page moves from idle to active when an edit starts, to processing on submit and to done on complete. A reset or timeout sends it back to idle.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Active is the focal state: it is where a page spends most of its time. The dashed arc is the exceptional path, from processing back to idle.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#lifecycle" data-story-jump="5"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article>
 		</div>
 	</div>

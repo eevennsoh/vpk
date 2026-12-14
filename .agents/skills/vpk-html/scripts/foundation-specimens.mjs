@@ -15,7 +15,7 @@ export const patternTable = ['Story patterns', ['Pattern', 'Content slots', 'Com
 	['Overview grid', 'One illustration and short title per chapter', 'For a custom cover, use equal tile dimensions, consistent insets and one clear subject per tile. Keep controls with the comparison.'],
 	['Chapter', 'steps[] → title · description · body', 'State one finding, point to its visual evidence and give enough context for the chapter to work alone. The reader adds its number.'],
 	['Step figure', 'steps[].figure → values, decision or asset', 'Use the matching drawing for each chapter. Omit figure on a later step to keep the previous drawing in view.'],
-	['Source link', 'sourcesHref · sourcesLabel · sourcesDetail', 'Cite the whole story under the opening. On a chapter, use href, source and sourceDetail beneath View this moment.'],
+	['Source link', 'sourcesHref · sourcesLabel · sourcesDetail', 'Cite the whole story under the opening. On a chapter, use href, source and sourceDetail below the chapter.'],
 	['Evidence in code', 'steps[].excerpt → code · lang · file · start · mark', 'Keep the snippet with its explanation. Mark specific source lines and let the reader scroll long lines.'],
 	['Reading order', 'steps[].id · steps[].time', 'The JSON builder assigns stable positions four seconds apart. Supply every time to set a different rhythm. Use explicit IDs for links that must survive reordering.'],
 	['Shared scene', 'buildStory() → hero · player', 'When one move leads into the next, keep one clock. Use a hero module for the continuous scene and its settled frames.'],

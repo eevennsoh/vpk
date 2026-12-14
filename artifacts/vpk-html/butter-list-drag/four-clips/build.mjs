@@ -92,7 +92,7 @@ function mount(clips){
 			root.querySelector(".story-layout").scrollIntoView({block:"start",behavior:"instant"})
 		}
 	}
-	root.querySelector(".story-start").addEventListener("click",()=>requestAnimationFrame(()=>alignFirst(0)))
+	root.querySelector(".story-start")?.addEventListener("click",()=>requestAnimationFrame(()=>alignFirst(0)))
 	function select(index){
 		current=index
 		players.forEach(({panel,choice,sync},i)=>{
@@ -104,9 +104,20 @@ function mount(clips){
 	new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;select(current)},{threshold:.15}).observe(deck)
 	document.addEventListener("visibilitychange",()=>select(current))
 	root.addEventListener("vpk:story-step",e=>select(e.detail.index))
-	root.querySelectorAll(".story-step-play").forEach((link,i)=>{
-		link.textContent="Replay this clip ↻"
-		link.addEventListener("click",()=>{const p=players[i];p.video.currentTime=0;if(p.video.paused)p.panel.querySelector("button").click();requestAnimationFrame(()=>alignFirst(i))})
+	root.querySelectorAll("[data-story-step]").forEach((chapter,i)=>{
+		const group=document.createElement("div")
+		group.className="story-links"
+		const heading=document.createElement("h3")
+		heading.textContent="Links"
+		const button=document.createElement("button")
+		button.type="button"
+		button.className="story-clip-replay"
+		button.textContent="Replay this clip ↻"
+		button.addEventListener("click",()=>{const p=players[i];p.video.currentTime=0;if(p.video.paused)p.panel.querySelector("button").click();requestAnimationFrame(()=>alignFirst(i))})
+		group.append(heading,button)
+		const sources=chapter.querySelector(".story-reference")
+		if(sources)sources.before(group)
+		else chapter.append(group)
 	})
 	window.__vpkStory.follow()
 	select(window.__vpkStory.getState().index)

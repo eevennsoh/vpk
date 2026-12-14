@@ -78,7 +78,6 @@ CSS blocks here and in [paper system](paper-system.md) hold values only: diff th
 	[data-story-mode="carousel"] .story-stage { position: relative; inset-block-start: auto; block-size: 100%; }
 	[data-story-mode="carousel"] .story-reading { display: flex; flex-direction: column; block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 	[data-story-mode="carousel"] .story-step { min-block-size: 0; margin-block: auto; padding-block: 24px; } /* auto margins centre; a tall chapter scrolls from the top */
-	:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-step-play { display: none; } /* the figure already shows the moment */
 }
 ```
 

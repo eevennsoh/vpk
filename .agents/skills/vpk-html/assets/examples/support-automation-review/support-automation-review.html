@@ -2064,7 +2064,7 @@ body[data-vpk-layout="story"] .story-step-kicker { display: flex; align-items: b
 body[data-vpk-layout="story"] .story-step-kicker .story-step-index { margin: 0; color: inherit; font: inherit; }
 body[data-vpk-layout="story"] .story-step-time { display: none; }
 body[data-vpk-layout="story"] .story-links { display: flex; flex-direction: column; align-items: flex-start; margin-block-start: var(--space-16); }
-body[data-vpk-layout="story"] .story-step-play { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--target-reader); color: var(--ink); font-size: var(--size-small); text-decoration-line: none !important; }
+body[data-vpk-layout="story"] .story-clip-replay { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--target-reader); padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--size-small); cursor: pointer; }
 body[data-vpk-layout="story"] .story-action-label { text-decoration: underline transparent .08em; text-underline-offset: .18em; }
 body[data-vpk-layout="story"] :is(a, button):is(:hover, :focus-visible) > .story-action-label { text-decoration-color: currentColor; }
 body[data-vpk-layout="story"] .story-step-detail { margin: 0; padding: 0; border: 0; }
@@ -2173,7 +2173,7 @@ body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail > 
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail[open] > summary { display: flex; gap: var(--space-12); min-block-size: var(--target-reader); color: var(--muted-text); font-size: var(--size-label); }
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail > summary::after { content: ""; inline-size: 5px; block-size: 5px; border-inline-end: var(--stroke-rule) solid currentColor; border-block-end: var(--stroke-rule) solid currentColor; transform: rotate(45deg); }
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail[open] > summary::after { transform: rotate(225deg); }
-body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-play { color: var(--muted-text); }
+body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-clip-replay { color: var(--muted-text); }
 @media (prefers-reduced-motion: reduce) {
 	body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step { transition: none; }
 }
@@ -2415,8 +2415,8 @@ body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline 
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-reading { display: flex; flex-direction: column; block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 	/* Centred against the figure card like Page; auto margins fall back to top-aligned scrolling when a chapter is taller. */
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-step { min-block-size: 0; justify-content: start; margin-block: auto; padding-block: var(--space-24); }
-	/* "View this moment" scrolls Page to a chapter; Slides and Video already show the moment, so the link only adds height. */
-	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-step-play { display: none; }
+	/* Inline replay is useful in Page while Slides and Video show their own controls. */
+	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-clip-replay { display: none; }
 	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-links:not(:has(.watch-list)) { display: none; }
 }
 
@@ -3677,27 +3677,27 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 				<p class="story-step-kicker"><span class="story-step-index">01</span> / 05</p>
 				<h2 id="resolution-heading">The assistant now resolves 82% of the contacts it handles</h2><p class="story-step-summary">Resolution rose from 42% in 2021 to 82% in 2026, while the cost per resolved contact fell from $5.20 to $2.10.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Each point is one year. Read left to right for the resolved share and top to bottom for cost. The longest segment, 2024 to 2025, is the step change the chart labels: 12 more points resolved and $1.20 less per contact.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#resolution" data-story-jump="0"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="adoption" class="story-step" data-story-step data-story-index="1" aria-labelledby="adoption-heading">
 				<p class="story-step-kicker"><span class="story-step-index">02</span> / 05</p>
 				<h2 id="adoption-heading">Assistant use grew faster than every other support channel</h2><p class="story-step-summary">Six quarters after launch, assistant use stands at 148 on an index where launch is 100. Search traffic reached 121, self-serve docs 119, and the email queue fell to 78.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>An index chart starts every series at the same value, so the lines compare growth rather than size. The email queue is the only channel below its launch level, and it fell in every quarter.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#adoption" data-story-jump="1"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="volume" class="story-step" data-story-step data-story-index="2" aria-labelledby="volume-heading">
 				<p class="story-step-kicker"><span class="story-step-index">03</span> / 05</p>
 				<h2 id="volume-heading">Automations grew more than any other layer of assisted work</h2><p class="story-step-summary">Weekly automation runs went from 12k in January to 46k in November, a gain of 34k against 10k for the next layer.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>The layers stack, so each band’s thickness is its own volume. Core workflow is still the largest layer at 52k weekly runs. The label on the automations band gives its gain, +34k.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#volume" data-story-jump="2"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="alerts" class="story-step" data-story-step data-story-index="3" aria-labelledby="alerts-heading">
 				<p class="story-step-kicker"><span class="story-step-index">04</span> / 05</p>
 				<h2 id="alerts-heading">Automated remediation closes 62 of every 100 alerts</h2><p class="story-step-summary">Of resolved alerts, 62% closed automatically, 23% were guided and 15% were manual.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Each square is one percent of resolved alerts. The automated block reads first because it is the only category in amber. Guided alerts are light grey and manual alerts white.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#alerts" data-story-jump="3"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article><article id="handoffs" class="story-step" data-story-step data-story-index="4" aria-labelledby="handoffs-heading">
 				<p class="story-step-kicker"><span class="story-step-index">05</span> / 05</p>
 				<h2 id="handoffs-heading">What remains concentrates in support-to-engineering handoffs</h2><p class="story-step-summary">Support handed 42 tickets to engineering, more than any other pair of teams. Engineering to product was next at 31.</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>Ribbons join the teams that passed tickets, and a ribbon’s width is its handoff count. Product receives from three teams: 31 from engineering, 24 from sales and 18 from legal. A smaller loop of 12 handoffs runs between engineering and support.</p></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#handoffs" data-story-jump="4"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>
+				
 			</article>
 		</div>
 	</div>

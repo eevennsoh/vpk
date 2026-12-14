@@ -25,7 +25,6 @@
 		align-items:center;
 		inline-size:min(780px,calc(100dvw - 32px));
 	}
-	[data-story-mode="carousel"] .story-step-play {display:none!important}
 	body[data-vpk-layout="story"] #content[data-cover] #story-player-controls .story-slide-carousel {scroll-snap-type:none}
 	body[data-vpk-layout="story"] #content[data-story-mode="carousel"] .story-reading {padding-bottom:0}
 	.slide-arrow {display:none}

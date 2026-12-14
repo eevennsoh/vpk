@@ -59,13 +59,13 @@ function chapterPicker(title, steps, icon) {
 	</div>`;
 }
 
-export function renderStoryChapter(step, index, total, { twitter = false, sourceIcon, momentHref = '#' + step.id } = {}) {
+export function renderStoryChapter(step, index, total, { twitter = false, sourceIcon } = {}) {
 	const cite = citationRenderer(sourceIcon || '↗');
 	return `<article id="${escape(step.id)}" class="story-step" data-story-step data-story-index="${index}" aria-labelledby="${escape(step.id)}-heading">
 				<p class="story-step-kicker"><span class="story-step-index">${String(index + 1).padStart(2, '0')}</span> / ${String(total).padStart(2, '0')}${twitter ? `<span class="story-step-time">${(step.seconds ?? step.time).toFixed(1)}s</span>` : ''}</p>
 				<h2 id="${escape(step.id)}-heading">${escape(step.title)}</h2><p class="story-step-summary">${shortcutHints(escape(step.description))}</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>${shortcutHints(escape(step.body))}</p>${step.quote ? renderStoryQuote(step.quote) : ''}${step.code || ''}</div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="${escape(momentHref)}" data-story-jump="${index}"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>${cite(step.href, step.source, step.sourceDetail)}
+				${cite(step.href, step.source, step.sourceDetail)}
 			</article>`;
 }
 

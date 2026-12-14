@@ -118,9 +118,10 @@ for (const slug of EXAMPLES) {
 			await page.keyboard.press('Enter');
 			assert.equal((await stageState(page)).player.transitioning, false, 'keyboard button activation settles immediately');
 			await page.evaluate(() => { window.__vpkStory.setMode('page'); window.__vpkStory.select(2, { animate: false }); });
-			await page.locator('.story-step-play[data-story-jump="1"]').focus();
+			await page.getByRole('button', { name: 'Chapters', exact: true }).click();
+			await page.locator('#story-chapters [data-story-jump="1"]').focus();
 			await page.keyboard.press('Enter');
-			assert.equal((await stageState(page)).player.transitioning, false, 'View this moment preserves keyboard origin');
+			assert.equal((await stageState(page)).player.transitioning, false, 'chapter navigation preserves keyboard origin');
 			await page.evaluate(time => {
 				window.__vpkStory.setMode('theater');
 				window.__vpkStory.select(3);

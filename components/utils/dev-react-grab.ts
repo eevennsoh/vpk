@@ -1,3 +1,5 @@
+import { isLoopbackHostname } from "../../lib/local-request.js";
+
 export function isAtlasTunnelHostname(hostname: string | null | undefined): boolean {
 	if (!hostname) {
 		return false;
@@ -31,12 +33,18 @@ export function shouldDisableReactGrab({
 	hostname,
 	isInIframe,
 	pathname,
+	htmlReview = false,
 }: Readonly<{
 	hostname?: string | null;
 	isInIframe: boolean;
 	pathname: string | null;
+	htmlReview?: boolean;
 }>): boolean {
-	return isInIframe || isReactGrabDisabledPath(pathname) || isAtlasTunnelHostname(hostname);
+	if (isInIframe || isAtlasTunnelHostname(hostname)) return true;
+	if (htmlReview && (pathname === "/html" || pathname === "/html/")) {
+		return !isLoopbackHostname(hostname?.replace(/^\[(.*)\]$/u, "$1"), { allowLocalhostSubdomains: true });
+	}
+	return isReactGrabDisabledPath(pathname);
 }
 
 // VPK runs the vpk-grab fork of React Grab (github.com/eevennsoh/vpk-grab).

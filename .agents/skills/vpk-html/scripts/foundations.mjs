@@ -106,7 +106,6 @@ export const components = [
 	['Sources', 'Opening · per chapter', 'List Smart Links below Sources. Preserve provider icons, timestamps and revisions.'],
 	['Link metadata', 'Loom · Bitbucket · other', 'Use a timestamp for a video moment, a short revision for a source file and a link glyph for an unknown provider.'],
 	['Smart Link', 'Rest · hover · keyboard', 'Keep provider colors. Use --neutral-rest and --neutral-border at rest, --neutral-hover and an ink edge on hover, --neutral-pressed on press and --neutral-focus on keyboard focus.'],
-	['Chapter link', 'Rest · hover · focus', 'Place View this moment above Sources. Underline only the label, leaving the arrow clear.'],
 	['Chapter preview', 'Hover · focus · scrub', 'Show a numbered title and one still. Allow up to 272px in Page and Video.'],
 	['Chapter index', 'Closed · open · current', 'Centre the index beside the grid button below the vertical ticks. Fit the content up to 380px wide. Scroll long lists inside the panel. Use --selected for the current chapter, --ui-hover on hover and --ui-pressed on press.'],
 	['Butter cover', 'Page · Slides', 'Follow the question with a 2×2 illustration grid, the description and two ruled chapter groups. Use 32px rows with right-aligned decimal numbers. The index ends the cover.'],

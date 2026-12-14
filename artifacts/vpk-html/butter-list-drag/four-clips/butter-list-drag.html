@@ -1639,48 +1639,27 @@ svg[data-vpk-anatomy-camera] .lift {fill:var(--soft);stroke:var(--line)}
 svg[data-vpk-anatomy-camera] .target {stroke:var(--destination);stroke-width:var(--stroke-focus);stroke-dasharray:6 4;fill:var(--wash)}
 svg[data-vpk-anatomy-camera] .tint {fill:var(--wash)}
 svg[data-vpk-anatomy-camera] .pointer {fill:var(--ill-accent);stroke:var(--paper);stroke-width:var(--stroke-focus)}
-.watch-list,.list-recording button {align-self:flex-start;background:transparent;color:var(--ink);font:inherit;border:0;cursor:pointer}
+.watch-list {align-self:flex-start;background:transparent;color:var(--ink);font:inherit;border:0;cursor:pointer}
 #content .story-step-body {padding-block-end:var(--space-8)}
 #content .story-step-body > p:last-child {margin-block-end:var(--space-20)}
 #content .story-step-body > .story-quote:last-child {margin-block-end:var(--space-24)}
-.story-reading .story-step :is(.story-step-play,.watch-list) {
+.story-reading .story-step :is(.story-clip-replay,.watch-list) {
 	block-size:auto;
 	min-block-size:var(--space-26);
 	color:var(--ink);
 	font:var(--weight-medium) var(--size-small)/var(--line-16) var(--font-body);
 }
 .watch-list {display:inline-flex;align-items:center;gap:var(--space-8);min-block-size:var(--target-reader);padding:0;font-size:var(--size-small);text-decoration:none}
-body[data-vpk-layout="story"] :is(.story-step-play,.watch-list) > .story-action-label {text-decoration:none}
-.list-recording button {padding:var(--space-8) 0;min-block-size:var(--target-reader)}
+body[data-vpk-layout="story"] :is(.story-clip-replay,.watch-list) > .story-action-label {text-decoration:none}
 @media (hover:hover) {
 	body[data-vpk-layout="story"] :is(
-		.story-step-play:hover > .story-action-label,
-		.watch-list:hover > .story-action-label,
-		.list-recording button:hover
+		.story-clip-replay:hover > .story-action-label,
+		.watch-list:hover > .story-action-label
 	) {
 		text-decoration:underline currentColor var(--stroke-rule);
 		text-underline-offset:var(--space-4);
 	}
 }
-.list-recording {
-	width:min(94vw,110vh);padding:0 var(--space-16) var(--space-16);
-	background:var(--paper);color:var(--ink);border:0;border-radius:var(--radius-card);
-	opacity:0;transform:scale(.97);
-	transition:opacity var(--vpk-dur-fast) var(--vpk-ui-out),transform var(--vpk-dur-fast) var(--vpk-ui-out),display var(--vpk-dur-fast) allow-discrete,overlay var(--vpk-dur-fast) allow-discrete;
-}
-.list-recording[open] {opacity:1;transform:scale(1);transition-duration:var(--vpk-dur-chapter)}
-.list-recording::backdrop {
-	background:var(--scrim);opacity:0;
-	transition:opacity var(--vpk-dur-fast) var(--vpk-ui-out),display var(--vpk-dur-fast) allow-discrete,overlay var(--vpk-dur-fast) allow-discrete;
-}
-.list-recording[open]::backdrop {opacity:1;transition-duration:var(--vpk-dur-chapter)}
-.list-recording[data-recording-motion="instant"],.list-recording[data-recording-motion="instant"]::backdrop {transform:none;transition:none}
-@starting-style {
-	.list-recording[open] {opacity:0;transform:scale(.97)}
-	.list-recording[open]::backdrop {opacity:0}
-}
-.list-recording :focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
-.list-recording video {display:block;width:100%;max-height:80vh}
 #story-hero .iso-stage {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 #story-hero .iso-stage svg {min-height:0;min-width:0}
 svg[data-vpk-anatomy-camera] .hint {font-size:var(--size-tile)}
@@ -1751,11 +1730,7 @@ body[data-vpk-layout="story"] [data-vpk-story]:not([data-story-mode="theater"]) 
 @media (max-width:700px) {
 	.list-loop {width:100%;gap:var(--space-10);margin-top:0;font-size:var(--size-caption)}
 }
-@media print {.list-recording,.list-loop {display:none!important}}
-@media(prefers-reduced-motion:reduce) {
-	.list-recording,.list-recording[open],.list-recording::backdrop,.list-recording[open]::backdrop {transform:none;transition:none}
-	@starting-style {.list-recording[open] {transform:none}}
-}
+@media print {.list-loop {display:none!important}}
 .butter-opening {display:none;--bo-width:720px;--bo-gap:round(nearest, clamp(28px,8svh - 44px,56px), var(--space-2))}
 [data-vpk-story][data-story-mode="page"] .butter-opening {
 	display:grid;
@@ -2442,7 +2417,7 @@ body[data-vpk-layout="story"] .story-step-kicker { display: flex; align-items: b
 body[data-vpk-layout="story"] .story-step-kicker .story-step-index { margin: 0; color: inherit; font: inherit; }
 body[data-vpk-layout="story"] .story-step-time { display: none; }
 body[data-vpk-layout="story"] .story-links { display: flex; flex-direction: column; align-items: flex-start; margin-block-start: var(--space-16); }
-body[data-vpk-layout="story"] .story-step-play { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--target-reader); color: var(--ink); font-size: var(--size-small); text-decoration-line: none !important; }
+body[data-vpk-layout="story"] .story-clip-replay { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--target-reader); padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--size-small); cursor: pointer; }
 body[data-vpk-layout="story"] .story-action-label { text-decoration: underline transparent .08em; text-underline-offset: .18em; }
 body[data-vpk-layout="story"] :is(a, button):is(:hover, :focus-visible) > .story-action-label { text-decoration-color: currentColor; }
 body[data-vpk-layout="story"] .story-step-detail { margin: 0; padding: 0; border: 0; }
@@ -2551,7 +2526,7 @@ body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail > 
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail[open] > summary { display: flex; gap: var(--space-12); min-block-size: var(--target-reader); color: var(--muted-text); font-size: var(--size-label); }
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail > summary::after { content: ""; inline-size: 5px; block-size: 5px; border-inline-end: var(--stroke-rule) solid currentColor; border-block-end: var(--stroke-rule) solid currentColor; transform: rotate(45deg); }
 body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-detail[open] > summary::after { transform: rotate(225deg); }
-body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step-play { color: var(--muted-text); }
+body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-clip-replay { color: var(--muted-text); }
 @media (prefers-reduced-motion: reduce) {
 	body[data-vpk-layout="story"] [data-story-mode="lifeline"] .story-step { transition: none; }
 }
@@ -2793,8 +2768,8 @@ body[data-vpk-layout="story"] [data-story-mode="theater"] .story-video-timeline 
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-reading { display: flex; flex-direction: column; block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 	/* Centred against the figure card like Page; auto margins fall back to top-aligned scrolling when a chapter is taller. */
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-step { min-block-size: 0; justify-content: start; margin-block: auto; padding-block: var(--space-24); }
-	/* "View this moment" scrolls Page to a chapter; Slides and Video already show the moment, so the link only adds height. */
-	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-step-play { display: none; }
+	/* Inline replay is useful in Page while Slides and Video show their own controls. */
+	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-clip-replay { display: none; }
 	body[data-vpk-layout="story"] [data-vpk-story]:is([data-story-mode="carousel"], [data-story-mode="theater"]) .story-links:not(:has(.watch-list)) { display: none; }
 }
 
@@ -3818,7 +3793,7 @@ figure.story-quote {
 		<blockquote cite="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=41">the work item key and the work item label, keeping them visible.</blockquote>
 		<figcaption><a href="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=41" target="_blank" rel="noopener noreferrer" aria-label="Ee Venn Soh, Walkthrough · 0:41, opens in a new tab"><strong>Ee Venn Soh</strong><span>Walkthrough · 0:41</span></a></figcaption>
 	</figure></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#lift" data-story-jump="0"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div><div class="story-reference"><h3>Sources</h3>
+				<div class="story-reference"><h3>Sources</h3>
 			<ul role="list"><li><a class="story-smart-link" href="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=24" target="_blank" rel="noopener noreferrer" aria-label="Loom, Lifting a row, 0:24, opens in a new tab"><img width="14" height="14" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDI0IDI0Ij4KICAgIDxwYXRoIGZpbGw9InZhcigtLXRpbGUtY29sb3IsIzE4NjhkYikiIGQ9Ik0wIDZhNiA2IDAgMCAxIDYtNmgxMmE2IDYgMCAwIDEgNiA2djEyYTYgNiAwIDAgMS02IDZINmE2IDYgMCAwIDEtNi02eiIvPgogICAgPHBhdGggZmlsbD0idmFyKC0taWNvbi1jb2xvciwgd2hpdGUpIiBkPSJNMTkuMDgzIDExLjIxMmgtNC4xNDJsMy41ODgtMi4wNzEtLjc4OC0xLjM2NS0zLjU4OCAyLjA3MSAyLjA3LTMuNTg3LTEuMzY0LS43ODgtMi4wNzEgMy41ODdWNC45MTdoLTEuNTc2djQuMTQyTDkuMTQxIDUuNDcybC0xLjM2NS43ODcgMi4wNzEgMy41ODhMNi4yNiA3Ljc3NiA1LjQ3MiA5LjE0bDMuNTg3IDIuMDdINC45MTd2MS41NzdoNC4xNDJsLTMuNTg3IDIuMDcxLjc4OCAxLjM2NSAzLjU4Ny0yLjA3LTIuMDcxIDMuNTg3IDEuMzY1Ljc4NyAyLjA3LTMuNTg3djQuMTQyaDEuNTc3VjE0Ljk0bDIuMDcgMy41ODcgMS4zNjUtLjc4Ny0yLjA3LTMuNTg4IDMuNTg3IDIuMDcxLjc4OC0xLjM2NS0zLjU4Ny0yLjA3aDQuMTQyek0xMiAxNC4xNDNhMi4xNTEgMi4xNTEgMCAxIDEgMC00LjMwMiAyLjE1MSAyLjE1MSAwIDAgMSAwIDQuMzAyIi8+Cjwvc3ZnPgo="><span>Lifting a row</span> <small>0:24</small></a></li></ul>
 		</div>
 			</article><article id="hover" class="story-step" data-story-step data-story-index="1" aria-labelledby="hover-heading">
@@ -3828,7 +3803,7 @@ figure.story-quote {
 		<blockquote cite="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=138">I like this idea to confirm user intent first.</blockquote>
 		<figcaption><a href="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=138" target="_blank" rel="noopener noreferrer" aria-label="Emily Yeung, Loom comment · 2:18, opens in a new tab"><strong>Emily Yeung</strong><span>Loom comment · 2:18</span></a></figcaption>
 	</figure></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#hover" data-story-jump="1"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div><div class="story-reference"><h3>Sources</h3>
+				<div class="story-reference"><h3>Sources</h3>
 			<ul role="list"><li><a class="story-smart-link" href="https://bitbucket.org/atlassian/prototyping/src/94cc7d9cddce929cb8cc19d09b5c32df55f8849d/packages/prototypes/butter/experiences/source-list/list-row-drag.ts" target="_blank" rel="noopener noreferrer" aria-label="Bitbucket, Before · jira/butter/main, 94cc7d9, opens in a new tab"><img width="14" height="14" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDI0IDI0Ij4KICAgIDxwYXRoIGZpbGw9InZhcigtLXRpbGUtY29sb3IsIzk0Yzc0OCkiIGQ9Ik0wIDZhNiA2IDAgMCAxIDYtNmgxMmE2IDYgMCAwIDEgNiA2djEyYTYgNiAwIDAgMS02IDZINmE2IDYgMCAwIDEtNi02eiIvPgogICAgPHBhdGggZmlsbD0idmFyKC0taWNvbi1jb2xvciwgIzEwMTIxNCkiIGQ9Im0xNy44OTggMTEuMzUzLS45OTQgNi4wNjRjLS4wNjUuMzY3LS4zMjQuNTgzLS42OTEuNTgzSDcuNzg3Yy0uMzY3IDAtLjYyNy0uMjE2LS42OTEtLjU4M0w1LjM0NiA2LjYwNEM1LjI4IDYuMjM3IDUuNDc2IDYgNS44MiA2aDEyLjM1OGMuMzQ2IDAgLjU0LjIzNy40NzUuNjA0bC0uNDc1IDIuODVjLS4wNjUuNDEtLjMwMy41ODItLjY5MS41ODJoLTcuNDMyYy0uMTA5IDAtLjE3My4wNjUtLjE1Mi4xOTRsLjU4NCAzLjU4M2MuMDIxLjA4Ni4wODYuMTUxLjE3Mi4xNTFoMi42OGMuMDg2IDAgLjE1LS4wNjUuMTcyLS4xNTFsLjQxLTIuNTljLjA0NC0uMzI0LjI2LS40NTMuNTYzLS40NTNIMTcuNGMuNDMyIDAgLjU2Mi4yMTYuNDk3LjU4MiIvPgo8L3N2Zz4K"><span>Before · jira/butter/main</span> <small>94cc7d9</small></a></li></ul>
 		</div>
 			</article><article id="drop" class="story-step" data-story-step data-story-index="2" aria-labelledby="drop-heading">
@@ -3838,7 +3813,7 @@ figure.story-quote {
 		<blockquote cite="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=10">when you drag one work item into another, that creates a nested relationship</blockquote>
 		<figcaption><a href="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=10" target="_blank" rel="noopener noreferrer" aria-label="Ee Venn Soh, Walkthrough · 0:10, opens in a new tab"><strong>Ee Venn Soh</strong><span>Walkthrough · 0:10</span></a></figcaption>
 	</figure></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#drop" data-story-jump="2"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div><div class="story-reference"><h3>Sources</h3>
+				<div class="story-reference"><h3>Sources</h3>
 			<ul role="list"><li><a class="story-smart-link" href="https://bitbucket.org/atlassian/prototyping/src/9dfd20b96f63237950e8444a603766c00923a0b8/packages/prototypes/butter/experiences/source-list/list-row-drag.ts" target="_blank" rel="noopener noreferrer" aria-label="Bitbucket, After · jira/butter/esoh, 9dfd20b, opens in a new tab"><img width="14" height="14" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDI0IDI0Ij4KICAgIDxwYXRoIGZpbGw9InZhcigtLXRpbGUtY29sb3IsIzk0Yzc0OCkiIGQ9Ik0wIDZhNiA2IDAgMCAxIDYtNmgxMmE2IDYgMCAwIDEgNiA2djEyYTYgNiAwIDAgMS02IDZINmE2IDYgMCAwIDEtNi02eiIvPgogICAgPHBhdGggZmlsbD0idmFyKC0taWNvbi1jb2xvciwgIzEwMTIxNCkiIGQ9Im0xNy44OTggMTEuMzUzLS45OTQgNi4wNjRjLS4wNjUuMzY3LS4zMjQuNTgzLS42OTEuNTgzSDcuNzg3Yy0uMzY3IDAtLjYyNy0uMjE2LS42OTEtLjU4M0w1LjM0NiA2LjYwNEM1LjI4IDYuMjM3IDUuNDc2IDYgNS44MiA2aDEyLjM1OGMuMzQ2IDAgLjU0LjIzNy40NzUuNjA0bC0uNDc1IDIuODVjLS4wNjUuNDEtLjMwMy41ODItLjY5MS41ODJoLTcuNDMyYy0uMTA5IDAtLjE3My4wNjUtLjE1Mi4xOTRsLjU4NCAzLjU4M2MuMDIxLjA4Ni4wODYuMTUxLjE3Mi4xNTFoMi42OGMuMDg2IDAgLjE1LS4wNjUuMTcyLS4xNTFsLjQxLTIuNTljLjA0NC0uMzI0LjI2LS40NTMuNTYzLS40NTNIMTcuNGMuNDMyIDAgLjU2Mi4yMTYuNDk3LjU4MiIvPgo8L3N2Zz4K"><span>After · jira/butter/esoh</span> <small>9dfd20b</small></a></li></ul>
 		</div>
 			</article><article id="undo" class="story-step" data-story-step data-story-index="3" aria-labelledby="undo-heading">
@@ -3848,7 +3823,7 @@ figure.story-quote {
 		<blockquote cite="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=179">hit on command Z to then further undo their nest relationship if they want to.</blockquote>
 		<figcaption><a href="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=179" target="_blank" rel="noopener noreferrer" aria-label="Ee Venn Soh, Walkthrough · 2:59, opens in a new tab"><strong>Ee Venn Soh</strong><span>Walkthrough · 2:59</span></a></figcaption>
 	</figure></div></details>
-				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="#undo" data-story-jump="3"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div><div class="story-reference"><h3>Sources</h3>
+				<div class="story-reference"><h3>Sources</h3>
 			<ul role="list"><li><a class="story-smart-link" href="https://www.loom.com/share/83dbcb357b644eab91e4851116db478d?t=179" target="_blank" rel="noopener noreferrer" aria-label="Loom, Undoing a move, 2:59, opens in a new tab"><img width="14" height="14" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDI0IDI0Ij4KICAgIDxwYXRoIGZpbGw9InZhcigtLXRpbGUtY29sb3IsIzE4NjhkYikiIGQ9Ik0wIDZhNiA2IDAgMCAxIDYtNmgxMmE2IDYgMCAwIDEgNiA2djEyYTYgNiAwIDAgMS02IDZINmE2IDYgMCAwIDEtNi02eiIvPgogICAgPHBhdGggZmlsbD0idmFyKC0taWNvbi1jb2xvciwgd2hpdGUpIiBkPSJNMTkuMDgzIDExLjIxMmgtNC4xNDJsMy41ODgtMi4wNzEtLjc4OC0xLjM2NS0zLjU4OCAyLjA3MSAyLjA3LTMuNTg3LTEuMzY0LS43ODgtMi4wNzEgMy41ODdWNC45MTdoLTEuNTc2djQuMTQyTDkuMTQxIDUuNDcybC0xLjM2NS43ODcgMi4wNzEgMy41ODhMNi4yNiA3Ljc3NiA1LjQ3MiA5LjE0bDMuNTg3IDIuMDdINC45MTd2MS41NzdoNC4xNDJsLTMuNTg3IDIuMDcxLjc4OCAxLjM2NSAzLjU4Ny0yLjA3LTIuMDcxIDMuNTg3IDEuMzY1Ljc4NyAyLjA3LTMuNTg3djQuMTQyaDEuNTc3VjE0Ljk0bDIuMDcgMy41ODcgMS4zNjUtLjc4Ny0yLjA3LTMuNTg4IDMuNTg3IDIuMDcxLjc4OC0xLjM2NS0zLjU4Ny0yLjA3aDQuMTQyek0xMiAxNC4xNDNhMi4xNTEgMi4xNTEgMCAxIDEgMC00LjMwMiAyLjE1MSAyLjE1MSAwIDAgMSAwIDQuMzAyIi8+Cjwvc3ZnPgo="><span>Undoing a move</span> <small>2:59</small></a></li></ul>
 		</div>
 			</article>
@@ -4619,7 +4594,7 @@ figure.story-quote {
 			root.querySelector(".story-layout").scrollIntoView({block:"start",behavior:"instant"})
 		}
 	}
-	root.querySelector(".story-start").addEventListener("click",()=>requestAnimationFrame(()=>alignFirst(0)))
+	root.querySelector(".story-start")?.addEventListener("click",()=>requestAnimationFrame(()=>alignFirst(0)))
 	function select(index){
 		current=index
 		players.forEach(({panel,choice,sync},i)=>{
@@ -4631,9 +4606,20 @@ figure.story-quote {
 	new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;select(current)},{threshold:.15}).observe(deck)
 	document.addEventListener("visibilitychange",()=>select(current))
 	root.addEventListener("vpk:story-step",e=>select(e.detail.index))
-	root.querySelectorAll(".story-step-play").forEach((link,i)=>{
-		link.textContent="Replay this clip ↻"
-		link.addEventListener("click",()=>{const p=players[i];p.video.currentTime=0;if(p.video.paused)p.panel.querySelector("button").click();requestAnimationFrame(()=>alignFirst(i))})
+	root.querySelectorAll("[data-story-step]").forEach((chapter,i)=>{
+		const group=document.createElement("div")
+		group.className="story-links"
+		const heading=document.createElement("h3")
+		heading.textContent="Links"
+		const button=document.createElement("button")
+		button.type="button"
+		button.className="story-clip-replay"
+		button.textContent="Replay this clip ↻"
+		button.addEventListener("click",()=>{const p=players[i];p.video.currentTime=0;if(p.video.paused)p.panel.querySelector("button").click();requestAnimationFrame(()=>alignFirst(i))})
+		group.append(heading,button)
+		const sources=chapter.querySelector(".story-reference")
+		if(sources)sources.before(group)
+		else chapter.append(group)
 	})
 	window.__vpkStory.follow()
 	select(window.__vpkStory.getState().index)
