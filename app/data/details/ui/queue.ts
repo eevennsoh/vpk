@@ -33,8 +33,8 @@ export const QUEUE_DETAIL: ComponentDetail = {
       />
     </QueueSectionTrigger>
     <QueueSectionContent>
-      <QueueList>
-        <QueueItem>
+      <QueueList onReorder={handleReorder}>
+        <QueueItem itemId="pb-1">
           <div className="flex min-w-0 items-center gap-2">
             <QueueItemDragHandle aria-label="Reorder Review pull request #42" />
             <QueueItemIndicator />

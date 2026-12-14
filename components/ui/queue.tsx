@@ -5,10 +5,8 @@
 
 import {
 	createContext,
-	memo,
 	use,
 	useCallback,
-	useLayoutEffect,
 	useState,
 	type ComponentProps,
 	type ReactNode,
@@ -21,14 +19,21 @@ import ChevronDownIcon from "@atlaskit/icon/core/chevron-down";
 import DragHandleVerticalIcon from "@atlaskit/icon/core/drag-handle-vertical";
 import RadioUncheckedIcon from "@atlaskit/icon/core/radio-unchecked";
 import StrokeWeightLargeIcon from "@atlaskit/icon/core/stroke-weight-large";
-import { AnimatePresence, motion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Icon } from "@/components/ui/icon";
 import { Lozenge, type LozengeProps } from "@/components/ui/lozenge";
+import {
+	ProjectButterQueueItem,
+	ProjectButterQueueItemContent,
+	ProjectButterQueueItemDragHandle,
+	ProjectButterQueueList,
+	ProjectButterQueueSectionLabel,
+	queueDragHandleVariants,
+} from "@/components/ui/queue-project-butter";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
 	Trace,
 	TraceCollapsible,
@@ -40,10 +45,15 @@ import {
 	TraceTitle,
 	type TraceLineProps,
 } from "@/components/ui/trace";
-import TextMorphing from "@/components/visual/text-morphing";
-import type { TextMorphConfig } from "@/components/visual/text-morphing/data";
+import {
+	useQueueReorder,
+	type QueueReorderEvent,
+	type QueueReorderSource,
+} from "@/components/ui/use-queue-reorder";
 import { motionDuration, motionEase } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+
+export { useQueueReorder, type QueueReorderEvent, type QueueReorderSource };
 
 export interface QueueMessagePart {
 	type: string;
@@ -85,23 +95,6 @@ function assertNever(value: never): never {
 	throw new Error(`Unhandled QueueVariant: ${String(value)}`);
 }
 
-const queueDragHandleVariants: Variants = {
-	rest: {
-		marginRight: -8,
-		opacity: 0,
-		transform: "translateX(-4px) scale(0.92)",
-		width: 0,
-		transition: { duration: motionDuration.fast, ease: motionEase.out },
-	},
-	hover: {
-		marginRight: 0,
-		opacity: 1,
-		transform: "translateX(0px) scale(1)",
-		width: 12,
-		transition: { type: "spring", stiffness: 420, damping: 32, mass: 0.7 },
-	},
-};
-
 const queueDescriptionVariants: Variants = {
 	rest: {
 		marginLeft: 20,
@@ -113,20 +106,11 @@ const queueDescriptionVariants: Variants = {
 	},
 };
 
-const PROJECT_BUTTER_COUNT_MORPH: TextMorphConfig = {
-	variant: "slots",
-	animation: "snappy",
-	driftX: 0,
-	driftY: 0,
-	trend: 0,
-	stagger: 0.02,
-	initial: false,
-	autoSize: true,
-};
-
 export type QueueItemProps = ComponentProps<typeof motion.li> & {
 	/** Inline variant only: the TraceLine status, such as `running` for the current todo. */
 	status?: TraceLineProps["status"];
+	/** Project butter variant: stable item identifier used for pointer and keyboard reordering. */
+	itemId?: string;
 	/** Project butter variant: elevates the row while being dragged to reorder. */
 	isDragging?: boolean;
 	/** Project butter variant: keeps the row highlighted while its prompt is being edited. */
@@ -137,84 +121,10 @@ export type QueueItemProps = ComponentProps<typeof motion.li> & {
 	isArriving?: boolean;
 };
 
-const PROJECT_BUTTER_REMOVING_ANIMATE = {
-	marginBottom: -2,
-	maxHeight: 0,
-	opacity: 0,
-	paddingBottom: 0,
-	paddingTop: 0,
-	x: -8,
-};
-
-function getProjectButterItemAnimate(isRemoving: boolean, isDragging: boolean) {
-	if (isRemoving) {
-		return PROJECT_BUTTER_REMOVING_ANIMATE;
-	}
-	return isDragging ? "hover" : "rest";
-}
-
-function getProjectButterItemClassName({
-	isEditing,
-	isDragging,
-	isRemoving,
-	isArriving,
-	className,
-}: {
-	isEditing: boolean;
-	isDragging: boolean;
-	isRemoving: boolean;
-	isArriving: boolean;
-	className?: string;
-}) {
-	return cn(
-		"group/queue-row group relative flex h-8 w-full flex-col justify-center gap-1 rounded-lg bg-transparent pr-1 pl-2 text-xs leading-4 font-normal text-text-subtle transition-[background-color,box-shadow] duration-xxshort ease-out-practical",
-		"hover:bg-muted has-[:focus-visible]:bg-muted",
-		"group-data-[dragging=true]/queue-list:hover:bg-transparent",
-		isEditing ? "bg-muted" : null,
-		isDragging ? "z-10 bg-surface! shadow-2xl!" : null,
-		isRemoving ? "pointer-events-none min-h-0 overflow-hidden" : null,
-		isArriving ? "opacity-0" : null,
-		className,
-	);
-}
-
-function ProjectButterQueueItem({
-	className,
-	isDragging = false,
-	isEditing = false,
-	isRemoving = false,
-	isArriving = false,
-	children,
-	...props
-}: Readonly<Omit<QueueItemProps, "status">>) {
-	return (
-		<motion.li
-			animate={getProjectButterItemAnimate(isRemoving, isDragging)}
-			className={getProjectButterItemClassName({
-				isEditing,
-				isDragging,
-				isRemoving,
-				isArriving,
-				className,
-			})}
-			data-arriving={isArriving ? "true" : undefined}
-			data-dragging={isDragging ? "true" : undefined}
-			data-editing={isEditing ? "true" : undefined}
-			data-removing={isRemoving ? "true" : undefined}
-			data-slot="queue-item"
-			initial="rest"
-			transition={isRemoving ? { duration: motionDuration.normal, ease: motionEase.in } : undefined}
-			whileHover={isRemoving ? undefined : "hover"}
-			{...props}
-		>
-			{children}
-		</motion.li>
-	);
-}
-
 export const QueueItem = ({
 	className,
 	status,
+	itemId,
 	isDragging = false,
 	isEditing = false,
 	isRemoving = false,
@@ -239,6 +149,7 @@ export const QueueItem = ({
 					isDragging={isDragging}
 					isEditing={isEditing}
 					isRemoving={isRemoving}
+					itemId={itemId}
 					{...props}
 				>
 					{children}
@@ -271,21 +182,7 @@ export const QueueItemDragHandle = ({ className, style, ...props }: QueueItemDra
 	const variant = useQueueVariant();
 
 	if (variant === "project-butter") {
-		return (
-			<motion.button
-				className={cn(
-					"inline-flex shrink-0 cursor-grab touch-none items-center justify-center overflow-hidden rounded-sm border-0 bg-transparent p-0 text-icon-subtlest hover:text-icon focus-visible:mr-0! focus-visible:w-3! focus-visible:opacity-100! focus-visible:outline-2 focus-visible:outline-border-focused active:cursor-grabbing disabled:pointer-events-none disabled:opacity-50 [&_svg]:text-current",
-					className,
-				)}
-				data-slot="queue-item-drag-handle"
-				style={{ willChange: "width, margin-right, transform, opacity", ...style }}
-				type="button"
-				variants={queueDragHandleVariants}
-				{...props}
-			>
-				<Icon aria-hidden render={<DragHandleVerticalIcon label="" size="small" />} />
-			</motion.button>
-		);
+		return <ProjectButterQueueItemDragHandle className={className} style={style} {...props} />;
 	}
 
 	return (
@@ -341,82 +238,6 @@ export type QueueItemContentProps = ComponentProps<"span"> & {
 	/** Project butter variant: disables the truncation tooltip (e.g. while dragging). */
 	isTooltipDisabled?: boolean;
 };
-
-function ProjectButterQueueItemContent({
-	completed = false,
-	isEditing = false,
-	isTooltipDisabled = false,
-	className,
-	children,
-	ref,
-	...props
-}: Readonly<QueueItemContentProps>) {
-	const [textElement, setTextElement] = useState<HTMLSpanElement | null>(null);
-	const [isTruncated, setIsTruncated] = useState(false);
-
-	const handleTextRef = useCallback(
-		(node: HTMLSpanElement | null) => {
-			setTextElement(node);
-			if (typeof ref === "function") {
-				ref(node);
-			} else if (ref) {
-				ref.current = node;
-			}
-		},
-		[ref],
-	);
-
-	useLayoutEffect(() => {
-		if (!textElement) {
-			return undefined;
-		}
-		const measure = () => {
-			if (!textElement.isConnected) {
-				return;
-			}
-			const nextTruncated = textElement.scrollWidth > textElement.clientWidth + 1;
-			setIsTruncated((prev) => (prev === nextTruncated ? prev : nextTruncated));
-		};
-		measure();
-		if (typeof ResizeObserver === "undefined") {
-			return undefined;
-		}
-		const observer = new ResizeObserver(measure);
-		observer.observe(textElement);
-		return () => observer.disconnect();
-	}, [children, textElement]);
-
-	const textClasses = cn(
-		"min-w-0 flex-1 truncate text-xs leading-4",
-		isEditing || completed ? "text-text-subtlest" : "text-text-subtle",
-		completed ? "line-through" : null,
-		className,
-	);
-
-	const tooltipText = typeof children === "string" ? children : null;
-	const showTooltip = Boolean(isTruncated && !isTooltipDisabled && tooltipText);
-
-	if (showTooltip && tooltipText) {
-		return (
-			<Tooltip>
-				<TooltipTrigger
-					render={
-						<span ref={handleTextRef} className={textClasses} data-slot="queue-item-content" {...props}>
-							{children}
-						</span>
-					}
-				/>
-				<TooltipContent side="top">{tooltipText}</TooltipContent>
-			</Tooltip>
-		);
-	}
-
-	return (
-		<span ref={handleTextRef} className={textClasses} data-slot="queue-item-content" {...props}>
-			{children}
-		</span>
-	);
-}
 
 export const QueueItemContent = ({
 	completed = false,
@@ -577,9 +398,21 @@ export type QueueListProps = ComponentProps<typeof ScrollArea> & {
 	isDragging?: boolean;
 	/** Project butter variant: ref to the scrollable list container for reorder/scroll measurement. */
 	listRef?: Ref<HTMLDivElement>;
+	/** Project butter variant: enables smooth pointer and keyboard reordering for rows with `itemId`. */
+	onReorder?: (event: QueueReorderEvent) => void;
+	/** Project butter variant: called when an interactive row drag begins or ends. */
+	onDraggingChange?: (draggingId: string | null) => void;
 };
 
-export const QueueList = ({ children, className, isDragging = false, listRef, ...props }: QueueListProps) => {
+export const QueueList = ({
+	children,
+	className,
+	isDragging = false,
+	listRef,
+	onReorder,
+	onDraggingChange,
+	...props
+}: QueueListProps) => {
 	const variant = useQueueVariant();
 
 	switch (variant) {
@@ -587,18 +420,15 @@ export const QueueList = ({ children, className, isDragging = false, listRef, ..
 			return <Trace className={typeof className === "string" ? className : undefined}>{children}</Trace>;
 		case "project-butter":
 			return (
-				<div
-					ref={listRef}
-					className={cn(
-						"group/queue-list relative max-h-[170px] overflow-y-auto px-1 pb-1 [scrollbar-width:thin]",
-						isDragging ? "cursor-grabbing select-none [&_*]:cursor-grabbing" : null,
-						typeof className === "string" ? className : undefined,
-					)}
-					data-dragging={isDragging ? "true" : undefined}
-					data-slot="queue-list"
+				<ProjectButterQueueList
+					className={typeof className === "string" ? className : undefined}
+					isDragging={isDragging}
+					listRef={listRef}
+					onDraggingChange={onDraggingChange}
+					onReorder={onReorder}
 				>
-					<ul className="flex w-full flex-col gap-0.5">{children}</ul>
-				</div>
+					{children}
+				</ProjectButterQueueList>
 			);
 		case "composer":
 			return (
@@ -726,81 +556,6 @@ export type QueueSectionLabelProps = ComponentProps<"span"> & {
 	countRef?: Ref<HTMLSpanElement>;
 };
 
-const ProjectButterCountMorph = memo(function ProjectButterCountMorph({ count }: Readonly<{ count: number }>) {
-	return <TextMorphing className="tabular-nums" config={PROJECT_BUTTER_COUNT_MORPH} text={String(count)} />;
-});
-
-function ProjectButterQueueSectionLabel({
-	count,
-	label,
-	icon,
-	nextPreview,
-	nextPreviewLabel = "Next:",
-	countRef,
-	className,
-	...props
-}: Readonly<QueueSectionLabelProps>) {
-	const isOpen = use(QueueSectionOpenContext);
-
-	return (
-		<span className={cn("flex min-w-0 flex-1 items-center gap-2", className)} data-slot="queue-section-label" {...props}>
-			<span className="inline-flex shrink-0 items-baseline whitespace-nowrap">
-				{count !== undefined ? (
-					<span ref={countRef} className="mr-1 inline-flex rounded-xs" data-slot="queue-section-count">
-						<span aria-hidden="true" className="inline-flex">
-							<ProjectButterCountMorph count={count} />
-						</span>
-						<span className="sr-only">{count}</span>
-						{" "}
-					</span>
-				) : null}
-				{icon}
-				<span>{label}</span>
-			</span>
-			<AnimatePresence initial={false}>
-				{!isOpen && nextPreview ? (
-					<motion.span
-						key="next-preview"
-						animate={{
-							opacity: 1,
-							x: 0,
-							transition: { duration: motionDuration.normal, ease: motionEase.outPractical },
-						}}
-						className="inline-flex min-w-0 flex-1 items-baseline gap-1 text-text-subtlest"
-						data-slot="queue-next-preview"
-						exit={{
-							opacity: 0,
-							x: -4,
-							transition: { duration: motionDuration.fast, ease: motionEase.in },
-						}}
-						initial={{ opacity: 0, x: -4 }}
-						style={{ willChange: "transform, opacity" }}
-					>
-						<span className="shrink-0">
-							{" "}
-							{nextPreviewLabel}
-							{" "}
-						</span>
-						<span className="min-w-0 truncate">{nextPreview}</span>
-					</motion.span>
-				) : null}
-			</AnimatePresence>
-			<span
-				aria-hidden
-				className={cn(
-					"ml-auto inline-flex size-4 shrink-0 items-center justify-center text-icon-subtlest transition-[opacity,transform] duration-normal ease-in-out",
-					isOpen
-						? "rotate-0 opacity-100"
-						: "-rotate-90 opacity-0 group-hover/queue-head:opacity-100 group-focus-visible/queue-head:opacity-100",
-				)}
-				data-slot="queue-section-chevron"
-			>
-				<Icon className="size-3" render={<ChevronDownIcon label="" size="small" spacing="none" />} />
-			</span>
-		</span>
-	);
-}
-
 export const QueueSectionLabel = ({
 	count,
 	label,
@@ -812,6 +567,7 @@ export const QueueSectionLabel = ({
 	...props
 }: QueueSectionLabelProps) => {
 	const variant = useQueueVariant();
+	const isOpen = use(QueueSectionOpenContext);
 
 	switch (variant) {
 		case "inline":
@@ -830,6 +586,7 @@ export const QueueSectionLabel = ({
 					count={count}
 					countRef={countRef}
 					icon={icon}
+					isOpen={isOpen}
 					label={label}
 					nextPreview={nextPreview}
 					nextPreviewLabel={nextPreviewLabel}

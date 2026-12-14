@@ -3,11 +3,8 @@
 import {
 	useCallback,
 	useEffect,
-	useLayoutEffect,
 	useRef,
 	useState,
-	type KeyboardEvent,
-	type PointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -48,6 +45,7 @@ import {
 	QueueSectionContent,
 	QueueSectionLabel,
 	QueueSectionTrigger,
+	type QueueReorderEvent,
 } from "@/components/ui/queue";
 import {
 	PromptInput,
@@ -214,7 +212,6 @@ export function QueueDemoProjectButter() {
 	const [draft, setDraft] = useState("");
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [removingIds, setRemovingIds] = useState<string[]>([]);
-	const [draggingId, setDraggingId] = useState<string | null>(null);
 	const [pendingArrivalId, setPendingArrivalId] = useState<string | null>(null);
 	const [meteorFlight, setMeteorFlight] = useState<QueueMeteorFlight | null>(null);
 	const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -245,7 +242,6 @@ export function QueueDemoProjectButter() {
 	const countRef = useRef<HTMLSpanElement | null>(null);
 	const inputRef = useRef<HTMLTextAreaElement | null>(null);
 	const draftBeforeEditRef = useRef("");
-	const rowTopsRef = useRef(new Map<string, number>());
 	const nextIdRef = useRef(INITIAL_QUEUE_ITEMS.length);
 	const launchRafRef = useRef<number | null>(null);
 
@@ -491,106 +487,28 @@ export function QueueDemoProjectButter() {
 		};
 	}, [isOpen, meteorFlight]);
 
-	const moveItem = useCallback((id: string, targetIndex: number) => {
-		setItems((current) => {
-			const fromIndex = current.findIndex((item) => item.id === id);
-			const clampedTarget = Math.max(0, Math.min(current.length - 1, targetIndex));
-			if (fromIndex === -1 || fromIndex === clampedTarget) {
-				return current;
-			}
-			const next = [...current];
-			const [moved] = next.splice(fromIndex, 1);
-			if (!moved) {
-				return current;
-			}
-			next.splice(clampedTarget, 0, moved);
-			return next;
-		});
-	}, []);
-
-	const handleGripPointerDown = useCallback((event: PointerEvent<HTMLButtonElement>, id: string) => {
-		if (event.button !== 0) {
-			return;
-		}
-		event.preventDefault();
-		event.currentTarget.setPointerCapture(event.pointerId);
-		setDraggingId(id);
-	}, []);
-
-	const handleGripPointerMove = useCallback(
-		(event: PointerEvent<HTMLButtonElement>, id: string) => {
-			if (draggingId !== id || !listRef.current) {
+	const handleReorder = useCallback(
+		({ fromIndex, toIndex }: QueueReorderEvent) => {
+			const moved = items[fromIndex];
+			if (!moved || fromIndex === toIndex || toIndex < 0 || toIndex >= items.length) {
 				return;
 			}
-			const rows = Array.from(listRef.current.querySelectorAll<HTMLElement>("[data-queue-id]"));
-			const targetIndex = rows.filter((row) => {
-				if (row.dataset.queueId === id) {
-					return false;
+			setItems((current) => {
+				if (fromIndex < 0 || fromIndex >= current.length || toIndex < 0 || toIndex >= current.length) {
+					return current;
 				}
-				const rect = row.getBoundingClientRect();
-				return rect.top + rect.height / 2 < event.clientY;
-			}).length;
-			moveItem(id, targetIndex);
+				const next = [...current];
+				const [entry] = next.splice(fromIndex, 1);
+				if (!entry) {
+					return current;
+				}
+				next.splice(toIndex, 0, entry);
+				return next;
+			});
+			setLiveAnnouncement(`${moved.title} moved to position ${toIndex + 1} of ${items.length}`);
 		},
-		[draggingId, moveItem],
+		[items],
 	);
-
-	const handleGripPointerEnd = useCallback((event: PointerEvent<HTMLButtonElement>) => {
-		if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-			event.currentTarget.releasePointerCapture(event.pointerId);
-		}
-		setDraggingId(null);
-	}, []);
-
-	const handleGripKeyDown = useCallback(
-		(event: KeyboardEvent<HTMLButtonElement>, item: ProjectButterQueueEntry, index: number) => {
-			if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
-				return;
-			}
-			event.preventDefault();
-			const targetIndex = event.key === "ArrowUp" ? index - 1 : index + 1;
-			if (targetIndex < 0 || targetIndex >= items.length) {
-				return;
-			}
-			moveItem(item.id, targetIndex);
-			setLiveAnnouncement(`${item.title} moved to position ${targetIndex + 1} of ${items.length}`);
-		},
-		[items.length, moveItem],
-	);
-
-	// FLIP: slide sibling rows smoothly into their new slots when the order changes.
-	useLayoutEffect(() => {
-		const list = listRef.current;
-		const previousTops = rowTopsRef.current;
-		const nextTops = new Map<string, number>();
-		if (!list || !isOpen) {
-			rowTopsRef.current = nextTops;
-			return;
-		}
-		list.querySelectorAll<HTMLElement>("[data-queue-id]").forEach((row) => {
-			const id = row.dataset.queueId ?? "";
-			const top = row.offsetTop;
-			nextTops.set(id, top);
-			const previousTop = previousTops.get(id);
-			if (
-				shouldReduceMotion ||
-				previousTop === undefined ||
-				previousTop === top ||
-				id === draggingId ||
-				typeof row.animate !== "function"
-			) {
-				return;
-			}
-			row.animate(
-				[{ transform: `translateY(${previousTop - top}px)` }, { transform: "translateY(0)" }],
-				{
-					duration: motionDuration.normal * 1000,
-					easing: readCssToken("--ease-out", "ease-out"),
-				},
-			);
-		});
-		rowTopsRef.current = nextTops;
-	}, [draggingId, isOpen, items, shouldReduceMotion]);
 
 	return (
 		<div ref={containerRef} className="flex w-full max-w-md flex-col gap-1.5">
@@ -606,34 +524,26 @@ export function QueueDemoProjectButter() {
 							/>
 						</QueueSectionTrigger>
 						<QueueSectionContent>
-							<QueueList isDragging={Boolean(draggingId)} listRef={listRef}>
-								{items.map((item, index) => {
+							<QueueList listRef={listRef} onReorder={handleReorder}>
+								{items.map((item) => {
 									const isItemEditing = editingId === item.id;
 									const isItemRemoving = removingIds.includes(item.id);
-									const isItemDragging = draggingId === item.id;
 									const isItemArriving = pendingArrivalId === item.id;
 
 									return (
 										<QueueItem
 											key={item.id}
-											data-queue-id={item.id}
 											isArriving={isItemArriving}
-											isDragging={isItemDragging}
 											isEditing={isItemEditing}
 											isRemoving={isItemRemoving}
+											itemId={item.id}
 										>
 											<div className="flex min-w-0 items-center gap-2">
 												<QueueItemDragHandle
 													aria-label={`Reorder ${item.title}. Use up and down arrow keys to move.`}
 													disabled={isItemRemoving}
-													onKeyDown={(event) => handleGripKeyDown(event, item, index)}
-													onLostPointerCapture={handleGripPointerEnd}
-													onPointerCancel={handleGripPointerEnd}
-													onPointerDown={(event) => handleGripPointerDown(event, item.id)}
-													onPointerMove={(event) => handleGripPointerMove(event, item.id)}
-													onPointerUp={handleGripPointerEnd}
 												/>
-												<QueueItemContent isEditing={isItemEditing} isTooltipDisabled={Boolean(draggingId)}>
+												<QueueItemContent isEditing={isItemEditing}>
 													{item.title}
 												</QueueItemContent>
 												{isItemEditing ? (

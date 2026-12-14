@@ -409,3 +409,183 @@ export default function Demo() {
 		}
 	}
 });
+
+test("project-butter Queue supports continuous multi-row pointer drag, row-body drag, Escape cancel, and ignores action buttons", async () => {
+	const view = await renderComponent({
+		source: PROJECT_BUTTER_DEMO_SOURCE,
+	});
+
+	const trigger = view.container.querySelector("[data-slot=queue-section-trigger]");
+	await view.click(trigger);
+
+	const list = view.container.querySelector("[data-slot=queue-list]");
+	assert.equal(list !== null, true);
+
+	// Mock stable layout coordinates for the 3 queue rows (each 34px tall, stacked vertically)
+	const ROW_HEIGHT = 34;
+	const originalOffsetTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop");
+	const originalOffsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+	const originalScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+	const originalClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+
+	const getRowIndex = (el) => {
+		if (el.getAttribute?.("data-slot") !== "queue-item") {
+			return -1;
+		}
+		return Array.from(el.parentElement?.children ?? []).indexOf(el);
+	};
+
+	Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+		configurable: true,
+		get() {
+			const idx = getRowIndex(this);
+			if (idx >= 0) {
+				return idx * ROW_HEIGHT;
+			}
+			return originalOffsetTop?.get ? originalOffsetTop.get.call(this) : 0;
+		},
+	});
+	Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+		configurable: true,
+		get() {
+			const idx = getRowIndex(this);
+			if (idx >= 0) {
+				return ROW_HEIGHT;
+			}
+			return originalOffsetHeight?.get ? originalOffsetHeight.get.call(this) : 0;
+		},
+	});
+	Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+		configurable: true,
+		get() {
+			if (this.getAttribute?.("data-slot") === "queue-list") {
+				return 3 * ROW_HEIGHT;
+			}
+			return originalScrollHeight?.get ? originalScrollHeight.get.call(this) : 0;
+		},
+	});
+	Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+		configurable: true,
+		get() {
+			if (this.getAttribute?.("data-slot") === "queue-list") {
+				return 170;
+			}
+			return originalClientHeight?.get ? originalClientHeight.get.call(this) : 0;
+		},
+	});
+
+	const dispatchPointer = (target, type, init) => {
+		const EventCtor = globalThis.PointerEvent ?? globalThis.MouseEvent;
+		const evt = new EventCtor(type, {
+			bubbles: true,
+			cancelable: true,
+			button: 0,
+			...init,
+		});
+		Object.defineProperty(evt, "pointerId", { value: init.pointerId ?? 1 });
+		Object.defineProperty(evt, "pointerType", { value: init.pointerType ?? "mouse" });
+		target.dispatchEvent(evt);
+	};
+
+	const readOrder = () =>
+		Array.from(view.container.querySelectorAll("[data-slot=queue-item-content]")).map((el) =>
+			el.textContent?.trim(),
+		);
+
+	try {
+		// 1. Drag row 0 by its drag handle across BOTH row 1 and row 2 in one continuous drag
+		const initialRows = Array.from(view.container.querySelectorAll("[data-slot=queue-item]"));
+		assert.equal(initialRows.length, 3);
+		const firstGrip = initialRows[0].querySelector("[data-slot=queue-item-drag-handle]");
+		assert.equal(firstGrip !== null, true);
+
+		await React.act(async () => {
+			dispatchPointer(firstGrip, "pointerdown", { clientX: 20, clientY: 17 });
+			dispatchPointer(window, "pointermove", { clientX: 20, clientY: 17 + ROW_HEIGHT + 4 });
+		});
+
+		// Mid-drag: row 0 tracks cursor smoothly while DOM order stays stable (no premature drop)
+		assert.equal(initialRows[0].getAttribute("data-dragging"), "true", "row 0 remains actively dragging after crossing row 1");
+		assert.equal(initialRows[0].style.transform, `translate3d(0, ${ROW_HEIGHT + 4}px, 0)`);
+		assert.equal(initialRows[1].style.transform, `translate3d(0, -${ROW_HEIGHT}px, 0)`);
+		assert.equal(initialRows[2].style.transform, "translate3d(0, 0, 0)");
+		assert.equal(list.classList.contains("overflow-visible"), true, "non-scrollable list lifts overflow clipping during drag");
+
+		// Continue dragging down past row 2 without dropping capture
+		await React.act(async () => {
+			dispatchPointer(window, "pointermove", { clientX: 20, clientY: 17 + ROW_HEIGHT * 2 + 4 });
+		});
+		assert.equal(initialRows[0].getAttribute("data-dragging"), "true", "row 0 stays dragging across row 2");
+		assert.equal(initialRows[0].style.transform, `translate3d(0, ${ROW_HEIGHT * 2}px, 0)`);
+		assert.equal(initialRows[1].style.transform, `translate3d(0, -${ROW_HEIGHT}px, 0)`);
+		assert.equal(initialRows[2].style.transform, `translate3d(0, -${ROW_HEIGHT}px, 0)`);
+
+		// Drop commits the reorder to position 3
+		await React.act(async () => {
+			dispatchPointer(window, "pointerup", { clientX: 20, clientY: 17 + ROW_HEIGHT * 2 + 4 });
+		});
+
+		const orderAfterFirstDrag = readOrder();
+		assert.equal(orderAfterFirstDrag[0]?.startsWith("Update documentation"), true);
+		assert.equal(orderAfterFirstDrag[1], "Fix CI pipeline");
+		assert.equal(orderAfterFirstDrag[2], "Review pull request #42");
+
+		// 2. Dragging from the row body itself (not just the grip) moves row 2 back to row 0
+		const rowsAfterFirstDrag = Array.from(view.container.querySelectorAll("[data-slot=queue-item]"));
+		const row2Content = rowsAfterFirstDrag[2].querySelector("[data-slot=queue-item-content]");
+		await React.act(async () => {
+			dispatchPointer(row2Content, "pointerdown", { clientX: 80, clientY: 17 + ROW_HEIGHT * 2 });
+			dispatchPointer(window, "pointermove", { clientX: 80, clientY: 10 });
+			dispatchPointer(window, "pointerup", { clientX: 80, clientY: 10 });
+		});
+
+		const orderAfterBodyDrag = readOrder();
+		assert.equal(orderAfterBodyDrag[0], "Review pull request #42", "row-body drag moves item cleanly to top");
+
+		// 3. Pressing Escape mid-drag cancels cleanly without mutating order
+		const rowsBeforeCancel = Array.from(view.container.querySelectorAll("[data-slot=queue-item]"));
+		await React.act(async () => {
+			dispatchPointer(rowsBeforeCancel[0], "pointerdown", { clientX: 80, clientY: 17 });
+			dispatchPointer(window, "pointermove", { clientX: 80, clientY: 17 + ROW_HEIGHT * 2 + 4 });
+		});
+		assert.equal(rowsBeforeCancel[0].getAttribute("data-dragging"), "true");
+
+		await React.act(async () => {
+			window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		});
+		assert.equal(rowsBeforeCancel[0].getAttribute("data-dragging"), null, "Escape exits dragging state");
+		assert.deepEqual(readOrder(), orderAfterBodyDrag, "Escape cancel preserves original order");
+
+		// 4. Pointerdown on row action buttons does not initiate a drag
+		const deleteBtn = rowsBeforeCancel[0].querySelector("[data-slot=queue-item-actions] button");
+		await React.act(async () => {
+			dispatchPointer(deleteBtn, "pointerdown", { clientX: 200, clientY: 17 });
+			dispatchPointer(window, "pointermove", { clientX: 200, clientY: 17 + ROW_HEIGHT });
+		});
+		assert.equal(rowsBeforeCancel[0].getAttribute("data-dragging"), null, "action buttons do not trigger row drag");
+		await React.act(async () => {
+			dispatchPointer(window, "pointerup", { clientX: 200, clientY: 17 + ROW_HEIGHT });
+		});
+	} finally {
+		if (originalOffsetTop) {
+			Object.defineProperty(HTMLElement.prototype, "offsetTop", originalOffsetTop);
+		} else {
+			delete HTMLElement.prototype.offsetTop;
+		}
+		if (originalOffsetHeight) {
+			Object.defineProperty(HTMLElement.prototype, "offsetHeight", originalOffsetHeight);
+		} else {
+			delete HTMLElement.prototype.offsetHeight;
+		}
+		if (originalScrollHeight) {
+			Object.defineProperty(HTMLElement.prototype, "scrollHeight", originalScrollHeight);
+		} else {
+			delete HTMLElement.prototype.scrollHeight;
+		}
+		if (originalClientHeight) {
+			Object.defineProperty(HTMLElement.prototype, "clientHeight", originalClientHeight);
+		} else {
+			delete HTMLElement.prototype.clientHeight;
+		}
+	}
+});
