@@ -47,7 +47,7 @@ Place chapter action links under a **Links** heading, including when there is on
 
 [Try both palettes in Foundations](foundations.html#fd-states). The [orange accent](#orange-accent-states) and [neutral grey](#neutral-grey-states) palettes cover the same interaction, selection, field and system states. Each adapts to the light or dark page theme.
 
-Use solid grey for the selected view mode and playback buttons. Give the toolbar, popovers, slide previews and keyboard hints neutral feedback. Keep orange on the active tick, playhead, scrubber thumb, selected slide ring and the action in each illustration. Pair solid gold with `--ill-accent-ink`. Use neutral grey for Smart Links. Keep the original provider icon, a paper surface, a fine grey border and muted metadata. On hover, strengthen the edge and keep the text free of underlines. On press use `--neutral-pressed`. On keyboard focus use `--neutral-focus`.
+Use solid grey for the selected view mode and playback buttons. Give the toolbar, slide previews and keyboard hints neutral feedback. Use orange selection and hover states in the chapter index. Keep orange on the active tick, playhead, scrubber thumb, selected slide ring and the action in each illustration. Pair solid gold with `--ill-accent-ink`. Use neutral grey for Smart Links. Keep the original provider icon, a paper surface, a fine grey border and muted metadata. On hover, strengthen the edge and keep the text free of underlines. On press use `--neutral-pressed`. On keyboard focus use `--neutral-focus`.
 
 Neutral shades mix the current paper and ink independently of orange. Use text and distinct symbols for success, warning and error when the palette is grey. Changing palettes in the reference preserves the live form state.
 
@@ -74,7 +74,7 @@ Use the shared semantic tokens in both themes. Establish hierarchy with spacing 
 White artwork needs a visible edge even on white paper. Give every chapter preview an **8:5 image area** with a 4% ink tint and a subtle 9% ink inset line. Keep this frame visible when the artwork fades.
 
 - Page and Video share a floating card up to 272px wide. Use 8px outer padding, 10px around the image and 10px between the image and caption.
-- Slides uses 6px of padding inside the thumbnail. Leave 6px around the caption. Mark the current slide with a grey background, neutral text and a 2px orange ring around the image.
+- Slides uses 6px of padding inside the thumbnail. Leave 6px around the caption. Mark the current slide with an orange-tinted background, accent text and a 2px orange ring around the image.
 - Start captions with the same two-digit chapter number in every mode, for example **03 Drop to make R1S-9 a child**. Keep the number aligned with the first line of a wrapped title.
 
 ## Make the change visible
@@ -545,12 +545,12 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | Smart Link | Rest · hover · keyboard | Keep provider colors. Use --neutral-rest and --neutral-border at rest, --neutral-hover and an ink edge on hover, --neutral-pressed on press and --neutral-focus on keyboard focus. |
 | Chapter link | Rest · hover · focus | Place View this moment above Sources. Underline only the label, leaving the arrow clear. |
 | Chapter preview | Hover · focus · scrub | Show a numbered title and one still. Allow up to 272px in Page and Video. |
-| Chapter index | Closed · open · current | Centre the index beside the grid button below the vertical ticks. Fit the content up to 380px wide. Scroll long lists inside the panel. |
+| Chapter index | Closed · open · current | Centre the index beside the grid button below the vertical ticks. Fit the content up to 380px wide. Scroll long lists inside the panel. Use --selected for the current chapter, --ui-hover on hover and --ui-pressed on press. |
 | Butter cover | Page · Slides | Follow the question with a 2×2 illustration grid, the description and two ruled chapter groups. Use 32px rows with right-aligned decimal numbers. The index ends the cover. |
 | Status badges | Butter List | Use --neutral-rest with --neutral-muted for Backlog and To do. Use --neutral-pressed with --neutral-ink for Planning and In review. Reserve the warm tint for the drop target and selected row. |
 | Butter List rows | Before · After | Use --ill-tone1 for resting rows and restore it after Undo. Use --ui-hover on hover and --ui-lift while dragging. Keep badges and icons grey. The dragged task icon turns orange from pickup to release, including the destination preview. |
 | Inset quotation | Quotation · testimonial | Set the quote in upright Geist Mono beside an orange rule. End the rule before the attribution. Align the author, source and timestamp with the surrounding paragraph in 12/16 Geist Sans Medium. Link to the exact moment when available. Underline the full attribution only on hover and keep its text color unchanged. |
-| Slides | Idle · preview · current | Use 120px items or 96px on compact screens. Leave 6px around each caption, including the gap below the image. Use --neutral-hover on hover and --neutral-preview for a pending choice. Keep --neutral-ink on --neutral-selected and the 2px orange ring on the current slide. |
+| Slides | Idle · preview · current | Use 120px items or 96px on compact screens. Leave 6px around each caption, including the gap below the image. Use --neutral-hover on hover and --neutral-preview for a pending choice. Use --ui-strong on --selected and keep the 2px orange ring on the current slide. |
 | Timeline | Vertical · horizontal | Page has one tick per chapter. Video uses five-second stamps and a moving playhead. |
 | Playback | Play · pause · replay · fullscreen | Keep one shared clock for continuous scenes. Give independent demonstrations their own progress. Use --neutral-solid with --neutral-on-solid on play and pause. Keep the progress fill neutral and the thumb and playhead orange. |
 | Artwork | Static · live · time-driven | Use still illustrations, inspectable charts and diagrams, or a hero driven by the playhead. |

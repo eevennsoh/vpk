@@ -538,7 +538,7 @@ test('the selected mode keeps a contrasting icon on solid grey through hover and
 	});
 });
 
-test('neutral previews leave the selected slide ring and video playhead orange', { skip, timeout: 30000 }, async () => {
+test('neutral previews keep the current slide and video playhead orange', { skip, timeout: 30000 }, async () => {
 	await withBrowser(async browser => {
 		const { page, errors } = await open(browser, `file://${FILE}`);
 		const checkPaint = async (selector, role, property = 'backgroundColor') => {
@@ -555,13 +555,21 @@ test('neutral previews leave the selected slide ring and video playhead orange',
 		};
 		for (const colorScheme of ['light', 'dark']) {
 			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+			await page.locator('button[data-story-mode="page"]').click();
+			await page.getByRole('button', { name: 'Chapters', exact: true }).click();
+			await page.mouse.move(1, 1);
+			await checkPaint('#story-chapters button[aria-current="step"]', 'selected');
+			const chapter = page.locator('#story-chapters button:not([aria-current])').first();
+			await chapter.hover();
+			await checkPaint('#story-chapters button:hover', 'ui-hover');
+			await page.keyboard.press('Escape');
 			await page.locator('button[data-story-mode="carousel"]').click();
 			await page.mouse.move(1, 1);
 			const next = page.locator('.story-slide-thumb:not([aria-current])').first();
 			await next.hover();
 			await page.waitForSelector('.story-slide-thumb[data-preview]:not([aria-current])', { timeout: 2000 });
 			await checkPaint('.story-slide-thumb[data-preview]', 'neutral-preview');
-			await checkPaint('.story-slide-thumb[aria-current]', 'neutral-selected');
+			await checkPaint('.story-slide-thumb[aria-current]', 'selected');
 			await checkPaint('.story-slide-thumb[aria-current] .story-slide-image', 'ill-accent', 'boxShadow');
 			await page.locator('button[data-story-mode="theater"]').click();
 			await checkPaint('[data-timeline-action="play"]', 'neutral-solid');

@@ -2762,7 +2762,7 @@ body[data-vpk-layout="story"] #story-chapters .story-chapter-list button {
 	transition: none;
 	overflow-wrap: anywhere;
 }
-body[data-vpk-layout="story"] #story-chapters button[aria-current="step"] { color: var(--neutral-ink); background: var(--neutral-selected); font-weight: var(--weight-medium); }
+body[data-vpk-layout="story"] #story-chapters button[aria-current="step"] { color: var(--ui-strong); background: var(--selected); font-weight: var(--weight-medium); }
 body[data-vpk-layout="story"] #story-chapters button:focus-visible {
 	outline: var(--stroke-focus) solid var(--neutral-focus);
 	outline-offset: var(--space-2);
@@ -2771,11 +2771,11 @@ body[data-vpk-layout="story"] #story-chapters button:focus-visible {
 @media (hover:hover) and (pointer:fine) {
 	body[data-vpk-layout="story"] .story-chapter-trigger:hover { background: var(--neutral-hover); color: var(--neutral-ink); }
 	body[data-vpk-layout="story"] #story-chapters button:hover {
-		background: var(--neutral-hover);
-		color: var(--neutral-ink);
+		background: var(--ui-hover);
+		color: var(--ui-strong);
 	}
 }
-body[data-vpk-layout="story"] #story-chapters button:enabled:active { background: var(--neutral-pressed); }
+body[data-vpk-layout="story"] #story-chapters button:enabled:active { background: var(--ui-pressed); }
 @media (prefers-reduced-motion: no-preference) {
 	body[data-vpk-layout="story"] [data-chapter-input="pointer"] #story-chapters {
 		transition-property: transform, opacity, display, overlay;
@@ -3253,7 +3253,7 @@ body[data-vpk-layout="story"] [data-story-navigation-motion="none"] :is(.story-s
 }
 body[data-vpk-layout="story"] .story-slide-thumb[data-preview] { background: var(--neutral-preview); color: var(--neutral-ink); }
 body[data-vpk-layout="story"] .story-slide-thumb:enabled:active { background: var(--neutral-pressed); color: var(--neutral-ink); }
-body[data-vpk-layout="story"] .story-slide-thumb[aria-current="step"] { color: var(--neutral-ink); background: var(--neutral-selected); }
+body[data-vpk-layout="story"] .story-slide-thumb[aria-current="step"] { color: var(--ui-strong); background: var(--selected); }
 body[data-vpk-layout="story"] .story-slide-thumb[aria-current="step"] .story-slide-image {
 	box-shadow: 0 0 0 var(--stroke-focus) var(--ill-accent);
 }

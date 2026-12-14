@@ -87,7 +87,7 @@ CSS blocks here and in [paper system](paper-system.md) hold values only: diff th
 | Strip | fixed and centred, bottom `max(16px, env(safe-area-inset-bottom))`, `inline-size: min(var(--story-stage-width), calc(100dvw - 32px))`, `scroll-snap-type: x proximity`, 24px edge fade mask, gap 10px |
 | Item | 120px wide (96px at 760px and below), thumbnail `aspect-ratio: 8 / 5`, 6px inset and 6px radius inside a 10px button |
 | Idle thumbnail | Drawing at 76% opacity on the same tinted background as Page and Video. Hover, focus and selection bring the drawing to full opacity. |
-| Current | `--neutral-ink` on `--neutral-selected` with a 2px `--ill-accent` image ring and `aria-current="step"` |
+| Current | `--ui-strong` on `--selected` with a 2px `--ill-accent` image ring and `aria-current="step"` |
 | Caption | 11px/16px, mono number, ellipsis. Leave 6px above, below and on each side. The current number inherits the title color. |
 | Input | hover previews, click or Enter selects, arrows step; the current slide stays centred; a swipe scrolls, never selects |
 
