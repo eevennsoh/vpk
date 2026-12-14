@@ -131,6 +131,13 @@ enough for review, and flexible enough for each nested surface's atmosphere.
 
 ### Sources of truth
 
+- [vpk-html foundations](.agents/skills/vpk-html/design.md#foundations) covers
+  offline stories and their gallery. Use its [visual reference](.agents/skills/vpk-html/foundations.html)
+  to compare both palettes, Geist type styles, strokes, radii, effects and
+  component states. Its [Motion reference](.agents/skills/vpk-html/foundations.html#fd-motion)
+  compares shared curves, component recipes, rail springs and authored timing.
+  These documents embed their own semantic aliases so the
+  same HTML works on disk and in the VPK host.
 - [Token priority and authoring](.agents/rules/token-priority.md): semantic
   aliases, font shorthand, and CSS conventions.
 - [Component ownership](.agents/rules/component-architecture.md): shared

@@ -1,10 +1,14 @@
 # Story modes
 
-Owner of the four modes and the document actions: what each mode shows, what it hides, and the values the kit implements. Load when you change or test a mode, or check a mode’s capture. Writing steps that read well in every mode is [authoring detail](authoring-detail.md#write-steps-that-work-in-every-mode). Back to [SKILL.md](../SKILL.md).
+Owner of the reading modes and the document actions: what each mode shows, what it hides, and the values the kit implements. Load when you change or test a mode, or check a mode’s capture. Writing steps that read well in every mode is [authoring detail](authoring-detail.md#write-steps-that-work-in-every-mode). Back to [SKILL.md](../SKILL.md).
 
 Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [live step figures](#live-step-figures-a-flat-chart-answers-like-its-page) · [kit](#the-kit) · [Carousel](#carousel-slides-page-above-a-centred-thumbnail-strip) · [Lifeline](#lifeline-x-threads-a-vertical-timeline-of-every-step) · [Theater](#theater-video-the-player-fits-one-viewport)
 
 ## One figure, one clock, four ways to read it
+
+Page, Slides and Video are the defaults. Only an explicit `vpk-html --twitter` request enables X Threads. Run the document’s build file with `--twitter` for that request. A default build rejects `setMode('lifeline')` and leaves the reader in the current mode.
+
+The timeline descriptions below cover the shared player. For [independent demonstrations](authoring-detail.md#what-time-means), the rail selects the section and the preview controls operate on its local time. Switching modes keeps the same section, playback position and pause state. Video mode still lets the reader choose a section.
 
 | UI label | `data-story-mode` | Layout | Timeline |
 | --- | --- | --- | --- |
@@ -15,16 +19,15 @@ Contents: [modes](#one-figure-one-clock-four-ways-to-read-it) · [live step figu
 
 From 1024px every mode shares the columns of [paper system](paper-system.md) § 3; all share its rail and tooltips (§ 5). Switching modes keeps the exact player time, with one exception: entering Video when the time has run past the player’s `duration` (a hero’s `loop` keeps the clock going after it) seeks to 0, so Video always starts inside its timeline (`video-view.js`). Slides, X Threads and wide Video hide the intro header.
 
-Every mode also carries the document actions in the rail’s tools group, after Sources and before the theme (`story-actions.js`, `story-actions.css`):
+Every mode carries the document actions in the rail’s tools group (`story-actions.js`, `story-actions.css`). Keep one theme button fixed at the bottom right in every mode, including the Slides cover and fullscreen Video. Keep the grid button on the vertical rail only. It opens a text index. Preserve the single-chapter hover and focus preview and the Slides thumbnail strip.
 
-| Action | Does | `file://` | http(s) without a host | VPK host (`/api/vpk-html/<page>` answers its notes route) |
+On a vertical rail with multiple chapters, place the Chapters grid icon directly below the ticks. Keep the ticks centred independently. Clicking or tapping the icon opens the floating text index. Use the same headings and decimal numbers as the cover when available. Arrow keys, Home and End move focus. Enter selects the chapter. Escape or an outside click closes the index. The index and hover previews never appear together.
+
+| Action | Does | `file://` | http(s) without a host | VPK host (`/api/vpk-html/<page>`) |
 | --- | --- | --- | --- | --- |
-| Notes | toggles a floating panel: the current step’s authored `notes`, following the step in every mode, and the reader’s own notes | shown; reader notes in `localStorage` | shown; `localStorage` | shown; `localStorage` plus `GET`/`PUT /api/vpk-html/notes` |
-| Export to PDF | `window.print()`; the print layer reads every step with a figure still | shown | shown | shown |
 | Download | saves the file as served (a filled Video export island is blanked), named after the file | hidden, inert | shown | shown |
-| Publish to Gist | confirms, posts to `/api/vpk-html/publish-gist`, shows the link or the preflight findings | hidden, inert | hidden, inert | shown |
 
-The notes panel floats beside the control stack (a bottom sheet at 760px and below), so it never moves the figure or the reading line; Escape inside it closes it and returns focus to Notes. Authored notes render as `<aside class="speaker-notes" aria-hidden="true" hidden>` in their step and never show on the page or in print. At 760px and below the controls take two rows: the tools above the modes.
+At 760px and below the tools appear in a row above the modes.
 
 | Use exactly | Avoid |
 | --- | --- |
@@ -41,7 +44,7 @@ A step figure in the flat chart look (a library chart or diagram, or an inline r
 | Keyboard | the figure is one Tab stop, the point focused last; Arrow keys walk its points, Home and End jump, Escape clears, Tab leaves. While a point has focus the arrows belong to the figure; anywhere else the story’s arrows change steps as before. A hidden step’s points are `tabindex="-1"` and `aria-hidden`; focus left on a departed drawing moves to the shown one’s point |
 | Assistive technology | the stage is `role="group"` named after the drawing, each point a button named by its `aria-label`, its tooltip its description; a still figure’s stage stays `role="img"` |
 | Label size | the shown drawing’s smallest label renders at 11 px or more at every width, as on its chart page; an iso-kit still is held the same way, by the same scroll region, opening on its accent part and that part’s label, with no Tab stop but the region’s and the stage still `role="img"`. From 1024px the figure card sits 8px clear of the rail lane and the figure column holds a 720px drawing at 11 px whole while the text keeps its 380px, the card’s inline padding giving way from 22px to 4px first, so every step fits from a 1248px window in every mode that sets text beside the figure (1280 × 720 included); narrower, and on phones, the stage scrolls the drawing sideways with the chart runtime’s own scroll region: named “<drawing>, scrolls sideways”, one more Tab stop, arrow keys scroll it, the hint above, the focal mark in view, a keyboard-reached mark brought into view, the offset reset at each step. The hint sits directly above the shown drawing; a phone stage grows to the hint plus the story’s tallest scrolling drawing at 11 px and no more (a chart’s viewBox height, an iso’s painted art plus 2 px either side, the art moved to the band’s middle), so stepping keeps one height |
-| Slides thumbnails, rail thumbnails, print and PDF, video frames | stills: copies taken without `.is-active`, the hit and edge layers or a focus stop; `beforeprint` clears the highlight and print hides every tooltip; a frame rendered by seeking the paused player has no pointer, so no highlight |
+| Slides thumbnails, rail thumbnails, print, video frames | stills: copies taken without `.is-active`, the hit and edge layers or a focus stop; `beforeprint` clears the highlight and print hides every tooltip; a frame rendered by seeking the paused player has no pointer, so no highlight |
 | Reduced motion | unchanged: the figure snaps to each drawing; the highlight is instant |
 | JavaScript off | nothing is live; the story reads exactly as a set of stills |
 
@@ -51,7 +54,7 @@ The tooltip only adds detail: every label and value a step needs is on the drawi
 | --- | --- | --- |
 | A second highlight or tooltip written for the story | The chart runtime mounted on the step figure | the story’s amber or tooltip differs from the chart page’s |
 | Every point a Tab stop | One Tab stop per shown figure, arrows inside | Tab walks dozens of marks before the next chapter |
-| The highlight caught in a thumbnail or print still | Copies without `.is-active`; print clears first | an amber mark in the Slides strip or the PDF |
+| The highlight caught in a thumbnail or print still | Copies without `.is-active`; print clears first | an amber mark in the Slides strip or a printed page |
 
 ## The kit
 
@@ -61,7 +64,7 @@ Mode ids are values, not names to search and replace: `data-vpk-layout="story"`,
 
 ## Carousel (Slides): Page above a centred thumbnail strip
 
-The Carousel replaces the tick ruler and the Frames button.
+The Carousel replaces the tick ruler with a thumbnail strip.
 From 1024px, centre the chapter against the figure page; a chapter taller than the figure scrolls inside its column.
 Below 1024px, top-align the chapter under the stacked figure: `padding-block: 32px` (28px 40px at 760px and below).
 
@@ -82,10 +85,10 @@ CSS blocks here and in [paper system](paper-system.md) hold values only: diff th
 | Part (source story-timeline.css:555-641) | Value |
 | --- | --- |
 | Strip | fixed and centred, bottom `max(16px, env(safe-area-inset-bottom))`, `inline-size: min(var(--story-stage-width), calc(100dvw - 32px))`, `scroll-snap-type: x proximity`, 24px edge fade mask, gap 10px |
-| Item | 120px wide (96px at 760px and below), thumbnail `aspect-ratio: 8 / 5`, radius 5px inside an 8px button |
-| Idle thumbnail | opacity 0.64, `0 0 0 1px` ring at 9% ink; full opacity on hover |
-| Current | 2px `--ill-accent` ring, background 7% accent into paper, `aria-current="step"` |
-| Caption | 11px/16px, mono number in subtlest text, ellipsis |
+| Item | 120px wide (96px at 760px and below), thumbnail `aspect-ratio: 8 / 5`, 6px inset and 6px radius inside a 10px button |
+| Idle thumbnail | Drawing at 76% opacity on the same tinted background as Page and Video. Hover, focus and selection bring the drawing to full opacity. |
+| Current | `--ui-strong` on `--selected` with a 2px `--ill-accent` image ring and `aria-current="step"` |
+| Caption | 11px/16px, mono number, ellipsis. Leave 6px above, below and on each side. The current number inherits the title color. |
 | Input | hover previews, click or Enter selects, arrows step; the current slide stays centred; a swipe scrolls, never selects |
 
 | Wrong | Right | The tell |
@@ -122,6 +125,8 @@ Entering, playing and seeking never render or load an MP4; only Generate video c
 The page never scrolls. From 1024px the chapter centres beside the figure; the timeline row centres under both columns, shifted right by half the rail reserves.
 Below 1024px the reading column hides and the figure fills the viewport above the timeline.
 
+**Keep the chapter preview card on top.** When the reader hovers over or scrubs the timeline, the entire card must remain visible and clickable above the figure. Centre the timeline with relative positioning and an inline offset. A transform on the timeline wrapper traps the card in a stacking context below the stage, even if the card itself has a high `z-index`. Verify the overlap with the “Video timeline card” browser test in `scripts/story/story-actions.browser.test.mjs`.
+
 ```css
 /* values only; the kit's selector is body[data-vpk-layout="story"] [data-story-mode=…]; source story-layout.css:667-685 and 710-746 */
 [data-story-mode="theater"] .story-layout { box-sizing: border-box; block-size: 100svh; padding-block: 16px 12px; display: flex; flex-direction: column; }
@@ -130,14 +135,14 @@ Below 1024px the reading column hides and the figure fills the viewport above th
 	[data-story-mode="theater"] .story-layout { display: grid; grid-template-columns: minmax(380px, .74fr) minmax(0, 1.26fr); grid-template-rows: minmax(0, 1fr) auto; padding-block: var(--story-figure-inset) 12px; --story-video-centre-shift: calc((var(--story-dock-reserve, 0px) + var(--story-rail-room, 0px)) / 2); }
 	[data-story-mode="theater"] .story-reading { grid-column: 1; grid-row: 1; align-self: safe center; max-block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 	[data-story-mode="theater"] .story-stage { grid-column: 2; grid-row: 1; min-block-size: 0; }
-	[data-story-mode="theater"] .story-video-timeline { grid-column: 1 / -1; grid-row: 2; justify-self: center; box-sizing: border-box; inline-size: min(960px, calc(100% - 2 * var(--story-video-centre-shift))); translate: var(--story-video-centre-shift) 0; }
+	[data-story-mode="theater"] .story-video-timeline { grid-column: 1 / -1; grid-row: 2; justify-self: center; box-sizing: border-box; inline-size: min(960px, calc(100% - 2 * var(--story-video-centre-shift))); position: relative; inset-inline-start: var(--story-video-centre-shift); }
 }
 ```
 
 | Part | Value |
 | --- | --- |
-| Ruler | 84px tall; ticks 14px, intermediate ticks 8px (every 4th is full); mono 10px stamps every 5 seconds; elapsed/total mono 11px, `aria-hidden` |
-| Generate video | only when the served copy’s `data-vpk-video-export` island names an endpoint, otherwise `hidden` and `inert` with its status and download; inside the timeline row after Fullscreen; `--ill-accent` fill, `--ill-accent-ink` text, 44px tall, 14px inline padding, its own progress label |
+| Ruler | 84px tall with 14px ticks, 8px intermediate ticks and 10px mono timestamps every 5 seconds. Keep elapsed and total time in the slider’s accessible value only. |
+| Generate video | only when the served copy’s `data-vpk-video-export` island names an endpoint, otherwise `hidden` and `inert` with its status and download; inside the timeline row after Fullscreen; `--neutral-solid` fill, `--neutral-on-solid` text, 44px tall, 14px inline padding, its own progress label |
 | Removed | title bar, chapter line, visible status line; `aria-valuetext` names time and chapter, `role="status"` is visually hidden |
 | Below 880px height | step padding 12px, h2 28px, summary 15px/1.55, body 13px/1.65, code 11px/1.55, code caption hidden; every chapter fits beside the figure from 1280 × 720 |
 

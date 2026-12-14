@@ -19,7 +19,7 @@ Every fence in § 2–7 reads these by name. `<slug>` in a path is your story’
 | `ROOT_SELECTOR` | § 4, § 6, § 7 | `[data-vpk-figure="<your hero id>"]`, the id your build writes on the hero root | `'[data-vpk-figure="eu26-hero"]'` |
 | `CHAPTERS`, `TRANSITIONS` | § 7 | your steps’ `time` values, and the instants either side of each hand-off | `[0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25]`, `[14.1, 14.15, 20.4]` |
 
-The kit’s page APIs are fixed: `window.__vpkStory` (`setMode(id)`, `select(index)`, `getState()`) and `window.__vpkStoryPlayer` (`seek(seconds)`, `getState()`). The mode ids are `page`, `carousel`, `lifeline`, `theater`. § 4’s printed shade values are EU26’s; compare your hero’s own values against the rule there.
+The kit’s page APIs are fixed: `window.__vpkStory` (`setMode(id)`, `select(index)`, `getState()`) and `window.__vpkStoryPlayer` (`seek(seconds)`, `getState()`). The default mode ids are `page`, `carousel`, `theater`. Only `--twitter` adds `lifeline`. § 4’s printed shade values are EU26’s; compare your hero’s own values against the rule there.
 
 ## 1. Prove the work in this order
 
@@ -96,7 +96,7 @@ const FILE = "artifacts/vpk-html/<slug>/<slug>.html";
 const OUT = "output/vpk-html/<slug>/frames/ours";
 const STEPS = [0, 2, 4]; // first, middle and last step index
 const TIMES = []; // a hero with a reference: the § 2 times in seconds, for figure crops beside the reference
-const MODES = ["page", "carousel", "lifeline", "theater"];
+const MODES = ["page", "carousel", "theater"]; // Add "lifeline" only for a --twitter build.
 const VIEWPORTS = [[1440, 900], [390, 844]];
 const pad = t => String(Math.round(t * 10)).padStart(3, "0");
 const stepName = i => `s${String(i).padStart(2, "0")}`;
@@ -171,7 +171,7 @@ Build the contact sheets next: one per mode and width, light over dark, steps le
 ```sh
 cd output/vpk-html/<slug>/frames
 N=3  # the number of STEPS
-for m in page carousel lifeline theater; do
+for m in page carousel theater; do # include lifeline only for --twitter
 	for w in 1440 390; do
 		for th in light dark; do
 			ffmpeg -v error -y -pattern_type glob -i "ours/page-$m-w$w-$th-s*.png" -vf "scale=-2:480,tile=${N}x1" -frames:v 1 "row-$th.png"
@@ -332,7 +332,7 @@ node --test --test-concurrency=1 <file>   # run a long real-time suite alone: a 
 
 | Sheet in `output/vpk-html/<slug>/frames/` | Look for |
 | --- | --- |
-| `sheet-<mode>-w1440.png`, `sheet-<mode>-w390.png` for `page`, `carousel`, `lifeline`, `theater` | each step’s text beside its own figure; nothing clipped or overlapping; Slides shows one step centred over the thumbnail strip; X Threads starts at step 01 with the figure beside or above; Video fits one viewport with no reading column below 1024px; dark rows legible, with thumbnails as dark as the live figure |
+| `sheet-<mode>-w1440.png`, `sheet-<mode>-w390.png` for `page`, `carousel`, `theater` and, only with `--twitter`, `lifeline` | each step’s text beside its own figure; nothing clipped or overlapping; Slides shows one step centred over the thumbnail strip; X Threads starts at step 01 with the figure beside or above; Video fits one viewport with no reading column below 1024px; dark rows legible, with thumbnails as dark as the live figure |
 | `ours/print-light.png`, `ours/print-dark.png` | no rail, controls or notes; every step with a still of its own figure |
 | `sheet-reduced.png` | each step on one settled figure, never two drawings blended |
 | hero with a reference: `sheet-reference.png`, `sheet-crops.png`, the 0.1 s strip of every move you changed | the same objects and shading as production at each time ([figure fidelity](figure-fidelity.md)) |

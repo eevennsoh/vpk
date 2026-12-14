@@ -15,7 +15,7 @@ export const story = {
 			body: 'Each point is one year. Read left to right for the resolved share and top to bottom for cost. The longest segment, 2024 to 2025, is the step change the chart labels: 12 more points resolved and $1.20 less per contact.',
 			time: 0,
 			figure: { asset: 'diagrams/connected-scatter.html' },
-			notes: 'Start with the long view. Point at the 2024 to 2025 segment before moving on.',
+
 		},
 		{
 			id: 'adoption',
@@ -32,7 +32,7 @@ export const story = {
 			body: 'The layers stack, so each band’s thickness is its own volume. Core workflow is still the largest layer at 52k weekly runs. The label on the automations band gives its gain, +34k.',
 			time: 8,
 			figure: { asset: 'diagrams/stacked-area.html' },
-			notes: 'Core workflow is still the biggest band. The claim is about growth, not size.',
+
 		},
 		{
 			id: 'alerts',
@@ -49,7 +49,7 @@ export const story = {
 			body: 'Ribbons join the teams that passed tickets, and a ribbon’s width is its handoff count. Product receives from three teams: 31 from engineering, 24 from sales and 18 from legal. A smaller loop of 12 handoffs runs between engineering and support.',
 			time: 16,
 			figure: { asset: 'diagrams/chord-diagram.html' },
-			notes: 'Close here. The 42 support-to-engineering handoffs are the largest number in the review. Ask which of them a runbook could cover.',
+
 		},
 	],
 };

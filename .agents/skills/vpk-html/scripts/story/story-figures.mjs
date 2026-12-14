@@ -9,7 +9,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ISO_CSS } from '../iso/runtime-css.mjs';
-import { RAY_TOKENS_CSS } from '../iso/accent.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const KIT = path.dirname(fileURLToPath(import.meta.url));
@@ -156,6 +155,21 @@ export function extractSvg(html, label = 'figure') {
 	throw new Error(`buildStory: ${label} has an unclosed <svg>`);
 }
 
+// A diagram node can have a name and a second line of visible text. Voice
+// control needs both lines in order, alongside the author’s explanation.
+function pointLabel(source, tags, index, name) {
+	const lines = [];
+	for (let i = index + 1; i < tags.length && tags[i].name !== 'g'; i++) {
+		const tag = tags[i], next = tags[i + 1];
+		if (isOpen(tag, 'text') && next?.close && next.name === 'text' && /\sdata-vpk-label\b/.test(tag.attributes)) {
+			lines.push(source.slice(tag.end, next.start).trim());
+		}
+	}
+	const visible = lines.join(' ');
+	if (lines.length < 2 || name.includes(visible)) return undefined;
+	return name.startsWith(lines[0] + ':') ? visible + name.slice(lines[0].length) : visible + '. ' + name;
+}
+
 // A still drawing: no SMIL, no CSS-clock reveal classes, no focus stops, no full-canvas fill, and no tooltip points
 // unless `points` keeps them (a flat chart or diagram, which the chart runtime makes live in the page).
 export function stillSvg(svg, { points = false } = {}) {
@@ -164,10 +178,13 @@ export function stillSvg(svg, { points = false } = {}) {
 		const end = elementEnd(tags, index);
 		return end === null ? undefined : ['', end];
 	});
-	return rewriteTags(withoutSmil, tag => {
+	return rewriteTags(withoutSmil, (tag, index, tags) => {
 		if (tag.close) return undefined;
 		if (tag.name === 'rect' && tag.selfClosing && attributeValue(tag, 'width') === '100%' && attributeValue(tag, 'height') === '100%') return ['', tag.end];
 		const next = editedTag(tag, (_tag, name, value) => {
+			if (points && name === 'aria-label' && value && isOpen(tag, 'g') && /\sdata-vpk-point\b/.test(tag.attributes)) {
+				return pointLabel(withoutSmil, tags, index, value);
+			}
 			if (name === 'class') {
 				const classes = (value ?? '').split(/\s+/).filter(Boolean);
 				const kept = classes.filter(className => !CLOCK_CLASSES.has(className));
@@ -270,7 +287,7 @@ ${layers}
 </div>
 </div>`;
 	const iso = figures.some(({ svg }) => scanTags(svg).some(tag => isOpen(tag, 'svg') && parseAttributes(tag).some(({ name }) => name === 'data-vpk-iso')));
-	const css = `${fs.readFileSync(path.join(KIT, 'story-figures.css'), 'utf8')}${iso ? `\n${RAY_TOKENS_CSS}\n${ISO_CSS}` : ''}`;
+	const css = `${fs.readFileSync(path.join(KIT, 'story-figures.css'), 'utf8')}${iso ? `\n${ISO_CSS}` : ''}`;
 	// points: a flat drawing the chart runtime makes live; iso: an iso still whose labels the runtime holds at 11 px too.
 	return { hero, label: heroLabel || 'Figure for the current step', model: { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label) }, css, points: figures.some(figure => figure.points), iso };
 }

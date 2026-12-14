@@ -1,3 +1,4 @@
+import { wrapSharedCss } from "../shared.mjs";
 // ws4b anatomy suite (spec ws4b section 7.2). Phase P1 (ws4b-F) landed T1, the vendored half of T2b and
 // the K12 camera-module checks; ws4b-A (P2) adds T2-T12: tokens, CSS, kit subset, runtime script, truth
 // model, audit, sanitizers, CLI, runtime step and the ws1 round trip. Run:
@@ -139,7 +140,7 @@ const FIXTURE_MODULE = path.join(HERE, "fixtures", "carriage.hero.mjs");
 const DIAL_MODULE = path.join(HERE, "examples", "dial-indicator.hero.mjs");
 const load = rel => import(pathToFileURL(path.join(HERE, rel)).href);
 const count = (text, needle) => text.split(needle).length - 1;
-const MINIMAL_HEAD = `<style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } :root { color-scheme: light dark; } [data-theme="dark"] { color-scheme: light dark; }</style>`;
+const MINIMAL_HEAD = `<style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } ${wrapSharedCss()}</style>`;
 const page = (body, head = "") => `<!doctype html><html lang="en"><head><meta charset="utf-8">${head}${MINIMAL_HEAD}</head><body><main><h1>Fixture</h1><p>Visible copy.</p>\n${body}\n</main></body></html>`;
 const EMPTY_REGION = `<!-- vpk-anatomy-hero:start id="carriage" src="_figures/carriage.hero.mjs" --><!-- vpk-anatomy-hero:end id="carriage" -->`;
 
@@ -231,8 +232,9 @@ test("T3 CSS: scoped, token-only, halo-free, and flow/pulse only on request", as
 		if (/\.iso-dots\b/.test(block.prelude)) assert.doesNotMatch(block.body, /(^|[;\s])opacity:/, `${block.prelude} keeps print-safe fill-opacity`);
 	}
 	assert.match(css, /\.iso-dots circle\{[^}]*fill-opacity:\.32/);
-	assert.match(css, new RegExp(`\\[data-theme="dark"\\] ${HERO_SCOPE.replace(/[[\]().=" -]/g, "\\$&")}\\{--anatomy-face:var\\(--ill-tone2\\)`));
-	for (const override of [".iso-figure{display:block", ".iso-legend{text-align:left;max-width:none}", ".iso-plate{border:1px solid var(--rule)", ".iso-stage{touch-action:pan-y}"]) assert.ok(css.includes(override), override);
+	assert.doesNotMatch(css, /--anatomy-face:/);
+	assert.match(wrapSharedCss(), /\[data-theme="dark"\][^{]*\{[^}]*--anatomy-face: var\(--ill-tone2\)/);
+	for (const override of [".iso-figure{display:block", ".iso-legend{text-align:left;max-width:none}", ".iso-plate{border:var(--stroke-rule) solid var(--rule)", ".iso-stage{touch-action:pan-y}"]) assert.ok(css.includes(override), override);
 	assert.match(css, /@media print\{[^\n]*\.iso-plate-corner\[data-corner="hint"\]\{display:none\}[^\n]*\.iso-face-text\{display:none\}/);
 	// Round-4 budget fix: what ships is the vendored CSS minus exactly the declarations the overrides make dead (a
 	// property an override sets on the same selector at the same level, or an offset on a corner they make static).

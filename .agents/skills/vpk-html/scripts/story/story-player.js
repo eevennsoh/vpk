@@ -40,6 +40,26 @@
 		const setText = (element, text) => {
 			if (element.textContent !== text) element.textContent = text;
 		};
+		const navigationMotion = () => {
+			const style = getComputedStyle(document.documentElement);
+			const stepFigures = root.dataset.vpkFigure === 'story-figures';
+			const duration = style.getPropertyValue(stepFigures ? '--vpk-dur-switch' : '--vpk-dur-chapter').trim();
+			const seconds = (Number.parseFloat(duration) || (stepFigures ? 200 : 240)) / (duration.endsWith('ms') || !duration ? 1000 : 1);
+			const curve = style.getPropertyValue(stepFigures ? '--vpk-ui-out' : '--vpk-ui-move').match(/cubic-bezier\(([^)]+)\)/)?.[1].split(',').map(Number);
+			const [x1, y1, x2, y2] = curve?.length === 4 && curve.every(Number.isFinite) ? curve : stepFigures ? [0.23, 1, 0.32, 1] : [0.77, 0, 0.175, 1];
+			const sample = (t, a, b) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
+			const ease = progress => {
+				if (progress <= 0 || progress >= 1) return progress;
+				let lower = 0, upper = 1;
+				for (let i = 0; i < 16; i++) {
+					const midpoint = (lower + upper) / 2;
+					if (sample(midpoint, x1, x2) < progress) lower = midpoint;
+					else upper = midpoint;
+				}
+				return sample((lower + upper) / 2, y1, y2);
+			};
+			return { duration: seconds, ease };
+		};
 		const player = {
 			variant: variants.find(variant => variant.id === root.dataset.heroVariant)?.id || variants[0]?.id || 'paper',
 			time: loop.reducedMotion() && !storyLayout ? duration : 0,
@@ -146,10 +166,10 @@
 
 		const dock = window.mountStoryTimeline({
 			controls, states, duration, playbackRate, icons: timelineIcons, snapshot,
-			onAction: (action, index) => {
-				if (action === 'select') select(index);
-				else if (action === 'previous' && player.selectedIndex > 0) select(player.selectedIndex - 1);
-				else if (action === 'next' && player.selectedIndex < states.length - 1) select(player.selectedIndex + 1);
+			onAction: (action, index, options) => {
+				if (action === 'select') select(index, options);
+				else if (action === 'previous' && player.selectedIndex > 0) select(player.selectedIndex - 1, options);
+				else if (action === 'next' && player.selectedIndex < states.length - 1) select(player.selectedIndex + 1, options);
 				else if (action === 'play') {
 					if (wantsPause()) pause();
 					else play();
@@ -168,7 +188,7 @@
 				showCurrent();
 			},
 		});
-		const { stateButtons, announcement } = dock;
+		const { slideButtons, announcement } = dock;
 		renderPose(player.time);
 
 		function sync({ scrollStory = false } = {}) {
@@ -208,7 +228,7 @@
 				if (tween.paused) return false;
 				tween.elapsed = Math.min(tween.duration, tween.elapsed + elapsed);
 				const progress = tween.elapsed / tween.duration;
-				const eased = progress * progress * progress * (progress * (progress * 6 - 15) + 10);
+				const eased = tween.ease(progress);
 				tween.progress = eased;
 				tween.currentTime = tween.from + (player.time - tween.from) * eased;
 				renderTween(tween);
@@ -227,6 +247,7 @@
 			return Boolean(player.tween && !player.tween.paused) || running() || idling();
 		}, { rest: () => {
 			player.printing = true;
+			player.tween = null;
 			renderPose(duration);
 			sync();
 		} });
@@ -255,7 +276,7 @@
 		// A figure may plan its poses for the frame it is drawn in (vpk:figure-resized), so thumbnails are retaken when the frame resizes.
 		root.addEventListener('vpk:figure-resized', () => {
 			const renderTime = player.renderTime;
-			for (const [index, choice] of stateButtons.entries()) choice.querySelector('.story-state-thumb').replaceChildren(snapshot(index));
+			for (const [index, choice] of slideButtons.entries()) choice.querySelector('.story-state-thumb').replaceChildren(snapshot(index, 'slide'));
 			if (player.tween) renderTween(player.tween);
 			else renderPose(renderTime);
 		});
@@ -264,10 +285,10 @@
 			const renderTime = player.renderTime;
 			player.variant = id;
 			root.dispatchEvent(new CustomEvent('vpk:figure-variant', { detail: { variant: id } }));
-			for (const [index, choice] of stateButtons.entries()) {
+			for (const [index, choice] of slideButtons.entries()) {
 				const thumbnail = choice.querySelector('.story-state-thumb');
 				thumbnail.dataset.heroVariant = id;
-				thumbnail.replaceChildren(snapshot(index));
+				thumbnail.replaceChildren(snapshot(index, 'slide'));
 			}
 			if (player.tween) renderTween(player.tween);
 			else renderPose(renderTime);
@@ -281,34 +302,33 @@
 			player.tween = null;
 			clearPreviewSources();
 			player.time = playbackTime(time);
-			if (player.time < loopStart) player.idle = 0;
+			if (!storyDriving || player.time < loopStart) player.idle = 0;
 			player.selectedIndex = stateAt(player.time);
 			renderPose(shownTime());
 			wake(options);
 			return getState();
 		};
-		const select = index => {
+		const select = (index, options = {}) => {
 			dock.lockHover();
 			if (storyLayout && !storyDriving && window.__vpkStory) {
-				window.__vpkStory.select(index, { following: false });
+				window.__vpkStory.select(index, { ...options, following: false });
 				return getState();
 			}
 			const target = Math.max(0, Math.min(states.length - 1, Math.trunc(Number(index) || 0)));
 			const from = player.renderTime;
 			const fromState = capturePose();
 			const frame = stage.getBoundingClientRect();
-			const canAnimate = !loop.reducedMotion() && !document.hidden && frame.width > 0 && frame.height > 0 && frame.bottom > 0 && frame.top < window.innerHeight && frame.right > 0 && frame.left < window.innerWidth;
+			const canAnimate = options.animate !== false && !loop.reducedMotion() && !document.hidden && frame.width > 0 && frame.height > 0 && frame.bottom > 0 && frame.top < window.innerHeight && frame.right > 0 && frame.left < window.innerWidth;
 			player.manual = true;
 			player.wantsPlay = false;
 			clearPreviewSources();
 			player.selectedIndex = target;
 			player.time = states[target].time;
 			player.idle = 0;
-			const motionToken = getComputedStyle(document.documentElement).getPropertyValue('--vpk-dur-fast').trim();
-			const motionSeconds = (Number.parseFloat(motionToken) || 140) / (motionToken.endsWith('ms') || !motionToken ? 1000 : 1);
-			const navigationSeconds = Math.min(0.42, Math.max(0.24, motionSeconds * 2 + Math.abs(from - player.time) / duration * 0.14));
-			player.tween = canAnimate && Math.abs(from - player.time) > 0.001 ? { from, fromState, currentTime: from, progress: 0, elapsed: 0, duration: navigationSeconds } : null;
-			if (!player.tween) renderPose(player.time);
+			const mixed = fromState?.weights?.some(weight => weight > 0 && weight < 1);
+			player.tween = canAnimate && (Math.abs(from - player.time) > 0.001 || mixed) ? { from, fromState, currentTime: from, progress: 0, elapsed: 0, ...navigationMotion() } : null;
+			if (player.tween) renderTween(player.tween);
+			else renderPose(player.time);
 			setText(announcement, states[target].title);
 			wake();
 			return getState();
@@ -368,7 +388,7 @@
 				try {
 					if (event.detail.reason === 'scroll') seek(event.detail.time);
 					else if (event.detail.reason === 'mode') { clearPreviewSources(); showCurrent(); }
-					else select(event.detail.index);
+					else select(event.detail.index, { animate: event.detail.animate });
 				} finally { storyDriving = false; }
 			});
 			const attachStory = () => {

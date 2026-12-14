@@ -1,6 +1,6 @@
 # vpk-html
 
-> Builds one offline, single-file HTML story document from supplied material: steps beside a figure, read as Page, Slides, X Threads or Video, with charts, diagrams and illustrations from the asset library as step figures, or one scrubbed hero. Repo-only: the story kit imports VPK app code. Agents start at SKILL.md.
+> Builds one offline, single-file HTML story document from supplied material: steps beside a figure, read as Page, Slides or Video (X Threads only with --twitter), with charts, diagrams and illustrations from the asset library as step figures, or one scrubbed hero. Repo-only: the story kit imports VPK app code. Agents start at SKILL.md.
 
 <!-- vpk-html-catalog-counts: diagrams=61 demos=91 -->
 
@@ -15,7 +15,10 @@ The trigger and its guard live in the SKILL.md frontmatter description.
 - README.md: human overview and quick start
 - scripts/story/README.md: the buildStory() contract, step figures, figure protocol
 - assets/examples/: example documents with their content.mjs and build.mjs
-- index.html: the gallery of examples and assets
+- foundations.html#fd-templates: interactive chapter templates and copyable JSON starters
+- scripts/build.mjs --templates [name] [--json]: compact discovery or one data example
+- scripts/build.mjs --story <story.json> --out <file.html>: build validated chapter inputs with the standard reader
+- design.md#story-patterns: story slots, styles and component variants
 - assets/diagrams/: SVG diagram and chart primitives
 - assets/illustrations/: technical illustrations
 - assets/demos/: one HTML page per asset, plus galleries
@@ -38,12 +41,11 @@ Load conditions live in SKILL.md § Read when; each reference states what it own
 - references/github-pages.md: GitHub Pages track
 - references/illustrations.md: iso-kit briefs
 - references/paper-system.md: the look, columns, rail, code, type
-- references/pdf-export.md: print layer and PDF
 - references/production.md: tokens, runtime pipeline, library refresh
 - references/publish.md: Artifacts, gist, Pages; what each viewer allows
 - references/quality-gates.md: gates, story checks, engine audits
 - references/source-policy.md: sources and citations
-- references/story-modes.md: Page, Slides, X Threads, Video; document actions
+- references/story-modes.md: Page, Slides, Video and optional X Threads (--twitter); document actions
 - references/svg-style.md: SVG drawing style
 - references/verification.md: check order, captures, print, reduced motion, complaint map
 - references/video-export.md: MP4 exporters

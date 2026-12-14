@@ -199,6 +199,16 @@ test('the figure runtime shows the step’s drawing for any time and cross-fades
 	assert.equal(shown(), '- - 1', 'a step’s own time shows its drawing, so thumbnails and print match');
 	seek(5, { from: { figure: 0 }, progress: 0.25 });
 	assert.equal(shown(), '0.75 - 0.25');
+	const interrupted = {};
+	listeners['vpk:figure-capture']({ detail: interrupted });
+	assert.deepEqual(Array.from(interrupted.state.weights), [0.75, 0, 0.25]);
+	seek(2, { from: interrupted.state, progress: 0 });
+	assert.equal(shown(), '0.75 - 0.25', 'an interrupted target starts at every visible layer’s existing opacity');
+	seek(2, { from: interrupted.state, progress: 0.5 });
+	assert.equal(shown(), '0.375 0.5 0.125', 'only the new target grows while both outgoing layers fade');
+	assert.deepEqual(Array.from(interrupted.state.weights), [0.75, 0, 0.25], 'captured weights remain an immutable snapshot');
+	seek(2);
+	assert.equal(shown(), '- 1 -', 'a direct seek clears every blend layer immediately');
 	seek(5, { from: { figure: 0 }, progress: 1 });
 	assert.equal(shown(), '- - 1');
 	const capture = {};

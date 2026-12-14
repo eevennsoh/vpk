@@ -1,3 +1,4 @@
+import { sizes, strokes } from "../foundation-tokens.mjs";
 // iso/emit — scene → SVG, plate HTML and region markers (the iso-kit DOM contract, ws3 C-iso-2;
 // integration K11, R20). Output is deterministic: same brief, same bytes.
 //
@@ -17,7 +18,7 @@ import { GLOW_STOPS, rayPaint, rolesFor } from "./palette.mjs";
 // little tighter than a mark so the gutters it needs on a phone cost the drawing as little as they can.
 export const MARK_RADIUS = 10;
 export const MARK_RING = 12;
-export const MARK_FONT = 11;
+export const MARK_FONT = sizes.caption;
 export const MANUAL_TAG_RADIUS = 12.5;
 // How far past its viewBox width an svg may grow to fill a wide frame.
 export const MANUAL_MAX_ZOOM = 1.5;
@@ -28,7 +29,7 @@ export const GLASS_DASH = "2 2";
 // the stage's width (narrowAttr), and manual-scene lays the tags out for that size at the narrowest stage.
 export const FLOOR_PX = 11;
 export const TAG_PX = 11.5;
-export const TAG_FONT = 16;
+export const TAG_FONT = sizes.base;
 // The narrowest stage the tags are laid out for: a 320 px window less the page gutters (2 x 20) and the frame's padding and
 // border (2 x 17), measured 250 px. A narrower stage still draws 11.5 px numerals; its discs may then crowd.
 export const NARROW_MIN_STAGE_PX = 250;
@@ -208,7 +209,7 @@ function renderTag(tag, scene) {
 	if (tag.disc) return renderGutterTag(tag, scene);
 	const [x, y] = tag.point;
 	const { ink, paper, label } = scene.preset;
-	const disc = `<circle cx="${num(x)}" cy="${num(y)}" r="${MANUAL_TAG_RADIUS}" fill="${ink}" stroke="${paper}" stroke-width="1.5"/>`;
+	const disc = `<circle cx="${num(x)}" cy="${num(y)}" r="${MANUAL_TAG_RADIUS}" fill="${ink}" stroke="${paper}" stroke-width="${strokes.connector}"/>`;
 	return `<g data-vpk-iso-tag="${tag.n}" display="none">${disc}<text x="${num(x)}" y="${num(y + TAG_FONT * 0.35)}" text-anchor="middle" fill="${paper}" font-family="${label.family}" font-size="${TAG_FONT}" font-weight="500">${tag.n}</text></g>`;
 }
 
@@ -222,7 +223,7 @@ function renderGutterTag(tag, scene) {
 		`<g data-vpk-iso-tag="${tag.n}" data-vpk-iso-tag-for="${escapeAttr(tag.target)}" display="none">`,
 		`<path data-vpk-iso-role="leader" d="${pathOf([tag.start, tag.point])}" stroke="${ink}" stroke-width="${stroke}" marker-end="url(#${ids(scene).arrow})"/>`,
 		"<g data-vpk-iso-tag-disc>",
-		`<circle cx="${num(x)}" cy="${num(y)}" r="${MANUAL_TAG_RADIUS}" fill="${ink}" stroke="${paper}" stroke-width="1.5"/>`,
+		`<circle cx="${num(x)}" cy="${num(y)}" r="${MANUAL_TAG_RADIUS}" fill="${ink}" stroke="${paper}" stroke-width="${strokes.connector}"/>`,
 		`<text x="${num(x)}" y="${num(y + TAG_FONT * 0.35)}" text-anchor="middle" fill="${paper}" font-family="${label.family}" font-size="${TAG_FONT}" font-weight="500">${tag.n}</text>`,
 		"</g>",
 		"</g>",
@@ -242,7 +243,7 @@ function renderMark(mark, scene) {
 		`<path d="${pathOf([edge, mark.point])}" stroke="${ink}" stroke-width="${scene.preset.stroke}"/>`,
 		`<g data-vpk-iso-mark-disc>`,
 		`<circle cx="${num(cx)}" cy="${num(cy)}" r="${MARK_RADIUS}" fill="${ink}"/>`,
-		`<circle cx="${num(cx)}" cy="${num(cy)}" r="${MARK_RADIUS + 0.75}" stroke="${paper}" stroke-width="1.5"/>`,
+		`<circle cx="${num(cx)}" cy="${num(cy)}" r="${MARK_RADIUS + 0.75}" stroke="${paper}" stroke-width="${strokes.connector}"/>`,
 		`<circle cx="${num(cx)}" cy="${num(cy)}" r="${MARK_RING}" stroke="${ink}" stroke-width="${scene.preset.stroke}"/>`,
 		`<text x="${num(cx)}" y="${num(cy + MARK_FONT * 0.35)}" text-anchor="middle" fill="${paper}" font-family="${label.family}" font-size="${MARK_FONT}" font-weight="500">${mark.n}</text>`,
 		"</g>",

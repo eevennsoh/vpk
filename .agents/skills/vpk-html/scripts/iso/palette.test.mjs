@@ -1,3 +1,4 @@
+import { foundationTokens } from '../foundation-tokens.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
@@ -33,6 +34,7 @@ const resolve = (value, tokens) => {
 // `var(--x)` or `color-mix(in srgb, var(--a) p%, var(--b))` to #rrggbb. For opaque colours a
 // color-mix in srgb is a per-channel lerp of the encoded values.
 function cssColor(value, tokens) {
+	value = foundationTokens[tokensOf(value)[0]] ?? value;
 	const mix = value.match(/^color-mix\(in srgb, var\((--[\w-]+)\) (\d+(?:\.\d+)?)%, var\((--[\w-]+)\)\)$/);
 	if (!mix) return resolve(value, tokens);
 	const [a, b, p] = [resolve(`var(${mix[1]})`, tokens), resolve(`var(${mix[3]})`, tokens), Number(mix[2]) / 100];
@@ -218,7 +220,7 @@ test("entry hand-off CSS: hide, accent and hand-off rules from the shared consta
 // 2 px accent outline, and a hovered focal part's creases, marks and dots the darker accent (ACCENT_FACES.edge).
 test("accent outline is hover only: the .is-active rules carry it; the entry layer and the tour step do not; darker than the far face", () => {
 	assert.ok(isAccentPaint(ACCENT_FACES.edge) && isAllowedIsoPaint(ACCENT_FACES.edge) && isAllowedFigureColorValue(ACCENT_FACES.edge), ACCENT_FACES.edge);
-	assert.ok(ISO_CSS.includes('.is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }'), "hovered or selected part: a 2 px accent outline");
+	assert.ok(ISO_CSS.includes('.is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }'), "hovered or selected part: a 2 px accent outline");
 	assert.doesNotMatch(ISO_CSS, /\.is-active > \[data-vpk-iso-role="(?:top|fill|shade)"\]/, "hover never fills the faces (large parts flooded orange)");
 	assert.ok(ISO_CSS.includes(`[data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: ${ACCENT_FACES.edge}; }`), "a hovered focal's creases and marks take the darker accent");
 	assert.ok(ISO_CSS.includes(':not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }'), "a faceless part keeps the accent itself");

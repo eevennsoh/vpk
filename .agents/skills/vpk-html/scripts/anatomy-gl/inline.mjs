@@ -13,8 +13,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { ACCENT_FACES, ACCENT_TOKENS_CSS } from "../iso/accent.mjs";
-import { DARK_ACCENT_OVERRIDES } from "../iso/palette.mjs";
 import { ANATOMY_GL_FIGURES, anatomyGlFigure } from "./figures.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,48 +23,26 @@ export const ANATOMY_GL_START = `<!-- vpk-${ANATOMY_GL_RUNTIME_ID}:start -->`;
 export const ANATOMY_GL_END = `<!-- vpk-${ANATOMY_GL_RUNTIME_ID}:end -->`;
 export const ANATOMY_GL_NOTICE = "/* vpk anatomy-gl runtime · WebGL figures from anatomy-figures 0.1.0 (MIT, Copyright (c) 2026 Ryan, github.com/wheresryan22/anatomy-figures), vendored unmodified · see scripts/anatomy-gl/NOTICE.md in the vpk-html skill */";
 
-const line = pct => `color-mix(in srgb, var(--ill-line) ${pct}%, var(--paper))`;
-// upstream token → vpk token, per theme. Upstream's shade-0…3 run darkest to lightest below the face; the iso kit's sides
-// are tone 1 (near) and tone 2 (far) in light; in dark they step from tone 1 down to the raised surface under a tone-2 top, all
-// above the page, as the anatomy hero's dark sides do (anatomy/tokens.mjs; illustrations.md § 4).
-const SHARED = {
+// The vendor accepts a per-theme options object. Foundations handles the
+// theme on the document root, so both mounts use the same role bindings.
+const bindings = Object.freeze({
 	"--anatomy-card": "var(--paper)",
 	"--anatomy-paper": "var(--paper)",
 	"--anatomy-page": "var(--surface-sunken)",
 	"--anatomy-hi": "var(--ill-line)",
-	"--anatomy-mid": line(60),
-	"--anatomy-lo": line(38),
-	"--anatomy-faint": line(20),
+	"--anatomy-mid": "var(--ill-edge)",
+	"--anatomy-lo": "var(--ill-crease)",
+	"--anatomy-faint": "var(--ill-faint)",
 	"--anatomy-lit": "var(--ill-accent)",
-	"--anatomy-lit-top": ACCENT_FACES.top,
-	"--anatomy-lit-shade": ACCENT_FACES.light,
+	"--anatomy-lit-top": "var(--ill-accent)",
 	"--anatomy-text": "var(--ink)",
 	"--anatomy-strong": "var(--headline)",
 	"--anatomy-muted": "var(--muted-text)",
 	"--anatomy-mono": "var(--font-mono)",
-};
-export const ANATOMY_GL_TOKENS = Object.freeze({
-	light: Object.freeze({
-		...SHARED,
-		"--anatomy-face": "var(--surface-raised)",
-		"--anatomy-top": "var(--surface-raised)",
-		"--anatomy-shade-0": "var(--ill-tone2)",
-		"--anatomy-shade-1": "color-mix(in srgb, var(--ill-tone2) 50%, var(--ill-tone1))",
-		"--anatomy-shade-2": "var(--ill-tone1)",
-		"--anatomy-shade-3": "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))",
-	}),
-	dark: Object.freeze({
-		...SHARED,
-		"--anatomy-face": "var(--ill-tone1)",
-		"--anatomy-top": "var(--ill-tone2)",
-		"--anatomy-shade-0": "var(--surface-raised)",
-		"--anatomy-shade-1": "color-mix(in srgb, var(--ill-tone1) 25%, var(--surface-raised))",
-		"--anatomy-shade-2": "color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised))",
-		"--anatomy-shade-3": "var(--ill-tone1)",
-		// The lit part's shaded side takes the iso accent's dark near side, a step below the accent top (iso/palette.mjs).
-		"--anatomy-lit-shade": DARK_ACCENT_OVERRIDES["accent-face"],
-	}),
+	...Object.fromEntries(["face", "top", "shade-0", "shade-1", "shade-2", "shade-3", "lit-shade"]
+		.map(role => ["--anatomy-" + role, "var(--ill-gl-" + role + ")"])),
 });
+export const ANATOMY_GL_TOKENS = Object.freeze({ light: bindings, dark: bindings });
 
 const escapeText = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escapeAttr = text => escapeText(text).replace(/"/g, "&quot;");
@@ -76,12 +52,12 @@ const escapeAttr = text => escapeText(text).replace(/"/g, "&quot;");
 // The reserve is a light-DOM box at the figure's own ratio plus upstream's plate padding: it holds the plate's height until the
 // figure first mounts (a shadow root hides light children), so lazily mounting a figure above the reader never moves the page.
 const PLATE_CSS = `.vpk-anatomy-gl-plate { display: block !important; margin: 0; text-align: start !important; }
-.vpk-anatomy-gl-frame { border: 1px solid var(--rule); background: var(--paper); }
+.vpk-anatomy-gl-frame { border: var(--stroke-rule) solid var(--rule); background: var(--paper); }
 .vpk-anatomy-gl-host { display: block; width: 100%; min-height: 320px; }
-.vpk-anatomy-gl-reserve { box-sizing: content-box; padding: 52px 24px; }
-@media (max-width: 560px) { .vpk-anatomy-gl-reserve { padding: 48px 12px 70px; } }
+.vpk-anatomy-gl-reserve { box-sizing: content-box; padding: var(--space-52) var(--space-24); }
+@media (max-width: 560px) { .vpk-anatomy-gl-reserve { padding: var(--space-48) var(--space-12) var(--space-70); } }
 .vpk-anatomy-gl-plate > figcaption { max-width: 72ch; text-align: left; }`;
-export const anatomyGlStyleTag = () => `<style data-vpk-anatomy-gl-css>\n${ACCENT_TOKENS_CSS}\n${PLATE_CSS}\n</style>`;
+export const anatomyGlStyleTag = () => `<style data-vpk-anatomy-gl-css>\n${PLATE_CSS}\n</style>`;
 
 // The lit part's outline is hover only (as on an iso part): upstream strokes a lit solid's edge in --anatomy-lit at rest
 // (.iso-solid[data-lit] > .iso-edge, (0,3,0)). This sheet, adopted into each figure's shadow root, gives that edge back its own
@@ -100,10 +76,10 @@ export const ANATOMY_GL_LIT_CSS = [
 // The stage keeps upstream's 24px sides, its per-figure margins and its 52px top; wider plates keep upstream's placement.
 const NARROW = ".iso-plate[data-narrow]";
 export const ANATOMY_GL_CORNER_CSS = [
-	".iso-plate-corner { font-size: 11px; }",
-	`${NARROW} { display: grid; grid-template: "fig title" auto ". ." 10px "stage stage" auto ". ." 10px "hint hint" auto "readout readout" auto / minmax(0, 1fr) auto; gap: 4px 24px; padding: 18px 24px; }`,
+	".iso-plate-corner { font-size: var(--size-caption); }",
+	`${NARROW} { display: grid; grid-template: "fig title" auto ". ." 10px "stage stage" auto ". ." 10px "hint hint" auto "readout readout" auto / minmax(0, 1fr) auto; gap: var(--space-4) var(--space-24); padding: var(--space-18) var(--space-24); }`,
 	`${NARROW} .iso-plate-corners { display: contents; }`,
-	`${NARROW} .iso-plate-corner { position: static; line-height: 1.4; }`,
+	`${NARROW} .iso-plate-corner { position: static; line-height: var(--leading-meta); }`,
 	`${NARROW} .iso-plate-corner[data-corner="fig"] { grid-area: fig; }`,
 	`${NARROW} .iso-plate-corner[data-corner="title"] { grid-area: title; justify-self: end; text-align: end; }`,
 	`${NARROW} .iso-plate-corner[data-corner="hint"] { grid-area: hint; white-space: normal; }`,

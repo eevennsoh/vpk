@@ -13,7 +13,7 @@ Inputs
 - Rubric (rubric.md), the only contract you grade against: {RUBRIC}
 
 Do this in order
-1. Open the artifact headless at {VIEWPORT} (the scenario viewport from evals.json, else 1440×900) and at 390×844, light and dark, in each mode: Page, Slides, X Threads, Video. Record every console error and network request.
+1. Open the artifact headless at {VIEWPORT} (the scenario viewport from evals.json, else 1440×900) and at 390×844, light and dark, in Page, Slides and Video. Check X Threads only for an explicit --twitter request. Otherwise verify its control is absent. Record every console error and network request.
 2. Read the material and any reference before the author’s frames. For each step figure, check every label and value against the material; for a hero, write down what production shows at each time.
 3. Compare each figure with its material or reference, then (for a hero) crop one surface of each kind at native scale. Name every difference with its step or time and position.
 4. Read each step in Slides on its own: does it make sense without the previous one? Check print shows every step with its own still and no notes. For a hero, read the behaviour tests and note whether any scrolls the page with the wheel or only calls seek().

@@ -10,23 +10,25 @@ This is the required figure grammar for generated vpk-html SVGs. It applies to d
 
 Use tokens only. Raw hex, rgb, hsl, and named decorative colors are rejected in figure paint attributes because they cannot invert under `data-theme="dark"`.
 
-| Figure role | Token | Faithful light value |
-|---|---|---|
-| Focal element | `--focal` | `#000000` |
-| Primary linework | `--ill-line` | `#333333` |
-| Secondary label | `--ill-ink50` | `#636363` |
-| Guide / axis | `--ill-guide` | `#bababa` |
-| Dashed guide | `--ill-guide-dashed` | `#d3d3d3` |
-| Frame | `--ill-frame` | `#c9c9c9` |
-| Primary fill | `--ill-fill` / `--ill-tone2` | `#eaeaea` |
-| Alternate fill | `--ill-fill-alt` / `--ill-tone1` | `#f6f6f6` |
-| Deep tone | `--ill-tone3` | `#d3d3d3` |
+Read current light and dark values in [Foundations](../foundations.html#fd-colors). Keep SVG paint attributes bound to those roles.
+
+| Figure role | Token |
+|---|---|
+| Focal element | `--focal` |
+| Primary linework | `--ill-line` |
+| Secondary label | `--ill-ink50` |
+| Guide / axis | `--ill-guide` |
+| Dashed guide | `--ill-guide-dashed` |
+| Frame | `--ill-frame` |
+| Primary fill | `--ill-fill` / `--ill-tone2` |
+| Alternate fill | `--ill-fill-alt` / `--ill-tone1` |
+| Deep tone | `--ill-tone3` |
 
 Allowed color values in SVG paint/style fields:
 
 - `none`, `transparent`, `currentColor`, `inherit`
 - `var(--allowed-figure-token)`
-- `color-mix(in srgb, var(--allowed-figure-token) N%, transparent)`
+- Shared illustration paint recipes from `scripts/iso/palette.mjs`
 
 Forbidden in SVGs:
 
@@ -82,7 +84,7 @@ One contract for every SVG that uses `<animate>`, `<animateTransform>`, `<animat
    Use `data-vpk-smil-arm` only when every element shares one begin and the
    stagger is baked into `keyTimes`. Arming an offset-mode figure would hold
    only its offset-0 elements at their start pose.
-5. Base attributes are the final pose, so static, PDF and reduced-motion renders show the assembled figure.
+5. Base attributes are the final pose, so static and reduced-motion renders show the assembled figure.
 6. Animate `transform` only with `<animateTransform>`: `<animate attributeName="transform">` → `<animateTransform type="translate|scale|rotate|skewX|skewY">`, because Chromium ignores the first.
 7. No infinite repeats (`repeatCount`/`repeatDur="indefinite"`): WCAG 2.2.2 would need a pause control. Use a finite repeat.
 8. SMIL paint values (`fill`, `stroke`, `stop-color`, `color`, `flood-color`, `lighting-color` animations: every `values` item and `from`/`to`/`by`) use the grayscale figure tokens.

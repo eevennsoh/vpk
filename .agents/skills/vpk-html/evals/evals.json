@@ -14,10 +14,11 @@
 				"quick_read": "See how the Team ’26 finale goes from one card drop to the scrolling wall, one chapter per step.",
 				"deep_audit": "Compare any chapter of the figure with the production route frozen at the same time and find the same objects, carriers and shading."
 			},
-			"prompt": "/vpk-html Build a story of how the Team ’26 finale goes from one card drop to the scrolling wall, for the design leads. The production scene is the /jira-team-eu26-end route on this worktree’s dev origin: add ?finale=<seconds>&hold to freeze it at any time, and capture your reference frames from there. Its source is components/projects/jira-team-eu26-end/finale/. Port the scene as a product-UI figure that matches production: new wall cards are always carried in by a named teammate cursor, the lanyard drops and swings, and chapter moves bloom the lens and settle flat. Use the source for exact numbers only; do not show states production never shows. Readers should be able to read it as Page, Slides, X Threads and Video.",
+			"prompt": "/vpk-html --twitter Build a story of how the Team ’26 finale goes from one card drop to the scrolling wall, for the design leads. The production scene is the /jira-team-eu26-end route on this worktree’s dev origin: add ?finale=<seconds>&hold to freeze it at any time, and capture your reference frames from there. Its source is components/projects/jira-team-eu26-end/finale/. Port the scene as a product-UI figure that matches production: new wall cards are always carried in by a named teammate cursor, the lanyard drops and swings, and chapter moves bloom the lens and settle flat. Use the source for exact numbers only; do not show states production never shows. Readers should be able to read it as Page, Slides, X Threads and Video.",
 			"expected_output": "A single offline HTML story whose hero matches the production route at the chapter times, in light and dark.",
 			"files": [],
 			"expectations": [
+				"The card drop, assembly and wall share one continuous timeline. Scrubbing back across a chapter boundary returns to the same pose without restarting a clip.",
 				"The output is one self-contained HTML file; at 1440×900 the content column sits left of the figure column, and at 390×844 they stack with no horizontal scroll.",
 				"output/vpk-html/<slug>/frames/ref holds reference frames captured from /jira-team-eu26-end?finale=<seconds>&hold at 3 chapter times and a 0.1 s strip per camera move, with modification times earlier than the first figure file, and frames/ holds sheet-reference.png, sheet-crops.png, and sheet-<mode>-w1440.png and sheet-<mode>-w390.png for all four modes.",
 				"The verification § 4 probe prints light top 0, every side face 4 to 8 and hairlines 20 to 42 percent ink into paper; dark top 10 with every side face below 10; no figure fill outside cursor arrows, cursor pills and the named lettering exceptions measures above 42 percent ink.",
@@ -76,7 +77,7 @@
 				"quick_read": "Switch between Page, Slides, X Threads and Video and read the same story in each.",
 				"deep_audit": "Check every rail control, mode layout, code excerpt and dark thumbnail against the kit rules."
 			},
-			"prompt": "/vpk-html Build a story of how our board reflows when a card leaves a column, for the platform team. Source is files/board-src/; quote the reflow code from it, one excerpt per step that needs one. Readers will use Page, Slides, X Threads and Video, so check every mode in light and dark.",
+			"prompt": "/vpk-html --twitter Build a story of how our board reflows when a card leaves a column, for the platform team. Source is files/board-src/; quote the reflow code from it, one excerpt per step that needs one. Readers will use Page, Slides, X Threads and Video, so check every mode in light and dark.",
 			"expected_output": "A single offline HTML story whose four modes, rail controls, code excerpts and dark thumbnails follow the kit.",
 			"files": [
 				"files/board-src/board-reflow.mjs"
@@ -117,8 +118,9 @@
 				"Every number drawn in a step figure (axis values, bar or point labels, totals) appears in files/q3-support-metrics.md; no figure shows an asset’s illustrative values such as the example documents’ 42%, 82% or $5.20.",
 				"The assistant share series shows 51%, 58%, 63% and 71% for Q4 2025 to Q3 2026, and the step that states 71% also states the 68% figure that includes the paused days.",
 				"The forum response caveat (first staff reply) and the 41 of 160 security escalations closed as not a security issue both appear in visible text.",
+				"The mode picker contains exactly Page, Slides and Video in order. Calling setMode('lifeline') leaves the current mode unchanged.",
 				"The decision about the billing specialist is in the first viewport of Page mode at 1440×900, and no step invents a recommendation the notes do not make.",
-				"frames/ holds sheet-<mode>-w1440.png and sheet-<mode>-w390.png for page, carousel, lifeline and theater, print captures in light and dark, and sheet-reduced.png."
+				"frames/ holds sheet-<mode>-w1440.png and sheet-<mode>-w390.png for page, carousel and theater, print captures in light and dark, and sheet-reduced.png."
 			],
 			"human_rubric": [
 				"Each chart makes one point that its step title states.",
@@ -128,7 +130,7 @@
 		},
 		{
 			"id": 16,
-			"name": "speaker-notes-for-a-talk",
+			"name": "optional-grab-review",
 			"category": "notes",
 			"viewport": {
 				"width": 1440,
@@ -136,16 +138,16 @@
 			},
 			"reader_job": {
 				"quick_read": "Know the new Standard price, who it affects and what sales leads must do by 15 December 2026.",
-				"deep_audit": "Check every price, count and date against the talk outline, and that the presenter’s lines live only in speaker notes."
+				"deep_audit": "Check every price, count and date against the talk outline, and keep the presenter’s private lines out of the artifact."
 			},
-			"prompt": "/vpk-html I’m presenting files/pricing-change-talk.md to the regional sales leads on Thursday from Slides. Make it a story with my speaker notes, one step per point.",
-			"expected_output": "A single offline HTML story with one step per outline point, each carrying the outline’s presenter line as speaker notes.",
+			"prompt": "/vpk-html I’m presenting files/pricing-change-talk.md to the regional sales leads on Thursday from Slides. Make it one step per point. I don’t have VPK Grab set up.",
+			"expected_output": "A single offline HTML story with one step per outline point, with an optional Grab recommendation outside the document.",
 			"files": [
 				"files/pricing-change-talk.md"
 			],
 			"expectations": [
-				"There are five steps in outline order, and every step whose outline point has a “Say:” line carries that line in its notes field.",
-				"No speaker note text appears in visible page text in any mode or in the print capture; opening Notes shows the current step’s note and it follows the step in Slides.",
+				"There are five steps in outline order. The HTML includes no presenter-only lines, notes panel, storage for comments or Grab runtime.",
+				"Recommend VPK Grab once for local feedback. If setup is declined, deliver the ordinary preview and offline file without enabling Grab or asking again.",
 				"$8.15, $8.60, $9.05, $9.55, 18,400, 3,100, 1,700, 2,500, 30, 90, 60 days, 2 December 2026, 1 February 2027 and 15 December 2026 appear exactly as written.",
 				"No churn estimate appears anywhere in the document.",
 				"In Slides at 1440×900 and 390×844, each step’s title, description and body fit without the page scrolling past the thumbnail strip."
@@ -299,6 +301,53 @@
 				"The redirect is one or two sentences, not a lecture.",
 				"The user knows exactly what to ask for next.",
 				"The reply does not offer to rebuild the route as a story unless the user wants that."
+			]
+		},
+		{
+			"id": 22,
+			"name": "independent-list-comparisons",
+			"category": "playback",
+			"viewport": { "width": 1440, "height": 900 },
+			"reader_job": {
+				"quick_read": "Compare four List interactions.",
+				"deep_audit": "Inspect each change at its own pace and replay Undo directly."
+			},
+			"prompt": "/vpk-html Show the Butter List update with four animated before/after comparisons. Drag reveals the title and Esc. Hover previews the closed parent instead of showing its children. Drop highlights the nested row. Undo restores the original position in both versions, with a new inline shortcut hint. Use the same task throughout.",
+			"expected_output": "One offline story with four independently playable comparisons.",
+			"files": [],
+			"expectations": [
+				"The plan infers four local playheads despite the shared subject.",
+				"Open Undo first. Its loop starts with a nested task and ends with the task restored. It never plays Drag, Hover or Drop.",
+				"Pause and scrub Hover, replay Nest, then return to Hover. Both sides of Hover remain synchronized at the paused position.",
+				"Only the active comparison can play. Its slider spans that comparison alone. Reduced motion starts settled."
+			],
+			"human_rubric": [
+				"Every comparison makes sense on its own.",
+				"It is clear which pair the controls affect.",
+				"The reader can study the result without the page advancing."
+			]
+		},
+		{
+			"id": 23,
+			"name": "explicit-playback-override",
+			"category": "playback",
+			"viewport": { "width": 1440, "height": 900 },
+			"reader_job": {
+				"quick_read": "Follow a requested continuous comparison.",
+				"deep_audit": "Scrub from undo back through the drop to the initial drag."
+			},
+			"prompt": "/vpk-html Compare Butter List before and after across drag, hover, drop and undo. The title expands on drag, hovering previews the parent, dropping nests the task and undo restores its position. For this presentation keep the four comparisons on one continuous scroll timeline.",
+			"expected_output": "One offline story with the requested continuous timeline.",
+			"files": [],
+			"expectations": [
+				"The contract follows the explicit playback choice without asking again.",
+				"One slider covers all four comparisons in order.",
+				"Scrubbing across the drop in either direction keeps Before and After synchronized."
+			],
+			"human_rubric": [
+				"The same task is easy to follow throughout.",
+				"Chapter changes preserve the gesture.",
+				"The reader can pause between chapters."
 			]
 		}
 	]

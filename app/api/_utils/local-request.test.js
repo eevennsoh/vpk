@@ -9,7 +9,6 @@ const APP_API_DIR = path.join(__dirname, "..");
 
 // Every dev proxy adapter whose backend route is local-only (P0-1), with its write method.
 const GUARDED_ADAPTERS = [
-	["vpk-html/notes", "PUT", "/api/vpk-html/notes?page=assets/demos/demo.html"],
 	["vpk-html/publish-gist", "POST", "/api/vpk-html/publish-gist"],
 	["personal-graph/capture", "POST", "/api/personal-graph/capture"],
 	["personal-graph/ingest", "POST", "/api/personal-graph/ingest"],

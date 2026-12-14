@@ -263,7 +263,7 @@ export function auditSvg(svgSource, context = {}) {
 		boxes.push({ g, box, content });
 		// Sentence case: a label of four or more letters with no lowercase letter is shouting (short acronyms such as "API" pass).
 		if ((content.match(/\p{L}/gu) ?? []).length >= 4 && content === content.toUpperCase()) push("A8", `label "${content}" is all capitals; write it in sentence case`);
-		if (!/Geist Mono/i.test(attr(text, "font-family") ?? "")) push("A8", `label "${content}" is not set in Geist Mono`);
+		if (attr(text, "font-family") !== preset.label.family) push("A8", `label "${content}" is not set in Geist Mono`);
 		if (size < 10 || size > 12) push("A8", `label "${content}" font-size ${size} is outside 10–12`);
 		if (convexOverlap(boxPolygon(box), sceneHull)) push("A7", `label "${content}" overlaps the figure (labels sit outside the scene)`);
 	}

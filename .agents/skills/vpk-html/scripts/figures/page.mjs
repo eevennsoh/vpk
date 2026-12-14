@@ -72,19 +72,19 @@ const PAGE_CSS = `* { box-sizing: border-box; margin: 0; padding: 0; }
 html {
 \tbackground: var(--paper-background);
 \tcolor: var(--ink);
-\tfont-family: "Geist Mono Numeric", var(--font-body);
-\tline-height: 1.6;
+\tfont-family: var(--font-reading);
+\tline-height: var(--leading-copy);
 }
 
 body {
 \tbackground: var(--paper-background);
 \tmin-height: 100vh;
-\tpadding: clamp(24px, 5vw, 56px);
+\tpadding: round(nearest, clamp(var(--space-24), 5vw, var(--space-56)), var(--space-2));
 }
 
 main {
 \tdisplay: grid;
-\tgap: 24px;
+\tgap: var(--space-24);
 \tmargin: 0 auto;
 \tmax-width: 1080px;
 }
@@ -92,7 +92,7 @@ main {
 .eyebrow {
 \tcolor: var(--muted-text);
 \tfont-family: var(--font-body);
-\tfont-size: 13px;
+\tfont-size: var(--size-label);
 \tletter-spacing: 0;
 \ttext-transform: none;
 }
@@ -100,24 +100,24 @@ main {
 h1 {
 \tcolor: var(--headline);
 \tfont-family: var(--font-display);
-\tfont-size: 36px;
-\tfont-weight: 500;
+\tfont-size: var(--size-title);
+\tfont-weight: var(--weight-medium);
 \tletter-spacing: 0;
-\tline-height: 1.14;
+\tline-height: var(--leading-title);
 }
 
 .summary {
 \tcolor: var(--muted-text);
-\tfont-size: 17px;
-\tline-height: 1.6;
+\tfont-size: var(--size-summary);
+\tline-height: var(--leading-copy);
 \tmax-width: 64ch;
 }
 
 .figure-frame {
 \tbackground: var(--paper);
-\tborder: 1px solid var(--rule);
-\tborder-radius: 6px;
-\tpadding: clamp(18px, 4vw, 36px);
+\tborder: var(--stroke-rule) solid var(--rule);
+\tborder-radius: var(--radius-tooltip);
+\tpadding: round(nearest, clamp(var(--space-18), 4vw, var(--space-36)), var(--space-2));
 }
 
 svg[data-vpk-illustration] {
@@ -129,15 +129,15 @@ svg[data-vpk-illustration] {
 }
 
 .caption {
-\tborder-top: 1px solid var(--rule);
+\tborder-top: var(--stroke-rule) solid var(--rule);
 \tcolor: var(--muted-text);
-\tfont-size: 14px;
-\tmargin-top: 18px;
-\tpadding-top: 12px;
+\tfont-size: var(--size-body);
+\tmargin-top: var(--space-18);
+\tpadding-top: var(--space-12);
 }
 
 @media print {
-\tbody { background: var(--paper); padding: 18mm; }
+\tbody { background: var(--paper); padding: var(--space-print); }
 \t.figure-frame { break-inside: avoid; }
 }`;
 

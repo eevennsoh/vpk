@@ -15,11 +15,11 @@ Every colour is a token: [production § Tokens](production.md#tokens) says where
 | --- | --- |
 | Page | `--paper-background`; prose `--body-text`, headings `--ink` |
 | Figure page (from 1024px) | `--surface-raised`, radius 14px, padding 18px 22px |
-| Ring (figure page, code card) | `box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent)`; no border, no drop shadow |
-| Accent | `--ill-accent` (ADS orange): in the figure on the subject only; outside it only the current-state marks, the code accent, Generate video and the scrollbar thumb. `buildStory()` inlines `ACCENT_TOKENS_CSS` from `scripts/iso/accent.mjs` once |
+| Ring (figure page, code card) | `box-shadow: var(--figure-ring)`; no border, no drop shadow |
+| Accent | Use `--ill-accent` for the focal mark, checked items, key actions and playheads. Follow the [state palette](../design.md#interface-states) for text, previews, feedback and focus. |
 | Faces, edges, ground shadows | [figure fidelity](figure-fidelity.md) § 3 |
 | Dark theme | the same tokens resolve dark; never ship a second palette |
-| Page scrollbar | thumb `--ill-accent`, track `--paper-background`, `scrollbar-width: thin` |
+| Page scrollbar | thumb `--neutral-muted`, track `--paper-background`, `scrollbar-width: thin` |
 
 | Wrong | Right | The tell |
 | --- | --- | --- |
@@ -37,8 +37,8 @@ A hero only. Draw a faint grid on the ground plane, project it through the live 
 | Property | Value |
 | --- | --- |
 | Cell | 100 plan units; every 4th line is major; plane at z −12 |
-| Minor stroke | `--eu26-ground: color-mix(in srgb, var(--ink) 8%, var(--paper))` |
-| Major stroke | `--eu26-ground-major: color-mix(in srgb, var(--ink) 15%, var(--paper))` |
+| Minor stroke | `--eu26-ground: var(--ill-grid)` |
+| Major stroke | `--eu26-ground-major: var(--ill-grid-major)` |
 | Width | 0.6, `vector-effect: non-scaling-stroke` |
 | Fade | radial gradient stops opacity 1 at 0, 0.8 at 0.32, 0 at 0.78, in a `maskContentUnits="objectBoundingBox"` mask |
 | Order | first child after `<defs>`, behind the shadows and every part; `aria-hidden="true"`, `pointer-events="none"` |
@@ -66,6 +66,7 @@ From 1024px the page has two columns: reading left, figure page pinned right. Be
 | Shot framing | fixed aspect; when the figure page is narrower, widen the frame up to 1.3× instead of cropping the subject |
 | Text and scroll | text never animates and changes at chapter boundaries while the figure scrubs; native scrolling is never intercepted |
 | Poster frame | each chapter’s poster is the figure at that step’s `time`; under reduced motion and in X Threads the figure snaps to the nearer chapter’s poster, and thumbnails show the same frame |
+| Chapter previews | Page, Slides and Video share an 8:5 image area tinted with 4% ink and a 9% inset line. Page and Video use 10px of image padding inside a 272px floating card with 8px outer padding and a 10px caption gap. Slides uses 6px of image padding and 6px around each caption. |
 
 Measure the reading line beside or above the stage; never assume it. Tests assert `story.getState().readingLine`.
 
@@ -83,29 +84,32 @@ readingLine = beside ? stickyTop + (viewport - stickyTop) * 0.4 : Math.min(viewp
 
 ## 5. Reading controls live in the rail column
 
-Above 760px the controls are a vertical stack of 44px buttons with 15px icons pinned above the chapter ticks: the four modes, a 1px rule, then the tools group (Sources when `sourcesHref` is set, the four document actions, theme). Download and Publish are hidden until the document is served, so the stack’s height changes with the host. The page has no header bar. At 760px and below the controls take two rows at the top, the tools above the modes.
+Keep Share 2px below Theme on desktop and beside it on compact screens. Its menu lists Download HTML first and Generate MP4 second when available. Leave space beside the slide strip and video controls.
 
 | Part | Value |
 | --- | --- |
-| Button box | 44 × 44px, radius 6px, `--muted-text`; pressed or hover `--ink` on `--surface-sunken` |
-| Icon | 15 × 15px, the same box as the rail’s Frames button |
+| Button box | Modes, Theme and Share use 44 × 44px circles. Use `--neutral-muted` at rest and `--neutral-ink` on `--neutral-hover` for hover. A selected mode keeps `--neutral-on-solid` over `--neutral-solid`, `--neutral-selected-hover` or `--neutral-selected-pressed`. |
+| Icon | 15 × 15px, the same box as the rail’s theme button |
 | Stack | `position: fixed`, top 16px, right `calc(var(--story-dock-right) + 3px)` so every icon shares the tick centre line; gap 2px; tools group `margin-block-start: 6px; padding-block-start: 6px; border-block-start: 1px solid var(--rule)` |
-| Rail | fixed, right 16px, 64px wide, 96px page reserve (0 in Slides and Video below 1024px); at 760px and below right 10px, 48px wide, 60px reserve, top `calc(var(--story-bar-height) + 12px)` |
-| Rail top above 760px | `--story-dock-top: calc(16px + var(--story-tools-block) + 24px)`: `story-timeline.js` measures the stack’s height into `--story-tools-block`, so the first tick always starts 24px below the last visible button; the fallback before measuring assumes 8 buttons (`story-timeline.css:673`) |
+| Rail | fixed, right 16px, 64px wide, 96px page reserve (0 in Slides and Video below 1024px). At 760px and below use right 10px, 48px wide and 60px reserve. |
+| Vertical alignment | Centre the first and last tick around the viewport midpoint. Pin the theme action at the bottom. Extra controls can reduce tick spacing to prevent overlap, but never shift the midpoint. |
 | Ticks | 1px strokes on one right anchor; 20px gap target; one tick per chapter; the current tick turns orange in place |
 | Proximity wave | 20px engagement zone plus 26px approach; ticks grow to 32px at the peak; spring stiffness 260, damping 22, mass 0.55 |
 
 Tooltips follow VPK’s Tooltip (`components/ui/tooltip.tsx`): `--accent` background, inverse text, 6px radius, 12/16 type, 6px 12px padding, no border.
-They open 4px left of the rail (below it in the 760px row): 150ms ease-out-practical in with an 8px slide, 100ms ease-in out, no open delay. Name the trigger per [accessibility](accessibility.md#name-icon-buttons-with-aria-label-and-show-the-tooltip-from-data-tip).
+They open 4px left of the rail (below it in the 760px row). Pointer entrance uses `--vpk-dur-pop` (150ms), exit uses `--vpk-dur-slide-out` (120ms), both on `--vpk-ui-out` with 8px travel and no opening delay. Keyboard focus is immediate. A tooltip reached within the 120ms continuity window also opens immediately. See the generated [Motion reference](../design.md#component-motion-recipes). Name the trigger per [accessibility](accessibility.md#name-icon-buttons-with-aria-label-and-show-the-tooltip-from-data-tip).
 
 ```css
-/* values only; the kit's selector is body[data-vpk-layout="story"] …; source story-timeline.css:719-751 */
-body[data-vpk-layout="story"] { --vpk-tip-enter: 150ms cubic-bezier(0.4, 1, 0.6, 1); --vpk-tip-exit: 100ms cubic-bezier(0.6, 0, 0.8, 0.6); }
+/* Values use the shared motion registry. The runtime lives in story-timeline.css. */
 [data-tip] { position: relative; }
-[data-tip]::after { content: attr(data-tip); position: absolute; inset-inline-end: calc(100% + 4px); inset-block-start: 50%; inline-size: max-content; max-inline-size: 320px; padding: 6px 12px; border-radius: 6px; background: var(--accent); color: var(--inverse-text); font: 400 12px/16px var(--font-body); pointer-events: none; opacity: 0; translate: 8px -50%; transition: opacity var(--vpk-tip-exit), translate var(--vpk-tip-exit); }
+[data-tip]::after { content: attr(data-tip); position: absolute; inset-inline-end: calc(100% + 4px); inset-block-start: 50%; inline-size: max-content; max-inline-size: 320px; padding: 6px 12px; border-radius: 6px; background: var(--accent); color: var(--inverse-text); font: 400 12px/16px var(--font-body); pointer-events: none; opacity: 0; translate: 8px -50%; transition: opacity var(--vpk-dur-slide-out) var(--vpk-ui-out), translate var(--vpk-dur-slide-out) var(--vpk-ui-out); }
 /* :has(:focus-visible) serves the wrapper case: the theme toggle's data-tip sits on a div around its button */
-[data-tip]:is(:hover, :focus-visible, :has(:focus-visible))::after { opacity: 1; translate: 0 -50%; transition: opacity var(--vpk-tip-enter), translate var(--vpk-tip-enter); }
-[data-expanded="true"] [data-tip]::after { display: none; } /* no tips over the open Frames tray */
+[data-tip]:is(:focus-visible, :has(:focus-visible))::after { opacity: 1; translate: 0 -50%; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+	[data-tip]:hover::after { opacity: 1; translate: 0 -50%; transition: opacity var(--vpk-dur-pop) var(--vpk-ui-out), translate var(--vpk-dur-pop) var(--vpk-ui-out); }
+	[data-tip][data-tip-immediate="true"]:hover::after { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) { [data-tip]::after { transition: none; } }
 @media print { [data-tip]::after { display: none; } }
 ```
 
@@ -139,6 +143,7 @@ const code = codeBlock({ code: excerpt(source, 70, 81), lang: 'ts', file: path.b
 | Signs, comments | `--subtlest-text`, comments italic |
 | Card | `--surface-sunken`, radius 12px, the § 1 ring, 36px header with the linked file name and language |
 | Lines | 12px/1.7 Geist Mono, numbers in subtlest text, marked lines `color-mix(in oklab, var(--ill-accent) 14%, transparent)` with a 2px accent inset |
+| Marked line text | Use `--code-mark-accent` (40% illustration accent, 60% ink) for keywords and JSX literals. Use `--muted-text` for signs and comments on the tinted line. |
 | Caption | outside the card, one sentence, 12px muted, ending in a period |
 
 | Wrong | Right |

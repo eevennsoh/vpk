@@ -57,7 +57,7 @@
 // any number of layers. The classes exist only while SMIL plays or after it landed: a static, reduced-motion or print render
 // never gains one, and a landed or printed figure is the neutral art.
 
-import { ACCENT_FACES, ENTRY, NEUTRAL_LINES, REST_MOTION as R, SHADOW } from "./accent.mjs";
+import { ACCENT_FACES, ENTRY, REST_MOTION as R, SHADOW } from "./accent.mjs";
 import { DARK_ACCENT_OVERRIDES, DARK_CUT_OVERRIDES, DARK_INK_OVERRIDES, DARK_RECESS_OVERRIDES, DARK_TONE_OVERRIDES, DARK_TURNED_OVERRIDES, ISO_PRESET, TURNED_ACCENT } from "./palette.mjs";
 
 // The sine in-out curve, so the drift and the bob read as a slow pendulum (the 3D sway is a sine too).
@@ -80,7 +80,7 @@ const FOCAL_ON = '[data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [
 // A faceless part (a ring, a wire, a gap) has only its stroke to show the accent.
 const FACELESS = ':not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]))';
 const accentCss = [
-	`:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }`,
+	`:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }`,
 	`:where([data-vpk-engine="iso-kit"]) .is-active${FACELESS} > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }`,
 	`${FOCAL_ON} > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: ${ACCENT_FACES.edge}; }`,
 	`${FOCAL_ON} > [data-vpk-iso-role="dot"] { fill: ${ACCENT_FACES.edge}; }`,
@@ -123,7 +123,7 @@ const entryCss = [
 	...[["top", ACCENT_FACES.top], ["fill", ACCENT_FACES.light], ["shade", ACCENT_FACES.dark]].map(([role, fill]) => `${DROP} > [data-vpk-iso-role="${role}"] { fill: ${fill}; }`),
 	// A shadow on its top darkens the accent (SHADOW.RECEIVED_ACCENT), never grey on orange. Its line work stays neutral: the
 	// accent outline is hover only.
-	`${DROP} > [data-vpk-iso-received] { fill: ${SHADOW.RECEIVED_ACCENT}; }`,
+	`${DROP} > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }`,
 	`.vpk-iso-drop[data-vpk-iso-enter] > *${FACELESS} > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }`,
 	// A layer hands its accent back to the tone map over HANDOFF_MS, ACCENT_HOLD_MS after it starts (motion.mjs layerClassFrames).
 	`[data-vpk-iso-enter][class] [data-vpk-iso-part] > * { transition: fill ${ENTRY.HANDOFF_MS}ms var(--ease-out); }`,
@@ -147,66 +147,66 @@ const tourCss = [
 	// turned flank out-ranks the near side rule by its turned attribute and tone.
 	...[["fill", "accent-face"], ["shade", "accent-shade"]].map(([role, tone]) => `[data-theme="dark"] :is(${DROP}, ${ON}) > [data-vpk-iso-role="${role}"] { fill: ${DARK_ACCENT_OVERRIDES[tone]}; }`),
 	...turnedAccentCss(`:is(${DROP}, ${ON})[data-vpk-iso-turned]`),
-	`${ON} > [data-vpk-iso-received] { fill: ${SHADOW.RECEIVED_ACCENT}; }`,
-	`${ON}${FACELESS} > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }`,
+	`${ON} > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }`,
+	`${ON}${FACELESS} > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }`,
 	`${TOUR} [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }`,
-	`${TOUR}[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: 2; }`,
+	`${TOUR}[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: var(--stroke-focus); }`,
 	...FACES.map(([role, face]) => `${OFF} > [data-vpk-iso-role="${role}"] { fill: ${ISO_PRESET.tones[face]}; }`),
 	...FACES.filter(([, face]) => DARK_TONE_OVERRIDES[face]).map(([role, face]) => `[data-theme="dark"] ${OFF} > [data-vpk-iso-role="${role}"] { fill: ${DARK_TONE_OVERRIDES[face]}; }`),
-	`${OFF} > [data-vpk-iso-received] { fill: ${SHADOW.RECEIVED}; }`,
+	`${OFF} > [data-vpk-iso-received] { fill: var(--ill-shadow-top); }`,
 	`[data-theme="dark"] ${OFF} > [data-vpk-iso-received] { fill: ${SHADOW.DARK_RECEIVED}; }`,
-	`${OFF}${FACELESS} > [data-vpk-iso-role="edge"] { stroke: ${NEUTRAL_LINES.edge}; stroke-width: 1; }`,
+	`${OFF}${FACELESS} > [data-vpk-iso-role="edge"] { stroke: var(--ill-edge); stroke-width: var(--stroke-rule); }`,
 	`${TOUR} [data-vpk-iso-arrow-for][data-vpk-iso-accent]:not(.is-tour) > path { stroke: ${ISO_PRESET.edge}; fill: ${ISO_PRESET.edge}; }`,
 	`${TOUR} :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { visibility: hidden; }`,
 	`[data-vpk-iso-tour] [data-vpk-iso-part] > * { transition: fill ${ENTRY.TITLE_FADE_MS}ms var(--ease-out); }`,
 	...[1, 2].map(k => `@keyframes vpk-iso-tour-fade-${k} { from { color: var(--muted-text); } to { color: var(--ink); } }`),
 	...[1, 2].map(k => `.vpk-iso-tour__title[data-vpk-iso-tour-fade="${k}"] { animation: vpk-iso-tour-fade-${k} ${ENTRY.TITLE_FADE_MS}ms var(--ease-out) both; }`),
 	":where(.vpk-iso-tour__caption) { flex: 1 1 100%; min-width: 0; }",
-	":where(.vpk-iso-tour__title) { margin: 0; font: 500 13px/1.4 var(--font-sans, var(--font-body)); color: var(--ink); }",
-	":where(.vpk-iso-tour__text) { margin: 2px 0 0; max-width: 72ch; font: 13px/1.5 var(--font-body); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }",
-	":where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }",
-	":where(.vpk-iso-tour__go) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 12px/1.4 var(--font-mono); cursor: pointer; }",
+	":where(.vpk-iso-tour__title) { margin: 0; font: var(--weight-medium) var(--size-label)/var(--leading-meta) var(--font-sans); color: var(--ink); }",
+	":where(.vpk-iso-tour__text) { margin: var(--space-2) 0 0; max-width: 72ch; font: var(--size-label)/var(--leading-body) var(--font-body); color: var(--ill-caption); }",
+	":where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-2); border: var(--stroke-rule) solid var(--rule); border-radius: var(--radius-round); }",
+	":where(.vpk-iso-tour__go) { padding: var(--space-4) var(--space-12); border: 0; border-radius: var(--radius-round); background: none; color: var(--ink); font: var(--size-small)/var(--leading-meta) var(--font-mono); cursor: pointer; }",
 	":where(.vpk-iso-tour__go:hover) { background: var(--surface-sunken); }",
 	":where(.vpk-iso-tour__go[aria-disabled=\"true\"]) { color: var(--muted-text); background: none; cursor: default; }",
-	":where(.vpk-iso-tour__go:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }",
-	":where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--muted-text); }",
+	":where(.vpk-iso-tour__go:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-2); }",
+	":where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: var(--size-small)/var(--leading-meta) var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--muted-text); }",
 ].join("\n");
 
 export const ISO_CSS = `:where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso]) :where(path, line, polyline, polygon, ellipse, circle, rect) { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
-[data-vpk-iso-weight="2"] path { stroke-width: 2; }
+:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--vpk-dur-hover) var(--ease-out); }
+[data-vpk-iso-weight="2"] path { stroke-width: var(--stroke-focus); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: ${DARK_TONE_OVERRIDES.dark}; }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
 [data-theme="dark"] [data-vpk-iso-shadows] { fill: ${SHADOW.DARK_TONE}; }
 [data-theme="dark"] :where([data-vpk-iso-received]) { fill: ${SHADOW.DARK_RECEIVED}; }
 ${inkCss}
-svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: ${SHADOW.RECEIVED_ACCENT}; }
+svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }
 ${accentCss}
 ${entryCss}
 :where([data-vpk-engine="iso-kit"] .vpk-iso-stage) { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 4px; }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-4); }
 [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
 .vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
 .vpk-iso-plate > * { align-self: stretch; }
-:where(.vpk-iso-plate) { position: relative; color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate) { position: relative; color: var(--ill-caption); }
 :where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
-:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
-:where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
-:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-20); margin-top: var(--space-10); }
+:where(.vpk-iso-readout) { min-width: 9ch; font: var(--size-small)/var(--leading-meta) var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--ink); }
+:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: var(--space-10); font: var(--size-small)/var(--leading-meta) var(--font-mono); }
 :where(.vpk-iso-control input) { accent-color: var(--ink); }
 svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-fade]) { visibility: hidden; }
-:where(.vpk-iso-switch) { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
-:where(.vpk-iso-switch button) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted-text); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-switch) { display: inline-flex; padding: var(--space-2); border: var(--stroke-rule) solid var(--rule); border-radius: var(--radius-round); }
+:where(.vpk-iso-switch button) { padding: var(--space-4) var(--space-12); border: 0; border-radius: var(--radius-round); background: none; color: var(--muted-text); font: var(--size-small)/var(--leading-meta) var(--font-mono); cursor: pointer; }
 :where(.vpk-iso-switch button[aria-pressed="true"]) { background: var(--surface-sunken); color: var(--ink); }
-:where(.vpk-iso-switch button:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
-:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+:where(.vpk-iso-switch button:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-2); }
+:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }
 ${emphasisCss}
-:where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+:where(.vpk-iso-frame) { padding: var(--space-20) var(--space-16) var(--space-12); border: var(--stroke-rule) solid var(--rule); background: var(--paper); }
 .vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
 [data-vpk-iso].vpkh-lightbox__visual { width: min(var(--vpk-iso-w), 100% - 48px); }
-:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: var(--space-8); padding-top: var(--space-8); border-top: var(--stroke-rule) solid var(--rule); }
 @media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
 @media screen {
 [data-vpk-iso-fit] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { display: none; }
@@ -214,9 +214,9 @@ ${emphasisCss}
 [data-vpk-iso-fit] :is([data-vpk-iso-tag-disc], [data-vpk-iso-mark-disc]) { transform: scale(var(--vpk-iso-ftag)); transform-box: fill-box; transform-origin: center; }
 [data-vpk-iso-fit] [data-vpk-iso-mark-disc] { scale: 1.4545; }
 [data-vpk-iso-fit] > svg[data-vpk-iso] { width: var(--vpk-iso-fw); max-width: none; margin-inline: var(--vpk-iso-fx) 0; }
-[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
-.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: inherit !important; }
-.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; letter-spacing: 0; line-height: 1 !important; }
+[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-16); margin: var(--space-12) 0 0; padding: 0; list-style: none; font: var(--size-caption)/var(--leading-meta) var(--font-mono); letter-spacing: var(--tracking-label); }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: var(--space-6); font: inherit !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: var(--stroke-rule) solid currentColor; border-radius: var(--radius-circle); letter-spacing: 0; line-height: var(--leading-flat) !important; }
 }
 ${tourCss}
 ${restCss}

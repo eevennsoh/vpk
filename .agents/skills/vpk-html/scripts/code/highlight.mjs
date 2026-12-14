@@ -10,45 +10,25 @@ import { highlight } from './vendor/sugar-high/lib/index.js';
 const ALIASES = { ts: 'typescript', tsx: 'typescript', mts: 'typescript', js: 'javascript', jsx: 'javascript', mjs: 'javascript', sh: 'shell', bash: 'shell', zsh: 'shell', py: 'python', rs: 'rust', yml: 'yaml', md: 'markdown', txt: 'plaintext' };
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-// Every role routes through page tokens, so check-html sees no raw colour. The keyword orange is the figure accent mixed
-// half and half with ink: about #926817 on the light sunken surface (AA) and a pale orange on dark, so code and figures
-// share one hue without a second accent token. (ADS's own code keyword token is red, which would compete with it.)
-export const CODE_TOKENS_CSS = [
-	'/* code/highlight: paper syntax palette (one accent, stepped neutrals) */',
-	':root {',
-	'\t--code-accent: color-mix(in srgb, var(--ill-accent) 50%, var(--ink));',
-	'\t--sh-identifier: var(--ink);',
-	'\t--sh-keyword: var(--code-accent);',
-	'\t--sh-jsxliterals: var(--code-accent);',
-	'\t--sh-class: var(--ink);',
-	'\t--sh-entity: var(--ink);',
-	'\t--sh-property: var(--body-text);',
-	'\t--sh-string: var(--muted-text);',
-	'\t--sh-sign: var(--subtlest-text);',
-	'\t--sh-comment: var(--subtlest-text);',
-	'}',
-].join('\n');
-
 // The code figure: a sunken card with a 1px ring (no border), a file header row, numbered lines and an optional caption
 // outside the card. Scoped to .vpk-code so it never restyles a template's own <pre>.
-export const CODE_BLOCK_CSS = `${CODE_TOKENS_CSS}
-.vpk-code { display: block; inline-size: 100%; min-inline-size: 0; max-inline-size: 100%; margin: 24px 0 0; text-align: start; }
-.vpk-code-card { inline-size: 100%; min-inline-size: 0; max-inline-size: 100%; border-radius: 12px; background: var(--surface-sunken); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent); overflow: clip; }
-.vpk-code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 36px; padding: 0 14px; border-block-end: 1px solid color-mix(in oklab, var(--ink) 7%, transparent); color: var(--muted-text); font: 11px/1.4 var(--font-mono); }
+export const CODE_BLOCK_CSS = `.vpk-code { display: block; inline-size: 100%; min-inline-size: 0; max-inline-size: 100%; margin: var(--space-24) 0 0; text-align: start; }
+.vpk-code-card { inline-size: 100%; min-inline-size: 0; max-inline-size: 100%; border-radius: var(--radius-card); background: var(--surface-sunken); box-shadow: var(--figure-ring); overflow: clip; }
+.vpk-code-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-block-size: 36px; padding: 0 var(--space-14); border-block-end: var(--stroke-rule) solid var(--figure-edge); color: var(--muted-text); font: var(--type-code-header); }
 .vpk-code-head a { color: inherit; text-decoration: none; }
 .vpk-code-head a:hover { color: var(--ink); }
 .vpk-code-lang { color: var(--subtlest-text); }
-.vpk-code pre { display: block; inline-size: 100%; max-inline-size: 100%; box-sizing: border-box; margin: 0; padding: 12px 0; text-align: start; white-space: normal; overflow-x: auto; background: transparent; border: 0; font: 12px/1.7 var(--font-mono); tab-size: 2; }
+.vpk-code pre { display: block; inline-size: 100%; max-inline-size: 100%; box-sizing: border-box; margin: 0; padding: var(--space-12) 0; text-align: start; white-space: normal; overflow-x: auto; background: transparent; border: 0; font: var(--type-code); tab-size: 2; }
 .vpk-code code { display: block; inline-size: max-content; min-inline-size: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; counter-reset: vpk-line var(--vpk-code-start, 0); }
 /* Geist Mono draws === and => as joined glyphs; code shows the characters as typed. After the font shorthand, which resets ligatures. */
 .vpk-code code, .vpk-code code * { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
-.vpk-code .sh__line { display: block; padding-inline: 14px 18px; white-space: pre; }
-.vpk-code .sh__line::before { counter-increment: vpk-line; content: counter(vpk-line); display: inline-block; inline-size: 3ch; margin-inline-end: 14px; color: var(--subtlest-text); text-align: end; opacity: .7; user-select: none; }
-.vpk-code .sh__line[data-mark] { background: color-mix(in oklab, var(--ill-accent) 14%, transparent); box-shadow: inset 2px 0 var(--ill-accent); }
+.vpk-code .sh__line { display: block; padding-inline: var(--space-14) var(--space-18); white-space: pre; }
+.vpk-code .sh__line::before { counter-increment: vpk-line; content: counter(vpk-line); display: inline-block; inline-size: 3ch; margin-inline-end: var(--space-14); color: var(--subtlest-text); text-align: end; opacity: var(--opacity-line-number); user-select: none; }
+.vpk-code .sh__line[data-mark] { background: var(--code-highlight); box-shadow: inset var(--stroke-focus) 0 var(--ill-accent); }
 .vpk-code .sh__token--comment { font-style: italic; }
-.vpk-code .sh__token--keyword { font-weight: 500; }
-figure.vpk-code > figcaption { margin: 10px 0 0; padding: 0; text-align: start; max-inline-size: none; color: var(--muted-text); font-size: 12px; line-height: 1.5; }
-@media print { .vpk-code-card { box-shadow: none; border: 1px solid var(--rule); } }`;
+.vpk-code .sh__token--keyword { font-weight: var(--weight-medium); }
+figure.vpk-code > figcaption { margin: var(--space-10) 0 0; padding: 0; text-align: start; max-inline-size: none; color: var(--muted-text); font-size: var(--size-small); line-height: var(--leading-body); }
+@media print { .vpk-code-card { box-shadow: none; border: var(--stroke-rule) solid var(--rule); } }`;
 
 /**
  * Render one code excerpt as a static figure.
@@ -59,7 +39,12 @@ export function codeBlock({ code, lang = 'ts', file = '', href = '', start = 1, 
 	const marked = new Set(mark);
 	const body = highlight(String(code).replace(/\s+$/, ''), { lang: ALIASES[lang] || lang })
 		.split(/\n?(?=<span class="sh__line)/)
-		.map((line, index) => marked.has(start + index) ? line.replace('<span class="sh__line"', '<span class="sh__line" data-mark') : line)
+		.map((line, index) => {
+			if (!marked.has(start + index)) return line;
+			return line.replace('<span class="sh__line"', '<span class="sh__line" data-mark')
+				.replace(/style="color:var\(--sh-(?:keyword|jsxliterals)\)"/g, 'style="color:var(--code-mark-accent)"')
+				.replace(/style="color:var\(--sh-(?:comment|sign)\)"/g, 'style="color:var(--muted-text)"');
+		})
 		.join('');
 	const name = file ? (href ? `<a href="${escape(href)}">${escape(file)} <span aria-hidden="true">↗</span></a>` : `<span>${escape(file)}</span>`) : '<span></span>';
 	const label = file ? `${file}, lines ${start} to ${start + String(code).replace(/\s+$/, '').split('\n').length - 1}` : 'Code excerpt';

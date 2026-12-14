@@ -17,15 +17,14 @@ const duration = 34;
 const playbackRate = 1.7;
 const durationSeconds = 20;
 const stateTimes = [0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, duration];
-const thumb = index => `#story-player-controls [data-story-state-index="${index}"]`;
-const action = name => `#story-player-controls [data-timeline-action="${name}"]`;
+const thumb = index => `#story-player-controls [data-story-slide-index="${index}"]`;
 
-const scenario = body => evaluate(`(async () => {
+const scenario = (body, mode = 'page') => evaluate(`(async () => {
 	const explorer = window.__vpkStoryPlayer;
 	const hero = document.querySelector('[data-vpk-figure="eu26-hero"]');
 	const controls = document.querySelector('#story-player-controls');
 	const timeline = document.querySelector('#story-player-timeline');
-	const thumbs = [...controls.querySelectorAll('[data-story-state-index]')];
+	const thumbs = [...controls.querySelectorAll('[data-story-slide-index]')];
 	const stateTimes = ${JSON.stringify(stateTimes)};
 	const duration = explorer.getState().duration;
 	const playbackRate = explorer.getState().playbackRate;
@@ -38,7 +37,7 @@ const scenario = body => evaluate(`(async () => {
 			if (condition()) return;
 			await wait(16);
 		}
-		throw new Error(message + ': ' + JSON.stringify({ state: explorer.getState(), focusedIndex: document.activeElement?.dataset?.storyStateIndex, hovered: thumbs.filter(button => button.matches(':hover')).map(button => Number(button.dataset.storyStateIndex)) }));
+		throw new Error(message + ': ' + JSON.stringify({ state: explorer.getState(), focusedIndex: document.activeElement?.dataset?.storySlideIndex, hovered: thumbs.filter(button => button.matches(':hover')).map(button => Number(button.dataset.storySlideIndex)) }));
 	};
 	const settled = async index => until(() => {
 		const state = explorer.getState();
@@ -88,17 +87,19 @@ const scenario = body => evaluate(`(async () => {
 			return [{ id: cursor.dataset.eu26Cursor, point: { x: point.x, y: point.y }, local: { x: local.x, y: local.y }, rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height } }];
 		});
 	};
-	const selected = () => thumbs.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => Number(button.dataset.storyStateIndex));
+	const selected = () => thumbs.filter(button => button.getAttribute('aria-current') === 'step').map(button => Number(button.dataset.storySlideIndex));
+	const pointerSelect = index => document.querySelector('#story-chapters [data-story-jump="' + index + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 	const showFrame = index => {
-		const list = controls.querySelector('.story-dock-filmstrip');
+		const list = controls.querySelector('.story-slide-carousel');
 		const frame = thumbs[index].getBoundingClientRect(), viewport = list.getBoundingClientRect();
-		list.scrollTop += frame.top - viewport.top - (list.clientHeight - frame.height) / 2;
+		list.scrollLeft += frame.left - viewport.left - (list.clientWidth - frame.width) / 2;
 	};
-	window.__vpkStory?.setMode('lifeline');
-	if (window.__vpkStoryTimeline && !window.__vpkStoryTimeline.getState().expanded) { window.__vpkStoryTimeline.setExpanded(true); await wait(220); }
+	window.__vpkStory?.setMode(${JSON.stringify(mode)});
 	window.__vpkStory?.suspendFollowing();
 	${body}
 })()`);
+
+const slides = body => scenario(body, 'carousel');
 
 test('the offline EU26 explorer renders and controls one detailed animation', { timeout: 180000 }, async t => {
 	run('set', 'viewport', '1440', '900');
@@ -107,7 +108,7 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 	run('wait', '--fn', 'Boolean(window.__vpkStoryPlayer)');
 	try {
 		await t.test('one detailed hero and twelve actual visual thumbnails', () => {
-			const result = scenario(`
+			const result = slides(`
 				const thumbnailSvgs = thumbs.map(button => button.querySelector('.story-state-thumb > svg'));
 				return {
 					heroes: document.querySelectorAll('[data-vpk-figure="eu26-hero"]').length,
@@ -126,7 +127,7 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 						return rect.width > 0 && rect.height > 0 && getComputedStyle(part).opacity !== '0';
 					})),
 					distinctVisuals: new Set(thumbnailSvgs.map(svg => visual(svg))).size,
-					range: timeline.type === 'range' && Number(timeline.min) === 0 && Number(timeline.max) === durationSeconds,
+					range: timeline.type === 'range' && Number(timeline.min) === 0 && Number(timeline.max) === stateTimes.length - 1,
 					duration: explorer.getState().duration, playbackRate, durationSeconds
 				};
 			`);
@@ -223,9 +224,19 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 				const read = () => [...hero.querySelectorAll('[data-anim]')].filter(el => el.closest('[data-part]')?.style.display !== 'none').map(el => (el.getAttribute('transform') || '') + (el.getAttribute('width') || '') + (el.getAttribute('y') || '') + (el.getAttribute('stroke-dasharray') || '') + el.style.opacity).join('|');
 				explorer.seek(42.7); const direct = read();
 				explorer.seek(90); explorer.seek(30); explorer.seek(42.7); const revisited = read();
-				const lanyards = () => [...hero.querySelectorAll('[data-anim="lanyard"]')].filter(el => el.closest('[data-part]')?.style.display !== 'none').map(el => Number(/translate\\(0 (-?[\\d.]+)\\)/.exec(el.getAttribute('transform'))?.[1] ?? 0));
-				explorer.seek(42.7); const midDrop = Math.min(...lanyards());
-				explorer.seek(47); const rested = Math.min(...lanyards());
+				const dropOffset = element => Number(element.getAttribute('transform')?.split('translate(0 ')[1]?.split(')')[0] ?? 0);
+				let midDrop = 0, rested = Infinity, dropTime = null;
+				for (let time = 27; time <= 120 && dropTime === null; time += .1) {
+					explorer.seek(time);
+					const falling = [...hero.querySelectorAll('[data-anim="lanyard"]')].filter(element => element.closest('[data-part]')?.style.display !== 'none' && dropOffset(element) < -20);
+					for (const candidate of falling) {
+						const key = candidate.closest('[data-eu26-piece]').dataset.eu26Piece, offset = dropOffset(candidate);
+						explorer.seek(time + 2);
+						const landed = hero.querySelector('[data-eu26-piece="' + key + '"] [data-anim="lanyard"]');
+						if (landed && Math.abs(dropOffset(landed)) < 1) { midDrop = offset; dropTime = time; rested = dropOffset(landed); break; }
+						explorer.seek(time);
+					}
+				}
 				let maxJump = 0, previous = null;
 				for (let time = 40; time <= 120; time += 0.25) {
 					explorer.seek(time);
@@ -241,10 +252,10 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 					if (previous) for (const [key, x] of now) if (previous.has(key)) maxJump = Math.max(maxJump, Math.abs(x - previous.get(key)));
 					previous = now;
 				}
-				return { same: direct === revisited && direct.length > 0, midDrop, rested, maxJump };
+				return { same: direct === revisited && direct.length > 0, midDrop, dropTime, rested, maxJump };
 			`);
 			assert.equal(result.same, true, 'tile motion is a pure function of time');
-			assert.ok(result.midDrop < -20, `a lanyard is mid-drop at 42.7 s (offset ${result.midDrop})`);
+			assert.ok(result.midDrop < -20, `a visible lanyard is mid-drop at ${result.dropTime} s (offset ${result.midDrop})`);
 			assert.ok(Math.abs(result.rested) < 1, 'the lanyard settles in its slot');
 			assert.ok(result.maxJump < 40, `wall tiles never jump across the frame (largest step ${result.maxJump})`);
 		});
@@ -297,9 +308,9 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 			assert.equal(result.resumed, true);
 		});
 
-		await t.test('previous and next jump to adjacent states and reframe the camera', () => {
-			scenario('explorer.seek(8); return null;');
-			run('click', action('next'));
+		await t.test('Slides arrow navigation selects adjacent states and reframes the camera', () => {
+			slides('explorer.seek(8); document.querySelector("[data-vpk-story]").focus({preventScroll:true}); return null;');
+			run('press', 'ArrowRight');
 			const next = scenario(`
 				await settled(5);
 				const next = { state: explorer.getState(), selected: selected(), visual: visual(hero), viewBox: hero.querySelector('svg').getAttribute('viewBox') };
@@ -313,7 +324,8 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 			assert.equal(next.state.time, 10);
 			assert.deepEqual(next.selected, [5]);
 			assert.equal(next.cameraChanged, true, 'the camera frames the opening and final board differently');
-			run('click', action('previous'));
+			slides('explorer.seek(10); document.querySelector("[data-vpk-story]").focus({preventScroll:true}); return null;');
+			run('press', 'ArrowLeft');
 			const previous = scenario(`await settled(4); return { state: explorer.getState(), selected: selected(), visual: visual(hero) };`);
 			assert.equal(previous.state.time, 8);
 			assert.deepEqual(previous.selected, [4]);
@@ -324,24 +336,28 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 			const result = scenario(`
 				hero.scrollIntoView({ block: 'center', behavior: 'instant' });
 				await until(() => explorer.getState().visible, 'hero did not enter the viewport');
-				const poses = [];
+				const poses = [], mismatches = [];
 				let consistent = true;
 				let selectedOnlyOne = true;
 				for (let index = 0; index < thumbs.length; index++) {
-					thumbs[index].click();
+					pointerSelect(index);
 					await settled(index);
 					const state = explorer.getState();
 					const pose = visual(hero);
 					poses.push(pose);
 					selectedOnlyOne = selectedOnlyOne && selected().length === 1 && selected()[0] === index;
-					const sliderMatches = Math.abs(Number(timeline.value) - stateTimes[index] / playbackRate) <= Number(timeline.step) / 2 + .00001;
-					consistent = consistent && near(state.time, stateTimes[index]) && sliderMatches && !state.playing;
-					explorer.seek(stateTimes[index]);
-					consistent = consistent && visual(hero) === pose;
+					const sliderMatches = Math.abs(Number(timeline.value) - index) < .00001;
+					const clockMatches = near(state.time, stateTimes[index]) && sliderMatches && !state.playing;
+					if (!clockMatches) mismatches.push({ index, kind: 'clock', time: state.time, expected: stateTimes[index], slider: timeline.value });
+					consistent = consistent && clockMatches;
+					explorer.seek(state.renderTime);
+					const rendered = visual(hero), poseMatches = rendered === pose;
+					if (!poseMatches) { const before = JSON.parse(pose), after = JSON.parse(rendered); mismatches.push({ index, kind: 'pose', time: state.renderTime, changes: before.parts.flatMap((part, i) => JSON.stringify(part) === JSON.stringify(after.parts[i]) ? [] : [{ before: part, after: after.parts[i] }]).slice(0, 3) }); }
+					consistent = consistent && poseMatches;
 				}
-				return { consistent, selectedOnlyOne, distinctPoses: new Set(poses).size };
+				return { consistent, selectedOnlyOne, distinctPoses: new Set(poses).size, mismatches };
 			`);
-			assert.equal(result.consistent, true, 'thumbnail settles match exact seek poses and timeline values');
+			assert.equal(result.consistent, true, 'chapter settles match exact seek poses and timeline values: ' + JSON.stringify(result.mismatches));
 			assert.equal(result.selectedOnlyOne, true);
 			assert.equal(result.distinctPoses, 12, 'each committed state changes the rendered anatomy');
 		});
@@ -372,17 +388,27 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 				run('set', 'viewport', String(width), String(height));
 				const result = scenario(`
 					hero.scrollIntoView({ block: 'center', behavior: 'instant' });
+					await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 					const failures = [];
 					let contacts = 0;
 					let transparentHits = 0;
 					const visibleActors = new Set();
 					const capture = () => { const event = new CustomEvent('vpk:figure-capture', { detail: {} }); hero.dispatchEvent(event); return event.detail.state; };
 					// The guided cursors at fixed moments, then every teammate ride on the wall as this frame plays it.
-					const times = ${JSON.stringify(cursorTimes)}, riders = new Set();
-					for (let time = 27; time < 140 && riders.size < 3; time += 0.25) {
+					const times = ${JSON.stringify(cursorTimes)}, riders = new Set(), rideProof = [];
+					explorer.seek(0);
+					explorer.seek(30);
+					const wall = capture().wallLoop, scheduleEnd = 30 + wall.periodX / Math.abs(wall.velocity[0]);
+					for (let tick = 0; 27 + tick * .05 <= scheduleEnd && riders.size < 3; tick++) {
+						const time = Number((27 + tick * .05).toFixed(2));
 						explorer.seek(time);
-						const rider = capture().cursors.find(cursor => cursor.role === 'teammate' && cursor.phase === 'carry' && !cursor.entering && cursor.alpha > .5 && !riders.has(cursor.id));
-						if (rider) { riders.add(rider.id); times.push(time); }
+						const rendered = cursorDrawings(hero);
+						for (const cursor of capture().cursors) {
+							const arrow = rendered.find(arrow => arrow.id === cursor.id);
+							if (cursor.role !== 'teammate' || cursor.phase !== 'carry' || cursor.entering || cursor.alpha <= .5 || !cursor.heldTarget || riders.has(cursor.id) || !arrow) continue;
+							riders.add(cursor.id); times.push(time);
+							rideProof.push({ id: cursor.id, time, phase: cursor.phase, target: cursor.heldTarget, rect: arrow.rect });
+						}
 					}
 					const samples = ${JSON.stringify(data.variants.map(variant => variant.id))}.flatMap(variant => times.map(time => { explorer.setVariant(variant); explorer.seek(time); return { variant, time, cursors: capture().cursors.filter(cursor => cursor.alpha > .15) }; }));
 					for (const sample of samples) {
@@ -418,12 +444,14 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 						for (let left = 0; left < arrows.length; left++) for (let right = left + 1; right < arrows.length; right++) if (Math.hypot(arrows[left].point.x - arrows[right].point.x, arrows[left].point.y - arrows[right].point.y) < 4) failures.push({ time: sample.time, issue: 'visible human cursors coincide' });
 					}
 					explorer.setVariant('paper');
-					return { failures, contacts, transparentHits, actors: [...visibleActors].sort() };
+					return { failures, contacts, transparentHits, actors: [...visibleActors].sort(), rideProof, scheduleEnd };
 				`);
 				assert.deepEqual(result.failures, [], `cursor geometry and input transparency at ${width}px`);
 				assert.ok(result.contacts > 0);
 				assert.ok(result.transparentHits > 0);
-				assert.deepEqual(result.actors, ['main', 'teammate-1', 'teammate-2', 'teammate-3']);
+				assert.deepEqual(result.actors, ['main', 'teammate-1', 'teammate-2', 'teammate-3'], JSON.stringify({ width, end: result.scheduleEnd, rides: result.rideProof }));
+				assert.deepEqual(result.rideProof.map(ride => ride.id).sort(), ['teammate-1', 'teammate-2', 'teammate-3']);
+				t.diagnostic('visible actor schedule at ' + width + 'px: ' + JSON.stringify(result.rideProof));
 			}
 			run('set', 'viewport', '1440', '900');
 		});
@@ -462,7 +490,7 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 					for (let index = 0; index < stateTimes.length; index++) {
 						explorer.seek(stateTimes[index]);
 						const expected = cursorDrawings(hero);
-						const thumbnail = controls.querySelector('[data-story-state-index="' + index + '"] .story-state-thumb > svg');
+						const thumbnail = controls.querySelector('[data-story-slide-index="' + index + '"] .story-state-thumb > svg');
 						const actual = cursorDrawings(thumbnail);
 						if (JSON.stringify(expected.map(cursor => cursor.id).sort()) !== JSON.stringify(actual.map(cursor => cursor.id).sort())) failures.push({ variant, index, issue: 'thumbnail actor set differs' });
 						for (const cursor of expected) {
@@ -479,11 +507,11 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 			assert.ok(result.arrowsCompared > 0);
 		});
 
-		await t.test('hover and keyboard focus preview without changing committed progress', () => {
-			const baseline = scenario(`explorer.seek(10); return { visual: visual(hero), time: explorer.getState().time, selected: selected(), progress: timeline.value };`);
-			scenario(`showFrame(8); await wait(40); return null;`);
+		await t.test('hover restores committed progress and keyboard activation selects immediately', () => {
+			const baseline = slides(`explorer.seek(10); return { visual: visual(hero), time: explorer.getState().time, selected: selected(), progress: timeline.value };`);
+			slides(`showFrame(8); await wait(40); return null;`);
 			run('hover', thumb(8));
-			const hover = scenario(`
+			const hover = slides(`
 				await until(() => explorer.getState().previewIndex === 8 && near(explorer.getState().renderTime, 19), 'hover preview did not appear');
 				await wait(120);
 				return { state: explorer.getState(), selected: selected(), progress: timeline.value, visual: visual(hero) };
@@ -493,39 +521,54 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 			assert.equal(hover.progress, baseline.progress);
 			assert.notEqual(hover.visual, baseline.visual);
 			run('mouse', 'move', '8', '40');
-			const restored = scenario(`await until(() => explorer.getState().previewIndex === null, 'hover preview did not clear'); return { time: explorer.getState().time, visual: visual(hero) };`);
+			const restored = slides(`await until(() => explorer.getState().previewIndex === null, 'hover preview did not clear'); return { time: explorer.getState().time, visual: visual(hero) };`);
 			assert.equal(restored.time, baseline.time);
 			assert.equal(restored.visual === baseline.visual, true, 'leaving a hover preview restores the committed pose');
 			run('focus', thumb(9));
-			const focus = scenario(`await until(() => explorer.getState().previewIndex === 9 && near(explorer.getState().renderTime, 22), 'focus preview did not appear'); return { state: explorer.getState(), selected: selected(), progress: timeline.value };`);
-			assert.equal(focus.state.time, baseline.time);
-			assert.deepEqual(focus.selected, baseline.selected);
-			assert.equal(focus.progress, baseline.progress);
-			run('focus', '#story-player-timeline');
-			assert.equal(scenario(`await until(() => explorer.getState().previewIndex === null, 'focus preview did not clear'); return visual(hero);`) === baseline.visual, true, 'blurring a focus preview restores the committed pose');
+			const focused = slides(`return { state: explorer.getState(), selected: selected(), progress: timeline.value };`);
+			assert.equal(focused.state.time, baseline.time);
+			assert.equal(focused.state.previewIndex, null, 'focus waits for native activation');
+			assert.deepEqual(focused.selected, baseline.selected);
+			assert.equal(focused.progress, baseline.progress);
+			run('press', 'Enter');
+			const activated = slides(`return explorer.getState();`);
+			assert.equal(activated.time, 22);
+			assert.equal(activated.renderTime, 22);
+			assert.equal(activated.transitioning, false, 'native keyboard activation is immediate');
 		});
 
-		await t.test('previews freeze playing progress and resume after leaving', () => {
-			const result = scenario(`
-				explorer.seek(6);
-				hero.scrollIntoView({ block: 'center', behavior: 'instant' });
-				await until(() => explorer.getState().visible, 'hero did not enter the viewport');
-				explorer.play();
-				thumbs[7].focus({ preventScroll: true });
-				await until(() => explorer.getState().previewIndex === 7, 'playing preview did not appear');
-				const held = explorer.getState();
-				await wait(150);
-				const frozen = near(explorer.getState().time, held.time) && !explorer.getState().playing;
-				timeline.focus({ preventScroll: true });
-				await until(() => explorer.getState().previewIndex === null && explorer.getState().playing && explorer.getState().time > held.time, 'playback did not resume after preview');
-				explorer.pause();
-				return { frozen, intendedToPlay: held.wantsPlay };
-			`);
-			assert.deepEqual(result, { frozen: true, intendedToPlay: true });
+		await t.test('hover previews freeze playing progress and resume after leaving', async () => {
+			const { chromium } = await import('@playwright/test');
+			const browser = await chromium.launch();
+			try {
+				const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+				await page.goto('file://' + artifact);
+				await page.waitForFunction(() => window.__vpkStoryPlayer);
+				await page.evaluate(() => {
+					window.__vpkStory.setMode('carousel');
+					window.__vpkStoryPlayer.seek(6);
+					window.__vpkStoryPlayer.play();
+				});
+				await page.locator('[data-story-slide-index="7"]').hover();
+				await page.waitForFunction(() => window.__vpkStoryPlayer.getState().previewIndex === 7);
+				const held = await page.evaluate(async () => {
+					const before = window.__vpkStoryPlayer.getState();
+					await new Promise(resolve => setTimeout(resolve, 150));
+					const after = window.__vpkStoryPlayer.getState();
+					return { time: before.time, frozen: before.time === after.time && !after.playing, intendedToPlay: before.wantsPlay };
+				});
+				await page.mouse.move(8, 40);
+				await page.waitForFunction(time => {
+					const state = window.__vpkStoryPlayer.getState();
+					return state.previewIndex === null && state.playing && state.time > time;
+				}, held.time);
+				assert.deepEqual({ frozen: held.frozen, intendedToPlay: held.intendedToPlay }, { frozen: true, intendedToPlay: true });
+			} finally { await browser.close(); }
 		});
 
 		await t.test('manual scrubbing uses the exact selected time', () => {
 			const result = scenario(`
+				window.__vpkStory.setMode('theater');
 				timeline.value = '12.34';
 				timeline.dispatchEvent(new Event('input', { bubbles: true }));
 				const scrub = explorer.getState();
@@ -561,19 +604,29 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 				explorer.seek(duration - .05);
 				play.click();
 				await until(() => explorer.getState().time > duration + .08 && explorer.getState().playing, 'the wall did not continue beyond the guide');
-				const wallContinued = near(Number(timeline.value), durationSeconds) && explorer.getState().looping;
+				const wallContinued = near(Number(timeline.value), stateTimes.length - 1) && explorer.getState().looping;
 				play.click();
 				const wallPause = explorer.getState().time;
 				await wait(100);
 				const wallPauseHeld = !explorer.getState().playing && near(explorer.getState().time, wallPause);
 				play.click();
 				await until(() => explorer.getState().time > wallPause + .03, 'the wall did not resume');
-				controls.querySelector('[data-timeline-action="replay"]').click();
+				explorer.replay();
 				await until(() => explorer.getState().playing && explorer.getState().time > 0 && explorer.getState().time < .5, 'replay did not restart');
 				explorer.pause();
 				return { pauseHeld, wallContinued, wallPauseHeld, replayed: explorer.getState().time < .5 };
 			`);
 			assert.deepEqual(result, { pauseHeld: true, wallContinued: true, wallPauseHeld: true, replayed: true });
+		});
+
+		await t.test('an explicit seek returns to the requested frame after the wall has drifted', () => {
+			const result = scenario(`
+				explorer.seek(duration);
+				await until(() => explorer.getState().renderTime > duration + .05, 'the wall did not advance');
+				const frame = explorer.seek(duration);
+				return { requested: frame.time, rendered: frame.renderTime };
+			`);
+			assert.deepEqual(result, { requested: duration, rendered: duration });
 		});
 
 		await t.test('camera framing stays continuous across effect boundaries and holds through the burst', () => {
@@ -601,13 +654,13 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 				const started = performance.now();
 				const record = () => samples.push({ azimuth: Number(hero.dataset.heroAzimuth), elevation: Number(hero.dataset.heroElevation), phase: hero.dataset.heroPhase });
 				hero.addEventListener('vpk:figure-seek', record);
-				thumbs[11].click();
+				pointerSelect(11);
 				await settled(11);
 				hero.removeEventListener('vpk:figure-seek', record);
 				return { samples, elapsed: performance.now() - started };
 			`);
 			assert.ok(result.samples.length > 3);
-			assert.ok(result.elapsed >= 220 && result.elapsed <= 480, `state navigation finishes within its 240–420ms duration plus one frame (${result.elapsed.toFixed(0)}ms)`);
+			assert.ok(result.elapsed >= 225 && result.elapsed <= 300, `state navigation finishes in 240ms plus scheduling tolerance (${result.elapsed.toFixed(0)}ms)`);
 			// The jump blends straight from the board camera (45°, 30°) to the frontal wall (90°, 90°): one direction only, never
 			// detouring through another shot's angles.
 			assert.ok(result.samples.every(sample => sample.azimuth >= 45 - .001 && sample.azimuth <= 90 + .001 && sample.elevation >= 30 - .001 && sample.elevation <= 90 + .001), 'the jump stays between its endpoint cameras');
@@ -618,12 +671,12 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 		await t.test('an interrupted selection converges on the newest target', () => {
 			const result = scenario(`
 				explorer.seek(0);
-				thumbs[11].click();
+				pointerSelect(11);
 				await until(() => explorer.getState().transitioning && explorer.getState().renderTime > 0 && explorer.getState().renderTime < duration, 'selection did not animate');
 				const moving = visual(hero);
-				thumbs[8].click();
+				pointerSelect(8);
 				await wait(40);
-				thumbs[3].click();
+				pointerSelect(3);
 				await settled(3);
 				const final = explorer.getState();
 				const pose = visual(hero);
@@ -640,7 +693,7 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 		await t.test('pause and temporary previews preserve a partially completed direct move', () => {
 			const result = scenario(`
 				explorer.seek(0);
-				thumbs[11].click();
+				pointerSelect(11);
 				await until(() => explorer.getState().transitioning && explorer.getState().renderTime > 1, 'selection did not start');
 				explorer.pause();
 				const before = visual(hero), time = explorer.getState().renderTime;
@@ -660,10 +713,14 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 		await t.test('native buttons and range support keyboard navigation', () => {
 			run('mouse', 'move', '8', '40');
 			scenario('explorer.seek(6); return null;');
-			run('focus', action('next'));
+			run('focus', '.story-chapter-trigger');
+			run('press', 'ArrowDown');
+			run('press', 'ArrowDown');
 			run('press', 'Enter');
 			assert.equal(scenario('await settled(4); return explorer.getState().time;'), 8);
-			run('focus', thumb(6));
+			run('focus', '.story-chapter-trigger');
+			run('press', 'ArrowDown');
+			run('focus', '#story-chapters [data-story-jump="6"]');
 			run('press', 'Space');
 			assert.equal(scenario('await settled(6); return explorer.getState().time;'), 13);
 			run('focus', '#story-player-timeline');
@@ -673,8 +730,8 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 			assert.equal(scenario('return explorer.getState().time;'), 0);
 			run('press', 'ArrowDown');
 			const keyboard = scenario(`return { time: explorer.getState().time, value: Number(timeline.value), labeled: Boolean(timeline.labels.length || timeline.getAttribute('aria-label')), focused: document.activeElement === timeline };`);
-			assert.ok(keyboard.time > 0 && keyboard.time < 1);
-			assert.ok(Math.abs(keyboard.value * playbackRate - keyboard.time) < .00001);
+			assert.equal(keyboard.time, 2);
+			assert.equal(keyboard.value, 1);
 			assert.equal(keyboard.labeled, true);
 			assert.equal(keyboard.focused, true);
 		});
@@ -714,33 +771,33 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 		run('set', 'viewport', '390', '844');
 		run('reload');
 		run('wait', '--fn', 'Boolean(window.__vpkStoryPlayer)');
-		await t.test('mobile keeps the page within the viewport and every vertical preview reachable', () => {
-			const result = scenario(`
+		await t.test('mobile keeps the page within the viewport and every Slides preview reachable', () => {
+			const result = slides(`
 				explorer.pause();
 				const noOverflow = document.documentElement.scrollWidth <= innerWidth + 1;
-				const list = controls.querySelector('.story-dock-filmstrip');
+				const list = controls.querySelector('.story-slide-carousel');
 				const reachable = thumbs.every((button, index) => {
 					showFrame(index);
 					const rect = button.getBoundingClientRect(), frame = list.getBoundingClientRect();
-					return rect.width >= 120 && rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth + 1 && rect.top >= frame.top - 1 && rect.bottom <= frame.bottom + 1;
+					return rect.width >= 96 && rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth + 1 && rect.left >= frame.left - 1 && rect.right <= frame.right + 1;
 				});
-				const vertical = getComputedStyle(list).flexDirection === 'column' && list.scrollHeight > list.clientHeight;
+				const horizontal = getComputedStyle(list).flexDirection === 'row' && list.scrollWidth > list.clientWidth;
 				showFrame(7);
 				await wait(80);
 				thumbs[7].click();
 				await settled(7);
-				return { noOverflow, reachable, vertical, selected: selected(), time: explorer.getState().time };
+				return { noOverflow, reachable, horizontal, selected: selected(), time: explorer.getState().time };
 			`);
 			assert.equal(result.noOverflow, true);
 			assert.equal(result.reachable, true);
-			assert.equal(result.vertical, true);
+			assert.equal(result.horizontal, true);
 			assert.deepEqual(result.selected, [7]);
 			assert.equal(result.time, 16);
 		});
 		run('set', 'viewport', '320', '844');
 		await t.test('narrow mobile keeps transport and state controls within the viewport', () => {
-			const result = scenario(`
-				const buttons = [...controls.querySelectorAll('[data-timeline-action]')].filter(button => getComputedStyle(button).display !== 'none');
+			const result = slides(`
+				const buttons = [...document.querySelectorAll('.story-bar button,.story-chapter-trigger')].filter(button => button.checkVisibility());
 				return {
 					noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
 					allControlsVisible: buttons.every(button => {
@@ -767,12 +824,13 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 				const initial = explorer.getState();
 				await wait(180);
 				const noAutoplay = !explorer.getState().playing && near(explorer.getState().time, initial.time);
-				thumbs[8].click();
+				document.querySelector('#story-chapters [data-story-jump="8"]').click();
 				const chosen = explorer.getState();
 				explorer.preview(2);
 				const preview = explorer.getState();
 				explorer.clearPreview();
 				const restored = explorer.getState();
+				window.__vpkStory.setMode('theater');
 				timeline.value = '7.5';
 				timeline.dispatchEvent(new Event('input', { bubbles: true }));
 				return { reduced: initial.reducedMotion, noAutoplay, selected: chosen, preview, restored, scrub: explorer.getState() };
@@ -794,6 +852,7 @@ test('the offline EU26 explorer renders and controls one detailed animation', { 
 		await t.test('reduced motion and pause leave no independent cursor animation', () => {
 			const result = scenario(`
 				explorer.seek(25);
+				await wait(80);
 				const layer = hero.querySelector('[data-eu26-cursor-layer]');
 				const before = cursorDrawings(hero);
 				let changes = 0;

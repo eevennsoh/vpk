@@ -1,3 +1,4 @@
+import { wrapSharedCss } from "../shared.mjs";
 // hairline engine: vendor pin, figure catalogue, bundle shape, theme mapping and the figure-engine record.
 //   OPENSSL_CONF=/dev/null node --test .agents/skills/vpk-html/scripts/hairline/hairline.test.mjs
 import assert from "node:assert/strict";
@@ -52,9 +53,12 @@ test("HL4 the stylesheet has no raw colour and maps all five hairline colours in
 	assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(text));
 	for (const key of ["plate", "hi", "edge", "mid", "lo"]) {
 		assert.match(text, new RegExp(`--hl-${key}:var\\(--hairline-${key}\\)`));
-		for (const theme of ["light", "dark"]) assert.match(inline.HAIRLINE_PALETTE[theme][key], /var\(--[a-z0-9-]+\)/);
+		assert.ok(wrapSharedCss().includes(`--hairline-${key}: var(--`));
+		assert.ok(!text.includes(`--hairline-${key}:`));
 	}
-	assert.match(text, /\[data-theme="dark"\] :where\(\[data-vpk-engine="hairline"\]\)/);
+	const dark = wrapSharedCss().split('[data-theme="dark"] {')[1].split('}')[0];
+	assert.match(dark, /--hairline-plate: var\(--ill-tone2\)/);
+	assert.match(dark, /--hairline-hi: var\(--ill-accent\)/);
 });
 
 test("HL5 a plate passes the figure-engine record and hairline structure checks", async () => {

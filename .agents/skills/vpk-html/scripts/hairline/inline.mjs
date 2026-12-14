@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { ACCENT_FACES, ACCENT_TOKENS_CSS, SHADOW } from "../iso/accent.mjs";
+import { ACCENT_FACES, SHADOW } from "../iso/accent.mjs";
 import { DARK_ACCENT_OVERRIDES, DARK_TONE_OVERRIDES } from "../iso/palette.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -24,17 +24,6 @@ export const HAIRLINE_RUNTIME_ID = "hairline";
 export const HAIRLINE_START = `<!-- vpk-${HAIRLINE_RUNTIME_ID}:start -->`;
 export const HAIRLINE_END = `<!-- vpk-${HAIRLINE_RUNTIME_ID}:end -->`;
 export const HAIRLINE_NOTICE = "/* vpk hairline runtime · figures from hairline 0.5.1 (MIT, Copyright (c) 2026 Lucas Marques, github.com/lucasmarkes/hairline), vendored unmodified · see scripts/hairline/NOTICE.md in the vpk-html skill */";
-
-// Hairline's five colours, set to the iso kit's manual style (illustrations.md § 4, iso/accent.mjs) so a hairline figure
-// reads like an iso-kit figure: plates on the raised surface, ink edges at 60% (NEUTRAL_LINES.edge), creases at 38%, the
-// bright `hi` stroke (hairline's active part; on a filled part only while the figure is hovered, TONE_CSS) in the accent edge
-// colour. Dark mirrors the iso dark overrides.
-export const HAIRLINE_PALETTE = Object.freeze({
-	light: Object.freeze({ plate: "var(--surface-raised)", hi: "color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line))", edge: "color-mix(in srgb, var(--ill-line) 60%, var(--paper))", mid: "color-mix(in srgb, var(--ill-line) 60%, var(--paper))", lo: "color-mix(in srgb, var(--ill-line) 38%, var(--paper))" }),
-	dark: Object.freeze({ plate: "var(--ill-tone2)", hi: "var(--ill-accent)", edge: "color-mix(in srgb, var(--ill-line) 60%, var(--paper))", mid: "color-mix(in srgb, var(--ill-line) 60%, var(--paper))", lo: "color-mix(in srgb, var(--ill-line) 38%, var(--paper))" }),
-});
-
-const paletteVars = palette => Object.entries(palette).map(([key, value]) => `--hairline-${key}: ${value};`).join(" ");
 
 // The iso tone map on hairline solids (runtime/paint.mjs classifies every filled outline): a flat face takes data-hl-tone, a
 // solid gets a g[data-hl-faces] after it with its side bands and its outline; top = plate, near (l) side tone 1, far (r) side
@@ -57,11 +46,11 @@ ${SVG} :where(path.hi:not(.nf), polygon.hi, ellipse.hi:not(.nf)), ${SVG} .hi:is(
 ${SVG} ${HI}:is([data-hl-side="l"], [data-hl-tone="l"]) { fill: ${ACCENT_FACES.light}; }
 ${SVG} ${HI}:is([data-hl-side="r"], [data-hl-tone="r"]) { fill: ${ACCENT_FACES.dark}; }
 ${SVG} .hi:not(.nf) { stroke: var(--hl-edge); }
-${HOVER} .hi:not(.nf), ${HOVER} .hi + [data-hl-faces] > [data-hl-edge] { stroke: ${ACCENT_FACES.edge}; stroke-width: 1.6; }
+${HOVER} .hi:not(.nf), ${HOVER} .hi + [data-hl-faces] > [data-hl-edge] { stroke: ${ACCENT_FACES.edge}; stroke-width: var(--stroke-field); }
 ${SVG} .ghost { display: none; }
 ${SVG} .dot { fill: var(--ill-line); }
 ${SVG} .dot.m { fill: var(--ill-accent); }
-${SVG} .dot.off { fill: color-mix(in srgb, var(--ill-line) 25%, var(--paper)); }
+${SVG} .dot.off { fill: var(--ill-dot-off); }
 [data-theme="dark"] ${SVG} [data-hl-shadows] path { fill: ${SHADOW.DARK_TONE}; }
 [data-theme="dark"] ${SVG} :is([data-hl-side="r"], [data-hl-tone="r"]):not(${HI}) { fill: ${DARK_TONE_OVERRIDES.dark}; }
 [data-theme="dark"] ${SVG} ${HI}:is([data-hl-side="l"], [data-hl-tone="l"]) { fill: ${DARK_ACCENT_OVERRIDES["accent-face"]}; }
@@ -69,14 +58,12 @@ ${SVG} .dot.off { fill: color-mix(in srgb, var(--ill-line) 25%, var(--paper)); }
 
 // The plate around a figure: the iso kit's frame (iso/runtime-css .vpk-iso-frame and .vpk-iso-plate__foot): a ruled box on
 // the paper, the stage at upstream's 5:4, a mono readout in the foot, and the caption below in the house figcaption style.
-const PLATE_CSS = `:where([data-vpk-engine="hairline"]) { ${paletteVars(HAIRLINE_PALETTE.light)} }
-[data-theme="dark"] :where([data-vpk-engine="hairline"]) { ${paletteVars(HAIRLINE_PALETTE.dark)} }
-.vpk-hairline-plate { display: block !important; margin: 0; text-align: start !important; }
-.vpk-hairline-frame { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+const PLATE_CSS = `.vpk-hairline-plate { display: block !important; margin: 0; text-align: start !important; }
+.vpk-hairline-frame { padding: var(--space-20) var(--space-16) var(--space-12); border: var(--stroke-rule) solid var(--rule); background: var(--paper); }
 .vpk-hairline-stage { margin: 0 auto; max-width: 720px; width: 100%; }
-:where([data-vpk-hairline]) { aspect-ratio: 5 / 4; display: block; position: relative; --hairline-stroke: 1; }
-.vpk-hairline-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
-.vpk-hairline-read { margin: 0; min-width: 9ch; color: var(--ink); font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; }
+:where([data-vpk-hairline]) { aspect-ratio: 5 / 4; display: block; position: relative; }
+.vpk-hairline-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-20); margin-top: var(--space-8); padding-top: var(--space-8); border-top: var(--stroke-rule) solid var(--rule); }
+.vpk-hairline-read { margin: 0; min-width: 9ch; color: var(--ink); font: var(--size-small)/var(--leading-meta) var(--font-numeric); font-variant-numeric: tabular-nums; }
 .vpk-hairline-plate > figcaption { max-width: 72ch; text-align: left; }
 ${TONE_CSS}`;
 
@@ -92,13 +79,18 @@ function upstreamCss() {
 }
 
 export function hairlineCss() {
-	const upstream = upstreamCss().replace(/var\(--hairline-(plate|hi|edge|mid|lo),#[0-9a-fA-F]{3,8}\)/g, "var(--hairline-$1)");
+	const upstream = upstreamCss()
+		.replaceAll('margin:-1px;', 'margin:0;')
+		.replaceAll('260ms cubic-bezier(0.5,0,0.1,1)', 'var(--hairline-transition)')
+		.replaceAll('1.5px solid', 'var(--stroke-connector) solid')
+		.replace('var(--hairline-stroke,0.9)', 'var(--hairline-stroke)')
+		.replaceAll('180ms ease', 'var(--vpk-dur-menu) ease')
+		.replace(/var\(--hairline-(plate|hi|edge|mid|lo),#[0-9a-fA-F]{3,8}\)/g, "var(--hairline-$1)");
 	if (/#[0-9a-fA-F]{3,8}\b/.test(upstream)) throw new Error("hairline css still carries a raw colour after the palette swap; the vendored styles.ts changed");
 	return `${PLATE_CSS}\n${upstream}`;
 }
 
-// The iso accent alias pair is declared here too: a hairline page carries no iso block, and the active part takes the accent.
-export const hairlineStyleTag = () => `<style data-vpk-hairline-css>\n${ACCENT_TOKENS_CSS}\n${hairlineCss()}\n</style>`;
+export const hairlineStyleTag = () => `<style data-vpk-hairline-css>\n${hairlineCss()}\n</style>`;
 
 /* ---------- what the vendored sources say about each figure ---------- */
 

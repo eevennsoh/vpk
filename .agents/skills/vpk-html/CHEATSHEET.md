@@ -8,7 +8,7 @@ Read the asset before you use it: each one brings its own labels and illustrativ
 
 | Example | Shows | Build |
 | --- | --- | --- |
-| `assets/examples/support-automation-review/` | a data story: five charts, one finding per step, speaker notes | `node .agents/skills/vpk-html/assets/examples/support-automation-review/build.mjs` |
+| `assets/examples/support-automation-review/` | a data story: five charts, one finding per step | `node .agents/skills/vpk-html/assets/examples/support-automation-review/build.mjs` |
 | `assets/examples/page-read-path/` | a system explainer: four diagrams, then two illustrations | `node .agents/skills/vpk-html/assets/examples/page-read-path/build.mjs` |
 | `artifacts/vpk-html/eu26-animation-explained/` | a hero: one anatomy-hero animation port scrubbed across chapters | `node artifacts/vpk-html/eu26-animation-explained/_figures/build-explorer.mjs` |
 

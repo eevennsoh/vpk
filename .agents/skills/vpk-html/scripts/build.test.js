@@ -99,7 +99,8 @@ test("buildStylesCssFromTokens emits the shared motion contract", async () => {
 	assert.match(css, /\.vpk-chart-draw[\s\S]*stroke-dasharray:\s*var\(--vpk-draw-length, 1\);/);
 	assert.match(css, /\.vpk-chart-grow[\s\S]*transform-origin:\s*center bottom;/);
 	assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.vpk-chart-draw[\s\S]*stroke-dashoffset:\s*0 !important;/);
-	assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*--vpk-enter-y:\s*0px;/);
+	assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: vpk-opacity[^;]*;\s*transform: none;\s*filter: none;/);
+	assert.doesNotMatch(css, /--vpk-enter-y:\s*0px;/);
 	assert.match(css, /@media print[\s\S]*animation:\s*none !important;/);
 	assert.doesNotMatch(css, /(^|[^-])ease-in(?!-)/i);
 	assert.doesNotMatch(css, /--grid-(?:background|dot|line|major|dot-gap)/);
@@ -107,6 +108,64 @@ test("buildStylesCssFromTokens emits the shared motion contract", async () => {
 
 	const enterDuration = Number(css.match(/--vpk-dur-enter:\s*(\d+)ms;/)?.[1]);
 	assert.ok(enterDuration <= 300, "entrance duration stays under 300ms");
+});
+
+test("shared motion roles come from one map and reduced motion never adds a descendant transition", async () => {
+	const { MOTION_TOKENS } = await import("./motion-tokens.mjs");
+	const { buildStylesCssFromTokens } = await loadShared();
+	const css = buildStylesCssFromTokens();
+	const root = cssRuleBlock(css, ":root");
+	for (const [name, value] of Object.entries(MOTION_TOKENS)) assert.equal(cssDeclaration(root, name), value, name);
+	assert.equal(MOTION_TOKENS["--vpk-ui-out"], "cubic-bezier(0.23, 1, 0.32, 1)");
+	assert.equal(MOTION_TOKENS["--vpk-ui-move"], "cubic-bezier(0.77, 0, 0.175, 1)");
+	assert.equal(css.includes("transition-duration: 200ms !important"), false);
+	assert.equal(css.includes("animation-duration: 200ms !important"), false);
+	assert.equal(css.includes("transition-duration: 0.001ms !important"), false);
+	assert.equal(cssDeclaration(cssRuleBlock(css, ".vpk-chart-tooltip"), "transition"), "none");
+	assert.equal(cssRuleBlock(css, "button").includes("transition"), false, "base button geometry never overrides shared interaction timing");
+});
+
+test("document arrows jump directly, preserve control focus and never dim the document", async () => {
+	const { GlobalRegistrator } = await import("@happy-dom/global-registrator");
+	const { buildDocNavJs } = await import("./docnav.mjs");
+	GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 800 });
+	try {
+		document.body.setAttribute("data-vpk-docnav", "true");
+		document.body.innerHTML = '<main><section>One</section><section>Two</section><section>Three</section><input aria-label="Search"><button>Action</button></main>';
+		let y = 0;
+		let reduced = false;
+		Object.defineProperty(window, "scrollY", { get: () => y, configurable: true });
+		Object.defineProperty(document.documentElement, "scrollHeight", { get: () => 2400, configurable: true });
+		window.matchMedia = () => ({ matches: reduced });
+		const jumps = [];
+		const sections = [...document.querySelectorAll("section")];
+		sections.forEach((section, index) => {
+			section.getBoundingClientRect = () => ({ top: index * 700 - y, height: 600 });
+			section.scrollIntoView = options => { jumps.push(options.behavior); y = index * 700; };
+		});
+		new Function(buildDocNavJs())();
+		const arrow = target => target.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+		arrow(document.body);
+		assert.deepEqual(jumps, ["instant"]);
+		assert.equal(sections[1].classList.contains("is-docnav-active"), true);
+		assert.equal(document.querySelector("[data-vpk-progress-arc]").style.transition, "none");
+		for (const control of document.querySelectorAll("input, main button, .docnav-controls button")) {
+			control.focus();
+			arrow(control);
+			assert.equal(document.activeElement === control, true);
+		}
+		assert.equal(jumps.length, 1, "arrows owned by controls are untouched");
+		reduced = true;
+		document.querySelector("[data-docnav-next]").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+		assert.deepEqual(jumps, ["instant", "instant"]);
+		assert.equal(document.querySelector("[data-vpk-progress-arc]").style.transition, "none");
+		assert.equal(document.body.hasAttribute("data-docnav-focus"), false);
+		y = 0;
+		document.dispatchEvent(new Event("scroll"));
+		assert.equal(sections[0].classList.contains("is-docnav-active"), true);
+	} finally {
+		await GlobalRegistrator.unregister();
+	}
 });
 
 test("quality gate command surface includes focal and tidy audit gates", async () => {
@@ -141,23 +200,26 @@ test("enhancement scroll fades are scoped to the active page container region", 
 	assert.doesNotMatch(source, /html\.vpkh-has-scroll\.vpkh-show-top \.vpkh-scroll-fade/);
 });
 
-test("enhancement control chrome uses ink text and 34px theme toggle", () => {
-	const source = fs.readFileSync(path.join(__dirname, "inject-enhancements.mjs"), "utf8");
+test("shared control chrome uses ink text and 34px theme toggle", async () => {
+	const { wrapSharedCss } = await loadShared();
+	const source = wrapSharedCss();
 	const root = cssRuleBlock(source, ":root");
 	const themeToggle = cssRuleBlock(source, ".vpk-theme-toggle");
 
 	assert.equal(cssDeclaration(root, "--vpk-control-text"), "var(--ink)");
-	assert.equal(cssDeclaration(themeToggle, "width"), "34px");
-	assert.equal(cssDeclaration(themeToggle, "height"), "34px");
+	assert.equal(cssDeclaration(root, "--target-theme"), "34px");
+	assert.equal(cssDeclaration(themeToggle, "width"), "var(--target-theme)");
+	assert.equal(cssDeclaration(themeToggle, "height"), "var(--target-theme)");
 });
 
-test("module index heading and rows keep matching gap", () => {
-	const source = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
+test("module index heading and rows keep matching gap", async () => {
+	const { buildIndexHtml } = await import("./build-index.mjs");
+	const source = buildIndexHtml();
 	const heading = cssRuleBlock(source, ".module-index-heading");
 	const post = cssRuleBlock(source, ".module-index-post");
 
-	assert.equal(cssDeclaration(heading, "gap"), "5px");
-	assert.equal(cssDeclaration(post, "gap"), "5px");
+	assert.equal(cssDeclaration(heading, "gap"), "var(--space-6)");
+	assert.equal(cssDeclaration(post, "gap"), "var(--space-6)");
 });
 
 // Every `property: value` declaration in `css` with the stack of enclosing at-rule preludes
@@ -217,6 +279,10 @@ test("github publishing helpers derive stable repo names and validate repo specs
 	assert.throws(() => parseRepoSpec("symphony-explainer"), /owner\/name/);
 });
 
+test("the CLI rejects PDF export", () => {
+	assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, "build.mjs"), "--pdf"], { stdio: "pipe" }), /Unknown argument: --pdf/);
+});
+
 test("github publishing command surface is documented in build and skill docs", () => {
 	const skillRoot = path.join(__dirname, "..");
 	const buildSource = fs.readFileSync(path.join(__dirname, "build.mjs"), "utf8");
@@ -233,7 +299,6 @@ test("user render docs route generated HTML into per-slug artifact folders", () 
 		"SKILL.md",
 		"README.md",
 		"CHEATSHEET.md",
-		"references/pdf-export.md",
 		"references/production.md",
 		"references/contract.md",
 		"references/publish.md",
@@ -266,10 +331,10 @@ test("document nav retrofit is idempotent", async () => {
 	// The retired deck, slide counter, presenter window and speaker-notes CSS stay out of the pager.
 	assert.doesNotMatch(once, /data-vpk-motion="deck"|\.slide\b|vpk-slide-counter|presenter|BroadcastChannel|speaker-notes/);
 	// Pager uses the shared control palette + inline @atlaskit SVG arrows (no HTML entities).
-	assert.match(once, /background: var\(--vpk-control-surface, color-mix\(in srgb, var\(--paper\) 88%, transparent\)\)/);
-	assert.match(once, /border: 1px solid var\(--vpk-control-border, var\(--rule\)\)/);
+	assert.match(once, /background: var\(--vpk-control-surface\)/);
+	assert.match(once, /border: var\(--stroke-rule\) solid var\(--vpk-control-border\)/);
 	assert.match(once, /right: var\(--vpk-pager-right, 24px\);/);
-	assert.match(once, /color: var\(--vpk-control-text, var\(--muted-text\)\)/);
+	assert.match(once, /color: var\(--vpk-control-text\)/);
 	assert.doesNotMatch(once, /&uarr;|&darr;/);
 	assert.match(once, /M8\.75 15V3\.56/);
 	assert.match(once, /currentColor/);

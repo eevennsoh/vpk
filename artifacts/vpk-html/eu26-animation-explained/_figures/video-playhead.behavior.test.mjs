@@ -25,8 +25,8 @@ test('Video playhead uses playback time independently of ruler ticks and magneti
 	run('wait','--fn','Boolean(window.__vpkStoryPlayer && window.__vpkStory)');
 	try{
 		await t.test('one separate playhead is visible only in Video',()=>{
-			const result=scenario(`const hidden=[];for(const mode of ['page','carousel','lifeline']){story.setMode(mode);hidden.push(head.getBoundingClientRect().width===0);}story.setMode('theater');explorer.pause();explorer.seek(0);input.scrollIntoView({block:'center',behavior:'instant'});await wait(120);return {hidden,visible:head.getBoundingClientRect().width===2,separate:head.parentElement===ruler&&!dock.querySelector('.story-timeline-ticks').contains(head),count:dock.querySelectorAll('.story-video-playhead').length};`);
-			assert.deepEqual(result.hidden,[true,true,true]);assert.equal(result.visible,true);assert.equal(result.separate,true);assert.equal(result.count,1);
+			const result=scenario(`const hidden=[];for(const mode of ['page','carousel']){story.setMode(mode);hidden.push(head.getBoundingClientRect().width===0);}story.setMode('theater');explorer.pause();explorer.seek(0);input.scrollIntoView({block:'center',behavior:'instant'});await wait(120);return {hidden,visible:head.getBoundingClientRect().width===2,separate:head.parentElement===ruler&&!dock.querySelector('.story-timeline-ticks').contains(head),count:dock.querySelectorAll('.story-video-playhead').length};`);
+			assert.deepEqual(result.hidden,[true,true]);assert.equal(result.visible,true);assert.equal(result.separate,true);assert.equal(result.count,1);
 		});
 
 		await t.test('fractional times move between ticks and both endpoints are bounded',()=>{
@@ -37,10 +37,10 @@ test('Video playhead uses playback time independently of ruler ticks and magneti
 
 		await t.test('hover previews change the illustration without moving the paused playhead',()=>{
 			run('mouse','move','8','40');
-			const before=scenario(`explorer.seek(5.678*1.7);const r=input.getBoundingClientRect();return {...sample(),xTarget:r.left+r.width*.8,yTarget:(r.top+r.bottom)/2};`);
+			const before=scenario(`explorer.seek(5.678*1.7);const r=input.getBoundingClientRect();return {...sample(),label:input.getAttribute('aria-valuetext'),xTarget:r.left+r.width*.8,yTarget:(r.top+r.bottom)/2};`);
 			run('mouse','move',String(Math.round(before.xTarget)),String(Math.round(before.yTarget)));
-			const after=scenario(`await wait(240);return {...sample(),render:explorer.getState().renderTime,elapsed:dock.querySelector('.story-video-elapsed').textContent};`);
-			aligned(after,5.678);assert.equal(after.time,before.time);assert.ok(Math.abs(after.render-after.time)>1);assert.ok(Math.abs(after.x-before.x)<.05);assert.equal(after.elapsed,'0:05 / 0:20');
+			const after=scenario(`await wait(240);return {...sample(),render:explorer.getState().renderTime,label:input.getAttribute('aria-valuetext')};`);
+			aligned(after,5.678);assert.equal(after.time,before.time);assert.ok(Math.abs(after.render-after.time)>1);assert.ok(Math.abs(after.x-before.x)<.05);assert.equal(after.label,before.label);assert.ok(after.label.startsWith('0:05 of 0:20.'));
 			run('mouse','move','8','40');
 		});
 

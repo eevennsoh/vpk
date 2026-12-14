@@ -12,9 +12,9 @@
 		const steps = config.steps;
 		if (!Array.isArray(steps) || !steps.length || steps.length !== articles.length || steps.some(step => !Number.isFinite(step.time))) return;
 		root.dataset.storyMounted = 'true';
-		const modes = ['page', 'carousel', 'lifeline', 'theater'];
 		const clampIndex = value => Math.max(0, Math.min(steps.length - 1, Math.trunc(Number(value) || 0)));
 		const modeButtons = [...root.querySelectorAll('button[data-story-mode]')];
+		const modes = modeButtons.map(button => button.dataset.storyMode);
 		const jumpLinks = [...root.querySelectorAll('[data-story-jump]')];
 		const actions = [...root.querySelectorAll('button[data-story-action]')];
 		const progressElement = root.querySelector('[data-story-progress]');
@@ -29,6 +29,11 @@
 		let anchors = [], readingLine = 0, dirtyGeometry = true, queued = false, fallbackFrame = null;
 		let connected = false, destroyed = false, lastScrollY = window.scrollY, userIntentAt = -Infinity, awaitingUserScroll = false;
 		let printOpen = null, printing = false;
+		const modeAnimations = new Map();
+		const clearModeAnimations = () => {
+			for (const animation of modeAnimations.values()) animation.cancel();
+			modeAnimations.clear();
+		};
 		let syncedIndex = -1, syncedMode = '', syncedFollowing = null, lastFrame = null, announcedIndex = -1;
 		const interactive = target => target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [role="textbox"], [data-vpk-scroll]'));
 		const progress = () => {
@@ -118,15 +123,16 @@
 			});
 			dirtyGeometry = false;
 		}
-		function emit(reason, fromIndex = index, force = false) {
+		function emit(reason, fromIndex = index, force = false, options = {}) {
 			sync();
 			if (!force && lastFrame?.mode === mode && lastFrame.index === index && Math.abs(lastFrame.time - time) < 0.000001) return;
 			lastFrame = { mode, index, time };
-			root.dispatchEvent(new CustomEvent('vpk:story-frame', { bubbles: true, detail: { ...getState(), reason, fromIndex } }));
+			root.dispatchEvent(new CustomEvent('vpk:story-frame', { bubbles: true, detail: { ...getState(), reason, fromIndex, animate: options.animate } }));
 		}
 		function readScroll(force = false) {
 			if (printing || !following || mode === 'carousel' || mode === 'theater' || !connected) return;
 			if (awaitingUserScroll && !force) return;
+			clearModeAnimations();
 			preview = null;
 			if (dirtyGeometry) measure();
 			const point = window.scrollY + readingLine, fromIndex = index;
@@ -169,6 +175,8 @@
 			if (config.history === true && id) history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
 		}
 		function select(value, options = {}) {
+			clearModeAnimations();
+			root.dataset.storyNavigationMotion = options.animate === false ? 'none' : 'pointer';
 			preview = null;
 			const fromIndex = index;
 			index = clampIndex(value); time = steps[index].time;
@@ -176,18 +184,40 @@
 			connected = true; userIntentAt = -Infinity; awaitingUserScroll = true;
 			sync(); dirtyGeometry = true; measure();
 			if (options.scroll !== false) align();
-			updateHash(); emit('navigate', fromIndex, true);
+			updateHash(); emit('navigate', fromIndex, true, options);
 			return getState();
 		}
-		function setMode(value) {
+		function setMode(value, options = {}) {
 			if (!modes.includes(value) || value === mode) return getState();
-			const previousMode = mode;
+			const surfaces = [stage, articles[preview?.index ?? index], root.querySelector('[data-video-timeline]')].filter(Boolean);
+			const before = new Map(surfaces.map(element => [element, { rect: element.getBoundingClientRect(), opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform, visible: element.checkVisibility() }]));
+			clearModeAnimations();
+			const previousMode = mode, previousScrollY = window.scrollY;
 			preview = null;
 			mode = value; connected = true; userIntentAt = -Infinity; awaitingUserScroll = true;
+			root.toggleAttribute('data-mode-motion', options.animate === true);
 			sync();
-			root.dispatchEvent(new CustomEvent('vpk:story-mode', { bubbles: true, detail: { mode, previousMode } }));
+			root.dispatchEvent(new CustomEvent('vpk:story-mode', { bubbles: true, detail: { mode, previousMode, previousScrollY, animate: options.animate === true } }));
 			dirtyGeometry = true; measure(); align();
 			emit('mode', index, true);
+			if (options.animate === true && !reducedMotion && !printing && !window.__vpkStoryPlayer?.getState().playing) {
+				const style = getComputedStyle(document.documentElement);
+				const duration = Number.parseFloat(style.getPropertyValue('--vpk-dur-pop')) || 150;
+				const easing = style.getPropertyValue('--vpk-ui-out').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
+				for (const element of surfaces) {
+					if (!element.checkVisibility() || element.inert || element.closest('[inert]')) continue;
+					const previous = before.get(element), rect = element.getBoundingClientRect();
+					const moved = ['x', 'y', 'width', 'height'].some(key => Math.abs(rect[key] - previous.rect[key]) > 0.5);
+					if (previous.visible && !moved) continue;
+					const animation = element.animate([
+						{ opacity: previous.visible ? Math.min(0.85, Number(previous.opacity)) : 0, transform: previous.transform !== 'none' ? previous.transform : 'translateY(4px)' },
+						{ opacity: 1, transform: 'none' },
+					], { duration, easing });
+					animation.id = 'story-mode-bridge';
+					modeAnimations.set(element, animation);
+					animation.finished.then(() => { if (modeAnimations.get(element) === animation) modeAnimations.delete(element); }, () => {});
+				}
+			}
 			return getState();
 		}
 		function suspendFollowing(reason = 'manual') {
@@ -206,6 +236,7 @@
 		function reflect(value, authoredTime, { scroll = false, previewIndex = null, playing = false } = {}) {
 			const previousIndex = index, previousPreview = preview;
 			index = clampIndex(value);
+			if (playing || previewIndex !== null || previousIndex !== index) clearModeAnimations();
 			if (Number.isFinite(authoredTime)) time = authoredTime;
 			else if (!following) time = steps[index].time;
 			preview = previewIndex === null ? null : { index: clampIndex(previewIndex), scrollY: previousPreview?.scrollY ?? window.scrollY };
@@ -229,12 +260,13 @@
 		root.addEventListener('click', event => {
 			const target = event.target instanceof Element ? event.target : null;
 			const choice = target?.closest('button[data-story-mode]');
-			if (choice) { setMode(choice.dataset.storyMode); return; }
+			const options = { animate: event.detail > 0 };
+			if (choice) { setMode(choice.dataset.storyMode, options); return; }
 			const jump = target?.closest('[data-story-jump]');
-			if (jump) { event.preventDefault(); select(jump.dataset.storyJump); return; }
+			if (jump) { event.preventDefault(); select(jump.dataset.storyJump, options); return; }
 			const action = target?.closest('button[data-story-action]')?.dataset.storyAction;
-			if (action === 'previous' && index > 0) select(index - 1);
-			if (action === 'next' && index < steps.length - 1) select(index + 1);
+			if (action === 'previous' && index > 0) select(index - 1, options);
+			if (action === 'next' && index < steps.length - 1) select(index + 1, options);
 			if (action === 'follow') follow();
 		}, { signal: abort.signal });
 		const intent = event => { if (event.isTrusted) userIntentAt = performance.now(); };
@@ -247,7 +279,7 @@
 			if (interactive(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
 			if (mode === 'carousel' && (root.contains(event.target) || event.target === document.body)) {
 				const offset = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
-				if (offset !== undefined) { event.preventDefault(); select(index + offset); return; }
+				if (offset !== undefined) { event.preventDefault(); select(index + offset, { animate: false }); return; }
 			}
 			if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) intent(event);
 		}, { signal: abort.signal });
@@ -264,6 +296,7 @@
 		}, { passive: true, signal: abort.signal });
 		window.addEventListener('resize', () => schedule(true), { passive: true, signal: abort.signal });
 		window.addEventListener('beforeprint', () => {
+			clearModeAnimations();
 			if (printOpen !== null) return;
 			printing = true;
 			printOpen = stepDetails.map(detail => detail.open);
@@ -278,6 +311,7 @@
 		const motionChanged = () => {
 			const next = loop?.reducedMotion() ?? reducedQuery.matches;
 			if (next === reducedMotion) return;
+			clearModeAnimations();
 			reducedMotion = next; sync(); schedule(true);
 		};
 		reducedQuery.addEventListener('change', motionChanged, { signal: abort.signal });
@@ -287,7 +321,7 @@
 		document.fonts?.ready.then(() => schedule(true));
 		window.addEventListener('pagehide', event => {
 			if (event.persisted) return;
-			destroyed = true; abort.abort(); resize?.disconnect(); board?.unregister(); stopReducedListener?.();
+			destroyed = true; clearModeAnimations(); abort.abort(); resize?.disconnect(); board?.unregister(); stopReducedListener?.();
 			if (fallbackFrame !== null) window.cancelAnimationFrame(fallbackFrame);
 		}, { signal: abort.signal });
 		sync(); measure();

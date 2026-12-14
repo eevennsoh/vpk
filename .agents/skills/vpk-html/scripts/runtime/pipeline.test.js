@@ -10,12 +10,13 @@ const path = require("node:path");
 const test = require("node:test");
 const { pathToFileURL } = require("node:url");
 
+const { wrapSharedCss } = require("../shared.mjs");
 const SCRIPTS = path.resolve(__dirname, "..");
 const SKILL_ROOT = path.resolve(SCRIPTS, "..");
 const REPO_ROOT = path.resolve(SKILL_ROOT, "..", "..", "..");
 
-const MINIMAL_VALID_PAGE = `<!doctype html><html><head><style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } :root { color-scheme: light dark; } [data-theme="dark"] { color-scheme: light dark; }</style></head><body><main><p>x</p></main></body></html>`;
-const ARTIFACT_PAGE = `<!doctype html><html><head><style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } :root { color-scheme: light dark; } [data-theme="dark"] { color-scheme: light dark; }</style></head><body><main><section><h2>One</h2><p>Visible copy.</p></section><section><h2>Two</h2><p>More visible copy.</p></section><svg aria-label="x"><rect width="10"><animate attributeName="width" from="0" to="10" begin="80ms" dur="200ms" fill="freeze"/></rect></svg></main></body></html>`;
+const MINIMAL_VALID_PAGE = `<!doctype html><html><head><style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } ${wrapSharedCss()}</style></head><body><main><p>x</p></main></body></html>`;
+const ARTIFACT_PAGE = `<!doctype html><html><head><style>@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,AA==); } ${wrapSharedCss()}</style></head><body><main><section><h2>One</h2><p>Visible copy.</p></section><section><h2>Two</h2><p>More visible copy.</p></section><svg aria-label="x"><rect width="10"><animate attributeName="width" from="0" to="10" begin="80ms" dur="200ms" fill="freeze"/></rect></svg></main></body></html>`;
 
 const load = name => import(pathToFileURL(path.join(SCRIPTS, name)).href);
 const count = (source, needle) => source.split(needle).length - 1;
@@ -24,6 +25,7 @@ test("T-P1 classifyTarget maps every kind row, symlinked paths and outside paths
 	const { classifyTarget } = await load("runtime/pipeline.mjs");
 	const rows = [
 		["index.html", "index"],
+		["foundations.html", "index"],
 		["assets/demos/demo-diagram-gantt.html", "demo"],
 		["assets/diagrams/gantt.html", "diagram"],
 		["assets/illustrations/exploded-assembly.html", "illustration"],
@@ -135,7 +137,7 @@ test("T-P6 the pipeline output for an artifact (what buildStory writes) is compl
 });
 
 test("T-P7 every module imports cleanly as a fresh process entry, with no output", () => {
-	const modules = ["check-html.mjs", "runtime/smil-starter.mjs", "runtime/define.mjs", "runtime/registry.mjs", "runtime/pipeline.mjs", "font-faces.mjs", "media/size-budget.mjs", "build-index.mjs", "retrofit.mjs", "inject-enhancements.mjs", "runtime/blocks.mjs", "theme.mjs", "pdf.mjs", "docnav.mjs", "layout-audit.mjs"];
+	const modules = ["check-html.mjs", "runtime/smil-starter.mjs", "runtime/define.mjs", "runtime/registry.mjs", "runtime/pipeline.mjs", "font-faces.mjs", "media/size-budget.mjs", "build-index.mjs", "retrofit.mjs", "inject-enhancements.mjs", "runtime/blocks.mjs", "theme.mjs", "docnav.mjs", "layout-audit.mjs"];
 	for (const name of modules) {
 		const href = pathToFileURL(path.join(SCRIPTS, name)).href;
 		const result = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(href)});`], { encoding: "utf8", cwd: os.tmpdir() });
@@ -196,11 +198,6 @@ test("T-P10 the retrofit gives a chart page the current runtime, adding it when 
 	assert.equal(hasChartRoot(cssOnly), false, "CSS and script text are not chart roots");
 	assert.ok(!retrofitHtml(cssOnly, diagram).includes("data-vpk-chart-runtime"), "no runtime without a chart root");
 	assert.match(retrofitHtml(cssOnly, diagram), /<body data-vpk-motion="document">/, "the page's own body still gets the motion attribute");
-});
-
-test("T-X2 PDF export renders with reduced motion", async () => {
-	const { PDF_PAGE_OPTIONS } = await load("pdf.mjs");
-	assert.equal(PDF_PAGE_OPTIONS.reducedMotion, "reduce");
 });
 
 test("refresh report: per-step rows, drift list and fix text", async () => {

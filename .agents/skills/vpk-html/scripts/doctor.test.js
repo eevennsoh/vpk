@@ -81,7 +81,7 @@ test("missing playwright is a required failure with the pnpm install fix", async
 	assert.equal(byId(report).chromium.status, "missing");
 	const lines = [];
 	assert.equal(await runDoctor({}, { ...makeDeps({ playwright: false }), log: line => lines.push(line) }), 1);
-	assert.match(lines.join("\n"), /ERROR: core capability missing: --verify, --pdf and gates will fail/);
+	assert.match(lines.join("\n"), /ERROR: core capability missing: --verify and gates will fail/);
 });
 
 test("a sandboxed launch failure gets the sandbox hint; other launch failures suggest a reinstall", async () => {

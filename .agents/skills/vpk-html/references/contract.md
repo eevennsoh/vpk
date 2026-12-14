@@ -13,14 +13,14 @@ Credits: the contract and definition-of-done wording are adapted from kami (MIT)
 | # | Field | Value |
 |---|---|---|
 | 1 | **Reader job** | The 30-second quick read and the deeper audit |
-| 2 | **Formats** | Always `html`; optionally `pdf`, `github`, `artifacts`, `gist`, `mp4` |
+| 2 | **Formats** | Always `html`; optionally `github`, `artifacts`, `gist`, `mp4` |
 | 3 | **Length or page-weight target** | Plus the review viewport (default 1440×900, the eval viewport) |
 | 4 | **Figures** | Step figures (which assets, which inline) or a hero, and for authored technical figures the **engine** (see Figure engine) |
 | 5 | **Verification commands** | The commands you will run and report |
 
 State the contract to the user in one line, then continue:
 
-> Contract: decide the 50% rollout in 30 s, audit latency/error/capacity · HTML + PDF · 5 steps at 1440×900 · step figures: line-chart asset, 2 inline bar charts, flowchart asset · checks: placeholders, verify, check-html, check-content, four-mode captures.
+> Contract: decide the 50% rollout in 30 s, audit latency/error/capacity · HTML · 5 steps at 1440×900 · step figures: line-chart asset, 2 inline bar charts, flowchart asset · checks: placeholders, verify, check-html, check-content, captures of all enabled modes.
 
 ## Question budget
 
@@ -75,7 +75,7 @@ A worked example: `references/schemas/examples/document.content.json`.
 | Field | Rule |
 | --- | --- |
 | `reader_job` (required) | `{ quick_read, deep_audit }`, each 1–240 characters |
-| `formats` (required) | 1–6 of `html, pdf, github, artifacts, gist, mp4`; includes `html` |
+| `formats` (required) | 1–5 of `html, github, artifacts, gist, mp4`; includes `html` |
 | `acceptance_checks` (required) | the verification commands (field 5) |
 | `audience`, `length_target`, `narrative` | short strings |
 | `viewport` | `{ width: 320–3840, height: 320–3000 }`; `--screenshot` uses it |

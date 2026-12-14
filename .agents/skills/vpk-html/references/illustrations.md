@@ -30,7 +30,7 @@ A document may mix engines. The agent records the choice at contract lock in `<m
 |---|---|---|
 | Use for | figures inside the argument: stacks, trays, walls, assemblies | detailed interactive machines |
 | Labels | leader labels hugging the object (R7), numbered marks and boxed dimensions | plate corners plus a legend; a story’s figure page hides both ([paper system](paper-system.md#1-one-look-paper-ink-one-orange-accent-rings-instead-of-borders)) |
-| Stroke | 1 (2 for the hovered or selected edge, an ink focal and a faceless accent focal) | 0.6, overridable with `--vpk-figure-stroke` (anatomy only) |
+| Stroke | 1 (2 for the hovered or selected edge, an ink focal and a faceless accent focal) | `--stroke-figure` (0.6 px) |
 | Root | `figure.vpk-iso-plate[data-vpk-engine="iso-kit"]` | `div[data-vpk-engine="anatomy-hero"]` |
 
 Both engines share one camera, one loop and one lightbox opt-out:
@@ -64,7 +64,7 @@ Tops are the lightest face and away-facing sides the darkest, in both themes (in
 | hovered or selected part (`.is-active`) | keeps its faces and takes the 2 px `var(--ill-accent)` outline, from CSS only (the only accent outline any part draws) | none |
 | `state` faces / `pale` | `color-mix(in srgb, var(--ill-tone3) 60%, var(--surface-raised))` on every face | `var(--ill-tone3)` (`DARK_MANUAL_OVERRIDES`) |
 | label chip (`data-vpk-iso-chip`, rx 2) | `none`; the focal label’s chip `var(--ill-accent)` with text `var(--ill-accent-ink)`; the active part’s label from CSS the same | none |
-| `edge` / `crease` / `mark` / `guide` | `color-mix(in srgb, var(--ill-line) 60%, var(--paper))` / 38% / 45% / 72% with a `3 3` dash (edges and creases recede so the accented part leads: `NEUTRAL_LINES`) | none |
+| `edge` / `crease` / `mark` / `guide` | `var(--ill-edge)` / 38% / 45% / 72% with a `3 3` dash (edges and creases recede so the accented part leads: `NEUTRAL_LINES`) | none |
 | focal `edge` | at rest the neutral 1 px edge of every part (creases and marks neutral too); hovered or selected (`.is-active`) the 2 px `var(--ill-accent)` outline with creases, marks and dots in the darker accent `ACCENT_FACES.edge`, from CSS only. A faceless focal (a ring, a wire, a tube drawn only as a stroke) keeps a 2 px `var(--ill-accent)` stroke at rest, or it would vanish; an ink focal keeps its 2 px `var(--ill-line)` outline | none |
 | `leader`, label | the 72% mix, ending in an ink dot (the focal leader ends in the accent dot, `-arrow-accent`, with a 1 px ink ring); 11-unit sentence-case mono (Geist Mono) in `--ill-line`, no extra tracking | none |
 | `arrow` (annotation) | edge colour, 2px (CSS, `data-vpk-iso-weight`), its own `-flow` arrowhead; stays visible on narrow stages. An arrow that names the part it moves (`of`) draws its head as a filled path and takes `var(--ill-accent)` when that part is the focal one, and from CSS while it is hovered or selected | none |
@@ -261,9 +261,15 @@ A guided walk through a figure: an ordered list of steps, each framing a few par
 - **Accent**: the step’s parts take the three accent faces with neutral line work (`.is-tour`; a faceless part its accent stroke; the outline is hover only); every other part, the brief’s focal part included, is neutral while a step shows. Leader labels, tags and dimension notes hide while zoomed. The title fades grey to ink over `ENTRY.TITLE_FADE_MS` (400 ms). Under emphasis "ink" or "none" the step’s parts get an ink outline.
 - **Accessibility and print**: the live region announces "Step k of n: title. text" once per change, then empties. Reduced motion jumps without easing or the fade. Print shows the Overview (the full figure); afterprint brings the step back. Back on the Overview, the SVG is the static art byte for byte.
 
+### Bento grids
+
+For a bento grid, choose an existing VPK illustration from `assets/illustrations/` or generate artwork with the VPK iso kit. Give each tile a seamless, repeating action that illustrates its point. Stagger the actions so the eye can follow them. Keep every tile animating while visible without requiring hover, scrolling or a replay click.
+
+Keep the grid’s motion separate from the chapter player. Give the tiles equal widths and heights. Omit a separate grid toggle, suspend animation off screen and show a settled pose for reduced motion and print. Verify that each tile continues past its first cycle. Ordinary step figures remain still, and the one-shot assembly below still applies to standalone illustrations.
+
 ## 8. Kit motion plays once on entry and lands at rest
 
-SMIL in illustrations follows [svg-style.md § SMIL motion](svg-style.md#smil-motion), the same contract as diagrams and charts. Static and PDF output show the base (assembled) pose: `pdf.mjs` renders with reduced motion, and the shared starter does nothing under it.
+SMIL in illustrations follows [svg-style.md § SMIL motion](svg-style.md#smil-motion), the same contract as diagrams and charts. Static and reduced-motion views show the assembled pose because the shared starter stays idle.
 
 Kit specifics:
 

@@ -1,0 +1,55 @@
+#board{width:1128px;height:882px;top:99px;left:680px;display:block;padding:23px;overflow:hidden}
+#board:after{display:none}
+#board .ss-stage{font-family:var(--font-body);--ss-font:var(--font-body);--ss-text-strong:var(--neutral-ink);--ss-text:var(--neutral-ink);color:var(--neutral-ink);background:transparent}
+#board .ss-stage svg{width:initial;height:initial}
+#board .compare{width:1040px;position:absolute;left:20px;top:14px}
+#board .revised{top:444px}
+#board .version{color:var(--neutral-ink);font:610 39px/48px Geist;letter-spacing:-1.35px;margin-left:12px}
+#board .items{position:relative;margin-top:14px;height:308px}
+#board .ticket,#board .family,#board .destination{position:absolute;left:0;right:0;height:73px;border-radius:13px;will-change:transform}
+#board .ticket{background:var(--ill-tone1);z-index:2}
+#board .work{height:100%;--ss-row-title:30px;--ss-row-line:44px;column-gap:14px}
+#board .t9{z-index:5}
+#board .t21,#board .t22{opacity:0}
+#board .family{height:304px;top:0;opacity:0;background:var(--accent-soft);border:3px solid transparent}
+#board .prior .family{border-color:var(--drop-target)}
+#board .handle{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
+#board .handle svg{width:28px;height:28px}
+#board .identity,#board .issue,#board .relationship,#board .shortcut{display:flex;align-items:center}
+#board .identity{height:48px;gap:18px;font-weight:430;letter-spacing:-.55px;position:relative}
+#board .issue{gap:14px;font-weight:570;min-width:158px;font-size:30px;letter-spacing:-.7px}
+#board .task,#board .epic{display:grid;place-items:center;width:29px;height:29px}
+#board .task{border:2.5px solid var(--neutral-muted);border-radius:6px;background:var(--neutral-muted);color:var(--neutral-on-solid)}
+#board :is([data-carrying="true"],.destination) .task{border-color:var(--ui-stroke);background:var(--ill-accent);color:var(--ill-accent-ink)}
+#board .task svg{width:22px;height:22px}
+#board .epic{color:var(--neutral-muted)}
+#board .epic path{stroke:currentColor;stroke-width:.65;stroke-linejoin:round}
+#board .epic svg{width:30px;height:30px}
+#board .summary{position:relative;flex:1;min-width:0;height:44px;overflow:visible}
+#board .short,#board .long{position:absolute;inset:0 auto 0 0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;will-change:transform}
+#board .long{max-width:none;opacity:0;max-inline-size:510px}
+#board .short .ss-text,#board .long .ss-text{display:inline}
+#board .t9 .short{max-width:305px}
+#board .status{font:490 28px/36px Geist;letter-spacing:-.4px;height:43px;border-radius:8px;padding:0 16px;margin-right:16px;background:var(--neutral-rest);color:var(--neutral-muted)}
+#board .t15 .status,#board .t22 .status{background:var(--neutral-pressed);color:var(--neutral-ink)}
+#board .shortcut{color:var(--neutral-ink);position:absolute;right:14px;top:2px;gap:10px;opacity:0;font:480 28px/44px Geist}
+#board .ss-kbd{gap:5px}
+#board .ss-kbd__key{color:var(--neutral-ink);font:500 31px/36px Geist;min-width:36px;height:36px;padding:0 7px;border-radius:6px;background:var(--neutral-lift);box-shadow:0 2px 0 var(--neutral-muted),inset 0 0 0 1px var(--neutral-border)}
+#board .destination{background:var(--ui-preview);border:3px dashed var(--drop-target);opacity:0;z-index:6;display:flex;align-items:center;padding:0 64px}
+#board .relationship{gap:26px;color:var(--ui-strong)}
+#board .arrow svg{width:40px;height:40px}
+#board .hand{width:78px;height:78px;position:absolute;z-index:10;opacity:0;top:0;left:0;pointer-events:none}
+#board .hand span{position:absolute;inset:0;display:grid;place-items:center}
+#board .hand .grab,#board .hand .open{opacity:0}
+#board .hand svg{width:78px;height:78px}
+#board .point svg{width:84px;height:84px}
+#board .t9 .handle svg{width:30px;height:30px}
+#board .ss-stage{overflow:hidden}
+#board .ss-row__title{overflow:visible}
+#board .revised .t9 .short{max-width:305px}
+#board .t21 .short,#board .t22 .short{max-width:480px}
+#board .revised .t9 .long{width:500px}
+#board .t9 .identity{padding-right:0}
+#board .ss-row__head{width:100%}
+#board .ticket .ss-row__body{min-width:0}
+#board .ss-stage .ss-row{grid-template-columns:36px minmax(0,1fr)}

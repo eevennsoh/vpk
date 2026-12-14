@@ -1,4 +1,4 @@
-// Step figures in a real browser: each example steps through every chapter in Page, Slides, X Threads and Video and
+// Step figures in a real browser: each example steps through every chapter in Page, Slides and Video and
 // the stage, the rail or carousel thumbnail and the print still show that step's drawing; a chapter jump blends only
 // through the player's seekable tween, reduced motion never blends, and the wheel scrolls Page to the last drawing.
 // A flat chart or diagram on show is live (story-figure-points.js): pointing at a mark gives the shared amber highlight
@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildChartCssBlock } from '../chart-css.mjs';
 
 const skip = process.env.VPK_HTML_BROWSER === '1' ? false : 'set VPK_HTML_BROWSER=1 to run the browser suite';
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -17,7 +18,27 @@ const EXAMPLES = ['support-automation-review', 'page-read-path'];
 // VPK_HTML_EXAMPLES points the suite at another copy of the built examples (for example HEAD’s, to see a test fail before a fix).
 const EXAMPLES_DIR = process.env.VPK_HTML_EXAMPLES ? path.resolve(process.env.VPK_HTML_EXAMPLES) : path.join(SKILL, 'assets', 'examples');
 const exampleUrl = slug => `file://${path.join(EXAMPLES_DIR, slug, `${slug}.html`)}`;
-const MODES = ['page', 'carousel', 'lifeline', 'theater'];
+const MODES = ['page', 'carousel', 'theater'];
+
+test('chart paint feedback animates only for a fine hover pointer with normal motion', { skip, timeout: 30000 }, async () => {
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	try {
+		for (const touch of [false, true]) {
+			const page = await browser.newPage({ hasTouch: touch, isMobile: touch, reducedMotion: 'no-preference' });
+			await page.setContent('<style>:root { --vpk-dur-hover: 100ms; }</style><svg class="vpk-chart" data-vpk-chart-look="flat"><g data-series="one"><circle data-vpk-point cx="20" cy="20" r="10"/></g></svg>');
+			await page.addStyleTag({ content: buildChartCssBlock() });
+			const durations = () => page.locator('[data-series], [data-vpk-point]').evaluateAll(elements => elements.map(element => getComputedStyle(element).transitionDuration));
+			assert.deepEqual(await durations(), touch ? ['0s', '0s'] : ['0.1s, 0.1s, 0.1s', '0.1s, 0.1s']);
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			assert.deepEqual(await durations(), ['0s', '0s'], 'reduced motion settles chart paint immediately');
+			await page.emulateMedia({ reducedMotion: 'no-preference' });
+			await page.locator('.vpk-chart').evaluate(element => { element.dataset.vpkChartInput = 'keyboard'; });
+			assert.deepEqual(await durations(), ['0s', '0s'], 'keyboard focus never interpolates chart paint');
+			await page.close();
+		}
+	} finally { await browser.close(); }
+});
 
 async function openExample(browser, slug, options = {}) {
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', ...options });
@@ -58,12 +79,73 @@ async function selectAndSettle(page, index) {
 }
 
 for (const slug of EXAMPLES) {
-	test(`${slug}: every chapter shows its own figure in Page, Slides, X Threads and Video`, { skip, timeout: 180000 }, async t => {
+	test(`${slug}: rapid chapter interruptions retain visible weights and standard input settles immediately`, { skip, timeout: 30000 }, async () => {
+		const { chromium } = await import('@playwright/test');
+		const browser = await chromium.launch();
+		try {
+			const { page, errors, model } = await openExample(browser, slug);
+			const samples = await page.evaluate(async () => {
+				const story = window.__vpkStory;
+				const root = document.querySelector('#story-hero [data-vpk-figure]');
+				const weights = () => [...root.querySelectorAll('svg[data-story-figures] > [data-story-figure]')].map(layer => getComputedStyle(layer).display === 'none' ? 0 : Number(getComputedStyle(layer).opacity));
+				const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+				story.setMode('carousel');
+				story.select(0, { animate: false });
+				const result = [];
+				for (const target of [3, 1, 2, 0]) {
+					const before = weights();
+					story.select(target);
+					const after = weights();
+					await frame(); await frame();
+					result.push({ before, after, next: weights(), target });
+				}
+				return result;
+			});
+			for (const sample of samples) {
+				assert.deepEqual(sample.after, sample.before, 'retargeting begins at exactly the visible layer weights');
+				assert.ok(Math.abs(sample.next.reduce((sum, weight) => sum + weight, 0) - 1) < 0.001, 'the blend preserves total opacity');
+				for (const [index, weight] of sample.next.entries()) if (index !== model.figures[sample.target]) assert.ok(weight <= sample.before[index] + 0.00001, 'an outgoing layer never brightens during interruption');
+			}
+			await page.evaluate(() => { window.__vpkStory.select(0, { animate: false }); document.activeElement?.blur(); });
+			await page.keyboard.press('ArrowRight');
+			assert.equal((await stageState(page)).player.transitioning, false, 'page-level keyboard navigation has no tween');
+			assert.equal((await stageState(page)).story.index, 1);
+			await page.locator('[data-story-slide-index="1"]').focus();
+			await page.keyboard.press('ArrowRight');
+			assert.equal((await stageState(page)).player.transitioning, false, 'the carousel arrow settles immediately');
+			assert.equal((await stageState(page)).story.index, 2);
+			await page.locator('[data-story-slide-index="0"]').focus();
+			await page.keyboard.press('Enter');
+			assert.equal((await stageState(page)).player.transitioning, false, 'keyboard button activation settles immediately');
+			await page.evaluate(() => { window.__vpkStory.setMode('page'); window.__vpkStory.select(2, { animate: false }); });
+			await page.locator('.story-step-play[data-story-jump="1"]').focus();
+			await page.keyboard.press('Enter');
+			assert.equal((await stageState(page)).player.transitioning, false, 'View this moment preserves keyboard origin');
+			await page.evaluate(time => {
+				window.__vpkStory.setMode('theater');
+				window.__vpkStory.select(3);
+				const range = document.querySelector('#story-player-timeline');
+				range.value = String(time / window.__vpkStoryPlayer.getState().playbackRate);
+				range.dispatchEvent(new Event('input', { bubbles: true }));
+			}, model.times[1]);
+			const sought = await stageState(page);
+			assert.equal(sought.player.transitioning, false, 'range input cancels a jump in its input handler');
+			assert.deepEqual(sought.shown, [{ figure: model.figures[1], opacity: 1 }]);
+			await page.evaluate(() => { window.__vpkStory.select(3); window.dispatchEvent(new Event('beforeprint')); });
+			assert.equal((await stageState(page)).player.transitioning, false, 'print clears an interrupted blend');
+			await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+			assert.deepEqual(errors, []);
+		} finally { await browser.close(); }
+	});
+
+	test(`${slug}: every chapter shows its own figure in Page, Slides and Video`, { skip, timeout: 180000 }, async t => {
 		const { chromium } = await import('@playwright/test');
 		const browser = await chromium.launch();
 		try {
 			const { page, errors, model } = await openExample(browser, slug);
 			const steps = model.figures.length;
+			assert.deepEqual(await page.locator('button[data-story-mode]').evaluateAll(buttons => buttons.map(button => button.dataset.storyMode)), MODES);
+			assert.equal(await page.evaluate(() => window.__vpkStory.setMode('lifeline').mode), 'page');
 			for (const mode of MODES) {
 				await t.test(mode, async () => {
 					await page.evaluate(mode => window.__vpkStory.setMode(mode), mode);
@@ -79,9 +161,10 @@ for (const slug of EXAMPLES) {
 					}
 					if (mode === 'carousel') {
 						assert.deepEqual(await thumbFigures(page, 'button.story-slide-thumb svg.story-thumb-svg'), model.figures.map(figure => [figure]), 'each Slides thumbnail shows its step’s drawing');
-					} else if (mode !== 'theater') {
-						assert.deepEqual(await thumbFigures(page, 'button.story-state-choice svg.story-thumb-svg'), model.figures.map(figure => [figure]), 'each chapter thumbnail shows its step’s drawing');
+					} else {
+						assert.equal(await page.locator('[data-timeline-action="frames"], .story-dock-tray').count(), 0);
 					}
+					assert.equal(await page.locator('.story-rail-tools [data-vpk-theme-toggle]').count(), 1);
 				});
 			}
 			await t.test('a chapter jump blends two drawings by the player’s tween, and a seek lands on one', async () => {

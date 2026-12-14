@@ -210,7 +210,7 @@ export function build(kit, { state, data }) {
 	// The needle is drawn over everything and rebuilt from the sprung reading by live().
 	const angle = state.turn * Math.PI * 2;
 	const needle = k.lineOnTop([dialX - Math.sin(angle) * 3.4, dialY + Math.cos(angle) * 3.4], [dialX + Math.sin(angle) * (dialR - 4), dialY - Math.cos(angle) * (dialR - 4)], dialTop + 0.2, P);
-	const after = [`<path data-part="needle" data-focal="plunger" class="iso-line" data-tone="lit" data-free="start" d="${needle}" style="stroke-width:1.1"/>`];
+	const after = [`<path data-part="needle" data-focal="plunger" class="iso-line" data-tone="lit" data-free="start" d="${needle}" style="stroke-width:var(--stroke-detail)"/>`];
 	return { P, R, before: [], after };
 }
 

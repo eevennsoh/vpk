@@ -1,4 +1,4 @@
-# Talk outline: the Standard plan price change (input for the vpk-html eval "speaker-notes-for-a-talk")
+# Talk outline: the Standard plan price change (input for the vpk-html eval "optional-grab-review")
 
 I present this to the regional sales leads on Thursday, 20 minutes plus questions. I will drive it from Slides mode.
 

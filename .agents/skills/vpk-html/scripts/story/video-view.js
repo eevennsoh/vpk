@@ -35,8 +35,9 @@
 		const exportable = typeof readConfig().endpoint === 'string' && readConfig().endpoint !== '';
 		show(generateButton, exportable);
 		show(status, exportable);
+		const embedded = document.querySelector('[data-story-mp4]');
 		const generate = async () => {
-			if (exportStatus === 'running' || !exportable) return;
+			if (exportStatus === 'running') throw new Error('Video generation is already in progress.');
 			const config = readConfig();
 			exportStatus = 'running'; show(download, false);
 			renderState('Preparing your video…', true);
@@ -47,31 +48,43 @@
 				});
 				if (!result.ok) throw new Error('The video could not be started.');
 				const job = await result.json();
-				const statusUrl = new URL(job.statusUrl, config.endpoint).href;
-				const poll = async () => {
-					try {
-						const response = await fetch(statusUrl, { headers: { 'X-VPK-Render-Key': config.token || '' } });
-						if (!response.ok) throw new Error('The video status is unavailable.');
-						const current = await response.json();
-						if (current.status === 'complete') {
-							exportStatus = 'complete';
-							download.href = new URL(current.downloadUrl, config.endpoint).href;
-							show(download, true); renderState('Your video is ready.'); return;
-						}
-						if (current.status === 'failed') throw new Error(current.error || 'Video generation failed.');
-						renderState('Generating your video…', true);
-						pollTimer = window.setTimeout(poll, 1000);
-					} catch (error) { exportStatus = 'failed'; renderState(error.message); }
-				};
-				await poll();
-			} catch { exportStatus = 'failed'; renderState('The local exporter is unavailable. Open the export-enabled preview and try again.'); }
+				const endpoint = new URL(config.endpoint, location.href);
+				const statusUrl = new URL(job.statusUrl, endpoint).href;
+				while (exportStatus === 'running') {
+					const response = await fetch(statusUrl, { headers: { 'X-VPK-Render-Key': config.token || '' } });
+					if (!response.ok) throw new Error('The video status is unavailable.');
+					const current = await response.json();
+					if (current.status === 'complete') {
+						exportStatus = 'complete';
+						download.href = new URL(current.downloadUrl, endpoint).href;
+						show(download, true);
+						renderState('Your video is ready.');
+						return download.href;
+					}
+					if (current.status === 'failed') throw new Error(current.error || 'Video generation failed.');
+					renderState('Generating your video…', true);
+					await new Promise(resolve => { pollTimer = window.setTimeout(resolve, 1000); });
+				}
+			} catch (error) {
+				exportStatus = 'failed';
+				renderState(error.message);
+				throw error;
+			}
+		};
+		const downloadMP4 = async name => {
+			const link = document.createElement('a');
+			link.download = name;
+			link.href = exportable ? await generate() : 'data:video/mp4;base64,' + embedded.textContent;
+			document.body.append(link);
+			link.click();
+			link.remove();
 		};
 		root.querySelector('[data-video-action="fullscreen"]').addEventListener('click', () => {
 			const stage = root.querySelector('.story-layout');
 			if (document.fullscreenElement) document.exitFullscreen?.();
 			else stage.requestFullscreen?.();
 		});
-		generateButton.addEventListener('click', generate);
+		generateButton.addEventListener('click', () => generate().catch(error => renderState(error.message)));
 		// Generate lives in the timeline's action row, after Fullscreen, so the player has no separate title bar.
 		const fullscreenButton = root.querySelector('[data-video-action="fullscreen"]');
 		if (fullscreenButton) fullscreenButton.after(generateButton, download);
@@ -82,7 +95,8 @@
 			sync();
 		});
 		root.dataset.videoMounted = 'true';
-		window.__vpkVideoPreview = { getState: () => ({ kind: 'html', active: active(), ...explorer.getState(), exportStatus }), sync };
+		window.__vpkVideoPreview = { getState: () => ({ kind: 'html', active: active(), ...explorer.getState(), exportStatus }), sync, downloadMP4 };
+		if (exportable || embedded) root.dispatchEvent(new CustomEvent('vpk:video-export-ready'));
 		window.addEventListener('pagehide', () => { if (pollTimer !== null) window.clearTimeout(pollTimer); });
 		sync();
 	}

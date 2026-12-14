@@ -31,7 +31,6 @@ const scenario = source => evaluate(`(async () => {
 		const box = element.getBBox();
 		return { x: box.x, y: box.y, w: box.width, h: box.height };
 	};
-	if (window.__vpkStoryTimeline && !window.__vpkStoryTimeline.getState().expanded) { window.__vpkStoryTimeline.setExpanded(true); await wait(220); }
 	window.__vpkStory?.suspendFollowing();
 	explorer.pause();
 	explorer.clearPreview();

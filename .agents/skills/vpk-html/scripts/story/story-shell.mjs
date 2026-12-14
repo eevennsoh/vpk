@@ -1,53 +1,93 @@
+import { shortcutHints } from './story-keycaps.mjs';
+import { inlineProductIcon } from '../icons.mjs';
+
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const jsonIsland = value => JSON.stringify(value).replaceAll('<', '\\u003c');
 
 export const STORY_MODES = Object.freeze([['page', 'Page', 'page'], ['carousel', 'Slides', 'slides'], ['lifeline', 'X Threads', 'threads'], ['theater', 'Video', 'video']]);
+export const MODE_ICONS = Object.freeze({ page: 'page', slides: 'screen', threads: 'comment', video: 'video', sources: 'link-external' });
+// The rail's document actions (story-actions.js).
+export const DOCUMENT_ICONS = Object.freeze({ share: 'share', download: 'download', chapters: 'grid' });
+export const TIMELINE_ICONS = Object.freeze({ previous: 'arrow-up', next: 'arrow-down', play: 'video-play', pause: 'video-pause', replay: 'retry', fullscreen: 'fullscreen-enter', exitFullscreen: 'fullscreen-exit' });
 
-// Document actions in the rail's tools group. Download needs an http(s) origin and Publish a VPK host, so both start
-// hidden and inert; story-actions.js reveals them once the document knows where it is served from.
-export const DOCUMENT_ACTIONS = Object.freeze([
-	['notes', 'Notes', 'Notes', ' aria-expanded="false" aria-controls="story-notes"'],
-	['print', 'Export to PDF', 'Export to PDF', ''],
-	['download', 'Download HTML', 'Download', ' hidden inert'],
-	['publish', 'Publish to GitHub Gist', 'Publish to Gist', ' aria-haspopup="dialog" hidden inert'],
-]);
-
-// The notes panel floats over the page (position: fixed), so opening it never moves the figure or the reading line.
-function renderNotesPanel(icons) {
-	return `<section id="story-notes" class="story-notes story-panel" data-story-notes aria-labelledby="story-notes-title" hidden inert>
-		<div class="story-panel-head"><p id="story-notes-title" class="story-panel-title">Notes</p><button type="button" class="story-panel-close" data-story-notes-close aria-label="Close notes" data-tip="Close">${icons.close || 'Close'}</button></div>
-		<p class="story-notes-step" data-story-notes-step></p>
-		<div class="story-notes-authored" data-story-notes-authored></div>
-		<label class="story-notes-label" for="story-notes-mine">Your notes for this document</label>
-		<textarea id="story-notes-mine" class="story-notes-mine" data-story-notes-mine rows="5" spellcheck="true"></textarea>
-		<p class="story-notes-status" data-story-notes-status role="status"></p>
-	</section>`;
+function loomTimestamp(url) {
+	const seconds = url?.searchParams.get('t');
+	if (!/^(?:www\.)?loom\.com$/.test(url?.hostname) || !/^\d+$/.test(seconds)) return '';
+	return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-// Publishing is outward-facing, so the dialog confirms first and shows the result or the refusal in place.
-function renderPublishDialog(icons) {
-	return `<dialog class="story-dialog story-panel" data-story-publish aria-labelledby="story-publish-title" aria-describedby="story-publish-body">
-		<div class="story-panel-head"><p id="story-publish-title" class="story-panel-title">Publish to GitHub Gist</p><button type="button" class="story-panel-close" data-story-publish-cancel aria-label="Close" data-tip="Close">${icons.close || 'Close'}</button></div>
-		<p id="story-publish-body" class="story-dialog-body" data-story-publish-body>This creates a secret gist from this document’s file. Anyone with the link can read it. The publish preflight scan runs first and stops the publish if it finds a problem.</p>
-		<p class="story-dialog-error" data-story-publish-error role="alert" hidden></p>
-		<div class="story-dialog-result" data-story-publish-result hidden inert><label class="story-notes-label" for="story-publish-url">Gist link</label><div class="story-dialog-url"><input id="story-publish-url" data-story-publish-url type="text" readonly><button type="button" class="story-dialog-button" data-story-publish-copy>Copy link</button></div></div>
-		<p class="story-dialog-status" data-story-publish-status role="status"></p>
-		<div class="story-dialog-actions"><button type="button" class="story-dialog-button" data-story-publish-cancel>Cancel</button><button type="button" class="story-dialog-button story-dialog-primary" data-story-publish-confirm>Publish</button></div>
-	</dialog>`;
+export function renderStoryQuote({ text, author, href, source }) {
+	const stamp = href && loomTimestamp(URL.parse(href));
+	const caption = [source, stamp].filter(Boolean).join(' · ');
+	const credit = `<strong>${escape(author)}</strong>${caption ? `<span>${escape(caption)}</span>` : ''}`;
+	const byline = href
+		? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape([author, caption, 'opens in a new tab'].filter(Boolean).join(', '))}">${credit}</a>`
+		: credit;
+	return `<figure class="story-quote" data-vpkh-no-lightbox>
+		<blockquote${href ? ` cite="${escape(href)}"` : ''}>${escape(text)}</blockquote>
+		<figcaption>${byline}</figcaption>
+	</figure>`;
 }
 
-export function renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel = 'Interactive figure', controls = '', appearance = '', sourcesHref = '', sourcesLabel = 'Sources (opens in a new tab)', readingHint = `One drawing. ${steps.length} moments. Scroll to follow the work.`, icons = {} }) {
-	// The reading controls live in the rail column above the chapter ticks: view modes, sources, theme. Icon buttons carry
-	// their names in aria-label and a hover title, so the stack stays one tick-rail wide.
-	const modes = STORY_MODES.map(([id, label, icon]) => [id, label, icons[icon]]);
+function citationRenderer(fallbackIcon) {
+	return (href, label, detail, heading = 'h3') => {
+		if (!href) return '';
+		const url = URL.parse(href);
+		const host = url?.hostname.replace(/^www\./, '');
+		const provider = host === 'loom.com' ? 'Loom' : host === 'bitbucket.org' ? 'Bitbucket' : host;
+		const logo = provider === 'Loom' || provider === 'Bitbucket' ? inlineProductIcon(provider.toLowerCase()) : '';
+		const timestamp = loomTimestamp(url);
+		const revision = provider === 'Bitbucket' ? url.pathname.match(/\/src\/([a-f0-9]{7,40})(?:\/|$)/i)?.[1].slice(0, 7) : '';
+		const metadata = detail || timestamp || revision;
+		const title = label || provider || href;
+		const name = [provider !== title && provider, title, metadata, 'opens in a new tab'].filter(Boolean).join(', ');
+		return `<div class="story-reference"><${heading}>Sources</${heading}>
+			<ul role="list"><li><a class="story-smart-link" href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(name)}">${logo || fallbackIcon}<span>${escape(title)}</span>${metadata ? ` <small>${escape(metadata)}</small>` : ''}</a></li></ul>
+		</div>`;
+	};
+}
+
+function chapterPicker(title, steps, icon) {
+	return `<div class="story-chapter-picker" data-vpkh-no-lightbox>
+		<button type="button" class="story-chapter-trigger" popovertarget="story-chapters" aria-label="Chapters" aria-controls="story-chapters" aria-expanded="false" data-tip="Chapters">${icon}</button>
+		<nav id="story-chapters" popover="auto" aria-label="Chapter index">
+			<div class="story-chapter-list" inert>
+				<strong>${escape(title)}</strong>
+				${steps.map((step, index) => `<button type="button" data-story-jump="${index}"><span>1.${index + 1}</span><span>${escape(step.title)}</span></button>`).join('\n\t\t\t\t')}
+			</div>
+		</nav>
+	</div>`;
+}
+
+export function renderStoryChapter(step, index, total, { twitter = false, sourceIcon, momentHref = '#' + step.id } = {}) {
+	const cite = citationRenderer(sourceIcon || '↗');
+	return `<article id="${escape(step.id)}" class="story-step" data-story-step data-story-index="${index}" aria-labelledby="${escape(step.id)}-heading">
+				<p class="story-step-kicker"><span class="story-step-index">${String(index + 1).padStart(2, '0')}</span> / ${String(total).padStart(2, '0')}${twitter ? `<span class="story-step-time">${(step.seconds ?? step.time).toFixed(1)}s</span>` : ''}</p>
+				<h2 id="${escape(step.id)}-heading">${escape(step.title)}</h2><p class="story-step-summary">${shortcutHints(escape(step.description))}</p>
+				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>${shortcutHints(escape(step.body))}</p>${step.quote ? renderStoryQuote(step.quote) : ''}${step.code || ''}</div></details>
+				<div class="story-links"><h3>Links</h3><a class="story-step-play" href="${escape(momentHref)}" data-story-jump="${index}"><span class="story-action-label">View this moment</span><span aria-hidden="true">↗</span></a></div>${cite(step.href, step.source, step.sourceDetail)}
+			</article>`;
+}
+
+export function renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel = 'Interactive figure', controls = '', appearance = '', sourcesHref = '', sourcesLabel, sourcesDetail, readingHint = `One drawing. ${steps.length} moments. Scroll to follow the work.`, twitter = false, icons = {} }) {
+	const cite = citationRenderer(icons.sources || '↗');
+	const modes = STORY_MODES.filter(([id]) => id !== 'lifeline' || twitter).map(([id, label, icon]) => [id, label, icons[icon]]);
 	return `<main id="content" tabindex="-1" data-vpk-story data-story-mode="page">
 	<nav class="story-bar" aria-label="Reading controls">
 		<div class="story-modes" role="group" aria-label="View mode">${modes.map(([id, label, icon]) => `<button type="button" data-story-mode="${id}" aria-pressed="${id === 'page'}" aria-label="${label}" data-tip="${label}">${icon || escape(label)}</button>`).join('')}</div>
-		<div class="story-tools">${sourcesHref ? `<a class="story-sources" href="${escape(sourcesHref)}" target="_blank" rel="noopener" aria-label="${escape(sourcesLabel)}" data-tip="Sources">${icons.sources || 'Sources'}</a>` : ''}${DOCUMENT_ACTIONS.map(([id, label, tip, extra]) => `<button type="button" class="story-doc-action" data-story-doc="${id}" aria-label="${label}" data-tip="${tip}"${extra}>${icons[id] || escape(tip)}</button>`).join('')}<div data-story-theme data-tip="Theme"></div></div>
+		<div class="story-tools">
+			<div data-story-theme data-tip="Theme"></div>
+			<div class="story-share" hidden inert>
+				<button type="button" class="story-doc-action" data-story-doc="share" aria-label="Share" aria-haspopup="menu" aria-expanded="false" aria-controls="story-share-menu">${icons.share || 'Share'}</button>
+				<div id="story-share-menu" role="menu" aria-label="Share" hidden>
+					<button type="button" role="menuitem" tabindex="-1" data-share-html>${icons.download || ''}Download HTML</button>
+					<button type="button" role="menuitem" tabindex="-1" data-share-mp4 hidden>${icons.video || ''}<span>Generate MP4</span></button>
+					<span data-share-message hidden></span>
+				</div>
+			</div>
+		</div>
 		<p class="story-doc-status" data-story-doc-status role="status"></p>
 	</nav>
-	${renderNotesPanel(icons)}
-	${renderPublishDialog(icons)}
 	<div class="story-layout">
 		<aside class="story-stage" data-story-stage aria-label="Anchored animation">
 			<div class="story-figure">
@@ -64,19 +104,14 @@ ${hero}
 			<div class="story-video-timeline" data-video-timeline></div>
 			<p class="story-video-status" data-video-status role="status" hidden inert></p><a class="story-video-download" data-video-download hidden inert download>Download video</a>
 		</section>
-		<div class="story-reading" data-story-steps>
-			<div class="story-thread-labels" aria-hidden="true"><span>Step</span><span></span><span>Time</span></div>
-			<header class="story-intro"><p class="story-kicker">${escape(eyebrow)}</p><h1>${escape(title)}</h1><p class="story-deck">${escape(description)}</p><p class="story-reading-hint">${escape(readingHint)}</p><a class="story-start" href="#${escape(steps[0].id)}" data-story-jump="0">Begin the story <span aria-hidden="true">↓</span></a></header>
-			${steps.map((step, index) => `<article id="${escape(step.id)}" class="story-step" data-story-step data-story-index="${index}" aria-labelledby="${escape(step.id)}-heading">
-				<p class="story-step-kicker"><span class="story-step-index">${String(index + 1).padStart(2, '0')}</span> / ${String(steps.length).padStart(2, '0')} <span class="story-step-time">${(step.seconds ?? step.time).toFixed(1)}s</span></p>
-				<h2 id="${escape(step.id)}-heading">${escape(step.title)}</h2><p class="story-step-summary">${escape(step.description)}</p>
-				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>${escape(step.body)}</p>${step.code || ''}${step.href && !step.code ? `<a class="story-step-link" href="${escape(step.href)}">${escape(step.source)} <span aria-hidden="true">↗</span></a>` : ''}</div></details>
-				<a class="story-step-play" href="#${escape(step.id)}" data-story-jump="${index}">View this moment <span aria-hidden="true">↗</span></a>${step.notes ? `
-				<aside class="speaker-notes" aria-hidden="true" hidden>${escape(step.notes)}</aside>` : ''}
-			</article>`).join('')}
+		<div class="story-reading" data-story-steps>${twitter ? `
+			<div class="story-thread-labels" aria-hidden="true"><span>Step</span><span></span><span>Time</span></div>` : ''}
+			<header class="story-intro"><p class="story-kicker">${escape(eyebrow)}</p><h1>${escape(title)}</h1><p class="story-deck">${shortcutHints(escape(description))}</p><p class="story-reading-hint">${shortcutHints(escape(readingHint))}</p>${cite(sourcesHref, sourcesLabel, sourcesDetail, 'h2')}<a class="story-start" href="#${escape(steps[0].id)}" data-story-jump="0">Begin the story <span aria-hidden="true">↓</span></a></header>
+			${steps.map((step, index) => renderStoryChapter(step, index, steps.length, { twitter, sourceIcon: icons.sources })).join('')}
 		</div>
 	</div>
 	${controls}
+	${controls && steps.length > 1 ? chapterPicker(title, steps, icons.chapters) : ''}
 	<script type="application/json" data-vpk-story-model>${jsonIsland({ mode: 'page', steps: steps.map(({ id, title, time }) => ({ id, title, time })) })}</script>
 </main>`;
 }

@@ -68,6 +68,7 @@ function createFixtureRoot(t) {
 	fs.mkdirSync(path.join(rootDir, "assets", "unlisted"), { recursive: true });
 	fs.mkdirSync(path.join(rootDir, "scripts"), { recursive: true });
 	fs.writeFileSync(path.join(rootDir, "index.html"), "<!doctype html><style>:root { --accent: red; --ink: black; }</style><title>vpk-html</title>");
+	fs.writeFileSync(path.join(rootDir, "foundations.html"), "<!doctype html><title>Foundations</title>");
 	fs.writeFileSync(path.join(rootDir, "SKILL.md"), "# vpk-html");
 	fs.writeFileSync(path.join(rootDir, "assets", "demos", "demo.html"), "<!doctype html><style>:root { --accent: blue; }\n[data-theme=\"dark\"] { --accent: navy; }</style><title>Demo</title>");
 	fs.writeFileSync(path.join(rootDir, "assets", "demos", "untouched.html"), "<!doctype html><style>.demo { --other: blue; }</style><title>Untouched</title>");
@@ -141,6 +142,7 @@ test("vpk-html route serves gallery examples and asset files, never their source
 
 	await withServer(rootDir, async (baseUrl) => {
 		for (const [page, title] of [
+			["foundations.html", "Foundations"],
 			["assets/examples/data-story/data-story.html", "Data story"],
 			["assets/diagrams/line-chart.html", "Line chart"],
 			["assets/illustrations/isometric-pipeline.html", "Pipeline"],
@@ -159,9 +161,7 @@ test("vpk-html route serves gallery examples and asset files, never their source
 			const response = await fetch(`${baseUrl}/api/vpk-html/${page}`);
 			assert.equal(response.status, 400, page);
 		}
-		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/examples/data-story/data-story.html`);
-		assert.equal(notes.status, 200, "an example document answers the notes route, so its document actions find the host");
-	}, { notesPath: path.join(rootDir, "notes-output", "notes.json") });
+	});
 });
 
 test("vpk-html route rejects non-html files under assets/demos", async (t) => {
@@ -200,9 +200,7 @@ test("vpk-html refuses diagram symlinks outside the skill root for GET and publi
 		const asset = await fetch(`${baseUrl}/api/vpk-html/${page}`);
 		const publish = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, { body: JSON.stringify({ page }) });
 		assert.deepEqual([asset.status, publish.status, execFileImpl.mock.callCount()], [400, 400, 0]);
-		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent(page)}`);
-		assert.equal(notes.status, 400);
-	}, { execFileImpl, notesPath: path.join(rootDir, "notes.json"), prepublishScanImpl: () => [] });
+	}, { execFileImpl, prepublishScanImpl: () => [] });
 });
 
 test("vpk-html route returns a 404 for missing assets", async (t) => {
@@ -212,116 +210,17 @@ test("vpk-html route returns a 404 for missing assets", async (t) => {
 		const response = await fetch(`${baseUrl}/api/vpk-html/assets/demos/missing.html`);
 		assert.equal(response.status, 404);
 		assert.deepEqual(await response.json(), { error: "vpk-html asset not found" });
-		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/missing.html`);
-		assert.equal(notes.status, 404);
-		assert.deepEqual(await notes.json(), { error: "vpk-html asset not found" });
 	});
 });
 
-test("vpk-html notes persist by validated artifact page", async (t) => {
+test("the retired notes endpoint neither reads nor saves feedback", async (t) => {
 	const rootDir = createFixtureRoot(t);
-	const notesPath = path.join(rootDir, "notes-output", "notes.json");
-	const page = "assets/demos/notes-alias.html";
-	fs.symlinkSync("demo.html", path.join(rootDir, page));
-
 	await withServer(rootDir, async (baseUrl) => {
-		const empty = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
-		assert.equal(empty.status, 200);
-		assert.deepEqual(await empty.json(), { notes: "", revision: 0 });
-
-		const saved = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`, {
-			body: JSON.stringify({ notes: "Presenter reminder", revision: 1 }),
-			headers: { "Content-Type": "application/json" },
-			method: "PUT",
-		});
-		assert.equal(saved.status, 200);
-		assert.deepEqual(await saved.json(), { stored: true, notes: "Presenter reminder", revision: 1 });
-
-		const loaded = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
-		assert.equal(loaded.status, 200);
-		assert.deepEqual(await loaded.json(), { notes: "Presenter reminder", revision: 1 });
-
-		const invalidPath = await fetch(`${baseUrl}/api/vpk-html/notes?page=scripts/build.mjs`);
-		assert.equal(invalidPath.status, 400);
-		assert.deepEqual(await invalidPath.json(), { error: "Invalid vpk-html asset path" });
-	}, { notesPath });
-
-	assert.deepEqual(JSON.parse(fs.readFileSync(notesPath, "utf8")), {
-		[page]: { notes: "Presenter reminder", revision: 1 },
-	});
-});
-
-test("vpk-html notes validate payloads and are dev-only", async (t) => {
-	const rootDir = createFixtureRoot(t);
-
-	await withServer(rootDir, async (baseUrl) => {
-		const invalidBody = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`, {
-			body: JSON.stringify({ notes: 7 }),
-			headers: { "Content-Type": "application/json" },
-			method: "PUT",
-		});
-		const tooLarge = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`, {
-			body: JSON.stringify({ notes: "x".repeat(32 * 1024 + 1) }),
-			headers: { "Content-Type": "application/json" },
-			method: "PUT",
-		});
-
-		assert.equal(invalidBody.status, 400);
-		assert.deepEqual(await invalidBody.json(), { error: "notes must be a string up to 32KB" });
-		assert.equal(tooLarge.status, 400);
-		assert.deepEqual(await tooLarge.json(), { error: "notes must be a string up to 32KB" });
-	});
-
-	await withServer(rootDir, async (baseUrl) => {
-		const getResponse = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`);
-		const putResponse = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`, {
-			body: JSON.stringify({ notes: "hidden", revision: 1 }),
-			headers: { "Content-Type": "application/json" },
-			method: "PUT",
-		});
-
-		assert.equal(getResponse.status, 404);
-		assert.deepEqual(await getResponse.json(), { error: "Not available" });
-		assert.equal(putResponse.status, 404);
-		assert.deepEqual(await putResponse.json(), { error: "Not available" });
-	}, { env: { NODE_ENV: "production" } });
-});
-
-test("vpk-html notes keep the highest revision, so a late older save cannot replace a newer one", async (t) => {
-	const rootDir = createFixtureRoot(t);
-	const notesPath = path.join(rootDir, "notes-output", "notes.json");
-	const page = "assets/demos/demo.html";
-	fs.mkdirSync(path.dirname(notesPath), { recursive: true });
-	// An entry written before revisions existed: a plain string.
-	fs.writeFileSync(notesPath, JSON.stringify({ [page]: "Legacy reminder" }));
-
-	await withServer(rootDir, async (baseUrl) => {
-		const url = `${baseUrl}/api/vpk-html/notes?page=${page}`;
-		const put = async (body) => {
-			const response = await fetch(url, { body: JSON.stringify(body), headers: { "Content-Type": "application/json" }, method: "PUT" });
-			return { status: response.status, body: await response.json() };
-		};
-		const get = async () => (await fetch(url)).json();
-
-		assert.deepEqual(await get(), { notes: "Legacy reminder", revision: 0 }, "a legacy string entry loads as the lowest revision");
-		assert.deepEqual(await put({ notes: "First save", revision: 1 }), { status: 200, body: { stored: true, notes: "First save", revision: 1 } }, "the first revisioned save replaces the legacy entry");
-
-		// The keepalive save (revision 3) lands before the save still in flight (revision 2).
-		assert.deepEqual(await put({ notes: "Typed before reload", revision: 3 }), { status: 200, body: { stored: true, notes: "Typed before reload", revision: 3 } });
-		assert.deepEqual(await put({ notes: "Held save", revision: 2 }), { status: 200, body: { stored: false, notes: "Typed before reload", revision: 3 } }, "a lower revision is superseded and the answer names what the server holds");
-		assert.deepEqual(await put({ notes: "Same revision, other text", revision: 3 }), { status: 200, body: { stored: false, notes: "Typed before reload", revision: 3 } });
-		assert.deepEqual(await put({ notes: "Typed before reload", revision: 3 }), { status: 200, body: { stored: true, notes: "Typed before reload", revision: 3 } }, "a repeat of the held save is acknowledged");
-		assert.deepEqual(await get(), { notes: "Typed before reload", revision: 3 });
-
-		assert.deepEqual(await put({ notes: "Later edit", revision: 4 }), { status: 200, body: { stored: true, notes: "Later edit", revision: 4 } }, "a higher revision replaces the stored text");
-
-		for (const revision of [undefined, 0, -1, 1.5, "5", null, Number.MAX_SAFE_INTEGER + 1]) {
-			assert.deepEqual(await put({ notes: "Malformed", revision }), { status: 400, body: { error: "revision must be a positive integer" } }, `revision ${String(revision)} is refused`);
+		for (const method of ["GET", "PUT"]) {
+			const response = await fetch(`${baseUrl}/api/vpk-html/notes?page=assets/demos/demo.html`, { method });
+			assert.ok([400, 404].includes(response.status));
 		}
-		assert.deepEqual(await get(), { notes: "Later edit", revision: 4 });
-	}, { notesPath });
-
-	assert.deepEqual(JSON.parse(fs.readFileSync(notesPath, "utf8")), { [page]: { notes: "Later edit", revision: 4 } });
+	});
 });
 
 test("vpk-html publish-gist publishes the scanned bytes after a rebuild and removes the snapshot", async (t) => {
@@ -561,9 +460,7 @@ test("vpk-html refuses local artifact roots that resolve outside the repository"
 		const asset = await fetch(`${baseUrl}/api/vpk-html/${page}`);
 		const publish = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, { body: JSON.stringify({ page }) });
 		assert.deepEqual([asset.status, publish.status, execFileImpl.mock.callCount()], [400, 400, 0]);
-		const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent(page)}`);
-		assert.equal(notes.status, 400);
-	}, { repoRoot, execFileImpl, notesPath: path.join(rootDir, "notes.json"), prepublishScanImpl: () => [] });
+	}, { repoRoot, execFileImpl, prepublishScanImpl: () => [] });
 });
 
 test("vpk-html refuses aliases to in-root files that fail the allowlist", async (t) => {
@@ -589,10 +486,10 @@ test("vpk-html refuses aliases to in-root files that fail the allowlist", async 
 		for (const page of pages) {
 			const asset = await fetch(`${baseUrl}/api/vpk-html/${page}`);
 			const publish = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, { body: JSON.stringify({ page }) });
-			const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent(page)}`);
-			assert.deepEqual([asset.status, publish.status, notes.status], [400, 400, 400], page);
+
+			assert.deepEqual([asset.status, publish.status], [400, 400], page);
 		}
-	}, { repoRoot, execFileImpl, notesPath: path.join(rootDir, "notes.json"), prepublishScanImpl: () => [] });
+	}, { repoRoot, execFileImpl, prepublishScanImpl: () => [] });
 	assert.equal(execFileImpl.mock.callCount(), 0);
 });
 
@@ -609,8 +506,8 @@ test("vpk-html returns the same refusal for present and missing files across a s
 			const page = `local/artifacts/vpk-html/${relativePath}`;
 			const asset = await fetch(`${baseUrl}/api/vpk-html/${page}`);
 			const publish = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", {}, { body: JSON.stringify({ page }) });
-			const notes = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent(page)}`);
-			assert.deepEqual([asset.status, publish.status, notes.status], [400, 400, 400], page);
+
+			assert.deepEqual([asset.status, publish.status], [400, 400], page);
 		}
 	}, { repoRoot, execFileImpl, prepublishScanImpl: () => [] });
 	assert.equal(execFileImpl.mock.callCount(), 0);
@@ -625,21 +522,6 @@ test("T-BE3 local pages are 404 in production", async (t) => {
 		const index = await fetch(`${baseUrl}/api/vpk-html/index.html`);
 		assert.equal(index.status, 200, "catalog pages still serve");
 	}, { env: { NODE_ENV: "production" }, repoRoot });
-});
-
-test("T-BE4 speaker notes round-trip for local pages", async (t) => {
-	const { repoRoot, rootDir } = createLocalRepo(t);
-	const notesPath = path.join(repoRoot, "output", "vpk-html", "notes.json");
-	await withServer(rootDir, async (baseUrl) => {
-		const page = encodeURIComponent("local/output/vpk-html-v2/spike/copy.html");
-		const put = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`, { body: JSON.stringify({ notes: "Narrate the spike.", revision: 1 }), headers: { "Content-Type": "application/json" }, method: "PUT" });
-		assert.equal(put.status, 200);
-		const get = await fetch(`${baseUrl}/api/vpk-html/notes?page=${page}`);
-		assert.deepEqual(await get.json(), { notes: "Narrate the spike.", revision: 1 });
-		assert.deepEqual(JSON.parse(fs.readFileSync(notesPath, "utf8"))["local/output/vpk-html-v2/spike/copy.html"], { notes: "Narrate the spike.", revision: 1 });
-		const bad = await fetch(`${baseUrl}/api/vpk-html/notes?page=${encodeURIComponent("local/elsewhere/secret.html")}`);
-		assert.equal(bad.status, 400);
-	}, { env: { NODE_ENV: "development" }, notesPath, repoRoot });
 });
 
 // Built at runtime so no credential-shaped literal sits in the repository.
@@ -736,27 +618,21 @@ test("T-BE7 publish-gist scans catalog pages too and stays local-only and dev-on
 	assert.equal(execCalls.length, 0);
 });
 
-test("vpk-html write routes refuse non-local requests", async (t) => {
+test("vpk-html publishing refuses non-local requests", async (t) => {
 	const rootDir = createFixtureRoot(t);
 	const before = fs.readFileSync(path.join(rootDir, "assets", "demos", "demo.html"), "utf8");
 	const execCalls = [];
 	await withServer(rootDir, async (baseUrl) => {
-		const routes = [
-			["PUT", "/api/vpk-html/notes?page=assets/demos/demo.html", { notes: "x" }],
-			["POST", "/api/vpk-html/publish-gist", { page: "assets/demos/demo.html" }],
-		];
-		for (const [method, routePath, body] of routes) {
-			for (const headers of [{ Host: "rebound.example" }, { Origin: "https://evil.example" }]) {
-				const response = await postWithHeaders(baseUrl, routePath, headers, { body: JSON.stringify(body), method });
-				assert.equal(response.status, 403, `${method} ${routePath} ${JSON.stringify(headers)}`);
-			}
+		for (const headers of [{ Host: "rebound.example" }, { Origin: "https://evil.example" }]) {
+			const response = await postWithHeaders(baseUrl, "/api/vpk-html/publish-gist", headers, {
+				body: JSON.stringify({ page: "assets/demos/demo.html" }),
+			});
+			assert.equal(response.status, 403, JSON.stringify(headers));
 		}
 	}, {
 		env: { NODE_ENV: "development" },
 		execFileImpl: (...args) => { execCalls.push(args); args.at(-1)(null, "https://gist.github.com/x", ""); },
-		notesPath: path.join(rootDir, "notes.json"),
 	});
 	assert.equal(fs.readFileSync(path.join(rootDir, "assets", "demos", "demo.html"), "utf8"), before);
-	assert.equal(fs.existsSync(path.join(rootDir, "notes.json")), false);
 	assert.equal(execCalls.length, 0);
 });

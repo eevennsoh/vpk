@@ -79,8 +79,8 @@
 	--subtlest-text: #6b6e76;
 	--inverse-text: #ffffff;
 	--accent: #292a2e;
-	--accent-soft: #f0f1f2;
-	--accent-soft-strong: #dddee1;
+	--accent-soft: #fff5e3;
+	--accent-soft-strong: #feecc7;
 	--focal: #1e1f21;
 	--ill-line: #292a2e;
 	--ill-tone1: #f0f1f2;
@@ -98,12 +98,12 @@
 	--table-header: #f0f1f2;
 	--chip-border: #dddedd;
 	--chip-text: #6b6e76;
-	--chip-selected: #505258;
+	--chip-selected: #644d21;
 	--pill-border: #dddedd;
 	--pill-fill: #292a2e;
 	--pill-fill-hover: #3b3d42;
 	--search-border: #8c8f97;
-	--search-focus: #4688ec;
+	--search-focus: #976b16;
 	--meta-text: #6b6e76;
 	--review-meta: #6b6e76;
 	--heat0: #f0f1f2;
@@ -112,8 +112,8 @@
 	--heat3: #3b3d42;
 	--heat4: #1e1f21;
 	--link: #292a2e;
-	--link-pressed: #292a2e;
-	--selected: #e9f2fe;
+	--link-pressed: #644d21;
+	--selected: #fee7ba;
 	--accent-lime: #d3f1a7;
 	--accent-purple: #eed7fc;
 	--accent-saffron: #f5e989;
@@ -124,7 +124,8 @@
 	--collection-software: #cfe1fd;
 	--collection-product: #c6edfb;
 	--collection-service: #fdd0ec;
-	--focus-ring: #4688ec;
+	--focus-ring: #976b16;
+	--drop-target: #7d5c1c;
 	--code-surface: #f0f1f2;
 	--code-ink: #292a2e;
 	--code-inverse: #ffffff;
@@ -134,18 +135,62 @@
 	--syntax-comment: #505258;
 	--syntax-literal: #7f5f01;
 	--math-highlight: #fef7c8;
-	--success: #4c6b1f;
-	--success-tint: #efffd6;
-	--warning: #9e4c00;
-	--warning-tint: #fff5db;
-	--danger: #ae2e24;
-	--danger-tint: #ffeceb;
-	--info: #1558bc;
-	--info-tint: #e9f2fe;
+	--success: #4f5b1c;
+	--success-tint: #f5f7e8;
+	--warning: #644d21;
+	--warning-tint: #feedcc;
+	--danger: #7b321c;
+	--danger-tint: #ffeee8;
+	--info: #544425;
+	--info-tint: #fff8e9;
 	--diff-add-text: #216e4e;
 	--diff-del-text: #ae2e24;
 	--diff-add-tint: #dcfff1;
 	--diff-del-tint: #ffeceb;
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+	--ill-ray-r: #c9372c;
+	--ill-ray-g: #22a06b;
+	--ill-ray-b: #357de8;
+	--shadow: none;
+	--ui-rest: #fffbf4;
+	--ui-ink: #34302c;
+	--ui-muted: #615b4f;
+	--ui-hover: #fff2d9;
+	--ui-pressed: #fee1a8;
+	--ui-preview: #feebc6;
+	--ui-strong: #644d21;
+	--ui-stroke: #8e6618;
+	--ui-border: #e4d1aa;
+	--ui-badge: #efe9dd;
+	--ui-lift: #fffdfa;
+	--ui-visited: #655c4d;
+	--ui-disabled: #f4f2ef;
+	--ui-disabled-ink: #676768;
+	--ui-selection: #fed482;
+	--ui-selected-hover: #fcb529;
+	--ui-selected-pressed: #e19706;
+	--neutral-rest: #ffffff;
+	--neutral-ink: #292a2e;
+	--neutral-muted: #505258;
+	--neutral-border: #dddedd;
+	--neutral-hover: #f2f2f2;
+	--neutral-pressed: #dbdbdb;
+	--neutral-preview: #eaeaea;
+	--neutral-selected: #e2e2e3;
+	--neutral-solid: #292a2e;
+	--neutral-on-solid: #ffffff;
+	--neutral-selected-hover: #414145;
+	--neutral-selected-pressed: #545558;
+	--neutral-focus: #505054;
+	--neutral-disabled: #f5f5f6;
+	--neutral-disabled-ink: #636466;
+	--neutral-selection: #cccccd;
+	--neutral-lift: #ffffff;
+	--neutral-success-tint: #f0f0f0;
+	--neutral-warning-tint: #e5e5e6;
+	--neutral-danger-tint: #ddddde;
+	--neutral-info-tint: #f4f4f5;
 	--font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -154,11 +199,21 @@
 	--brand: var(--accent);
 	--primary: var(--accent);
 	--accent-primary: var(--accent);
+	--vpk-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--vpk-ui-move: cubic-bezier(0.77, 0, 0.175, 1);
+	--vpk-dur-fast: 140ms;
+	--vpk-dur-slide-out: 120ms;
+	--vpk-dur-pop: 150ms;
+	--vpk-dur-menu: 180ms;
+	--vpk-dur-switch: 200ms;
+	--vpk-dur-chapter: 240ms;
+	--vpk-dur-press: 100ms;
+	--vpk-dur-release: 140ms;
+	--vpk-dur-hover: 100ms;
+	--vpk-dur-panel: 200ms;
 	--ease-out: cubic-bezier(0.16,1,0.3,1);
 	--ease-in-out: cubic-bezier(0.65,0,0.35,1);
-	--vpk-dur-fast: 140ms;
 	--vpk-dur-enter: 140ms;
-	--vpk-dur-slide-out: 120ms;
 	--vpk-stagger: 20ms;
 	--vpk-chart-draw-duration: 640ms;
 	--vpk-chart-grow-duration: 520ms;
@@ -172,9 +227,334 @@
 	--page-max-width: 210mm;
 	--page-pad-x: 22mm;
 	--page-pad-y: 20mm;
-	--page-pad-x-compact: clamp(18px, 5vw, 32px);
-	--page-pad-y-compact: clamp(24px, 6vw, 40px);
-	--shadow: none;
+	--page-pad-x-compact: round(nearest, clamp(18px, 5vw, 32px), var(--space-2));
+	--page-pad-y-compact: round(nearest, clamp(24px, 6vw, 40px), var(--space-2));
+	--anatomy-page: var(--paper-background);
+	--anatomy-card: var(--paper);
+	--anatomy-text: var(--body-text);
+	--anatomy-strong: var(--headline);
+	--anatomy-muted: color-mix(in srgb, var(--muted-text) 80%, var(--body-text));
+	--anatomy-paper: var(--paper);
+	--anatomy-face: var(--surface-raised);
+	--anatomy-top: var(--surface-raised);
+	--anatomy-shade-0: var(--ill-tone3);
+	--anatomy-shade-1: color-mix(in srgb, var(--ill-tone2) 50%, var(--ill-tone3));
+	--anatomy-shade-2: var(--ill-tone2);
+	--anatomy-shade-3: var(--ill-tone1);
+	--anatomy-lit-top: var(--surface-raised);
+	--anatomy-lit-shade: var(--ill-tone1);
+	--anatomy-hi: var(--ill-line);
+	--anatomy-mid: color-mix(in srgb, var(--ill-ink50) 60%, var(--ill-guide));
+	--anatomy-lo: var(--ill-guide);
+	--anatomy-faint: var(--ill-guide-dashed);
+	--anatomy-lit: var(--focal);
+	--anatomy-halo: transparent;
+	--anatomy-halo-opacity: 0;
+	--anatomy-dot: var(--ill-line);
+	--anatomy-red: var(--ill-line);
+	--anatomy-green: var(--ill-line);
+	--anatomy-blue: var(--ill-line);
+	--anatomy-weight: var(--stroke-figure);
+	--anatomy-ease: cubic-bezier(0.32, 0.72, 0, 1);
+	--anatomy-mono: var(--font-mono);
+	--anatomy-lift: none;
+	--code-accent: color-mix(in srgb, var(--ill-accent) 50%, var(--ink));
+	--code-mark-accent: color-mix(in srgb, var(--ill-accent) 40%, var(--ink));
+	--sh-identifier: var(--ink);
+	--sh-keyword: var(--code-accent);
+	--sh-jsxliterals: var(--code-accent);
+	--sh-class: var(--ink);
+	--sh-entity: var(--ink);
+	--sh-property: var(--body-text);
+	--sh-string: var(--muted-text);
+	--sh-space: var(--ink);
+	--sh-sign: var(--subtlest-text);
+	--sh-comment: var(--subtlest-text);
+	--code-highlight: color-mix(in oklab, var(--ill-accent) 14%, transparent);
+	--ill-accent-edge: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line));
+	--ill-accent-side: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line));
+	--ill-accent-near: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised));
+	--ill-detail-ink: color-mix(in oklab, var(--ill-accent) 50%, var(--ill-accent-ink));
+	--ill-detail-line: color-mix(in oklab, var(--ill-accent) 55%, var(--ill-accent-ink));
+	--ill-detail-faint: color-mix(in oklab, var(--ill-accent) 75%, var(--ill-accent-ink));
+	--ill-detail-panel: color-mix(in oklab, var(--ill-accent) 82%, var(--paper));
+	--ill-detail-paper: color-mix(in oklab, var(--ill-accent) 62%, var(--paper));
+	--ill-grid: color-mix(in srgb, var(--ink) 8%, var(--paper));
+	--ill-grid-major: color-mix(in srgb, var(--ink) 15%, var(--paper));
+	--ill-wire: color-mix(in srgb, var(--ink) 21%, var(--paper));
+	--ill-wire-strong: color-mix(in srgb, var(--ink) 24%, var(--paper));
+	--ill-tile: var(--ui-rest);
+	--ill-lift: color-mix(in srgb, var(--ink) 10%, var(--paper));
+	--rule-subtle: color-mix(in srgb, var(--ink) 10%, transparent);
+	--track-muted: color-mix(in srgb, var(--ink) 17%, transparent);
+	--index-ink: var(--neutral-ink);
+	--space-diagram: round(nearest, clamp(2rem, 4vw, 4rem), var(--space-2));
+	--width-diagram: 1080px;
+	--width-chart-min: 560px;
+	--space-print: 18mm;
+	--hairline-plate: var(--surface-raised);
+	--hairline-hi: var(--ill-accent-edge);
+	--hairline-edge: var(--ill-edge);
+	--hairline-mid: var(--ill-edge);
+	--hairline-lo: var(--ill-crease);
+	--hairline-stroke: var(--stroke-rule);
+	--hairline-transition: 260ms cubic-bezier(0.5,0,0.1,1);
+	--ill-dot-off: color-mix(in srgb, var(--ill-line) 25%, var(--paper));
+	--ill-mid-face: color-mix(in srgb, var(--surface-raised) 50%, var(--ill-tone3));
+	--ill-mid-accent: color-mix(in srgb, var(--ill-accent) 50%, var(--ill-accent-side));
+	--ill-faint: color-mix(in srgb, var(--ill-line) 20%, var(--paper));
+	--ill-gl-face: var(--surface-raised);
+	--ill-gl-top: var(--surface-raised);
+	--ill-gl-shade-0: var(--ill-tone2);
+	--ill-gl-shade-1: color-mix(in srgb, var(--ill-tone2) 50%, var(--ill-tone1));
+	--ill-gl-shade-2: var(--ill-tone1);
+	--ill-gl-shade-3: var(--ill-night-far);
+	--ill-gl-lit-shade: var(--ill-accent-near);
+	--ill-edge: color-mix(in srgb, var(--ill-line) 60%, var(--paper));
+	--ill-crease: color-mix(in srgb, var(--ill-line) 38%, var(--paper));
+	--ill-caption: color-mix(in srgb, var(--muted-text) 80%, var(--ink));
+	--ill-shadow-accent: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line));
+	--ill-shadow-top: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised));
+	--mask-paper: color-mix(in srgb, var(--paper-background) 46%, transparent);
+	--scrim-lightbox: color-mix(in srgb, var(--ink) 72%, transparent);
+	--stroke-guide: 0.5px;
+	--stroke-figure: 0.6px;
+	--stroke-thumbnail: 0.65px;
+	--stroke-rule: 1px;
+	--stroke-connector: 1.5px;
+	--stroke-focus: 2px;
+	--stroke-series: 2.5px;
+	--stroke-casing: 4.5px;
+	--stroke-hit: 14px;
+	--stroke-detail: 1.1px;
+	--stroke-ring: 1.2px;
+	--stroke-fine: 1.35px;
+	--stroke-glyph: 1.4px;
+	--stroke-field: 1.6px;
+	--stroke-cursor: 1.8px;
+	--stroke-emphasis: 2.4px;
+	--stroke-sample: 3px;
+	--stroke-halo: 4px;
+	--stroke-quote: 4px;
+	--stroke-arc: 1.3px;
+	--stroke-medium: 1.7px;
+	--stroke-heavy: 1.9px;
+	--size-micro: 10px;
+	--size-caption: 11px;
+	--size-small: 12px;
+	--size-label: 13px;
+	--size-body: 14px;
+	--size-control: 15px;
+	--size-base: 16px;
+	--size-summary: 17px;
+	--size-lead: 18px;
+	--size-subtitle: 20px;
+	--size-tile: 21px;
+	--size-compact: 22px;
+	--size-heading: 24px;
+	--size-section: 28px;
+	--size-subhead: 30px;
+	--size-display: 32px;
+	--size-title: 36px;
+	--size-cover: 42px;
+	--size-alphabet: 44px;
+	--size-slide: 48px;
+	--size-hero: 64px;
+	--weight-light: 300;
+	--weight-regular: 400;
+	--weight-index: 420;
+	--weight-prose: 460;
+	--weight-medium: 500;
+	--weight-emphasis: 550;
+	--weight-semibold: 600;
+	--weight-strong: 650;
+	--weight-bold: 700;
+	--leading-flat: 1;
+	--leading-display: 1.04;
+	--leading-alphabet: 1.06;
+	--leading-hero: 1.1;
+	--leading-title: 1.14;
+	--leading-chapter: 1.16;
+	--leading-dense: 1.18;
+	--leading-heading: 1.2;
+	--leading-number: 1.22;
+	--leading-tight: 1.25;
+	--leading-compact: 1.28;
+	--leading-label: 1.3;
+	--leading-control: 1.35;
+	--leading-meta: 1.4;
+	--leading-description: 1.45;
+	--leading-body: 1.5;
+	--leading-relaxed: 1.55;
+	--leading-copy: 1.6;
+	--leading-summary: 1.65;
+	--leading-code: 1.7;
+	--leading-lead: 1.75;
+	--leading-explanation: 1.8;
+	--line-10: 10px;
+	--line-14: 14px;
+	--line-16: 16px;
+	--line-18: 18px;
+	--line-20: 20px;
+	--line-22: 22px;
+	--line-23: 23px;
+	--line-24: 24px;
+	--line-28: 28px;
+	--line-32: 32px;
+	--line-36: 36px;
+	--line-40: 40px;
+	--line-48: 48px;
+	--line-64: 64px;
+	--radius-hairline: 1px;
+	--radius-edge: 2px;
+	--radius-mark: 3px;
+	--radius-control: 4px;
+	--radius-tag: 5px;
+	--radius-tooltip: 6px;
+	--radius-popover: 8px;
+	--radius-slide: 10px;
+	--radius-card: 12px;
+	--radius-figure: 14px;
+	--radius-picker: 20px;
+	--radius-capsule: 22px;
+	--radius-pill: 24px;
+	--radius-circle: 50%;
+	--radius-round: 9999px;
+	--space-2: 2px;
+	--space-4: 4px;
+	--space-6: 6px;
+	--space-8: 8px;
+	--space-10: 10px;
+	--space-12: 12px;
+	--space-14: 14px;
+	--space-16: 16px;
+	--space-18: 18px;
+	--space-20: 20px;
+	--space-22: 22px;
+	--space-24: 24px;
+	--space-26: 26px;
+	--space-28: 28px;
+	--space-30: 30px;
+	--space-32: 32px;
+	--space-34: 34px;
+	--space-36: 36px;
+	--space-40: 40px;
+	--space-42: 42px;
+	--space-44: 44px;
+	--space-48: 48px;
+	--space-50: 50px;
+	--space-52: 52px;
+	--space-54: 54px;
+	--space-56: 56px;
+	--space-60: 60px;
+	--space-64: 64px;
+	--space-70: 70px;
+	--space-72: 72px;
+	--space-80: 80px;
+	--space-96: 96px;
+	--space-100: 100px;
+	--space-148: 148px;
+	--tracking-wide: 0.1em;
+	--tracking-meta: 0.04em;
+	--tracking-subtle: 0.01em;
+	--tracking-tight: -0.02em;
+	--tracking-heading: -0.025em;
+	--tracking-title: -0.03em;
+	--tracking-display: -0.04em;
+	--tracking-gallery: -.3px;
+	--tracking-spaced: 2px;
+	--scrim: color-mix(in srgb, black 55%, transparent);
+	--font-reading: "Geist Mono Numeric", var(--font-body);
+	--size-opening: clamp(36px, 3.5vw, 52px);
+	--size-chapter: clamp(27px, 2.6vw, 36px);
+	--size-opening-compact: clamp(32px, 9vw, 42px);
+	--size-print: 10.5pt;
+	--tracking-opening: -0.055em;
+	--tracking-chapter: -0.035em;
+	--tracking-cover: -0.046em;
+	--tracking-count: 0.12em;
+	--tracking-label: 0.08em;
+	--target-reader: 44px;
+	--target-theme: 34px;
+	--width-reader: 1560px;
+	--width-copy: 540px;
+	--vpk-control-surface: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+	--vpk-control-surface-hover: var(--neutral-hover);
+	--vpk-control-border: var(--rule);
+	--vpk-control-text: var(--ink);
+	--vpk-control-text-strong: var(--ink);
+	--vpk-control-focus: var(--neutral-focus);
+	--figure-edge: color-mix(in oklab, var(--ink) 7%, transparent);
+	--figure-ring: 0 0 0 var(--stroke-rule) var(--figure-edge);
+	--story-preview-surface: color-mix(in oklab, var(--ink) 4%, var(--paper));
+	--story-preview-edge: color-mix(in oklab, var(--ink) 9%, transparent);
+	--story-preview-shadow: color-mix(in srgb, black 12%, transparent);
+	--shadow-preview: 0 2px 5px var(--story-preview-shadow), 0 10px 28px var(--story-preview-shadow);
+	--opacity-faint: 0.35;
+	--opacity-disabled: 0.38;
+	--opacity-idle: 0.46;
+	--opacity-secondary: 0.5;
+	--opacity-busy: 0.6;
+	--opacity-line-number: 0.7;
+	--opacity-pulse: 0.72;
+	--opacity-chart-muted: 0.18;
+	--opacity-legend-muted: 0.55;
+	--opacity-thumbnail: 0.76;
+	--ill-mark: color-mix(in srgb, var(--ill-line) 45%, var(--paper));
+	--ill-leader: color-mix(in srgb, var(--ill-line) 72%, var(--paper));
+	--ill-pale: color-mix(in srgb, var(--ill-tone3) 60%, var(--surface-raised));
+	--ill-cast: color-mix(in srgb, var(--ill-line) 12%, var(--paper));
+	--ill-ink-top: color-mix(in srgb, var(--ill-line) 62%, var(--surface-raised));
+	--ill-ink-near: color-mix(in srgb, var(--ill-line) 78%, var(--surface-raised));
+	--ill-ink-far: color-mix(in srgb, var(--ill-line) 90%, var(--surface-raised));
+	--ill-ink-mark: color-mix(in srgb, var(--ill-line) 35%, var(--surface-raised));
+	--ill-cut: color-mix(in srgb, var(--ill-tone3) 80%, var(--ill-line));
+	--ill-recess: color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised));
+	--ill-cavity-lit: color-mix(in srgb, var(--ill-tone3) 55%, var(--paper));
+	--ill-cavity-mid: color-mix(in srgb, var(--ill-tone3) 80%, var(--surface-raised));
+	--ill-turned-top: color-mix(in srgb, var(--ill-accent) 80%, var(--surface-raised));
+	--ill-night-far: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised));
+	--ill-night-recess: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken));
+	--ill-night-cut: color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken));
+	--ill-night-shine: color-mix(in srgb, var(--ill-accent) 55%, var(--focal));
+	--ill-night-top: color-mix(in srgb, var(--ill-accent) 80%, var(--focal));
+	--ill-night-face: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised));
+	--ill-night-shade: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised));
+	--ill-glow-body-0: var(--ill-accent);
+	--ill-glow-body-55: color-mix(in srgb, var(--ill-accent) 60%, var(--surface-raised));
+	--ill-glow-body-100: color-mix(in srgb, var(--ill-accent) 22%, var(--surface-raised));
+	--ill-glow-halo-0: color-mix(in srgb, var(--ill-accent) 90%, transparent);
+	--ill-glow-halo-45: color-mix(in srgb, var(--ill-accent) 45%, transparent);
+	--ill-glow-halo-100: color-mix(in srgb, var(--ill-accent) 1%, transparent);
+	--type-opening: var(--weight-regular) var(--size-opening)/var(--leading-display) var(--font-body);
+	--type-chapter: var(--weight-regular) var(--size-chapter)/var(--leading-chapter) var(--font-body);
+	--type-opening-summary: var(--weight-regular) var(--size-lead)/var(--leading-summary) var(--font-reading);
+	--type-chapter-summary: var(--weight-regular) var(--size-summary)/var(--leading-lead) var(--font-reading);
+	--type-explanation: var(--weight-regular) var(--size-body)/var(--leading-explanation) var(--font-reading);
+	--type-smart-link: var(--weight-regular) var(--size-body)/var(--line-20) var(--font-body);
+	--type-preview-title: var(--weight-emphasis) var(--size-label)/var(--line-18) var(--font-body);
+	--type-hint: var(--weight-regular) var(--size-small)/var(--leading-summary) var(--font-reading);
+	--type-tooltip: var(--weight-regular) var(--size-small)/var(--line-16) var(--font-body);
+	--type-chapter-count: var(--weight-regular) var(--size-small)/var(--leading-body) var(--font-body);
+	--type-tile-small: var(--weight-regular) var(--size-summary)/var(--leading-number) var(--font-mono);
+	--type-tile-large: var(--weight-light) var(--size-heading)/var(--leading-number) var(--font-mono);
+	--type-slide-caption: var(--weight-regular) var(--size-caption)/var(--line-16) var(--font-body);
+	--type-timestamp: var(--weight-regular) var(--size-micro)/var(--leading-meta) var(--font-mono);
+	--type-code-header: var(--weight-regular) var(--size-caption)/var(--leading-meta) var(--font-mono);
+	--type-code: var(--weight-regular) var(--size-small)/var(--leading-code) var(--font-mono);
+	--type-diagram: var(--weight-regular) var(--size-summary)/var(--line-23) var(--font-reading);
+	--type-diagram-title: var(--weight-medium) var(--size-title)/var(--leading-meta) var(--font-body);
+	--type-diagram-source: var(--weight-regular) var(--size-label)/var(--leading-meta) var(--font-body);
+	--type-gallery-title: var(--weight-medium) var(--size-title)/var(--leading-heading) var(--font-body);
+	--type-gallery-section: var(--weight-semibold) var(--size-control)/var(--line-32) var(--font-body);
+	--type-gallery-description: var(--weight-regular) var(--size-control)/var(--leading-body) var(--font-body);
+	--type-gallery-meta: var(--weight-regular) var(--size-small)/var(--leading-meta) var(--font-mono);
+	--type-cover-kicker: var(--weight-prose) var(--size-base)/var(--line-24) var(--font-body);
+	--type-cover-title: var(--weight-regular) var(--size-hero)/var(--line-64) var(--font-body);
+	--type-cover-prose: var(--weight-prose) var(--size-lead)/var(--line-28) var(--font-body);
+	--type-index-heading: var(--weight-regular) var(--size-base)/var(--line-24) var(--font-body);
+	--type-index-link: var(--weight-index) var(--size-control)/var(--line-20) var(--font-body);
+	--type-folio: var(--weight-index) var(--size-control)/var(--line-20) var(--font-body);
 }
 
 [data-theme="dark"] {
@@ -190,8 +570,8 @@
 	--subtlest-text: #96999e;
 	--inverse-text: #1f1f21;
 	--accent: #cecfd2;
-	--accent-soft: #303134;
-	--accent-soft-strong: #4b4d51;
+	--accent-soft: #3a2f1d;
+	--accent-soft-strong: #4d3c1a;
 	--focal: #e2e3e4;
 	--ill-line: #cecfd2;
 	--ill-tone1: #303134;
@@ -209,12 +589,12 @@
 	--table-header: #2b2b2e;
 	--chip-border: #37373a;
 	--chip-text: #96999e;
-	--chip-selected: #a9abaf;
+	--chip-selected: #e7b961;
 	--pill-border: #37373a;
 	--pill-fill: #cecfd2;
 	--pill-fill-hover: #bfc1c4;
 	--search-border: #7e8188;
-	--search-focus: #8fb8f6;
+	--search-focus: #f6ac19;
 	--meta-text: #96999e;
 	--review-meta: #96999e;
 	--heat0: #2b2b2e;
@@ -223,8 +603,8 @@
 	--heat3: #bfc1c4;
 	--heat4: #e2e3e4;
 	--link: #cecfd2;
-	--link-pressed: #cecfd2;
-	--selected: #1c2b42;
+	--link-pressed: #e7b961;
+	--selected: #523e19;
 	--accent-lime: #37471f;
 	--accent-purple: #48245d;
 	--accent-saffron: #533f04;
@@ -235,7 +615,8 @@
 	--collection-software: #123263;
 	--collection-product: #164555;
 	--collection-service: #50253f;
-	--focus-ring: #8fb8f6;
+	--focus-ring: #f6ac19;
+	--drop-target: #f3af2a;
 	--code-surface: #2b2b2e;
 	--code-ink: #cecfd2;
 	--code-inverse: #1f1f21;
@@ -245,60 +626,98 @@
 	--syntax-comment: #a9abaf;
 	--syntax-literal: #eed12b;
 	--math-highlight: #332e1b;
-	--success: #b3df72;
-	--success-tint: #28311b;
-	--warning: #fbc828;
-	--warning-tint: #3a2c1f;
-	--danger: #fd9891;
-	--danger-tint: #42221f;
-	--info: #8fb8f6;
-	--info-tint: #1c2b42;
+	--success: #aebc6d;
+	--success-tint: #2e311d;
+	--warning: #e7b961;
+	--warning-tint: #47371b;
+	--danger: #e48a6d;
+	--danger-tint: #3d231d;
+	--info: #e3bd74;
+	--info-tint: #342c1e;
 	--diff-add-text: #7ee2b8;
 	--diff-del-text: #fd9891;
 	--diff-add-tint: #1c3329;
 	--diff-del-tint: #42221f;
-	--font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-	--font-numeric: "Geist Mono Numeric", "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-	--font-sans: var(--font-body);
-	--brand: var(--accent);
-	--primary: var(--accent);
-	--accent-primary: var(--accent);
-	--ease-out: cubic-bezier(0.16,1,0.3,1);
-	--ease-in-out: cubic-bezier(0.65,0,0.35,1);
-	--vpk-dur-fast: 140ms;
-	--vpk-dur-enter: 140ms;
-	--vpk-dur-slide-out: 120ms;
-	--vpk-stagger: 20ms;
-	--vpk-chart-draw-duration: 640ms;
-	--vpk-chart-grow-duration: 520ms;
-	--vpk-chart-pulse-duration: 900ms;
-	--vpk-enter-y: 8px;
-	--vpk-enter-blur: 2px;
-	--collection-accent-software: var(--collection-software);
-	--collection-accent-product: var(--collection-product);
-	--collection-accent-service: var(--collection-service);
-	--paper-rule: var(--rule);
-	--page-max-width: 210mm;
-	--page-pad-x: 22mm;
-	--page-pad-y: 20mm;
-	--page-pad-x-compact: clamp(18px, 5vw, 32px);
-	--page-pad-y-compact: clamp(24px, 6vw, 40px);
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+	--ill-ray-r: #e2483d;
+	--ill-ray-g: #2abb7f;
+	--ill-ray-b: #4688ec;
 	--shadow: none;
+	--ui-rest: #2b261f;
+	--ui-ink: #d0cdc8;
+	--ui-muted: #b1ab9e;
+	--ui-hover: #3e321c;
+	--ui-pressed: #5f4617;
+	--ui-preview: #4d3c1a;
+	--ui-strong: #e7b961;
+	--ui-stroke: #f8aa11;
+	--ui-border: #64512d;
+	--ui-badge: #3d362c;
+	--ui-lift: #312d26;
+	--ui-visited: #b3ab9a;
+	--ui-disabled: #2d2b29;
+	--ui-disabled-ink: #9a9a9b;
+	--ui-selection: #6a4d16;
+	--ui-selected-hover: #f5ad22;
+	--ui-selected-pressed: #df9504;
+	--neutral-rest: #1f1f21;
+	--neutral-ink: #cecfd2;
+	--neutral-muted: #a9abaf;
+	--neutral-border: #37373a;
+	--neutral-hover: #2e2e30;
+	--neutral-pressed: #3f3f41;
+	--neutral-preview: #343436;
+	--neutral-selected: #39393c;
+	--neutral-solid: #cecfd2;
+	--neutral-on-solid: #1f1f21;
+	--neutral-selected-hover: #bbbcbf;
+	--neutral-selected-pressed: #abacaf;
+	--neutral-focus: #afafb2;
+	--neutral-disabled: #272729;
+	--neutral-disabled-ink: #9f9fa2;
+	--neutral-selection: #49494b;
+	--neutral-lift: #242528;
+	--neutral-success-tint: #2b2b2d;
+	--neutral-warning-tint: #343436;
+	--neutral-danger-tint: #3b3b3d;
+	--neutral-info-tint: #28282a;
+	--anatomy-face: var(--ill-tone2);
+	--anatomy-top: var(--ill-tone2);
+	--anatomy-lit-top: var(--ill-tone2);
+	--anatomy-shade-2: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised));
+	--anatomy-shade-1: color-mix(in srgb, var(--ill-tone1) 25%, var(--surface-raised));
+	--anatomy-shade-0: var(--surface-raised);
+	--ill-gl-face: var(--ill-tone1);
+	--ill-gl-top: var(--ill-tone2);
+	--ill-gl-shade-0: var(--surface-raised);
+	--ill-gl-shade-1: var(--anatomy-shade-1);
+	--ill-gl-shade-2: var(--ill-night-far);
+	--ill-gl-shade-3: var(--ill-tone1);
+	--ill-gl-lit-shade: var(--ill-night-face);
+	--hairline-plate: var(--ill-tone2);
+	--hairline-hi: var(--ill-accent);
+	--ill-mid-face: color-mix(in srgb, var(--ill-tone2) 50%, var(--ill-tone1));
+	--ill-detail-panel: color-mix(in oklab, var(--ill-accent) 78%, var(--ink));
+	--ill-detail-paper: color-mix(in oklab, var(--ill-accent) 62%, var(--ink));
+	--story-preview-shadow: color-mix(in srgb, black 32%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.001ms !important;
+		animation: none !important;
 		scroll-behavior: auto !important;
-		transition-duration: 0.001ms !important;
 	}
 }
 
 /* vpk motion system */
+@keyframes vpk-opacity {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
 @keyframes vpk-enter {
 	from {
 		opacity: 0;
@@ -352,7 +771,7 @@
 		transform: scale(1);
 	}
 	50% {
-		opacity: .72;
+		opacity: var(--opacity-pulse);
 		transform: scale(1.08);
 	}
 }
@@ -389,20 +808,58 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	}
 }
 
+/* The same frame serves the placeholder and populated diagram pages. */
+body[data-vpk-layout="diagram"] {
+	background: var(--paper-background);
+	color: var(--ink);
+	font: var(--type-diagram);
+	min-height: 100vh;
+	padding: var(--space-diagram);
+}
+
+body[data-vpk-layout="diagram"] .frame {
+	margin: 0 auto;
+	max-width: var(--width-diagram);
+}
+
+body[data-vpk-layout="diagram"] .eyebrow {
+	margin-bottom: var(--space-60);
+}
+
+body[data-vpk-layout="diagram"] h1 {
+	color: var(--headline);
+	font: var(--type-diagram-title);
+	margin-bottom: var(--space-24);
+}
+
+body[data-vpk-layout="diagram"] .chart-figure { overflow-x: auto; }
+body[data-vpk-layout="diagram"] .chart-figure > svg {
+	align-self: flex-start;
+	min-width: var(--width-chart-min);
+	width: 100%;
+}
+
+body[data-vpk-layout="diagram"] .source-label {
+	font: var(--type-diagram-source);
+	color: var(--muted-text);
+}
+
 .vpk-chart {
 	overflow: visible;
 }
 
-.vpk-chart [data-series] {
-	transition:
-		opacity 180ms var(--ease-out),
-		stroke-opacity 180ms var(--ease-out),
-		fill-opacity 180ms var(--ease-out);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+	.vpk-chart [data-series] {
+		transition:
+			opacity var(--vpk-dur-hover) ease,
+			stroke-opacity var(--vpk-dur-hover) ease,
+			fill-opacity var(--vpk-dur-hover) ease;
+	}
 }
 
 .vpk-chart [data-series].is-muted,
 .vpk-chart [data-series][aria-hidden="true"] {
-	opacity: .18;
+	opacity: var(--opacity-chart-muted);
 }
 
 .vpk-chart [data-vpk-point] {
@@ -412,42 +869,45 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
-	stroke-width: 2.5;
+	stroke-width: var(--stroke-series);
 }
 
 /* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
 .vpk-chart [data-vpk-hit] {
 	fill: none;
 	stroke: transparent;
-	stroke-width: 14px;
+	stroke-width: var(--stroke-hit);
 	pointer-events: stroke;
 }
 
 /* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
-   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   pair from Foundations) and one highlight: only the .is-active point changes. A face or arrowhead takes
    the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
    outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
    hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
    leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
    drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
-.vpk-chart[data-vpk-chart-look="flat"] {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #292a2e;
-}
-
-[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #1f1f21;
-}
-
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
 	cursor: default;
 }
 
-.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
-	transition:
-		fill 140ms var(--ease-out),
-		stroke 140ms var(--ease-out);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+	.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+		transition:
+			fill var(--vpk-dur-hover) ease,
+			stroke var(--vpk-dur-hover) ease;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vpk-chart [data-series],
+	.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+		transition: none;
+	}
+}
+
+.vpk-chart[data-vpk-chart-input="keyboard"] :is([data-series], [data-vpk-point], [data-vpk-point] *) {
+	transition: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
@@ -455,18 +915,18 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	fill: var(--ill-accent);
 	pointer-events: visibleFill;
 	stroke: var(--ill-line);
-	stroke-width: 2.5;
+	stroke-width: var(--stroke-series);
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
-	stroke-width: 1;
+	stroke-width: var(--stroke-rule);
 	stroke-linejoin: round;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
 	stroke: var(--ill-accent);
-	stroke-width: 2.5;
+	stroke-width: var(--stroke-series);
 }
 
 /* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
@@ -478,7 +938,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
 	stroke: var(--ill-line);
-	stroke-width: 4.5;
+	stroke-width: var(--stroke-casing);
 }
 
 /* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
@@ -519,16 +979,16 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
-	outline: 2px solid var(--focus-ring);
-	outline-offset: 3px;
+	outline: var(--stroke-focus) solid var(--focus-ring);
+	outline-offset: var(--space-4);
 }
 
 /* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
    (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
    drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
 .chart-figure[data-vpk-scroll]:focus-visible {
-	outline: 2px solid var(--focus-ring);
-	outline-offset: 2px;
+	outline: var(--stroke-focus) solid var(--focus-ring);
+	outline-offset: var(--space-2);
 }
 
 .chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
@@ -541,9 +1001,9 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart-scroll-hint {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
-	font-size: 12px;
-	line-height: 1.4;
-	margin: 0 0 8px;
+	font-size: var(--size-small);
+	line-height: var(--leading-meta);
+	margin: 0 0 var(--space-8);
 	text-align: left;
 }
 
@@ -580,17 +1040,18 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 }
 
 .vpk-chart-tooltip {
+	transition: none;
 	background: var(--surface-raised);
-	border: 1px solid var(--rule-strong);
-	border-radius: 8px;
+	border: var(--stroke-rule) solid var(--rule-strong);
+	border-radius: var(--radius-popover);
 	box-shadow: var(--shadow);
 	color: var(--ink);
 	font-family: var(--font-mono);
-	font-size: 12px;
-	line-height: 1.35;
+	font-size: var(--size-small);
+	line-height: var(--leading-control);
 	left: 0;
 	max-width: min(220px, calc(100vw - 16px));
-	padding: 8px 10px;
+	padding: var(--space-8) var(--space-10);
 	pointer-events: none;
 	position: fixed;
 	top: 0;
@@ -604,21 +1065,21 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart-legend {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: var(--space-8);
 	justify-content: center;
-	margin: 12px 0 0;
+	margin: var(--space-12) 0 0;
 }
 
 .vpk-chart-legend button {
-	gap: 8px;
+	gap: var(--space-8);
 }
 
 .vpk-chart-legend button[aria-pressed="false"] {
-	opacity: .55;
+	opacity: var(--opacity-legend-muted);
 }
 
 .vpk-chart-swatch {
-	border-radius: 9999px;
+	border-radius: var(--radius-round);
 	display: inline-block;
 	height: 8px;
 	width: 18px;
@@ -637,32 +1098,37 @@ button,
 summary,
 [role="button"] {
 	transition:
-		background-color var(--vpk-dur-fast) var(--ease-out),
-		border-color var(--vpk-dur-fast) var(--ease-out),
-		box-shadow var(--vpk-dur-fast) var(--ease-out),
-		color var(--vpk-dur-fast) var(--ease-out),
-		opacity var(--vpk-dur-fast) var(--ease-out),
-		text-decoration-color var(--vpk-dur-fast) var(--ease-out),
-		transform var(--vpk-dur-fast) var(--ease-out);
+		background-color var(--vpk-dur-hover) ease,
+		border-color var(--vpk-dur-hover) ease,
+		color var(--vpk-dur-hover) ease,
+		opacity var(--vpk-dur-fast) var(--vpk-ui-out),
+		text-decoration-color var(--vpk-dur-hover) ease;
 }
 
-button:active,
-[role="button"]:active {
-	transform: scale(0.97);
+:is(a, button, summary, [role="button"]):focus-visible {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+	:is(button, [role="button"]) > svg {
+		transition: transform var(--vpk-dur-release) var(--vpk-ui-out);
+	}
+
+	:is(button, [role="button"]):active:not(:focus-visible) > svg {
+		transform: scale(0.97);
+		transition-duration: var(--vpk-dur-press);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root {
-		--vpk-enter-y: 0px;
-		--vpk-enter-blur: 0px;
-		--vpk-stagger: 0ms;
+	body[data-vpk-motion] main > * {
+		animation: vpk-opacity var(--vpk-dur-fast) var(--vpk-ui-out) both !important;
+		transform: none;
+		filter: none;
 	}
 
-	body[data-vpk-motion] *,
-	body[data-vpk-motion] *::before,
-	body[data-vpk-motion] *::after {
-		animation-duration: 200ms !important;
-		transition-duration: 200ms !important;
+	:is(.vpk-chart-draw, .vpk-chart-grow, .vpk-chart-reveal, .vpk-chart-focal-pulse) {
+		animation: none !important;
 	}
 
 	.vpk-chart-draw {
@@ -704,11 +1170,11 @@ button:active,
 .eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 2px;
-	line-height: 1.4;
-	margin-bottom: 40px;
+	font-size: var(--size-small);
+	font-weight: var(--weight-semibold);
+	letter-spacing: var(--tracking-spaced);
+	line-height: var(--leading-meta);
+	margin-bottom: var(--space-40);
 	text-transform: uppercase;
 }
 
@@ -717,37 +1183,32 @@ a:visited {
 	color: var(--link);
 	text-decoration-line: none;
 	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
+	text-decoration-thickness: var(--stroke-rule);
 	text-underline-offset: 4px;
 }
 
-a:hover {
-	color: var(--ink);
-}
+a:visited { color: var(--ui-visited); }
+a:hover { color: var(--ui-strong); }
+a:active { color: var(--link-pressed); }
 
-article a,
-.module-index-post__title a {
+article a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
+	text-decoration-thickness: var(--stroke-rule);
 	text-underline-offset: 4px;
 }
 
-article a:hover,
-.module-index-post__title a:hover {
+article a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-article a:focus-visible,
-.module-index-post__title a:focus-visible {
+article a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
 .eyebrow a,
-.sidebar-list a,
-.sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
 footer a {
@@ -755,8 +1216,6 @@ footer a {
 }
 
 .eyebrow a:hover,
-.sidebar-list a:hover,
-.sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
 footer a:hover {
@@ -766,26 +1225,26 @@ footer a:hover {
 a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
-	border-radius: 2px;
-	box-shadow: 0 0 0 2px var(--focus-ring);
+	border-radius: var(--radius-edge);
+	box-shadow: 0 0 0 var(--stroke-focus) var(--focus-ring);
 	outline: 0;
 }
 
 table {
-	border: 1px solid var(--rule);
+	border: var(--stroke-rule) solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
 	box-shadow: none;
 	font-family: var(--font-body);
-	font-size: 12px;
-	margin: 0 auto 30px;
+	font-size: var(--size-small);
+	margin: 0 auto var(--space-30);
 	width: auto;
 }
 
 th,
 td {
-	border: 1px solid var(--rule);
-	padding: 8px 12px;
+	border: var(--stroke-rule) solid var(--rule);
+	padding: var(--space-8) var(--space-12);
 	text-align: center;
 	vertical-align: middle;
 	white-space: nowrap;
@@ -793,7 +1252,7 @@ td {
 
 th {
 	background: var(--table-header);
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 }
 
 figure {
@@ -801,7 +1260,7 @@ figure {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	margin: 0 0 30px;
+	margin: 0 0 var(--space-30);
 	text-align: center;
 }
 
@@ -813,103 +1272,26 @@ figure > svg {
 
 figcaption {
 	color: var(--muted-text);
-	font-size: 13px;
-	line-height: 1.4;
-	margin-top: 12px;
+	font-size: var(--size-label);
+	line-height: var(--leading-meta);
+	margin-top: var(--space-12);
 	max-width: 62ch;
 	text-align: center;
-}
-
-.module-index__title {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-	padding-top: 40px;
-}
-
-.module-index-section {
-	margin-bottom: 50px;
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: 32px;
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font-size: 15px;
-	font-weight: 600;
-	gap: 5px;
-	padding-bottom: 6px;
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: 15px;
-	gap: 5px;
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: 13px;
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.35;
-	white-space: nowrap;
 }
 
 button {
 	align-items: center;
 	background: transparent;
-	border: 2px solid var(--pill-border);
-	border-radius: 24px;
+	border: var(--stroke-focus) solid var(--pill-border);
+	border-radius: var(--radius-pill);
 	color: var(--muted-text);
 	display: inline-flex;
 	font-family: var(--font-body);
-	font-size: 13px;
-	font-weight: 500;
-	height: 34px;
+	font-size: var(--size-label);
+	font-weight: var(--weight-medium);
+	height: var(--target-theme);
 	justify-content: center;
-	padding: 0 14px;
-	transition:
-		background-color var(--vpk-dur-fast) var(--ease-out),
-		opacity var(--vpk-dur-fast) var(--ease-out);
+	padding: 0 var(--space-14);
 }
 
 /* vpk compact page tier */
@@ -958,47 +1340,96 @@ button {
 		overflow-wrap: anywhere;
 	}
 }
-
 /* vpk theme toggle */
 .vpk-theme-toggle {
-	align-items: center;
-	backdrop-filter: blur(10px);
-	background: color-mix(in srgb, var(--paper) 88%, transparent);
-	border: 1px solid var(--rule);
-	border-radius: 999px;
-	bottom: 18px;
-	box-shadow: var(--shadow);
-	color: var(--ink);
-	cursor: pointer;
-	display: inline-flex;
-	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 500;
-	gap: 6px;
-	height: 34px;
-	left: 18px;
-	letter-spacing: 0;
-	line-height: 1;
-	padding: 0 10px;
 	position: fixed;
+	bottom: 18px;
+	left: 18px;
 	z-index: 60;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	width: var(--target-theme);
+	height: var(--target-theme);
+	padding: 0;
+	border: var(--stroke-rule) solid var(--vpk-control-border);
+	border-radius: var(--radius-round);
+	background: var(--vpk-control-surface);
+	color: var(--vpk-control-text);
+	box-shadow: none;
+	cursor: pointer;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
 }
 
 .vpk-theme-toggle:hover,
 .vpk-theme-toggle:focus-visible {
-	border-color: var(--focus-ring);
-	color: var(--ink);
+	background: var(--vpk-control-surface-hover);
+	color: var(--vpk-control-text-strong);
+	border-color: var(--vpk-control-border);
+	outline: none;
 }
 
+.vpk-theme-toggle:focus-visible {
+	outline: var(--stroke-focus) solid var(--vpk-control-focus);
+	outline-offset: var(--space-2);
+}
+
+.vpk-theme-toggle svg {
+	display: block;
+}
+
+.vpk-theme-toggle__label,
 .vpk-theme-toggle__state {
-	color: var(--muted-text);
-	font-variant-numeric: tabular-nums;
+	display: none;
 }
 
 @media print {
 	.vpk-theme-toggle {
 		display: none !important;
 	}
+}
+.vpk-theme-toggle:active { background: var(--neutral-pressed); }
+
+/* Interactive state colors, shared by offline pages and the live reference. */
+:root { accent-color: var(--ill-accent); caret-color: var(--focus-ring); }
+::selection { background: var(--ui-selection); color: var(--ink); }
+:where(input, textarea)::placeholder { color: var(--ui-muted); opacity: 1; }
+:where(input:not([type="range"],[type="checkbox"],[type="radio"]), textarea, select) {
+	background: var(--paper);
+	color: var(--ui-ink);
+	border: var(--stroke-rule) solid var(--ui-stroke);
+	border-radius: var(--radius-tooltip);
+}
+:where(input,textarea):read-only:not([type="range"],[type="checkbox"],[type="radio"]) { background: var(--ui-rest); color: var(--ui-muted); }
+:where(input,textarea,select):focus-visible {
+	outline: var(--stroke-focus) solid var(--focus-ring);
+	outline-offset: var(--space-2);
+}
+:where(input,textarea,select):is(:user-valid, [aria-invalid="false"]:valid) { border-color: var(--success); background: var(--success-tint); color: var(--success); }
+:where(input,textarea,select):is(:user-invalid,[aria-invalid="true"]) { border-color: var(--danger); background: var(--danger-tint); color: var(--danger); }
+:where(button,select,input,textarea):is(:disabled,[aria-disabled="true"]) {
+	cursor: not-allowed;
+	background: var(--ui-disabled);
+	color: var(--ui-disabled-ink);
+}
+:where([data-state="success"]) { background: var(--success-tint); color: var(--success); }
+:where([data-state="warning"]) { background: var(--warning-tint); color: var(--warning); }
+:where([data-state="error"]) { background: var(--danger-tint); color: var(--danger); }
+:where([data-state="info"]) { background: var(--info-tint); color: var(--info); }
+input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-color: var(--ill-accent); }
+:where([aria-checked="mixed"],[aria-checked="true"],[aria-selected="true"]) { color: var(--ui-strong); background: var(--selected); }
+:where([data-state="empty"]) { background: var(--ui-rest); color: var(--ui-muted); }
+:where([aria-busy="true"]) { cursor: progress; color: var(--ui-strong); }
+:where([data-drop-target]) { background: var(--ui-preview); outline: var(--stroke-focus) dashed var(--drop-target); }
+:where([data-dragging]) { background: var(--ui-lift); color: var(--ui-ink); }
+@media (hover:hover) and (pointer:fine) {
+	:where(input,textarea,select):enabled:read-write:hover { border-color: var(--ui-stroke); }
+}
+@media (forced-colors: active) {
+	:focus-visible { outline-style: solid; }
+	[aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"] { text-decoration: underline; }
 }
 /* vpk-shared:end */
 
@@ -1007,19 +1438,19 @@ button {
 html {
 	background: var(--paper-background);
 	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	line-height: 1.6;
+	font-family: var(--font-reading);
+	line-height: var(--leading-copy);
 }
 
 body {
 	background: var(--paper-background);
 	min-height: 100vh;
-	padding: clamp(24px, 5vw, 56px);
+	padding: round(nearest, clamp(var(--space-24), 5vw, var(--space-56)), var(--space-2));
 }
 
 main {
 	display: grid;
-	gap: 24px;
+	gap: var(--space-24);
 	margin: 0 auto;
 	max-width: 1080px;
 }
@@ -1027,7 +1458,7 @@ main {
 .eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-body);
-	font-size: 13px;
+	font-size: var(--size-label);
 	letter-spacing: 0;
 	text-transform: none;
 }
@@ -1035,24 +1466,24 @@ main {
 h1 {
 	color: var(--headline);
 	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
+	font-size: var(--size-title);
+	font-weight: var(--weight-medium);
 	letter-spacing: 0;
-	line-height: 1.14;
+	line-height: var(--leading-title);
 }
 
 .summary {
 	color: var(--muted-text);
-	font-size: 17px;
-	line-height: 1.6;
+	font-size: var(--size-summary);
+	line-height: var(--leading-copy);
 	max-width: 64ch;
 }
 
 .figure-frame {
 	background: var(--paper);
-	border: 1px solid var(--rule);
-	border-radius: 6px;
-	padding: clamp(18px, 4vw, 36px);
+	border: var(--stroke-rule) solid var(--rule);
+	border-radius: var(--radius-tooltip);
+	padding: round(nearest, clamp(var(--space-18), 4vw, var(--space-36)), var(--space-2));
 }
 
 svg[data-vpk-illustration] {
@@ -1064,32 +1495,32 @@ svg[data-vpk-illustration] {
 }
 
 .caption {
-	border-top: 1px solid var(--rule);
+	border-top: var(--stroke-rule) solid var(--rule);
 	color: var(--muted-text);
-	font-size: 14px;
-	margin-top: 18px;
-	padding-top: 12px;
+	font-size: var(--size-body);
+	margin-top: var(--space-18);
+	padding-top: var(--space-12);
 }
 
 @media print {
-	body { background: var(--paper); padding: 18mm; }
+	body { background: var(--paper); padding: var(--space-print); }
 	.figure-frame { break-inside: avoid; }
 }
 
 .gallery-figure {
 	display: grid;
-	gap: 12px;
+	gap: var(--space-12);
 }
 
 .gallery-figure + .gallery-figure {
-	border-top: 1px solid var(--rule);
-	padding-top: 24px;
+	border-top: var(--stroke-rule) solid var(--rule);
+	padding-top: var(--space-24);
 }
 
 .gallery-figure h2 {
 	color: var(--headline);
-	font-size: 20px;
-	font-weight: 500;
+	font-size: var(--size-subtitle);
+	font-weight: var(--weight-medium);
 }
 
 .gallery-figure > p {
@@ -1105,7 +1536,7 @@ svg[data-vpk-illustration] {
 
 .gallery-pages ul {
 	display: grid;
-	gap: 6px;
+	gap: var(--space-6);
 	list-style: none;
 	padding: 0;
 }
@@ -1119,16 +1550,16 @@ svg[data-vpk-illustration] {
 	.docnav-controls {
 		align-items: center;
 		backdrop-filter: blur(10px);
-		background: var(--vpk-control-surface, color-mix(in srgb, var(--paper) 88%, transparent));
-		border: 1px solid var(--vpk-control-border, var(--rule));
-		border-radius: 999px;
+		background: var(--vpk-control-surface);
+		border: var(--stroke-rule) solid var(--vpk-control-border);
+		border-radius: var(--radius-round);
 		bottom: 24px;
 		box-shadow: none;
 		display: flex;
 		font-family: var(--font-mono);
-		gap: 4px;
+		gap: var(--space-4);
 		letter-spacing: 0;
-		padding: 4px;
+		padding: var(--space-4);
 		position: fixed;
 		right: var(--vpk-pager-right, 24px);
 		/* Above the scroll fade, below the lightbox overlay. */
@@ -1138,16 +1569,16 @@ svg[data-vpk-illustration] {
 	.docnav-controls button {
 		align-items: center;
 		background: transparent;
-		border: 1px solid var(--vpk-control-border, var(--rule));
-		border-radius: 999px;
-		color: var(--vpk-control-text, var(--muted-text));
+		border: var(--stroke-rule) solid var(--vpk-control-border);
+		border-radius: var(--radius-round);
+		color: var(--vpk-control-text);
 		cursor: pointer;
 		display: flex;
 		font-family: var(--font-mono);
-		font-size: 18px;
+		font-size: var(--size-lead);
 		height: 24px;
 		justify-content: center;
-		line-height: 1;
+		line-height: var(--leading-flat);
 		padding: 0;
 		width: 24px;
 	}
@@ -1158,20 +1589,20 @@ svg[data-vpk-illustration] {
 
 	.docnav-controls button:hover,
 	.docnav-controls button:focus-visible {
-		background: var(--vpk-control-surface-hover, var(--accent-soft));
-		color: var(--vpk-control-text-strong, var(--ink));
+		background: var(--vpk-control-surface-hover);
+		color: var(--vpk-control-text-strong);
 		outline: none;
 	}
 
 	.docnav-controls button:disabled {
 		cursor: default;
-		opacity: 0.35;
+		opacity: var(--opacity-faint);
 	}
 
 	.docnav-counter {
-		color: var(--vpk-control-text, var(--muted-text));
+		color: var(--vpk-control-text);
 		font-family: var(--font-mono);
-		font-size: 11px;
+		font-size: var(--size-caption);
 		font-variant-numeric: tabular-nums;
 		min-width: 40px;
 		text-align: center;
@@ -1205,28 +1636,13 @@ svg[data-vpk-illustration] {
 		stroke-dasharray: var(--vpk-progress-circumference, 72.26);
 		stroke-dashoffset: var(--vpk-progress-offset, 72.26);
 		stroke-linecap: round;
-		stroke-width: 1;
+		stroke-width: var(--stroke-rule);
 		opacity: 0;
-		transition: stroke-dashoffset 180ms var(--ease-out);
+		transition: stroke-dashoffset var(--vpk-dur-fast) var(--vpk-ui-move);
 	}
 
 	body[data-vpk-docnav] main > section {
 		scroll-margin-top: 32px;
-		transition:
-			opacity 560ms var(--ease-out),
-			filter 560ms var(--ease-out),
-			transform 420ms var(--ease-out);
-	}
-
-	body[data-vpk-docnav][data-docnav-focus="true"] main > section:not(.is-docnav-active) {
-		opacity: 0.34 !important;
-		filter: grayscale(0.14) !important;
-	}
-
-	body[data-vpk-docnav][data-docnav-focus="true"] main > section.is-docnav-active {
-		opacity: 1 !important;
-		filter: none !important;
-		transform: translateY(-2px) !important;
 	}
 }
 
@@ -6168,7 +6584,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">49 × 49</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">49 × 49</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -115.7;0 -115.7;0 0;0 0" keyTimes="0;0.113;0.55;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.113;0.225" calcMode="discrete" fill="freeze"/>
@@ -10490,7 +10906,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">7 × 7</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">7 × 7</text>
 							</g>
 							<g data-vpk-iso-part="display@s1" data-vpk-iso-depth="107.7" data-vpk-iso-of="display" data-vpk-iso-variant="s1" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M205 170.4L205 170.3L205.1 170.3L205.1 170.2L205.2 170.1L205.4 170.1L205.5 170L205.6 170L205.8 170L205.9 170L206.1 170L206.2 170.1L206.3 170.1L246.2 190L246.3 190.1L246.3 190.2L246.4 190.2L246.4 190.3L246.4 205.7L246.4 205.8L246.3 205.9L246.3 206L246.2 206L246.1 206.1L245.9 206.1L245.8 206.1L245.6 206.1L245.5 206.1L245.3 206.1L245.2 206.1L245.1 206L205.2 186.1L205.1 186L205.1 186L205 185.9L205 185.8Z" fill="var(--ill-tone1)"/>
@@ -10501,7 +10917,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">11 × 11</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">11 × 11</text>
 							</g>
 							<g data-vpk-iso-part="display@s2" data-vpk-iso-depth="107.7" data-vpk-iso-of="display" data-vpk-iso-variant="s2" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M205 170.4L205 170.3L205.1 170.3L205.1 170.2L205.2 170.1L205.4 170.1L205.5 170L205.6 170L205.8 170L205.9 170L206.1 170L206.2 170.1L206.3 170.1L246.2 190L246.3 190.1L246.3 190.2L246.4 190.2L246.4 190.3L246.4 205.7L246.4 205.8L246.3 205.9L246.3 206L246.2 206L246.1 206.1L245.9 206.1L245.8 206.1L245.6 206.1L245.5 206.1L245.3 206.1L245.2 206.1L245.1 206L205.2 186.1L205.1 186L205.1 186L205 185.9L205 185.8Z" fill="var(--ill-tone1)"/>
@@ -10512,7 +10928,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">17 × 17</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">17 × 17</text>
 							</g>
 							<g data-vpk-iso-part="display@s3" data-vpk-iso-depth="107.7" data-vpk-iso-of="display" data-vpk-iso-variant="s3" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M205 170.4L205 170.3L205.1 170.3L205.1 170.2L205.2 170.1L205.4 170.1L205.5 170L205.6 170L205.8 170L205.9 170L206.1 170L206.2 170.1L206.3 170.1L246.2 190L246.3 190.1L246.3 190.2L246.4 190.2L246.4 190.3L246.4 205.7L246.4 205.8L246.3 205.9L246.3 206L246.2 206L246.1 206.1L245.9 206.1L245.8 206.1L245.6 206.1L245.5 206.1L245.3 206.1L245.2 206.1L245.1 206L205.2 186.1L205.1 186L205.1 186L205 185.9L205 185.8Z" fill="var(--ill-tone1)"/>
@@ -10523,7 +10939,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">23 × 23</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">23 × 23</text>
 							</g>
 							<g data-vpk-iso-part="display@s4" data-vpk-iso-depth="107.7" data-vpk-iso-of="display" data-vpk-iso-variant="s4" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M205 170.4L205 170.3L205.1 170.3L205.1 170.2L205.2 170.1L205.4 170.1L205.5 170L205.6 170L205.8 170L205.9 170L206.1 170L206.2 170.1L206.3 170.1L246.2 190L246.3 190.1L246.3 190.2L246.4 190.2L246.4 190.3L246.4 205.7L246.4 205.8L246.3 205.9L246.3 206L246.2 206L246.1 206.1L245.9 206.1L245.8 206.1L245.6 206.1L245.5 206.1L245.3 206.1L245.2 206.1L245.1 206L205.2 186.1L205.1 186L205.1 186L205 185.9L205 185.8Z" fill="var(--ill-tone1)"/>
@@ -10534,7 +10950,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">27 × 27</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">27 × 27</text>
 							</g>
 							<g data-vpk-iso-part="display@s5" data-vpk-iso-depth="107.7" data-vpk-iso-of="display" data-vpk-iso-variant="s5" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M205 170.4L205 170.3L205.1 170.3L205.1 170.2L205.2 170.1L205.4 170.1L205.5 170L205.6 170L205.8 170L205.9 170L206.1 170L206.2 170.1L206.3 170.1L246.2 190L246.3 190.1L246.3 190.2L246.4 190.2L246.4 190.3L246.4 205.7L246.4 205.8L246.3 205.9L246.3 206L246.2 206L246.1 206.1L245.9 206.1L245.8 206.1L245.6 206.1L245.5 206.1L245.3 206.1L245.2 206.1L245.1 206L205.2 186.1L205.1 186L205.1 186L205 185.9L205 185.8Z" fill="var(--ill-tone1)"/>
@@ -10545,7 +10961,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">33 × 33</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">33 × 33</text>
 							</g>
 							<g data-vpk-iso-part="display@s6" data-vpk-iso-depth="107.7" data-vpk-iso-of="display" data-vpk-iso-variant="s6" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M205 170.4L205 170.3L205.1 170.3L205.1 170.2L205.2 170.1L205.4 170.1L205.5 170L205.6 170L205.8 170L205.9 170L206.1 170L206.2 170.1L206.3 170.1L246.2 190L246.3 190.1L246.3 190.2L246.4 190.2L246.4 190.3L246.4 205.7L246.4 205.8L246.3 205.9L246.3 206L246.2 206L246.1 206.1L245.9 206.1L245.8 206.1L245.6 206.1L245.5 206.1L245.3 206.1L245.2 206.1L245.1 206L205.2 186.1L205.1 186L205.1 186L205 185.9L205 185.8Z" fill="var(--ill-tone1)"/>
@@ -10556,7 +10972,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">39 × 39</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">39 × 39</text>
 							</g>
 							<g data-vpk-iso-part="display@s7" data-vpk-iso-depth="107.7" data-vpk-iso-of="display" data-vpk-iso-variant="s7" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M205 170.4L205 170.3L205.1 170.3L205.1 170.2L205.2 170.1L205.4 170.1L205.5 170L205.6 170L205.8 170L205.9 170L206.1 170L206.2 170.1L206.3 170.1L246.2 190L246.3 190.1L246.3 190.2L246.4 190.2L246.4 190.3L246.4 205.7L246.4 205.8L246.3 205.9L246.3 206L246.2 206L246.1 206.1L245.9 206.1L245.8 206.1L245.6 206.1L245.5 206.1L245.3 206.1L245.2 206.1L245.1 206L205.2 186.1L205.1 186L205.1 186L205 185.9L205 185.8Z" fill="var(--ill-tone1)"/>
@@ -10567,7 +10983,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M206.3 184.7L244 203.6L244 192L206.3 173.1Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M206.3 184.7L244 203.6L244 192L206.3 173.1ZM207.1 184.3L244.8 203.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M207.4 180a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM240.7 196.7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">43 × 43</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.148 1.574 0 3.856 225.156 191.629)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">43 × 43</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -115.7;0 -115.7;0 0;0 0" keyTimes="0;0.113;0.55;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.113;0.225" calcMode="discrete" fill="freeze"/>
@@ -13034,7 +13450,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M494.9 327.2L495.1 316.6M495.1 316.6L495.6 311.6M495.6 311.6L496.6 307.5M496.6 307.5L497.8 303.9M497.8 303.9L499.5 300.7M499.5 300.7L501.6 297.8M501.6 297.8L504.3 295M504.3 295L507.5 292.4M507.5 292.4L511.8 289.6M511.8 289.6L521.1 284.8M521.1 284.8L527.1 282.1M527.1 282.1L531.4 280.8M531.4 280.8L535.1 280.4M535.1 280.4L538.3 280.8M538.3 280.8L541 281.9M501.3 346.2L499 344.3M499 344.3L497.2 341.6M497.2 341.6L496 338.1M496 338.1L495.2 333.7M495.2 333.7L494.9 327.2M541 281.9L547.8 285.3M501.3 346.2L508.1 349.7M547.8 285.3L550.1 287.3M550.1 287.3L551.9 289.9M551.9 289.9L553.2 293.5M553.2 293.5L553.9 297.9M553.9 297.9L554.2 304.4M554.2 304.4L553.9 311.2M553.9 311.2L553.2 316.4M553.2 316.4L551.9 321.1M551.9 321.1L550.1 325.6M550.1 325.6L547.8 329.8M547.8 329.8L545.1 333.7M545.1 333.7L541.9 337.3M541.9 337.3L538.2 340.5M538.2 340.5L533.9 343.6M533.9 343.6L528 346.8M528 346.8L522 349.5M522 349.5L517.7 350.8M517.7 350.8L514.1 351.2M514.1 351.2L510.9 350.8M510.9 350.8L508.1 349.7" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M537.4 302.7L537.5 301.4L537.7 300L538.1 298.7L538.6 297.3L539.3 296L540.1 294.8L541 293.7L541.9 292.8L542.9 292L543.9 291.4L545 291L546 290.8L546.9 290.8L547.8 291L548.6 291.4L549.2 292L549.8 292.8L550.2 293.8L550.4 294.9L550.5 296.1L550.4 297.4L550.2 298.8L549.8 300.1L549.2 301.5L548.6 302.8L547.8 304L546.9 305.1L546 306L545 306.8L543.9 307.4L542.9 307.8L541.9 308L541 308L540.1 307.8L539.3 307.4L538.6 306.8L538.1 306L537.7 305L537.5 303.9Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M537.4 302.7L537.5 301.4L537.7 300L538.1 298.7L538.6 297.3L539.3 296L540.1 294.8L541 293.7L541.9 292.8L542.9 292L543.9 291.4L545 291L546 290.8L546.9 290.8L547.8 291L548.6 291.4L549.2 292L549.8 292.8L550.2 293.8L550.4 294.9L550.5 296.1L550.4 297.4L550.2 298.8L549.8 300.1L549.2 301.5L548.6 302.8L547.8 304L546.9 305.1L546 306L545 306.8L543.9 307.4L542.9 307.8L541.9 308L541 308L540.1 307.8L539.3 307.4L538.6 306.8L538.1 306L537.7 305L537.5 303.9ZM545.2 289.7L545.8 290.3L546.4 291.1L546.8 292.1L547 293.2L547.1 294.4L547 295.7L546.8 297.1L546.4 298.4L545.8 299.8L545.2 301.1L544.4 302.3L543.5 303.4L542.5 304.3L541.5 305.1L540.5 305.7L539.5 306.1L538.5 306.3L537.5 306.3L536.7 306.1" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.849 -1.425 0 3.49 521.148 332.784)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">fieldKey</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.849 -1.425 0 3.49 521.148 332.784)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">fieldKey</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1780ms" values="0 -104.7;0 -104.7;0 0;0 0" keyTimes="0;0.303;0.697;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1780ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.303;0.404" calcMode="discrete" fill="freeze"/>
@@ -13771,10 +14187,10 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="mark" d="M587.5 334.3L591.6 336.8L594.6 339.6L596.4 342.6L597 345.8L596.4 349L594.6 352.1L591.6 354.9L587.5 357.3L549.9 376.2L544.9 378.2L539.3 379.7L533.2 380.6L526.8 380.9L520.5 380.6L514.4 379.7L508.7 378.2L503.8 376.2L127.6 188.1L123.5 185.6L120.5 182.8L118.7 179.7L118 176.5L118.7 173.4L120.5 170.3L123.5 167.5L127.6 165L165.2 146.2L170.1 144.2L175.8 142.7L181.9 141.7L188.3 141.4L194.6 141.7L200.7 142.7L206.4 144.2L211.3 146.2ZM238.6 201.7L234.8 203.4L230.9 204.9L226.6 206.3L222.1 207.5L217.5 208.4L212.6 209.2L207.7 209.7L202.7 210L197.7 210.2L192.6 210L187.6 209.7L182.7 209.2L177.9 208.4L173.2 207.5L168.7 206.3L164.5 204.9L160.5 203.4L156.7 201.7L153.3 199.8L150.3 197.8L147.6 195.7L145.2 193.5L143.3 191.1L141.8 188.7L140.7 186.3L140 183.8L139.8 181.2L140 178.7L140.7 176.2L141.8 173.7L143.3 171.3L145.2 169L147.6 166.8L150.3 164.6L153.3 162.6L156.7 160.8L160.5 159.1L164.5 157.5L168.7 156.2L173.2 155L177.9 154.1L182.7 153.3L187.6 152.7L192.6 152.4L197.7 152.3L202.7 152.4L207.7 152.7L212.6 153.3L217.5 154.1L222.1 155L226.6 156.2L230.9 157.5L234.8 159.1L238.6 160.8L242 162.6L245.1 164.6L247.8 166.8L250.1 169L252 171.3L253.5 173.7L254.6 176.2L255.3 178.7L255.5 181.2L255.3 183.8L254.6 186.3L253.5 188.7L252 191.1L250.1 193.5L247.8 195.7L245.1 197.8L242 199.8L238.6 201.7M233.9 199.3L227.8 201.9L220.9 204L213.5 205.6L205.7 206.5L197.7 206.8L189.6 206.5L181.8 205.6L174.4 204L167.6 201.9L161.4 199.3L156.2 196.3L152 192.9L149 189.1L147.1 185.2L146.4 181.2L147.1 177.2L149 173.3L152 169.6L156.2 166.2L161.4 163.1L167.6 160.5L174.4 158.4L181.8 156.9L189.6 155.9L197.7 155.6L205.7 155.9L213.5 156.9L220.9 158.4L227.8 160.5L233.9 163.1L239.1 166.2L243.3 169.6L246.4 173.3L248.2 177.2L248.9 181.2L248.2 185.2L246.4 189.1L243.3 192.9L239.1 196.3ZM147.1 180.1L149 176.2L152 172.5L156.2 169.1L161.4 166L167.6 163.4L174.4 161.3L181.8 159.8L189.6 158.8L197.7 158.5L205.7 158.8L213.5 159.8L220.9 161.3L227.8 163.4L233.9 166L239.1 169.1L243.3 172.5L246.4 176.2L248.2 180.1L248.9 184.1M342 253.4L338.3 255.1L334.3 256.7L330.1 258L325.6 259.2L320.9 260.1L316.1 260.9L311.2 261.4L306.2 261.8L301.1 261.9L296.1 261.8L291.1 261.4L286.1 260.9L281.3 260.1L276.7 259.2L272.2 258L267.9 256.7L263.9 255.1L260.2 253.4L256.8 251.5L253.7 249.6L251 247.4L248.7 245.2L246.8 242.9L245.2 240.5L244.1 238L243.5 235.5L243.3 233L243.5 230.4L244.1 227.9L245.2 225.5L246.8 223.1L248.7 220.7L251 218.5L253.7 216.4L256.8 214.4L260.2 212.5L263.9 210.8L267.9 209.3L272.2 207.9L276.7 206.7L281.3 205.8L286.1 205L291.1 204.5L296.1 204.1L301.1 204L306.2 204.1L311.2 204.5L316.1 205L320.9 205.8L325.6 206.7L330.1 207.9L334.3 209.3L338.3 210.8L342 212.5L345.4 214.4L348.5 216.4L351.2 218.5L353.5 220.7L355.5 223.1L357 225.5L358.1 227.9L358.7 230.4L359 233L358.7 235.5L358.1 238L357 240.5L355.5 242.9L353.5 245.2L351.2 247.4L348.5 249.6L345.4 251.5L342 253.4M337.3 251.1L331.2 253.7L324.4 255.8L316.9 257.3L309.1 258.3L301.1 258.6L293.1 258.3L285.3 257.3L277.9 255.8L271 253.7L264.9 251.1L259.7 248L255.5 244.6L252.4 240.9L250.5 237L249.9 233L250.5 229L252.4 225.1L255.5 221.3L259.7 217.9L264.9 214.9L271 212.2L277.9 210.1L285.3 208.6L293.1 207.7L301.1 207.4L309.1 207.7L316.9 208.6L324.4 210.1L331.2 212.2L337.3 214.9L342.5 217.9L346.7 221.3L349.8 225.1L351.7 229L352.3 233L351.7 237L349.8 240.9L346.7 244.6L342.5 248ZM250.5 231.8L252.4 227.9L255.5 224.2L259.7 220.8L264.9 217.7L271 215.1L277.9 213L285.3 211.5L293.1 210.6L301.1 210.2L309.1 210.6L316.9 211.5L324.4 213L331.2 215.1L337.3 217.7L342.5 220.8L346.7 224.2L349.8 227.9L351.7 231.8L352.3 235.8M445.5 305.1L441.7 306.9L437.8 308.4L433.5 309.7L429 310.9L424.4 311.9L419.6 312.6L414.6 313.2L409.6 313.5L404.6 313.6L399.5 313.5L394.5 313.2L389.6 312.6L384.8 311.9L380.1 310.9L375.6 309.7L371.4 308.4L367.4 306.9L363.7 305.1L360.3 303.3L357.2 301.3L354.5 299.2L352.1 296.9L350.2 294.6L348.7 292.2L347.6 289.7L346.9 287.2L346.7 284.7L346.9 282.2L347.6 279.7L348.7 277.2L350.2 274.8L352.1 272.5L354.5 270.2L357.2 268.1L360.3 266.1L363.7 264.2L367.4 262.5L371.4 261L375.6 259.6L380.1 258.5L384.8 257.5L389.6 256.7L394.5 256.2L399.5 255.9L404.6 255.8L409.6 255.9L414.6 256.2L419.6 256.7L424.4 257.5L429 258.5L433.5 259.6L437.8 261L441.7 262.5L445.5 264.2L448.9 266.1L452 268.1L454.7 270.2L457 272.5L458.9 274.8L460.5 277.2L461.5 279.7L462.2 282.2L462.4 284.7L462.2 287.2L461.5 289.7L460.5 292.2L458.9 294.6L457 296.9L454.7 299.2L452 301.3L448.9 303.3L445.5 305.1M440.8 302.8L434.7 305.4L427.8 307.5L420.4 309L412.6 310L404.6 310.3L396.6 310L388.7 309L381.3 307.5L374.5 305.4L368.4 302.8L363.1 299.7L358.9 296.3L355.9 292.6L354 288.7L353.4 284.7L354 280.7L355.9 276.8L358.9 273.1L363.1 269.6L368.4 266.6L374.5 264L381.3 261.9L388.7 260.3L396.6 259.4L404.6 259.1L412.6 259.4L420.4 260.3L427.8 261.9L434.7 264L440.8 266.6L446 269.6L450.2 273.1L453.3 276.8L455.2 280.7L455.8 284.7L455.2 288.7L453.3 292.6L450.2 296.3L446 299.7ZM354 283.6L355.9 279.7L358.9 275.9L363.1 272.5L368.4 269.5L374.5 266.9L381.3 264.8L388.7 263.2L396.6 262.3L404.6 262L412.6 262.3L420.4 263.2L427.8 264.8L434.7 266.9L440.8 269.5L446 272.5L450.2 275.9L453.3 279.7L455.2 283.6L455.8 287.6M548.9 356.9L545.2 358.6L541.2 360.1L537 361.5L532.5 362.6L527.8 363.6L523 364.4L518.1 364.9L513.1 365.2L508 365.3L503 365.2L498 364.9L493.1 364.4L488.2 363.6L483.6 362.6L479.1 361.5L474.8 360.1L470.9 358.6L467.1 356.9L463.7 355L460.6 353L457.9 350.9L455.6 348.6L453.7 346.3L452.1 343.9L451.1 341.4L450.4 338.9L450.2 336.4L450.4 333.9L451.1 331.4L452.1 328.9L453.7 326.5L455.6 324.2L457.9 321.9L460.6 319.8L463.7 317.8L467.1 316L470.9 314.3L474.8 312.7L479.1 311.4L483.6 310.2L488.2 309.2L493.1 308.5L498 307.9L503 307.6L508 307.5L513.1 307.6L518.1 307.9L523 308.5L527.8 309.2L532.5 310.2L537 311.4L541.2 312.7L545.2 314.3L548.9 316L552.4 317.8L555.4 319.8L558.1 321.9L560.5 324.2L562.4 326.5L563.9 328.9L565 331.4L565.7 333.9L565.9 336.4L565.7 338.9L565 341.4L563.9 343.9L562.4 346.3L560.5 348.6L558.1 350.9L555.4 353L552.4 355L548.9 356.9M544.2 354.5L540.9 356L537.4 357.4L533.6 358.6L529.7 359.6L525.5 360.5L521.3 361.2L516.9 361.6L512.5 361.9L508 362L503.6 361.9L499.1 361.6L494.8 361.2L490.5 360.5L486.4 359.6L482.4 358.6L478.6 357.4L475.1 356L471.8 354.5L468.8 352.9L466.1 351.1L463.7 349.2L461.6 347.2L459.9 345.2L458.6 343.1L457.6 340.9L457 338.7L456.8 336.4L457 334.2L457.6 332L458.6 329.8L459.9 327.7L461.6 325.6L463.7 323.6L466.1 321.7L468.8 320L471.8 318.3L475.1 316.8L478.6 315.4L482.4 314.2L486.4 313.2L490.5 312.4L494.8 311.7L499.1 311.2L503.6 310.9L508 310.8L512.5 310.9L516.9 311.2L521.3 311.7L525.5 312.4L529.7 313.2L533.6 314.2L537.4 315.4L540.9 316.8L544.2 318.3L547.3 320L550 321.7L552.4 323.6L554.4 325.6L556.2 327.7L557.5 329.8L558.4 332L559.1 334.2L559.2 336.4L559.1 338.7L558.4 340.9L557.5 343.1L556.2 345.2L554.4 347.2L552.4 349.2L550 351.1L547.3 352.9L544.2 354.5M541.9 353.3L538.8 354.8L535.5 356L532 357.2L528.3 358.1L524.4 358.9L520.4 359.5L516.4 360L512.2 360.3L508 360.4L503.9 360.3L499.7 360L495.6 359.5L491.7 358.9L487.8 358.1L484.1 357.2L480.6 356L477.3 354.8L474.2 353.3L471.3 351.8L468.8 350.2L466.6 348.4L464.6 346.5L463 344.6L461.8 342.6L460.9 340.6L460.3 338.5L460.2 336.4L460.3 334.3L460.9 332.3L461.8 330.2L463 328.2L464.6 326.3L466.6 324.5L468.8 322.7L471.3 321L474.2 319.5L477.3 318.1L480.6 316.8L484.1 315.7L487.8 314.7L491.7 313.9L495.6 313.3L499.7 312.8L503.9 312.6L508 312.5L512.2 312.6L516.4 312.8L520.4 313.3L524.4 313.9L528.3 314.7L532 315.7L535.5 316.8L538.8 318.1L541.9 319.5L544.7 321L547.3 322.7L549.5 324.5L551.4 326.3L553 328.2L554.3 330.2L555.2 332.3L555.7 334.3L555.9 336.4L555.7 338.5L555.2 340.6L554.3 342.6L553 344.6L551.4 346.5L549.5 348.4L547.3 350.2L544.7 351.8L541.9 353.3M128.3 209.1L161.2 225.6L161.2 213.5L128.3 197ZM129 208.8L161.9 225.2M231.8 260.9L264.7 277.3L264.7 265.2L231.8 248.8ZM232.5 260.5L265.4 277M335.2 312.6L368.1 329L368.1 317L335.2 300.5ZM335.9 312.2L368.8 328.7M438.7 364.3L471.6 380.8L471.6 368.7L438.7 352.2ZM439.4 364L472.3 380.4M124.8 194.4L496.3 380.2M551.1 394.3L550.5 394.5L549.9 394.6L549.4 394.5L548.9 394.3L548.5 393.9L548.2 393.4L548.1 392.8L548 392.1L548 392.1L548.1 391.3L548.2 390.5L548.5 389.7L548.9 389L549.4 388.3L549.9 387.7L550.5 387.2L551.1 386.8L596.7 364L597.3 363.8L597.8 363.7L598.4 363.8L598.8 364L599.2 364.4L599.5 364.9L599.7 365.5L599.7 366.2L599.7 366.2L599.7 367L599.5 367.7L599.2 368.5L598.8 369.3L598.4 370L597.8 370.6L597.3 371.1L596.7 371.5ZM549.2 393.3L548.6 393.6L548 393.6L547.5 393.6M597 363.1L597.3 363.4L597.6 363.9L597.8 364.6L597.9 365.3L597.9 365.3L597.8 366L597.6 366.8L597.3 367.6L597 368.4L596.5 369L596 369.7L595.4 370.2L594.8 370.5" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M538.6 351.7L535.8 353L532.8 354.1L529.7 355.1L526.3 356L522.8 356.7L519.2 357.3L515.5 357.7L511.8 358L508 358L504.3 358L500.5 357.7L496.8 357.3L493.2 356.7L489.8 356L486.4 355.1L483.2 354.1L480.2 353L477.5 351.7L474.9 350.3L472.6 348.8L470.6 347.2L468.8 345.6L467.4 343.8L466.3 342L465.4 340.2L465 338.3L464.8 336.4L465 334.5L465.4 332.7L466.3 330.8L467.4 329L468.8 327.3L470.6 325.6L472.6 324L474.9 322.5L477.5 321.1L480.2 319.9L483.2 318.7L486.4 317.7L489.8 316.8L493.2 316.1L496.8 315.5L500.5 315.1L504.3 314.9L508 314.8L511.8 314.9L515.5 315.1L519.2 315.5L522.8 316.1L526.3 316.8L529.7 317.7L532.8 318.7L535.8 319.9L538.6 321.1L541.1 322.5L543.4 324L545.5 325.6L547.2 327.3L548.6 329L549.8 330.8L550.6 332.7L551.1 334.5L551.2 336.4L551.1 338.3L550.6 340.2L549.8 342L548.6 343.8L547.2 345.6L545.5 347.2L543.4 348.8L541.1 350.3L538.6 351.7" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1" stroke-dasharray="2 2"/>
 								<path data-vpk-iso-role="dot" d="M507 336.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM187.4 142.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM593.7 345.8a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM119.6 176.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM525.9 379.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM313.4 278.1a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM130 204.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM157.7 218.2a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM233.4 256.1a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM261.2 270a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM336.9 307.8a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM364.6 321.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM440.4 359.6a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM468.1 373.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 144.754 213.902)" font-family="Geist Mono, monospace" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">38</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 248.211 265.631)" font-family="Geist Mono, monospace" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">35</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 351.669 317.36)" font-family="Geist Mono, monospace" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">1</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 455.126 369.089)" font-family="Geist Mono, monospace" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">0</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 144.754 213.902)" font-family="var(--font-mono)" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">38</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 248.211 265.631)" font-family="var(--font-mono)" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">35</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 351.669 317.36)" font-family="var(--font-mono)" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">1</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.351 1.176 0 2.88 455.126 369.089)" font-family="var(--font-mono)" font-size="2.6" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">0</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1420ms" values="0 -17.3;0 -17.3;0 0;0 0" keyTimes="0;0.127;0.62;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1420ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.127;0.254" calcMode="discrete" fill="freeze"/>
@@ -20274,7 +20690,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M165.8 291.4L165.8 291.3L165.8 291.3L165.9 291.2L166 291.2L166 291.2L166.1 291.1L166.2 291.1L166.3 291.1L166.4 291.1L166.5 291.1L166.6 291.1L166.7 291.1L166.8 291.2L262.8 339.2L262.9 339.2L262.9 339.3L263 339.3L263 339.4M263 349.6L263 349.7L262.9 349.7L262.9 349.8L262.8 349.8L262.8 349.8L262.7 349.9L262.6 349.9L262.5 349.9L262.4 349.9L262.2 349.9L262.1 349.9L262 349.9L261.9 349.8L166 301.9L165.9 301.8L165.8 301.8L165.8 301.7L165.8 301.6M263 339.4L263 349.6M165.8 291.4L165.8 301.6" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M261.4 348.3L261.4 340.5L166.5 293.1L166.5 300.9Z" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M168.4 298.3a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0ZM258.2 343.2a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.201 1.101 0 2.696 213.943 322.879)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">clear · 46 px</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.201 1.101 0 2.696 213.943 322.879)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">clear · 46 px</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1798ms" values="0 -80.9;0 0;0 0" keyTimes="0;0.389;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1798ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.1" calcMode="discrete" fill="freeze"/>
@@ -23505,7 +23921,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M118 302.2L118.1 299.9L118.2 297.6L118.4 295.4L118.7 293.1L119.2 290.8L119.6 288.5L120.2 286.3L120.9 284L121.7 281.7L122.5 279.5L123.4 277.3L124.5 275L124.8 274.3L125.9 272.1L127.1 269.9L128.4 267.7L129.8 265.5L131.2 263.4L132.7 261.2L134.4 259.1L136.1 257L137.9 254.9L139.7 252.8L141.7 250.7L143.7 248.7L145.8 246.6L148 244.6L150.3 242.7L152.7 240.7L155.1 238.8L157.6 236.9L160.2 235L160.9 234.5L163.5 232.6L166.2 230.8L169 229L171.8 227.2L174.8 225.5L177.7 223.8L180.8 222.1L183.9 220.4L187.1 218.8L190.4 217.2L193.7 215.6L197 214.1L198.5 213.5L201.9 212L205.4 210.5L208.9 209.1L212.5 207.7L216.1 206.4L219.7 205.1L223.5 203.8L227.2 202.6L231.1 201.4L234.9 200.2L238.8 199.1L242.8 198L246.8 197L250.8 196L254.9 195L259 194.1L263.2 193.2L267.3 192.4L271.6 191.6L275.8 190.8L280.1 190.1L284.4 189.4L288.7 188.8L293 188.2L297.4 187.7L301.8 187.1L306.2 186.7L310.7 186.3L315.1 185.9L319.6 185.6L324 185.3L328.5 185L333 184.8L337.5 184.7L342 184.6L346.5 184.5L351 184.5L355.5 184.5L360 184.6L364.5 184.7L369 184.8L373.5 185L378 185.3L382.5 185.6L386.9 185.9L391.4 186.3L395.8 186.7L400.2 187.1L404.6 187.7L409 188.2L413.3 188.8L417.7 189.4L422 190.1L426.2 190.8L430.5 191.6L434.7 192.4L438.9 193.2L443 194.1L447.1 195L451.2 196L455.2 197L459.2 198L463.2 199.1L467.1 200.2L471 201.4L474.8 202.6L478.6 203.8L482.3 205.1L486 206.4L489.6 207.7L493.1 209.1L496.7 210.5L500.1 212L503.5 213.5L505 214.1L508.4 215.6L511.7 217.2L514.9 218.8L518.1 220.4L521.2 222.1L524.3 223.8L527.3 225.5L530.2 227.2L533 229L535.8 230.8L538.5 232.6L541.2 234.5L541.9 235L544.4 236.9L546.9 238.8L549.4 240.7L551.7 242.7L554 244.6L556.2 246.6L558.3 248.7L560.3 250.7L562.3 252.8L564.2 254.9L565.9 257L567.7 259.1L569.3 261.2L570.8 263.4L572.3 265.5L573.6 267.7L574.9 269.9L576.1 272.1L577.2 274.3L577.6 275L578.6 277.3L579.5 279.5L580.4 281.7L581.1 284L581.8 286.3L582.4 288.5L582.9 290.8L583.3 293.1L583.6 295.4L583.8 297.6L583.9 299.9L584 302.2L584 313.5L583.9 315.8L583.8 318.1L583.6 320.4L583.3 322.7L582.9 325L582.4 327.2L581.8 329.5L581.1 331.8L580.4 334L579.5 336.3L578.6 338.5L577.6 340.7L577.2 341.4L576.1 343.6L574.9 345.9L573.6 348L572.3 350.2L570.8 352.4L569.3 354.5L567.7 356.7L565.9 358.8L564.2 360.9L562.3 363L560.3 365L558.3 367.1L556.2 369.1L554 371.1L551.7 373.1L549.4 375.1L546.9 377L544.4 378.9L541.9 380.8L541.2 381.3L538.5 383.1L535.8 385L533 386.8L530.2 388.5L527.3 390.3L524.3 392L521.2 393.7L518.1 395.3L514.9 397L511.7 398.6L508.4 400.1L505 401.6L503.5 402.3L500.1 403.8L496.7 405.2L493.1 406.6L489.6 408L486 409.4L482.3 410.7L478.6 411.9L474.8 413.2L471 414.4L467.1 415.5L463.2 416.6L459.2 417.7L455.2 418.8L451.2 419.8L447.1 420.7L443 421.7L438.9 422.5L434.7 423.4L430.5 424.2L426.2 424.9L422 425.7L417.7 426.3L413.3 427L409 427.6L404.6 428.1L400.2 428.6L395.8 429.1L391.4 429.5L386.9 429.9L382.5 430.2L378 430.5L373.5 430.7L369 430.9L364.5 431.1L360 431.2L355.5 431.3L351 431.3L346.5 431.3L342 431.2L337.5 431.1L333 430.9L328.5 430.7L324 430.5L319.6 430.2L315.1 429.9L310.7 429.5L306.2 429.1L301.8 428.6L297.4 428.1L293 427.6L288.7 427L284.4 426.3L280.1 425.7L275.8 424.9L271.6 424.2L267.3 423.4L263.2 422.5L259 421.7L254.9 420.7L250.8 419.8L246.8 418.8L242.8 417.7L238.8 416.6L234.9 415.5L231.1 414.4L227.2 413.2L223.5 411.9L219.7 410.7L216.1 409.4L212.5 408L208.9 406.6L205.4 405.2L201.9 403.8L198.5 402.3L197 401.6L193.7 400.1L190.4 398.6L187.1 397L183.9 395.3L180.8 393.7L177.7 392L174.8 390.3L171.8 388.5L169 386.8L166.2 385L163.5 383.1L160.9 381.3L160.2 380.8L157.6 378.9L155.1 377L152.7 375.1L150.3 373.1L148 371.1L145.8 369.1L143.7 367.1L141.7 365L139.7 363L137.9 360.9L136.1 358.8L134.4 356.7L132.7 354.5L131.2 352.4L129.8 350.2L128.4 348L127.1 345.9L125.9 343.6L124.8 341.4L124.5 340.7L123.4 338.5L122.5 336.3L121.7 334L120.9 331.8L120.2 329.5L119.6 327.2L119.2 325L118.7 322.7L118.4 320.4L118.2 318.1L118.1 315.8L118 313.5Z" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M502.5 375L481.4 384.2L458.1 392L433 398.2L406.5 402.7L379 405.5L351 406.4L323.1 405.5L295.6 402.7L269 398.2L243.9 392L220.6 384.2L199.5 375L181.1 364.5L165.5 352.8L153.1 340.3L144.1 327L138.6 313.2L136.8 299.3L138.6 285.3L144.1 271.5L153.1 258.3L165.5 245.7L181.1 234.1L199.5 223.5L220.6 214.3L243.9 206.5L269 200.3L295.6 195.8L323.1 193.1L351 192.2L379 193.1L406.5 195.8L433 200.3L458.1 206.5L481.4 214.3L502.5 223.5L521 234.1L536.5 245.7L548.9 258.3L557.9 271.5L563.4 285.3L565.2 299.3L563.4 313.2L557.9 327L548.9 340.3L536.5 352.8L521 364.5ZM461 393.2L459.8 393.7L458.3 393.9L456.8 393.9L455.4 393.7L454.1 393.2L453.3 392.6L452.8 391.9L452.8 391.2L453.3 390.4L454.1 389.8L455.4 389.4L456.8 389.2L458.3 389.2L459.8 389.4L461 389.8L461.9 390.4L462.3 391.2L462.3 391.9L461.9 392.6L461 393.2M354.4 407.5L353.2 408L351.8 408.2L350.3 408.2L348.8 408L347.6 407.5L346.7 406.9L346.2 406.2L346.2 405.4L346.7 404.7L347.6 404.1L348.8 403.7L350.3 403.4L351.8 403.4L353.2 403.7L354.4 404.1L355.3 404.7L355.8 405.4L355.8 406.2L355.3 406.9L354.4 407.5M247.9 393.2L246.7 393.7L245.2 393.9L243.7 393.9L242.3 393.7L241.1 393.2L240.2 392.6L239.7 391.9L239.7 391.2L240.2 390.4L241.1 389.8L242.3 389.4L243.7 389.2L245.2 389.2L246.7 389.4L247.9 389.8L248.8 390.4L249.2 391.2L249.2 391.9L248.8 392.6L247.9 393.2M169.9 354.2L168.7 354.7L167.2 354.9L165.7 354.9L164.3 354.7L163.1 354.2L162.2 353.6L161.7 352.9L161.7 352.2L162.2 351.4L163.1 350.8L164.3 350.4L165.7 350.2L167.2 350.2L168.7 350.4L169.9 350.8L170.8 351.4L171.2 352.2L171.2 352.9L170.8 353.6L169.9 354.2M141.3 301L140.1 301.4L138.7 301.7L137.2 301.7L135.7 301.4L134.5 301L133.6 300.4L133.1 299.6L133.1 298.9L133.6 298.2L134.5 297.6L135.7 297.1L137.2 296.9L138.7 296.9L140.1 297.1L141.3 297.6L142.2 298.2L142.7 298.9L142.7 299.6L142.2 300.4L141.3 301M169.9 247.7L168.7 248.1L167.2 248.4L165.7 248.4L164.3 248.1L163.1 247.7L162.2 247.1L161.7 246.4L161.7 245.6L162.2 244.9L163.1 244.3L164.3 243.8L165.7 243.6L167.2 243.6L168.7 243.8L169.9 244.3L170.8 244.9L171.2 245.6L171.2 246.4L170.8 247.1L169.9 247.7M247.9 208.7L246.7 209.1L245.2 209.4L243.7 209.4L242.3 209.1L241.1 208.7L240.2 208.1L239.7 207.4L239.7 206.6L240.2 205.9L241.1 205.3L242.3 204.8L243.7 204.6L245.2 204.6L246.7 204.8L247.9 205.3L248.8 205.9L249.2 206.6L249.2 207.4L248.8 208.1L247.9 208.7M354.4 194.4L353.2 194.9L351.8 195.1L350.3 195.1L348.8 194.9L347.6 194.4L346.7 193.8L346.2 193.1L346.2 192.3L346.7 191.6L347.6 191L348.8 190.6L350.3 190.3L351.8 190.3L353.2 190.6L354.4 191L355.3 191.6L355.8 192.3L355.8 193.1L355.3 193.8L354.4 194.4M461 208.7L459.8 209.1L458.3 209.4L456.8 209.4L455.4 209.1L454.1 208.7L453.3 208.1L452.8 207.4L452.8 206.6L453.3 205.9L454.1 205.3L455.4 204.8L456.8 204.6L458.3 204.6L459.8 204.8L461 205.3L461.9 205.9L462.3 206.6L462.3 207.4L461.9 208.1L461 208.7M539 247.7L537.7 248.1L536.3 248.4L534.8 248.4L533.4 248.1L532.1 247.7L531.3 247.1L530.8 246.4L530.8 245.6L531.3 244.9L532.1 244.3L533.4 243.8L534.8 243.6L536.3 243.6L537.7 243.8L539 244.3L539.9 244.9L540.3 245.6L540.3 246.4L539.9 247.1L539 247.7M567.5 301L566.3 301.4L564.9 301.7L563.4 301.7L561.9 301.4L560.7 301L559.8 300.4L559.3 299.6L559.3 298.9L559.8 298.2L560.7 297.6L561.9 297.1L563.4 296.9L564.9 296.9L566.3 297.1L567.5 297.6L568.4 298.2L568.9 298.9L568.9 299.6L568.4 300.4L567.5 301M539 354.2L537.7 354.7L536.3 354.9L534.8 354.9L533.4 354.7L532.1 354.2L531.3 353.6L530.8 352.9L530.8 352.2L531.3 351.4L532.1 350.8L533.4 350.4L534.8 350.2L536.3 350.2L537.7 350.4L539 350.8L539.9 351.4L540.3 352.2L540.3 352.9L539.9 353.6L539 354.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M456 391.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM349.4 405.8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM242.9 391.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM164.9 352.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM136.3 299.3a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM164.9 246a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM242.9 207a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM349.4 192.7a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM456 207a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM534 246a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM562.5 299.3a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM534 352.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.009 1.005 -2.009 1.005 174.215 327.395)" font-family="Geist Mono, monospace" font-size="2.6" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">rim 0.42</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.009 1.005 -2.009 1.005 174.215 327.395)" font-family="var(--font-mono)" font-size="2.6" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">rim 0.42</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1796ms" values="0 -73.8;0 0;0 0" keyTimes="0;0.39;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1796ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.1" calcMode="discrete" fill="freeze"/>
@@ -26007,7 +26423,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M79.9 300L80 299.4L80.3 298.9L80.9 298.3L81.6 297.9L119.8 278.8L120.7 278.4L121.8 278.2L122.9 278L124 277.9L125.2 278L126.3 278.2L127.4 278.4L128.3 278.8L323.3 376.3L324.1 376.8L324.6 377.3L325 377.9L325.1 378.4M325.1 396.6L325 397.2L324.6 397.8L324.1 398.3L323.3 398.7L285.2 417.8L284.3 418.2L283.2 418.5L282.1 418.6L280.9 418.7L279.7 418.6L278.6 418.5L277.6 418.2L276.7 417.8L81.6 320.3L80.9 319.8L80.3 319.3L80 318.8L79.9 318.2M325.1 378.4L325.1 396.6M79.9 300L79.9 318.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M319.9 377.2L320.4 377.4L320.7 377.8L320.9 378.1L321 378.4L320.9 378.8L320.7 379.1L320.4 379.4L319.9 379.7L283.5 397.9L282.9 398.2L282.3 398.3L281.6 398.4L280.9 398.5L280.2 398.4L279.5 398.3L278.9 398.2L278.4 397.9L85 301.3L84.6 301L84.3 300.7L84.1 300.4L84 300L84.1 299.7L84.3 299.3L84.6 299L85 298.7L121.5 280.5L122 280.3L122.7 280.1L123.3 280L124 280L124.7 280L125.4 280.1L126 280.3L126.6 280.5ZM109.2 288.3L194 330.7L183.4 336L98.6 293.6L109.2 288.3M109.4 289.7L191.2 330.6L183.2 334.7L101.4 293.7L109.4 289.7M104.1 295.1L106.2 294.1M106.2 296.2L107.3 295.7M108.4 297.2L109.4 296.7M110.5 298.3L111.5 297.8M112.6 299.4L113.7 298.8M114.7 300.4L116.8 299.4M116.8 301.5L117.9 301M119 302.5L120 302M121.1 303.6L122.1 303.1M123.2 304.7L124.3 304.1M125.3 305.7L127.4 304.7M127.4 306.8L128.5 306.3M129.6 307.8L130.6 307.3M131.7 308.9L132.7 308.4M133.8 310L134.9 309.4M135.9 311L138 310M138 312.1L139.1 311.6M140.2 313.1L141.2 312.6M142.3 314.2L143.3 313.7M144.4 315.3L145.5 314.7M146.5 316.3L148.6 315.3M148.6 317.4L149.7 316.9M150.8 318.4L151.8 317.9M152.9 319.5L153.9 319M155 320.6L156.1 320M157.1 321.6L159.2 320.6M159.2 322.7L160.3 322.2M161.4 323.7L162.4 323.2M163.5 324.8L164.5 324.3M165.6 325.9L166.7 325.3M167.7 326.9L169.8 325.9M169.8 328L170.9 327.5M172 329L173 328.5M174.1 330.1L175.1 329.6M176.2 331.2L177.3 330.6M178.3 332.2L180.4 331.2M180.4 333.3L181.5 332.8M288.1 382L290.7 383.3M287.4 383.5L288.4 384.3M285.1 384.2L285.9 385M282.2 383.7L283.1 385.5M280.1 384.8L280.3 385.7M277.5 384.8L277.3 385.7M275.4 383.7L274.5 385.5M272.5 384.2L271.7 385M270.2 383.5L269.2 384.3M269.5 382L266.9 383.3M266.5 381.7L265 382.2M265.2 380.5L263.6 380.9M266.1 379.1L262.6 379.6M263.9 378L262.1 378.1M263.9 376.7L262.1 376.6M266.1 375.7L262.6 375.2M265.2 374.2L263.6 373.8M266.5 373.1L265 372.6M269.5 372.7L266.9 371.4M270.2 371.2L269.2 370.5M272.5 370.6L271.7 369.8M275.4 371L274.5 369.3M277.5 369.9L277.3 369M280.1 369.9L280.3 369M282.2 371L283.1 369.3M285.1 370.6L285.9 369.8M287.4 371.2L288.4 370.5M288.1 372.7L290.7 371.4M291.1 373.1L292.6 372.6M292.4 374.2L294 373.8M291.5 375.7L295 375.2M293.7 376.7L295.5 376.6M293.7 378L295.5 378.1M291.5 379.1L295 379.6M292.4 380.5L294 380.9M291.1 381.7L292.6 382.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M123.1 283a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM157.1 300a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM89.2 300a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM123.1 317a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM313.9 378.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM280 395.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.12 1.06 -2.12 1.06 234.281 365.719)" font-family="Geist Mono, monospace" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">blur</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.12 1.06 -2.12 1.06 234.281 365.719)" font-family="var(--font-mono)" font-size="2.2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">blur</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1780ms" values="0 -77.9;0 -77.9;0 0;0 0" keyTimes="0;0.101;0.494;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1780ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.101;0.202" calcMode="discrete" fill="freeze"/>
@@ -37943,7 +38359,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="crease" d="M594 300.6L593.5 303.1L591.9 305.4L589.5 307.5L586.4 309.3L582.5 310.9L578.2 312L573.5 312.6L568.6 312.8L563.8 312.5L559.1 311.8L554.9 310.6L551.2 309L548.2 307L546 304.9L544.6 302.5L544.3 300.1" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="edge" d="M544.3 300.1L544.9 297.7L546.4 295.3L548.8 293.2L551.9 291.4L555.8 289.9L560.1 288.8L564.8 288.1L569.7 287.9L574.5 288.2L579.2 289L583.4 290.2L587.1 291.8L590.1 293.7L592.4 295.8L593.7 298.2L594 300.6M594 310.5L593.5 313L591.9 315.3L589.5 317.4L586.4 319.3L582.5 320.8L578.2 321.9L573.5 322.5L568.6 322.7L563.8 322.4L559.1 321.7L554.9 320.5L551.2 318.9L548.2 317L546 314.8L544.6 312.4L544.3 310M544.3 300.1L544.3 310M594 300.6L594 310.5" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M589.5 316.6L589.5 308.4M588.2 317.4L588.2 309.2M586.8 318.2L586.8 310M585.2 318.9L585.2 310.8M583.4 319.6L583.4 311.4M581.6 320.2L581.6 312M579.7 320.7L579.7 312.5M577.7 321.1L577.7 312.9M575.6 321.4L575.6 313.2M573.5 321.7L573.5 313.5M571.3 321.8L571.3 313.6M569.2 321.9L569.2 313.7M567 321.8L567 313.6M564.8 321.7L564.8 313.5M562.7 321.4L562.7 313.2M560.6 321.1L560.6 312.9M558.6 320.7L558.6 312.5M556.7 320.2L556.7 312M554.9 319.6L554.9 311.4M553.2 318.9L553.2 310.8M551.6 318.2L551.6 310M550.1 317.4L550.1 309.2M548.8 316.6L548.8 308.4M547.6 315.6L547.6 307.4M546.6 314.7L546.6 306.5M545.8 313.7L545.8 305.5M545.1 312.6L545.1 304.4M544.6 311.6L544.6 303.4M593.7 311.6L593.7 303.4M593.2 312.6L593.2 304.4M592.5 313.7L592.5 305.5M591.7 314.7L591.7 306.5M590.7 315.6L590.7 307.4M583.8 305.5L588.7 307.2M584.9 307.6L586.8 308.4M582.9 308.6L584.5 309.5M580.7 309.4L582 310.4M576.7 308.5L579.3 311.2M575.6 310.6L576.3 311.8M572.9 310.9L573.3 312.1M570.1 311.1L570.2 312.3M567.6 309.3L567.1 312.3M564.5 310.8L564 312M561.8 310.4L561 311.6M559.3 309.9L558.1 311M558.9 307.7L555.4 310.1M554.7 308.2L553 309.2M552.8 307.2L550.8 308M551.1 306.1L549 306.8M552.9 304.1L547.5 305.4M548.7 303.6L546.4 304M548.1 302.2L545.6 302.4M547.8 300.8L545.3 300.9M551.3 299.6L545.3 299.3M548.3 298L545.8 297.8M549 296.7L546.7 296.3M550.2 295.4L548 294.8M554.5 295.2L549.6 293.5M553.4 293.1L551.5 292.3M555.4 292.2L553.8 291.2M557.7 291.3L556.3 290.3M561.6 292.2L559.1 289.5M562.7 290.2L562 289M565.4 289.8L565 288.6M568.2 289.7L568.1 288.4M570.7 291.4L571.2 288.5M573.8 289.9L574.3 288.7M576.5 290.3L577.3 289.1M579 290.9L580.2 289.8M579.4 293L582.9 290.6M583.6 292.5L585.3 291.6M585.6 293.5L587.5 292.7M587.2 294.6L589.3 293.9M585.4 296.6L590.8 295.3M589.6 297.1L591.9 296.8M590.2 298.5L592.7 298.3M590.5 299.9L593 299.8M587 301.1L593 301.4M590.1 302.7L592.5 302.9M589.3 304L591.6 304.4M588.1 305.3L590.3 305.9" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.039 0.714 -1.428 1.019 577.719 294.242)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">IOR</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.039 0.714 -1.428 1.019 577.719 294.242)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">IOR</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1420ms" values="0 -64.7;0 -64.7;0 0;0 0" keyTimes="0;0.254;0.746;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1420ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.254;0.38" calcMode="discrete" fill="freeze"/>
@@ -41747,7 +42163,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M505.8 227L505.9 226.5L506.2 226.1L506.6 225.7L507.2 225.3L526.9 215.5L527.6 215.2L528.4 215L529.3 214.8L530.2 214.8L531.1 214.8L532 215L532.8 215.2L533.5 215.5L560.1 228.8L560.7 229.1L561.1 229.5L561.4 230L561.5 230.4M561.5 240.6L561.4 241.1L561.1 241.5L560.7 241.9L560.1 242.3L540.4 252.1L539.7 252.4L538.9 252.6L538 252.7L537.1 252.8L536.2 252.7L535.3 252.6L534.5 252.4L533.8 252.1L507.2 238.8L506.6 238.4L506.2 238L505.9 237.6L505.8 237.1M561.5 230.4L561.5 240.6M505.8 227L505.8 237.1" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M557.6 229.5L557.9 229.7L558.2 229.9L558.3 230.2L558.4 230.4L558.3 230.7L558.2 231L557.9 231.2L557.6 231.4L539 240.7L538.6 240.8L538.2 241L537.6 241L537.1 241.1L536.6 241L536.1 241L535.6 240.8L535.2 240.7L509.7 227.9L509.4 227.7L509.1 227.5L509 227.2L508.9 227L509 226.7L509.1 226.4L509.4 226.2L509.7 226L528.2 216.7L528.7 216.6L529.1 216.4L529.7 216.4L530.2 216.3L530.7 216.4L531.2 216.4L531.7 216.6L532.1 216.7ZM527.7 230L525 230M526.9 228.4L525.6 228.1M528.4 226.9L527.3 226.4M530.8 225.7L530 225.1M533.8 224.9L533.4 224.2M537.1 225.3L537.1 223.9M540.4 224.9L540.9 224.2M543.4 225.7L544.2 225.1M545.8 226.9L546.9 226.4M547.3 228.4L548.6 228.1M546.5 230L549.2 230M532.3 226.2L531 225.2" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M548.4 226.7a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM529.4 217.4a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM555.4 230.4a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM536.3 240a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM510.3 227a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.384 0.692 0 1.695 520.498 242.052)" font-family="Geist Mono, monospace" font-size="2.4" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">rim 0.16</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.384 0.692 0 1.695 520.498 242.052)" font-family="var(--font-mono)" font-size="2.4" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">rim 0.16</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1799ms" values="0 -50.8;0 -50.8;0 0;0 0" keyTimes="0;0.175;0.564;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1799ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.175;0.275" calcMode="discrete" fill="freeze"/>
@@ -44236,10 +44652,10 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="crease" d="M535.7 317.9L535.7 319.2L535.5 320.4L535.2 321.6L534.8 322.8L534.3 324L533.6 325.1L532.9 326.2L532.1 327.3L531.1 328.2L530.1 329.2L529 330L527.9 330.8L526.6 331.5L525.3 332.1L524 332.6L522.6 333L521.1 333.4L519.6 333.6L518.2 333.8L516.7 333.8L515.2 333.8L513.7 333.6L512.2 333.4L510.8 333L509.4 332.6L508 332.1L506.7 331.5L505.5 330.8L504.3 330L503.2 329.2L502.2 328.2L501.3 327.3L500.4 326.2L499.7 325.1L499.1 324L498.6 322.8L498.2 321.6L497.9 320.4L497.7 319.2L497.6 317.9M534 317.9L534 319.2L533.8 320.4L533.5 321.6L533.1 322.8L532.5 323.9L531.8 325L531.1 326L530.2 327L529.2 328L528.1 328.8L527 329.6L525.8 330.3L524.5 330.9L523.1 331.4L521.8 331.8L520.3 332.1L518.9 332.3L517.4 332.4L515.9 332.4L514.5 332.3L513 332.1L511.6 331.8L510.2 331.4L508.8 330.9L507.6 330.3L506.3 329.6L505.2 328.8L504.1 328L503.1 327L502.3 326L501.5 325L500.8 323.9L500.3 322.8L499.9 321.6L499.5 320.4L499.4 319.2L499.3 317.9M534 316.9L534 318.1L533.8 319.3L533.5 320.5L533.1 321.7L532.5 322.8L531.8 323.9L531.1 325L530.2 326L529.2 326.9L528.1 327.8L527 328.5L525.8 329.2L524.5 329.8L523.1 330.3L521.8 330.7L520.3 331L518.9 331.2L517.4 331.3L515.9 331.3L514.5 331.2L513 331L511.6 330.7L510.2 330.3L508.8 329.8L507.6 329.2L506.3 328.5L505.2 327.8L504.1 326.9L503.1 326L502.3 325L501.5 323.9L500.8 322.8L500.3 321.7L499.9 320.5L499.5 319.3L499.4 318.1L499.3 316.9" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="edge" d="M497.6 317.9L497.7 316.7L497.9 315.5L498.2 314.2L498.6 313L499.1 311.9L499.7 310.7L500.4 309.7L501.3 308.6L502.2 307.6L503.2 306.7L504.3 305.9L505.5 305.1L506.7 304.4L508 303.8L509.4 303.3L510.8 302.9L512.2 302.5L513.7 302.3L515.2 302.1L516.7 302.1L518.2 302.1L519.6 302.3L521.1 302.5L522.6 302.9L524 303.3L525.3 303.8L526.6 304.4L527.9 305.1L529 305.9L530.1 306.7L531.1 307.6L532.1 308.6L532.9 309.7L533.6 310.7L534.3 311.9L534.8 313L535.2 314.2L535.5 315.5L535.7 316.7L535.7 317.9L535.7 320.6L535.7 321.8L535.5 323.1L535.2 324.3L534.8 325.5L534.3 326.6L533.6 327.8L532.9 328.9L532.1 329.9L531.1 330.9L530.1 331.8L529 332.6L527.9 333.4L526.6 334.1L525.3 334.7L524 335.2L522.6 335.7L521.1 336L519.6 336.2L518.2 336.4L516.7 336.4L515.2 336.4L513.7 336.2L512.2 336L510.8 335.7L509.4 335.2L508 334.7L506.7 334.1L505.5 333.4L504.3 332.6L503.2 331.8L502.2 330.9L501.3 329.9L500.4 328.9L499.7 327.8L499.1 326.6L498.6 325.5L498.2 324.3L497.9 323.1L497.7 321.8L497.6 320.6Z" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M535.1 324L535.1 322.7M534.6 325.3L534.6 324M533.9 326.6L533.9 325.3M533.2 327.8L533.2 326.5M532.3 329L532.3 327.7M531.3 330.1L531.3 328.8M530.1 331.1L530.1 329.8M528.9 332.1L528.9 330.7M527.6 332.9L527.6 331.6M526.2 333.7L526.2 332.3M524.7 334.3L524.7 333M523.2 334.8L523.2 333.5M521.6 335.2L521.6 333.9M520 335.5L520 334.2M518.3 335.7L518.3 334.4M516.7 335.8L516.7 334.5M515 335.7L515 334.4M513.4 335.5L513.4 334.2M511.7 335.2L511.7 333.9M510.2 334.8L510.2 333.5M508.6 334.3L508.6 333M507.1 333.7L507.1 332.3M505.7 332.9L505.7 331.6M504.4 332.1L504.4 330.7M503.2 331.1L503.2 329.8M502.1 330.1L502.1 328.8M501.1 329L501.1 327.7M500.2 327.8L500.2 326.5M499.4 326.6L499.4 325.3M498.8 325.3L498.8 324M498.3 324L498.3 322.7M500.7 316.9L500.9 315.2L501.3 313.4L501.9 311.8L502.9 310.2L504 308.8L505.4 307.5L507 306.3L508.7 305.4L510.6 304.6L512.5 304.1L514.6 303.7L516.7 303.6L518.7 303.7L520.8 304.1L522.8 304.6L524.6 305.4L526.4 306.3L527.9 307.5L529.3 308.8L530.5 310.2L531.4 311.8L532.1 313.4L532.5 315.2L532.6 316.9L532.5 318.6L532.1 320.3L531.4 322L530.5 323.5L529.3 325L527.9 326.3L526.4 327.4L524.6 328.4L522.8 329.2L520.8 329.7L518.7 330.1L516.7 330.2L514.6 330.1L512.5 329.7L510.6 329.2L508.7 328.4L507 327.4L505.4 326.3L504 325L502.9 323.5L501.9 322L501.3 320.3L500.9 318.6ZM504.5 316.9L501 316.9M502.7 315.4L501.1 315.2M503.1 314L501.5 313.6M503.6 312.6L502.1 312.1M504.4 311.3L502.9 310.6M506.8 310.9L504 309.2M506.4 308.9L505.2 307.9M507.7 307.9L506.7 306.8M509.1 307L508.2 305.8M510.7 306.3L510 305M512.9 307.3L511.8 304.4M514 305.4L513.7 304M515.8 305.2L515.7 303.8M517.5 305.2L517.7 303.8M519.3 305.4L519.6 304M520.4 307.3L521.5 304.4M522.6 306.3L523.4 305M524.2 307L525.1 305.8M525.6 307.9L526.7 306.8M526.9 308.9L528.1 307.9M526.5 310.9L529.4 309.2M529 311.3L530.4 310.6M529.7 312.6L531.3 312.1M530.3 314L531.9 313.6M530.6 315.4L532.3 315.2M528.8 316.9L532.4 316.9M530.6 318.4L532.3 318.5M530.3 319.8L531.9 320.1M529.7 321.2L531.3 321.7M529 322.5L530.4 323.2M526.5 322.8L529.4 324.6M526.9 324.9L528.1 325.8M525.6 325.9L526.7 327M524.2 326.8L525.1 327.9M522.6 327.5L523.4 328.7M520.4 326.5L521.5 329.3M519.3 328.4L519.6 329.7M517.5 328.6L517.7 329.9M515.8 328.6L515.7 329.9M514 328.4L513.7 329.7M512.9 326.5L511.8 329.3M510.7 327.5L510 328.7M509.1 326.8L508.2 327.9M507.7 325.9L506.7 327M506.4 324.9L505.2 325.8M506.8 322.8L504 324.6M504.4 322.5L502.9 323.2M503.6 321.2L502.1 321.7M503.1 319.8L501.5 320.1M502.7 318.4L501.1 318.5" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 507.145 316.886)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">0</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 516.667 308.955)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">25</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 526.189 316.886)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">50</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 516.667 324.817)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">75</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 507.145 316.886)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">0</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 516.667 308.955)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">25</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 526.189 316.886)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">50</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.945 1.144 -1.373 1.62 516.667 324.817)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">75</text>
 							</g>
 							<g data-vpk-iso-part="needle@turn-10" data-vpk-iso-depth="141.4" data-vpk-iso-of="needle" data-vpk-iso-turned data-vpk-iso-variant="turn-10" display="none">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="ink-light" d="M517.4 319.6L517.4 314.7L517.4 309.8L517.4 304.9L515.9 304.9L515.9 309.8L515.9 314.7L515.9 319.6ZM515.9 319.6L516 319.7L516 319.8L516.1 319.8L516.2 319.9L516.3 319.9L516.5 320L516.7 320L516.8 320L517 319.9L517.1 319.9L517.2 319.8L517.3 319.8L517.4 319.7L517.4 319.6L517.4 319.5L517.3 319.4L517.2 319.3L517.1 319.3L517 319.2L516.8 319.2L516.7 319.2L516.5 319.2L516.3 319.2L516.2 319.3L516.1 319.3L516 319.4L516 319.5ZM515.9 304.9L516 305L516 305.1L516.1 305.2L516.2 305.2L516.3 305.3L516.5 305.3L516.7 305.3L516.8 305.3L517 305.3L517.1 305.2L517.2 305.2L517.3 305.1L517.4 305L517.4 304.9L517.4 304.8L517.3 304.8L517.2 304.7L517.1 304.6L517 304.6L516.8 304.5L516.7 304.5L516.5 304.5L516.3 304.6L516.2 304.6L516.1 304.7L516 304.8L516 304.8Z" fill="color-mix(in srgb, var(--ill-line) 78%, var(--surface-raised))"/>
@@ -45286,7 +45702,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M283.6 223.7L296.2 230L292.8 231.7L280.2 225.4Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M275.1 240.5L305.5 255.7M283.6 223.7L296.2 230L292.8 231.7L280.2 225.4ZM283.6 224.2L296.2 230.5M286.6 223.2L288.1 222.5M289.2 224.5L290.7 223.8M291.9 225.9L293.3 225.1M294.5 227.2L295.9 226.4M297.1 228.5L298.6 227.7" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M289.8 218.9a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0ZM303.2 225.6a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0ZM276.3 225.6a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0ZM289.8 232.3a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.05 0.525 0 1.285 276.632 236.813)" font-family="Geist Mono, monospace" font-size="2.6" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">dispersion</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.05 0.525 0 1.285 276.632 236.813)" font-family="var(--font-mono)" font-size="2.6" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">dispersion</text>
 							</g>
 							<g data-vpk-iso-part="card-screw" data-vpk-iso-depth="117.2" data-vpk-iso-turned>
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M214.5 196.9L214.6 196.3L214.7 195.7L215 195.2L215.4 194.8L215.8 194.6L219.4 192.8L219.9 192.7L220.4 192.8L221 193L221.6 193.4L222.1 193.9L222.6 194.4L223.1 195.1L223.5 195.8L223.7 196.6L223.9 197.4L223.9 198.1L223.9 198.8L223.7 199.4L223.5 199.8L223.1 200.2L222.6 200.4L219.1 202.2L218.6 202.3L218 202.2L217.4 202L216.9 201.6L216.3 201.2L215.8 200.6L215.4 199.9L215 199.2L214.7 198.4L214.6 197.7Z" fill="var(--ill-tone1)"/>
@@ -46132,8 +46548,6 @@ svg[data-vpk-illustration] {
 			.filter(el => el.getBoundingClientRect().height > 0);
 	if (targets.length < 2) return;
 	let activeIndex = 0;
-	let focusTimer = 0;
-	let manualTimer = 0;
 
 	function progressSvg() {
 		return '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
@@ -46162,28 +46576,14 @@ svg[data-vpk-illustration] {
 		arc.style.opacity = progress <= 0 ? '0' : '1';
 	}
 
-	function setActive(index) {
+	function setActive(index, animate = false) {
 		activeIndex = Math.max(0, Math.min(targets.length - 1, index));
+		arc.style.transition = animate ? '' : 'none';
 		targets.forEach((target, targetIndex) => {
 			target.classList.toggle('is-docnav-active', targetIndex === activeIndex);
 		});
 		updateControls();
 		document.body.dataset.docnavReady = 'true';
-	}
-
-	function setFocusMode() {
-		document.body.dataset.docnavFocus = 'true';
-		clearTimeout(focusTimer);
-		focusTimer = window.setTimeout(() => {
-			delete document.body.dataset.docnavFocus;
-		}, 1800);
-	}
-
-	function releaseFocusModeSoon() {
-		clearTimeout(manualTimer);
-		manualTimer = window.setTimeout(() => {
-			delete document.body.dataset.docnavFocus;
-		}, 120);
 	}
 
 	function currentIndex() {
@@ -46200,28 +46600,28 @@ svg[data-vpk-illustration] {
 		return selected;
 	}
 
-	function go(delta) {
-		const next = Math.max(0, Math.min(targets.length - 1, currentIndex() + delta));
-		setActive(next);
-		setFocusMode();
-		targets[next].scrollIntoView({ block: 'start', behavior: 'smooth' });
+	function go(delta, pointer = false) {
+		const next = Math.max(0, Math.min(targets.length - 1, activeIndex + delta));
+		setActive(next, pointer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+		targets[next].scrollIntoView({ block: 'start', behavior: 'instant' });
 	}
 
-	prevButton.addEventListener('click', () => go(-1));
-	nextButton.addEventListener('click', () => go(1));
+	prevButton.addEventListener('click', event => go(-1, event.detail > 0));
+	nextButton.addEventListener('click', event => go(1, event.detail > 0));
 
 	document.addEventListener('keydown', event => {
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-		const editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
-		if (editable) return;
+		const control = event.target?.closest?.('a, button, input, textarea, select, summary, video, [role="button"], [role="slider"], [role="tab"], [role="listbox"], [contenteditable]:not([contenteditable="false"])');
+		if (control) return;
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 		event.preventDefault();
 		go(event.key === 'ArrowDown' ? 1 : -1);
 	});
 
-	document.addEventListener('scroll', () => setActive(currentIndex()), { passive: true });
-	document.addEventListener('wheel', releaseFocusModeSoon, { passive: true });
-	document.addEventListener('touchstart', releaseFocusModeSoon, { passive: true });
+	document.addEventListener('scroll', () => {
+		const index = currentIndex();
+		if (index !== activeIndex) setActive(index);
+	}, { passive: true });
 	setActive(currentIndex());
 })();
 </script>
@@ -46394,29 +46794,9 @@ svg[data-vpk-illustration] {
 <!-- vpk-smil-starter:end -->
 <!-- vpk-iso:start -->
 <style data-vpk-iso-css>
-/* the one accent alias pair (iso/accent.mjs): ADS orange bold background, inverse text on it (AA in both themes) */
-:root {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #292a2e;
-}
-[data-theme="dark"] {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #1f1f21;
-}
-/* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
-:root {
-	--ill-ray-r: #c9372c;
-	--ill-ray-g: #22a06b;
-	--ill-ray-b: #357de8;
-}
-[data-theme="dark"] {
-	--ill-ray-r: #e2483d;
-	--ill-ray-g: #2abb7f;
-	--ill-ray-b: #4688ec;
-}
 :where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso]) :where(path, line, polyline, polygon, ellipse, circle, rect) { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
-[data-vpk-iso-weight="2"] path { stroke-width: 2; }
+:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--vpk-dur-hover) var(--ease-out); }
+[data-vpk-iso-weight="2"] path { stroke-width: var(--stroke-focus); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
@@ -46434,8 +46814,8 @@ svg[data-vpk-illustration] {
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-end"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-face"]) { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-shade"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
-svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
-:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }
+:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }
 :where([data-vpk-engine="iso-kit"]) .is-active:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
 [data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
 [data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > [data-vpk-iso-role="dot"] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
@@ -46444,33 +46824,33 @@ svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] 
 .vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
 .vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
 .vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
-.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }
 .vpk-iso-drop[data-vpk-iso-enter] > *:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
 [data-vpk-iso-enter][class] [data-vpk-iso-part] > * { transition: fill 300ms var(--ease-out); }
 :where([data-vpk-engine="iso-kit"] .vpk-iso-stage) { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 4px; }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-4); }
 [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
 .vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
 .vpk-iso-plate > * { align-self: stretch; }
-:where(.vpk-iso-plate) { position: relative; color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate) { position: relative; color: var(--ill-caption); }
 :where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
-:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
-:where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
-:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-20); margin-top: var(--space-10); }
+:where(.vpk-iso-readout) { min-width: 9ch; font: var(--size-small)/var(--leading-meta) var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--ink); }
+:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: var(--space-10); font: var(--size-small)/var(--leading-meta) var(--font-mono); }
 :where(.vpk-iso-control input) { accent-color: var(--ink); }
 svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-fade]) { visibility: hidden; }
-:where(.vpk-iso-switch) { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
-:where(.vpk-iso-switch button) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted-text); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-switch) { display: inline-flex; padding: var(--space-2); border: var(--stroke-rule) solid var(--rule); border-radius: var(--radius-round); }
+:where(.vpk-iso-switch button) { padding: var(--space-4) var(--space-12); border: 0; border-radius: var(--radius-round); background: none; color: var(--muted-text); font: var(--size-small)/var(--leading-meta) var(--font-mono); cursor: pointer; }
 :where(.vpk-iso-switch button[aria-pressed="true"]) { background: var(--surface-sunken); color: var(--ink); }
-:where(.vpk-iso-switch button:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
-:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+:where(.vpk-iso-switch button:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-2); }
+:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }
 [data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); }
 [data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }
-:where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+:where(.vpk-iso-frame) { padding: var(--space-20) var(--space-16) var(--space-12); border: var(--stroke-rule) solid var(--rule); background: var(--paper); }
 .vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
 [data-vpk-iso].vpkh-lightbox__visual { width: min(var(--vpk-iso-w), 100% - 48px); }
-:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: var(--space-8); padding-top: var(--space-8); border-top: var(--stroke-rule) solid var(--rule); }
 @media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
 @media screen {
 [data-vpk-iso-fit] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { display: none; }
@@ -46478,9 +46858,9 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 [data-vpk-iso-fit] :is([data-vpk-iso-tag-disc], [data-vpk-iso-mark-disc]) { transform: scale(var(--vpk-iso-ftag)); transform-box: fill-box; transform-origin: center; }
 [data-vpk-iso-fit] [data-vpk-iso-mark-disc] { scale: 1.4545; }
 [data-vpk-iso-fit] > svg[data-vpk-iso] { width: var(--vpk-iso-fw); max-width: none; margin-inline: var(--vpk-iso-fx) 0; }
-[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
-.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: inherit !important; }
-.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; letter-spacing: 0; line-height: 1 !important; }
+[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-16); margin: var(--space-12) 0 0; padding: 0; list-style: none; font: var(--size-caption)/var(--leading-meta) var(--font-mono); letter-spacing: var(--tracking-label); }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: var(--space-6); font: inherit !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: var(--stroke-rule) solid currentColor; border-radius: var(--radius-circle); letter-spacing: 0; line-height: var(--leading-flat) !important; }
 }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
@@ -46493,18 +46873,18 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
 [data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"] { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--focal)); }
 [data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--focal)); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }
 [data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
-[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: 2; }
+[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: var(--stroke-focus); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--surface-raised); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="fill"] { fill: var(--ill-tone1); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--ill-tone2); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--ill-tone2); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-shadow-top); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-tone1); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); stroke-width: 1; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-edge); stroke-width: var(--stroke-rule); }
 [data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for][data-vpk-iso-accent]:not(.is-tour) > path { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); fill: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); }
 [data-vpk-iso-touring] > svg :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { visibility: hidden; }
 [data-vpk-iso-tour] [data-vpk-iso-part] > * { transition: fill 400ms var(--ease-out); }
@@ -46513,14 +46893,14 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 .vpk-iso-tour__title[data-vpk-iso-tour-fade="1"] { animation: vpk-iso-tour-fade-1 400ms var(--ease-out) both; }
 .vpk-iso-tour__title[data-vpk-iso-tour-fade="2"] { animation: vpk-iso-tour-fade-2 400ms var(--ease-out) both; }
 :where(.vpk-iso-tour__caption) { flex: 1 1 100%; min-width: 0; }
-:where(.vpk-iso-tour__title) { margin: 0; font: 500 13px/1.4 var(--font-sans, var(--font-body)); color: var(--ink); }
-:where(.vpk-iso-tour__text) { margin: 2px 0 0; max-width: 72ch; font: 13px/1.5 var(--font-body); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
-:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
-:where(.vpk-iso-tour__go) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-tour__title) { margin: 0; font: var(--weight-medium) var(--size-label)/var(--leading-meta) var(--font-sans); color: var(--ink); }
+:where(.vpk-iso-tour__text) { margin: var(--space-2) 0 0; max-width: 72ch; font: var(--size-label)/var(--leading-body) var(--font-body); color: var(--ill-caption); }
+:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-2); border: var(--stroke-rule) solid var(--rule); border-radius: var(--radius-round); }
+:where(.vpk-iso-tour__go) { padding: var(--space-4) var(--space-12); border: 0; border-radius: var(--radius-round); background: none; color: var(--ink); font: var(--size-small)/var(--leading-meta) var(--font-mono); cursor: pointer; }
 :where(.vpk-iso-tour__go:hover) { background: var(--surface-sunken); }
 :where(.vpk-iso-tour__go[aria-disabled="true"]) { color: var(--muted-text); background: none; cursor: default; }
-:where(.vpk-iso-tour__go:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
-:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--muted-text); }
+:where(.vpk-iso-tour__go:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-2); }
+:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: var(--size-small)/var(--leading-meta) var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--muted-text); }
 @keyframes vpk-iso-drift-x { 0%, 100% { translate: 0 0; } 25% { translate: 1.5px 0; } 75% { translate: -1.5px 0; } }
 @keyframes vpk-iso-drift-y { 0%, 100% { transform: none; } 25% { transform: translateY(1.5px); } 75% { transform: translateY(-1.5px); } }
 @keyframes vpk-iso-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
@@ -46539,68 +46919,6 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 <!-- vpk-iso:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
-/*
- * Artifact control chrome palette. Shared by the pager, theme toggle, and lightbox controls,
- * and mirrored by the host React toolbar. The aliases point to the artifact tokens so the
- * control layer follows light/dark theme changes without its own raw palette.
- */
-:root {
-	--vpk-control-surface: color-mix(in srgb, var(--surface-raised) 92%, transparent);
-	--vpk-control-surface-hover: var(--accent-soft);
-	--vpk-control-border: var(--rule);
-	--vpk-control-text: var(--ink);
-	--vpk-control-text-strong: var(--ink);
-	--vpk-control-focus: var(--focus-ring);
-}
-
-/*
- * Theme toggle — icon-only circular control on the shared palette. Overrides the base rule from
- * shared.mjs (this block cascades later, so it wins) to avoid a full artifact rebuild.
- */
-.vpk-theme-toggle {
-	position: fixed;
-	bottom: 18px;
-	left: 18px;
-	z-index: 60;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0;
-	width: 34px;
-	height: 34px;
-	padding: 0;
-	border: 1px solid var(--vpk-control-border);
-	border-radius: 999px;
-	background: var(--vpk-control-surface);
-	color: var(--vpk-control-text);
-	box-shadow: none;
-	cursor: pointer;
-	-webkit-backdrop-filter: blur(10px);
-	backdrop-filter: blur(10px);
-}
-
-.vpk-theme-toggle:hover,
-.vpk-theme-toggle:focus-visible {
-	background: var(--vpk-control-surface-hover);
-	color: var(--vpk-control-text-strong);
-	border-color: var(--vpk-control-border);
-	outline: none;
-}
-
-.vpk-theme-toggle:focus-visible {
-	outline: 2px solid var(--vpk-control-focus);
-	outline-offset: 2px;
-}
-
-.vpk-theme-toggle svg {
-	display: block;
-}
-
-.vpk-theme-toggle__label,
-.vpk-theme-toggle__state {
-	display: none;
-}
-
 .vpkh-scroll-fade {
 	position: fixed;
 	left: var(--vpkh-scroll-fade-left, 0);
@@ -46609,7 +46927,7 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 	height: 72px;
 	pointer-events: none;
 	opacity: 0;
-	transition: opacity var(--vpk-dur-fast, 140ms) var(--ease-out, ease);
+	transition: opacity var(--vpk-dur-fast) var(--vpk-ui-out);
 }
 
 .vpkh-scroll-fade[data-edge="top"] {
@@ -46629,11 +46947,11 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 }
 
 .vpkh-scroll-fade[data-edge="top"]::after {
-	background: linear-gradient(to bottom, color-mix(in srgb, var(--paper-background, var(--paper)) 46%, transparent) 0%, transparent 72%);
+	background: linear-gradient(to bottom, var(--mask-paper) 0%, transparent 72%);
 }
 
 .vpkh-scroll-fade[data-edge="bottom"]::after {
-	background: linear-gradient(to top, color-mix(in srgb, var(--paper-background, var(--paper)) 46%, transparent) 0%, transparent 72%);
+	background: linear-gradient(to top, var(--mask-paper) 0%, transparent 72%);
 }
 
 /*
@@ -46733,7 +47051,7 @@ body.vpkh-lightbox-open {
 	position: fixed;
 	inset: 0;
 	z-index: 2147483100;
-	background: color-mix(in srgb, var(--ink) 72%, transparent);
+	background: var(--scrim-lightbox);
 	-webkit-backdrop-filter: blur(12px);
 	backdrop-filter: blur(12px);
 }
@@ -46764,8 +47082,8 @@ body.vpkh-lightbox-open {
 	width: auto;
 	height: auto;
 	background: var(--paper);
-	border: 1px solid var(--rule-strong);
-	border-radius: 6px;
+	border: var(--stroke-rule) solid var(--rule-strong);
+	border-radius: var(--radius-tooltip);
 	box-shadow: var(--shadow);
 	object-fit: contain;
 	transform-origin: center center;
@@ -46787,7 +47105,7 @@ body.vpkh-lightbox-open {
 	right: 20px;
 	bottom: 20px;
 	display: flex;
-	gap: 8px;
+	gap: var(--space-8);
 	z-index: 1;
 }
 
@@ -46796,11 +47114,11 @@ body.vpkh-lightbox-open {
 	width: 42px;
 	height: 42px;
 	place-items: center;
-	border: 1px solid var(--vpk-control-border);
-	border-radius: 999px;
+	border: var(--stroke-rule) solid var(--vpk-control-border);
+	border-radius: var(--radius-round);
 	background: var(--vpk-control-surface);
 	color: var(--vpk-control-text);
-	font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
+	font: var(--weight-semibold) var(--size-small)/var(--leading-flat) var(--font-mono);
 	box-shadow: none;
 	cursor: pointer;
 }
@@ -46815,18 +47133,41 @@ body.vpkh-lightbox-open {
 }
 
 .vpkh-lightbox__control:focus-visible {
-	outline: 2px solid var(--vpk-control-focus);
-	outline-offset: 2px;
+	outline: var(--stroke-focus) solid var(--vpk-control-focus);
+	outline-offset: var(--space-2);
 }
 
 .vpkh-lightbox__status {
 	position: absolute;
 	left: 20px;
 	bottom: 28px;
-	color: var(--inverse-text, var(--paper));
-	font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
+	color: var(--inverse-text);
+	font: var(--weight-semibold) var(--size-small)/var(--leading-flat) var(--font-mono);
 	letter-spacing: 0;
 	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@keyframes vpkh-viewer-enter {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	@keyframes vpkh-viewer-scale {
+		from { transform: scale(.97); }
+		to { transform: scale(1); }
+	}
+	@keyframes vpkh-viewer-exit {
+		to { opacity: 0; }
+	}
+	.vpkh-lightbox[data-motion="pointer"] {
+		animation: vpkh-viewer-enter var(--vpk-dur-panel) var(--vpk-ui-out) both;
+	}
+	.vpkh-lightbox[data-motion="pointer"] .vpkh-lightbox__stage {
+		animation: vpkh-viewer-scale var(--vpk-dur-panel) var(--vpk-ui-out) both;
+	}
+	.vpkh-lightbox.is-closing {
+		animation: vpkh-viewer-exit var(--vpk-dur-fast) var(--vpk-ui-out) both;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -46844,51 +47185,22 @@ body.vpkh-lightbox-open {
 	.vpkh-scroll-fade {
 		display: none !important;
 	}
+
+	.vpkh-lightbox {
+		display: none !important;
+	}
 }
 </style>
 <script data-vpkh-enhance>
 (() => {
-	const TOKEN_KEY = "vpkh-token-overrides";
-	const root = document.documentElement;
-	const appliedTokens = new Set();
 	const visualSelector = "img, svg, video, canvas";
 	const containerSelector = "figure, .chart-figure, .figure-frame, .frame, .diagram, .illustration, .visual, .media, .svg-frame";
 	const optOutSelector = "[data-vpkh-no-lightbox]";
+	const ownedSelector = ".vpk-chart-tooltip, .vpkh-scroll-fade, .vpkh-lightbox, [data-vpk-hit-layer], [data-vpk-edge-layer]";
 	const skipSelector = "a, button, input, select, textarea, summary, label, [role='button'], [contenteditable='true'], .vpkh-lightbox, " + optOutSelector;
 	const scrollFades = new Map();
 	let lightbox = null;
 	let activeTrigger = null;
-
-	function readTokenOverrides() {
-		try {
-			const parsed = JSON.parse(localStorage.getItem(TOKEN_KEY) || "{}");
-			if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-			const clean = {};
-			for (const [name, value] of Object.entries(parsed)) {
-				if (/^--[\w-]+$/.test(name) && typeof value === "string") clean[name] = value;
-			}
-			return clean;
-		} catch {
-			return {};
-		}
-	}
-
-	function applyTokenOverrides(next) {
-		for (const name of [...appliedTokens]) {
-			if (Object.prototype.hasOwnProperty.call(next, name)) continue;
-			root.style.removeProperty(name);
-			appliedTokens.delete(name);
-		}
-		for (const [name, value] of Object.entries(next)) {
-			root.style.setProperty(name, value);
-			appliedTokens.add(name);
-		}
-	}
-
-	applyTokenOverrides(readTokenOverrides());
-	window.addEventListener("storage", event => {
-		if (event.key === TOKEN_KEY) applyTokenOverrides(readTokenOverrides());
-	});
 
 	function createScrollFade(edge) {
 		const node = document.createElement("div");
@@ -46979,12 +47291,20 @@ body.vpkh-lightbox-open {
 		scrollFrame = requestAnimationFrame(() => {
 			scrollFrame = 0;
 			updateScrollFades();
+		});
+	}
+
+	let zoomFrame = 0;
+	function scheduleZoomUpdate() {
+		if (zoomFrame) return;
+		zoomFrame = requestAnimationFrame(() => {
+			zoomFrame = 0;
 			refreshZoomables();
 		});
 	}
 
 	function isSubstantial(node) {
-		if (!node || node.closest(".vpkh-lightbox")) return false;
+		if (!node || node.closest(".vpkh-lightbox, [hidden], [inert]")) return false;
 		const rect = node.getBoundingClientRect();
 		if (!rect || rect.width < 160 || rect.height < 100) return false;
 		return rect.width * rect.height >= 28000;
@@ -47041,7 +47361,7 @@ body.vpkh-lightbox-open {
 		return Math.min(max, Math.max(min, value));
 	}
 
-	function openLightbox(source) {
+	function openLightbox(source, pointer = false) {
 		if (lightbox) closeLightbox();
 		activeTrigger = source;
 		let scale = 1;
@@ -47052,6 +47372,7 @@ body.vpkh-lightbox-open {
 
 		lightbox = document.createElement("div");
 		lightbox.className = "vpkh-lightbox";
+		if (pointer) lightbox.dataset.motion = "pointer";
 		lightbox.setAttribute("role", "dialog");
 		lightbox.setAttribute("aria-modal", "true");
 		lightbox.setAttribute("aria-label", "Expanded visual viewer");
@@ -47120,7 +47441,7 @@ body.vpkh-lightbox-open {
 		}, { passive: false });
 
 		stage.addEventListener("pointerdown", event => {
-			if (event.button !== 0 || event.target.closest(".vpkh-lightbox__controls")) return;
+			if (drag || event.button !== 0 || event.target.closest(".vpkh-lightbox__controls")) return;
 			dragged = false;
 			drag = {
 				id: event.pointerId,
@@ -47154,22 +47475,34 @@ body.vpkh-lightbox-open {
 		});
 
 		stage.addEventListener("click", event => {
-			if (event.target === stage && !dragged) closeLightbox();
+			if (event.target === stage && !dragged) closeLightbox(event.detail > 0);
 		});
 
 		document.addEventListener("keydown", onLightboxKeydown, true);
 	}
 
-	function closeLightbox() {
+	function closeLightbox(pointer = false) {
 		if (!lightbox) return;
 		document.removeEventListener("keydown", onLightboxKeydown, true);
-		lightbox.remove();
+		const closing = lightbox;
 		lightbox = null;
 		document.body.classList.remove("vpkh-lightbox-open");
 		if (activeTrigger && typeof activeTrigger.focus === "function") {
 			try { activeTrigger.focus({ preventScroll: true }); } catch { /* noop */ }
 		}
 		activeTrigger = null;
+		closing.inert = true;
+		closing.setAttribute("aria-hidden", "true");
+		if (pointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof closing.getAnimations === "function") {
+			const opacity = getComputedStyle(closing).opacity;
+			const stage = closing.querySelector(".vpkh-lightbox__stage");
+			const transform = getComputedStyle(stage).transform;
+			closing.style.opacity = opacity;
+			stage.style.transform = transform;
+			delete closing.dataset.motion;
+			closing.classList.add("is-closing");
+			Promise.all(closing.getAnimations().map(animation => animation.finished.catch(() => {}))).then(() => closing.remove());
+		} else closing.remove();
 	}
 
 	function focusableNodes() {
@@ -47180,6 +47513,7 @@ body.vpkh-lightbox-open {
 
 	function onLightboxKeydown(event) {
 		if (!lightbox) return;
+		delete lightbox.dataset.motion;
 		if (event.key === "Escape") {
 			event.preventDefault();
 			closeLightbox();
@@ -47207,7 +47541,7 @@ body.vpkh-lightbox-open {
 		const trigger = findTrigger(event.target);
 		if (!trigger) return;
 		event.preventDefault();
-		openLightbox(trigger);
+		openLightbox(trigger, event.detail > 0);
 	});
 
 	function init() {
@@ -47218,11 +47552,26 @@ body.vpkh-lightbox-open {
 		window.addEventListener("scroll", scheduleScrollUpdate, { passive: true, capture: true });
 		document.addEventListener("scroll", scheduleScrollUpdate, { passive: true, capture: true });
 		document.documentElement.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
-		window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
+		const resize = () => { scheduleScrollUpdate(); scheduleZoomUpdate(); };
+		window.addEventListener("resize", resize, { passive: true });
+		document.addEventListener("load", event => {
+			if (event.target?.matches?.("img, video")) resize();
+		}, true);
 		window.setInterval(pollScrollFades, 250);
-		if ("ResizeObserver" in window) new ResizeObserver(scheduleScrollUpdate).observe(document.body);
+		if ("ResizeObserver" in window) new ResizeObserver(resize).observe(document.body);
 		new MutationObserver(records => {
-			if (records.some(record => !(record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest(optOutSelector))) scheduleScrollUpdate();
+			const relevant = records.some(record => {
+				const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+				if (target?.closest(optOutSelector + ", " + ownedSelector)) return false;
+				if (record.type === "attributes" && record.attributeName === "data-vpk-chart-input") return false;
+				if (record.type === "attributes" && target?.closest("[data-vpk-point]") && /^(?:class|aria-|data-)/.test(record.attributeName)) return false;
+				if (record.type === "childList") {
+					const changed = [...record.addedNodes, ...record.removedNodes];
+					if (changed.length && changed.every(node => node.nodeType === 1 && node.matches(ownedSelector))) return false;
+				}
+				return true;
+			});
+			if (relevant) resize();
 		}).observe(document.body, { childList: true, subtree: true, attributes: true });
 	}
 

@@ -9,6 +9,8 @@
 	"workspaces": {
 		".": {
 			"entry": [
+				// Standalone taste canvases load their local runtime from index.html.
+				"taste/*/canvas.js",
 				// Catalog registries and their data: demos load through import() strings.
 				"components/website/registry/**/*.{ts,tsx}",
 				"app/data/**/*.{ts,tsx}",

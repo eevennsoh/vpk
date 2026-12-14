@@ -17,6 +17,15 @@ const ICON_LAB_CORE_DIR = path.join(path.dirname(require.resolve("@atlaskit/icon
 
 const glyphCache = new Map();
 
+// VPK uses the same logo entry points. Embed their SVG so citations work from disk.
+export function inlineProductIcon(product) {
+	const source = fs.readFileSync(require.resolve(`@atlaskit/logo/${product}/icon`), 'utf8');
+	const payload = source.match(/^var svg = (".*");$/m)?.[1];
+	if (!payload) return '';
+	const svg = JSON.parse(payload).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+	return `<img width="14" height="14" alt="" src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`;
+}
+
 function readGlyph(name) {
 	const cached = glyphCache.get(name);
 	if (cached !== undefined) {

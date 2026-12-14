@@ -39,7 +39,7 @@ export const ANATOMY_TOKEN_MAP = Object.freeze({
 	red: "var(--ill-line)",
 	green: "var(--ill-line)",
 	blue: "var(--ill-line)",
-	weight: "var(--vpk-figure-stroke, 0.6px)",
+	weight: "var(--stroke-figure)",
 	ease: "cubic-bezier(0.32, 0.72, 0, 1)",
 	mono: "var(--font-mono)",
 	lift: "none",
@@ -71,8 +71,3 @@ export const FORBIDDEN_TONES = Object.freeze(["red", "green", "blue"]);
 
 // The anatomy property each face role is painted with, per theme map above.
 export const FACE_ROLE_PROPERTIES = Object.freeze({ top: "top", sideNear: "shade-3", sideFar: "shade-2", sideDeep: "shade-0" });
-
-// Declarations for one token block: `--anatomy-name:value;` in map order.
-export function tokenDeclarations(map) {
-	return Object.entries(map).map(([name, value]) => `--anatomy-${name}:${value};`).join("");
-}

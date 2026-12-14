@@ -98,6 +98,8 @@ test("envelope rejects unknown fields, a bad lang and an unknown type; a brief-o
 	const { validateEnvelope } = await load();
 	const skillRoot = fixtureSkill(t);
 	assert.deepEqual(validateEnvelope({ type: "document", lang: "en-GB", brief: brief() }, { skillRoot }).findings, []);
+	const unsupported = validateEnvelope({ type: "document", lang: "en", brief: brief({ formats: ["html", "pdf"] }) }, { skillRoot });
+	assert.match(messages(unsupported.findings), /brief\.formats\[1\]: must be one of/);
 	const bad = messages(validateEnvelope({ type: "nope", lang: "english!", brief: brief(), extra: 1 }, { skillRoot }).findings);
 	assert.match(bad, /^extra: is not an allowed field/m);
 	assert.match(bad, /^type: unknown content type "nope"; known: document$/m);
@@ -116,7 +118,7 @@ test("brief rules B2–B9 each fire", async t => {
 	const run = (value, options = {}) => briefContractIssues(value, options);
 	const text = (value, options) => messages(run(value, options));
 	assert.deepEqual(run(brief()), []);
-	assert.match(text(brief({ formats: ["pdf"] })), /B2: formats must include html/);
+	assert.match(text(brief({ formats: ["mp4"] })), /B2: formats must include html/);
 	assert.match(text(brief({ publish: ["gist"] })), /B3: publish target gist is missing from formats/);
 	const iso = { id: "flow", kind: "illustration", engine: "iso-kit", job: "Show the request path." };
 	const hero = { id: "dial", kind: "explainer", engine: "anatomy-hero", job: "Explain the gauge.", tier: "figure" };

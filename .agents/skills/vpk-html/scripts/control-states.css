@@ -1,0 +1,91 @@
+/* vpk theme toggle */
+.vpk-theme-toggle {
+	position: fixed;
+	bottom: 18px;
+	left: 18px;
+	z-index: 60;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	width: var(--target-theme);
+	height: var(--target-theme);
+	padding: 0;
+	border: var(--stroke-rule) solid var(--vpk-control-border);
+	border-radius: var(--radius-round);
+	background: var(--vpk-control-surface);
+	color: var(--vpk-control-text);
+	box-shadow: none;
+	cursor: pointer;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+
+.vpk-theme-toggle:hover,
+.vpk-theme-toggle:focus-visible {
+	background: var(--vpk-control-surface-hover);
+	color: var(--vpk-control-text-strong);
+	border-color: var(--vpk-control-border);
+	outline: none;
+}
+
+.vpk-theme-toggle:focus-visible {
+	outline: var(--stroke-focus) solid var(--vpk-control-focus);
+	outline-offset: var(--space-2);
+}
+
+.vpk-theme-toggle svg {
+	display: block;
+}
+
+.vpk-theme-toggle__label,
+.vpk-theme-toggle__state {
+	display: none;
+}
+
+@media print {
+	.vpk-theme-toggle {
+		display: none !important;
+	}
+}
+.vpk-theme-toggle:active { background: var(--neutral-pressed); }
+
+/* Interactive state colors, shared by offline pages and the live reference. */
+:root { accent-color: var(--ill-accent); caret-color: var(--focus-ring); }
+::selection { background: var(--ui-selection); color: var(--ink); }
+:where(input, textarea)::placeholder { color: var(--ui-muted); opacity: 1; }
+:where(input:not([type="range"],[type="checkbox"],[type="radio"]), textarea, select) {
+	background: var(--paper);
+	color: var(--ui-ink);
+	border: var(--stroke-rule) solid var(--ui-stroke);
+	border-radius: var(--radius-tooltip);
+}
+:where(input,textarea):read-only:not([type="range"],[type="checkbox"],[type="radio"]) { background: var(--ui-rest); color: var(--ui-muted); }
+:where(input,textarea,select):focus-visible {
+	outline: var(--stroke-focus) solid var(--focus-ring);
+	outline-offset: var(--space-2);
+}
+:where(input,textarea,select):is(:user-valid, [aria-invalid="false"]:valid) { border-color: var(--success); background: var(--success-tint); color: var(--success); }
+:where(input,textarea,select):is(:user-invalid,[aria-invalid="true"]) { border-color: var(--danger); background: var(--danger-tint); color: var(--danger); }
+:where(button,select,input,textarea):is(:disabled,[aria-disabled="true"]) {
+	cursor: not-allowed;
+	background: var(--ui-disabled);
+	color: var(--ui-disabled-ink);
+}
+:where([data-state="success"]) { background: var(--success-tint); color: var(--success); }
+:where([data-state="warning"]) { background: var(--warning-tint); color: var(--warning); }
+:where([data-state="error"]) { background: var(--danger-tint); color: var(--danger); }
+:where([data-state="info"]) { background: var(--info-tint); color: var(--info); }
+input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-color: var(--ill-accent); }
+:where([aria-checked="mixed"],[aria-checked="true"],[aria-selected="true"]) { color: var(--ui-strong); background: var(--selected); }
+:where([data-state="empty"]) { background: var(--ui-rest); color: var(--ui-muted); }
+:where([aria-busy="true"]) { cursor: progress; color: var(--ui-strong); }
+:where([data-drop-target]) { background: var(--ui-preview); outline: var(--stroke-focus) dashed var(--drop-target); }
+:where([data-dragging]) { background: var(--ui-lift); color: var(--ui-ink); }
+@media (hover:hover) and (pointer:fine) {
+	:where(input,textarea,select):enabled:read-write:hover { border-color: var(--ui-stroke); }
+}
+@media (forced-colors: active) {
+	:focus-visible { outline-style: solid; }
+	[aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"] { text-decoration: underline; }
+}

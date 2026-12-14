@@ -10,7 +10,7 @@
       "html"
     ],
     "audience": "Designers and engineers explaining the Team ’26 EU finale",
-    "length_target": "Two-column Page (stacked below 1024px), Slides, X Threads and Video; twelve states and a chapter rail.",
+    "length_target": "Two-column Page (stacked below 1024px), Slides and Video; twelve states and a chapter rail.",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -24,7 +24,7 @@
         "kind": "explainer",
         "engine": "anatomy-hero",
         "tier": "hero",
-        "job": "One anchored animation follows the reader through twelve states in Page, Slides, X Threads and Video views."
+        "job": "One anchored animation follows the reader through twelve states in Page, Slides and Video views."
       }
     ],
     "acceptance_checks": [
@@ -44,8 +44,7 @@
     ],
     "assumptions": [
       "This artifact is the first document built on the vpk-html story kit (.agents/skills/vpk-html/scripts/story/).",
-      "Page, Slides, X Threads and Video share the same hero and state model; switching modes preserves the selected step.",
-      "X Threads is a local reading view. It does not publish or post anything."
+      "Page, Slides and Video share one continuous hero and state model because each chapter builds on the preceding motion; switching modes preserves the selected step."
     ],
     "evidence": [
       "Bitbucket main verified at 8588b00ff81cb5e8341a462158c747c6d990667c on 30 October 2026.",
@@ -61,9 +60,9 @@
       "Authored camera shots coordinate focus, zoom and angles. Navigation blends poses directly; scrolling and scrubbing seek exact time. Reduced motion selects still states.",
       "Play runs a 20-second sequence, then one irregular masonry field continues until paused. A bounded pool recycles individual cards without cloning neighboring layouts.",
       "The new reading layout omits optional floating enhancement chrome and owns its navigation. Shared embedded fonts, theme, figure runtime and offline delivery remain.",
-      "The user requested a right-side chapter navigator with one-pixel ticks anchored at their right edge and expanding toward the left. Navigation shows chapter names without timestamps; Frames opens the full chapter list.",
+      "The user requested a right-side chapter navigator with one-pixel ticks anchored at their right edge and expanding toward the left. Navigation shows chapter names without timestamps; Chapters opens the full chapter list.",
       "The supplied marks.mov reference guides the ruler interaction. The orange indicator occupies a real tick; a magnetic approach and local proximity wave use a stationary native input, exact authored time and reduced-motion stillness.",
-      "A single chapter image follows scrolling. Video remains a coded HTML preview; only the explicit Generate video action requests a Hyperframes render."
+      "A single chapter image follows scrolling. Video remains a coded HTML preview; only Share → Generate MP4 requests a Hyperframes render."
     ]
   }
 }

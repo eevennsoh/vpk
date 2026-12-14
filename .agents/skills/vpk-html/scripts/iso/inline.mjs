@@ -11,7 +11,6 @@
 
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import { ACCENT_TOKENS_CSS, RAY_TOKENS_CSS } from "./accent.mjs";
 import { ISO_CSS } from "./runtime-css.mjs";
 
 export const ISO_RUNTIME_ID = "iso";
@@ -100,10 +99,7 @@ export function isoRuntimeScript() {
 	return script;
 }
 
-// The accent alias pair (iso/accent.mjs) leads the iso CSS: it is the token layer the accent rules and the emitted focal faces
-// read, declared once per iso document. Its hex values are ADS tokens listed in references/tokens.json (illAccent, illAccentInk),
-// so check-html's literal scan reads them as token declarations.
-export const isoStyleTag = () => `<style data-vpk-iso-css>\n${ACCENT_TOKENS_CSS}\n${RAY_TOKENS_CSS}\n${ISO_CSS}\n</style>`;
+export const isoStyleTag = () => `<style data-vpk-iso-css>\n${ISO_CSS}\n</style>`;
 
 export const isoRuntimeBlockBody = () => `${isoStyleTag()}\n${isoRuntimeScript()}`;
 

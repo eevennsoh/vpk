@@ -1,3 +1,4 @@
+import { strokes, sizes } from "../foundation-tokens.mjs";
 // iso/palette — role → token map for the kit's one style (manual), the grayscale allowlist, and the
 // dark-theme tone overrides (illustrations.md § Tone map; integration K13/R5: tops lightest in
 // both themes, top > near side > far side by luminance).
@@ -153,9 +154,9 @@ const mix = (token, percent) => `color-mix(in srgb, var(${token}) ${percent}%, v
 export const KIT_STYLE = "manual";
 
 export const ISO_PRESET = Object.freeze({
-	stroke: 1,
-	activeStroke: 2,
-	focalStroke: 2,
+	stroke: strokes.rule,
+	activeStroke: strokes.focus,
+	focalStroke: strokes.focus,
 	radius: 2,
 	bevel: 0,
 	labels: true,
@@ -180,7 +181,7 @@ export const ISO_PRESET = Object.freeze({
 	guide: Object.freeze({ stroke: mix("--ill-line", 72), dash: "3 3" }),
 	leader: mix("--ill-line", 72),
 	// Labels are sentence case as the brief writes them (never forced to capitals), so mono needs no extra tracking.
-	label: Object.freeze({ fill: "var(--ill-line)", size: 11, spacingEm: 0, family: "Geist Mono, monospace" }),
+	label: Object.freeze({ fill: "var(--ill-line)", size: sizes.caption, spacingEm: 0, family: "var(--font-mono)" }),
 	ink: "var(--ill-line)",
 	paper: "var(--paper)",
 	texture: null,
@@ -250,7 +251,7 @@ export function rolesFor({ focal = false, active = false, tone: partTone = null,
 
 // The stroke-width attribute values the kit may emit (A4): the 1 px edge, the numbered mark's paper ring (1.5) and the
 // 2 px outline of an ink focal or a faceless accent focal. Hover/selection widths come only from CSS.
-export const STROKE_SET = Object.freeze([ISO_PRESET.stroke, 1.5, ISO_PRESET.focalStroke]);
+export const STROKE_SET = Object.freeze([ISO_PRESET.stroke, strokes.connector, ISO_PRESET.focalStroke]);
 
 export function tokensOf(value) {
 	return [...String(value).matchAll(/var\((--[\w-]+)\)/g)].map(match => match[1]);
@@ -275,3 +276,30 @@ export function isAllowedIsoPaint(value, { localIds = null } = {}) {
 export function isAccentPaint(value) {
 	return tokensOf(value).some(token => ACCENT_ISO_TOKENS.has(token));
 }
+
+// SVG export and the static paint audit use resolved mixes. Publish those same
+// recipes in Foundations so a changed blend can never be local to one drawing.
+export const illustrationTokens = Object.freeze({
+	'--ill-mark': ISO_PRESET.mark,
+	'--ill-leader': ISO_PRESET.leader,
+	'--ill-pale': ISO_PRESET.tones.pale,
+	'--ill-cast': SHADOW.TONE,
+	'--ill-ink-top': INK_TONES.top,
+	'--ill-ink-near': INK_TONES.light,
+	'--ill-ink-far': INK_TONES.dark,
+	'--ill-ink-mark': INK_MARK,
+	'--ill-cut': CUT_TONE,
+	'--ill-recess': RECESS_TONE,
+	'--ill-cavity-lit': CAVITY_STEPS.lit.fill,
+	'--ill-cavity-mid': CAVITY_STEPS.mid.fill,
+	'--ill-turned-top': TURNED_ACCENT.top,
+	'--ill-night-far': DARK_SIDE_FAR,
+	'--ill-night-recess': DARK_RECESS_OVERRIDES.recess,
+	'--ill-night-cut': DARK_CUT_OVERRIDES.cut,
+	'--ill-night-shine': DARK_TURNED_OVERRIDES['accent-shine'],
+	'--ill-night-top': DARK_TURNED_OVERRIDES['accent-top'],
+	'--ill-night-face': DARK_ACCENT_OVERRIDES['accent-face'],
+	'--ill-night-shade': DARK_ACCENT_OVERRIDES['accent-shade'],
+	...Object.fromEntries(Object.entries(GLOW_STOPS).flatMap(([part, stops]) =>
+		stops.map(([offset, paint]) => ['--ill-glow-' + part + '-' + Math.round(offset * 100), paint]))),
+});

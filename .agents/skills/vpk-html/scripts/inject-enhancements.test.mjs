@@ -178,6 +178,45 @@ test("E3: a click on a static figure outside any opt-out root still opens the li
 	});
 });
 
+test("tooltip tracking and chart selection never schedule zoom discovery", async () => {
+	await withPage(`<main>${FIGURE}<svg data-vpk-chart><rect data-vpk-point></rect><g data-vpk-edge-layer></g></svg></main><div class="vpk-chart-tooltip" hidden></div>`, async ({ frames, document }) => {
+		await wait(500);
+		frames.count = 0;
+		const tip = document.querySelector(".vpk-chart-tooltip");
+		for (let index = 0; index < 20; index += 1) {
+			tip.hidden = false;
+			tip.textContent = `Point ${index}`;
+			tip.style.left = `${index}px`;
+			document.querySelector("[data-vpk-point]").classList.toggle("is-active");
+			document.querySelector("[data-vpk-edge-layer]").replaceChildren(document.createElement("span"));
+		}
+		await wait(100);
+		assert.equal(frames.count, 0, "owned tooltip/selection writes do not wake discovery or fade geometry");
+	});
+});
+
+test("deferred images become zoomable after load and hidden or inert figures stay excluded", async () => {
+	await withPage('<main><figure><img alt="Deferred image"></figure></main>', async ({ document, window }) => {
+		const image = document.querySelector("img");
+		let loaded = false;
+		image.getBoundingClientRect = () => ({ ...RECT, width: loaded ? RECT.width : 0 });
+		window.dispatchEvent(new window.Event("resize"));
+		await wait(100);
+		assert.equal(image.classList.contains("vpkh-zoomable"), false);
+		loaded = true;
+		image.dispatchEvent(new window.Event("load"));
+		await wait(100);
+		assert.equal(image.classList.contains("vpkh-zoomable"), true);
+		image.closest("figure").inert = true;
+		await wait(100);
+		assert.equal(image.classList.contains("vpkh-zoomable"), false);
+		image.closest("figure").inert = false;
+		image.closest("figure").hidden = true;
+		await wait(100);
+		assert.equal(image.classList.contains("vpkh-zoomable"), false);
+	});
+});
+
 test("E4 (B3 decision 26b): childList writes inside an opt-out root (a live region's first textContent) schedule no frames", async () => {
 	const live = `<div data-vpkh-no-lightbox data-test="live"><p data-test="status"></p><svg viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Live figure"><circle cx="40" cy="40" r="12"></circle></svg></div>`;
 	await withPage(`<main>${FIGURE}${live}</main>`, async ({ frames, document, window }) => {

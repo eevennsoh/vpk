@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { pathToFileURL } = require("node:url");
 
 let modules;
 
@@ -50,11 +51,18 @@ test("gallery rows link only to examples, figure assets and iso-kit collections"
 	}
 });
 
-test("the gallery lists examples first, then the asset groups, with no template section", async () => {
+test("the gallery lists foundations, examples and asset groups in sidebar order", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 	const sections = [...html.matchAll(/<section class="module-index-section gallery-section" id="([a-z-]+)"/g)].map(match => match[1]);
-	assert.deepEqual(sections, ["examples", "illustrations", "generated-illustrations", "diagrams", "charts-distribution", "charts-comparison", "charts-time-series", "charts-parts-intensity", "charts-relationships"]);
+	assert.match(html, /href="foundations\.html"><span>1\.<\/span>Foundations/);
+	assert.deepEqual(sections, ["examples", "illustrations", "diagrams", "charts-distribution", "charts-comparison", "charts-time-series", "charts-parts-intensity", "charts-relationships"]);
+	const navigation = [...html.matchAll(/<a href="#([a-z-]+)"><span>\d+\.<\/span>/g)].map(match => match[1]);
+	assert.deepEqual(navigation, sections);
+	const illustrations = html.slice(html.indexOf('id="illustrations"'), html.indexOf('id="diagrams"'));
+	assert.match(illustrations, /id="illustrations-title">Illustrations<\/h2>/);
+	const allIllustrations = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^assets\/(illustrations\/|demos\/demo-illustration-gallery)/.test(href));
+	assert.deepEqual([...illustrations.matchAll(/class="gallery-row" href="([^"]+)"/g)].map(match => match[1]), allIllustrations);
 	for (const retired of ["Document types", "Exploration and planning", "Code review and understanding", "Prototyping", "Decks", "Research and learning", "Reports", "Custom editing interfaces"]) {
 		assert.doesNotMatch(html, new RegExp(`>${retired}<`), `template section ${retired} is gone`);
 	}
@@ -62,6 +70,207 @@ test("the gallery lists examples first, then the asset groups, with no template 
 	assert.equal((examples.match(/class="gallery-row__uses"/g) || []).length, 3, "every example says which assets it uses");
 	assert.match(examples, /Charts: connected scatter, index chart, stacked area, waffle and chord diagram\./);
 	assert.match(examples, /Diagrams: architecture, swimlane, layer stack and state machine\. Illustrations: card anatomy and content pipeline\./);
+});
+
+test("the dedicated page and design guide contain the full foundations reference", async () => {
+	const { ROOT } = await loadModules();
+	const { reference, tables } = await import("./foundations.mjs");
+	const html = fs.readFileSync(path.join(ROOT, "foundations.html"), "utf8");
+	const guide = fs.readFileSync(path.join(ROOT, "design.md"), "utf8");
+	assert.ok(guide.includes(reference()), "Run node .agents/skills/vpk-html/scripts/foundations.mjs --write");
+	for (const [title, , rows] of Object.values(tables)) {
+		assert.ok(html.includes(`<table aria-label="${title}">`), title);
+		for (const [name] of rows) assert.ok(html.includes(name), name);
+	}
+	for (const [name, light, dark, source] of tables.colors[2]) {
+		assert.ok(source && light && dark, name);
+		assert.ok(html.includes(`style="background:var(${name})"`), name);
+	}
+});
+
+test("the gallery and Foundations link both ways without stacking their content", {
+	skip: process.env.VPK_HTML_BROWSER !== "1",
+	timeout: 30000,
+}, async () => {
+	const { ROOT } = await loadModules();
+	const { chromium } = await import("@playwright/test");
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+		const index = pathToFileURL(path.join(ROOT, "index.html")).href;
+		const contents = page.getByRole("button", { name: "Contents", exact: true });
+		await page.goto(index);
+		assert.equal(await page.getByRole("tab").count(), 0);
+		await contents.click();
+		await page.locator('a[href="foundations.html"]').click();
+		await page.waitForURL("**/foundations.html");
+		assert.equal(await page.getByRole("tab").count(), 8);
+		assert.equal(await page.getByRole("tab", { name: "States" }).count(), 1);
+		assert.equal(await page.locator(".gallery-row, .docnav-controls").count(), 0);
+		await contents.click();
+		await page.locator('a[href="index.html#illustrations"]').click();
+		await page.waitForURL(index + "#illustrations");
+		assert.equal(await page.getByRole("tab").count(), 0);
+		await page.goto(index + "#fd-motion");
+		await page.waitForURL("**/foundations.html#fd-motion");
+		assert.equal(await page.locator("#fd-motion").getAttribute("aria-selected"), "true");
+	} finally { await browser.close(); }
+});
+
+test("Foundations supports theme changes, keyboard navigation and a filtered mobile reference", {
+	skip: process.env.VPK_HTML_BROWSER !== "1",
+	timeout: 30000,
+}, async () => {
+	const { ROOT } = await loadModules();
+	const { chromium } = await import("@playwright/test");
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+		await page.goto(pathToFileURL(path.join(ROOT, "foundations.html")).href);
+		const swatch = page.locator('[data-copy="--ink"]');
+		const theme = page.locator('[data-vpk-theme-toggle]');
+		const light = await swatch.innerText();
+		await theme.click();
+		await theme.click();
+		assert.notEqual(await swatch.innerText(), light);
+		await page.setViewportSize({ width: 320, height: 740 });
+		await page.getByRole("button", { name: "Contents", exact: true }).click();
+		await page.locator('a[href="#foundations"]').click();
+		const tabs = page.getByRole("tab");
+		await tabs.first().press("End");
+		assert.equal(await tabs.last().getAttribute("aria-selected"), "true");
+		await tabs.last().press("ArrowRight");
+		assert.equal(await tabs.first().getAttribute("aria-selected"), "true");
+		await page.locator("#fd-colors-panel summary").first().click();
+		await page.getByRole("searchbox").fill("--paper-background");
+		const matches = page.locator("#fd-colors-panel details[open] tbody tr:visible");
+		assert.equal(await matches.count(), 1);
+		assert.equal(await matches.locator("th").innerText(), "--paper-background");
+		assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+	} finally { await browser.close(); }
+});
+
+test("Motion inventory uses the shipped registry in the gallery and Markdown", async () => {
+	const { ROOT } = await loadModules();
+	const { MOTION_TOKENS } = await import('./motion-tokens.mjs');
+	const { motionTables, samplerRecipes } = await import('./foundations-motion.mjs');
+	const { renderFoundations } = await import('./foundation-gallery.mjs');
+	const guide = fs.readFileSync(path.join(ROOT, 'design.md'), 'utf8');
+	const html = renderFoundations();
+	for (const [name, value] of Object.entries(MOTION_TOKENS)) {
+		assert.ok(motionTables.motionTokens[2].some(row => row[0] === name && row[1] === value), name);
+	}
+	for (const [, , rows] of Object.values(motionTables)) for (const row of rows) for (const value of row) {
+		assert.ok(guide.includes(value), `Markdown missing ${value}`);
+		const escaped = value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('#', '&#35;');
+		assert.ok(html.includes(escaped), `Gallery missing ${value}`);
+	}
+	for (const recipe of samplerRecipes) {
+		assert.ok(MOTION_TOKENS[recipe.duration], recipe.id);
+		assert.ok(MOTION_TOKENS[recipe.curve], recipe.id);
+	}
+});
+
+test("Motion remains inspectable through keys, interruption, reduced motion and responsive layouts", {
+	skip: process.env.VPK_HTML_BROWSER !== '1', timeout: 90000,
+}, async () => {
+	const { ROOT } = await loadModules();
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	const evidence = process.env.VPK_HTML_EVIDENCE === '1' ? path.resolve(ROOT, '../../..', 'output/agent-browser/vpk-motion-gallery') : null;
+	if (evidence) fs.mkdirSync(evidence, { recursive: true });
+	const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', ...(evidence ? { recordVideo: { dir: evidence, size: { width: 1440, height: 900 } } } : {}) });
+	try {
+		const page = await context.newPage();
+		const setProgress = amount => page.getByRole('slider', { name: 'Inspect motion progress' }).evaluate((element, value) => { element.value = String(value); element.dispatchEvent(new Event('input', { bubbles: true })); }, amount);
+		const settled = () => page.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.playState === 'running' && animation.id.startsWith('fd-')).map(animation => animation.finished.catch(() => {}))));
+		const errors = [];
+		page.on('pageerror', error => errors.push(error.message));
+		await page.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-motion');
+		await page.evaluate(() => document.fonts.ready);
+		await page.waitForFunction(() => document.querySelector('.fd-tabs').getBoundingClientRect().top >= 0);
+		assert.equal(await page.locator('#fd-motion').getAttribute('aria-selected'), 'true');
+		assert.equal(await page.getByRole('button', { name: 'Replay', exact: true }).count(), 1);
+		assert.equal(await page.evaluate(() => document.getAnimations().filter(item => item.id === 'fd-sampler' && item.playState === 'running').length), 0);
+		await page.locator('#fd-motion').press('ArrowRight');
+		assert.equal(await page.locator('#fd-components').getAttribute('aria-selected'), 'true');
+		assert.equal(await page.evaluate(() => document.getAnimations().filter(item => item.id.startsWith('fd-') && item.playState === 'running').length), 0);
+		const frameHeight = await page.locator('.fd-model').evaluate(element => element.offsetHeight);
+		await page.getByRole('button', { name: 'Video', exact: true }).click();
+		await page.getByRole('button', { name: 'Slides', exact: true }).click();
+		await page.getByRole('button', { name: 'Page', exact: true }).click();
+		assert.equal(await page.locator('.fd-model').evaluate(element => element.offsetHeight), frameHeight);
+		await page.locator('#fd-motion').click();
+		await page.getByRole('button', { name: '0.1×', exact: true }).click();
+		await page.getByRole('button', { name: 'Replay', exact: true }).click();
+		await page.waitForFunction(() => Number(document.querySelector('.fd-sampler input').value) > 2);
+		await page.getByRole('button', { name: 'Pause', exact: true }).click();
+		assert.equal(await page.getByRole('button', { name: 'Resume', exact: true }).count(), 1);
+		await setProgress(37);
+		assert.equal(await page.getByRole('slider').inputValue(), '37');
+		for (const id of ['move', 'press', 'draw', 'chapter', 'menu']) {
+			await page.getByRole('combobox', { name: 'Motion specimen' }).selectOption(id);
+			await setProgress(50);
+			assert.equal(await page.getByRole('slider').inputValue(), '50');
+		}
+		await setProgress(100);
+		for (const width of [1440, 1110, 390, 320]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.evaluate(() => new Promise(requestAnimationFrame));
+			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion-panel details')) details.open = true; });
+			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width}px opened tables: ${JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(element => element.getBoundingClientRect().right > innerWidth + 1).map(element => [element.tagName, element.className, element.getBoundingClientRect().right]).slice(0, 12)))}`);
+			for (const tab of ['colors', 'type', 'geometry', 'effects', 'components', 'templates', 'motion']) {
+				await page.locator('#fd-' + tab).click();
+				assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width}px ${tab}`);
+			}
+			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion-panel details')) details.open = false; document.getElementById('foundations').scrollIntoView({ block: 'start', behavior: 'instant' }); });
+			await settled();
+			if (evidence) await page.screenshot({ path: path.join(evidence, width + '-motion-light.png') });
+		}
+		await page.getByRole('button', { name: 'Contents', exact: true }).press('Enter');
+		assert.equal(await page.getByRole('button', { name: 'Contents', exact: true }).getAttribute('aria-expanded'), 'true');
+		await page.getByRole('button', { name: 'Contents', exact: true }).press('Escape');
+		assert.equal(await page.locator('#gallery-navigation').isVisible(), false);
+		await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+		await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+		await setProgress(35);
+		assert.equal(await page.getByRole('slider').inputValue(), '35');
+		assert.equal(await page.evaluate(() => document.getAnimations().filter(item => item.playState === 'running' && item.id.startsWith('fd-')).length), 0);
+		if (evidence) await page.screenshot({ path: path.join(evidence, '320-motion-reduced-dark.png') });
+		if (evidence) {
+			await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
+			await page.setViewportSize({ width: 1110, height: 900 });
+			await page.getByRole('combobox', { name: 'Motion specimen' }).selectOption('move');
+			await page.getByRole('button', { name: '0.1×', exact: true }).click();
+			await settled();
+			for (const amount of [0, 50, 100]) { await setProgress(amount); await page.screenshot({ path: path.join(evidence, `move-frame-${amount}.png`) }); }
+		}
+		if (process.env.VPK_HTML_AXE_SOURCE) {
+			await page.addScriptTag({ path: process.env.VPK_HTML_AXE_SOURCE });
+			const audits = [];
+			for (const colorScheme of ['light', 'dark']) {
+				await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+				for (const tab of ['colors', 'type', 'geometry', 'effects', 'motion', 'components', 'templates']) {
+					await page.locator('#fd-' + tab).click();
+					const result = await page.evaluate(() => window.axe.run({ include: [['[data-foundations]'], ['.sidebar']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
+					audits.push({ colorScheme, tab, violations: result.violations });
+				}
+			}
+			if (evidence) fs.writeFileSync(path.join(evidence, 'accessibility.json'), JSON.stringify(audits, null, 2));
+			assert.deepEqual(audits.flatMap(audit => audit.violations.map(violation => [audit.colorScheme, audit.tab, violation.id, violation.nodes.map(node => node.target)])), []);
+		}
+		assert.deepEqual(errors, []);
+		const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+		const phone = await touch.newPage();
+		await phone.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-motion');
+		await phone.getByRole('button', { name: 'Contents', exact: true }).tap();
+		await phone.getByRole('button', { name: 'Contents', exact: true }).tap();
+		await phone.locator('#fd-components').tap();
+		await phone.getByRole('button', { name: 'Video', exact: true }).tap();
+		assert.equal(await phone.locator('.fd-model').getAttribute('data-mode'), '2');
+		assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 390);
+		await touch.close();
+	} finally { await context.close(); await browser.close(); }
 });
 
 test("the EU26 example row stays hidden until a host serves local artifacts", async () => {
@@ -84,9 +293,9 @@ test("landing removes decorative section separators", async () => {
 
 	const titleBlocks = readCssBlocks(landing, ".module-index__title");
 	assert.ok(titleBlocks.length > 0, "missing module index title CSS");
-	const pageTitleBlock = titleBlocks.at(-1);
-	assert.match(pageTitleBlock, /border-top:\s*0;/);
-	assert.match(pageTitleBlock, /padding-top:\s*0;/);
+	for (const block of titleBlocks) {
+		assert.doesNotMatch(block, /(?:border-top|padding-top)\s*:/);
+	}
 });
 
 test("landing omits logo and search chrome", async () => {
@@ -153,4 +362,53 @@ test("every figure asset and every example appears in exactly one gallery row", 
 	const examples = fs.readdirSync(path.join(ROOT, "assets", "examples"), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => `assets/examples/${entry.name}/${entry.name}.html`);
 	const collections = listed("demos").filter(href => /\/demo-illustration-gallery/.test(href));
 	assert.deepEqual(rows.filter(href => href.startsWith("assets/")).sort(), [...examples, ...listed("diagrams"), ...listed("illustrations"), ...collections].sort(), "the gallery lists every example, diagram, illustration and iso-kit collection");
+});
+
+test('the States reference supports a mixed selection, validation and reset in either theme', {
+	skip: process.env.VPK_HTML_BROWSER !== '1', timeout: 30000,
+}, async () => {
+	const { ROOT } = await loadModules();
+	const { stateGroups } = await import('./interaction-states.mjs');
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	try {
+		for (const [width, colorScheme] of [[1440, 'light'], [320, 'dark']]) {
+			const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce' });
+			await page.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-states');
+			const panel = page.locator('#fd-states-panel');
+			await panel.waitFor();
+			assert.equal(await panel.locator('[data-sample]').count(), stateGroups.flatMap(group => group[1]).length);
+			const all = panel.locator('[data-mixed]');
+			assert.ok(await all.evaluate(el => el.indeterminate));
+			await all.check();
+			assert.equal(await panel.locator('[data-step]:checked').count(), 2);
+			const pin = panel.locator('[data-pin]');
+			await pin.press('Space');
+			assert.equal(await pin.getAttribute('aria-pressed'), 'true');
+			await panel.getByRole('button', { name: 'Check title' }).click();
+			const field = panel.locator('input[required]');
+			assert.equal(await field.getAttribute('aria-invalid'), 'true');
+			await field.fill('New title');
+			assert.equal(await panel.locator('output').getAttribute('data-state'), 'success');
+			const swatch = panel.locator('[data-sample="Selected"]');
+			const fill = el => getComputedStyle(el).backgroundColor;
+			const orange = await swatch.evaluate(fill);
+			await panel.getByRole('button', { name: 'Neutral grey' }).click();
+			assert.notEqual(await swatch.evaluate(fill), orange);
+			assert.equal(await panel.locator('[data-sample="Hover"] + code').textContent(), '--neutral-hover');
+			assert.equal(await field.inputValue(), 'New title');
+			assert.equal(await field.evaluate(fill), await panel.locator('[data-sample="Valid"]').evaluate(fill));
+			assert.equal(await pin.getAttribute('aria-pressed'), 'true');
+			assert.ok(await all.isChecked());
+			await panel.locator('[data-clear]').click();
+			assert.ok(await panel.locator('[data-clear]').isDisabled());
+			assert.ok(await all.evaluate(el => el.indeterminate));
+			await panel.locator('summary:visible').click();
+			assert.equal(await panel.getByRole('table', { name: 'Neutral grey states' }).locator('tbody tr').count(), 32);
+			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+			await panel.getByRole('button', { name: 'Orange accent' }).click();
+			assert.equal(await swatch.evaluate(fill), orange);
+			await page.close();
+		}
+	} finally { await browser.close(); }
 });

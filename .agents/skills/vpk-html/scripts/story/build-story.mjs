@@ -1,5 +1,5 @@
 // The story kit’s one entry point: buildStory() writes a complete, offline, single-file story document from nothing.
-// It owns the base document (embedded fonts, shared tokens, theme, favicons, page base), the reading shell, the four
+// It owns the base document (embedded fonts, shared tokens, theme, favicons, page base), the reading shell, the enabled
 // reading modes and, when a player is supplied, the chapter timeline, the figure player and the coded Video view.
 // A story supplies only its content, its figure and a short build file; see README.md beside this file.
 // Repo-only by design: the timeline inlines VPK’s shared magnetic normalisation from components/ui-custom.
@@ -10,12 +10,13 @@ import { buildHeroFile } from '../anatomy/build-hero.mjs';
 import { CSS_MARKERS, frameLoopSource } from '../anatomy/runtime.mjs';
 import { CODE_BLOCK_CSS } from '../code/highlight.mjs';
 import { inlineIcon } from '../icons.mjs';
-import { ACCENT_TOKENS_CSS } from '../iso/accent.mjs';
 import { runRuntimePipeline } from '../runtime/pipeline.mjs';
 import { buildChartInteractionScriptBlock } from '../chart-runtime.mjs';
-import { buildFaviconLinkBlock, buildSharedCssBlock } from '../shared.mjs';
+import { assertFoundations, buildFaviconLinkBlock, buildQuotationCssBlock, buildSharedCssBlock } from '../shared.mjs';
+import { KEYCAP_CSS } from './story-keycaps.mjs';
 import { buildStepFigures, stepFiguresPlayer } from './story-figures.mjs';
-import { jsonIsland, renderStoryShell } from './story-shell.mjs';
+import { DOCUMENT_ICONS, MODE_ICONS, TIMELINE_ICONS, jsonIsland, renderStoryShell } from './story-shell.mjs';
+import { prepareStep } from './templates.mjs';
 import { createTimelineMotion } from './timeline-motion.mjs';
 import { resolveMagneticAxisOffset } from '../../../../../components/ui-custom/hooks/magnetic-proximity-model.ts';
 
@@ -24,10 +25,7 @@ const kitFile = name => fs.readFileSync(path.join(KIT, name), 'utf8');
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const icons = names => Object.fromEntries(Object.entries(names).map(([key, name]) => [key, inlineIcon(name)]));
 
-export const MODE_ICONS = Object.freeze({ page: 'page', slides: 'screen', threads: 'comment', video: 'video', sources: 'link-external' });
-// The rail's document actions (story-actions.js) and the close glyph its panels share.
-export const DOCUMENT_ICONS = Object.freeze({ notes: 'note', print: 'printer', download: 'download', publish: 'share', close: 'cross' });
-export const TIMELINE_ICONS = Object.freeze({ previous: 'arrow-up', next: 'arrow-down', play: 'video-play', pause: 'video-pause', replay: 'retry', frames: 'grid' });
+export { DOCUMENT_ICONS, MODE_ICONS, TIMELINE_ICONS };
 // Mount points the player fills: the chapter timeline (controls slot) and one button per figure variant (appearance slot).
 export const PLAYER_CONTROLS = '<div id="story-player-controls" data-vpkh-no-lightbox></div>';
 export const VARIANT_CONTROLS = '<div id="story-variant-controls" data-vpkh-no-lightbox></div>';
@@ -64,9 +62,8 @@ ${CSS_MARKERS.end}
  * @param {string} story.title         Page title and h1.
  * @param {string} story.description   Meta description and intro deck.
  * @param {string} story.eyebrow       Kicker above the title.
- * @param {Array<{id: string, title: string, description: string, body: string, time: number, seconds?: number, href?: string, source?: string, code?: string, notes?: string, figure?: string|{asset?: string, svg?: string, label?: string, replace?: Record<string, string>}}>} story.steps
- *        One entry per chapter; `time` is the figure’s authored position (it need not be a clock second). `notes` is the
- *        step’s speaker notes: shown in the Notes panel, never on the page or in print. `figure` is the step’s own drawing
+ * @param {Array<{id: string, title: string, description: string, body: string, time: number, seconds?: number, href?: string, source?: string, sourceDetail?: string, quote?: {text: string, author: string, href?: string, source?: string}, code?: string, figure?: string|{asset?: string, svg?: string, label?: string, replace?: Record<string, string>}}>} story.steps
+ *        One entry per chapter; `time` is the figure’s authored position (it need not be a clock second). `figure` is the step’s own drawing
  *        (story-figures.mjs): inline SVG, or `{ asset: 'diagrams/<name>.html' | 'illustrations/<name>.html' }` read from
  *        the skill’s asset file; a step without one keeps the previous drawing. Figures replace `hero` and get a default
  *        `player`.
@@ -74,12 +71,15 @@ ${CSS_MARKERS.end}
  *        hero is an empty `<!-- vpk-anatomy-hero:start id="…" src="_figures/….hero.mjs" -->` … `end` region, which the
  *        hero builder fills.
  * @param {string} [story.heroLabel]   Accessible name of the figure region.
+ * @param {string} [story.videoFile]   Path to a rendered MP4 of this story’s Video view, embedded for download.
  * @param {object} [story.player]      `{ figure, states, duration, playbackRate, variants, loop: { from, label } }`; mounts
  *        the chapter timeline, the figure player and the coded Video view. Omit it for a figure that only follows scroll.
  *        With step figures it defaults to one state per step; fields given here override that default.
  * @param {string} [story.controls]    Controls slot markup (defaults to the player’s timeline mount when a player is set).
  * @param {string} [story.appearance]  Appearance slot markup (defaults to the player’s variant mount when a player is set).
- * @param {string} [story.sourcesHref] Sources link in the reading bar; `sourcesLabel` is its accessible name.
+ * @param {string} [story.sourcesHref] Story-wide citation below the opening description.
+ * @param {string} [story.sourcesLabel] Descriptive title of the linked source.
+ * @param {string} [story.sourcesDetail] Optional metadata such as the recording duration.
  * @param {string} [story.css]         Document CSS, after the kit’s tokens and before the layout CSS.
  * @param {Array<string|{attributes: string, code: string}>} [story.scripts] Extra runtime, after the kit’s.
  * @param {boolean} [story.audit]      Audit anatomy heroes; a failed audit throws and writes nothing.
@@ -88,14 +88,15 @@ ${CSS_MARKERS.end}
 export async function buildStory({ steps, hero, heroLabel, player = null, ...story }) {
 	if (!story.output || !path.isAbsolute(story.output)) throw new Error('buildStory: output must be an absolute path');
 	if (!Array.isArray(steps) || !steps.length || steps.some(step => !step?.id || !Number.isFinite(step.time))) throw new Error('buildStory: every step needs an id and a finite time');
-	if (steps.some(step => step.notes !== undefined && typeof step.notes !== 'string')) throw new Error('buildStory: step notes must be a string');
+	steps = steps.map(prepareStep);
 	const figures = buildStepFigures(steps, { heroLabel });
 	if (!figures) return writeStory({ ...story, steps, hero, heroLabel, player });
 	if (hero !== undefined) throw new Error('buildStory: steps that carry figures replace hero; pass one or the other');
 	return writeStory({
 		...story, steps, hero: figures.hero, heroLabel: figures.label, player: stepFiguresPlayer(steps, player ?? {}),
 		appearance: story.appearance ?? '', css: `${figures.css}\n${story.css ?? ''}`,
-		readingHint: story.readingHint ?? `${steps.length} steps, ${figures.model.labels.length} figures. Scroll to follow the story.`,
+		readingHint: story.readingHint ?? (steps.length === 1 ? 'Scroll to read the chapter.' :
+			`${steps.length} steps, ${figures.model.labels.length} ${figures.model.labels.length === 1 ? 'figure' : 'figures'}. Scroll to follow the story.`),
 		// The frame loop the player runs on (an anatomy hero would otherwise bring it), then the figure model and runtime, and
 		// for a flat chart or diagram the shared chart runtime and the module that mounts it on the shown drawing (an iso
 		// still brings them too: the runtime holds its labels at 11 px through the stage's scroll region).
@@ -109,22 +110,23 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 }
 
 async function writeStory({
-	output, title, description, eyebrow, steps, hero, heroLabel, player = null,
+	output, title, description, eyebrow, steps, hero, heroLabel, player = null, videoFile,
 	controls = player ? PLAYER_CONTROLS : '', appearance = player ? VARIANT_CONTROLS : '',
-	sourcesHref = '', sourcesLabel, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
+	sourcesHref = '', sourcesLabel, sourcesDetail, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
 	css = '', scripts = [], audit = true, prelude = [],
 }) {
 	if (typeof hero !== 'string' || !hero.trim()) throw new Error('buildStory: hero markup is required');
-	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, readingHint, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
-	const styles = `${ACCENT_TOKENS_CSS}
-${CODE_BLOCK_CSS}
+	const twitter = process.argv.slice(2).includes('--twitter');
+	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
+	const styles = `${CODE_BLOCK_CSS}${shell.includes('<kbd data-slot="kbd') ? '\n' + KEYCAP_CSS : ''}
 ${kitFile('story-player.css')}
 ${css}
 ${kitFile('story-layout.css')}
 ${kitFile('story-timeline.css')}
-${kitFile('story-actions.css')}`;
+${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQuotationCssBlock() : ''}`;
 	const runtime = [...prelude, `<!-- vpk-story-runtime:begin -->${script('data-vpk-story-runtime', kitFile('story-layout.js'))}${script('data-vpk-story-actions', kitFile('story-actions.js'))}<!-- vpk-story-runtime:end -->`];
 	if (player) {
+		if (videoFile) runtime.push(script('type="video/mp4" data-story-mp4', fs.readFileSync(videoFile).toString('base64')));
 		const model = { ...player, timelineIcons: icons(TIMELINE_ICONS) };
 		runtime.push(`<!-- story-player-runtime:begin -->${[
 			script('type="application/json" data-story-player-model', jsonIsland(model)),
@@ -149,6 +151,7 @@ ${kitFile('story-actions.css')}`;
 		// The kit runtime follows the theme and figure runtimes the pipeline places, so the frame loop exists first.
 		const bodyEnd = html.lastIndexOf('</body>');
 		html = `${html.slice(0, bodyEnd)}${runtime.join('\n')}${html.slice(bodyEnd)}`;
+		assertFoundations(html, output);
 		fs.writeFileSync(staging, html);
 		fs.renameSync(staging, output);
 	} finally {

@@ -79,8 +79,8 @@
 	--subtlest-text: #6b6e76;
 	--inverse-text: #ffffff;
 	--accent: #292a2e;
-	--accent-soft: #f0f1f2;
-	--accent-soft-strong: #dddee1;
+	--accent-soft: #fff5e3;
+	--accent-soft-strong: #feecc7;
 	--focal: #1e1f21;
 	--ill-line: #292a2e;
 	--ill-tone1: #f0f1f2;
@@ -98,12 +98,12 @@
 	--table-header: #f0f1f2;
 	--chip-border: #dddedd;
 	--chip-text: #6b6e76;
-	--chip-selected: #505258;
+	--chip-selected: #644d21;
 	--pill-border: #dddedd;
 	--pill-fill: #292a2e;
 	--pill-fill-hover: #3b3d42;
 	--search-border: #8c8f97;
-	--search-focus: #4688ec;
+	--search-focus: #976b16;
 	--meta-text: #6b6e76;
 	--review-meta: #6b6e76;
 	--heat0: #f0f1f2;
@@ -112,8 +112,8 @@
 	--heat3: #3b3d42;
 	--heat4: #1e1f21;
 	--link: #292a2e;
-	--link-pressed: #292a2e;
-	--selected: #e9f2fe;
+	--link-pressed: #644d21;
+	--selected: #fee7ba;
 	--accent-lime: #d3f1a7;
 	--accent-purple: #eed7fc;
 	--accent-saffron: #f5e989;
@@ -124,7 +124,8 @@
 	--collection-software: #cfe1fd;
 	--collection-product: #c6edfb;
 	--collection-service: #fdd0ec;
-	--focus-ring: #4688ec;
+	--focus-ring: #976b16;
+	--drop-target: #7d5c1c;
 	--code-surface: #f0f1f2;
 	--code-ink: #292a2e;
 	--code-inverse: #ffffff;
@@ -134,18 +135,62 @@
 	--syntax-comment: #505258;
 	--syntax-literal: #7f5f01;
 	--math-highlight: #fef7c8;
-	--success: #4c6b1f;
-	--success-tint: #efffd6;
-	--warning: #9e4c00;
-	--warning-tint: #fff5db;
-	--danger: #ae2e24;
-	--danger-tint: #ffeceb;
-	--info: #1558bc;
-	--info-tint: #e9f2fe;
+	--success: #4f5b1c;
+	--success-tint: #f5f7e8;
+	--warning: #644d21;
+	--warning-tint: #feedcc;
+	--danger: #7b321c;
+	--danger-tint: #ffeee8;
+	--info: #544425;
+	--info-tint: #fff8e9;
 	--diff-add-text: #216e4e;
 	--diff-del-text: #ae2e24;
 	--diff-add-tint: #dcfff1;
 	--diff-del-tint: #ffeceb;
+	--ill-accent: #fca700;
+	--ill-accent-ink: #292a2e;
+	--ill-ray-r: #c9372c;
+	--ill-ray-g: #22a06b;
+	--ill-ray-b: #357de8;
+	--shadow: none;
+	--ui-rest: #fffbf4;
+	--ui-ink: #34302c;
+	--ui-muted: #615b4f;
+	--ui-hover: #fff2d9;
+	--ui-pressed: #fee1a8;
+	--ui-preview: #feebc6;
+	--ui-strong: #644d21;
+	--ui-stroke: #8e6618;
+	--ui-border: #e4d1aa;
+	--ui-badge: #efe9dd;
+	--ui-lift: #fffdfa;
+	--ui-visited: #655c4d;
+	--ui-disabled: #f4f2ef;
+	--ui-disabled-ink: #676768;
+	--ui-selection: #fed482;
+	--ui-selected-hover: #fcb529;
+	--ui-selected-pressed: #e19706;
+	--neutral-rest: #ffffff;
+	--neutral-ink: #292a2e;
+	--neutral-muted: #505258;
+	--neutral-border: #dddedd;
+	--neutral-hover: #f2f2f2;
+	--neutral-pressed: #dbdbdb;
+	--neutral-preview: #eaeaea;
+	--neutral-selected: #e2e2e3;
+	--neutral-solid: #292a2e;
+	--neutral-on-solid: #ffffff;
+	--neutral-selected-hover: #414145;
+	--neutral-selected-pressed: #545558;
+	--neutral-focus: #505054;
+	--neutral-disabled: #f5f5f6;
+	--neutral-disabled-ink: #636466;
+	--neutral-selection: #cccccd;
+	--neutral-lift: #ffffff;
+	--neutral-success-tint: #f0f0f0;
+	--neutral-warning-tint: #e5e5e6;
+	--neutral-danger-tint: #ddddde;
+	--neutral-info-tint: #f4f4f5;
 	--font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -154,11 +199,21 @@
 	--brand: var(--accent);
 	--primary: var(--accent);
 	--accent-primary: var(--accent);
+	--vpk-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--vpk-ui-move: cubic-bezier(0.77, 0, 0.175, 1);
+	--vpk-dur-fast: 140ms;
+	--vpk-dur-slide-out: 120ms;
+	--vpk-dur-pop: 150ms;
+	--vpk-dur-menu: 180ms;
+	--vpk-dur-switch: 200ms;
+	--vpk-dur-chapter: 240ms;
+	--vpk-dur-press: 100ms;
+	--vpk-dur-release: 140ms;
+	--vpk-dur-hover: 100ms;
+	--vpk-dur-panel: 200ms;
 	--ease-out: cubic-bezier(0.16,1,0.3,1);
 	--ease-in-out: cubic-bezier(0.65,0,0.35,1);
-	--vpk-dur-fast: 140ms;
 	--vpk-dur-enter: 140ms;
-	--vpk-dur-slide-out: 120ms;
 	--vpk-stagger: 20ms;
 	--vpk-chart-draw-duration: 640ms;
 	--vpk-chart-grow-duration: 520ms;
@@ -172,9 +227,334 @@
 	--page-max-width: 210mm;
 	--page-pad-x: 22mm;
 	--page-pad-y: 20mm;
-	--page-pad-x-compact: clamp(18px, 5vw, 32px);
-	--page-pad-y-compact: clamp(24px, 6vw, 40px);
-	--shadow: none;
+	--page-pad-x-compact: round(nearest, clamp(18px, 5vw, 32px), var(--space-2));
+	--page-pad-y-compact: round(nearest, clamp(24px, 6vw, 40px), var(--space-2));
+	--anatomy-page: var(--paper-background);
+	--anatomy-card: var(--paper);
+	--anatomy-text: var(--body-text);
+	--anatomy-strong: var(--headline);
+	--anatomy-muted: color-mix(in srgb, var(--muted-text) 80%, var(--body-text));
+	--anatomy-paper: var(--paper);
+	--anatomy-face: var(--surface-raised);
+	--anatomy-top: var(--surface-raised);
+	--anatomy-shade-0: var(--ill-tone3);
+	--anatomy-shade-1: color-mix(in srgb, var(--ill-tone2) 50%, var(--ill-tone3));
+	--anatomy-shade-2: var(--ill-tone2);
+	--anatomy-shade-3: var(--ill-tone1);
+	--anatomy-lit-top: var(--surface-raised);
+	--anatomy-lit-shade: var(--ill-tone1);
+	--anatomy-hi: var(--ill-line);
+	--anatomy-mid: color-mix(in srgb, var(--ill-ink50) 60%, var(--ill-guide));
+	--anatomy-lo: var(--ill-guide);
+	--anatomy-faint: var(--ill-guide-dashed);
+	--anatomy-lit: var(--focal);
+	--anatomy-halo: transparent;
+	--anatomy-halo-opacity: 0;
+	--anatomy-dot: var(--ill-line);
+	--anatomy-red: var(--ill-line);
+	--anatomy-green: var(--ill-line);
+	--anatomy-blue: var(--ill-line);
+	--anatomy-weight: var(--stroke-figure);
+	--anatomy-ease: cubic-bezier(0.32, 0.72, 0, 1);
+	--anatomy-mono: var(--font-mono);
+	--anatomy-lift: none;
+	--code-accent: color-mix(in srgb, var(--ill-accent) 50%, var(--ink));
+	--code-mark-accent: color-mix(in srgb, var(--ill-accent) 40%, var(--ink));
+	--sh-identifier: var(--ink);
+	--sh-keyword: var(--code-accent);
+	--sh-jsxliterals: var(--code-accent);
+	--sh-class: var(--ink);
+	--sh-entity: var(--ink);
+	--sh-property: var(--body-text);
+	--sh-string: var(--muted-text);
+	--sh-space: var(--ink);
+	--sh-sign: var(--subtlest-text);
+	--sh-comment: var(--subtlest-text);
+	--code-highlight: color-mix(in oklab, var(--ill-accent) 14%, transparent);
+	--ill-accent-edge: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line));
+	--ill-accent-side: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line));
+	--ill-accent-near: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised));
+	--ill-detail-ink: color-mix(in oklab, var(--ill-accent) 50%, var(--ill-accent-ink));
+	--ill-detail-line: color-mix(in oklab, var(--ill-accent) 55%, var(--ill-accent-ink));
+	--ill-detail-faint: color-mix(in oklab, var(--ill-accent) 75%, var(--ill-accent-ink));
+	--ill-detail-panel: color-mix(in oklab, var(--ill-accent) 82%, var(--paper));
+	--ill-detail-paper: color-mix(in oklab, var(--ill-accent) 62%, var(--paper));
+	--ill-grid: color-mix(in srgb, var(--ink) 8%, var(--paper));
+	--ill-grid-major: color-mix(in srgb, var(--ink) 15%, var(--paper));
+	--ill-wire: color-mix(in srgb, var(--ink) 21%, var(--paper));
+	--ill-wire-strong: color-mix(in srgb, var(--ink) 24%, var(--paper));
+	--ill-tile: var(--ui-rest);
+	--ill-lift: color-mix(in srgb, var(--ink) 10%, var(--paper));
+	--rule-subtle: color-mix(in srgb, var(--ink) 10%, transparent);
+	--track-muted: color-mix(in srgb, var(--ink) 17%, transparent);
+	--index-ink: var(--neutral-ink);
+	--space-diagram: round(nearest, clamp(2rem, 4vw, 4rem), var(--space-2));
+	--width-diagram: 1080px;
+	--width-chart-min: 560px;
+	--space-print: 18mm;
+	--hairline-plate: var(--surface-raised);
+	--hairline-hi: var(--ill-accent-edge);
+	--hairline-edge: var(--ill-edge);
+	--hairline-mid: var(--ill-edge);
+	--hairline-lo: var(--ill-crease);
+	--hairline-stroke: var(--stroke-rule);
+	--hairline-transition: 260ms cubic-bezier(0.5,0,0.1,1);
+	--ill-dot-off: color-mix(in srgb, var(--ill-line) 25%, var(--paper));
+	--ill-mid-face: color-mix(in srgb, var(--surface-raised) 50%, var(--ill-tone3));
+	--ill-mid-accent: color-mix(in srgb, var(--ill-accent) 50%, var(--ill-accent-side));
+	--ill-faint: color-mix(in srgb, var(--ill-line) 20%, var(--paper));
+	--ill-gl-face: var(--surface-raised);
+	--ill-gl-top: var(--surface-raised);
+	--ill-gl-shade-0: var(--ill-tone2);
+	--ill-gl-shade-1: color-mix(in srgb, var(--ill-tone2) 50%, var(--ill-tone1));
+	--ill-gl-shade-2: var(--ill-tone1);
+	--ill-gl-shade-3: var(--ill-night-far);
+	--ill-gl-lit-shade: var(--ill-accent-near);
+	--ill-edge: color-mix(in srgb, var(--ill-line) 60%, var(--paper));
+	--ill-crease: color-mix(in srgb, var(--ill-line) 38%, var(--paper));
+	--ill-caption: color-mix(in srgb, var(--muted-text) 80%, var(--ink));
+	--ill-shadow-accent: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line));
+	--ill-shadow-top: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised));
+	--mask-paper: color-mix(in srgb, var(--paper-background) 46%, transparent);
+	--scrim-lightbox: color-mix(in srgb, var(--ink) 72%, transparent);
+	--stroke-guide: 0.5px;
+	--stroke-figure: 0.6px;
+	--stroke-thumbnail: 0.65px;
+	--stroke-rule: 1px;
+	--stroke-connector: 1.5px;
+	--stroke-focus: 2px;
+	--stroke-series: 2.5px;
+	--stroke-casing: 4.5px;
+	--stroke-hit: 14px;
+	--stroke-detail: 1.1px;
+	--stroke-ring: 1.2px;
+	--stroke-fine: 1.35px;
+	--stroke-glyph: 1.4px;
+	--stroke-field: 1.6px;
+	--stroke-cursor: 1.8px;
+	--stroke-emphasis: 2.4px;
+	--stroke-sample: 3px;
+	--stroke-halo: 4px;
+	--stroke-quote: 4px;
+	--stroke-arc: 1.3px;
+	--stroke-medium: 1.7px;
+	--stroke-heavy: 1.9px;
+	--size-micro: 10px;
+	--size-caption: 11px;
+	--size-small: 12px;
+	--size-label: 13px;
+	--size-body: 14px;
+	--size-control: 15px;
+	--size-base: 16px;
+	--size-summary: 17px;
+	--size-lead: 18px;
+	--size-subtitle: 20px;
+	--size-tile: 21px;
+	--size-compact: 22px;
+	--size-heading: 24px;
+	--size-section: 28px;
+	--size-subhead: 30px;
+	--size-display: 32px;
+	--size-title: 36px;
+	--size-cover: 42px;
+	--size-alphabet: 44px;
+	--size-slide: 48px;
+	--size-hero: 64px;
+	--weight-light: 300;
+	--weight-regular: 400;
+	--weight-index: 420;
+	--weight-prose: 460;
+	--weight-medium: 500;
+	--weight-emphasis: 550;
+	--weight-semibold: 600;
+	--weight-strong: 650;
+	--weight-bold: 700;
+	--leading-flat: 1;
+	--leading-display: 1.04;
+	--leading-alphabet: 1.06;
+	--leading-hero: 1.1;
+	--leading-title: 1.14;
+	--leading-chapter: 1.16;
+	--leading-dense: 1.18;
+	--leading-heading: 1.2;
+	--leading-number: 1.22;
+	--leading-tight: 1.25;
+	--leading-compact: 1.28;
+	--leading-label: 1.3;
+	--leading-control: 1.35;
+	--leading-meta: 1.4;
+	--leading-description: 1.45;
+	--leading-body: 1.5;
+	--leading-relaxed: 1.55;
+	--leading-copy: 1.6;
+	--leading-summary: 1.65;
+	--leading-code: 1.7;
+	--leading-lead: 1.75;
+	--leading-explanation: 1.8;
+	--line-10: 10px;
+	--line-14: 14px;
+	--line-16: 16px;
+	--line-18: 18px;
+	--line-20: 20px;
+	--line-22: 22px;
+	--line-23: 23px;
+	--line-24: 24px;
+	--line-28: 28px;
+	--line-32: 32px;
+	--line-36: 36px;
+	--line-40: 40px;
+	--line-48: 48px;
+	--line-64: 64px;
+	--radius-hairline: 1px;
+	--radius-edge: 2px;
+	--radius-mark: 3px;
+	--radius-control: 4px;
+	--radius-tag: 5px;
+	--radius-tooltip: 6px;
+	--radius-popover: 8px;
+	--radius-slide: 10px;
+	--radius-card: 12px;
+	--radius-figure: 14px;
+	--radius-picker: 20px;
+	--radius-capsule: 22px;
+	--radius-pill: 24px;
+	--radius-circle: 50%;
+	--radius-round: 9999px;
+	--space-2: 2px;
+	--space-4: 4px;
+	--space-6: 6px;
+	--space-8: 8px;
+	--space-10: 10px;
+	--space-12: 12px;
+	--space-14: 14px;
+	--space-16: 16px;
+	--space-18: 18px;
+	--space-20: 20px;
+	--space-22: 22px;
+	--space-24: 24px;
+	--space-26: 26px;
+	--space-28: 28px;
+	--space-30: 30px;
+	--space-32: 32px;
+	--space-34: 34px;
+	--space-36: 36px;
+	--space-40: 40px;
+	--space-42: 42px;
+	--space-44: 44px;
+	--space-48: 48px;
+	--space-50: 50px;
+	--space-52: 52px;
+	--space-54: 54px;
+	--space-56: 56px;
+	--space-60: 60px;
+	--space-64: 64px;
+	--space-70: 70px;
+	--space-72: 72px;
+	--space-80: 80px;
+	--space-96: 96px;
+	--space-100: 100px;
+	--space-148: 148px;
+	--tracking-wide: 0.1em;
+	--tracking-meta: 0.04em;
+	--tracking-subtle: 0.01em;
+	--tracking-tight: -0.02em;
+	--tracking-heading: -0.025em;
+	--tracking-title: -0.03em;
+	--tracking-display: -0.04em;
+	--tracking-gallery: -.3px;
+	--tracking-spaced: 2px;
+	--scrim: color-mix(in srgb, black 55%, transparent);
+	--font-reading: "Geist Mono Numeric", var(--font-body);
+	--size-opening: clamp(36px, 3.5vw, 52px);
+	--size-chapter: clamp(27px, 2.6vw, 36px);
+	--size-opening-compact: clamp(32px, 9vw, 42px);
+	--size-print: 10.5pt;
+	--tracking-opening: -0.055em;
+	--tracking-chapter: -0.035em;
+	--tracking-cover: -0.046em;
+	--tracking-count: 0.12em;
+	--tracking-label: 0.08em;
+	--target-reader: 44px;
+	--target-theme: 34px;
+	--width-reader: 1560px;
+	--width-copy: 540px;
+	--vpk-control-surface: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+	--vpk-control-surface-hover: var(--neutral-hover);
+	--vpk-control-border: var(--rule);
+	--vpk-control-text: var(--ink);
+	--vpk-control-text-strong: var(--ink);
+	--vpk-control-focus: var(--neutral-focus);
+	--figure-edge: color-mix(in oklab, var(--ink) 7%, transparent);
+	--figure-ring: 0 0 0 var(--stroke-rule) var(--figure-edge);
+	--story-preview-surface: color-mix(in oklab, var(--ink) 4%, var(--paper));
+	--story-preview-edge: color-mix(in oklab, var(--ink) 9%, transparent);
+	--story-preview-shadow: color-mix(in srgb, black 12%, transparent);
+	--shadow-preview: 0 2px 5px var(--story-preview-shadow), 0 10px 28px var(--story-preview-shadow);
+	--opacity-faint: 0.35;
+	--opacity-disabled: 0.38;
+	--opacity-idle: 0.46;
+	--opacity-secondary: 0.5;
+	--opacity-busy: 0.6;
+	--opacity-line-number: 0.7;
+	--opacity-pulse: 0.72;
+	--opacity-chart-muted: 0.18;
+	--opacity-legend-muted: 0.55;
+	--opacity-thumbnail: 0.76;
+	--ill-mark: color-mix(in srgb, var(--ill-line) 45%, var(--paper));
+	--ill-leader: color-mix(in srgb, var(--ill-line) 72%, var(--paper));
+	--ill-pale: color-mix(in srgb, var(--ill-tone3) 60%, var(--surface-raised));
+	--ill-cast: color-mix(in srgb, var(--ill-line) 12%, var(--paper));
+	--ill-ink-top: color-mix(in srgb, var(--ill-line) 62%, var(--surface-raised));
+	--ill-ink-near: color-mix(in srgb, var(--ill-line) 78%, var(--surface-raised));
+	--ill-ink-far: color-mix(in srgb, var(--ill-line) 90%, var(--surface-raised));
+	--ill-ink-mark: color-mix(in srgb, var(--ill-line) 35%, var(--surface-raised));
+	--ill-cut: color-mix(in srgb, var(--ill-tone3) 80%, var(--ill-line));
+	--ill-recess: color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised));
+	--ill-cavity-lit: color-mix(in srgb, var(--ill-tone3) 55%, var(--paper));
+	--ill-cavity-mid: color-mix(in srgb, var(--ill-tone3) 80%, var(--surface-raised));
+	--ill-turned-top: color-mix(in srgb, var(--ill-accent) 80%, var(--surface-raised));
+	--ill-night-far: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised));
+	--ill-night-recess: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-sunken));
+	--ill-night-cut: color-mix(in srgb, var(--ill-tone3) 40%, var(--surface-sunken));
+	--ill-night-shine: color-mix(in srgb, var(--ill-accent) 55%, var(--focal));
+	--ill-night-top: color-mix(in srgb, var(--ill-accent) 80%, var(--focal));
+	--ill-night-face: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised));
+	--ill-night-shade: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised));
+	--ill-glow-body-0: var(--ill-accent);
+	--ill-glow-body-55: color-mix(in srgb, var(--ill-accent) 60%, var(--surface-raised));
+	--ill-glow-body-100: color-mix(in srgb, var(--ill-accent) 22%, var(--surface-raised));
+	--ill-glow-halo-0: color-mix(in srgb, var(--ill-accent) 90%, transparent);
+	--ill-glow-halo-45: color-mix(in srgb, var(--ill-accent) 45%, transparent);
+	--ill-glow-halo-100: color-mix(in srgb, var(--ill-accent) 1%, transparent);
+	--type-opening: var(--weight-regular) var(--size-opening)/var(--leading-display) var(--font-body);
+	--type-chapter: var(--weight-regular) var(--size-chapter)/var(--leading-chapter) var(--font-body);
+	--type-opening-summary: var(--weight-regular) var(--size-lead)/var(--leading-summary) var(--font-reading);
+	--type-chapter-summary: var(--weight-regular) var(--size-summary)/var(--leading-lead) var(--font-reading);
+	--type-explanation: var(--weight-regular) var(--size-body)/var(--leading-explanation) var(--font-reading);
+	--type-smart-link: var(--weight-regular) var(--size-body)/var(--line-20) var(--font-body);
+	--type-preview-title: var(--weight-emphasis) var(--size-label)/var(--line-18) var(--font-body);
+	--type-hint: var(--weight-regular) var(--size-small)/var(--leading-summary) var(--font-reading);
+	--type-tooltip: var(--weight-regular) var(--size-small)/var(--line-16) var(--font-body);
+	--type-chapter-count: var(--weight-regular) var(--size-small)/var(--leading-body) var(--font-body);
+	--type-tile-small: var(--weight-regular) var(--size-summary)/var(--leading-number) var(--font-mono);
+	--type-tile-large: var(--weight-light) var(--size-heading)/var(--leading-number) var(--font-mono);
+	--type-slide-caption: var(--weight-regular) var(--size-caption)/var(--line-16) var(--font-body);
+	--type-timestamp: var(--weight-regular) var(--size-micro)/var(--leading-meta) var(--font-mono);
+	--type-code-header: var(--weight-regular) var(--size-caption)/var(--leading-meta) var(--font-mono);
+	--type-code: var(--weight-regular) var(--size-small)/var(--leading-code) var(--font-mono);
+	--type-diagram: var(--weight-regular) var(--size-summary)/var(--line-23) var(--font-reading);
+	--type-diagram-title: var(--weight-medium) var(--size-title)/var(--leading-meta) var(--font-body);
+	--type-diagram-source: var(--weight-regular) var(--size-label)/var(--leading-meta) var(--font-body);
+	--type-gallery-title: var(--weight-medium) var(--size-title)/var(--leading-heading) var(--font-body);
+	--type-gallery-section: var(--weight-semibold) var(--size-control)/var(--line-32) var(--font-body);
+	--type-gallery-description: var(--weight-regular) var(--size-control)/var(--leading-body) var(--font-body);
+	--type-gallery-meta: var(--weight-regular) var(--size-small)/var(--leading-meta) var(--font-mono);
+	--type-cover-kicker: var(--weight-prose) var(--size-base)/var(--line-24) var(--font-body);
+	--type-cover-title: var(--weight-regular) var(--size-hero)/var(--line-64) var(--font-body);
+	--type-cover-prose: var(--weight-prose) var(--size-lead)/var(--line-28) var(--font-body);
+	--type-index-heading: var(--weight-regular) var(--size-base)/var(--line-24) var(--font-body);
+	--type-index-link: var(--weight-index) var(--size-control)/var(--line-20) var(--font-body);
+	--type-folio: var(--weight-index) var(--size-control)/var(--line-20) var(--font-body);
 }
 
 [data-theme="dark"] {
@@ -190,8 +570,8 @@
 	--subtlest-text: #96999e;
 	--inverse-text: #1f1f21;
 	--accent: #cecfd2;
-	--accent-soft: #303134;
-	--accent-soft-strong: #4b4d51;
+	--accent-soft: #3a2f1d;
+	--accent-soft-strong: #4d3c1a;
 	--focal: #e2e3e4;
 	--ill-line: #cecfd2;
 	--ill-tone1: #303134;
@@ -209,12 +589,12 @@
 	--table-header: #2b2b2e;
 	--chip-border: #37373a;
 	--chip-text: #96999e;
-	--chip-selected: #a9abaf;
+	--chip-selected: #e7b961;
 	--pill-border: #37373a;
 	--pill-fill: #cecfd2;
 	--pill-fill-hover: #bfc1c4;
 	--search-border: #7e8188;
-	--search-focus: #8fb8f6;
+	--search-focus: #f6ac19;
 	--meta-text: #96999e;
 	--review-meta: #96999e;
 	--heat0: #2b2b2e;
@@ -223,8 +603,8 @@
 	--heat3: #bfc1c4;
 	--heat4: #e2e3e4;
 	--link: #cecfd2;
-	--link-pressed: #cecfd2;
-	--selected: #1c2b42;
+	--link-pressed: #e7b961;
+	--selected: #523e19;
 	--accent-lime: #37471f;
 	--accent-purple: #48245d;
 	--accent-saffron: #533f04;
@@ -235,7 +615,8 @@
 	--collection-software: #123263;
 	--collection-product: #164555;
 	--collection-service: #50253f;
-	--focus-ring: #8fb8f6;
+	--focus-ring: #f6ac19;
+	--drop-target: #f3af2a;
 	--code-surface: #2b2b2e;
 	--code-ink: #cecfd2;
 	--code-inverse: #1f1f21;
@@ -245,60 +626,98 @@
 	--syntax-comment: #a9abaf;
 	--syntax-literal: #eed12b;
 	--math-highlight: #332e1b;
-	--success: #b3df72;
-	--success-tint: #28311b;
-	--warning: #fbc828;
-	--warning-tint: #3a2c1f;
-	--danger: #fd9891;
-	--danger-tint: #42221f;
-	--info: #8fb8f6;
-	--info-tint: #1c2b42;
+	--success: #aebc6d;
+	--success-tint: #2e311d;
+	--warning: #e7b961;
+	--warning-tint: #47371b;
+	--danger: #e48a6d;
+	--danger-tint: #3d231d;
+	--info: #e3bd74;
+	--info-tint: #342c1e;
 	--diff-add-text: #7ee2b8;
 	--diff-del-text: #fd9891;
 	--diff-add-tint: #1c3329;
 	--diff-del-tint: #42221f;
-	--font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-	--font-numeric: "Geist Mono Numeric", "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-	--font-sans: var(--font-body);
-	--brand: var(--accent);
-	--primary: var(--accent);
-	--accent-primary: var(--accent);
-	--ease-out: cubic-bezier(0.16,1,0.3,1);
-	--ease-in-out: cubic-bezier(0.65,0,0.35,1);
-	--vpk-dur-fast: 140ms;
-	--vpk-dur-enter: 140ms;
-	--vpk-dur-slide-out: 120ms;
-	--vpk-stagger: 20ms;
-	--vpk-chart-draw-duration: 640ms;
-	--vpk-chart-grow-duration: 520ms;
-	--vpk-chart-pulse-duration: 900ms;
-	--vpk-enter-y: 8px;
-	--vpk-enter-blur: 2px;
-	--collection-accent-software: var(--collection-software);
-	--collection-accent-product: var(--collection-product);
-	--collection-accent-service: var(--collection-service);
-	--paper-rule: var(--rule);
-	--page-max-width: 210mm;
-	--page-pad-x: 22mm;
-	--page-pad-y: 20mm;
-	--page-pad-x-compact: clamp(18px, 5vw, 32px);
-	--page-pad-y-compact: clamp(24px, 6vw, 40px);
+	--ill-accent: #fca700;
+	--ill-accent-ink: #1f1f21;
+	--ill-ray-r: #e2483d;
+	--ill-ray-g: #2abb7f;
+	--ill-ray-b: #4688ec;
 	--shadow: none;
+	--ui-rest: #2b261f;
+	--ui-ink: #d0cdc8;
+	--ui-muted: #b1ab9e;
+	--ui-hover: #3e321c;
+	--ui-pressed: #5f4617;
+	--ui-preview: #4d3c1a;
+	--ui-strong: #e7b961;
+	--ui-stroke: #f8aa11;
+	--ui-border: #64512d;
+	--ui-badge: #3d362c;
+	--ui-lift: #312d26;
+	--ui-visited: #b3ab9a;
+	--ui-disabled: #2d2b29;
+	--ui-disabled-ink: #9a9a9b;
+	--ui-selection: #6a4d16;
+	--ui-selected-hover: #f5ad22;
+	--ui-selected-pressed: #df9504;
+	--neutral-rest: #1f1f21;
+	--neutral-ink: #cecfd2;
+	--neutral-muted: #a9abaf;
+	--neutral-border: #37373a;
+	--neutral-hover: #2e2e30;
+	--neutral-pressed: #3f3f41;
+	--neutral-preview: #343436;
+	--neutral-selected: #39393c;
+	--neutral-solid: #cecfd2;
+	--neutral-on-solid: #1f1f21;
+	--neutral-selected-hover: #bbbcbf;
+	--neutral-selected-pressed: #abacaf;
+	--neutral-focus: #afafb2;
+	--neutral-disabled: #272729;
+	--neutral-disabled-ink: #9f9fa2;
+	--neutral-selection: #49494b;
+	--neutral-lift: #242528;
+	--neutral-success-tint: #2b2b2d;
+	--neutral-warning-tint: #343436;
+	--neutral-danger-tint: #3b3b3d;
+	--neutral-info-tint: #28282a;
+	--anatomy-face: var(--ill-tone2);
+	--anatomy-top: var(--ill-tone2);
+	--anatomy-lit-top: var(--ill-tone2);
+	--anatomy-shade-2: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised));
+	--anatomy-shade-1: color-mix(in srgb, var(--ill-tone1) 25%, var(--surface-raised));
+	--anatomy-shade-0: var(--surface-raised);
+	--ill-gl-face: var(--ill-tone1);
+	--ill-gl-top: var(--ill-tone2);
+	--ill-gl-shade-0: var(--surface-raised);
+	--ill-gl-shade-1: var(--anatomy-shade-1);
+	--ill-gl-shade-2: var(--ill-night-far);
+	--ill-gl-shade-3: var(--ill-tone1);
+	--ill-gl-lit-shade: var(--ill-night-face);
+	--hairline-plate: var(--ill-tone2);
+	--hairline-hi: var(--ill-accent);
+	--ill-mid-face: color-mix(in srgb, var(--ill-tone2) 50%, var(--ill-tone1));
+	--ill-detail-panel: color-mix(in oklab, var(--ill-accent) 78%, var(--ink));
+	--ill-detail-paper: color-mix(in oklab, var(--ill-accent) 62%, var(--ink));
+	--story-preview-shadow: color-mix(in srgb, black 32%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.001ms !important;
+		animation: none !important;
 		scroll-behavior: auto !important;
-		transition-duration: 0.001ms !important;
 	}
 }
 
 /* vpk motion system */
+@keyframes vpk-opacity {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
 @keyframes vpk-enter {
 	from {
 		opacity: 0;
@@ -352,7 +771,7 @@
 		transform: scale(1);
 	}
 	50% {
-		opacity: .72;
+		opacity: var(--opacity-pulse);
 		transform: scale(1.08);
 	}
 }
@@ -389,20 +808,58 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	}
 }
 
+/* The same frame serves the placeholder and populated diagram pages. */
+body[data-vpk-layout="diagram"] {
+	background: var(--paper-background);
+	color: var(--ink);
+	font: var(--type-diagram);
+	min-height: 100vh;
+	padding: var(--space-diagram);
+}
+
+body[data-vpk-layout="diagram"] .frame {
+	margin: 0 auto;
+	max-width: var(--width-diagram);
+}
+
+body[data-vpk-layout="diagram"] .eyebrow {
+	margin-bottom: var(--space-60);
+}
+
+body[data-vpk-layout="diagram"] h1 {
+	color: var(--headline);
+	font: var(--type-diagram-title);
+	margin-bottom: var(--space-24);
+}
+
+body[data-vpk-layout="diagram"] .chart-figure { overflow-x: auto; }
+body[data-vpk-layout="diagram"] .chart-figure > svg {
+	align-self: flex-start;
+	min-width: var(--width-chart-min);
+	width: 100%;
+}
+
+body[data-vpk-layout="diagram"] .source-label {
+	font: var(--type-diagram-source);
+	color: var(--muted-text);
+}
+
 .vpk-chart {
 	overflow: visible;
 }
 
-.vpk-chart [data-series] {
-	transition:
-		opacity 180ms var(--ease-out),
-		stroke-opacity 180ms var(--ease-out),
-		fill-opacity 180ms var(--ease-out);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+	.vpk-chart [data-series] {
+		transition:
+			opacity var(--vpk-dur-hover) ease,
+			stroke-opacity var(--vpk-dur-hover) ease,
+			fill-opacity var(--vpk-dur-hover) ease;
+	}
 }
 
 .vpk-chart [data-series].is-muted,
 .vpk-chart [data-series][aria-hidden="true"] {
-	opacity: .18;
+	opacity: var(--opacity-chart-muted);
 }
 
 .vpk-chart [data-vpk-point] {
@@ -412,42 +869,45 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart:not([data-vpk-chart-look="flat"]) [data-vpk-point]:focus-visible {
 	outline: none;
-	stroke-width: 2.5;
+	stroke-width: var(--stroke-series);
 }
 
 /* The runtime's wider, invisible copy of each data-vpk-line, so a thin series is easy to point at. */
 .vpk-chart [data-vpk-hit] {
 	fill: none;
 	stroke: transparent;
-	stroke-width: 14px;
+	stroke-width: var(--stroke-hit);
 	pointer-events: stroke;
 }
 
 /* Flat charts and diagrams (references/charts.md, diagrams.md): lightest-tone marks on hairlines, one resting accent (the iso kit's
-   pair; chart pages do not inline iso/accent.mjs) and one highlight: only the .is-active point changes. A face or arrowhead takes
+   pair from Foundations) and one highlight: only the .is-active point changes. A face or arrowhead takes
    the accent fill, a label on a face (data-vpk-label) the accent ink, a line the accent stroke, never a fill, and a ramp cell an accent
    outline over its tone (the data). An ink edge (--ill-line) tells the pointed mark from the resting focal, which keeps its grey
    hairline: a face or arrowhead takes the ink as its stroke, which never takes the pointer (an edge that grows under a press
    leaves the click on what was under it), and a line or cell runs inside its ink casing (data-vpk-casing, the runtime's copy
    drawn just under it), so the cue is the same shape on every mark and holds 3:1 against the page in both themes. */
-.vpk-chart[data-vpk-chart-look="flat"] {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #292a2e;
-}
-
-[data-theme="dark"] .vpk-chart[data-vpk-chart-look="flat"] {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #1f1f21;
-}
-
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point] {
 	cursor: default;
 }
 
-.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
-	transition:
-		fill 140ms var(--ease-out),
-		stroke 140ms var(--ease-out);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+	.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+		transition:
+			fill var(--vpk-dur-hover) ease,
+			stroke var(--vpk-dur-hover) ease;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vpk-chart [data-series],
+	.vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point], [data-vpk-face], [data-vpk-line], [data-vpk-cell], [data-vpk-arrowhead], [data-vpk-label]) {
+		transition: none;
+	}
+}
+
+.vpk-chart[data-vpk-chart-input="keyboard"] :is([data-series], [data-vpk-point], [data-vpk-point] *) {
+	transition: none;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:not(g, [data-vpk-line], [data-vpk-cell]),
@@ -455,18 +915,18 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 	fill: var(--ill-accent);
 	pointer-events: visibleFill;
 	stroke: var(--ill-line);
-	stroke-width: 2.5;
+	stroke-width: var(--stroke-series);
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active [data-vpk-arrowhead] {
-	stroke-width: 1;
+	stroke-width: var(--stroke-rule);
 	stroke-linejoin: round;
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active:is([data-vpk-line], [data-vpk-cell]),
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point].is-active :is([data-vpk-line], [data-vpk-cell]) {
 	stroke: var(--ill-accent);
-	stroke-width: 2.5;
+	stroke-width: var(--stroke-series);
 }
 
 /* The ink casing under a line or ramp cell: invisible at rest, 1 unit of ink either side of the pointed mark's accent stroke. */
@@ -478,7 +938,7 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 
 .vpk-chart[data-vpk-chart-look="flat"] :is([data-vpk-point].is-active [data-vpk-casing], [data-vpk-casing].is-active) {
 	stroke: var(--ill-line);
-	stroke-width: 4.5;
+	stroke-width: var(--stroke-casing);
 }
 
 /* The runtime's top layer (data-vpk-edge-layer, the svg's last child, empty at rest): while a point is active it holds copies
@@ -519,16 +979,16 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 }
 
 .vpk-chart[data-vpk-chart-look="flat"] [data-vpk-point]:focus-visible {
-	outline: 2px solid var(--focus-ring);
-	outline-offset: 3px;
+	outline: var(--stroke-focus) solid var(--focus-ring);
+	outline-offset: var(--space-4);
 }
 
 /* A figure narrower than its chart scrolls sideways (the page never does). The runtime then makes it a named, focusable region
    (data-vpk-scroll says which edge it rests at), shows the hint above the drawing, keeps the hint and caption in view while the
    drawing moves, and scrolls the focal mark into view on load. Nothing here applies to a figure that fits. */
 .chart-figure[data-vpk-scroll]:focus-visible {
-	outline: 2px solid var(--focus-ring);
-	outline-offset: 2px;
+	outline: var(--stroke-focus) solid var(--focus-ring);
+	outline-offset: var(--space-2);
 }
 
 .chart-figure[data-vpk-scroll] > :is(figcaption, .vpk-chart-scroll-hint) {
@@ -541,9 +1001,9 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart-scroll-hint {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
-	font-size: 12px;
-	line-height: 1.4;
-	margin: 0 0 8px;
+	font-size: var(--size-small);
+	line-height: var(--leading-meta);
+	margin: 0 0 var(--space-8);
 	text-align: left;
 }
 
@@ -580,17 +1040,18 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 }
 
 .vpk-chart-tooltip {
+	transition: none;
 	background: var(--surface-raised);
-	border: 1px solid var(--rule-strong);
-	border-radius: 8px;
+	border: var(--stroke-rule) solid var(--rule-strong);
+	border-radius: var(--radius-popover);
 	box-shadow: var(--shadow);
 	color: var(--ink);
 	font-family: var(--font-mono);
-	font-size: 12px;
-	line-height: 1.35;
+	font-size: var(--size-small);
+	line-height: var(--leading-control);
 	left: 0;
 	max-width: min(220px, calc(100vw - 16px));
-	padding: 8px 10px;
+	padding: var(--space-8) var(--space-10);
 	pointer-events: none;
 	position: fixed;
 	top: 0;
@@ -604,21 +1065,21 @@ body[data-vpk-motion] main > *:nth-child(n + 6) { animation-delay: calc(var(--vp
 .vpk-chart-legend {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: var(--space-8);
 	justify-content: center;
-	margin: 12px 0 0;
+	margin: var(--space-12) 0 0;
 }
 
 .vpk-chart-legend button {
-	gap: 8px;
+	gap: var(--space-8);
 }
 
 .vpk-chart-legend button[aria-pressed="false"] {
-	opacity: .55;
+	opacity: var(--opacity-legend-muted);
 }
 
 .vpk-chart-swatch {
-	border-radius: 9999px;
+	border-radius: var(--radius-round);
 	display: inline-block;
 	height: 8px;
 	width: 18px;
@@ -637,32 +1098,37 @@ button,
 summary,
 [role="button"] {
 	transition:
-		background-color var(--vpk-dur-fast) var(--ease-out),
-		border-color var(--vpk-dur-fast) var(--ease-out),
-		box-shadow var(--vpk-dur-fast) var(--ease-out),
-		color var(--vpk-dur-fast) var(--ease-out),
-		opacity var(--vpk-dur-fast) var(--ease-out),
-		text-decoration-color var(--vpk-dur-fast) var(--ease-out),
-		transform var(--vpk-dur-fast) var(--ease-out);
+		background-color var(--vpk-dur-hover) ease,
+		border-color var(--vpk-dur-hover) ease,
+		color var(--vpk-dur-hover) ease,
+		opacity var(--vpk-dur-fast) var(--vpk-ui-out),
+		text-decoration-color var(--vpk-dur-hover) ease;
 }
 
-button:active,
-[role="button"]:active {
-	transform: scale(0.97);
+:is(a, button, summary, [role="button"]):focus-visible {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+	:is(button, [role="button"]) > svg {
+		transition: transform var(--vpk-dur-release) var(--vpk-ui-out);
+	}
+
+	:is(button, [role="button"]):active:not(:focus-visible) > svg {
+		transform: scale(0.97);
+		transition-duration: var(--vpk-dur-press);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root {
-		--vpk-enter-y: 0px;
-		--vpk-enter-blur: 0px;
-		--vpk-stagger: 0ms;
+	body[data-vpk-motion] main > * {
+		animation: vpk-opacity var(--vpk-dur-fast) var(--vpk-ui-out) both !important;
+		transform: none;
+		filter: none;
 	}
 
-	body[data-vpk-motion] *,
-	body[data-vpk-motion] *::before,
-	body[data-vpk-motion] *::after {
-		animation-duration: 200ms !important;
-		transition-duration: 200ms !important;
+	:is(.vpk-chart-draw, .vpk-chart-grow, .vpk-chart-reveal, .vpk-chart-focal-pulse) {
+		animation: none !important;
 	}
 
 	.vpk-chart-draw {
@@ -704,11 +1170,11 @@ button:active,
 .eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 2px;
-	line-height: 1.4;
-	margin-bottom: 40px;
+	font-size: var(--size-small);
+	font-weight: var(--weight-semibold);
+	letter-spacing: var(--tracking-spaced);
+	line-height: var(--leading-meta);
+	margin-bottom: var(--space-40);
 	text-transform: uppercase;
 }
 
@@ -717,37 +1183,32 @@ a:visited {
 	color: var(--link);
 	text-decoration-line: none;
 	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
+	text-decoration-thickness: var(--stroke-rule);
 	text-underline-offset: 4px;
 }
 
-a:hover {
-	color: var(--ink);
-}
+a:visited { color: var(--ui-visited); }
+a:hover { color: var(--ui-strong); }
+a:active { color: var(--link-pressed); }
 
-article a,
-.module-index-post__title a {
+article a {
 	color: var(--link);
 	text-decoration-line: underline;
 	text-decoration-color: transparent;
-	text-decoration-thickness: 1px;
+	text-decoration-thickness: var(--stroke-rule);
 	text-underline-offset: 4px;
 }
 
-article a:hover,
-.module-index-post__title a:hover {
+article a:hover {
 	color: var(--ink);
 	text-decoration-color: currentColor;
 }
 
-article a:focus-visible,
-.module-index-post__title a:focus-visible {
+article a:focus-visible {
 	text-decoration-color: currentColor;
 }
 
 .eyebrow a,
-.sidebar-list a,
-.sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
 footer a {
@@ -755,8 +1216,6 @@ footer a {
 }
 
 .eyebrow a:hover,
-.sidebar-list a:hover,
-.sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
 footer a:hover {
@@ -766,26 +1225,26 @@ footer a:hover {
 a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
-	border-radius: 2px;
-	box-shadow: 0 0 0 2px var(--focus-ring);
+	border-radius: var(--radius-edge);
+	box-shadow: 0 0 0 var(--stroke-focus) var(--focus-ring);
 	outline: 0;
 }
 
 table {
-	border: 1px solid var(--rule);
+	border: var(--stroke-rule) solid var(--rule);
 	border-collapse: collapse;
 	border-radius: 0;
 	box-shadow: none;
 	font-family: var(--font-body);
-	font-size: 12px;
-	margin: 0 auto 30px;
+	font-size: var(--size-small);
+	margin: 0 auto var(--space-30);
 	width: auto;
 }
 
 th,
 td {
-	border: 1px solid var(--rule);
-	padding: 8px 12px;
+	border: var(--stroke-rule) solid var(--rule);
+	padding: var(--space-8) var(--space-12);
 	text-align: center;
 	vertical-align: middle;
 	white-space: nowrap;
@@ -793,7 +1252,7 @@ td {
 
 th {
 	background: var(--table-header);
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 }
 
 figure {
@@ -801,7 +1260,7 @@ figure {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	margin: 0 0 30px;
+	margin: 0 0 var(--space-30);
 	text-align: center;
 }
 
@@ -813,103 +1272,26 @@ figure > svg {
 
 figcaption {
 	color: var(--muted-text);
-	font-size: 13px;
-	line-height: 1.4;
-	margin-top: 12px;
+	font-size: var(--size-label);
+	line-height: var(--leading-meta);
+	margin-top: var(--space-12);
 	max-width: 62ch;
 	text-align: center;
-}
-
-.module-index__title {
-	border-top: 1px solid var(--rule-strong);
-	color: var(--headline);
-	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
-	line-height: 1.2;
-	margin-bottom: 30px;
-	padding-top: 40px;
-}
-
-.module-index-section {
-	margin-bottom: 50px;
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: 32px;
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font-size: 15px;
-	font-weight: 600;
-	gap: 5px;
-	padding-bottom: 6px;
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: 15px;
-	gap: 5px;
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: 13px;
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: 13px;
-	gap: 20px;
-	line-height: 1.35;
-	white-space: nowrap;
 }
 
 button {
 	align-items: center;
 	background: transparent;
-	border: 2px solid var(--pill-border);
-	border-radius: 24px;
+	border: var(--stroke-focus) solid var(--pill-border);
+	border-radius: var(--radius-pill);
 	color: var(--muted-text);
 	display: inline-flex;
 	font-family: var(--font-body);
-	font-size: 13px;
-	font-weight: 500;
-	height: 34px;
+	font-size: var(--size-label);
+	font-weight: var(--weight-medium);
+	height: var(--target-theme);
 	justify-content: center;
-	padding: 0 14px;
-	transition:
-		background-color var(--vpk-dur-fast) var(--ease-out),
-		opacity var(--vpk-dur-fast) var(--ease-out);
+	padding: 0 var(--space-14);
 }
 
 /* vpk compact page tier */
@@ -958,47 +1340,96 @@ button {
 		overflow-wrap: anywhere;
 	}
 }
-
 /* vpk theme toggle */
 .vpk-theme-toggle {
-	align-items: center;
-	backdrop-filter: blur(10px);
-	background: color-mix(in srgb, var(--paper) 88%, transparent);
-	border: 1px solid var(--rule);
-	border-radius: 999px;
-	bottom: 18px;
-	box-shadow: var(--shadow);
-	color: var(--ink);
-	cursor: pointer;
-	display: inline-flex;
-	font-family: var(--font-mono);
-	font-size: 12px;
-	font-weight: 500;
-	gap: 6px;
-	height: 34px;
-	left: 18px;
-	letter-spacing: 0;
-	line-height: 1;
-	padding: 0 10px;
 	position: fixed;
+	bottom: 18px;
+	left: 18px;
 	z-index: 60;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	width: var(--target-theme);
+	height: var(--target-theme);
+	padding: 0;
+	border: var(--stroke-rule) solid var(--vpk-control-border);
+	border-radius: var(--radius-round);
+	background: var(--vpk-control-surface);
+	color: var(--vpk-control-text);
+	box-shadow: none;
+	cursor: pointer;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
 }
 
 .vpk-theme-toggle:hover,
 .vpk-theme-toggle:focus-visible {
-	border-color: var(--focus-ring);
-	color: var(--ink);
+	background: var(--vpk-control-surface-hover);
+	color: var(--vpk-control-text-strong);
+	border-color: var(--vpk-control-border);
+	outline: none;
 }
 
+.vpk-theme-toggle:focus-visible {
+	outline: var(--stroke-focus) solid var(--vpk-control-focus);
+	outline-offset: var(--space-2);
+}
+
+.vpk-theme-toggle svg {
+	display: block;
+}
+
+.vpk-theme-toggle__label,
 .vpk-theme-toggle__state {
-	color: var(--muted-text);
-	font-variant-numeric: tabular-nums;
+	display: none;
 }
 
 @media print {
 	.vpk-theme-toggle {
 		display: none !important;
 	}
+}
+.vpk-theme-toggle:active { background: var(--neutral-pressed); }
+
+/* Interactive state colors, shared by offline pages and the live reference. */
+:root { accent-color: var(--ill-accent); caret-color: var(--focus-ring); }
+::selection { background: var(--ui-selection); color: var(--ink); }
+:where(input, textarea)::placeholder { color: var(--ui-muted); opacity: 1; }
+:where(input:not([type="range"],[type="checkbox"],[type="radio"]), textarea, select) {
+	background: var(--paper);
+	color: var(--ui-ink);
+	border: var(--stroke-rule) solid var(--ui-stroke);
+	border-radius: var(--radius-tooltip);
+}
+:where(input,textarea):read-only:not([type="range"],[type="checkbox"],[type="radio"]) { background: var(--ui-rest); color: var(--ui-muted); }
+:where(input,textarea,select):focus-visible {
+	outline: var(--stroke-focus) solid var(--focus-ring);
+	outline-offset: var(--space-2);
+}
+:where(input,textarea,select):is(:user-valid, [aria-invalid="false"]:valid) { border-color: var(--success); background: var(--success-tint); color: var(--success); }
+:where(input,textarea,select):is(:user-invalid,[aria-invalid="true"]) { border-color: var(--danger); background: var(--danger-tint); color: var(--danger); }
+:where(button,select,input,textarea):is(:disabled,[aria-disabled="true"]) {
+	cursor: not-allowed;
+	background: var(--ui-disabled);
+	color: var(--ui-disabled-ink);
+}
+:where([data-state="success"]) { background: var(--success-tint); color: var(--success); }
+:where([data-state="warning"]) { background: var(--warning-tint); color: var(--warning); }
+:where([data-state="error"]) { background: var(--danger-tint); color: var(--danger); }
+:where([data-state="info"]) { background: var(--info-tint); color: var(--info); }
+input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-color: var(--ill-accent); }
+:where([aria-checked="mixed"],[aria-checked="true"],[aria-selected="true"]) { color: var(--ui-strong); background: var(--selected); }
+:where([data-state="empty"]) { background: var(--ui-rest); color: var(--ui-muted); }
+:where([aria-busy="true"]) { cursor: progress; color: var(--ui-strong); }
+:where([data-drop-target]) { background: var(--ui-preview); outline: var(--stroke-focus) dashed var(--drop-target); }
+:where([data-dragging]) { background: var(--ui-lift); color: var(--ui-ink); }
+@media (hover:hover) and (pointer:fine) {
+	:where(input,textarea,select):enabled:read-write:hover { border-color: var(--ui-stroke); }
+}
+@media (forced-colors: active) {
+	:focus-visible { outline-style: solid; }
+	[aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"] { text-decoration: underline; }
 }
 /* vpk-shared:end */
 
@@ -1007,19 +1438,19 @@ button {
 html {
 	background: var(--paper-background);
 	color: var(--ink);
-	font-family: "Geist Mono Numeric", var(--font-body);
-	line-height: 1.6;
+	font-family: var(--font-reading);
+	line-height: var(--leading-copy);
 }
 
 body {
 	background: var(--paper-background);
 	min-height: 100vh;
-	padding: clamp(24px, 5vw, 56px);
+	padding: round(nearest, clamp(var(--space-24), 5vw, var(--space-56)), var(--space-2));
 }
 
 main {
 	display: grid;
-	gap: 24px;
+	gap: var(--space-24);
 	margin: 0 auto;
 	max-width: 1080px;
 }
@@ -1027,7 +1458,7 @@ main {
 .eyebrow {
 	color: var(--muted-text);
 	font-family: var(--font-body);
-	font-size: 13px;
+	font-size: var(--size-label);
 	letter-spacing: 0;
 	text-transform: none;
 }
@@ -1035,24 +1466,24 @@ main {
 h1 {
 	color: var(--headline);
 	font-family: var(--font-display);
-	font-size: 36px;
-	font-weight: 500;
+	font-size: var(--size-title);
+	font-weight: var(--weight-medium);
 	letter-spacing: 0;
-	line-height: 1.14;
+	line-height: var(--leading-title);
 }
 
 .summary {
 	color: var(--muted-text);
-	font-size: 17px;
-	line-height: 1.6;
+	font-size: var(--size-summary);
+	line-height: var(--leading-copy);
 	max-width: 64ch;
 }
 
 .figure-frame {
 	background: var(--paper);
-	border: 1px solid var(--rule);
-	border-radius: 6px;
-	padding: clamp(18px, 4vw, 36px);
+	border: var(--stroke-rule) solid var(--rule);
+	border-radius: var(--radius-tooltip);
+	padding: round(nearest, clamp(var(--space-18), 4vw, var(--space-36)), var(--space-2));
 }
 
 svg[data-vpk-illustration] {
@@ -1064,32 +1495,32 @@ svg[data-vpk-illustration] {
 }
 
 .caption {
-	border-top: 1px solid var(--rule);
+	border-top: var(--stroke-rule) solid var(--rule);
 	color: var(--muted-text);
-	font-size: 14px;
-	margin-top: 18px;
-	padding-top: 12px;
+	font-size: var(--size-body);
+	margin-top: var(--space-18);
+	padding-top: var(--space-12);
 }
 
 @media print {
-	body { background: var(--paper); padding: 18mm; }
+	body { background: var(--paper); padding: var(--space-print); }
 	.figure-frame { break-inside: avoid; }
 }
 
 .gallery-figure {
 	display: grid;
-	gap: 12px;
+	gap: var(--space-12);
 }
 
 .gallery-figure + .gallery-figure {
-	border-top: 1px solid var(--rule);
-	padding-top: 24px;
+	border-top: var(--stroke-rule) solid var(--rule);
+	padding-top: var(--space-24);
 }
 
 .gallery-figure h2 {
 	color: var(--headline);
-	font-size: 20px;
-	font-weight: 500;
+	font-size: var(--size-subtitle);
+	font-weight: var(--weight-medium);
 }
 
 .gallery-figure > p {
@@ -1105,7 +1536,7 @@ svg[data-vpk-illustration] {
 
 .gallery-pages ul {
 	display: grid;
-	gap: 6px;
+	gap: var(--space-6);
 	list-style: none;
 	padding: 0;
 }
@@ -1119,16 +1550,16 @@ svg[data-vpk-illustration] {
 	.docnav-controls {
 		align-items: center;
 		backdrop-filter: blur(10px);
-		background: var(--vpk-control-surface, color-mix(in srgb, var(--paper) 88%, transparent));
-		border: 1px solid var(--vpk-control-border, var(--rule));
-		border-radius: 999px;
+		background: var(--vpk-control-surface);
+		border: var(--stroke-rule) solid var(--vpk-control-border);
+		border-radius: var(--radius-round);
 		bottom: 24px;
 		box-shadow: none;
 		display: flex;
 		font-family: var(--font-mono);
-		gap: 4px;
+		gap: var(--space-4);
 		letter-spacing: 0;
-		padding: 4px;
+		padding: var(--space-4);
 		position: fixed;
 		right: var(--vpk-pager-right, 24px);
 		/* Above the scroll fade, below the lightbox overlay. */
@@ -1138,16 +1569,16 @@ svg[data-vpk-illustration] {
 	.docnav-controls button {
 		align-items: center;
 		background: transparent;
-		border: 1px solid var(--vpk-control-border, var(--rule));
-		border-radius: 999px;
-		color: var(--vpk-control-text, var(--muted-text));
+		border: var(--stroke-rule) solid var(--vpk-control-border);
+		border-radius: var(--radius-round);
+		color: var(--vpk-control-text);
 		cursor: pointer;
 		display: flex;
 		font-family: var(--font-mono);
-		font-size: 18px;
+		font-size: var(--size-lead);
 		height: 24px;
 		justify-content: center;
-		line-height: 1;
+		line-height: var(--leading-flat);
 		padding: 0;
 		width: 24px;
 	}
@@ -1158,20 +1589,20 @@ svg[data-vpk-illustration] {
 
 	.docnav-controls button:hover,
 	.docnav-controls button:focus-visible {
-		background: var(--vpk-control-surface-hover, var(--accent-soft));
-		color: var(--vpk-control-text-strong, var(--ink));
+		background: var(--vpk-control-surface-hover);
+		color: var(--vpk-control-text-strong);
 		outline: none;
 	}
 
 	.docnav-controls button:disabled {
 		cursor: default;
-		opacity: 0.35;
+		opacity: var(--opacity-faint);
 	}
 
 	.docnav-counter {
-		color: var(--vpk-control-text, var(--muted-text));
+		color: var(--vpk-control-text);
 		font-family: var(--font-mono);
-		font-size: 11px;
+		font-size: var(--size-caption);
 		font-variant-numeric: tabular-nums;
 		min-width: 40px;
 		text-align: center;
@@ -1205,28 +1636,13 @@ svg[data-vpk-illustration] {
 		stroke-dasharray: var(--vpk-progress-circumference, 72.26);
 		stroke-dashoffset: var(--vpk-progress-offset, 72.26);
 		stroke-linecap: round;
-		stroke-width: 1;
+		stroke-width: var(--stroke-rule);
 		opacity: 0;
-		transition: stroke-dashoffset 180ms var(--ease-out);
+		transition: stroke-dashoffset var(--vpk-dur-fast) var(--vpk-ui-move);
 	}
 
 	body[data-vpk-docnav] main > section {
 		scroll-margin-top: 32px;
-		transition:
-			opacity 560ms var(--ease-out),
-			filter 560ms var(--ease-out),
-			transform 420ms var(--ease-out);
-	}
-
-	body[data-vpk-docnav][data-docnav-focus="true"] main > section:not(.is-docnav-active) {
-		opacity: 0.34 !important;
-		filter: grayscale(0.14) !important;
-	}
-
-	body[data-vpk-docnav][data-docnav-focus="true"] main > section.is-docnav-active {
-		opacity: 1 !important;
-		filter: none !important;
-		transform: translateY(-2px) !important;
 	}
 }
 
@@ -5525,7 +5941,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M229.6 446.9L229.6 446.6L229.8 446.4L230.1 446.1L230.5 445.9L239.7 441.3L240.1 441.1L240.7 440.9L241.2 440.8L241.8 440.8L242.4 440.8L243 440.9L243.5 441.1L244 441.3L283 460.7L283.3 461L283.6 461.2L283.8 461.5L283.9 461.8M283.9 463.8L283.8 464.1L283.6 464.4L283.3 464.7L283 464.9L273.8 469.5L273.3 469.7L272.8 469.8L272.2 469.9L271.6 469.9L271 469.9L270.4 469.8L269.9 469.7L269.4 469.5L230.5 450L230.1 449.8L229.8 449.5L229.6 449.2L229.6 448.9M283.9 461.8L283.9 463.8M229.6 446.9L229.6 448.9" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="recess" data-vpk-iso-tone="recess" d="M265.5 457.4L265.8 457.6L266 457.8L266.1 458L266.1 458.2L266.1 458.4L266 458.7L265.8 458.9L265.5 459L265.5 459L265.1 459.2L264.7 459.3L264.3 459.3L263.8 459.4L263.4 459.3L263 459.3L262.6 459.2L262.2 459L238.4 447.1L238.1 447L237.9 446.8L237.8 446.5L237.7 446.3L237.8 446.1L237.9 445.9L238.1 445.7L238.4 445.5L238.4 445.5L238.8 445.4L239.2 445.3L239.6 445.2L240 445.2L240.5 445.2L240.9 445.3L241.3 445.4L241.7 445.5Z" fill="color-mix(in srgb, var(--ill-tone3) 55%, var(--surface-raised))"/>
 								<path data-vpk-iso-role="mark" d="M265.5 457.4L265.8 457.6L266 457.8L266.1 458L266.1 458.2L266.1 458.4L266 458.7L265.8 458.9L265.5 459L265.5 459L265.1 459.2L264.7 459.3L264.3 459.3L263.8 459.4L263.4 459.3L263 459.3L262.6 459.2L262.2 459L238.4 447.1L238.1 447L237.9 446.8L237.8 446.5L237.7 446.3L237.8 446.1L237.9 445.9L238.1 445.7L238.4 445.5L238.4 445.5L238.8 445.4L239.2 445.3L239.6 445.2L240 445.2L240.5 445.2L240.9 445.3L241.3 445.4L241.7 445.5ZM265.5 458.3L265.8 458.5L266 458.7L266.1 458.9M237.7 447.2L237.8 447L237.9 446.8L238.1 446.6L238.4 446.4L238.4 446.4L238.8 446.2L239.2 446.1L239.6 446.1L240 446.1L240.5 446.1L240.9 446.1L241.3 446.2L241.7 446.4" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.803 0.902 -1.803 0.902 273.219 457.676)" font-family="Geist Mono, monospace" font-size="2.8" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">53</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.803 0.902 -1.803 0.902 273.219 457.676)" font-family="var(--font-mono)" font-size="2.8" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">53</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1600ms" values="0 -66.3;0 0;0 0" keyTimes="0;0.438;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1600ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.113" calcMode="discrete" fill="freeze"/>
@@ -26293,11 +26709,11 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M168.5 231.9L169.2 229.3L171 226.8L173.8 224.5L177.4 222.5L181.7 220.9L186.6 219.8L191.9 219.1L197.3 219L202.7 219.3L207.9 220.2L212.6 221.5L216.7 223.3L220 225.4L222.3 227.8L223.7 230.3L224 233M224 234.5L223.3 237.1L221.5 239.6L218.7 241.9L215.1 243.9L210.8 245.5L205.9 246.6L200.6 247.3L195.2 247.5L189.8 247.1L184.6 246.2L179.9 244.9L175.8 243.1L172.5 241L170.2 238.7L168.8 236.1L168.5 233.5M168.5 231.9L168.5 233.5M224 233L224 234.5" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M216.1 226.9L219.4 226M219.7 228.3L221.3 228M220.8 230.3L222.5 230.2M221.2 232.4L222.9 232.4M220.8 234.5L222.5 234.7M219.7 236.6L221.3 236.9M216.1 238L219.4 238.9M215.3 240.2L216.7 240.7M212.3 241.7L213.4 242.3M208.7 242.9L209.6 243.6M204.8 243.8L205.4 244.6M200.6 244.3L200.9 245.2M196.2 243.5L196.2 245.4M191.9 244.3L191.6 245.2M187.7 243.8L187.1 244.6M183.8 242.9L182.9 243.6M180.2 241.7L179.1 242.3M177.2 240.2L175.8 240.7M176.4 238L173.1 238.9M172.8 236.6L171.2 236.9M171.7 234.5L170 234.7M171.3 232.4L169.6 232.4M171.7 230.3L170 230.2M172.8 228.3L171.2 228M176.4 226.9L173.1 226" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M187.2 221.7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 212.049 228.012)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.01</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 212.055 236.851)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.03</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 196.252 241.268)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.06</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 180.444 236.846)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.15</text>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 180.438 228.007)" font-family="Geist Mono, monospace" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.30</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 212.049 228.012)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.01</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 212.055 236.851)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.03</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 196.252 241.268)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.06</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 180.444 236.846)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.15</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 180.438 228.007)" font-family="var(--font-mono)" font-size="2" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">.30</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1798ms" values="0 -58.4;0 -58.4;0 0;0 0" keyTimes="0;0.034;0.423;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1798ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.034;0.134" calcMode="discrete" fill="freeze"/>
@@ -27003,7 +27419,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M235.2 156L235.3 155.6L235.6 155.2L236 154.8L242.6 150.5L243.2 150.1L243.9 149.9L244.6 149.7L245.5 149.6L246.4 149.6L247.2 149.6L248 149.8L248.8 150L335.2 180.4L335.8 180.7L336.3 181L336.7 181.4L337 181.8L337 182.2M337 183.4L336.9 183.8L336.6 184.2L336.2 184.6L329.6 188.9L329 189.3L328.3 189.5L327.6 189.7L326.7 189.8L325.8 189.8L325 189.8L324.2 189.6L323.4 189.4L237 159L236.4 158.7L235.9 158.4L235.5 158L235.3 157.6L235.2 157.2M337 182.2L337 183.4M235.2 156L235.2 157.2" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M335.7 181.9L326.5 188L236.5 156.3L245.7 150.2Z" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M244.3 154.7a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0ZM326.3 183.6a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 286.101 169.119)" font-family="Geist Mono, monospace" font-size="3.8" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">f = ½x² + 3y²</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.799 0.634 -1.307 0.872 286.101 169.119)" font-family="var(--font-mono)" font-size="3.8" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">f = ½x² + 3y²</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1798ms" values="0 -58.4;0 -58.4;0 0;0 0" keyTimes="0;0.509;0.898;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1798ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.509;0.609" calcMode="discrete" fill="freeze"/>
@@ -27825,15 +28241,15 @@ svg[data-vpk-illustration] {
 						<g data-vpk-iso-label-for="stem-0">
 							<path data-vpk-iso-role="leader" d="M253.4 116.5L312.8 116.5" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-an-gradient-descent-arrow)"/>
 							<rect data-vpk-iso-chip x="175.8" y="109" width="78.6" height="15" rx="2" fill="none"/>
-							<text x="251.4" y="120.3" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Tap a start</text>
+							<text x="251.4" y="120.3" text-anchor="end" fill="var(--ill-line)" font-family="var(--font-mono)" font-size="11" letter-spacing="0em">Tap a start</text>
 						</g>
 						<g data-vpk-iso-label-for="knob" data-vpk-iso-accent>
 							<path data-vpk-iso-role="leader" d="M127.8 228.5L185.5 228.5" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-an-gradient-descent-arrow-accent)"/>
 							<rect data-vpk-iso-chip x="37" y="221" width="91.8" height="15" rx="2" fill="none"/>
-							<text x="125.8" y="232.3" text-anchor="end" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Turn the knob</text>
+							<text x="125.8" y="232.3" text-anchor="end" fill="var(--ill-line)" font-family="var(--font-mono)" font-size="11" letter-spacing="0em">Turn the knob</text>
 						</g>
-						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="stem-0" display="none"><path data-vpk-iso-role="leader" d="M213.2 116.5L312.8 116.5" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-an-gradient-descent-arrow)"/><g data-vpk-iso-tag-disc><circle cx="213.2" cy="116.5" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="213.2" y="122.1" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">1</text></g></g>
-						<g data-vpk-iso-tag="2" data-vpk-iso-tag-for="knob" display="none"><path data-vpk-iso-role="leader" d="M111.8 228.5L185.5 228.5" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-an-gradient-descent-arrow)"/><g data-vpk-iso-tag-disc><circle cx="111.8" cy="228.5" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="111.8" y="234.1" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">2</text></g></g>
+						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="stem-0" display="none"><path data-vpk-iso-role="leader" d="M213.2 116.5L312.8 116.5" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-an-gradient-descent-arrow)"/><g data-vpk-iso-tag-disc><circle cx="213.2" cy="116.5" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="213.2" y="122.1" text-anchor="middle" fill="var(--paper)" font-family="var(--font-mono)" font-size="16" font-weight="500">1</text></g></g>
+						<g data-vpk-iso-tag="2" data-vpk-iso-tag-for="knob" display="none"><path data-vpk-iso-role="leader" d="M111.8 228.5L185.5 228.5" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-an-gradient-descent-arrow)"/><g data-vpk-iso-tag-disc><circle cx="111.8" cy="228.5" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="111.8" y="234.1" text-anchor="middle" fill="var(--paper)" font-family="var(--font-mono)" font-size="16" font-weight="500">2</text></g></g>
 						<animate data-vpk-begin="0s" attributeName="opacity" begin="indefinite" dur="1798ms" values="0;0;1" keyTimes="0;0.867;1" fill="freeze"/>
 					</g>
 				</svg>
@@ -29003,7 +29419,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M414.2 369.7L414.2 369.7M298.9 328.4L298.9 328.2L299 328.1L299.2 328L299.2 328L299.4 327.8L299.6 327.8L299.9 327.7L300.1 327.7L300.4 327.6L300.7 327.7L301 327.7L301.3 327.8L413.8 368.7L414 368.8L414.2 368.9L414.3 369L414.4 369.2L414.4 369.3M414.4 400.1L414.4 400.2L414.3 400.4L414.2 400.5M414.2 400.5L414 400.6L413.7 400.7L413.5 400.8L413.2 400.8L412.9 400.8L412.6 400.8L412.3 400.7L412.1 400.7L299.5 359.8L299.3 359.7L299.1 359.6L299 359.4L298.9 359.3L298.9 359.1M414.4 369.3L414.4 400.1M414.2 369.7L414.2 400.5M414.2 369.7L414.2 400.5M298.9 328.4L298.9 359.1" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M409.3 396.8L409.6 396.8L409.8 396.8L410 396.8L410.2 396.7L410.3 396.5L410.5 396.4L410.5 396.1L410.6 395.9L410.6 373.6L410.5 373.3L410.5 373L410.3 372.8L410.2 372.5L410 372.3L409.8 372.1L409.6 371.9L409.3 371.8L302.2 332.9L302 332.8L301.8 332.8L301.6 332.9L301.4 333L301.2 333.1L301.1 333.3L301 333.5L301 333.8L301 356.1L301 356.4L301.1 356.6L301.2 356.9L301.4 357.2L301.6 357.4L301.8 357.6L302 357.7L302.2 357.8Z" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M303 346.1a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM405.9 383.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.026 1.099 0 3.239 355.785 368.558)" font-family="Geist Mono, monospace" font-size="3" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">m 16 · k 3</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.026 1.099 0 3.239 355.785 368.558)" font-family="var(--font-mono)" font-size="3" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">m 16 · k 3</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1780ms" values="0 -97.2;0 -97.2;0 0;0 0" keyTimes="0;0.303;0.697;1" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1780ms" values="vpk-iso-wait;vpk-iso-drop;vpk-iso-set" keyTimes="0;0.303;0.404" calcMode="discrete" fill="freeze"/>
@@ -30363,7 +30779,7 @@ svg[data-vpk-illustration] {
 							<path data-vpk-iso-role="crease" d="M473.5 229.5L473.5 229.6L473.4 229.7L473.3 229.8L473.2 229.9L437 248L436.8 248L436.6 248.1L436.4 248.1L436.2 248.1L435.9 248.1L435.7 248.1L435.5 248L435.3 248L191.4 126L191.3 125.9L191.2 125.8L191.1 125.7L191.1 125.6" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="edge" d="M191.1 125.6L191.1 125.5L191.2 125.4L191.3 125.3L191.4 125.2L227.6 107.1L227.8 107L228 107L228.2 106.9L228.4 106.9L228.7 106.9L228.9 107L229.1 107L229.3 107.1L473.2 229.1L473.3 229.1L473.4 229.2L473.5 229.4L473.5 229.5M473.5 243.2L473.5 243.3L473.4 243.4L473.3 243.5L473.2 243.6L437 261.7L436.8 261.8L436.6 261.8L436.4 261.9L436.2 261.9L435.9 261.9L435.7 261.8L435.5 261.8L435.3 261.7L191.4 139.8L191.3 139.7L191.2 139.6L191.1 139.5L191.1 139.3M473.5 229.5L473.5 243.2M191.1 125.6L191.1 139.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="mark" d="M193.4 127L198.2 124.6M196.9 128.8L199.1 127.6M200.4 130.5L202.6 129.4M203.9 132.3L206.1 131.1M207.4 134L212.2 131.6M210.9 135.8L213.2 134.6M214.4 137.5L216.7 136.4M217.9 139.3L220.2 138.2M221.4 141L226.2 138.6M224.9 142.8L227.2 141.7M228.4 144.5L230.7 143.4M231.9 146.3L234.2 145.2M235.4 148L240.2 145.7M238.9 149.8L241.2 148.7M242.4 151.5L244.7 150.4M246 153.3L248.2 152.2M249.5 155L254.2 152.7M253 156.8L255.2 155.7M256.5 158.5L258.7 157.4M260 160.3L262.2 159.2M263.5 162.1L268.2 159.7M267 163.8L269.2 162.7M270.5 165.6L272.7 164.4M274 167.3L276.2 166.2M277.5 169.1L282.3 166.7M281 170.8L283.2 169.7M284.5 172.6L286.7 171.4M288 174.3L290.2 173.2M291.5 176.1L296.3 173.7M295 177.8L297.3 176.7M298.5 179.6L300.8 178.4M302 181.3L304.3 180.2M305.5 183.1L310.3 180.7M309 184.8L311.3 183.7M312.5 186.6L314.8 185.5M316 188.3L318.3 187.2M319.5 190.1L324.3 187.7M323 191.8L325.3 190.7M326.6 193.6L328.8 192.5M330.1 195.3L332.3 194.2M333.6 197.1L338.3 194.7M337.1 198.8L339.3 197.7M340.6 200.6L342.8 199.5M344.1 202.3L346.3 201.2M347.6 204.1L352.3 201.7M351.1 205.9L353.3 204.7M354.6 207.6L356.8 206.5M358.1 209.4L360.3 208.2M361.6 211.1L366.4 208.7M365.1 212.9L367.3 211.7M368.6 214.6L370.8 213.5M372.1 216.4L374.3 215.2M375.6 218.1L380.4 215.7M379.1 219.9L381.4 218.7M382.6 221.6L384.9 220.5M386.1 223.4L388.4 222.3M389.6 225.1L394.4 222.7M393.1 226.9L395.4 225.8M396.6 228.6L398.9 227.5M400.1 230.4L402.4 229.3M403.6 232.1L408.4 229.8M407.1 233.9L409.4 232.8M410.7 235.6L412.9 234.5M414.2 237.4L416.4 236.3M417.7 239.1L422.4 236.8M421.2 240.9L423.4 239.8M424.7 242.6L426.9 241.5M428.2 244.4L430.4 243.3M431.7 246.2L436.4 243.8M192 133.2L434.8 254.6" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 424.947 234.376)" font-family="Geist Mono, monospace" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
+							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 424.947 234.376)" font-family="var(--font-mono)" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
 						</g>
 						<g data-vpk-iso-part="block-a" data-vpk-iso-depth="105.4">
 							<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M204.2 87.3L204.3 86.9L204.5 86.5L204.9 86.1L205.4 85.8L227.3 74.9L228 74.6L228.7 74.4L229.5 74.3L230.4 74.2L231.2 74.3L232.1 74.4L232.8 74.6L233.5 74.9L255.3 85.8L255.9 86.1L256.3 86.5L256.5 86.9L256.6 87.3L256.6 121.7L256.5 122.1L256.3 122.5L255.9 122.9L255.3 123.2L233.5 134.2L232.8 134.4L232.1 134.6L231.2 134.8L230.4 134.8L229.5 134.8L228.7 134.6L228 134.4L227.3 134.2L205.4 123.2L204.9 122.9L204.5 122.5L204.3 122.1L204.2 121.7Z" fill="var(--ill-tone1)"/>
@@ -30391,7 +30807,7 @@ svg[data-vpk-illustration] {
 							<path data-vpk-iso-role="crease" d="M353 169.2L352.9 169.3L352.9 169.4L352.8 169.5L352.6 169.6L316.5 187.7L316.3 187.8L316.1 187.8L315.8 187.9L315.6 187.9L315.4 187.9L315.2 187.8L315 187.8L314.8 187.7L191.4 126L191.3 125.9L191.2 125.8L191.1 125.7L191.1 125.6" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="edge" d="M191.1 125.6L191.1 125.5L191.2 125.4L191.3 125.3L191.4 125.2L227.6 107.1L227.8 107L228 107L228.2 106.9L228.4 106.9L228.7 106.9L228.9 107L229.1 107L229.3 107.1L352.6 168.8L352.8 168.9L352.9 169L352.9 169.1L353 169.2M353 182.9L352.9 183L352.9 183.2L352.8 183.3L352.6 183.4L316.5 201.4L316.3 201.5L316.1 201.6L315.8 201.6L315.6 201.6L315.4 201.6L315.2 201.6L315 201.5L314.8 201.4L191.4 139.8L191.3 139.7L191.2 139.6L191.1 139.5L191.1 139.3M353 169.2L353 182.9M191.1 125.6L191.1 139.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="mark" d="M193.4 127L198.2 124.6M196.9 128.8L199.1 127.6M200.4 130.5L202.6 129.4M203.9 132.3L206.1 131.1M207.4 134L212.2 131.6M210.9 135.8L213.2 134.6M214.4 137.5L216.7 136.4M217.9 139.3L220.2 138.2M221.4 141L226.2 138.6M224.9 142.8L227.2 141.7M228.4 144.5L230.7 143.4M231.9 146.3L234.2 145.2M235.4 148L240.2 145.7M238.9 149.8L241.2 148.7M242.4 151.5L244.7 150.4M246 153.3L248.2 152.2M249.5 155L254.2 152.7M253 156.8L255.2 155.7M256.5 158.5L258.7 157.4M260 160.3L262.2 159.2M263.5 162.1L268.2 159.7M267 163.8L269.2 162.7M270.5 165.6L272.7 164.4M274 167.3L276.2 166.2M277.5 169.1L282.3 166.7M281 170.8L283.2 169.7M284.5 172.6L286.7 171.4M288 174.3L290.2 173.2M291.5 176.1L296.3 173.7M295 177.8L297.3 176.7M298.5 179.6L300.8 178.4M302 181.3L304.3 180.2M305.5 183.1L310.3 180.7M309 184.8L311.3 183.7M312.5 186.6L314.8 185.5M192 133.2L314.2 194.3" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 304.404 174.105)" font-family="Geist Mono, monospace" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
+							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 304.404 174.105)" font-family="var(--font-mono)" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
 						</g>
 						<g data-vpk-iso-part="spring-a:0@v16" data-vpk-iso-depth="105.4" data-vpk-iso-of="spring-a" data-vpk-iso-turned data-vpk-iso-variant="v16" display="none">
 							<path data-vpk-iso-role="fill" data-vpk-iso-tone="ink-light" d="M235.5 114.7L235.9 111.6L236.9 108.4L238.5 105.4L240.5 102.7L242.8 100.5L245.3 99L247.7 98.3L249.8 98.3L251.7 99.1L253.1 100.7L254.1 102.9L254.5 105.6L254.3 108.8L253.4 112L252.1 115.1L251.5 115.9L252.6 116.6L253.2 115.7L254.6 112.4L255.5 109L255.7 105.6L255.3 102.5L254.2 100L252.4 98.1L250.1 97.1L247.5 97L244.7 97.8L242 99.5L239.6 101.9L237.4 104.7L235.8 108L234.7 111.3L234.3 114.5ZM234.3 114.6L234.3 114.6L234.4 114.7L234.5 114.7L234.6 114.8L234.7 114.8L234.8 114.8L235 114.9L235.1 114.9L235.2 114.8L235.3 114.8L235.4 114.8L235.5 114.7L235.5 114.7L235.5 114.6L235.5 114.5L235.4 114.5L235.3 114.4L235.2 114.4L235.1 114.3L234.9 114.3L234.8 114.3L234.6 114.3L234.5 114.3L234.4 114.3L234.3 114.4L234.3 114.4L234.3 114.5Z" fill="color-mix(in srgb, var(--ill-line) 78%, var(--surface-raised))"/>
@@ -30526,7 +30942,7 @@ svg[data-vpk-illustration] {
 							<path data-vpk-iso-role="crease" d="M382.4 183.9L382.4 184L382.3 184.1L382.2 184.2L382.1 184.3L345.9 202.4L345.7 202.5L345.5 202.5L345.3 202.6L345.1 202.6L344.8 202.6L344.6 202.5L344.4 202.5L344.2 202.4L191.4 126L191.3 125.9L191.2 125.8L191.1 125.7L191.1 125.6" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="edge" d="M191.1 125.6L191.1 125.5L191.2 125.4L191.3 125.3L191.4 125.2L227.6 107.1L227.8 107L228 107L228.2 106.9L228.4 106.9L228.7 106.9L228.9 107L229.1 107L229.3 107.1L382.1 183.5L382.2 183.6L382.3 183.7L382.4 183.8L382.4 183.9M382.4 197.6L382.4 197.8L382.3 197.9L382.2 198L382.1 198.1L345.9 216.2L345.7 216.2L345.5 216.3L345.3 216.3L345.1 216.3L344.8 216.3L344.6 216.3L344.4 216.2L344.2 216.2L191.4 139.8L191.3 139.7L191.2 139.6L191.1 139.5L191.1 139.3M382.4 183.9L382.4 197.6M191.1 125.6L191.1 139.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="mark" d="M193.4 127L198.2 124.6M196.9 128.8L199.1 127.6M200.4 130.5L202.6 129.4M203.9 132.3L206.1 131.1M207.4 134L212.2 131.6M210.9 135.8L213.2 134.6M214.4 137.5L216.7 136.4M217.9 139.3L220.2 138.2M221.4 141L226.2 138.6M224.9 142.8L227.2 141.7M228.4 144.5L230.7 143.4M231.9 146.3L234.2 145.2M235.4 148L240.2 145.7M238.9 149.8L241.2 148.7M242.4 151.5L244.7 150.4M246 153.3L248.2 152.2M249.5 155L254.2 152.7M253 156.8L255.2 155.7M256.5 158.5L258.7 157.4M260 160.3L262.2 159.2M263.5 162.1L268.2 159.7M267 163.8L269.2 162.7M270.5 165.6L272.7 164.4M274 167.3L276.2 166.2M277.5 169.1L282.3 166.7M281 170.8L283.2 169.7M284.5 172.6L286.7 171.4M288 174.3L290.2 173.2M291.5 176.1L296.3 173.7M295 177.8L297.3 176.7M298.5 179.6L300.8 178.4M302 181.3L304.3 180.2M305.5 183.1L310.3 180.7M309 184.8L311.3 183.7M312.5 186.6L314.8 185.5M316 188.3L318.3 187.2M319.5 190.1L324.3 187.7M323 191.8L325.3 190.7M326.6 193.6L328.8 192.5M330.1 195.3L332.3 194.2M333.6 197.1L338.3 194.7M337.1 198.8L339.3 197.7M340.6 200.6L342.8 199.5M192 133.2L343.7 209" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 333.839 188.822)" font-family="Geist Mono, monospace" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
+							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 333.839 188.822)" font-family="var(--font-mono)" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
 						</g>
 						<g data-vpk-iso-part="spring-a:3@v18" data-vpk-iso-depth="105.4" data-vpk-iso-of="spring-a" data-vpk-iso-turned data-vpk-iso-variant="v18" display="none">
 							<path data-vpk-iso-role="fill" data-vpk-iso-tone="ink-light" d="M250.3 127L249.9 126.8L248.8 125.5L248.2 123.5L248.1 120.9L248.7 118L249.9 114.9L251.6 112L253.8 109.4L256.2 107.2L258.8 105.8L261.4 105.2L263.7 105.3L265.8 106.2L267.4 107.8L268.5 110.1L269.1 113L269.1 113.9L270.3 113.8L270.3 112.9L269.7 109.7L268.4 107.1L266.5 105.2L264 104.1L261.3 103.9L258.4 104.6L255.5 106.2L252.9 108.5L250.6 111.3L248.7 114.4L247.5 117.7L246.9 120.8L246.9 123.7L247.7 126.1L249.1 127.8L249.7 128.1Z" fill="color-mix(in srgb, var(--ill-line) 78%, var(--surface-raised))"/>
@@ -30574,7 +30990,7 @@ svg[data-vpk-illustration] {
 							<path data-vpk-iso-role="crease" d="M412.5 199L412.5 199.1L412.4 199.2L412.3 199.3L412.2 199.4L376 217.5L375.8 217.6L375.6 217.6L375.4 217.6L375.2 217.7L375 217.6L374.7 217.6L374.5 217.6L374.3 217.5L191.4 126L191.3 125.9L191.2 125.8L191.1 125.7L191.1 125.6" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="edge" d="M191.1 125.6L191.1 125.5L191.2 125.4L191.3 125.3L191.4 125.2L227.6 107.1L227.8 107L228 107L228.2 106.9L228.4 106.9L228.7 106.9L228.9 107L229.1 107L229.3 107.1L412.2 198.6L412.3 198.7L412.4 198.8L412.5 198.9L412.5 199M412.5 212.7L412.5 212.8L412.4 212.9L412.3 213L412.2 213.1L376 231.2L375.8 231.3L375.6 231.3L375.4 231.4L375.2 231.4L375 231.4L374.7 231.3L374.5 231.3L374.3 231.2L191.4 139.8L191.3 139.7L191.2 139.6L191.1 139.5L191.1 139.3M412.5 199L412.5 212.7M191.1 125.6L191.1 139.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="mark" d="M193.4 127L198.2 124.6M196.9 128.8L199.1 127.6M200.4 130.5L202.6 129.4M203.9 132.3L206.1 131.1M207.4 134L212.2 131.6M210.9 135.8L213.2 134.6M214.4 137.5L216.7 136.4M217.9 139.3L220.2 138.2M221.4 141L226.2 138.6M224.9 142.8L227.2 141.7M228.4 144.5L230.7 143.4M231.9 146.3L234.2 145.2M235.4 148L240.2 145.7M238.9 149.8L241.2 148.7M242.4 151.5L244.7 150.4M246 153.3L248.2 152.2M249.5 155L254.2 152.7M253 156.8L255.2 155.7M256.5 158.5L258.7 157.4M260 160.3L262.2 159.2M263.5 162.1L268.2 159.7M267 163.8L269.2 162.7M270.5 165.6L272.7 164.4M274 167.3L276.2 166.2M277.5 169.1L282.3 166.7M281 170.8L283.2 169.7M284.5 172.6L286.7 171.4M288 174.3L290.2 173.2M291.5 176.1L296.3 173.7M295 177.8L297.3 176.7M298.5 179.6L300.8 178.4M302 181.3L304.3 180.2M305.5 183.1L310.3 180.7M309 184.8L311.3 183.7M312.5 186.6L314.8 185.5M316 188.3L318.3 187.2M319.5 190.1L324.3 187.7M323 191.8L325.3 190.7M326.6 193.6L328.8 192.5M330.1 195.3L332.3 194.2M333.6 197.1L338.3 194.7M337.1 198.8L339.3 197.7M340.6 200.6L342.8 199.5M344.1 202.3L346.3 201.2M347.6 204.1L352.3 201.7M351.1 205.9L353.3 204.7M354.6 207.6L356.8 206.5M358.1 209.4L360.3 208.2M361.6 211.1L366.4 208.7M365.1 212.9L367.3 211.7M368.6 214.6L370.8 213.5M372.1 216.4L374.3 215.2M192 133.2L373.8 224.1" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 363.975 203.89)" font-family="Geist Mono, monospace" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
+							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 363.975 203.89)" font-family="var(--font-mono)" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
 						</g>
 						<g data-vpk-iso-part="rail@v19" data-vpk-iso-depth="105.4" data-vpk-iso-of="rail" data-vpk-iso-variant="v19" display="none">
 							<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M191.1 125.6L191.1 125.5L191.2 125.4L191.3 125.3L191.4 125.2L227.6 107.1L227.8 107L228 107L228.2 106.9L228.4 106.9L228.7 106.9L228.9 107L229.1 107L229.3 107.1L441.6 213.3L441.8 213.4L441.9 213.5L442 213.6L442 213.7L442 227.4L442 227.6L441.9 227.7L441.8 227.8L441.6 227.9L405.5 245.9L405.3 246L405.1 246.1L404.9 246.1L404.6 246.1L404.4 246.1L404.2 246.1L404 246L403.8 245.9L191.4 139.8L191.3 139.7L191.2 139.6L191.1 139.5L191.1 139.3Z" fill="var(--ill-tone1)"/>
@@ -30583,7 +30999,7 @@ svg[data-vpk-illustration] {
 							<path data-vpk-iso-role="crease" d="M442 213.7L442 213.8L441.9 213.9L441.8 214L441.6 214.1L405.5 232.2L405.3 232.3L405.1 232.3L404.9 232.4L404.6 232.4L404.4 232.4L404.2 232.3L404 232.3L403.8 232.2L191.4 126L191.3 125.9L191.2 125.8L191.1 125.7L191.1 125.6" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="edge" d="M191.1 125.6L191.1 125.5L191.2 125.4L191.3 125.3L191.4 125.2L227.6 107.1L227.8 107L228 107L228.2 106.9L228.4 106.9L228.7 106.9L228.9 107L229.1 107L229.3 107.1L441.6 213.3L441.8 213.4L441.9 213.5L442 213.6L442 213.7M442 227.4L442 227.6L441.9 227.7L441.8 227.8L441.6 227.9L405.5 245.9L405.3 246L405.1 246.1L404.9 246.1L404.6 246.1L404.4 246.1L404.2 246.1L404 246L403.8 245.9L191.4 139.8L191.3 139.7L191.2 139.6L191.1 139.5L191.1 139.3M442 213.7L442 227.4M191.1 125.6L191.1 139.3" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 							<path data-vpk-iso-role="mark" d="M193.4 127L198.2 124.6M196.9 128.8L199.1 127.6M200.4 130.5L202.6 129.4M203.9 132.3L206.1 131.1M207.4 134L212.2 131.6M210.9 135.8L213.2 134.6M214.4 137.5L216.7 136.4M217.9 139.3L220.2 138.2M221.4 141L226.2 138.6M224.9 142.8L227.2 141.7M228.4 144.5L230.7 143.4M231.9 146.3L234.2 145.2M235.4 148L240.2 145.7M238.9 149.8L241.2 148.7M242.4 151.5L244.7 150.4M246 153.3L248.2 152.2M249.5 155L254.2 152.7M253 156.8L255.2 155.7M256.5 158.5L258.7 157.4M260 160.3L262.2 159.2M263.5 162.1L268.2 159.7M267 163.8L269.2 162.7M270.5 165.6L272.7 164.4M274 167.3L276.2 166.2M277.5 169.1L282.3 166.7M281 170.8L283.2 169.7M284.5 172.6L286.7 171.4M288 174.3L290.2 173.2M291.5 176.1L296.3 173.7M295 177.8L297.3 176.7M298.5 179.6L300.8 178.4M302 181.3L304.3 180.2M305.5 183.1L310.3 180.7M309 184.8L311.3 183.7M312.5 186.6L314.8 185.5M316 188.3L318.3 187.2M319.5 190.1L324.3 187.7M323 191.8L325.3 190.7M326.6 193.6L328.8 192.5M330.1 195.3L332.3 194.2M333.6 197.1L338.3 194.7M337.1 198.8L339.3 197.7M340.6 200.6L342.8 199.5M344.1 202.3L346.3 201.2M347.6 204.1L352.3 201.7M351.1 205.9L353.3 204.7M354.6 207.6L356.8 206.5M358.1 209.4L360.3 208.2M361.6 211.1L366.4 208.7M365.1 212.9L367.3 211.7M368.6 214.6L370.8 213.5M372.1 216.4L374.3 215.2M375.6 218.1L380.4 215.7M379.1 219.9L381.4 218.7M382.6 221.6L384.9 220.5M386.1 223.4L388.4 222.3M389.6 225.1L394.4 222.7M393.1 226.9L395.4 225.8M396.6 228.6L398.9 227.5M400.1 230.4L402.4 229.3M192 133.2L403.2 238.8" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
-							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 393.41 218.608)" font-family="Geist Mono, monospace" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
+							<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(1.402 0.701 -1.402 0.701 393.41 218.608)" font-family="var(--font-mono)" font-size="3" text-anchor="end" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">px</text>
 						</g>
 						<g data-vpk-iso-part="spring-b:0@v16" data-vpk-iso-depth="105.4" data-vpk-iso-of="spring-b" data-vpk-iso-turned data-vpk-iso-variant="v16" display="none">
 							<path data-vpk-iso-role="fill" data-vpk-iso-tone="ink-light" d="M291.2 142.5L291.6 139.4L292.6 136.3L294.2 133.3L296.2 130.6L298.6 128.4L301 126.9L303.4 126.1L305.6 126.2L307.4 127L308.9 128.6L309.9 130.8L310.3 133.6L310.1 136.7L309.3 139.9L307.9 143L306.1 145.9L304.2 147.9L305.1 148.8L307.1 146.6L309 143.6L310.5 140.3L311.3 136.9L311.6 133.5L311.1 130.4L310 127.9L308.2 126L305.9 125L303.2 124.9L300.5 125.7L297.8 127.4L295.3 129.7L293.1 132.6L291.5 135.8L290.4 139.1L289.9 142.3ZM289.9 142.4L290 142.5L290.1 142.5L290.1 142.6L290.3 142.6L290.4 142.7L290.5 142.7L290.7 142.7L290.8 142.7L290.9 142.7L291 142.7L291.1 142.6L291.2 142.6L291.2 142.5L291.2 142.4L291.2 142.4L291.1 142.3L291 142.3L290.9 142.2L290.7 142.2L290.6 142.1L290.5 142.1L290.3 142.1L290.2 142.1L290.1 142.2L290 142.2L290 142.3L289.9 142.3Z" fill="color-mix(in srgb, var(--ill-line) 78%, var(--surface-raised))"/>
@@ -31732,9 +32148,9 @@ svg[data-vpk-illustration] {
 						<g data-vpk-iso-label-for="jaw-moving">
 							<path data-vpk-iso-role="leader" d="M515.9 216.8L457.2 216.8" stroke="color-mix(in srgb, var(--ill-line) 72%, var(--paper))" stroke-width="1" marker-end="url(#vpk-iso-an-flex-grow-arrow)"/>
 							<rect data-vpk-iso-chip x="514.9" y="209.3" width="85.2" height="15" rx="2" fill="none"/>
-							<text x="517.9" y="220.6" fill="var(--ill-line)" font-family="Geist Mono, monospace" font-size="11" letter-spacing="0em">Drag the jaw</text>
+							<text x="517.9" y="220.6" fill="var(--ill-line)" font-family="var(--font-mono)" font-size="11" letter-spacing="0em">Drag the jaw</text>
 						</g>
-						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="jaw-moving" display="none"><path data-vpk-iso-role="leader" d="M529.5 216.8L457.2 216.8" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-an-flex-grow-arrow)"/><g data-vpk-iso-tag-disc><circle cx="529.5" cy="216.8" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="529.5" y="222.4" text-anchor="middle" fill="var(--paper)" font-family="Geist Mono, monospace" font-size="16" font-weight="500">1</text></g></g>
+						<g data-vpk-iso-tag="1" data-vpk-iso-tag-for="jaw-moving" display="none"><path data-vpk-iso-role="leader" d="M529.5 216.8L457.2 216.8" stroke="var(--ill-line)" stroke-width="1" marker-end="url(#vpk-iso-an-flex-grow-arrow)"/><g data-vpk-iso-tag-disc><circle cx="529.5" cy="216.8" r="12.5" fill="var(--ill-line)" stroke="var(--paper)" stroke-width="1.5"/><text x="529.5" y="222.4" text-anchor="middle" fill="var(--paper)" font-family="var(--font-mono)" font-size="16" font-weight="500">1</text></g></g>
 					</g>
 				</svg>
 			</div>
@@ -32849,7 +33265,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M165.3 290.9L166.5 289.8L285.3 327.1M285.3 342L284.1 343.2L165.3 305.8M285.3 327.1L285.3 342M165.3 290.9L165.3 305.8" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M282.7 341.4L282.7 329.2L166.7 292.7L166.7 304.9ZM173 297.8L235.2 317.3M173 299.8L256.1 325.9" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M276.6 329a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.493 1.098 0 3.383 172.995 304.184)" font-family="Geist Mono, monospace" font-size="2" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">HEAP 192 B</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(3.493 1.098 0 3.383 172.995 304.184)" font-family="var(--font-mono)" font-size="2" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">HEAP 192 B</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1420ms" values="0 -101.5;0 0;0 0" keyTimes="0;0.493;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1420ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.127" calcMode="discrete" fill="freeze"/>
@@ -36347,7 +36763,7 @@ svg[data-vpk-illustration] {
 								<path data-vpk-iso-role="edge" d="M534.8 476.2L535 475.7L535.4 475.3L540.3 470.7L540.8 470.2L541.6 469.9L542.4 469.6L543.3 469.4L544.3 469.3L545.4 469.3L546.4 469.4L547.3 469.6L616.3 487.9L617.2 488.2L617.9 488.6L618.4 489L618.8 489.5L619 490L619 490.5M619 491.8L618.8 492.3L618.5 492.8L613.6 497.4L613 497.8L612.3 498.2L611.4 498.5L610.5 498.7L609.5 498.8L608.5 498.8L607.5 498.7L606.5 498.5L537.5 480.1L536.7 479.9L536 479.5L535.4 479.1L535 478.6L534.8 478.1L534.8 477.6M619 490.5L619 491.8M534.8 476.2L534.8 477.6" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="mark" d="M617.4 489.7L610 496.6L536.5 477L543.8 470.1Z" stroke="color-mix(in srgb, var(--ill-line) 45%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="dot" d="M541.9 474.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM610 492.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z" fill="color-mix(in srgb, var(--ill-line) 45%, var(--paper))"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.3 0.611 -1.223 1.15 577.896 482.444)" font-family="Geist Mono, monospace" font-size="3" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">orders_pkey</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.3 0.611 -1.223 1.15 577.896 482.444)" font-family="var(--font-mono)" font-size="3" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">orders_pkey</text>
 							</g>
 							<animateTransform data-vpk-begin="0s" attributeName="transform" type="translate" begin="indefinite" dur="1799ms" values="0 -67.7;0 0;0 0" keyTimes="0;0.389;1" calcMode="spline" keySplines="0.16 1 0.3 1;0 0 1 1" fill="freeze"/>
 							<animate data-vpk-begin="0s" attributeName="class" begin="indefinite" dur="1799ms" values="vpk-iso-drop;vpk-iso-set" keyTimes="0;0.1" calcMode="discrete" fill="freeze"/>
@@ -44062,7 +44478,7 @@ svg[data-vpk-illustration] {
 								</g>
 								<path data-vpk-iso-role="crease" d="M479.2 243.9L478.7 246.2L477.4 248.4L475.2 250.5L472.2 252.3L334.8 321L331.2 322.5L327.1 323.6L322.6 324.2L318 324.5L313.4 324.2L308.9 323.6L304.8 322.5L301.2 321M301.2 321L298.2 319.2L296 317.1L294.7 314.9L294.2 312.6" stroke="color-mix(in srgb, var(--ill-line) 38%, var(--paper))" stroke-width="1"/>
 								<path data-vpk-iso-role="edge" d="M301.2 321L301.2 321M294.2 312.6L294.7 310.3L296 308L298.2 306L301.2 304.2L438.6 235.5L442.2 234L446.3 232.9L450.8 232.2L455.4 232L460 232.2L464.5 232.9L468.6 234L472.2 235.5L472.2 235.5L475.2 237.3L477.4 239.3L478.7 241.6L479.2 243.9M479.2 261.1L478.7 263.4L477.4 265.6L475.2 267.7L472.2 269.5L334.8 338.2L331.2 339.6L327.1 340.7L322.6 341.4L318 341.6L313.4 341.4L308.9 340.7L304.8 339.6L301.2 338.2M301.2 338.2L298.2 336.4L296 334.3L294.7 332.1L294.2 329.8M479.2 243.9L479.2 261.1M301.2 321L301.2 338.2M301.2 321L301.2 338.2M294.2 312.6L294.2 329.8" stroke="color-mix(in srgb, var(--ill-line) 60%, var(--paper))" stroke-width="1"/>
-								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.804 -1.402 0 3.434 343.238 328.464)" font-family="Geist Mono, monospace" font-size="2.4" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">500 ms</text>
+								<text data-vpk-iso-role="face-text" class="iso-face-text" transform="matrix(2.804 -1.402 0 3.434 343.238 328.464)" font-family="var(--font-mono)" font-size="2.4" text-anchor="middle" fill="color-mix(in srgb, var(--ill-line) 72%, var(--paper))">500 ms</text>
 							</g>
 							<g data-vpk-iso-part="arm-screw" data-vpk-iso-depth="119.4">
 								<path data-vpk-iso-role="fill" data-vpk-iso-tone="light" d="M300.1 313.7L300.3 312.8L300.8 311.9L301.7 311.1L302.9 310.3L304.3 309.7L305.9 309.3L307.7 309L309.6 308.9L311.4 309L313.2 309.3L314.9 309.7L316.3 310.3L317.5 311.1L318.4 311.9L318.9 312.8L319.1 313.7L319.1 316.8L318.9 317.7L318.4 318.6L317.5 319.4L316.3 320.2L314.9 320.7L313.2 321.2L311.4 321.5L309.6 321.5L307.7 321.5L305.9 321.2L304.3 320.7L302.9 320.2L301.7 319.4L300.8 318.6L300.3 317.7L300.1 316.8Z" fill="var(--ill-tone1)"/>
@@ -51034,8 +51450,6 @@ svg[data-vpk-illustration] {
 			.filter(el => el.getBoundingClientRect().height > 0);
 	if (targets.length < 2) return;
 	let activeIndex = 0;
-	let focusTimer = 0;
-	let manualTimer = 0;
 
 	function progressSvg() {
 		return '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
@@ -51064,28 +51478,14 @@ svg[data-vpk-illustration] {
 		arc.style.opacity = progress <= 0 ? '0' : '1';
 	}
 
-	function setActive(index) {
+	function setActive(index, animate = false) {
 		activeIndex = Math.max(0, Math.min(targets.length - 1, index));
+		arc.style.transition = animate ? '' : 'none';
 		targets.forEach((target, targetIndex) => {
 			target.classList.toggle('is-docnav-active', targetIndex === activeIndex);
 		});
 		updateControls();
 		document.body.dataset.docnavReady = 'true';
-	}
-
-	function setFocusMode() {
-		document.body.dataset.docnavFocus = 'true';
-		clearTimeout(focusTimer);
-		focusTimer = window.setTimeout(() => {
-			delete document.body.dataset.docnavFocus;
-		}, 1800);
-	}
-
-	function releaseFocusModeSoon() {
-		clearTimeout(manualTimer);
-		manualTimer = window.setTimeout(() => {
-			delete document.body.dataset.docnavFocus;
-		}, 120);
 	}
 
 	function currentIndex() {
@@ -51102,28 +51502,28 @@ svg[data-vpk-illustration] {
 		return selected;
 	}
 
-	function go(delta) {
-		const next = Math.max(0, Math.min(targets.length - 1, currentIndex() + delta));
-		setActive(next);
-		setFocusMode();
-		targets[next].scrollIntoView({ block: 'start', behavior: 'smooth' });
+	function go(delta, pointer = false) {
+		const next = Math.max(0, Math.min(targets.length - 1, activeIndex + delta));
+		setActive(next, pointer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+		targets[next].scrollIntoView({ block: 'start', behavior: 'instant' });
 	}
 
-	prevButton.addEventListener('click', () => go(-1));
-	nextButton.addEventListener('click', () => go(1));
+	prevButton.addEventListener('click', event => go(-1, event.detail > 0));
+	nextButton.addEventListener('click', event => go(1, event.detail > 0));
 
 	document.addEventListener('keydown', event => {
 		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-		const editable = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
-		if (editable) return;
+		const control = event.target?.closest?.('a, button, input, textarea, select, summary, video, [role="button"], [role="slider"], [role="tab"], [role="listbox"], [contenteditable]:not([contenteditable="false"])');
+		if (control) return;
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 		event.preventDefault();
 		go(event.key === 'ArrowDown' ? 1 : -1);
 	});
 
-	document.addEventListener('scroll', () => setActive(currentIndex()), { passive: true });
-	document.addEventListener('wheel', releaseFocusModeSoon, { passive: true });
-	document.addEventListener('touchstart', releaseFocusModeSoon, { passive: true });
+	document.addEventListener('scroll', () => {
+		const index = currentIndex();
+		if (index !== activeIndex) setActive(index);
+	}, { passive: true });
 	setActive(currentIndex());
 })();
 </script>
@@ -51296,29 +51696,9 @@ svg[data-vpk-illustration] {
 <!-- vpk-smil-starter:end -->
 <!-- vpk-iso:start -->
 <style data-vpk-iso-css>
-/* the one accent alias pair (iso/accent.mjs): ADS orange bold background, inverse text on it (AA in both themes) */
-:root {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #292a2e;
-}
-[data-theme="dark"] {
-	--ill-accent: #fca700;
-	--ill-accent-ink: #1f1f21;
-}
-/* the spectrum ray tokens (iso/accent.mjs RAY): ADS icon accents red, green and blue, rays only */
-:root {
-	--ill-ray-r: #c9372c;
-	--ill-ray-g: #22a06b;
-	--ill-ray-b: #357de8;
-}
-[data-theme="dark"] {
-	--ill-ray-r: #e2483d;
-	--ill-ray-g: #2abb7f;
-	--ill-ray-b: #4688ec;
-}
 :where([data-vpk-engine="iso-kit"] svg, svg[data-vpk-iso]) :where(path, line, polyline, polygon, ellipse, circle, rect) { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--duration-fast, 100ms) var(--ease-out); }
-[data-vpk-iso-weight="2"] path { stroke-width: 2; }
+:where([data-vpk-engine="iso-kit"] [data-vpk-iso-role="edge"]) { transition: stroke var(--vpk-dur-hover) var(--ease-out); }
+[data-vpk-iso-weight="2"] path { stroke-width: var(--stroke-focus); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="top"]) { fill: var(--ill-tone2); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="dark"]) { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="pale"]) { fill: var(--ill-tone3); }
@@ -51336,8 +51716,8 @@ svg[data-vpk-illustration] {
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-end"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-face"]) { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--surface-raised)); }
 [data-theme="dark"] :where([data-vpk-engine="iso-kit"], svg[data-vpk-iso]) :where([data-vpk-iso-tone="accent-shade"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
-svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
-:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }
+:where([data-vpk-engine="iso-kit"]) .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }
 :where([data-vpk-engine="iso-kit"]) .is-active:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
 [data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > :is([data-vpk-iso-role="crease"], [data-vpk-iso-role="mark"]) { stroke: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
 [data-vpk-engine="iso-kit"] svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal].is-active:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"]) > [data-vpk-iso-role="dot"] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--ill-line)); }
@@ -51346,33 +51726,33 @@ svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal] > [data-vpk-iso-received] 
 .vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
 .vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
 .vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--ill-line)); }
-.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
+.vpk-iso-drop[data-vpk-iso-enter] > * > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }
 .vpk-iso-drop[data-vpk-iso-enter] > *:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); }
 [data-vpk-iso-enter][class] [data-vpk-iso-part] > * { transition: fill 300ms var(--ease-out); }
 :where([data-vpk-engine="iso-kit"] .vpk-iso-stage) { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 4px; }
+:where([data-vpk-engine="iso-kit"] .vpk-iso-stage:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-4); }
 [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior], [data-vpk-engine="iso-kit"] .vpk-iso-stage[data-vpk-iso-behavior] * { cursor: default; }
 .vpk-iso-plate[data-vpk-engine] { display: block !important; text-align: start !important; }
 .vpk-iso-plate > * { align-self: stretch; }
-:where(.vpk-iso-plate) { position: relative; color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
+:where(.vpk-iso-plate) { position: relative; color: var(--ill-caption); }
 :where(.vpk-iso-plate svg[data-vpk-iso]) { display: block; width: 100%; height: auto; margin-inline: auto; }
-:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
-:where(.vpk-iso-readout) { min-width: 9ch; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--ink); }
-:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: 10px; font: 12px/1.4 var(--font-mono); }
+:where(.vpk-iso-plate__foot) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-20); margin-top: var(--space-10); }
+:where(.vpk-iso-readout) { min-width: 9ch; font: var(--size-small)/var(--leading-meta) var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--ink); }
+:where(.vpk-iso-control) { display: inline-flex; align-items: center; gap: var(--space-10); font: var(--size-small)/var(--leading-meta) var(--font-mono); }
 :where(.vpk-iso-control input) { accent-color: var(--ink); }
 svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-fade]) { visibility: hidden; }
-:where(.vpk-iso-switch) { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
-:where(.vpk-iso-switch button) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted-text); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-switch) { display: inline-flex; padding: var(--space-2); border: var(--stroke-rule) solid var(--rule); border-radius: var(--radius-round); }
+:where(.vpk-iso-switch button) { padding: var(--space-4) var(--space-12); border: 0; border-radius: var(--radius-round); background: none; color: var(--muted-text); font: var(--size-small)/var(--leading-meta) var(--font-mono); cursor: pointer; }
 :where(.vpk-iso-switch button[aria-pressed="true"]) { background: var(--surface-sunken); color: var(--ink); }
-:where(.vpk-iso-switch button:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
-:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+:where(.vpk-iso-switch button:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-2); }
+:where(.vpk-iso-live) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-vpk-engine="iso-kit"] svg[data-vpk-iso-blink] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }
 [data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] .is-active > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); }
 [data-vpk-engine="iso-kit"] svg[data-vpk-iso-emphasis] [data-vpk-iso-arrow-for].is-active > path { stroke: var(--ill-line); fill: var(--ill-line); }
-:where(.vpk-iso-frame) { padding: 20px 16px 12px; border: 1px solid var(--rule); background: var(--paper); }
+:where(.vpk-iso-frame) { padding: var(--space-20) var(--space-16) var(--space-12); border: var(--stroke-rule) solid var(--rule); background: var(--paper); }
 .vpk-iso-plate--manual svg[data-vpk-iso] { max-width: var(--vpk-iso-w, none); }
 [data-vpk-iso].vpkh-lightbox__visual { width: min(var(--vpk-iso-w), 100% - 48px); }
-:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+:where(.vpk-iso-frame .vpk-iso-plate__foot) { margin-top: var(--space-8); padding-top: var(--space-8); border-top: var(--stroke-rule) solid var(--rule); }
 @media print { :where(.vpk-iso-plate__foot) { display: none; } :where(.vpk-iso-plate) { break-inside: avoid; } :where(svg[data-vpk-iso]) .iso-face-text { display: none; } }
 @media screen {
 [data-vpk-iso-fit] :is([data-vpk-iso-label-for], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { display: none; }
@@ -51380,9 +51760,9 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 [data-vpk-iso-fit] :is([data-vpk-iso-tag-disc], [data-vpk-iso-mark-disc]) { transform: scale(var(--vpk-iso-ftag)); transform-box: fill-box; transform-origin: center; }
 [data-vpk-iso-fit] [data-vpk-iso-mark-disc] { scale: 1.4545; }
 [data-vpk-iso-fit] > svg[data-vpk-iso] { width: var(--vpk-iso-fw); max-width: none; margin-inline: var(--vpk-iso-fx) 0; }
-[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; }
-.vpk-iso-legend li { display: inline-flex; align-items: center; gap: 6px; font: inherit !important; }
-.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; letter-spacing: 0; line-height: 1 !important; }
+[data-vpk-iso-fit] + .vpk-iso-legend { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-16); margin: var(--space-12) 0 0; padding: 0; list-style: none; font: var(--size-caption)/var(--leading-meta) var(--font-mono); letter-spacing: var(--tracking-label); }
+.vpk-iso-legend li { display: inline-flex; align-items: center; gap: var(--space-6); font: inherit !important; }
+.vpk-iso-legend span { display: inline-grid; place-items: center; width: 20px; height: 20px; border: var(--stroke-rule) solid currentColor; border-radius: var(--radius-circle); letter-spacing: 0; line-height: var(--leading-flat) !important; }
 }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="top"] { fill: var(--ill-accent); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-role="fill"] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
@@ -51395,18 +51775,18 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 62%, var(--surface-raised)); }
 [data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"] { fill: color-mix(in srgb, var(--ill-accent) 80%, var(--focal)); }
 [data-theme="dark"] :is(.vpk-iso-drop[data-vpk-iso-enter] > *, [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour)[data-vpk-iso-turned] > [data-vpk-iso-role="top"][data-vpk-iso-tone$=shine] { fill: color-mix(in srgb, var(--ill-accent) 55%, var(--focal)); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-accent) 85%, var(--ill-line)); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: 2; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour > [data-vpk-iso-received] { fill: var(--ill-shadow-accent); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) .is-tour:not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-accent); stroke-width: var(--stroke-focus); }
 [data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for].is-tour > path { stroke: var(--ill-accent); fill: var(--ill-accent); }
-[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: 2; }
+[data-vpk-iso-touring] > svg[data-vpk-iso-emphasis] .is-tour > [data-vpk-iso-role="edge"] { stroke: var(--ill-line); stroke-width: var(--stroke-focus); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--surface-raised); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="fill"] { fill: var(--ill-tone1); }
 [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: var(--ill-tone2); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="top"] { fill: var(--ill-tone2); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-role="shade"] { fill: color-mix(in srgb, var(--ill-tone1) 50%, var(--surface-raised)); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: color-mix(in srgb, var(--ill-line) 12%, var(--surface-raised)); }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-shadow-top); }
 [data-theme="dark"] [data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour) > [data-vpk-iso-received] { fill: var(--ill-tone1); }
-[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); stroke-width: 1; }
+[data-vpk-iso-touring] > svg:not([data-vpk-iso-emphasis]) [data-vpk-iso-focal]:not(.is-tour):not(:has(> [data-vpk-iso-role="top"], > [data-vpk-iso-role="fill"])) > [data-vpk-iso-role="edge"] { stroke: var(--ill-edge); stroke-width: var(--stroke-rule); }
 [data-vpk-iso-touring] > svg [data-vpk-iso-arrow-for][data-vpk-iso-accent]:not(.is-tour) > path { stroke: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); fill: color-mix(in srgb, var(--ill-line) 60%, var(--paper)); }
 [data-vpk-iso-touring] > svg :is([data-vpk-iso-label-for], [data-vpk-iso-tag], [data-vpk-iso-annotation="dimension"], [data-vpk-iso-annotation="scale"]) { visibility: hidden; }
 [data-vpk-iso-tour] [data-vpk-iso-part] > * { transition: fill 400ms var(--ease-out); }
@@ -51415,14 +51795,14 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 .vpk-iso-tour__title[data-vpk-iso-tour-fade="1"] { animation: vpk-iso-tour-fade-1 400ms var(--ease-out) both; }
 .vpk-iso-tour__title[data-vpk-iso-tour-fade="2"] { animation: vpk-iso-tour-fade-2 400ms var(--ease-out) both; }
 :where(.vpk-iso-tour__caption) { flex: 1 1 100%; min-width: 0; }
-:where(.vpk-iso-tour__title) { margin: 0; font: 500 13px/1.4 var(--font-sans, var(--font-body)); color: var(--ink); }
-:where(.vpk-iso-tour__text) { margin: 2px 0 0; max-width: 72ch; font: 13px/1.5 var(--font-body); color: color-mix(in srgb, var(--muted-text) 80%, var(--ink)); }
-:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; }
-:where(.vpk-iso-tour__go) { padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 12px/1.4 var(--font-mono); cursor: pointer; }
+:where(.vpk-iso-tour__title) { margin: 0; font: var(--weight-medium) var(--size-label)/var(--leading-meta) var(--font-sans); color: var(--ink); }
+:where(.vpk-iso-tour__text) { margin: var(--space-2) 0 0; max-width: 72ch; font: var(--size-label)/var(--leading-body) var(--font-body); color: var(--ill-caption); }
+:where(.vpk-iso-tour) { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-2); border: var(--stroke-rule) solid var(--rule); border-radius: var(--radius-round); }
+:where(.vpk-iso-tour__go) { padding: var(--space-4) var(--space-12); border: 0; border-radius: var(--radius-round); background: none; color: var(--ink); font: var(--size-small)/var(--leading-meta) var(--font-mono); cursor: pointer; }
 :where(.vpk-iso-tour__go:hover) { background: var(--surface-sunken); }
 :where(.vpk-iso-tour__go[aria-disabled="true"]) { color: var(--muted-text); background: none; cursor: default; }
-:where(.vpk-iso-tour__go:focus-visible) { outline: 1.5px solid var(--focus-ring, var(--ink)); outline-offset: 1px; }
-:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: 12px/1.4 var(--font-numeric, var(--font-mono)); font-variant-numeric: tabular-nums; color: var(--muted-text); }
+:where(.vpk-iso-tour__go:focus-visible) { outline: var(--stroke-connector) solid var(--focus-ring); outline-offset: var(--space-2); }
+:where(.vpk-iso-tour__count) { min-width: 6ch; text-align: center; font: var(--size-small)/var(--leading-meta) var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--muted-text); }
 @keyframes vpk-iso-drift-x { 0%, 100% { translate: 0 0; } 25% { translate: 1.5px 0; } 75% { translate: -1.5px 0; } }
 @keyframes vpk-iso-drift-y { 0%, 100% { transform: none; } 25% { transform: translateY(1.5px); } 75% { transform: translateY(-1.5px); } }
 @keyframes vpk-iso-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
@@ -51441,68 +51821,6 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 <!-- vpk-iso:end -->
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
-/*
- * Artifact control chrome palette. Shared by the pager, theme toggle, and lightbox controls,
- * and mirrored by the host React toolbar. The aliases point to the artifact tokens so the
- * control layer follows light/dark theme changes without its own raw palette.
- */
-:root {
-	--vpk-control-surface: color-mix(in srgb, var(--surface-raised) 92%, transparent);
-	--vpk-control-surface-hover: var(--accent-soft);
-	--vpk-control-border: var(--rule);
-	--vpk-control-text: var(--ink);
-	--vpk-control-text-strong: var(--ink);
-	--vpk-control-focus: var(--focus-ring);
-}
-
-/*
- * Theme toggle — icon-only circular control on the shared palette. Overrides the base rule from
- * shared.mjs (this block cascades later, so it wins) to avoid a full artifact rebuild.
- */
-.vpk-theme-toggle {
-	position: fixed;
-	bottom: 18px;
-	left: 18px;
-	z-index: 60;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0;
-	width: 34px;
-	height: 34px;
-	padding: 0;
-	border: 1px solid var(--vpk-control-border);
-	border-radius: 999px;
-	background: var(--vpk-control-surface);
-	color: var(--vpk-control-text);
-	box-shadow: none;
-	cursor: pointer;
-	-webkit-backdrop-filter: blur(10px);
-	backdrop-filter: blur(10px);
-}
-
-.vpk-theme-toggle:hover,
-.vpk-theme-toggle:focus-visible {
-	background: var(--vpk-control-surface-hover);
-	color: var(--vpk-control-text-strong);
-	border-color: var(--vpk-control-border);
-	outline: none;
-}
-
-.vpk-theme-toggle:focus-visible {
-	outline: 2px solid var(--vpk-control-focus);
-	outline-offset: 2px;
-}
-
-.vpk-theme-toggle svg {
-	display: block;
-}
-
-.vpk-theme-toggle__label,
-.vpk-theme-toggle__state {
-	display: none;
-}
-
 .vpkh-scroll-fade {
 	position: fixed;
 	left: var(--vpkh-scroll-fade-left, 0);
@@ -51511,7 +51829,7 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 	height: 72px;
 	pointer-events: none;
 	opacity: 0;
-	transition: opacity var(--vpk-dur-fast, 140ms) var(--ease-out, ease);
+	transition: opacity var(--vpk-dur-fast) var(--vpk-ui-out);
 }
 
 .vpkh-scroll-fade[data-edge="top"] {
@@ -51531,11 +51849,11 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 }
 
 .vpkh-scroll-fade[data-edge="top"]::after {
-	background: linear-gradient(to bottom, color-mix(in srgb, var(--paper-background, var(--paper)) 46%, transparent) 0%, transparent 72%);
+	background: linear-gradient(to bottom, var(--mask-paper) 0%, transparent 72%);
 }
 
 .vpkh-scroll-fade[data-edge="bottom"]::after {
-	background: linear-gradient(to top, color-mix(in srgb, var(--paper-background, var(--paper)) 46%, transparent) 0%, transparent 72%);
+	background: linear-gradient(to top, var(--mask-paper) 0%, transparent 72%);
 }
 
 /*
@@ -51635,7 +51953,7 @@ body.vpkh-lightbox-open {
 	position: fixed;
 	inset: 0;
 	z-index: 2147483100;
-	background: color-mix(in srgb, var(--ink) 72%, transparent);
+	background: var(--scrim-lightbox);
 	-webkit-backdrop-filter: blur(12px);
 	backdrop-filter: blur(12px);
 }
@@ -51666,8 +51984,8 @@ body.vpkh-lightbox-open {
 	width: auto;
 	height: auto;
 	background: var(--paper);
-	border: 1px solid var(--rule-strong);
-	border-radius: 6px;
+	border: var(--stroke-rule) solid var(--rule-strong);
+	border-radius: var(--radius-tooltip);
 	box-shadow: var(--shadow);
 	object-fit: contain;
 	transform-origin: center center;
@@ -51689,7 +52007,7 @@ body.vpkh-lightbox-open {
 	right: 20px;
 	bottom: 20px;
 	display: flex;
-	gap: 8px;
+	gap: var(--space-8);
 	z-index: 1;
 }
 
@@ -51698,11 +52016,11 @@ body.vpkh-lightbox-open {
 	width: 42px;
 	height: 42px;
 	place-items: center;
-	border: 1px solid var(--vpk-control-border);
-	border-radius: 999px;
+	border: var(--stroke-rule) solid var(--vpk-control-border);
+	border-radius: var(--radius-round);
 	background: var(--vpk-control-surface);
 	color: var(--vpk-control-text);
-	font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
+	font: var(--weight-semibold) var(--size-small)/var(--leading-flat) var(--font-mono);
 	box-shadow: none;
 	cursor: pointer;
 }
@@ -51717,18 +52035,41 @@ body.vpkh-lightbox-open {
 }
 
 .vpkh-lightbox__control:focus-visible {
-	outline: 2px solid var(--vpk-control-focus);
-	outline-offset: 2px;
+	outline: var(--stroke-focus) solid var(--vpk-control-focus);
+	outline-offset: var(--space-2);
 }
 
 .vpkh-lightbox__status {
 	position: absolute;
 	left: 20px;
 	bottom: 28px;
-	color: var(--inverse-text, var(--paper));
-	font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
+	color: var(--inverse-text);
+	font: var(--weight-semibold) var(--size-small)/var(--leading-flat) var(--font-mono);
 	letter-spacing: 0;
 	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@keyframes vpkh-viewer-enter {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	@keyframes vpkh-viewer-scale {
+		from { transform: scale(.97); }
+		to { transform: scale(1); }
+	}
+	@keyframes vpkh-viewer-exit {
+		to { opacity: 0; }
+	}
+	.vpkh-lightbox[data-motion="pointer"] {
+		animation: vpkh-viewer-enter var(--vpk-dur-panel) var(--vpk-ui-out) both;
+	}
+	.vpkh-lightbox[data-motion="pointer"] .vpkh-lightbox__stage {
+		animation: vpkh-viewer-scale var(--vpk-dur-panel) var(--vpk-ui-out) both;
+	}
+	.vpkh-lightbox.is-closing {
+		animation: vpkh-viewer-exit var(--vpk-dur-fast) var(--vpk-ui-out) both;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -51746,51 +52087,22 @@ body.vpkh-lightbox-open {
 	.vpkh-scroll-fade {
 		display: none !important;
 	}
+
+	.vpkh-lightbox {
+		display: none !important;
+	}
 }
 </style>
 <script data-vpkh-enhance>
 (() => {
-	const TOKEN_KEY = "vpkh-token-overrides";
-	const root = document.documentElement;
-	const appliedTokens = new Set();
 	const visualSelector = "img, svg, video, canvas";
 	const containerSelector = "figure, .chart-figure, .figure-frame, .frame, .diagram, .illustration, .visual, .media, .svg-frame";
 	const optOutSelector = "[data-vpkh-no-lightbox]";
+	const ownedSelector = ".vpk-chart-tooltip, .vpkh-scroll-fade, .vpkh-lightbox, [data-vpk-hit-layer], [data-vpk-edge-layer]";
 	const skipSelector = "a, button, input, select, textarea, summary, label, [role='button'], [contenteditable='true'], .vpkh-lightbox, " + optOutSelector;
 	const scrollFades = new Map();
 	let lightbox = null;
 	let activeTrigger = null;
-
-	function readTokenOverrides() {
-		try {
-			const parsed = JSON.parse(localStorage.getItem(TOKEN_KEY) || "{}");
-			if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-			const clean = {};
-			for (const [name, value] of Object.entries(parsed)) {
-				if (/^--[\w-]+$/.test(name) && typeof value === "string") clean[name] = value;
-			}
-			return clean;
-		} catch {
-			return {};
-		}
-	}
-
-	function applyTokenOverrides(next) {
-		for (const name of [...appliedTokens]) {
-			if (Object.prototype.hasOwnProperty.call(next, name)) continue;
-			root.style.removeProperty(name);
-			appliedTokens.delete(name);
-		}
-		for (const [name, value] of Object.entries(next)) {
-			root.style.setProperty(name, value);
-			appliedTokens.add(name);
-		}
-	}
-
-	applyTokenOverrides(readTokenOverrides());
-	window.addEventListener("storage", event => {
-		if (event.key === TOKEN_KEY) applyTokenOverrides(readTokenOverrides());
-	});
 
 	function createScrollFade(edge) {
 		const node = document.createElement("div");
@@ -51881,12 +52193,20 @@ body.vpkh-lightbox-open {
 		scrollFrame = requestAnimationFrame(() => {
 			scrollFrame = 0;
 			updateScrollFades();
+		});
+	}
+
+	let zoomFrame = 0;
+	function scheduleZoomUpdate() {
+		if (zoomFrame) return;
+		zoomFrame = requestAnimationFrame(() => {
+			zoomFrame = 0;
 			refreshZoomables();
 		});
 	}
 
 	function isSubstantial(node) {
-		if (!node || node.closest(".vpkh-lightbox")) return false;
+		if (!node || node.closest(".vpkh-lightbox, [hidden], [inert]")) return false;
 		const rect = node.getBoundingClientRect();
 		if (!rect || rect.width < 160 || rect.height < 100) return false;
 		return rect.width * rect.height >= 28000;
@@ -51943,7 +52263,7 @@ body.vpkh-lightbox-open {
 		return Math.min(max, Math.max(min, value));
 	}
 
-	function openLightbox(source) {
+	function openLightbox(source, pointer = false) {
 		if (lightbox) closeLightbox();
 		activeTrigger = source;
 		let scale = 1;
@@ -51954,6 +52274,7 @@ body.vpkh-lightbox-open {
 
 		lightbox = document.createElement("div");
 		lightbox.className = "vpkh-lightbox";
+		if (pointer) lightbox.dataset.motion = "pointer";
 		lightbox.setAttribute("role", "dialog");
 		lightbox.setAttribute("aria-modal", "true");
 		lightbox.setAttribute("aria-label", "Expanded visual viewer");
@@ -52022,7 +52343,7 @@ body.vpkh-lightbox-open {
 		}, { passive: false });
 
 		stage.addEventListener("pointerdown", event => {
-			if (event.button !== 0 || event.target.closest(".vpkh-lightbox__controls")) return;
+			if (drag || event.button !== 0 || event.target.closest(".vpkh-lightbox__controls")) return;
 			dragged = false;
 			drag = {
 				id: event.pointerId,
@@ -52056,22 +52377,34 @@ body.vpkh-lightbox-open {
 		});
 
 		stage.addEventListener("click", event => {
-			if (event.target === stage && !dragged) closeLightbox();
+			if (event.target === stage && !dragged) closeLightbox(event.detail > 0);
 		});
 
 		document.addEventListener("keydown", onLightboxKeydown, true);
 	}
 
-	function closeLightbox() {
+	function closeLightbox(pointer = false) {
 		if (!lightbox) return;
 		document.removeEventListener("keydown", onLightboxKeydown, true);
-		lightbox.remove();
+		const closing = lightbox;
 		lightbox = null;
 		document.body.classList.remove("vpkh-lightbox-open");
 		if (activeTrigger && typeof activeTrigger.focus === "function") {
 			try { activeTrigger.focus({ preventScroll: true }); } catch { /* noop */ }
 		}
 		activeTrigger = null;
+		closing.inert = true;
+		closing.setAttribute("aria-hidden", "true");
+		if (pointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof closing.getAnimations === "function") {
+			const opacity = getComputedStyle(closing).opacity;
+			const stage = closing.querySelector(".vpkh-lightbox__stage");
+			const transform = getComputedStyle(stage).transform;
+			closing.style.opacity = opacity;
+			stage.style.transform = transform;
+			delete closing.dataset.motion;
+			closing.classList.add("is-closing");
+			Promise.all(closing.getAnimations().map(animation => animation.finished.catch(() => {}))).then(() => closing.remove());
+		} else closing.remove();
 	}
 
 	function focusableNodes() {
@@ -52082,6 +52415,7 @@ body.vpkh-lightbox-open {
 
 	function onLightboxKeydown(event) {
 		if (!lightbox) return;
+		delete lightbox.dataset.motion;
 		if (event.key === "Escape") {
 			event.preventDefault();
 			closeLightbox();
@@ -52109,7 +52443,7 @@ body.vpkh-lightbox-open {
 		const trigger = findTrigger(event.target);
 		if (!trigger) return;
 		event.preventDefault();
-		openLightbox(trigger);
+		openLightbox(trigger, event.detail > 0);
 	});
 
 	function init() {
@@ -52120,11 +52454,26 @@ body.vpkh-lightbox-open {
 		window.addEventListener("scroll", scheduleScrollUpdate, { passive: true, capture: true });
 		document.addEventListener("scroll", scheduleScrollUpdate, { passive: true, capture: true });
 		document.documentElement.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
-		window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
+		const resize = () => { scheduleScrollUpdate(); scheduleZoomUpdate(); };
+		window.addEventListener("resize", resize, { passive: true });
+		document.addEventListener("load", event => {
+			if (event.target?.matches?.("img, video")) resize();
+		}, true);
 		window.setInterval(pollScrollFades, 250);
-		if ("ResizeObserver" in window) new ResizeObserver(scheduleScrollUpdate).observe(document.body);
+		if ("ResizeObserver" in window) new ResizeObserver(resize).observe(document.body);
 		new MutationObserver(records => {
-			if (records.some(record => !(record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest(optOutSelector))) scheduleScrollUpdate();
+			const relevant = records.some(record => {
+				const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+				if (target?.closest(optOutSelector + ", " + ownedSelector)) return false;
+				if (record.type === "attributes" && record.attributeName === "data-vpk-chart-input") return false;
+				if (record.type === "attributes" && target?.closest("[data-vpk-point]") && /^(?:class|aria-|data-)/.test(record.attributeName)) return false;
+				if (record.type === "childList") {
+					const changed = [...record.addedNodes, ...record.removedNodes];
+					if (changed.length && changed.every(node => node.nodeType === 1 && node.matches(ownedSelector))) return false;
+				}
+				return true;
+			});
+			if (relevant) resize();
 		}).observe(document.body, { childList: true, subtree: true, attributes: true });
 	}
 

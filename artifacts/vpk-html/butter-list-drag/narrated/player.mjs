@@ -1,0 +1,193 @@
+import {readFileSync} from "node:fs"
+import {join} from "node:path"
+import {gzipSync} from "node:zlib"
+import {buildStory} from "../../../../.agents/skills/vpk-html/scripts/story/build-story.mjs"
+import {inlineIcon} from "../../../../.agents/skills/vpk-html/scripts/icons.mjs"
+import {story,loom} from "../_figures/content.mjs"
+import {opening,markNumbers} from "../_figures/opening.mjs"
+
+const read=f=>readFileSync(join(import.meta.dirname,f),"utf8")
+const data=f=>readFileSync(join(import.meta.dirname,f)).toString("base64")
+const film=read("project/index.html")
+	.replace(/<audio[^>]+><\/audio>/,"")
+	.replace('<script src="assets/gsap.min.js"></script>',()=>'<script>'+read("project/assets/gsap.min.js")+'</script>')
+	.replace(/assets\/type[01].woff2/g,f=>"data:font/woff2;base64,"+data("project/"+f))
+	
+	.replace("</head>",'<style>.list-number{font-family:Mono,monospace;white-space:nowrap}</style></head>')
+	.replaceAll("<br>"," <br>")
+	.replace("</body>",`<script>
+		document.querySelectorAll(".issue,.ss-text,.note").forEach(${markNumbers.toString()})
+		const scenes=Array.from(document.querySelectorAll(".shot"))
+		window.showFrame=t=>{
+			tl.seek(Math.min(t,38.99))
+			for(const scene of scenes){
+				const start=Number(scene.dataset.start)
+				scene.hidden=t<start||Math.min(t,38.99)>=start+Number(scene.dataset.duration)
+			}
+		}
+		showFrame(0)
+	</script></body>`)
+
+function mount(compressedFilm,soundtrack,icons,standalone){
+	const app=document.querySelector('[data-vpk-story]')
+	const player=window.__vpkStoryPlayer
+	const stage=document.querySelector("#story-hero")
+	const original=stage.querySelector("[data-vpk-figure]")
+	const theater=()=>app.dataset.storyMode==="theater"
+	const frame=document.createElement("iframe")
+	frame.className="hf-walkthrough"
+	frame.title="Reorder or nest? A narrated comparison of Butter List"
+	frame.tabIndex=-1
+	frame.onload=()=>frame.contentWindow.showFrame?.(player.getState().renderTime)
+	let compact,frameSource,frameTheme
+	stage.append(frame)
+	const fit=()=>{
+		const width=stage.clientWidth,height=stage.clientHeight
+		if(width<=0||height<=0)return
+		const video=theater()
+		const narrow=video?width/height<1.1:width<560
+		const w=narrow?390:video?1920:1128
+		const h=narrow?(video?610:408):video?1080:882
+		const scale=Math.min(width/w,height/h)
+		if(frame.width!==String(w))frame.width=w
+		if(frame.height!==String(h))frame.height=h
+		const theme=document.documentElement.dataset.theme||"light"
+		if(frameSource&&(compact!==narrow||frameTheme!==theme)){
+			compact=narrow
+			frameTheme=theme
+			const source=frameSource.replace('<html lang="en">','<html lang="en" data-theme="'+theme+'">')
+			frame.srcdoc=narrow?source.replace('id="root"','id="root" class="compact"'):source
+		}
+		const scene=frame.contentDocument?.querySelector("#root")
+		if(scene){
+			scene.style.backgroundColor=video?"":"transparent"
+			scene.style.transform=video?"":narrow?"translateY(-172px)":"translate(-680px,-99px)"
+		}
+		frame.style.transform="translate(-50%,-50%) scale("+scale+")"
+	}
+	frame.addEventListener("load",fit)
+	new ResizeObserver(fit).observe(stage)
+	new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})
+	chapters(app,player,frame,stage,theater)
+	const filmBytes=Uint8Array.from(atob(compressedFilm),character=>character.charCodeAt(0))
+	new Response(new Blob([filmBytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(source=>{
+		frameSource=source
+		fit()
+	})
+	const cues=[[0,1.8],[14,5.4],[24,7.3],[32,9.9],[39,11.64]]
+	original.addEventListener("vpk:figure-seek",e=>{
+		const t=Math.min(39,e.detail.time)
+		if(theater())frame.contentWindow.showFrame?.(t)
+		const i=Math.min(3,cues.findLastIndex(([at])=>at<=t))
+		const [a,x]=cues[i], [b,y]=cues[i+1]
+		e.detail.time=x+(y-x)*(t-a)/(b-a)
+	},true)
+	const audio=soundtrack?new Audio(soundtrack):null
+	if(audio){
+		audio.hidden=true
+		audio.id="narrator"
+		app.append(audio)
+		const toggle=document.createElement("button")
+		toggle.type="button"
+		toggle.className="story-player-button hf-volume"
+		toggle.dataset.videoAction="volume"
+		const update=()=>{
+			toggle.innerHTML=icons[Number(audio.muted)]
+			toggle.dataset.tip=audio.muted?"Unmute narration":"Mute narration"
+			toggle.setAttribute("aria-label",toggle.dataset.tip)
+			toggle.setAttribute("aria-pressed",String(audio.muted))
+		}
+		const transport=document.querySelector(".story-dock-transport")
+		transport.append(toggle)
+		update()
+		let pending=false
+		const sync=()=>{
+			const s=player.getState()
+			if(!theater()||!s.playing||document.hidden){
+				if(!audio.paused)audio.pause()
+				return
+			}
+			if(!pending&&Math.abs(audio.currentTime-s.time)>.16)audio.currentTime=s.time
+			if(audio.paused&&!pending&&s.time<38.98){
+				pending=true
+				audio.play().catch(err=>{
+					if(err.name==="NotAllowedError"){player.pause();toggle.title="Press Play to enable narration"}
+				}).finally(()=>{pending=false})
+			}
+		}
+		toggle.onclick=()=>{audio.muted=!audio.muted;update();sync()}
+		audio.onerror=()=>toggle.remove()
+		app.addEventListener("vpk:story-player-state",sync)
+		document.addEventListener("visibilitychange",sync)
+		window.addEventListener("pagehide",()=>audio.pause())
+	}
+	app.addEventListener("vpk:story-mode",event=>{
+		const state=player.getState()
+		const fromCover=app.hasAttribute("data-cover")||
+			(event.detail.previousMode==="page"&&app.querySelector(".butter-opening").isPageCover(event.detail.previousScrollY))
+		player.pause()
+		player.seek(theater()&&fromCover?0:state.time)
+		fit()
+		if(theater())transportOrder()
+	})
+	function transportOrder(){
+		const toggle=document.querySelector(".hf-volume")
+		if(toggle)toggle.parentElement.append(toggle)
+	}
+	if(!standalone){fit();return}
+	const launch=document.createElement("button")
+	launch.type="button"
+	launch.className="watch-list"
+	launch.textContent=soundtrack?"Play narrated walkthrough · 0:39":"Play walkthrough · 0:39"
+	launch.onclick=()=>{window.__vpkStory.setMode("theater");player.replay()}
+	document.querySelector("#lift .story-step-play").after(launch)
+	window.__vpkStory.setMode("theater")
+	player.seek(0)
+	fit()
+}
+
+const sound=process.argv.includes("--silent")?null:"data:audio/mpeg;base64,"+data("project/assets/web.mp3")
+const steps=story.steps.map((s,i)=>({...s,time:[0,14,24,32][i]}))
+const states=steps.map(({id,title,description,time})=>({id,title,description,time,phase:id}))
+const thumbs=["","dark-"].flatMap(prefix=>[9,19,27,36].map((n,i)=>`
+	${prefix?'[data-theme="dark"] ':""}:is([data-story-slide-index="${i}"] .story-slide-image,[data-story-context-index="${i}"] .story-context-thumb){
+		background-image:url("data:image/webp;base64,${data("assets/"+prefix+n+".webp")}")!important;
+		background-origin:content-box!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important
+	}
+`)).join("")
+export function narratedPlayer(standalone=false){
+const args=JSON.stringify([gzipSync(Buffer.from(film)).toString("base64"),sound,[inlineIcon("volume-high"),inlineIcon("volume-muted")],standalone]).replaceAll("<","\\u003c")
+return {
+	steps,
+	player:{figure:"list-drag",states,duration:39,playbackRate:1},
+	css:thumbs+`
+		.story-state-thumb .story-thumb-svg{opacity:0!important}
+		.hf-volume{display:none!important}
+		body #content #story-hero{position:relative;overflow:hidden}
+		body #content #story-hero [data-vpk-figure]{visibility:hidden}
+		@media (max-width:600px){body #content:not([data-story-mode="theater"]) #story-hero .iso-stage{block-size:clamp(225px,36svh,385px)!important}}
+		body #content[data-story-mode="theater"] .story-reading{display:none!important}
+		body #content[data-story-mode="theater"] .story-stage{grid-column:1/-1}
+		body #content[data-story-mode="theater"] .story-figure{background:transparent;box-shadow:none;padding:0}
+		body #content[data-story-mode="theater"] #story-hero{position:relative}
+		body #content[data-story-mode="theater"] #story-hero [data-vpk-figure]{visibility:hidden}
+		body #content .hf-walkthrough{display:block!important;position:absolute;left:50%;top:50%;max-width:none;max-height:none;transform-origin:center;border:0;border-radius:var(--radius-capsule);pointer-events:none}
+		body #content[data-story-mode="theater"] .hf-volume{display:inline-flex!important}
+		body #content[data-story-mode="theater"] .hf-volume[aria-pressed="true"]{background:var(--neutral-selected);color:var(--neutral-ink)}
+		@media(max-width:420px){body #content[data-story-mode="theater"] .story-dock-transport{gap:0}}
+	`,
+	script:{attributes:"data-narrated",code:read("chapters.js")+"\nwindow.addEventListener('load',()=>("+mount.toString()+")(..."+args+"),{once:true})"}
+}
+}
+
+if(import.meta.main){
+	const video=narratedPlayer(true)
+	await buildStory({
+		...story,steps:video.steps,output:join(import.meta.dirname,sound?"butter-stageshow.html":"silent-test.html"),
+		sourcesHref:loom,sourcesLabel:"Project Butter · List walkthrough",sourcesDetail:"3:19",
+		hero:'<!-- vpk-anatomy-hero:start id="list-drag" src="../_figures/list-drag.hero.mjs" -->\n<!-- vpk-anatomy-hero:end id="list-drag" -->',
+		player:video.player,
+		css:read("../_figures/list.css")+read("../_figures/opening.css")+video.css,
+		scripts:[{attributes:"data-butter-opening",code:opening},video.script]
+	})
+}

@@ -1,0 +1,51 @@
+figure.story-quote {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	margin: var(--space-28) 0 var(--space-16);
+	padding: 0;
+	color: var(--body-text);
+	text-align: start;
+	break-inside: avoid;
+	overflow-wrap: anywhere;
+}
+
+.story-quote blockquote {
+	margin: 0;
+	padding: 0;
+	box-sizing: content-box;
+	padding-inline-start: var(--space-16);
+	border-inline-start: var(--stroke-quote) solid var(--ill-accent);
+	max-inline-size: 58ch;
+	font: var(--weight-regular) var(--size-control)/var(--line-24) var(--font-mono);
+	text-wrap: pretty;
+}
+
+.story-quote figcaption,
+.story-quote figcaption a {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-4) var(--space-12);
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	color: var(--ink);
+	text-align: start;
+	font: var(--weight-medium) var(--size-small)/var(--line-16) var(--font-body);
+	text-decoration: none;
+}
+
+.story-quote figcaption { margin: var(--space-8) 0 0; }
+.story-quote figcaption strong { font-weight: inherit; }
+.story-quote figcaption a { padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
+@media (hover: hover) {
+	.story-quote figcaption a:hover > :is(strong, span) {
+		text-decoration: underline currentColor var(--stroke-rule);
+		text-underline-offset: var(--space-4);
+	}
+}
+.story-quote figcaption a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-4); }
+
+@media (max-width: 550px) {
+	.story-quote blockquote { padding-inline-start: var(--space-12); font-size: var(--size-body); line-height: var(--line-22); }
+}

@@ -1,7 +1,12 @@
+import { ANATOMY_DARK_TOKEN_MAP, ANATOMY_TOKEN_MAP } from "./anatomy/tokens.mjs";
+import { illustrationTokens } from "./iso/palette.mjs";
+import { foundationIssues } from "./foundation-check.mjs";
+import { foundationTokens, darkFoundationTokens, typeTokens } from "./foundation-tokens.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildChartCssBlock } from "./chart-css.mjs";
+import { MOTION_TOKENS } from "./motion-tokens.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -111,92 +116,6 @@ export function ensureFaviconLinks(html) {
 	return html.replace(/(<style\b)/i, `${faviconBlock}\n$1`);
 }
 
-const TOKEN_ORDER = [
-	"paper",
-	"paperBackground",
-	"surfaceRaised",
-	"surfaceOverlay",
-	"surfaceSunken",
-	"headline",
-	"bodyText",
-	"ink",
-	"mutedText",
-	"subtlestText",
-	"inverseText",
-	"accent",
-	"accentSoft",
-	"accentSoftStrong",
-	"focal",
-	"illLine",
-	"illTone1",
-	"illTone2",
-	"illTone3",
-	"illHatch",
-	"illInk50",
-	"illGuide",
-	"illGuideDashed",
-	"illFrame",
-	"illFill",
-	"illFillAlt",
-	"rule",
-	"ruleStrong",
-	"tableHeader",
-	"chipBorder",
-	"chipText",
-	"chipSelected",
-	"pillBorder",
-	"pillFill",
-	"pillFillHover",
-	"searchBorder",
-	"searchFocus",
-	"metaText",
-	"reviewMeta",
-	"heat0",
-	"heat1",
-	"heat2",
-	"heat3",
-	"heat4",
-	"link",
-	"linkPressed",
-	"selected",
-	"accentLime",
-	"accentPurple",
-	"accentSaffron",
-	"accentOrange",
-	"accentNavy",
-	"accentGreen",
-	"accentRed",
-	"collectionSoftware",
-	"collectionProduct",
-	"collectionService",
-	"focusRing",
-	"codeSurface",
-	"codeInk",
-	"codeInverse",
-	"syntaxKeyword",
-	"syntaxIdentifier",
-	"syntaxString",
-	"syntaxComment",
-	"syntaxLiteral",
-	"mathHighlight",
-	"success",
-	"successTint",
-	"warning",
-	"warningTint",
-	"danger",
-	"dangerTint",
-	"info",
-	"infoTint",
-	"diffAddText",
-	"diffDelText",
-	"diffAddTint",
-	"diffDelTint",
-];
-
-const ROOT_BLOCK = /:root\s*\{([^}]*)\}/s;
-const DARK_BLOCK = /\[data-theme=["']dark["']\]\s*\{([^}]*)\}/s;
-const CSS_VAR = /(--[\w-]+)\s*:\s*([^;]+);/g;
-
 export function cssVarName(key) {
 	return `--${key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)}`;
 }
@@ -218,17 +137,7 @@ function pushThemeAliases(lines) {
 	lines.push("\t--brand: var(--accent);");
 	lines.push("\t--primary: var(--accent);");
 	lines.push("\t--accent-primary: var(--accent);");
-	lines.push("\t--ease-out: cubic-bezier(0.16,1,0.3,1);");
-	lines.push("\t--ease-in-out: cubic-bezier(0.65,0,0.35,1);");
-	lines.push("\t--vpk-dur-fast: 140ms;");
-	lines.push("\t--vpk-dur-enter: 140ms;");
-	lines.push("\t--vpk-dur-slide-out: 120ms;");
-	lines.push("\t--vpk-stagger: 20ms;");
-	lines.push("\t--vpk-chart-draw-duration: 640ms;");
-	lines.push("\t--vpk-chart-grow-duration: 520ms;");
-	lines.push("\t--vpk-chart-pulse-duration: 900ms;");
-	lines.push("\t--vpk-enter-y: 8px;");
-	lines.push("\t--vpk-enter-blur: 2px;");
+	for (const [name, value] of Object.entries(MOTION_TOKENS)) lines.push(`\t${name}: ${value};`);
 	lines.push("\t--collection-accent-software: var(--collection-software);");
 	lines.push("\t--collection-accent-product: var(--collection-product);");
 	lines.push("\t--collection-accent-service: var(--collection-service);");
@@ -236,12 +145,17 @@ function pushThemeAliases(lines) {
 	lines.push("\t--page-max-width: 210mm;");
 	lines.push("\t--page-pad-x: 22mm;");
 	lines.push("\t--page-pad-y: 20mm;");
-	lines.push("\t--page-pad-x-compact: clamp(18px, 5vw, 32px);");
-	lines.push("\t--page-pad-y-compact: clamp(24px, 6vw, 40px);");
+	lines.push("\t--page-pad-x-compact: round(nearest, clamp(18px, 5vw, 32px), var(--space-2));");
+	lines.push("\t--page-pad-y-compact: round(nearest, clamp(24px, 6vw, 40px), var(--space-2));");
 }
 
 export function buildMotionCssBlock() {
 	return `/* vpk motion system */
+@keyframes vpk-opacity {
+\tfrom { opacity: 0; }
+\tto { opacity: 1; }
+}
+
 @keyframes vpk-enter {
 \tfrom {
 \t\topacity: 0;
@@ -295,7 +209,7 @@ export function buildMotionCssBlock() {
 \t\ttransform: scale(1);
 \t}
 \t50% {
-\t\topacity: .72;
+\t\topacity: var(--opacity-pulse);
 \t\ttransform: scale(1.08);
 \t}
 }
@@ -339,32 +253,37 @@ button,
 summary,
 [role="button"] {
 \ttransition:
-\t\tbackground-color var(--vpk-dur-fast) var(--ease-out),
-\t\tborder-color var(--vpk-dur-fast) var(--ease-out),
-\t\tbox-shadow var(--vpk-dur-fast) var(--ease-out),
-\t\tcolor var(--vpk-dur-fast) var(--ease-out),
-\t\topacity var(--vpk-dur-fast) var(--ease-out),
-\t\ttext-decoration-color var(--vpk-dur-fast) var(--ease-out),
-\t\ttransform var(--vpk-dur-fast) var(--ease-out);
+\t\tbackground-color var(--vpk-dur-hover) ease,
+\t\tborder-color var(--vpk-dur-hover) ease,
+\t\tcolor var(--vpk-dur-hover) ease,
+\t\topacity var(--vpk-dur-fast) var(--vpk-ui-out),
+\t\ttext-decoration-color var(--vpk-dur-hover) ease;
 }
 
-button:active,
-[role="button"]:active {
-\ttransform: scale(0.97);
+:is(a, button, summary, [role="button"]):focus-visible {
+\ttransition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+\t:is(button, [role="button"]) > svg {
+\t\ttransition: transform var(--vpk-dur-release) var(--vpk-ui-out);
+\t}
+
+\t:is(button, [role="button"]):active:not(:focus-visible) > svg {
+\t\ttransform: scale(0.97);
+\t\ttransition-duration: var(--vpk-dur-press);
+\t}
 }
 
 @media (prefers-reduced-motion: reduce) {
-\t:root {
-\t\t--vpk-enter-y: 0px;
-\t\t--vpk-enter-blur: 0px;
-\t\t--vpk-stagger: 0ms;
+\tbody[data-vpk-motion] main > * {
+\t\tanimation: vpk-opacity var(--vpk-dur-fast) var(--vpk-ui-out) both !important;
+\t\ttransform: none;
+\t\tfilter: none;
 \t}
 
-\tbody[data-vpk-motion] *,
-\tbody[data-vpk-motion] *::before,
-\tbody[data-vpk-motion] *::after {
-\t\tanimation-duration: 200ms !important;
-\t\ttransition-duration: 200ms !important;
+\t:is(.vpk-chart-draw, .vpk-chart-grow, .vpk-chart-reveal, .vpk-chart-focal-pulse) {
+\t\tanimation: none !important;
 \t}
 
 \t.vpk-chart-draw {
@@ -408,11 +327,11 @@ export function buildAlgebricaComponentCssBlock() {
 .eyebrow {
 \tcolor: var(--muted-text);
 \tfont-family: var(--font-mono);
-\tfont-size: 12px;
-\tfont-weight: 600;
-\tletter-spacing: 2px;
-\tline-height: 1.4;
-\tmargin-bottom: 40px;
+\tfont-size: var(--size-small);
+\tfont-weight: var(--weight-semibold);
+\tletter-spacing: var(--tracking-spaced);
+\tline-height: var(--leading-meta);
+\tmargin-bottom: var(--space-40);
 \ttext-transform: uppercase;
 }
 
@@ -421,37 +340,32 @@ a:visited {
 \tcolor: var(--link);
 \ttext-decoration-line: none;
 \ttext-decoration-color: transparent;
-\ttext-decoration-thickness: 1px;
+\ttext-decoration-thickness: var(--stroke-rule);
 \ttext-underline-offset: 4px;
 }
 
-a:hover {
-\tcolor: var(--ink);
-}
+a:visited { color: var(--ui-visited); }
+a:hover { color: var(--ui-strong); }
+a:active { color: var(--link-pressed); }
 
-article a,
-.module-index-post__title a {
+article a {
 \tcolor: var(--link);
 \ttext-decoration-line: underline;
 \ttext-decoration-color: transparent;
-\ttext-decoration-thickness: 1px;
+\ttext-decoration-thickness: var(--stroke-rule);
 \ttext-underline-offset: 4px;
 }
 
-article a:hover,
-.module-index-post__title a:hover {
+article a:hover {
 \tcolor: var(--ink);
 \ttext-decoration-color: currentColor;
 }
 
-article a:focus-visible,
-.module-index-post__title a:focus-visible {
+article a:focus-visible {
 \ttext-decoration-color: currentColor;
 }
 
 .eyebrow a,
-.sidebar-list a,
-.sidebar__bottom-links a,
 .docnav-controls a,
 .docnav-controls button,
 footer a {
@@ -459,8 +373,6 @@ footer a {
 }
 
 .eyebrow a:hover,
-.sidebar-list a:hover,
-.sidebar__bottom-links a:hover,
 .docnav-controls a:hover,
 .docnav-controls button:hover,
 footer a:hover {
@@ -470,26 +382,26 @@ footer a:hover {
 a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
-\tborder-radius: 2px;
-\tbox-shadow: 0 0 0 2px var(--focus-ring);
+\tborder-radius: var(--radius-edge);
+\tbox-shadow: 0 0 0 var(--stroke-focus) var(--focus-ring);
 \toutline: 0;
 }
 
 table {
-\tborder: 1px solid var(--rule);
+\tborder: var(--stroke-rule) solid var(--rule);
 \tborder-collapse: collapse;
 \tborder-radius: 0;
 \tbox-shadow: none;
 \tfont-family: var(--font-body);
-\tfont-size: 12px;
-\tmargin: 0 auto 30px;
+\tfont-size: var(--size-small);
+\tmargin: 0 auto var(--space-30);
 \twidth: auto;
 }
 
 th,
 td {
-\tborder: 1px solid var(--rule);
-\tpadding: 8px 12px;
+\tborder: var(--stroke-rule) solid var(--rule);
+\tpadding: var(--space-8) var(--space-12);
 \ttext-align: center;
 \tvertical-align: middle;
 \twhite-space: nowrap;
@@ -497,7 +409,7 @@ td {
 
 th {
 \tbackground: var(--table-header);
-\tfont-weight: 500;
+\tfont-weight: var(--weight-medium);
 }
 
 figure {
@@ -505,7 +417,7 @@ figure {
 \tdisplay: flex;
 \tflex-direction: column;
 \tjustify-content: center;
-\tmargin: 0 0 30px;
+\tmargin: 0 0 var(--space-30);
 \ttext-align: center;
 }
 
@@ -517,103 +429,26 @@ figure > svg {
 
 figcaption {
 \tcolor: var(--muted-text);
-\tfont-size: 13px;
-\tline-height: 1.4;
-\tmargin-top: 12px;
+\tfont-size: var(--size-label);
+\tline-height: var(--leading-meta);
+\tmargin-top: var(--space-12);
 \tmax-width: 62ch;
 \ttext-align: center;
-}
-
-.module-index__title {
-\tborder-top: 1px solid var(--rule-strong);
-\tcolor: var(--headline);
-\tfont-family: var(--font-display);
-\tfont-size: 36px;
-\tfont-weight: 500;
-\tline-height: 1.2;
-\tmargin-bottom: 30px;
-\tpadding-top: 40px;
-}
-
-.module-index-section {
-\tmargin-bottom: 50px;
-}
-
-.module-index-section:last-child {
-\tmargin-bottom: 0;
-}
-
-.module-index-section-header {
-\theight: 32px;
-\tline-height: 32px;
-}
-
-.module-index-heading {
-\talign-items: baseline;
-\tdisplay: flex;
-\tfont-size: 15px;
-\tfont-weight: 600;
-\tgap: 5px;
-\tpadding-bottom: 6px;
-}
-
-.module-index-number {
-\tcolor: var(--muted-text);
-\tflex: 0 0 52px;
-\tfont-variant-numeric: tabular-nums;
-\twidth: 52px;
-}
-
-.module-index-posts {
-\tdisplay: flex;
-\tflex-direction: column;
-\tgap: 5px;
-}
-
-.module-index-post {
-\talign-items: center;
-\tdisplay: flex;
-\tfont-size: 15px;
-\tgap: 5px;
-\tmin-height: 32px;
-}
-
-.module-index-post__number {
-\tfont-size: 13px;
-}
-
-.module-index-post__title {
-\tflex: 1 1 auto;
-\tmin-width: 0;
-}
-
-.in-review-item__count {
-\talign-items: center;
-\tcolor: var(--meta-text);
-\tdisplay: flex;
-\tflex: 0 0 auto;
-\tfont-size: 13px;
-\tgap: 20px;
-\tline-height: 1.35;
-\twhite-space: nowrap;
 }
 
 button {
 \talign-items: center;
 \tbackground: transparent;
-\tborder: 2px solid var(--pill-border);
-\tborder-radius: 24px;
+\tborder: var(--stroke-focus) solid var(--pill-border);
+\tborder-radius: var(--radius-pill);
 \tcolor: var(--muted-text);
 \tdisplay: inline-flex;
 \tfont-family: var(--font-body);
-\tfont-size: 13px;
-\tfont-weight: 500;
-\theight: 34px;
+\tfont-size: var(--size-label);
+\tfont-weight: var(--weight-medium);
+\theight: var(--target-theme);
 \tjustify-content: center;
-\tpadding: 0 14px;
-\ttransition:
-\t\tbackground-color var(--vpk-dur-fast) var(--ease-out),
-\t\topacity var(--vpk-dur-fast) var(--ease-out);
+\tpadding: 0 var(--space-14);
 }`;
 }
 
@@ -666,50 +501,6 @@ export function buildResponsiveCssBlock() {
 }`;
 }
 
-export function buildThemeToggleCssBlock() {
-	return `/* vpk theme toggle */
-.vpk-theme-toggle {
-\talign-items: center;
-\tbackdrop-filter: blur(10px);
-\tbackground: color-mix(in srgb, var(--paper) 88%, transparent);
-\tborder: 1px solid var(--rule);
-\tborder-radius: 999px;
-\tbottom: 18px;
-\tbox-shadow: var(--shadow);
-\tcolor: var(--ink);
-\tcursor: pointer;
-\tdisplay: inline-flex;
-\tfont-family: var(--font-mono);
-\tfont-size: 12px;
-\tfont-weight: 500;
-\tgap: 6px;
-\theight: 34px;
-\tleft: 18px;
-\tletter-spacing: 0;
-\tline-height: 1;
-\tpadding: 0 10px;
-\tposition: fixed;
-\tz-index: 60;
-}
-
-.vpk-theme-toggle:hover,
-.vpk-theme-toggle:focus-visible {
-\tborder-color: var(--focus-ring);
-\tcolor: var(--ink);
-}
-
-.vpk-theme-toggle__state {
-\tcolor: var(--muted-text);
-\tfont-variant-numeric: tabular-nums;
-}
-
-@media print {
-\t.vpk-theme-toggle {
-\t\tdisplay: none !important;
-\t}
-}`;
-}
-
 function listHtmlFiles(directory) {
 	if (!fs.existsSync(directory)) return [];
 	return fs.readdirSync(directory)
@@ -717,71 +508,40 @@ function listHtmlFiles(directory) {
 		.map(name => path.join(directory, name));
 }
 
-function collectBlockVars(source, blockPattern) {
-	const block = blockPattern.exec(source)?.[1];
-	if (!block) return null;
-
-	const vars = new Map();
-	for (const match of block.matchAll(CSS_VAR)) {
-		if (!vars.has(match[1])) vars.set(match[1], match[2].trim());
-	}
-	return vars;
-}
-
-function collectStyleVars(source) {
-	return {
-		root: collectBlockVars(source, ROOT_BLOCK),
-		dark: collectBlockVars(source, DARK_BLOCK),
-	};
-}
-
-function compareStyleVars(filePath, expected, actual) {
-	const issues = [];
-	for (const mode of ["root", "dark"]) {
-		const expectedVars = expected[mode];
-		const actualVars = actual[mode];
-		if (!expectedVars || !actualVars) {
-			issues.push(`${path.relative(ROOT, filePath)} missing ${mode === "root" ? ":root" : "[data-theme=\"dark\"]"} token block`);
-			continue;
-		}
-		for (const [name, expectedValue] of expectedVars) {
-			const actualValue = actualVars.get(name);
-			if (actualValue !== undefined && actualValue.toLowerCase() !== expectedValue.toLowerCase()) {
-				issues.push(`${path.relative(ROOT, filePath)}: ${name} expected ${expectedValue}, got ${actualValue}`);
-			}
-		}
-	}
-	return issues;
-}
-
 export function loadTokens() {
 	return readJson(TOKENS_FILE);
 }
 
-export function buildStylesCssFromTokens(tokens = loadTokens()) {
+export function buildThemeCssFromTokens(tokens = loadTokens()) {
 	const lines = [":root {", "\tcolor-scheme: light dark;"];
-	for (const key of TOKEN_ORDER) {
-		if (!tokens.semantic[key]) throw new Error(`Missing semantic token: ${key}`);
-		lines.push(`\t${cssVarName(key)}: ${tokens.semantic[key]};`);
+	const keys = Object.keys(tokens.semantic);
+	for (const key of Object.keys(tokens.dark)) {
+		if (!keys.includes(key)) throw new Error('Missing semantic token: ' + key);
 	}
-	pushThemeAliases(lines);
-	lines.push(`\t--shadow: ${tokens.semantic.shadow};`);
-	lines.push("}", "");
-	lines.push('[data-theme="dark"] {');
-	for (const key of TOKEN_ORDER) {
-		if (!tokens.dark[key]) throw new Error(`Missing dark token: ${key}`);
-		lines.push(`\t${cssVarName(key)}: ${tokens.dark[key]};`);
+	for (const [theme, palette] of Object.entries({ light: tokens.semantic, dark: tokens.dark })) {
+		if (theme === 'dark') lines.push('[data-theme="dark"] {');
+		for (const key of keys) {
+			if (!palette[key]) throw new Error('Missing ' + theme + ' token: ' + key);
+			lines.push('\t' + cssVarName(key) + ': ' + palette[key] + ';');
+		}
+		if (theme === 'light') pushThemeAliases(lines);
+		const anatomy = theme === 'light' ? ANATOMY_TOKEN_MAP : ANATOMY_DARK_TOKEN_MAP;
+		for (const [name, value] of Object.entries(anatomy)) lines.push('\t--anatomy-' + name + ': ' + value + ';');
+		const values = theme === 'light' ? { ...foundationTokens, ...illustrationTokens, ...typeTokens } : darkFoundationTokens;
+		for (const [name, value] of Object.entries(values)) lines.push('\t' + name + ': ' + value + ';');
+		lines.push("}", "");
 	}
-	pushThemeAliases(lines);
-	lines.push(`\t--shadow: ${tokens.dark.shadow};`);
-	lines.push("}", "");
+	return lines.join("\n").trimEnd();
+}
+
+export function buildStylesCssFromTokens(tokens = loadTokens()) {
+	const lines = [buildThemeCssFromTokens(tokens), ""];
 	lines.push("@media (prefers-reduced-motion: reduce) {");
 	lines.push("\t*,");
 	lines.push("\t*::before,");
 	lines.push("\t*::after {");
-	lines.push("\t\tanimation-duration: 0.001ms !important;");
+	lines.push("\t\tanimation: none !important;");
 	lines.push("\t\tscroll-behavior: auto !important;");
-	lines.push("\t\ttransition-duration: 0.001ms !important;");
 	lines.push("\t}");
 	lines.push("}");
 	lines.push("");
@@ -790,8 +550,7 @@ export function buildStylesCssFromTokens(tokens = loadTokens()) {
 	lines.push(buildAlgebricaComponentCssBlock());
 	lines.push("");
 	lines.push(buildResponsiveCssBlock());
-	lines.push("");
-	lines.push(buildThemeToggleCssBlock());
+
 	return `${lines.join("\n")}\n`;
 }
 
@@ -802,15 +561,15 @@ export function readStylesCss() {
 	return fs.readFileSync(STYLES_FILE, "utf8").trim();
 }
 
-export function wrapSharedCss(css = readStylesCss()) {
+export function wrapSharedCss(css = buildStylesCssFromTokens()) {
 	if (css.includes(SHARED_CSS_START) && css.includes(SHARED_CSS_END)) return css;
-	return `${SHARED_CSS_START}\n${css.trim()}\n${SHARED_CSS_END}`;
+	return `${SHARED_CSS_START}\n${css.trim()}\n${fs.readFileSync(path.join(__dirname, "control-states.css"), "utf8")}${SHARED_CSS_END}`;
 }
 
 export function checkStyleSource() {
 	const expected = normalizeCss(buildStylesCssFromTokens());
 	const actual = normalizeCss(readStylesCss());
-	if (actual === expected) return [];
+	if (actual === expected) return foundationIssues("<style>" + wrapSharedCss(expected) + "</style>", wrapSharedCss(expected));
 	return [
 		"styles.css does not match references/tokens.json",
 		"run: node .agents/skills/vpk-html/scripts/build.mjs --write-styles",
@@ -821,18 +580,29 @@ export function writeStylesCssFromTokens() {
 	fs.writeFileSync(STYLES_FILE, buildStylesCssFromTokens(), "utf8");
 }
 
+export function collectFoundationIssues(html) {
+	return foundationIssues(html, wrapSharedCss(buildStylesCssFromTokens()));
+}
+
+export function assertFoundations(html, file) {
+	const issues = collectFoundationIssues(html);
+	if (issues.length) throw new Error(file + " violates Foundations\n" + issues.join("\n"));
+}
+
 export function checkStyleConsumers() {
-	const sharedCss = readStylesCss();
-	const expected = collectStyleVars(sharedCss);
+	const expected = wrapSharedCss(buildStylesCssFromTokens());
 	const files = [
 		...listHtmlFiles(DIAGRAMS),
 		...listHtmlFiles(ILLUSTRATIONS),
 		...listHtmlFiles(DEMOS),
+		path.join(ROOT, "index.html"),
+		path.join(ROOT, "foundations.html"),
+		...fs.readdirSync(path.join(ROOT, "assets/examples")).flatMap(name => listHtmlFiles(path.join(ROOT, "assets/examples", name))),
 	];
 	const drift = [];
 	for (const filePath of files) {
 		const content = fs.readFileSync(filePath, "utf8");
-		drift.push(...compareStyleVars(filePath, expected, collectStyleVars(content)));
+		for (const issue of foundationIssues(content, expected)) drift.push(path.relative(ROOT, filePath) + ": " + issue);
 	}
 	return drift;
 }
@@ -845,8 +615,8 @@ export function inlineFont(fileName, mime = "font/woff2") {
 	return `data:${mime};base64,${fs.readFileSync(filePath).toString("base64")}`;
 }
 
-export function buildFontFaceBlock() {
-	return FONT_FILES.map(({ family, file, format, mime, weight, style, unicodeRange }) => {
+export function buildFontFaceBlock(fonts = FONT_FILES) {
+	return fonts.map(({ family, file, format, mime, weight, style, unicodeRange }) => {
 		const unicodeRangeRule = unicodeRange ? `\n\tunicode-range: ${unicodeRange};` : "";
 		return `@font-face {
 \tfont-family: "${family}";
@@ -860,6 +630,10 @@ ${unicodeRangeRule}}`;
 
 export function buildSharedCssBlock() {
 	return `${buildFontFaceBlock()}\n${wrapSharedCss()}`;
+}
+
+export function buildQuotationCssBlock() {
+	return fs.readFileSync(path.join(__dirname, "story/story-quote.css"), "utf8");
 }
 
 // Wrap the body's visible content in a <main> landmark, closing before any
