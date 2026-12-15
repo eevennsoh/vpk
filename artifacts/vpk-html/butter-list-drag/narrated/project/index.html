@@ -879,6 +879,8 @@ for(const side of ["prior","revised"]){
 	const task=el(".t9")
 	task.dataset.carrying="false"
 	const restingRow=getComputedStyle(task).backgroundColor
+	// A nested row is square: inside a ring only the ring itself has corners.
+	const rowRadius=getComputedStyle(task).borderTopLeftRadius
 	const handle=el(".t9 .handle")
 	const hand=el(".hand")
 	const indent=task.offsetHeight<50?12:36
@@ -935,8 +937,8 @@ for(const side of ["prior","revised"]){
 		tl.to(task,{opacity:1,y:-pitch*2,backgroundColor:paint("selected"),duration:.42,ease:"power2.out"},open)
 		// Inside the ring the row's fill stops at the ring's inner edge.
 		const edge=getComputedStyle(el(".family")).borderTopWidth
-		tl.set(task,{clipPath:`inset(0 ${edge})`},open)
-		tl.set(task,{clipPath:"none"},34.04)
+		tl.set(task,{clipPath:`inset(0 ${edge})`,borderRadius:0},open)
+		tl.set(task,{clipPath:"none",borderRadius:rowRadius},34.04)
 		up(".t9 .undo",open+.4)
 		tl.to(el(".t9 .undo .ss-kbd"),{scale:1.09,duration:.3,repeat:1,yoyo:true},31.95)
 		for(const [i,key] of [...root.querySelectorAll(".t9 .undo kbd")].entries()){
@@ -1088,9 +1090,9 @@ for(const side of ["prior","revised"]){
 		kidsIn(at)
 	}
 	// A row inside a ring is clipped to the ring's inner edge, so its fill never crosses the border; the last row in a
-	// ring also takes the ring's lower corners.
-	const inRing=(at,last)=>tl.set(task,{clipPath:last?`inset(0 ${inset} ${inset} round 0 0 ${radius}px ${radius}px)`:`inset(0 ${inset})`},at)
-	const outOfRing=at=>tl.set(task,{clipPath:"none"},at)
+	// ring also takes the ring's lower corners. Its own corners go square while it is nested.
+	const inRing=(at,last)=>tl.set(task,{clipPath:last?`inset(0 ${inset} ${inset} round 0 0 ${radius}px ${radius}px)`:`inset(0 ${inset})`,borderRadius:0},at)
+	const outOfRing=at=>tl.set(task,{clipPath:"none",borderRadius:rowRadius},at)
 	tl.set(task,{zIndex:6},nest)
 	grabAt(nest)
 	reveal(nest+1.15)
