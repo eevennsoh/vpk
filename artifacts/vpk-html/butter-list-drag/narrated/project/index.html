@@ -695,18 +695,16 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .status{font:490 28px/36px Geist;letter-spacing:-.4px;height:43px;border-radius:8px;padding:0 16px;margin-right:16px;background:var(--neutral-rest);color:var(--neutral-muted)}
 /* The status sits in a fixed column, so every row lines up like a table: the earlier List's lifted row keeps it, the
    update fades it with the drag. Each status reads as the List's dropdown: its category icon, the name and a chevron. */
-#board .meta{display:grid;grid-template-columns:212px 128px;column-gap:16px;align-items:center;justify-items:start;flex:none;margin:0 14px 0 24px}
+#board .meta{display:grid;grid-template-columns:128px 212px;column-gap:16px;align-items:center;justify-items:start;flex:none;margin:0 14px 0 24px}
 #board .meta .status{margin-right:0;display:inline-flex;align-items:center;gap:9px;padding:0 10px 0 11px;box-shadow:inset 0 0 0 2px var(--neutral-border);white-space:nowrap}
 #board .status svg{flex:none;width:22px;height:22px}
 #board .status .chevron{width:20px;height:20px;margin-left:2px}
 #board .status[data-status=progress]{background:var(--collection-software);color:var(--accent-navy);box-shadow:none}
 #board .status[data-status=review]{background:var(--accent-purple);color:var(--neutral-ink);box-shadow:none}
-/* Priority, the second column: the List's chevron glyph in its level's colour, then the level. */
+/* Priority, the first column: the List's chevron glyph for its level (in the reader's ink, told apart by shape), then the level. */
 #board .priority{display:inline-flex;align-items:center;gap:8px;color:var(--neutral-muted);font:490 26px/36px Geist;letter-spacing:-.3px;white-space:nowrap}
 #board .priority svg{flex:none;width:24px;height:24px}
-#board .priority[data-priority=high] svg{color:var(--accent-red)}
-#board .priority[data-priority=medium] svg{color:var(--syntax-literal)}
-#board .priority[data-priority=low] svg{color:var(--accent-navy)}
+#board .priority svg{color:var(--neutral-ink)}
 
 #board .shortcut{color:var(--neutral-ink);position:absolute;right:14px;top:2px;gap:10px;opacity:0;font:480 28px/44px Geist}
 #board .ss-kbd{gap:5px}
@@ -773,7 +771,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .hand .point svg{width:38px;height:38px}
 .compact #board .t9 .summary {flex:none;width:140px}
 .compact #board .t9 .meta {margin-left:auto}
-.compact #board .meta{grid-template-columns:84px 50px;column-gap:4px;margin:0 0 0 6px}
+.compact #board .meta{grid-template-columns:56px 80px;column-gap:4px;margin:0 0 0 6px}
 .compact #board .priority{gap:2px;font:470 10px/14px Geist;letter-spacing:0}
 .compact #board .priority svg{width:10px;height:10px}
 .compact #board .meta .status{margin-right:0;gap:3px;padding:0 4px;box-shadow:inset 0 0 0 1px var(--neutral-border)}
@@ -854,7 +852,7 @@ for(const status of document.querySelectorAll("#board .ticket .status")){
 	const meta=document.createElement("span")
 	meta.className="meta"
 	status.replaceWith(meta)
-	meta.append(status,priority)
+	meta.append(priority,status)
 }
 for(const side of ["prior","revised"]){
 	const root=document.querySelector("."+side)
