@@ -1174,6 +1174,9 @@ for(const side of ["prior","revised"]){
 			tl.to(task,{scale:1,boxShadow:shadow(0,0,"00"),duration:.29},at+.6)
 			tl.to(target,{opacity:0,duration:.19},at+.71)
 			tl.to(task,{y:row(k)-y,opacity:0,duration:.31,ease:"power2.inOut"},at+.84)
+			hide(".t9 .cancel",at+.88)
+			// The box opens empty, as in the hover chapter: its relationship only rises in once the box is showing.
+			tl.set([box.querySelector(".relationship"),box.querySelector(".arrow"),box.querySelector(".relationship .issue:last-child")],{opacity:0},at)
 			tl.to(box,{opacity:1,duration:.15},at+.86)
 			tl.fromTo(box.querySelector(".relationship"),{opacity:0,y:9},{opacity:1,y:0,duration:.36,immediateRender:false},at+1.11)
 			tl.fromTo(box.querySelector(".arrow"),{x:-10,opacity:0},{x:0,opacity:1,duration:.35,immediateRender:false},at+1.29)
@@ -1185,6 +1188,7 @@ for(const side of ["prior","revised"]){
 			tl.to(target,{y:pitch,duration:.4,ease:"power2.inOut"},at+.1)
 			tl.set(task,{y:-(3-k)*pitch,...lift},at+.1)
 			tl.to(task,{opacity:1,duration:.15},at+.1)
+			tl.set(el(".t9 .cancel"),{opacity:1},at+.1)
 		}
 		const toParent=preview(parentRow,"R1S-2",el(".t2 .identity .issue .task"))
 		const toZone=preview(zoneRow,"R1S-15",el(".t15 .identity .issue .task"))
