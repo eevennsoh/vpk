@@ -1,4 +1,4 @@
-import {readFileSync} from "node:fs"
+import {existsSync,readFileSync} from "node:fs"
 import {join} from "node:path"
 import {gzipSync} from "node:zlib"
 import {buildStory} from "../../../../.agents/skills/vpk-html/scripts/story/build-story.mjs"
@@ -32,7 +32,6 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	const app=document.querySelector('[data-vpk-story]')
 	const player=window.__vpkStoryPlayer
 	const stage=document.querySelector("#story-hero")
-	const original=stage.querySelector("[data-vpk-figure]")
 	const theater=()=>app.dataset.storyMode==="theater"
 	const frame=document.createElement("iframe")
 	frame.className="hf-walkthrough"
@@ -74,14 +73,6 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 		frameSource=source
 		fit()
 	})
-	const cues=[[0,1.8],[14,5.4],[24,7.3],[32,9.9],[39,11.64]]
-	original.addEventListener("vpk:figure-seek",e=>{
-		const t=Math.min(39,e.detail.time)
-		if(theater())frame.contentWindow.showFrame?.(t)
-		const i=Math.min(3,cues.findLastIndex(([at])=>at<=t))
-		const [a,x]=cues[i], [b,y]=cues[i+1]
-		e.detail.time=x+(y-x)*(t-a)/(b-a)
-	},true)
 	const audio=soundtrack?new Audio(soundtrack):null
 	if(audio){
 		audio.hidden=true
@@ -152,14 +143,19 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 }
 
 const sound=process.argv.includes("--silent")?null:"data:audio/mpeg;base64,"+data("project/assets/web.mp3")
-const steps=story.steps.map((s,i)=>({...s,time:[0,14,24,32][i]}))
+// Where each chapter starts in the 39-second film (Video view). Page and Slides loop each chapter's own beat (chapters.js).
+export const filmTimes={lift:0,escape:9,direction:10.5,hover:14,drop:24,undo:32}
+const steps=story.steps.map(s=>({...s,time:filmTimes[s.id]}))
 const states=steps.map(({id,title,description,time})=>({id,title,description,time,phase:id}))
-const thumbs=["","dark-"].flatMap(prefix=>[9,19,27,36].map((n,i)=>`
+// Slide and context thumbnails: a still of each chapter's illustration, light and dark (stills.mjs renders them).
+const thumbs=["","dark-"].flatMap(prefix=>steps.map(({id},i)=>{
+	const file="assets/"+prefix+id+".webp"
+	return existsSync(join(import.meta.dirname,file))?`
 	${prefix?'[data-theme="dark"] ':""}:is([data-story-slide-index="${i}"] .story-slide-image,[data-story-context-index="${i}"] .story-context-thumb){
-		background-image:url("data:image/webp;base64,${data("assets/"+prefix+n+".webp")}")!important;
+		background-image:url("data:image/webp;base64,${data(file)}")!important;
 		background-origin:content-box!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important
 	}
-`)).join("")
+`:""})).join("")
 export function narratedPlayer(standalone=false){
 const args=JSON.stringify([gzipSync(Buffer.from(film)).toString("base64"),sound,[inlineIcon("volume-high"),inlineIcon("volume-muted")],standalone]).replaceAll("<","\\u003c")
 return {

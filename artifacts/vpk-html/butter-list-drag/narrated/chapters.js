@@ -1,7 +1,10 @@
 function chapters(app,player,frame,stage,theater){
 	const {timelineIcons}=JSON.parse(document.querySelector("[data-story-player-model]").textContent)
+	// Each chapter's loop in the film: [start, end, still shown under reduced motion], in story order.
 	const beats=[
-		[4.3,13.55,9.2],
+		[4.3,10.4,8.6],
+		[7.2,13.55,12.62],
+		[9.9,14.62,12.2],
 		[11.95,21.8,18],
 		[21.7,29.7,27],
 		[31,38.5,35.25]

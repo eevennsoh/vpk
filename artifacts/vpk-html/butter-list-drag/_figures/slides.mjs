@@ -3,6 +3,7 @@ import {inlineIcon} from "../../../../.agents/skills/vpk-html/scripts/icons.mjs"
 function mount(left,right){
 	const root=document.querySelector("[data-vpk-story]")
 	const story=window.__vpkStory
+	const player=window.__vpkStoryPlayer
 	const track=root.querySelector(".story-slide-carousel")
 	const opening=root.querySelector(".butter-opening")
 	const chapters=[...track.querySelectorAll("[data-story-slide-index]")]
@@ -63,6 +64,7 @@ function mount(left,right){
 	function showCover(){
 		const restoreFocus=root.querySelector(".story-layout").contains(document.activeElement)
 		root.setAttribute("data-cover","")
+		player.pause()
 		if(restoreFocus)cover.focus({preventScroll:true})
 		opening.scrollTop=0
 		requestAnimationFrame(()=>{

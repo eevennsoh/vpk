@@ -1,36 +1,18 @@
-// The story's figure: one real Before / After recording per chapter (recordings/<id>.mp4, from record.mjs and
-// compose.mjs), embedded as data URIs. It is a story-player figure: each chapter starts where the previous clip ends,
-// so the chapter timeline, Slides and Video run through the six recordings, and a still from each clip is its
-// thumbnail. Selecting a chapter restarts its clip, which then loops on its own while on screen; reduced motion
-// starts it paused.
-import {execFileSync} from "node:child_process"
+// The production recordings behind each chapter's illustration: one real Before / After take per chapter
+// (recordings/<id>.mp4, from record.mjs and compose.mjs), embedded as data URIs. The figure heading carries an
+// Illustration / Recording toggle; the choice holds across chapters. The deck is also the story player's figure
+// element (the drawn film in ../narrated draws over it), so it sizes the stage in both views. A recording plays only
+// in the Recording view, for the selected chapter, while on screen; reduced motion starts it paused.
 import {readFileSync} from "node:fs"
 import path from "node:path"
-import {frameLoopSource} from "../../../../.agents/skills/vpk-html/scripts/anatomy/runtime.mjs"
 
-const labels={lift:"Lift",escape:"Esc",direction:"Direction",hover:"Hover",drop:"Drop",undo:"Undo"}
+export const FIGURE_VIEWS='<div class="figure-view" role="group" aria-label="Figure view"><button type="button" data-figure-choice="illustration" aria-pressed="true">Illustration</button><button type="button" data-figure-choice="recording" aria-pressed="false">Recording</button></div>'
 
-const probe=file=>Number(execFileSync("ffprobe",["-v","error","-show_entries","format=duration","-of","csv=p=0",file]).toString())
-const still=(file,at)=>execFileSync("ffmpeg",["-v","error","-ss",String(at),"-i",file,"-frames:v","1","-vf","scale=480:-2","-q:v","5","-f","image2","-c:v","mjpeg","pipe:1"]).toString("base64")
-
-export function clipDeck(steps,dir=path.resolve(import.meta.dirname,"../recordings")){
-	let start=0
-	const clips=steps.map(({id,title})=>{
-		const file=path.join(dir,id+".mp4")
-		const duration=Math.round(probe(file)*100)/100
-		const clip={id,title,label:labels[id]??title,start,duration,
-			src:"data:video/mp4;base64,"+readFileSync(file).toString("base64"),
-			poster:"data:image/jpeg;base64,"+still(file,duration*.62)}
-		start+=duration
-		return clip
-	})
-	const timed=steps.map((step,index)=>({...step,time:clips[index].start}))
+export function clipDeck(steps,figure,dir=path.resolve(import.meta.dirname,"../recordings")){
+	const clips=steps.map(({id,title})=>({id,title,src:"data:video/mp4;base64,"+readFileSync(path.join(dir,id+".mp4")).toString("base64")}))
 	return {
-		steps:timed,
-		player:{figure:"clips",duration:start,playbackRate:1,states:timed.map(({id,title,description,time})=>({id,title,description,time,phase:id}))},
-		// The frame loop the story player runs on; an anatomy hero would otherwise bring it.
-		prelude:[`<script data-story-frame-loop>(() => {\n${frameLoopSource()}\ngetFrameLoop(self);\n})();</script>`],
-		hero:'<div class="clip-deck" data-vpk-figure="clips" data-hero-time="0"><svg class="clip-poster" viewBox="0 0 1142 912" aria-hidden="true"><image width="1142" height="912"/></svg></div>',
+		hero:'<div class="clip-deck" data-vpk-figure="'+figure+'" data-hero-time="0"><svg aria-hidden="true" viewBox="0 0 1 1"></svg></div>',
+		appearance:FIGURE_VIEWS,
 		css,
 		script:{attributes:"data-list-clips",code:"document.addEventListener('DOMContentLoaded',()=>("+mount.toString()+")("+JSON.stringify(clips)+"))"},
 	}
@@ -38,31 +20,26 @@ export function clipDeck(steps,dir=path.resolve(import.meta.dirname,"../recordin
 
 function mount(clips){
 	const root=document.querySelector("[data-vpk-story]")
-	const deck=document.querySelector(".clip-deck")
-	const poster=deck.querySelector(".clip-poster image")
+	const deck=root.querySelector(".clip-deck")
+	const views=[...root.querySelectorAll("[data-figure-choice]")]
 	const motion=matchMedia("(prefers-reduced-motion: reduce)")
-	const menu=document.createElement("nav")
-	menu.setAttribute("aria-label","Choose a comparison")
-	deck.append(menu)
 	let current=0
 	let visible=false
-	const players=clips.map(({id,title,label,src},index)=>{
-		const choice=document.createElement("button")
-		choice.type="button"
-		choice.textContent=label
-		choice.onclick=()=>window.__vpkStory.select(index)
-		menu.append(choice)
+	let view="illustration"
+	root.dataset.figureView=view
+	const shown=()=>view==="recording"&&root.dataset.storyMode!=="theater"&&!root.hasAttribute("data-cover")
+	const players=clips.map(({id,title,src})=>{
 		const panel=document.createElement("section")
 		panel.hidden=true
 		panel.dataset.clip=id
-		panel.setAttribute("aria-label",title)
+		panel.setAttribute("aria-label","Recording. "+title)
 		const video=document.createElement("video")
 		video.muted=true
 		video.loop=true
 		video.playsInline=true
-		video.preload=index===0?"auto":"metadata"
+		video.preload="metadata"
 		video.src=src
-		video.setAttribute("aria-label","Before and after. "+title)
+		video.setAttribute("aria-label","Before and after recording. "+title)
 		video.ondblclick=()=>video.requestFullscreen?.()
 		const controls=document.createElement("div")
 		controls.className="list-loop"
@@ -70,7 +47,7 @@ function mount(clips){
 		button.type="button"
 		const range=document.createElement("input")
 		range.type="range"
-		range.setAttribute("aria-label",label+" progress")
+		range.setAttribute("aria-label","Recording progress")
 		range.min="0"
 		range.step="0.01"
 		range.value="0"
@@ -93,13 +70,13 @@ function mount(clips){
 			if(!video.paused)frame=requestAnimationFrame(update)
 		}
 		const sync=()=>{
-			if(playing&&!scrubbing&&visible&&!panel.hidden&&!document.hidden)video.play().catch(()=>{if(!panel.hidden&&!scrubbing)playing=false})
+			if(playing&&!scrubbing&&visible&&shown()&&!panel.hidden&&!document.hidden)video.play().catch(()=>{if(!panel.hidden&&!scrubbing)playing=false})
 			else video.pause()
 		}
 		const paint=()=>{
 			cancelAnimationFrame(frame)
 			button.textContent=video.paused?"▶":"Ⅱ"
-			button.setAttribute("aria-label",(video.paused?"Play ":"Pause ")+label)
+			button.setAttribute("aria-label",(video.paused?"Play ":"Pause ")+"recording")
 			update()
 		}
 		video.onplay=video.onpause=video.onloadedmetadata=paint
@@ -108,53 +85,57 @@ function mount(clips){
 		range.onpointerdown=e=>{scrubbing=true;range.setPointerCapture(e.pointerId);sync()}
 		range.oninput=()=>{video.currentTime=range.valueAsNumber}
 		range.onlostpointercapture=()=>{scrubbing=false;sync()}
-		choice.setAttribute("aria-controls",panel.id="clip-"+id)
 		motion.addEventListener("change",()=>{playing=!motion.matches;sync()})
 		paint()
-		return {panel,choice,sync,video}
+		return {panel,sync,video}
 	})
 	function select(index){
 		if(index!==current)players[index].video.currentTime=0
 		current=index
-		poster.setAttribute("href",clips[index].poster)
-		players.forEach(({panel,choice,sync,video},i)=>{
+		players.forEach(({panel,sync,video},i)=>{
 			panel.hidden=i!==index
-			if(i===index)video.preload="auto"
-			choice.setAttribute("aria-pressed",String(i===index))
+			if(i===index&&view==="recording")video.preload="auto"
 			sync()
 		})
 	}
-	// The story player's clock: the chapter is the clip it falls in; inside a clip (scrubbing the timeline or playing
-	// the Video view) the clip follows the clock, correcting only drift so the video keeps decoding smoothly.
-	deck.addEventListener("vpk:figure-seek",e=>{
-		const time=e.detail.time
-		const index=Math.max(0,clips.findLastIndex(clip=>clip.start<=time+1e-5))
-		select(index)
-		const local=time-clips[index].start
-		const {video}=players[index]
-		if(local>.05&&Math.abs(video.currentTime-local)>.25)video.currentTime=Math.min(local,clips[index].duration-.05)
-		deck.dataset.heroTime=String(time)
-	})
+	function choose(next){
+		view=next
+		root.dataset.figureView=view
+		for(const button of views)button.setAttribute("aria-pressed",String(button.dataset.figureChoice===view))
+		if(view==="recording")players[current].video.currentTime=0
+		select(current)
+	}
+	for(const button of views)button.onclick=()=>choose(button.dataset.figureChoice)
+	// The story player drives this element as its figure; the drawn film reads the clock, the deck only follows chapters.
+	deck.addEventListener("vpk:figure-seek",e=>{deck.dataset.heroTime=String(e.detail.time)})
 	deck.addEventListener("vpk:figure-capture",e=>{e.detail.state={time:Number(deck.dataset.heroTime)}})
+	root.addEventListener("vpk:story-step",e=>select(e.detail.index))
+	root.addEventListener("vpk:story-mode",()=>select(current))
 	new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;select(current)},{threshold:.15}).observe(deck)
 	document.addEventListener("visibilitychange",()=>select(current))
-	select(0)
+	select(window.__vpkStory.getState().index)
 }
 
 const css=`
-.clip-deck .clip-poster{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
-.story-thumb-svg.clip-poster image{inline-size:100%;block-size:100%}
-.clip-deck{position:relative;width:100%;min-width:0;display:grid;gap:var(--space-14);align-self:center}
-.clip-deck nav{display:flex;flex-wrap:wrap;gap:var(--space-4);justify-content:center}
-.clip-deck nav button{padding:var(--space-8) var(--space-12);border:none;background:transparent;color:var(--muted-text);border-radius:var(--radius-tooltip);cursor:pointer;font:var(--weight-medium) var(--size-body) var(--font-body)}
-@media(hover:hover){.clip-deck nav button:hover{background:var(--neutral-hover);color:var(--neutral-ink)}}
-.clip-deck nav button[aria-pressed=true]{background:var(--neutral-selected);color:var(--neutral-ink)}
-.clip-deck nav button:enabled:active{background:var(--neutral-pressed)}
+.clip-deck{width:100%;min-width:0;display:grid}
+.clip-deck>svg{display:none}
 .clip-deck video{display:block;width:100%;aspect-ratio:1142/912;max-height:calc(100svh - 260px);object-fit:contain;border-radius:var(--radius-popover)}
-.clip-deck section[hidden],body[data-vpk-layout="story"] .story-step-time,body[data-vpk-layout="story"] .story-video{display:none!important}
-body[data-vpk-layout="story"] .clip-deck .list-loop{display:flex}
+.clip-deck section{display:grid;gap:var(--space-14)}
+.clip-deck section[hidden]{display:none}
 .clip-deck .list-loop span{min-width:98px}
 .clip-deck :focus-visible{outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
-body[data-vpk-layout="story"] [data-story-mode="theater"] .story-figure #story-hero{display:grid!important;align-items:center}
-@media(max-width:1023px){.clip-deck{gap:var(--space-4)}.clip-deck video{max-height:31svh}.clip-deck nav button{font-size:var(--size-small);padding:var(--space-8)}.clip-deck .list-loop{margin-top:0}}
+body #content[data-figure-view="illustration"] .clip-deck .list-loop{display:none!important}
+body #content[data-figure-view="recording"]:not([data-story-mode="theater"]) #story-hero .clip-deck{visibility:visible}
+body #content[data-figure-view="recording"]:not([data-story-mode="theater"]) .hf-walkthrough{visibility:hidden}
+body #content[data-figure-view="recording"] #story-hero+.list-loop{display:none!important}
+.figure-view{display:inline-flex;gap:var(--space-2);padding:var(--space-2);border-radius:var(--radius-tooltip);background:var(--neutral-rest)}
+.figure-view button{padding:var(--space-4) var(--space-12);border:none;background:transparent;color:var(--muted-text);border-radius:var(--radius-tooltip);cursor:pointer;font:var(--weight-medium) var(--size-small)/var(--line-20) var(--font-body)}
+@media(hover:hover){.figure-view button:hover{background:var(--neutral-hover);color:var(--neutral-ink)}}
+.figure-view button[aria-pressed=true]{background:var(--neutral-selected);color:var(--neutral-ink)}
+.figure-view button:enabled:active{background:var(--neutral-pressed)}
+.figure-view :focus-visible{outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
+body #content[data-story-mode="theater"] .figure-view{display:none}
+/* Slides pins the figure heading over the stage's top edge; keep it off the recording's label bar. */
+body #content[data-story-mode="carousel"] .clip-deck{padding-block-start:var(--space-32)}
+@media(max-width:1023px){.clip-deck video{max-height:31svh}.clip-deck section{gap:var(--space-4)}}
 `
