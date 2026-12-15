@@ -146,8 +146,12 @@ body[data-vpk-layout="story"] .figure-view button:focus-visible{outline:none;box
 /* Centred over the figure in every reading mode (Slides pins the heading over the stage's top edge). */
 body[data-vpk-layout="story"] .story-stage-heading:has(> .figure-view){justify-content:center}
 body[data-vpk-layout="story"] .story-figure .story-stage-heading:has(> .figure-view){inset-inline:0;margin-inline:auto;inline-size:fit-content}
+/* Room between the figure's edge and the toggle: on wide screens the kit pins the heading 8px in, so it moves to the
+figure's own 18px padding; narrower screens stack it in flow, 12px below the bar. */
+@media(min-width:1024px){body[data-vpk-layout="story"] .story-figure .story-stage-heading:has(> .figure-view){inset-block-start:var(--space-18)}}
+@media(max-width:1023px){body[data-vpk-layout="story"] .story-stage-heading:has(> .figure-view){margin-block-start:var(--space-6)}}
 body #content[data-story-mode="theater"] .figure-view{display:none}
 /* Slides pins the figure heading over the stage's top edge; keep it off the recording's label bar. */
-body #content[data-story-mode="carousel"] .clip-deck{padding-block-start:var(--space-32)}
+body #content[data-story-mode="carousel"] .clip-deck{padding-block-start:var(--space-42)}
 @media(max-width:1023px){.clip-deck video{max-height:31svh}.clip-deck section{gap:var(--space-4)}}
 `
