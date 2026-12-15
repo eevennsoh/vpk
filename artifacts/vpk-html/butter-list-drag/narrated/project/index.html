@@ -676,6 +676,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .handle svg{width:28px;height:28px}
 /* The first column belongs to a parent's expand chevron; a row's drag grip sits in the gutter outside the row. */
 #board :is(.ticket:not(.t14) .handle,.gutter-grip){position:absolute;left:-42px;top:50%;margin-top:-18px}
+/* Out of the row grid, so top:50% centres it on the whole row rather than the grid line a trailing cell lands on. */
+#board .ss-row>.gutter-grip{grid-row:auto;grid-column:auto;align-self:auto;justify-self:auto}
 #board .gutter-grip{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
 #board .gutter-grip svg{width:28px;height:28px}
 #board .identity,#board .issue,#board .relationship,#board .shortcut{display:flex;align-items:center}

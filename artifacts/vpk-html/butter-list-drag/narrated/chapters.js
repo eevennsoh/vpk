@@ -8,7 +8,7 @@ function chapters(app,player,frame,stage,theater){
 		{cuts:[[40,45.4]],still:43.3},
 		{cuts:[[46,51.8]],still:48.6},
 		{cuts:[[53,61]],still:56.9},
-		{cuts:[[11.95,21.8]],still:18},
+		{cuts:[[11.95,17.7]],still:16.8},
 		{cuts:[[4.3,8.2],[10.5,12.4],[12.9,16.8],[23.4,29.7]],still:27},
 		{cuts:[[31,38.5]],still:35.25}
 	]
