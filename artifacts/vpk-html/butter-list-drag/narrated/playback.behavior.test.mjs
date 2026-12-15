@@ -346,8 +346,8 @@ test("the comparison and its destinations follow the reader palette in both them
 				const result=[
 					[styles(".revised .t15").backgroundColor,color("ill-tone1")],
 					[styles(".t9 .task").backgroundColor,color("ill-accent")],
-					[styles(".t15 .status").backgroundColor,color("accent-soft-strong")],
-					[styles(".t15 .status").color,color("neutral-ink")],
+					[styles(".t15 .status").backgroundColor,color("neutral-rest")],
+					[styles(".t15 .status").color,color("neutral-muted")],
 					[styles(".t2 .status").backgroundColor,color("neutral-rest")],
 					[styles(".destination .task").backgroundColor,color("ill-accent")],
 					[styles(".destination .epic").color,color("neutral-muted")],
