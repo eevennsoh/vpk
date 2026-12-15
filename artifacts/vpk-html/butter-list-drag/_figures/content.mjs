@@ -6,7 +6,7 @@ const comment = id => loom+"?replyToComment=00000000-0b94-8000-8000-0000000"+id
 const ideas = "https://www.loom.com/share/977d4fda09e04c90b483ddb003bb859b"
 // Where each chapter starts in the 47-second Video view (the film's beats in story order, __timelines.video in
 // narrated/project/index.html). Page and Slides loop each chapter's own beat (narrated/chapters.js).
-export const filmTimes = { lift: 0, escape: 9, direction: 10.5, hover: 14, drop: 24, undo: 40 }
+export const filmTimes = { lift: 0, escape: 9, hover: 14, drop: 24, undo: 40 }
 export const story = {
 	eyebrow: "Project Butter / List",
 	title: "List drag, before and after",
@@ -14,9 +14,10 @@ export const story = {
 	readingHint: "Each chapter plays the same drag recorded in both versions of the prototype: the earlier List on top, the update below. Esc cancels a drag. ⌘Z undoes a drop.",
 	steps: [
 		{
-			id: "lift", title: "The title gets room to move",
-			description: "The lifted row keeps the key and title and lets the other columns go.",
-			body: "Before, the lifted row carried every column, so its title stayed cut short. Now the status, assignee, dates and labels fade out and R1S-9 keeps only what you need to place it.",
+			// The lift and the carry up and back down are one chapter: it plays the carry's beat and recording.
+			id: "lift", clip: "direction", title: "The title gets room to move",
+			description: "The lifted row keeps the key and full title, and holds it still as you carry it up and back down.",
+			body: "Before, the lifted row carried every column, so its title stayed cut short whichever way it moved. Now the priority and status fade out, R1S-9’s full title appears once as you pick it up, and it stays still while you carry the row up and back down.",
 			quote: {
 				author: "Ee Venn Soh", href: loom+"?t=41", source: "Walkthrough",
 				text: "keeping the key information like the work item key and the work item label, keeping them visible.",
@@ -32,16 +33,6 @@ export const story = {
 				text: "people could hit on the escape key to escape from the drag state if they need to.",
 			},
 			href: repo+"94cc7d9cddce929cb8cc19d09b5c32df55f8849d"+list+"list-row-drag.ts", source: "Before · jira/butter/main",
-		},
-		{
-			id: "direction", title: "The title holds still",
-			description: "The full title stays on the row as you carry it up and back down.",
-			body: "The earlier row slid with the same truncated title either way. Now the full title appears once when you pick up R1S-9 and stays still while you carry it up and back down.",
-			quote: {
-				author: "Ee Venn Soh", href: loom+"?t=79", source: "Walkthrough",
-				text: "given that list view has a certain flow from top to bottom or bottom to top",
-			},
-			href: loom+"?t=67", source: "Revealing the title",
 		},
 		{
 			id: "hover", title: "The parent stays closed",

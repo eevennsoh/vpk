@@ -19,7 +19,7 @@ after(async()=>browser?.close())
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
 // Chapter changes slide the figure out before the new chapter draws, so wait for that swap to finish.
 const swapped=async page=>{await settle(page);await page.waitForFunction(()=>!document.querySelector("#story-hero").getAnimations().length)}
-// The direction chapter (index 2) plays one cut from 46s of the film, so local 2.25 is film 48.25.
+// The first chapter (lift, index 0) plays the carry: one cut from 46s of the film, so local 2.25 is film 48.25.
 const directionAt225=48.25
 async function open(file,run,settings={}){
 	const page=await browser.newPage({viewport:{width:1440,height:900},colorScheme:"light",...settings})
@@ -178,7 +178,7 @@ test("an interrupted chapter jump resolves to the selected chapter and Video aud
 test("hidden cover resizes do no iframe work and visible breakpoint changes keep the paused chapter pose",options,async()=>{
 	await open(files[0],async page=>{
 		await mode(page,"page")
-		await page.evaluate(()=>window.__vpkStory.select(2,{animate:false}))
+		await page.evaluate(()=>window.__vpkStory.select(0,{animate:false}))
 		await swapped(page)
 		const pause=page.locator("#story-hero + .list-loop button")
 		await page.locator(".story-figure").hover({position:{x:24,y:24}})
@@ -196,7 +196,7 @@ test("hidden cover resizes do no iframe work and visible breakpoint changes keep
 			await settle(page)
 		}
 		assert.equal(await page.evaluate(()=>window.__frameChanges),0)
-		await page.locator("[data-story-slide-index='2']").click()
+		await page.locator("[data-story-slide-index='0']").click()
 		await swapped(page)
 		await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentDocument.querySelector("#root")?.classList.contains("compact"))
 		assert.equal(await page.locator("#story-hero + .list-loop input").inputValue(),"2.25")

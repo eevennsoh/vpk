@@ -1,5 +1,5 @@
 // The production recordings behind each chapter's illustration: one real Before / After take per chapter
-// (recordings/<id>.mp4, from record.mjs and compose.mjs), embedded as data URIs. The figure heading carries an
+// (recordings/<clip or id>.mp4, from record.mjs and compose.mjs), embedded as data URIs. The figure heading carries an
 // Illustration / Recording toggle; the choice holds across chapters. The deck is also the story player's figure
 // element (the drawn film in ../narrated draws over it), so it sizes the stage in both views. A recording plays only
 // in the Recording view, for the selected chapter, while on screen; reduced motion starts it paused.
@@ -9,7 +9,7 @@ import path from "node:path"
 export const FIGURE_VIEWS='<div class="figure-view" role="group" aria-label="Figure view"><button type="button" data-figure-choice="illustration" aria-pressed="true">Illustration</button><button type="button" data-figure-choice="recording" aria-pressed="false">Recording</button></div>'
 
 export function clipDeck(steps,figure,dir=path.resolve(import.meta.dirname,"../recordings")){
-	const clips=steps.map(({id,title})=>({id,title,src:"data:video/mp4;base64,"+readFileSync(path.join(dir,id+".mp4")).toString("base64")}))
+	const clips=steps.map(({id,clip=id,title})=>({id,title,src:"data:video/mp4;base64,"+readFileSync(path.join(dir,clip+".mp4")).toString("base64")}))
 	return {
 		hero:'<div class="clip-deck" data-vpk-figure="'+figure+'" data-hero-time="0"><svg aria-hidden="true" viewBox="0 0 1 1"></svg></div>',
 		appearance:FIGURE_VIEWS,

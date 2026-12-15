@@ -48,7 +48,7 @@ test("the cover keeps the reference type, exact chapter titles and decimal folio
 		assert.equal(await page.locator(".bo-grid .bo-tile").count(),4)
 		assert.equal(await page.locator(".bo-motion").count(),0)
 		assert.deepEqual(await page.locator(".bo-index .bo-title").allTextContents(),story.steps.map(step=>step.title))
-		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","1.3","1.4","2.1","2.2"])
+		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","1.3","2.1","2.2"])
 		const picker=page.locator("#story-chapters")
 		assert.deepEqual(await page.locator(".bo-chapter-group h2").allTextContents(),["I. Before you let go","II. After the drop"])
 		assert.deepEqual(await picker.locator("strong").allTextContents(),["Before you let go","After the drop"])
@@ -523,7 +523,7 @@ test("the figure opens on the illustration and its toggle swaps in each chapter'
 	await open(async page=>{
 		const root=page.locator("[data-vpk-story]")
 		const playing=()=>page.evaluate(()=>[...document.querySelectorAll(".clip-deck video")].map(video=>!video.paused))
-		await page.evaluate(()=>{window.__vpkStory.setMode("page");window.__vpkStory.select(3,{animate:false})})
+		await page.evaluate(()=>{window.__vpkStory.setMode("page");window.__vpkStory.select(2,{animate:false})})
 		await page.locator("#hover").scrollIntoViewIfNeeded()
 		assert.equal(await root.getAttribute("data-figure-view"),"illustration")
 		assert.equal(await page.locator(".hf-walkthrough").evaluate(frame=>getComputedStyle(frame).visibility),"visible")
@@ -534,9 +534,9 @@ test("the figure opens on the illustration and its toggle swaps in each chapter'
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"]').hidden)
 		assert.equal(await page.locator('.clip-deck section[data-clip="hover"]').evaluate(panel=>getComputedStyle(panel.closest(".clip-deck")).visibility),"visible")
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"] video').paused)
-		await page.evaluate(()=>window.__vpkStory.select(5,{animate:false}))
+		await page.evaluate(()=>window.__vpkStory.select(4,{animate:false}))
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="undo"] video').paused)
-		assert.deepEqual(await playing(),[false,false,false,false,false,true])
+		assert.deepEqual(await playing(),[false,false,false,false,true])
 		await page.locator('[data-figure-choice="illustration"]').click()
 		assert.ok((await playing()).every(on=>!on))
 	})
@@ -572,11 +572,11 @@ test("a chapter change slides the figure with the reading direction: vertical in
 		check(await watch(page,'document.querySelector("#escape").scrollIntoView({block:"start"})'),"escape","y",1)
 		await page.waitForTimeout(300)
 		check(await watch(page,'document.querySelector("#lift").scrollIntoView({block:"start"})'),"lift","y",-1)
-		await page.evaluate(()=>{window.__vpkStory.setMode("carousel");window.__vpkStory.select(2,{animate:false})})
+		await page.evaluate(()=>{window.__vpkStory.setMode("carousel");window.__vpkStory.select(1,{animate:false})})
 		await page.waitForTimeout(700)
-		check(await watch(page,"window.__vpkStory.select(3)"),"hover","x",1)
+		check(await watch(page,"window.__vpkStory.select(2)"),"hover","x",1)
 		await page.waitForTimeout(300)
-		check(await watch(page,"window.__vpkStory.select(2)"),"direction","x",-1)
+		check(await watch(page,"window.__vpkStory.select(1)"),"escape","x",-1)
 	})
 	await open(async page=>{
 		await page.evaluate(()=>{window.__vpkStory.setMode("page");document.querySelector("#lift").scrollIntoView({block:"start"})})
@@ -604,7 +604,7 @@ test("every chapter has its own illustration beat and recording",async()=>{
 	// Drop plays its own beat (53 to 69 s of the film) from the grab through the release on R1S-14 (61.9 s).
 	const drop=beats[story.steps.findIndex(step=>step.id==="drop")]
 	assert.ok(drop.cuts[0][0]<=53&&drop.cuts.at(-1)[1]>61.9,JSON.stringify(drop))
-	const clips=story.steps.map(step=>readFileSync(new URL("../recordings/"+step.id+".mp4",import.meta.url)).toString("base64"))
+	const clips=story.steps.map(step=>readFileSync(new URL("../recordings/"+(step.clip||step.id)+".mp4",import.meta.url)).toString("base64"))
 	assert.equal(new Set(clips).size,clips.length)
 })
 

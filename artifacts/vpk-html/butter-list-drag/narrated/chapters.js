@@ -4,9 +4,8 @@ function chapters(app,player,frame,stage,theater){
 	// frame shown under reduced motion. A cut only joins the next where nothing moves between them, so the loop reads as
 	// one take. Drop plays its own beat: the whole drag from the grab, past R1S-2 and R1S-15, to the release on R1S-14.
 	const beats=[
-		{cuts:[[4.3,10.4]],still:8.6},
-		{cuts:[[40,45.4]],still:43.3},
 		{cuts:[[46,51.8]],still:48.6},
+		{cuts:[[40,45.4]],still:43.3},
 		{cuts:[[11.95,17.7]],still:16.8},
 		{cuts:[[53,69]],still:61.2},
 		{cuts:[[31,38.5]],still:35.25}
