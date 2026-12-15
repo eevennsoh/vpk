@@ -29,12 +29,14 @@ function streamChunks(chunks, options = {}) {
 		controller.emitTextDelta(chunk);
 	}
 	const classifierPayload = controller.finalizeBufferedAssistantText();
+	const deltas = parts.filter((part) => part.type === "text-delta").map((part) => part.delta);
 	return {
 		classifierPayload,
 		controller,
 		stored: controller.getAssistantText(),
 		unsuppressed: controller.getUnsuppressedAssistantText(),
-		wire: parts.filter((part) => part.type === "text-delta").map((part) => part.delta).join(""),
+		deltas,
+		wire: deltas.join(""),
 	};
 }
 
@@ -48,13 +50,15 @@ function assertStream(name, chunks, expectedWire, options) {
 
 const SPEC_FENCE = '```spec\n{"root":"card","elements":{"card":{"type":"Card","props":{"title":"Hi"}}}}\n```';
 const IMAGE_FENCE = '```image\n{"prompt":"A lighthouse at dusk"}\n```';
+const CHUNK_SEED = 7;
+const SEEDED_CHUNKINGS = 20;
 
 /**
  * `reply` as one chunk, one character at a time, every 2-way split and 20 pseudo-random chunkings
  * from a fixed seed, so the chunkings are the same on every run.
  */
 function chunkingsOf(reply) {
-	let seed = 7;
+	let seed = CHUNK_SEED;
 	const nextChunkLength = () => {
 		seed = (seed * 1103515245 + 12345) % 2147483648;
 		return 1 + (seed % 9);
@@ -63,7 +67,7 @@ function chunkingsOf(reply) {
 	for (let cut = 1; cut < reply.length; cut += 1) {
 		chunkings.push([reply.slice(0, cut), reply.slice(cut)]);
 	}
-	for (let run = 0; run < 20; run += 1) {
+	for (let run = 0; run < SEEDED_CHUNKINGS; run += 1) {
 		const chunks = [];
 		for (let start = 0; start < reply.length; ) {
 			const end = start + nextChunkLength();
@@ -161,6 +165,92 @@ test("however a reply with a hidden fence is chunked, the wire text is the same 
 });
 
 const T = "```";
+
+const REPLY_SEED = 0x5eed;
+// Generated segments have no internal blank lines. Their semantic paragraph contract is one blank
+// line between visible segments, even when removing hidden segments leaves more raw newlines.
+// Exact chunk-dependent wire whitespace remains covered by the compatibility tests below.
+const normalizeGeneratedParagraphs = (text) => text.replace(/\n{3,}/gu, "\n\n");
+
+function expectedVisibleParagraphs(segments) {
+	const paragraphs = segments.filter((segment) => segment.kind === "visible" || segment.kind === "code").map((segment) => segment.text);
+	return paragraphs.join("\n\n") + (segments.at(-1).open ? "\n\n" : "");
+}
+
+function splitOffsetsFor(chunks) {
+	let offset = 0;
+	return chunks.slice(0, -1).map((chunk) => {
+		offset += chunk.length;
+		return offset;
+	});
+}
+
+function assertLabeledStream({ reply, expected, hiddenPayloads }, chunks, details, canonicalize = (text) => text) {
+	assert.equal(chunks.join(""), reply, details);
+	const result = streamChunks(chunks);
+	for (const payload of hiddenPayloads) {
+		assert.ok(result.deltas.every((delta) => !delta.includes(payload)), `hidden payload ${payload} in a delta, ${details}`);
+		assert.ok(!result.wire.includes(payload), `hidden payload ${payload} in joined deltas, ${details}`);
+	}
+	let shown = "";
+	for (const [index, delta] of result.deltas.entries()) {
+		shown += delta;
+		assert.ok(expected.startsWith(canonicalize(shown)), `unexpected visible content after delta ${index}, ${details}`);
+	}
+	assert.equal(canonicalize(result.wire), expected, details);
+	assert.equal(result.stored, reply, details);
+	assert.equal(result.unsuppressed, reply, details);
+}
+
+test("a split after a media fence beside ordinary code preserves the visible paragraphs", () => {
+	const chunks = [`A\n\n${T}js\nx\n${T}\n\n${T}audio\nHIDDEN\n${T}\n`, "\nB"];
+	const { wire, stored } = streamChunks(chunks);
+	assert.equal(normalizeGeneratedParagraphs(wire), `A\n\n${T}js\nx\n${T}\n\nB`);
+	assert.equal(stored, chunks.join(""));
+});
+
+function generatedFenceReplies(seed) {
+	let state = seed;
+	function pick(values) {
+		state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+		return values[(state >>> 16) % values.length];
+	}
+	return Array.from({ length: 18 }, (_, index) => {
+		const media = index % 2 === 0 ? "image" : "audio";
+		const spec = {
+			kind: "spec",
+			payload: `SPEC_PAYLOAD_${index}`,
+			language: "spec",
+		};
+		const directMedia = {
+			kind: "media",
+			payload: `MEDIA_PAYLOAD_${index}`,
+			language: media,
+		};
+		const code = { kind: "code", text: `${T}${pick(["js", "sh", "text"])}\nrun_${index}\n${T}` };
+		const visible = { kind: "visible", text: pick(["Here is an example.", "Notes follow.", "See the output."]) };
+		const order = pick([[spec, code, directMedia], [code, directMedia, visible, spec], [directMedia, visible, spec, code]]);
+		const segments = [{ kind: "visible", text: `Example ${index}.` }, ...order, { kind: "visible", text: "Done." }];
+		const interrupted = index % 3 === 0;
+		if (interrupted) segments.push({ kind: "media", payload: `INTERRUPTED_PAYLOAD_${index}`, language: media, open: true });
+		const reply = segments.map((segment) => segment.text ?? `${T}${segment.language}\n${segment.payload}${segment.open ? "" : `\n${T}`}`).join("\n\n");
+		const expected = expectedVisibleParagraphs(segments);
+		return { reply, expected, hiddenPayloads: segments.flatMap((segment) => segment.payload ?? []), interrupted };
+	}).sort((first, second) => first.reply.length - second.reply.length);
+}
+
+for (const interrupted of [false, true]) {
+	const replyClass = interrupted ? "interrupted" : "complete";
+	test(`generated ${replyClass} labeled replies preserve visible paragraphs across sampled chunkings (reply seed ${REPLY_SEED}, chunk seed ${CHUNK_SEED})`, () => {
+		const fixtures = generatedFenceReplies(REPLY_SEED).filter((entry) => entry.interrupted === interrupted);
+		for (const fixture of fixtures) {
+			for (const chunks of chunkingsOf(fixture.reply)) {
+				const details = `reply seed ${REPLY_SEED}, chunk seed ${CHUNK_SEED}, shortest failing generated ${replyClass} reply in the bounded corpus ${JSON.stringify(fixture.reply)}, split offsets ${JSON.stringify(splitOffsetsFor(chunks))}`;
+				assertLabeledStream(fixture, chunks, details, normalizeGeneratedParagraphs);
+			}
+		}
+	});
+}
 
 /**
  * The wire text `36f992247` wrote for a reply with no hidden fence: each delta split on its own, so
@@ -524,14 +614,24 @@ test("a rerun writes a held opener that the text held after it already disproved
 	assert.equal(controller.getUnsuppressedAssistantText(), "B");
 });
 
-test("a media fence closed by backticks that go on to open a spec fence stays open, as in one chunk", () => {
+test("malformed media/spec adjacency keeps the media fence open across sampled chunkings", () => {
 	// The splitters remove spec fences first, so "```spec" after a media fence's body leaves that
 	// fence open. Before: the media fence went out as closed and the spec fence's text after it as
 	// text: wire 'A\n\nspec\n{"a":3}\n```\nB'.
 	for (const [middle, end] of [[`sunset${T}`, "spec"], [`sunset${T}S`, "pec"], [`sunset${T}sp`, "ec"]]) {
 		assertStream(middle, [`A\n${T}image\n`, middle, `${end}\n{"a":3}\n${T}\nB`], "A\n");
 	}
-	assertStream("one chunk", [`A\n${T}image\nsunset${T}spec\n{"a":3}\n${T}\nB`], "A\n");
+	// This minimized malformed fixture is outside the complete/interrupted generated grammar:
+	// a spec opener glued to the media body does not close that media block, so even B stays hidden.
+	const fixture = {
+		reply: `A\n${T}image\nsunset${T}spec\n{"a":3}\n${T}\nB`,
+		expected: "A\n",
+		hiddenPayloads: ["sunset", '{"a":3}'],
+	};
+	for (const chunks of chunkingsOf(fixture.reply)) {
+		const details = `minimized malformed media/spec fixture ${JSON.stringify(fixture.reply)}, chunk seed ${CHUNK_SEED}, split offsets ${JSON.stringify(splitOffsetsFor(chunks))}`;
+		assertLabeledStream(fixture, chunks, details);
+	}
 });
 
 test("a delta that closes a hidden fence is held as a possible classifier payload, as before", () => {
