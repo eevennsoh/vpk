@@ -8,7 +8,7 @@ function chapters(app,player,frame,stage,theater){
 		{cuts:[[40,45.4]],still:43.3},
 		{cuts:[[4.3,8.2],[10.5,12.4],[12.9,17.7]],still:16.8},
 		{cuts:[[53,69]],still:61.2},
-		{cuts:[[31,38.5]],still:35.25}
+		{cuts:[[31,36.5]],still:35.25}
 	]
 	const controls=document.createElement("div")
 	controls.className="list-loop"
