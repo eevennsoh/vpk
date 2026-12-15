@@ -690,7 +690,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .short .ss-text,#board .long .ss-text{display:inline}
 #board .t9 .short{max-width:305px}
 #board .status{font:490 28px/36px Geist;letter-spacing:-.4px;height:43px;border-radius:8px;padding:0 16px;margin-right:16px;background:var(--neutral-rest);color:var(--neutral-muted)}
-#board .t15 .status,#board .t22 .status{background:var(--neutral-pressed);color:var(--neutral-ink)}
+#board .t15 .status,#board .t22 .status,#board .nested .status{background:var(--neutral-pressed);color:var(--neutral-ink)}
 #board .shortcut{color:var(--neutral-ink);position:absolute;right:14px;top:2px;gap:10px;opacity:0;font:480 28px/44px Geist}
 #board .ss-kbd{gap:5px}
 #board .ss-kbd__key{color:var(--neutral-ink);font:500 31px/36px Geist;min-width:36px;height:36px;padding:0 7px;border-radius:6px;background:var(--neutral-lift);box-shadow:0 2px 0 var(--neutral-muted),inset 0 0 0 1px var(--neutral-border)}
@@ -1038,15 +1038,28 @@ for(const side of ["prior","revised"]){
 			tl.fromTo(box.querySelector(".relationship .issue:last-child"),{x:-14,opacity:0},{x:0,opacity:1,duration:.4,immediateRender:false},at+1.33)
 			tl.to(box,{opacity:0,duration:.12},until)
 		}
-		glimpse(preview(parentRow),parentRow,any+1.6,any+4)
-		// Moving on past R1S-2, the List reorders: R1S-2 takes the carried row's old slot and the row is lifted under the hand.
-		tl.set(parentRow,{y:-pitch},any+4.05)
-		tl.to(parentRow,{opacity:1,duration:.2},any+4.1)
-		tl.set(carried,{y:rowOf(parentRow),scale:1.005,boxShadow:shadow(7,18,"30")},any+4.05)
-		tl.to(carried,{opacity:1,duration:.15},any+4.1)
-		glimpse(preview(below),below,any+4.5,any+6.75)
-		tl.to(below,{opacity:1,duration:.2},any+6.85)
-		tl.to(parentRow,{y:0,duration:.3,ease:"power2.inOut"},any+6.75)
+		glimpse(preview(parentRow),parentRow,any+1.6,any+3.8)
+		// Letting go nests R1S-15 under R1S-2, which stays closed while it is carried over and shows its new child on the
+		// drop: R1S-2 takes the carried row's old slot and R1S-15 sits indented under it, so R1S-9 and the rows below hold still.
+		const child=fresh(el(".t21").cloneNode(true),parentRow.offsetTop)
+		child.classList.replace("t21","nested")
+		relabel(child.querySelector(".identity .issue"),"R1S-15",carried.querySelector(".identity .issue .task"))
+		child.querySelector(".summary .ss-text").textContent=carried.querySelector(".summary .short .ss-text")?.textContent||"Draft R1S infotainment sprint planning doc"
+		const childStatus=child.querySelector(".status"),carriedStatus=carried.querySelector(".status")
+		if(childStatus&&carriedStatus)childStatus.textContent=carriedStatus.textContent
+		child.style.opacity="0"
+		for(const part of child.querySelectorAll(".identity .issue,.summary"))part.style.transform="translateX("+indent+"px)"
+		items15.append(child)
+		change(".grab",".open",any+3.8)
+		tl.set(carried,{attr:{"data-carrying":"false"}},any+3.8)
+		tl.to(hand,{x:x+40,y:from+rowOf(parentRow)+.35*pitch,duration:.4,ease:"power2.out"},any+3.85)
+		tl.set(parentRow,{y:-pitch},any+3.8)
+		tl.to(parentRow,{opacity:1,duration:.2},any+3.8)
+		tl.fromTo(child,{opacity:0,y:-18,backgroundColor:paint("ui-preview")},{opacity:1,y:0,duration:.36,immediateRender:false},any+3.9)
+		tl.to(child,{backgroundColor:"rgba(0,0,0,0)",duration:.8},any+5.2)
+		// The loop resets for its next pass: the child leaves and R1S-2 returns to its slot as the row comes home.
+		tl.to(child,{opacity:0,duration:.2},any+6.8)
+		tl.to(parentRow,{y:0,duration:.3,ease:"power2.inOut"},any+6.85)
 	}else{
 		const ring=el(".family").cloneNode(true)
 		ring.style.cssText="top:"+parentRow.offsetTop+"px;height:"+(el(".family").offsetHeight-pitch)+"px"
