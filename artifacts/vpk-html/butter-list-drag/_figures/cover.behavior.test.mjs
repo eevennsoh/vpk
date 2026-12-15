@@ -594,10 +594,16 @@ test("a chapter change slides the figure with the reading direction: vertical in
 test("every chapter has its own illustration beat and recording",async()=>{
 	const {readFileSync}=await import("node:fs")
 	const source=readFileSync(new URL("../narrated/chapters.js",import.meta.url),"utf8")
-	const beats=JSON.parse(source.match(/const beats=(\[[\s\S]*?\n\t\])/)[1])
+	const beats=new Function("return "+source.match(/const beats=(\[[\s\S]*?\n\t\])/)[1])()
 	assert.equal(beats.length,story.steps.length)
-	const ordered=[...beats].sort((a,b)=>a[0]-b[0])
-	for(let i=1;i<ordered.length;i++)assert.ok(ordered[i][0]>=ordered[i-1][1]-.3,"illustration beats overlap: "+JSON.stringify([ordered[i-1],ordered[i]]))
+	// No two chapters loop the same cuts or rest on the same frame.
+	assert.equal(new Set(beats.map(beat=>JSON.stringify(beat.cuts))).size,beats.length)
+	const stills=beats.map(beat=>beat.still).sort((a,b)=>a-b)
+	for(let i=1;i<stills.length;i++)assert.ok(stills[i]-stills[i-1]>=1,"two chapters rest on nearly the same frame: "+stills)
+	for(const beat of beats)assert.ok(beat.cuts.some(([from,to])=>beat.still>=from&&beat.still<=to),"each still is inside its loop: "+JSON.stringify(beat))
+	// Drop plays the drag from the grab (7.19 s in the film) through the release (24.28 s).
+	const drop=beats[story.steps.findIndex(step=>step.id==="drop")]
+	assert.ok(drop.cuts[0][0]<7.19&&drop.cuts.at(-1)[1]>24.28,JSON.stringify(drop))
 	const clips=story.steps.map(step=>readFileSync(new URL("../recordings/"+step.id+".mp4",import.meta.url)).toString("base64"))
 	assert.equal(new Set(clips).size,clips.length)
 })

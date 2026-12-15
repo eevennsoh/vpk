@@ -1,13 +1,15 @@
 function chapters(app,player,frame,stage,theater){
 	const {timelineIcons}=JSON.parse(document.querySelector("[data-story-player-model]").textContent)
-	// Each chapter's loop in the film: [start, end, still shown under reduced motion], in story order.
+	// Each chapter's loop, in story order: the film cuts it plays back to back ([from, to] in film seconds) and the film
+	// frame shown under reduced motion. A cut only joins the next where nothing moves between them, so the loop reads as
+	// one take. Drop plays the whole drag (grab, carry, preview, release) and skips the film's holds.
 	const beats=[
-		[4.3,10.4,8.6],
-		[40,45.4,43.3],
-		[46,51.8,48.6],
-		[11.95,21.8,18],
-		[21.7,29.7,27],
-		[31,38.5,35.25]
+		{cuts:[[4.3,10.4]],still:8.6},
+		{cuts:[[40,45.4]],still:43.3},
+		{cuts:[[46,51.8]],still:48.6},
+		{cuts:[[11.95,21.8]],still:18},
+		{cuts:[[4.3,8.2],[10.5,12.4],[12.9,16.8],[23.4,29.7]],still:27},
+		{cuts:[[31,38.5]],still:35.25}
 	]
 	const controls=document.createElement("div")
 	controls.className="list-loop"
@@ -24,13 +26,24 @@ function chapters(app,player,frame,stage,theater){
 	stage.after(controls)
 	const motion=matchMedia("(prefers-reduced-motion: reduce)")
 	let visible=false,active=-1,scrubbing=false
-	const clips=beats.map(([start,end,still])=>({start,end,still,paused:motion.matches,position:motion.matches?still:start}))
+	// A clip keeps its own local clock (0 to the sum of its cuts); filmTime maps it onto the film.
+	const clips=beats.map(({cuts,still})=>{
+		const duration=cuts.reduce((sum,[from,to])=>sum+to-from,0)
+		let before=0
+		const local=cuts.reduce((found,[from,to])=>{const at=found??(still>=from&&still<=to?before+still-from:null);before+=to-from;return at},null)??0
+		return {cuts,duration,still:local,paused:motion.matches,position:motion.matches?local:0}
+	})
+	const filmTime=clip=>{
+		let left=clip.position
+		for(const [from,to] of clip.cuts){if(left<=to-from)return from+left;left-=to-from}
+		return clip.cuts.at(-1)[1]
+	}
 	const clock=n=>"0:"+String(Math.floor(n)).padStart(2,"0")
 	function draw(){
 		const clip=clips[active]
 		if(!clip||theater()||app.hasAttribute("data-cover"))return
-		const seconds=clip.position-clip.start
-		const duration=clip.end-clip.start
+		const seconds=clip.position
+		const duration=clip.duration
 		range.max=String(duration)
 		range.value=String(seconds)
 		range.style.setProperty("--played",seconds/duration*100+"%")
@@ -42,13 +55,13 @@ function chapters(app,player,frame,stage,theater){
 			button.innerHTML=timelineIcons[icon]
 			button.setAttribute("aria-label",clip.paused?"Play chapter":"Pause chapter")
 		}
-		frame.contentWindow.showFrame?.(clip.position)
+		frame.contentWindow.showFrame?.(filmTime(clip))
 	}
 	const clockBoard=window.vpkFrameLoop.register(stage,dt=>{
 		const clip=clips[active]
 		if(!clip||clip.paused||!visible||document.hidden||scrubbing||theater()||app.hasAttribute("data-cover"))return false
 		clip.position+=dt
-		if(clip.position>=clip.end)clip.position=clip.start
+		if(clip.position>=clip.duration)clip.position=0
 		draw()
 		return true
 	})
@@ -74,7 +87,7 @@ function chapters(app,player,frame,stage,theater){
 	}
 	button.onclick=()=>{const clip=clips[active];clip.paused=!clip.paused;refresh()}
 	range.onpointerdown=e=>{range.setPointerCapture(e.pointerId);scrubbing=true}
-	range.oninput=()=>{const clip=clips[active];clip.position=clip.start+Number(range.value);draw()}
+	range.oninput=()=>{const clip=clips[active];clip.position=Number(range.value);draw()}
 	range.onlostpointercapture=()=>{scrubbing=false;refresh()}
 	motion.onchange=()=>{
 		if(motion.matches)for(const clip of clips)clip.paused=true
