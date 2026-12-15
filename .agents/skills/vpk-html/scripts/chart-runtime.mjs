@@ -461,7 +461,7 @@ export function buildChartInteractionScriptBlock() {
 \t\tconst edges = document.createElementNS(SVG_NS, "g");
 \t\tedges.setAttribute("data-vpk-edge-layer", "");
 \t\tedges.setAttribute("aria-hidden", "true");
-\t\tchart.appendChild(edges);
+\t\tchart.insertBefore(edges, chart.querySelector(":scope > [data-vpk-axis]"));
 \t\tlet stop = points[0];
 \t\tlet tabbable = true;
 \t\tconst syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));

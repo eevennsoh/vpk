@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateHtmlFile } from '../check-html.mjs';
 import { templateTable } from '../foundation-specimens.mjs';
 import { buildStory } from './build-story.mjs';
@@ -97,10 +97,6 @@ test('a template binds the supplied labels, scale, focus and unit without rewrit
 	assert.ok(svg.includes('R&amp;D'));
 	assert.ok(svg.includes('Print · 2.5 Hours'));
 	assert.equal((svg.match(/data-vpk-focal=/g) || []).length, 1);
-	const widths = [...svg.matchAll(/<rect data-vpk-face [^>]*width="([\d.]+)"/g)].map(match => Number(match[1]));
-	assert.equal(widths[0], 0);
-	assert.ok(widths[1] > 0);
-	assert.equal(widths[1] * 2, widths[2]);
 	const question = templateStory('decision').steps[0];
 	question.figure.decision.input = 'Pay $& <fee>';
 	const diagram = resolveStepFigure(prepareStep(question).figure);
@@ -129,6 +125,61 @@ test('data input rejects ambiguous or incomplete material before writing', () =>
 	assert.throws(() => prepareStep({ ...step, excerpt: { code: 'a', start: 0 } }), /positive line/);
 	const explicit = read({ ...step, id: 'loading', time: 0 }, { ...step, id: 'done', time: 7.5 });
 	assert.deepEqual(explicit.steps.map(s => [s.id, s.time]), [['loading', 0], ['done', 7.5]]);
+});
+
+test('horizontal bars meet zero with square corners and round only their value end', {
+	skip: process.env.VPK_HTML_BROWSER !== '1',
+}, async t => {
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	t.after(() => browser.close());
+	const page = await browser.newPage({ reducedMotion: 'reduce' });
+	const values = [['Zero', 0], ['Tiny', 0.1], ['Half', 50], ['Full', 100]];
+	const output = path.join(fixture(t), 'zero-bars.html');
+	await buildStory({
+		output, title: 'Values', description: 'Every row stays inspectable.',
+		steps: [{ id: 'values', time: 0, title: 'Values', description: 'Inspect every row.', body: 'The rows include zero, tiny and full values.', figure: { values, unit: 'Units' } }],
+	});
+	await page.goto(pathToFileURL(output).href);
+	const chart = page.locator('#story-hero [data-story-figure="0"] > svg');
+	const bars = await chart.locator('[data-vpk-point]').evaluateAll(points => points.map(point => {
+		const face = point.querySelector('[data-vpk-face]');
+		const { x, y, width, height } = face.getBBox();
+		const inset = Math.min(0.1, width / 10);
+		const contains = (px, py) => face.isPointInFill(new DOMPoint(px, py));
+		return { x, y, width, height, stroke: getComputedStyle(face).stroke, originStroke: face.isPointInStroke(new DOMPoint(x, y + height / 2)), valueStroke: face.isPointInStroke(new DOMPoint(x + width, y + height / 2)), corners: [
+			contains(x + inset, y + inset), contains(x + inset, y + height - inset),
+			contains(x + width - inset, y + inset), contains(x + width - inset, y + height - inset),
+		] };
+	}));
+	assert.equal(bars[0].width, 0);
+	const axis = chart.locator('[data-vpk-axis]');
+	const baseline = Number(await axis.getAttribute('x1'));
+	assert.equal(bars[0].x, baseline);
+	assert.equal(bars[0].height, bars[2].height);
+	assert.ok(bars[0].y < bars[1].y);
+	assert.equal(bars[0].stroke, 'none');
+	assert.equal(await axis.evaluate(element => [...element.ownerSVGElement.querySelectorAll('[data-vpk-point]')].every(point => Boolean(point.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))), true);
+	assert.equal(await axis.getAttribute('pointer-events'), 'none');
+	for (const bar of bars.slice(1)) {
+		assert.ok(bar.width > 0);
+		assert.equal(bar.x, baseline);
+		assert.deepEqual(bar.corners, [true, true, false, false]);
+	}
+	assert.equal(bars[2].width * 2, bars[3].width);
+	for (const bar of bars.slice(2)) {
+		assert.equal(bar.originStroke, false);
+		assert.equal(bar.valueStroke, true);
+	}
+	const zeroHit = chart.locator('[data-vpk-hit-area="0"]');
+	await zeroHit.waitFor();
+	await zeroHit.hover();
+	assert.equal(await chart.locator('[data-vpk-point].is-active').getAttribute('data-tooltip'), 'Zero · 0 Units');
+	assert.equal(await chart.locator('[data-vpk-point]').first().locator('[data-vpk-face]').evaluate(face => getComputedStyle(face).stroke), 'none');
+	await chart.locator('[data-vpk-point]').nth(2).focus();
+	await page.keyboard.press('Home');
+	assert.equal(await chart.locator('[data-vpk-point]').first().evaluate(point => document.activeElement === point), true);
+	await page.locator('.vpk-chart-tooltip:visible').getByText('Zero · 0 Units', { exact: true }).waitFor();
 });
 
 test('Templates opens by fragment, shows live marks, copies both formats and remains usable at 320px', {
@@ -174,6 +225,13 @@ test('Templates opens by fragment, shows live marks, copies both formats and rem
 		assert.deepEqual(await page.evaluate(() => window.copied), templateStory(id));
 		await selected.locator('[data-starter-copy="chapter"]').click();
 		assert.deepEqual(await page.evaluate(() => window.copied), templateStory(id).steps[0]);
+		if (id === 'bars') {
+			await selected.locator('[data-vpk-point]').first().focus();
+			assert.equal(await selected.locator('[data-vpk-axis]').evaluate(axis => {
+				const edges = axis.ownerSVGElement.querySelector('[data-vpk-edge-layer]');
+				return edges.children.length > 0 && Boolean(edges.compareDocumentPosition(axis) & Node.DOCUMENT_POSITION_FOLLOWING);
+			}), true);
+		}
 	}
 	await page.setViewportSize({ width: 390, height: 844 });
 	for (const id of ['comparison', 'bars']) {
