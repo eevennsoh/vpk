@@ -2167,12 +2167,21 @@ body #content[data-figure-view="illustration"] .clip-deck .list-loop{display:non
 body #content[data-figure-view="recording"]:not([data-story-mode="theater"]) #story-hero .clip-deck{visibility:visible}
 body #content[data-figure-view="recording"]:not([data-story-mode="theater"]) .hf-walkthrough{visibility:hidden}
 body #content[data-figure-view="recording"] #story-hero+.list-loop{display:none!important}
-.figure-view{display:inline-flex;gap:var(--space-2);padding:var(--space-2);border-radius:var(--radius-tooltip);background:var(--neutral-rest)}
-.figure-view button{padding:var(--space-4) var(--space-12);border:none;background:transparent;color:var(--muted-text);border-radius:var(--radius-tooltip);cursor:pointer;font:var(--weight-medium) var(--size-small)/var(--line-20) var(--font-body)}
-@media(hover:hover){.figure-view button:hover{background:var(--neutral-hover);color:var(--neutral-ink)}}
-.figure-view button[aria-pressed=true]{background:var(--neutral-selected);color:var(--neutral-ink)}
-.figure-view button:enabled:active{background:var(--neutral-pressed)}
-.figure-view :focus-visible{outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
+/* VPK's outline toggle group (components/ui/toggle-group.tsx, variant="outline", spacing 0): joined 32px items with a
+1px border, 6px outer corners, 14px medium text; the pressed item takes the selected fill and border. */
+.figure-view{display:inline-flex;align-items:center}
+.figure-view button{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;block-size:var(--space-32);min-inline-size:var(--space-32);margin:0;padding:0 var(--space-12);border:var(--stroke-rule) solid var(--neutral-border);border-radius:0;background:transparent;background-clip:padding-box;color:var(--ink);cursor:pointer;white-space:nowrap;font:var(--weight-medium) var(--size-body)/var(--line-20) var(--font-body);transition:background-color var(--vpk-dur-hover) ease,border-color var(--vpk-dur-hover) ease,color var(--vpk-dur-hover) ease}
+.figure-view button+button{margin-inline-start:calc(-1 * var(--stroke-rule))}
+.figure-view button:first-child{border-start-start-radius:var(--radius-tooltip);border-end-start-radius:var(--radius-tooltip)}
+.figure-view button:last-child{border-start-end-radius:var(--radius-tooltip);border-end-end-radius:var(--radius-tooltip)}
+@media(hover:hover){.figure-view button:hover{background-color:var(--neutral-hover)}}
+.figure-view button:enabled:active{background-color:var(--neutral-pressed)}
+.figure-view button[aria-pressed=true]{z-index:1;border-color:var(--chip-selected);background-color:var(--selected);color:var(--ink)}
+@media(hover:hover){.figure-view button[aria-pressed=true]:hover{background-color:var(--ui-pressed)}}
+.figure-view :focus-visible{z-index:2;outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
+/* Centred over the figure in every reading mode (Slides pins the heading over the stage's top edge). */
+body[data-vpk-layout="story"] .story-stage-heading:has(> .figure-view){justify-content:center}
+body[data-vpk-layout="story"] .story-figure .story-stage-heading:has(> .figure-view){inset-inline:0;margin-inline:auto;inline-size:fit-content}
 body #content[data-story-mode="theater"] .figure-view{display:none}
 /* Slides pins the figure heading over the stage's top edge; keep it off the recording's label bar. */
 body #content[data-story-mode="carousel"] .clip-deck{padding-block-start:var(--space-32)}
