@@ -6,7 +6,7 @@ const comment = id => loom+"?replyToComment=00000000-0b94-8000-8000-0000000"+id
 const ideas = "https://www.loom.com/share/977d4fda09e04c90b483ddb003bb859b"
 // Where each chapter starts in the 47-second Video view (the film's beats in story order, __timelines.video in
 // narrated/project/index.html). Page and Slides loop each chapter's own beat (narrated/chapters.js).
-export const filmTimes = { lift: 0, escape: 9, direction: 10.5, parents: 14, hover: 22, drop: 32, undo: 40 }
+export const filmTimes = { lift: 0, escape: 9, direction: 10.5, hover: 14, drop: 24, undo: 40 }
 export const story = {
 	eyebrow: "Project Butter / List",
 	title: "List drag, before and after",
@@ -44,16 +44,6 @@ export const story = {
 			href: loom+"?t=67", source: "Revealing the title",
 		},
 		{
-			id: "parents", title: "Any row can be a parent",
-			description: "Rows with children stay closed while a drag passes over them.",
-			body: "Admins choose what can nest, so a task or a story can hold children as well as an epic. Before, any parent you paused on opened in place and pushed the rows below down, so the row you were heading for kept moving away. Now every parent stays closed while you carry a row over it, and opens only when you let go, with the row as its first child.",
-			quote: {
-				author: "Ee Venn Soh", href: loom+"?t=17", source: "Walkthrough",
-				text: "we’re aiming to have one single pattern that could scale across all these different permutations.",
-			},
-			href: loom+"?t=10", source: "Nesting any work item",
-		},
-		{
 			id: "hover", title: "The parent stays closed",
 			description: "A dashed blue outline and R1S-9 → R1S-14 preview the relationship.",
 			body: "Previously, holding over the epic for 600 ms opened it in place, and its children pushed the rows below down. Now a brief pause highlights the epic, then the two keys appear together. Move away to keep reordering.",
@@ -75,8 +65,8 @@ export const story = {
 		},
 		{
 			id: "drop", title: "Drop to make R1S-9 a child",
-			description: "R1S-14 opens with the moved task indented beneath it.",
-			body: "Both versions put R1S-9 first among the epic’s children. The update keeps R1S-14 open with the moved task highlighted, so R1S-21 and its other new siblings are ready for another move.",
+			description: "Any row can take children, so every row the drag passes is a drop target.",
+			body: "Admins choose what can nest, so a task or a story can hold children as well as an epic. Before, each parent R1S-9 paused on opened in place: R1S-2 opened and stayed open, R1S-15 lit up as a drop zone, and R1S-14 opened and pushed R1S-15 and R1S-2’s subtasks down, so the rows kept moving under the drag. Now every row stays closed and shows the move as a preview, and only R1S-14 opens, when you let go, with R1S-9 first among its children.",
 			quote: {
 				author: "Ee Venn Soh", href: loom+"?t=10", source: "Walkthrough",
 				text: "when you drag one work item into another, that creates a nested relationship",

@@ -16,11 +16,12 @@ const shots=[
 	[32,7,"04  /  04","Undo<br>the move","⌘ Z restores the row"]
 ]
 // The soundtrack runs on the 47 s Video clock (__timelines.video in project/index.html): the film's beats in story order,
-// with the parents beat (film 53 s) between direction and hover. `--audio-only` remixes it and leaves index.html alone:
-// index.html now carries beats this script does not write (Esc, direction and parents, and the video timeline).
+// with the drop beat (film 53 to 69 s, Video 24 to 40 s) after hover; its two voices are the parents line, then the drop
+// line. `--audio-only` remixes it and leaves index.html alone: index.html now carries beats this script does not write
+// (Esc, direction and drop, and the video timeline).
 if(!process.argv.includes('--styles-only')){
-const voices=[["v0",.35],["v1",7],["v5",14],["v2",22],["v3",32],["v4",40]]
-const tracks=[...voices.map(([file,t])=>["voice-"+file,file+".wav",t,1,1]),["pick","click-soft.mp3",7.28,2,.21],["drop","click-soft.mp3",32.3,2,.24],["key","key-press.mp3",41.95,2,.13]]
+const voices=[["v0",.35],["v1",7],["v2",14],["v5",24.2],["v3",32.3],["v4",40]]
+const tracks=[...voices.map(([file,t])=>["voice-"+file,file+".wav",t,1,1]),["pick","click-soft.mp3",7.28,2,.21],["drop","click-soft.mp3",32.9,2,.24],["key","key-press.mp3",41.95,2,.13]]
 const ff=["-v","error","-y"]
 const mix=[]
 for(const [i,[id,file,t,lane,volume]] of tracks.entries()){

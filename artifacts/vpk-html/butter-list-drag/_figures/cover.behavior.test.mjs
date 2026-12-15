@@ -48,7 +48,7 @@ test("the cover keeps the reference type, exact chapter titles and decimal folio
 		assert.equal(await page.locator(".bo-grid .bo-tile").count(),4)
 		assert.equal(await page.locator(".bo-motion").count(),0)
 		assert.deepEqual(await page.locator(".bo-index .bo-title").allTextContents(),story.steps.map(step=>step.title))
-		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","1.3","1.4","1.5","2.1","2.2"])
+		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","1.3","1.4","2.1","2.2"])
 		const picker=page.locator("#story-chapters")
 		assert.deepEqual(await page.locator(".bo-chapter-group h2").allTextContents(),["I. Before you let go","II. After the drop"])
 		assert.deepEqual(await picker.locator("strong").allTextContents(),["Before you let go","After the drop"])
@@ -523,7 +523,7 @@ test("the figure opens on the illustration and its toggle swaps in each chapter'
 	await open(async page=>{
 		const root=page.locator("[data-vpk-story]")
 		const playing=()=>page.evaluate(()=>[...document.querySelectorAll(".clip-deck video")].map(video=>!video.paused))
-		await page.evaluate(()=>{window.__vpkStory.setMode("page");window.__vpkStory.select(4,{animate:false})})
+		await page.evaluate(()=>{window.__vpkStory.setMode("page");window.__vpkStory.select(3,{animate:false})})
 		await page.locator("#hover").scrollIntoViewIfNeeded()
 		assert.equal(await root.getAttribute("data-figure-view"),"illustration")
 		assert.equal(await page.locator(".hf-walkthrough").evaluate(frame=>getComputedStyle(frame).visibility),"visible")
@@ -534,9 +534,9 @@ test("the figure opens on the illustration and its toggle swaps in each chapter'
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"]').hidden)
 		assert.equal(await page.locator('.clip-deck section[data-clip="hover"]').evaluate(panel=>getComputedStyle(panel.closest(".clip-deck")).visibility),"visible")
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"] video').paused)
-		await page.evaluate(()=>window.__vpkStory.select(6,{animate:false}))
+		await page.evaluate(()=>window.__vpkStory.select(5,{animate:false}))
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="undo"] video').paused)
-		assert.deepEqual(await playing(),[false,false,false,false,false,false,true])
+		assert.deepEqual(await playing(),[false,false,false,false,false,true])
 		await page.locator('[data-figure-choice="illustration"]').click()
 		assert.ok((await playing()).every(on=>!on))
 	})
@@ -574,7 +574,7 @@ test("a chapter change slides the figure with the reading direction: vertical in
 		check(await watch(page,'document.querySelector("#lift").scrollIntoView({block:"start"})'),"lift","y",-1)
 		await page.evaluate(()=>{window.__vpkStory.setMode("carousel");window.__vpkStory.select(2,{animate:false})})
 		await page.waitForTimeout(700)
-		check(await watch(page,"window.__vpkStory.select(3)"),"parents","x",1)
+		check(await watch(page,"window.__vpkStory.select(3)"),"hover","x",1)
 		await page.waitForTimeout(300)
 		check(await watch(page,"window.__vpkStory.select(2)"),"direction","x",-1)
 	})
@@ -601,9 +601,9 @@ test("every chapter has its own illustration beat and recording",async()=>{
 	const stills=beats.map(beat=>beat.still).sort((a,b)=>a-b)
 	for(let i=1;i<stills.length;i++)assert.ok(stills[i]-stills[i-1]>=1,"two chapters rest on nearly the same frame: "+stills)
 	for(const beat of beats)assert.ok(beat.cuts.some(([from,to])=>beat.still>=from&&beat.still<=to),"each still is inside its loop: "+JSON.stringify(beat))
-	// Drop plays the drag from the grab (7.19 s in the film) through the release (24.28 s).
+	// Drop plays its own beat (53 to 69 s of the film) from the grab through the release on R1S-14 (61.9 s).
 	const drop=beats[story.steps.findIndex(step=>step.id==="drop")]
-	assert.ok(drop.cuts[0][0]<7.19&&drop.cuts.at(-1)[1]>24.28,JSON.stringify(drop))
+	assert.ok(drop.cuts[0][0]<=53&&drop.cuts.at(-1)[1]>61.9,JSON.stringify(drop))
 	const clips=story.steps.map(step=>readFileSync(new URL("../recordings/"+step.id+".mp4",import.meta.url)).toString("base64"))
 	assert.equal(new Set(clips).size,clips.length)
 })
@@ -618,6 +618,6 @@ test("Video view draws the film at the player's time and leaves progress to the 
 			const film=document.querySelector(".hf-walkthrough").contentDocument
 			return {shot:[...film.querySelectorAll(".shot")].find(shot=>!shot.hidden)?.id,guide:film.querySelectorAll("#guide, #progress").length}
 		},time)
-		for(const [time,shot] of [[5,"shot-0"],[16,"shot-5"],[25,"shot-2"],[35,"shot-3"],[43,"shot-4"]])assert.deepEqual(await shownAt(time),{shot,guide:0})
+		for(const [time,shot] of [[5,"shot-0"],[16,"shot-2"],[27,"shot-3"],[35,"shot-3"],[43,"shot-4"]])assert.deepEqual(await shownAt(time),{shot,guide:0})
 	})
 })

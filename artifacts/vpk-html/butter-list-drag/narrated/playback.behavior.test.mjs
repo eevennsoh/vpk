@@ -107,8 +107,8 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 	for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
 		await open(files[0],async page=>{
 			await mode(page,"theater")
-			// Video 27 s is film 19 s, the epic preview.
-			await page.evaluate(()=>window.__vpkStoryPlayer.seek(27))
+			// Video 19 s is film 19 s, the epic preview.
+			await page.evaluate(()=>window.__vpkStoryPlayer.seek(19))
 			await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentWindow.__timelines?.main.time()===19)
 			const colors=await page.frameLocator(".hf-walkthrough").locator(".prior").evaluate(list=>{
 				const style=selector=>getComputedStyle(list.querySelector(selector))
@@ -129,8 +129,8 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 			})
 			assert.equal(await clip(),expected)
 			assert.equal(await frame.locator(".revised .t14").evaluate(row=>getComputedStyle(row).clipPath),"none")
-			// [video, film] seconds: from the epic preview on, the film runs 8 s behind the video clock.
-			for(const [video,time] of [[35,27],[44,36],[35,27],[27,19],[9,9]]){
+			// [video, film] seconds: the video runs the film to 24 s, the drop beat (film 53 s) from 24 s, then the undo.
+			for(const [video,time] of [[35,64],[44,36],[35,64],[19,19],[9,9]]){
 				await page.evaluate(video=>window.__vpkStoryPlayer.seek(video),video)
 				await page.waitForFunction(time=>document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()===time,time)
 				assert.equal(await clip(),time===19?expected:"none")
@@ -141,7 +141,7 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 				const radius=viewport.width===390?"6px":"13px"
 				const closed=[radius,radius,radius,radius]
 				const expanded=[radius,radius,"0px","0px"]
-				assert.deepEqual(corners,[time===19||time===27?expanded:closed,time===27?expanded:closed])
+				assert.deepEqual(corners,[time===19||time===64?expanded:closed,time===64?expanded:closed])
 			}
 		},{viewport})
 	}
@@ -329,8 +329,8 @@ test("preview hover, keyboard and scrubbing reveal the inline controls while coa
 test("the comparison and its destinations follow the reader palette in both themes",options,async()=>{
 	await open(files[0],async page=>{
 		await mode(page,"theater")
-		// Video 27 s is film 19 s, the epic preview.
-		await page.evaluate(()=>window.__vpkStoryPlayer.seek(27))
+		// Video 19 s is film 19 s, the epic preview.
+		await page.evaluate(()=>window.__vpkStoryPlayer.seek(19))
 		for(const theme of ["dark","light"]){
 			await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme)
 			await page.waitForFunction(theme=>{
