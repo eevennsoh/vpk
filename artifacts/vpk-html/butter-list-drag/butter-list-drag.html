@@ -4110,7 +4110,7 @@ body[data-vpk-layout="story"] [data-vpk-story] .story-mention > span:last-child 
 	<div class="story-layout">
 		<aside class="story-stage" data-story-stage aria-label="Anchored animation">
 			<div class="story-figure">
-				<div class="story-stage-heading"><div class="figure-view" role="group" aria-label="Figure view"><button type="button" data-figure-choice="illustration" aria-pressed="true">Illustration</button><button type="button" data-figure-choice="recording" aria-pressed="false">Recording</button></div></div>
+				<div class="story-stage-heading"><div class="figure-view" role="group" aria-label="Figure view"><button type="button" data-figure-choice="illustration" aria-pressed="true">Illustration</button><button type="button" data-figure-choice="recording" aria-pressed="false">Actual UI</button></div></div>
 				<section id="story-hero" class="story-hero" aria-label="List drag illustration and recordings">
 <div class="clip-deck" data-vpk-figure="list-drag" data-hero-time="0"><svg aria-hidden="true" viewBox="0 0 1 1"></svg></div>
 </section>
@@ -6407,7 +6407,7 @@ getFrameLoop(self);
 		const panel=document.createElement("section")
 		panel.hidden=true
 		panel.dataset.clip=id
-		panel.setAttribute("aria-label","Recording. "+title)
+		panel.setAttribute("aria-label","Actual UI. "+title)
 		const video=document.createElement("video")
 		video.muted=true
 		video.loop=true
@@ -6422,7 +6422,7 @@ getFrameLoop(self);
 		button.type="button"
 		const range=document.createElement("input")
 		range.type="range"
-		range.setAttribute("aria-label","Recording progress")
+		range.setAttribute("aria-label","Actual UI progress")
 		range.min="0"
 		range.step="0.01"
 		range.value="0"
