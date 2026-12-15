@@ -55,7 +55,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 		const video=theater()
 		const narrow=video?width/height<1.1:width<560
 		const w=narrow?390:video?1920:1128
-		const h=narrow?(video?610:408):video?1080:882
+		const h=narrow?(video?684:482):video?1080:1040
 		const scale=Math.min(width/w,height/h)
 		if(frame.width!==String(w))frame.width=w
 		if(frame.height!==String(h))frame.height=h
@@ -69,7 +69,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 		const scene=frame.contentDocument?.querySelector("#root")
 		if(scene){
 			scene.style.backgroundColor=video?"":"transparent"
-			scene.style.transform=video?"":narrow?"translateY(-172px)":"translate(-680px,-99px)"
+			scene.style.transform=video?"":narrow?"translateY(-172px)":"translate(-680px,-20px)"
 		}
 		frame.style.transform="translate(-50%,-50%) scale("+scale+")"
 	}

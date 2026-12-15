@@ -1,11 +1,13 @@
-#board{width:1128px;height:882px;top:99px;left:680px;display:block;padding:23px;overflow:hidden}
+#board{width:1128px;height:1040px;top:20px;left:680px;display:block;padding:23px;overflow:hidden}
 #board:after{display:none}
 #board .ss-stage{font-family:var(--font-body);--ss-font:var(--font-body);--ss-text-strong:var(--neutral-ink);--ss-text:var(--neutral-ink);color:var(--neutral-ink);background:transparent}
 #board .ss-stage svg{width:initial;height:initial}
 #board .compare{width:1040px;position:absolute;left:20px;top:14px}
-#board .revised{top:444px}
+#board .revised{top:600px}
 #board .version{color:var(--neutral-ink);font:610 39px/48px Geist;letter-spacing:-1.35px;margin-left:12px}
 #board .items{position:relative;margin-top:14px;height:308px}
+/* The earlier List pushes up to two rows below its last one when a parent opens; Before keeps room for them so the reshuffle stays in view. */
+#board .prior .items{height:465px}
 #board .ticket,#board .family,#board .destination{position:absolute;left:0;right:0;height:73px;border-radius:13px;will-change:transform}
 #board .ticket{background:var(--ill-tone1);z-index:2}
 #board .work{height:100%;--ss-row-title:30px;--ss-row-line:44px;column-gap:14px}
