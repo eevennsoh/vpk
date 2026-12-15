@@ -607,3 +607,17 @@ test("every chapter has its own illustration beat and recording",async()=>{
 	const clips=story.steps.map(step=>readFileSync(new URL("../recordings/"+step.id+".mp4",import.meta.url)).toString("base64"))
 	assert.equal(new Set(clips).size,clips.length)
 })
+
+test("Video view draws the film at the player's time and leaves progress to the transport",options,async()=>{
+	await open(async page=>{
+		await page.evaluate(()=>window.__vpkStory.setMode("theater"))
+		await page.waitForFunction(()=>document.querySelector(".hf-walkthrough")?.contentWindow?.showFrame)
+		const shownAt=time=>page.evaluate(async time=>{
+			window.__vpkStoryPlayer.seek(time)
+			await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+			const film=document.querySelector(".hf-walkthrough").contentDocument
+			return {shot:[...film.querySelectorAll(".shot")].find(shot=>!shot.hidden)?.id,guide:film.querySelectorAll("#guide, #progress").length}
+		},time)
+		for(const [time,shot] of [[5,"shot-0"],[16,"shot-2"],[27,"shot-3"],[35,"shot-4"]])assert.deepEqual(await shownAt(time),{shot,guide:0})
+	})
+})

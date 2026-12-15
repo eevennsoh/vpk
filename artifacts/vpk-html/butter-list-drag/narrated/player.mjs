@@ -69,6 +69,11 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	new ResizeObserver(fit).observe(stage)
 	new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})
 	chapters(app,player,frame,stage,theater)
+	// Video view plays the film on the story player's clock: every seek (playback, scrubbing, chapter jumps) draws that
+	// frame. Page and Slides loop each chapter's own beat instead (chapters.js).
+	stage.querySelector("[data-vpk-figure]").addEventListener("vpk:figure-seek",e=>{
+		if(theater())frame.contentWindow?.showFrame?.(e.detail.time)
+	})
 	const filmBytes=Uint8Array.from(atob(compressedFilm),character=>character.charCodeAt(0))
 	new Response(new Blob([filmBytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(source=>{
 		frameSource=source
