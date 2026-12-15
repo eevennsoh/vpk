@@ -57,7 +57,7 @@ export const story = {
 		{
 			id: "drop", title: "Drop to make R1S-9 a child",
 			description: "Any row can take children, so every row the drag passes is a drop target.",
-			body: "Admins choose what can nest, so a task or a story can hold children as well as an epic. Before, each parent R1S-9 paused on opened in place: R1S-2 opened and stayed open, R1S-15 lit up as a drop zone, and R1S-14 opened and pushed R1S-15 and R1S-2’s subtasks down, so the rows kept moving under the drag. Now every row stays closed and shows the move as a preview, and only R1S-14 opens, when you let go, with R1S-9 first among its children.",
+			body: "Admins choose what can nest, so a task or a story can hold children as well as an epic. Before, each parent R1S-9 paused on opened in place and folded shut as it moved on: R1S-2 opened and closed, R1S-15 lit up as a drop zone, and R1S-14 opened and pushed R1S-15 and R1S-2 down, so the rows kept moving under the drag. Now every row stays closed and shows the move as a preview, and only R1S-14 opens, when you let go, with R1S-9 first among its children.",
 			quote: {
 				author: "Ee Venn Soh", href: loom+"?t=10", source: "Walkthrough",
 				text: "when you drag one work item into another, that creates a nested relationship",
