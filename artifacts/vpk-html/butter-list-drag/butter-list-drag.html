@@ -4207,7 +4207,8 @@ body[data-vpk-layout="story"] [data-vpk-story] .story-mention > span:last-child 
 (() => {
 	const key = "vpk-html-theme";
 	const states = ["system", "light", "dark"];
-	const labels = { system: "system", light: "light", dark: "dark" };
+	const labels = { system: "System theme", light: "Light theme", dark: "Dark theme" };
+	const icons = { system: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" d=\"M14.5 8a.5.5 0 0 0-.5-.5h-2.5a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5zM13 3a.5.5 0 0 0-.5-.5h-9A.5.5 0 0 0 3 3v7h5v1.5H1.5v.5a.5.5 0 0 0 .5.5h6V14H2a2 2 0 0 1-2-2v-1.25l.004-.077A.75.75 0 0 1 .75 10h.75V3a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.5H13zm3 11a2 2 0 0 1-2 2h-2.5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2z\"/></svg>", light: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.25-5H8a5 5 0 0 1 0 10h-.75z\" clip-rule=\"evenodd\"/></svg>", dark: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.25-5H8a5 5 0 0 1 0 10h-.75z\" clip-rule=\"evenodd\"/></svg>" };
 	const valid = new Set(states);
 	const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
@@ -4263,8 +4264,16 @@ body[data-vpk-layout="story"] [data-vpk-story] .story-mention > span:last-child 
 		const state = button.querySelector(".vpk-theme-toggle__state");
 		const next = states[(states.indexOf(choice) + 1) % states.length];
 		if (state) state.textContent = labels[choice];
+		if (button.dataset.vpkThemeChoice !== choice) {
+			const icon = button.querySelector("svg");
+			if (icon) icon.outerHTML = icons[choice];
+		}
 		button.dataset.vpkThemeChoice = choice;
-		button.setAttribute("aria-label", "Theme: " + labels[choice] + ". Activate for " + labels[next] + ".");
+		button.setAttribute("aria-label", labels[choice] + ". Activate for " + labels[next] + ".");
+		// The tooltip names the current theme: on the story's theme slot (the wrapper) when the button sits in one.
+		button.dataset.vpkThemeTip = labels[choice];
+		const slot = button.closest("[data-story-theme]");
+		if (slot) slot.dataset.tip = labels[choice];
 		button.removeAttribute("aria-pressed");
 	}
 
@@ -6092,7 +6101,10 @@ getFrameLoop(self);
 			const attachStory = () => {
 				const theme = document.querySelector('[data-vpk-theme-toggle]');
 				const slot = document.querySelector('[data-story-theme]');
-				if (theme && slot) slot.append(theme);
+				if (theme && slot) {
+					slot.append(theme);
+					if (theme.dataset.vpkThemeTip) slot.dataset.tip = theme.dataset.vpkThemeTip;
+				}
 				window.__vpkStory?.follow();
 			};
 			if (window.__vpkStory) attachStory();
@@ -6492,13 +6504,13 @@ getFrameLoop(self);
 <script data-narrated>function chapters(app,player,frame,stage,theater){
 	const {timelineIcons}=JSON.parse(document.querySelector("[data-story-player-model]").textContent)
 	// Each chapter's loop, in story order: the film cuts it plays back to back ([from, to] in film seconds) and the film
-	// frame shown under reduced motion. A cut only joins the next where nothing moves between them, so the loop reads as
-	// one take. Hover starts at rest, before the grab, and carries R1S-9 up onto the epic. Drop plays its own beat: the whole drag from the grab, past R1S-2 and R1S-15, to the release on R1S-14, then holds the nested row a second (film 66.1 to 67.1 s, before the reset at 67.4 s, is still).
+	// frame shown under reduced motion. A third number holds a cut's last frame for that many seconds. A cut only joins the next where nothing moves between them, so the loop reads as
+	// one take. Hover starts at rest, before the grab, and carries R1S-9 up onto the epic. Drop plays its own beat: the whole drag from the grab, past R1S-2 and R1S-15, to the release on R1S-14, then holds the nested row 2 s: film 66.1 to 67.1 s, before the reset at 67.4 s, is still, and its last frame holds a second more.
 	const beats=[
 		{cuts:[[46,51.8]],still:48.6},
 		{cuts:[[40,45.4]],still:43.3},
 		{cuts:[[4.3,8.2],[10.5,12.4],[12.9,17.7]],still:16.8},
-		{cuts:[[53,67.1]],still:61.2},
+		{cuts:[[53,67.1,1]],still:61.2},
 		{cuts:[[31,36.5]],still:35.25}
 	]
 	const controls=document.createElement("div")
@@ -6518,14 +6530,14 @@ getFrameLoop(self);
 	let visible=false,active=-1,scrubbing=false
 	// A clip keeps its own local clock (0 to the sum of its cuts); filmTime maps it onto the film.
 	const clips=beats.map(({cuts,still})=>{
-		const duration=cuts.reduce((sum,[from,to])=>sum+to-from,0)
+		const duration=cuts.reduce((sum,[from,to,hold=0])=>sum+to-from+hold,0)
 		let before=0
-		const local=cuts.reduce((found,[from,to])=>{const at=found??(still>=from&&still<=to?before+still-from:null);before+=to-from;return at},null)??0
+		const local=cuts.reduce((found,[from,to,hold=0])=>{const at=found??(still>=from&&still<=to?before+still-from:null);before+=to-from+hold;return at},null)??0
 		return {cuts,duration,still:local,paused:motion.matches,position:motion.matches?local:0}
 	})
 	const filmTime=clip=>{
 		let left=clip.position
-		for(const [from,to] of clip.cuts){if(left<=to-from)return from+left;left-=to-from}
+		for(const [from,to,hold=0] of clip.cuts){if(left<=to-from+hold)return Math.min(from+left,to);left-=to-from+hold}
 		return clip.cuts.at(-1)[1]
 	}
 	const clock=n=>"0:"+String(Math.floor(n)).padStart(2,"0")
