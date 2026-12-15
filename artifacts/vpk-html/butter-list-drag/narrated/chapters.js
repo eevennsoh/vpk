@@ -52,12 +52,25 @@ function chapters(app,player,frame,stage,theater){
 		draw()
 		return true
 	})
+	// A chapter change crossfades the figure (window.__vpkFigureSwap, from the recordings deck); the film shows the new
+	// chapter's beat at the blank midpoint. Without the deck (the standalone stageshow) it switches at once.
+	let target=-1,swapping=false
 	function refresh(){
 		const state=player.getState()
-		active=state.previewIndex??state.selectedIndex
-		if(theater())return
-		draw()
-		clockBoard.wake()
+		const next=state.previewIndex??state.selectedIndex
+		const show=()=>{
+			if(next!==target)return
+			swapping=false
+			active=next
+			if(theater())return
+			draw()
+			clockBoard.wake()
+		}
+		if(next===target){if(!swapping)show();return}
+		const first=target===-1
+		target=next
+		if(first||theater()||!window.__vpkFigureSwap)show()
+		else{swapping=true;window.__vpkFigureSwap(show)}
 	}
 	button.onclick=()=>{const clip=clips[active];clip.paused=!clip.paused;refresh()}
 	range.onpointerdown=e=>{range.setPointerCapture(e.pointerId);scrubbing=true}

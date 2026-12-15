@@ -27,6 +27,31 @@ function mount(clips){
 	let visible=false
 	let view="illustration"
 	root.dataset.figureView=view
+	// Neighbouring chapters can look nearly identical, so a chapter change fades the figure out, swaps its content at
+	// the blank midpoint, then fades it back in. Changes that arrive mid-fade join the same swap; Video view and reduced
+	// motion swap at once. The drawn film (../narrated/chapters.js) routes its chapter changes through this too.
+	const stage=root.querySelector("#story-hero")
+	const tokens=getComputedStyle(document.documentElement)
+	const token=(name,fallback)=>tokens.getPropertyValue(name).trim()||fallback
+	const seconds=value=>parseFloat(value)*(value.endsWith("ms")?1:1000)
+	let fade=null,fading=null,queued=[]
+	window.__vpkFigureSwap=apply=>{
+		if(motion.matches||root.dataset.storyMode==="theater"||!stage){fade?.cancel();fade=fading=null;const run=queued.concat(apply);queued=[];run.forEach(f=>f());return}
+		queued.push(apply)
+		if(fading==="out")return
+		const from=fade?Number(getComputedStyle(stage).opacity):1
+		fade?.cancel()
+		fading="out"
+		fade=stage.animate([{opacity:from},{opacity:0}],{duration:seconds(token("--vpk-dur-slide-out","120ms"))*from,easing:token("--ease-in","ease-in"),fill:"forwards"})
+		fade.onfinish=()=>{
+			const run=queued
+			queued=[]
+			run.forEach(f=>f())
+			fading="in"
+			fade=stage.animate([{opacity:0},{opacity:1}],{duration:seconds(token("--vpk-dur-switch","200ms")),easing:token("--vpk-ui-out","ease-out"),fill:"forwards"})
+			fade.onfinish=()=>{fade.cancel();fade=fading=null}
+		}
+	}
 	const shown=()=>view==="recording"&&root.dataset.storyMode!=="theater"&&!root.hasAttribute("data-cover")
 	const players=clips.map(({id,title,src})=>{
 		const panel=document.createElement("section")
@@ -89,7 +114,16 @@ function mount(clips){
 		paint()
 		return {panel,sync,video}
 	})
+	let target=0,swapping=false
 	function select(index){
+		if(index===target){if(!swapping)show(index);return}
+		target=index
+		swapping=true
+		window.__vpkFigureSwap(()=>show(index))
+	}
+	function show(index){
+		if(index!==target)return
+		swapping=false
 		if(index!==current)players[index].video.currentTime=0
 		current=index
 		players.forEach(({panel,sync,video},i)=>{
@@ -103,17 +137,19 @@ function mount(clips){
 		root.dataset.figureView=view
 		for(const button of views)button.setAttribute("aria-pressed",String(button.dataset.figureChoice===view))
 		if(view==="recording")players[current].video.currentTime=0
-		select(current)
+		show(current)
 	}
 	for(const button of views)button.onclick=()=>choose(button.dataset.figureChoice)
 	// The story player drives this element as its figure; the drawn film reads the clock, the deck only follows chapters.
 	deck.addEventListener("vpk:figure-seek",e=>{deck.dataset.heroTime=String(e.detail.time)})
 	deck.addEventListener("vpk:figure-capture",e=>{e.detail.state={time:Number(deck.dataset.heroTime)}})
 	root.addEventListener("vpk:story-step",e=>select(e.detail.index))
-	root.addEventListener("vpk:story-mode",()=>select(current))
-	new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;select(current)},{threshold:.15}).observe(deck)
-	document.addEventListener("visibilitychange",()=>select(current))
-	select(window.__vpkStory.getState().index)
+	const resync=()=>players.forEach(({sync})=>sync())
+	root.addEventListener("vpk:story-mode",resync)
+	new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resync()},{threshold:.15}).observe(deck)
+	document.addEventListener("visibilitychange",resync)
+	target=current=window.__vpkStory.getState().index
+	show(current)
 }
 
 const css=`

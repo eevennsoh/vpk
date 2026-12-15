@@ -531,7 +531,8 @@ test("the figure opens on the illustration and its toggle swaps in each chapter'
 		await page.locator('[data-figure-choice="recording"]').click()
 		assert.equal(await page.locator('[data-figure-choice="recording"]').getAttribute("aria-pressed"),"true")
 		assert.equal(await page.locator(".hf-walkthrough").evaluate(frame=>getComputedStyle(frame).visibility),"hidden")
-		assert.equal(await page.locator('.clip-deck section[data-clip="hover"]').evaluate(panel=>!panel.hidden&&getComputedStyle(panel.closest(".clip-deck")).visibility),"visible")
+		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"]').hidden)
+		assert.equal(await page.locator('.clip-deck section[data-clip="hover"]').evaluate(panel=>getComputedStyle(panel.closest(".clip-deck")).visibility),"visible")
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"] video').paused)
 		await page.evaluate(()=>window.__vpkStory.select(5,{animate:false}))
 		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="undo"] video').paused)
@@ -539,4 +540,39 @@ test("the figure opens on the illustration and its toggle swaps in each chapter'
 		await page.locator('[data-figure-choice="illustration"]').click()
 		assert.ok((await playing()).every(on=>!on))
 	})
+})
+
+test("scrolling to the next chapter fades the figure out, swaps it at the blank midpoint and fades it back in",options,async()=>{
+	await open(async page=>{
+		await page.evaluate(()=>{window.__vpkStory.setMode("page");document.querySelector("#lift").scrollIntoView({block:"start"})})
+		await page.locator('[data-figure-choice="recording"]').click()
+		await page.waitForTimeout(600)
+		const samples=await page.evaluate(async()=>{
+			const hero=document.querySelector("#story-hero"),out=[]
+			document.querySelector("#escape").scrollIntoView({block:"start"})
+			const start=performance.now()
+			while(performance.now()-start<500){
+				await new Promise(resolve=>requestAnimationFrame(resolve))
+				out.push({opacity:Number(getComputedStyle(hero).opacity),clip:[...document.querySelectorAll(".clip-deck section")].find(panel=>!panel.hidden).dataset.clip})
+			}
+			return out
+		})
+		const label=JSON.stringify(samples)
+		const swap=samples.findIndex(sample=>sample.clip==="escape")
+		assert.ok(swap>0,label)
+		assert.ok(samples.slice(0,swap).some(sample=>sample.opacity<1),"the old chapter fades out first: "+label)
+		assert.ok(samples[swap].opacity<.35,"the content swaps while the figure is nearly blank: "+label)
+		assert.equal(samples.at(-1).opacity,1,label)
+	})
+	await open(async page=>{
+		await page.evaluate(()=>{window.__vpkStory.setMode("page");document.querySelector("#lift").scrollIntoView({block:"start"})})
+		await page.waitForTimeout(400)
+		const opacities=await page.evaluate(async()=>{
+			const hero=document.querySelector("#story-hero"),out=[]
+			document.querySelector("#escape").scrollIntoView({block:"start"})
+			for(let i=0;i<12;i++){await new Promise(resolve=>requestAnimationFrame(resolve));out.push(Number(getComputedStyle(hero).opacity))}
+			return out
+		})
+		assert.ok(opacities.every(value=>value===1),"reduced motion swaps without a fade: "+opacities)
+	},{reducedMotion:"reduce"})
 })
