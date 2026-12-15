@@ -2,12 +2,12 @@ function chapters(app,player,frame,stage,theater){
 	const {timelineIcons}=JSON.parse(document.querySelector("[data-story-player-model]").textContent)
 	// Each chapter's loop, in story order: the film cuts it plays back to back ([from, to] in film seconds) and the film
 	// frame shown under reduced motion. A cut only joins the next where nothing moves between them, so the loop reads as
-	// one take. Hover starts at rest, before the grab, and carries R1S-9 up onto the epic. Drop plays its own beat: the whole drag from the grab, past R1S-2 and R1S-15, to the release on R1S-14.
+	// one take. Hover starts at rest, before the grab, and carries R1S-9 up onto the epic. Drop plays its own beat: the whole drag from the grab, past R1S-2 and R1S-15, to the release on R1S-14, then holds the nested row a second (film 66.1 to 67.1 s, before the reset at 67.4 s, is still).
 	const beats=[
 		{cuts:[[46,51.8]],still:48.6},
 		{cuts:[[40,45.4]],still:43.3},
 		{cuts:[[4.3,8.2],[10.5,12.4],[12.9,17.7]],still:16.8},
-		{cuts:[[53,66.1]],still:61.2},
+		{cuts:[[53,67.1]],still:61.2},
 		{cuts:[[31,36.5]],still:35.25}
 	]
 	const controls=document.createElement("div")
