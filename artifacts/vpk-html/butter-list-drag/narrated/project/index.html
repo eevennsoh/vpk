@@ -1234,12 +1234,14 @@ for(const side of ["prior","revised"]){
 		// The dropped row offers ⌘Z to undo the move; the keys stay still, since nothing presses them here.
 		up(".t9 .undo",drop+.4)
 		for(const node of [zoneRow,parentRow])tl.to(node,{y:3*pitch,duration:.45,ease:"power2.inOut"},drop)
-		tl.to(task,{backgroundColor:"transparent",duration:.8},nest+12.6)
-		const reset=nest+14.4
-		hide(".t9 .undo",reset)
-		tl.to(el(".t9 .long"),{opacity:0,duration:.16},reset)
-		tl.fromTo(el(".t9 .short"),{opacity:0,y:-6},{opacity:1,y:0,duration:.28,immediateRender:false},reset+.12)
-		tl.to(el(".t9 .meta"),{opacity:1,duration:.22},reset+.14)
+		// Then, as in the prototype, the hint goes and R1S-9 settles into a normal child row, as in the earlier List: its
+		// highlight fades and the full title gives way to the short one with its columns. The epic stays highlighted, open.
+		const settled=nest+12.6
+		hide(".t9 .undo",settled)
+		tl.to(task,{backgroundColor:"transparent",duration:.5},settled)
+		tl.to(el(".t9 .long"),{opacity:0,duration:.16},settled+.1)
+		tl.fromTo(el(".t9 .short"),{opacity:0,y:-6},{opacity:1,y:0,duration:.28,immediateRender:false},settled+.22)
+		tl.to(el(".t9 .meta"),{opacity:1,duration:.22},settled+.24)
 	}
 	change(".grab",".open",nest+10.5)
 	tl.set(task,{attr:{"data-carrying":"false"}},nest+10.5)
