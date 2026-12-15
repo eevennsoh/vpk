@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { appUrl } from "@/tests/helpers/origin";
 
@@ -94,7 +95,7 @@ test("Butter's stacked suggestions settle into rows without jumping or stretchin
 	await expect(page.locator('[data-suggestion-preview="description"]')).toBeVisible();
 });
 
-test("accepting and undoing glide neighboring cards with their content", async ({ page }) => {
+test("accepting and undoing glide neighboring cards with their content", async ({ page }, testInfo) => {
 	await page.setViewportSize({ width: 1911, height: 1130 });
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(appUrl("/butter-v1"));
@@ -103,23 +104,31 @@ test("accepting and undoing glide neighboring cards with their content", async (
 	const panel = page.getByRole("dialog", { name: /^Work item suggestions/ });
 	const list = panel.getByRole("list", { name: "Suggestions" });
 	await expect(list).toHaveCSS("pointer-events", "auto");
+	const recordings = [];
 	for (const action of ["Accept description", "Undo description", "Accept assignee", "Undo assignee"]) {
 		const button = panel.getByRole("button", { name: action, exact: true });
 		const samples = await button.evaluateHandle((button) => {
 			const list = button.closest('[aria-label="Suggestions"]');
 			const neighbor = list?.querySelector('[data-suggestion-field="dueDate"] [data-suggestion-card-face]')?.parentElement;
 			if (!list || !neighbor) throw new Error("Missing suggestion cards");
-			const frames: { neighborTop: number; maxContentOffset: number }[] = [];
-			const recording = { frames, done: false };
+			const frames: { timestampMs: number; elapsedMs: number; neighborTop: number; maxContentOffset: number }[] = [];
+			const recording = { frames, done: false, clickTimestampMs: 0, timeOriginMs: performance.timeOrigin };
 			button.addEventListener("click", () => {
-				const end = performance.now() + 600;
+				recording.clickTimestampMs = performance.now();
+				const end = recording.clickTimestampMs + 600;
 				const sample = () => {
+					const timestampMs = performance.now();
 					const offsets = Array.from(list.querySelectorAll("[data-suggestion-card-face]"), (face) => {
 						const content = face.getBoundingClientRect();
 						const card = face.parentElement?.getBoundingClientRect();
 						return card ? Math.max(Math.abs(content.top - card.top), Math.abs(content.bottom - card.bottom)) : Infinity;
 					});
-					frames.push({ neighborTop: neighbor.getBoundingClientRect().top, maxContentOffset: Math.max(...offsets) });
+					frames.push({
+						timestampMs,
+						elapsedMs: timestampMs - recording.clickTimestampMs,
+						neighborTop: neighbor.getBoundingClientRect().top,
+						maxContentOffset: Math.max(...offsets),
+					});
 					if (performance.now() < end) requestAnimationFrame(sample);
 					else recording.done = true;
 				};
@@ -127,9 +136,31 @@ test("accepting and undoing glide neighboring cards with their content", async (
 			}, { capture: true, once: true });
 			return recording;
 		});
-		await button.click();
-		await expect.poll(() => samples.evaluate(({ done }) => done)).toBe(true);
-		const { frames: values } = await samples.jsonValue();
+		try {
+			await button.click();
+			await expect.poll(() => samples.evaluate(({ done }) => done)).toBe(true);
+		} finally {
+			const recording = await samples.jsonValue();
+			const attachmentName = `${action.toLowerCase().replaceAll(" ", "-")}-frames`;
+			const attachmentPath = testInfo.outputPath(`${attachmentName}.json`);
+			await writeFile(attachmentPath, JSON.stringify({
+				action,
+				url: page.url(),
+				viewport: page.viewportSize(),
+				reducedMotion: "no-preference",
+				repeatEachIndex: testInfo.repeatEachIndex,
+				retry: testInfo.retry,
+				...recording,
+			}, null, 2));
+			await testInfo.attach(attachmentName, {
+				path: attachmentPath,
+				contentType: "application/json",
+			});
+			recordings.push({ action, ...recording });
+			await samples.dispose();
+		}
+	}
+	for (const { action, frames: values } of recordings) {
 		const positions = values.map(({ neighborTop }) => neighborTop);
 		const start = positions[0];
 		const travel = positions[positions.length - 1] - start;
