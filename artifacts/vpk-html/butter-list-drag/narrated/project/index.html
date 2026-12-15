@@ -675,7 +675,9 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .handle{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
 #board .handle svg{width:28px;height:28px}
 /* The first column belongs to a parent's expand chevron; a row's drag grip sits in the gutter outside the row. */
-#board .ticket:not(.t14) .handle{position:absolute;left:-42px;top:50%;margin-top:-18px}
+#board :is(.ticket:not(.t14) .handle,.gutter-grip){position:absolute;left:-42px;top:50%;margin-top:-18px}
+#board .gutter-grip{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
+#board .gutter-grip svg{width:28px;height:28px}
 #board .identity,#board .issue,#board .relationship,#board .shortcut{display:flex;align-items:center}
 #board .identity{height:48px;gap:18px;font-weight:430;letter-spacing:-.55px;position:relative}
 #board .issue{gap:14px;font-weight:570;min-width:158px;font-size:30px;letter-spacing:-.7px}
@@ -738,7 +740,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board{transform:none;top:172px;left:0;width:390px;height:556px;padding:0;border:0;border-radius:0}
 .compact #board :is(.ss-stage,.ss-fit){width:390px!important;height:556px!important}
 .compact #board .compare{left:26px;top:16px;width:349px}
-.compact #board .ticket:not(.t14) .handle{left:-17px;margin-top:-7px}
+.compact #board :is(.ticket:not(.t14) .handle,.gutter-grip){left:-17px;margin-top:-7px}
+.compact #board .gutter-grip,.compact #board .gutter-grip svg{width:14px;height:14px}
 .compact #board .revised{top:293px}
 .compact #board .version{font-size:17px;line-height:22px;letter-spacing:-.4px;margin-left:3px}
 .compact #board .items{margin-top:6px;height:144px}
@@ -818,6 +821,13 @@ const statusIcon={
 	todo:'<circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"/>',
 	progress:'<circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.2a3.8 3.8 0 0 1 0 7.6z" fill="currentColor"/>',
 	review:'<circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.2a3.8 3.8 0 1 1-3.8 3.8H8z" fill="currentColor"/>'
+}
+// A parent row can be dragged too: its grip sits in the gutter beside the expand chevron, as every other row's does.
+for(const parent of document.querySelectorAll("#board .t14 .work")){
+	const grip=document.querySelector("#board .t15 .handle").cloneNode(true)
+	grip.className="gutter-grip"
+	grip.removeAttribute("data-target")
+	parent.append(grip)
 }
 const priorities={14:"high",15:"high",2:"medium",9:"low",21:"medium",22:"high"}
 const priorityGlyph={
