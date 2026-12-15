@@ -34,7 +34,7 @@ export const story = {
 			href: repo+"94cc7d9cddce929cb8cc19d09b5c32df55f8849d"+list+"list-row-drag.ts", source: "Before · jira/butter/main",
 		},
 		{
-			id: "direction", title: "The full title holds through the drag",
+			id: "direction", title: "The title holds still",
 			description: "The full title stays on the row as you carry it up and back down.",
 			body: "The earlier row slid with the same truncated title either way. Now the full title appears once when you pick up R1S-9 and stays still while you carry it up and back down.",
 			quote: {
