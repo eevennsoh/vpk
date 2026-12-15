@@ -715,7 +715,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .hand{width:78px;height:78px;position:absolute;z-index:10;opacity:0;top:0;left:0;pointer-events:none}
 #board .hand span{position:absolute;inset:0;display:grid;place-items:center}
 #board .hand .grab,#board .hand .open{opacity:0}
-#board .hand svg{width:78px;height:78px}
+#board .hand svg{width:78px;height:78px;filter:drop-shadow(0 2px 3px var(--story-preview-shadow)) drop-shadow(0 6px 10px var(--story-preview-shadow))}
 #board .point svg{width:84px;height:84px}
 #board .t9 .handle svg{width:30px;height:30px}
 #board .ss-stage{overflow:hidden}
@@ -766,6 +766,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .relationship{gap:8px}
 .compact #board .arrow svg{width:20px;height:20px}
 .compact #board .hand,.compact #board .hand svg{width:35px;height:35px}
+.compact #board .hand svg{filter:drop-shadow(0 1px 1.5px var(--story-preview-shadow)) drop-shadow(0 3px 5px var(--story-preview-shadow))}
 .compact #board .hand .point svg{width:38px;height:38px}
 .compact #board .t9 .summary {flex:none;width:140px}
 .compact #board .t9 .meta {margin-left:auto}

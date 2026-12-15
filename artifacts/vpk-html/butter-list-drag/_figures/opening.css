@@ -148,7 +148,7 @@ body[data-vpk-layout="story"] .bo-index-link {
 .bo-symbol {stroke-width:var(--stroke-halo)}
 .bo-dashed {stroke-dasharray:5 5;stroke:var(--ill-guide)}
 .bo-highlight {stroke:var(--ill-accent);stroke-width:var(--stroke-series)}
-.bo-cursor {fill:var(--face);stroke:var(--ill-accent-ink);stroke-width:var(--stroke-emphasis)}
+.bo-cursor {fill:var(--face);stroke:var(--ill-accent-ink);stroke-width:var(--stroke-emphasis);filter:drop-shadow(0 2px 2px var(--story-preview-shadow)) drop-shadow(0 5px 8px var(--story-preview-shadow))}
 .bo-branch,.bo-connect {stroke-width:var(--stroke-focus)}
 .bo-connect {stroke:var(--ill-accent);stroke-dasharray:171;stroke-dashoffset:171}
 .bo-carry {animation:bo-carry var(--bo-period) var(--ease-in-out) infinite}
