@@ -262,3 +262,15 @@ test('key points are validated in JSON stories and buildStory modules', () => {
 	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'x', source: 'Slack', when: 'today' }] }), /Unknown field/);
 	assert.doesNotThrow(() => readStory({ title: 'T', description: 'D', suggestedSteps: ['Ship it'], updates: [{ text: 'Agreed', date: '2026-12-15' }], steps: [{ ...steps[0], figure: { asset: 'diagrams/flowchart.html' }, suggestedSteps: ['Check'] }] }));
 });
+
+test('known people in key points render as VPK user tags with inline faces, once per line', () => {
+	const face = 'data:image/jpeg;base64,AAAA';
+	const html = renderStoryShell({
+		title: 'T', description: 'D', hero, people: { 'Sam Lee': { avatar: face }, 'Ana Ruiz': {} },
+		steps: [{ ...steps[0], suggestedSteps: ['Agree with Sam and Ana'], updates: [{ text: 'Sam asked for a spec', author: 'Sam Lee', date: '2026-12-14' }, { text: 'Spec drafted', author: 'Ana Ruiz', source: 'Confluence' }] }, steps[1]],
+	});
+	assert.match(html, /Agree with <span class="story-mention" data-slot="tag" data-type="user" title="Sam Lee" aria-label="Sam Lee"><img src="data:image\/jpeg;base64,AAAA" alt="" width="16" height="16"><span>Sam<\/span><\/span> and <span class="story-mention"[^>]*><span class="story-mention-initial" aria-hidden="true">A<\/span><span>Ana<\/span>/);
+	assert.doesNotMatch(html, /Sam asked for a spec<\/p><p class="story-update-meta"><span class="story-mention"/, 'the author tagged in the line is not repeated');
+	assert.match(html, /<p class="story-update-meta"><span class="story-mention" data-slot="tag" data-type="user"><span class="story-mention-initial" aria-hidden="true">A<\/span><span>Ana Ruiz<\/span><\/span>/);
+	assert.throws(() => readStory({ title: 'T', description: 'D', people: { 'Sam Lee': { avatar: 'https://example.com/a.png' } }, steps: [{ ...steps[0], figure: { asset: 'diagrams/flowchart.html' } }] }), /inline image data URI/);
+});

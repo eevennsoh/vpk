@@ -163,6 +163,17 @@ export function checkKeyPoints({ suggestedSteps, updates }, path) {
 	}
 }
 
+// Avatars must be inline images so the story stays one offline file.
+export function checkPeople(people) {
+	if (people === undefined) return;
+	if (!people || typeof people !== 'object' || Array.isArray(people)) throw new Error('story.people must be an object');
+	for (const [name, person] of Object.entries(people)) {
+		text(name, 'story.people name');
+		fields(person, ['avatar', 'accountId'], `story.people.${name}`);
+		if (person.avatar !== undefined && !/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(person.avatar)) throw new Error(`story.people.${name}.avatar must be an inline image data URI`);
+	}
+}
+
 export function prepareStep(step) {
 	const { excerpt, ...result } = step;
 	checkKeyPoints(step, '');
@@ -192,10 +203,11 @@ export function prepareStep(step) {
 // Plain data is the quick authoring path. Custom SVG, CSS and scripts stay in
 // trusted buildStory modules. Use explicit times throughout or derive all of them.
 export function readStory(input) {
-	fields(input, ['title', 'description', 'eyebrow', 'steps', 'sourcesHref', 'sourcesLabel', 'sourcesDetail', 'suggestedSteps', 'updates', 'readingHint', 'lang', 'keywords', 'heroLabel', 'skipLabel'], 'story');
+	fields(input, ['title', 'description', 'eyebrow', 'steps', 'sourcesHref', 'sourcesLabel', 'sourcesDetail', 'suggestedSteps', 'updates', 'people', 'readingHint', 'lang', 'keywords', 'heroLabel', 'skipLabel'], 'story');
 	text(input.title, 'story.title');
 	text(input.description, 'story.description');
 	checkKeyPoints(input, 'story.');
+	checkPeople(input.people);
 	link(input.sourcesHref, 'story.sourcesHref');
 	for (const key of ['eyebrow', 'sourcesLabel', 'sourcesDetail', 'readingHint', 'lang', 'keywords', 'heroLabel', 'skipLabel']) {
 		if (input[key] !== undefined) text(input[key], 'story.' + key);

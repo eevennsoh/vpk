@@ -16,7 +16,7 @@ import { assertFoundations, buildFaviconLinkBlock, buildQuotationCssBlock, build
 import { KEYCAP_CSS } from './story-keycaps.mjs';
 import { buildStepFigures, stepFiguresPlayer } from './story-figures.mjs';
 import { DOCUMENT_ICONS, MODE_ICONS, TIMELINE_ICONS, jsonIsland, renderStoryShell } from './story-shell.mjs';
-import { checkKeyPoints, prepareStep } from './templates.mjs';
+import { checkKeyPoints, checkPeople, prepareStep } from './templates.mjs';
 import { createTimelineMotion } from './timeline-motion.mjs';
 import { resolveMagneticAxisOffset } from '../../../../../components/ui-custom/hooks/magnetic-proximity-model.ts';
 
@@ -81,6 +81,8 @@ ${CSS_MARKERS.end}
  * @param {string[]} [story.suggestedSteps] Story-wide next actions under the opening; steps take the same field for their own.
  * @param {Array<{text: string, author?: string, date?: string, source?: string, href?: string}>} [story.updates]
  *        Story-wide Decisions and updates; `date` is an ISO day. Steps take the same field for their own.
+ * @param {Record<string, {avatar?: string, accountId?: string}>} [story.people] Full name → avatar data URI
+ *        (scripts/twg-people.mjs). Known names in key points render as VPK user tags.
  * @param {string} [story.sourcesLabel] Descriptive title of the linked source.
  * @param {string} [story.sourcesDetail] Optional metadata such as the recording duration.
  * @param {string} [story.css]         Document CSS, after the kit’s tokens and before the layout CSS.
@@ -92,6 +94,7 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 	if (!story.output || !path.isAbsolute(story.output)) throw new Error('buildStory: output must be an absolute path');
 	if (!Array.isArray(steps) || !steps.length || steps.some(step => !step?.id || !Number.isFinite(step.time))) throw new Error('buildStory: every step needs an id and a finite time');
 	checkKeyPoints(story, 'story.');
+	checkPeople(story.people);
 	steps = steps.map(prepareStep);
 	const figures = buildStepFigures(steps, { heroLabel });
 	if (!figures) return writeStory({ ...story, steps, hero, heroLabel, player });
@@ -116,12 +119,12 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 async function writeStory({
 	output, title, description, eyebrow, steps, hero, heroLabel, player = null, videoFile,
 	controls = player ? PLAYER_CONTROLS : '', appearance = player ? VARIANT_CONTROLS : '',
-	sourcesHref = '', sourcesLabel, sourcesDetail, suggestedSteps, updates, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
+	sourcesHref = '', sourcesLabel, sourcesDetail, suggestedSteps, updates, people, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
 	css = '', scripts = [], audit = true, prelude = [],
 }) {
 	if (typeof hero !== 'string' || !hero.trim()) throw new Error('buildStory: hero markup is required');
 	const twitter = process.argv.slice(2).includes('--twitter');
-	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, suggestedSteps, updates, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
+	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, suggestedSteps, updates, people, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
 	const styles = `${CODE_BLOCK_CSS}${shell.includes('<kbd data-slot="kbd') ? '\n' + KEYCAP_CSS : ''}
 ${kitFile('story-player.css')}
 ${css}

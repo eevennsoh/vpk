@@ -51,18 +51,40 @@ function renderDay(date) {
 const STEP_ICON = inlineIcon('task-to-do', { className: 'story-key-point-icon' });
 const UPDATE_ICON = inlineIcon('decision', { className: 'story-key-point-icon' });
 
+// A person as a VPK user tag: their avatar (or initial) in a pill, the name as written, the full name for assistive tech.
+function mentionTag(label, name, person) {
+	const face = person?.avatar ? `<img src="${escape(person.avatar)}" alt="" width="16" height="16">` : `<span class="story-mention-initial" aria-hidden="true">${escape(name.charAt(0))}</span>`;
+	return `<span class="story-mention" data-slot="tag" data-type="user"${label === name ? '' : ` title="${escape(name)}" aria-label="${escape(name)}"`}>${face}<span>${escape(label)}</span></span>`;
+}
+
+// Every known person in escaped text becomes a user tag, by full name or by the name before their surname. Markup that
+// shortcutHints added is left alone.
+export function mentionPeople(html, people = {}) {
+	const names = Object.keys(people).flatMap(name => {
+		const given = name.split(' ').slice(0, -1).join(' ');
+		return given ? [[name, name], [given, name]] : [[name, name]];
+	}).sort((a, b) => b[0].length - a[0].length);
+	if (!names.length) return html;
+	const pattern = new RegExp(`(?<![\\w@])(${names.map(([label]) => escape(label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w])`, 'g');
+	const full = Object.fromEntries(names.map(([label, name]) => [escape(label), name]));
+	return html.split(/(<[^>]+>)/).map(part => (part.startsWith('<') ? part : part.replace(pattern, label => mentionTag(full[label] === label ? full[label] : label.replaceAll('&amp;', '&'), full[label], people[full[label]])))).join('');
+}
+
 // Suggested steps and Decisions and updates: what the reader does next and what changed, each linked to its evidence.
-export function renderKeyPoints({ suggestedSteps = [], updates = [] } = {}, heading = 'h3') {
+export function renderKeyPoints({ suggestedSteps = [], updates = [] } = {}, heading = 'h3', people = {}) {
 	if (!suggestedSteps.length && !updates.length) return '';
 	const next = suggestedSteps.length ? `<div class="story-key-points" data-key-points="steps"><${heading}>Suggested steps</${heading}>
-			<ul role="list">${suggestedSteps.map(step => `<li>${STEP_ICON}<p>${shortcutHints(escape(step))}</p></li>`).join('')}</ul></div>` : '';
+			<ul role="list">${suggestedSteps.map(step => `<li>${STEP_ICON}<p>${mentionPeople(shortcutHints(escape(step)), people)}</p></li>`).join('')}</ul></div>` : '';
 	const log = updates.length ? `<div class="story-key-points" data-key-points="updates"><${heading}>Decisions and updates</${heading}>
 			<ul role="list">${updates.map(({ text, author, date, source, href }) => {
 		const origin = source || linkProvider(href);
-		const by = author ? `<span class="story-update-author">${escape(author)}</span>` : '';
+		// When the line already tags its author, the meta line does not repeat them.
+		const body = mentionPeople(shortcutHints(escape(text)), people);
+		const tagged = people[author] && body.includes(`title="${escape(author)}"`) || body.includes(`<span>${escape(author)}</span>`);
+		const by = !author || tagged ? '' : people[author] ? mentionTag(author, author, people[author]) : `<span class="story-update-author">${escape(author)}</span>`;
 		const link = origin && href ? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(origin + ', opens in a new tab')}">${escape(origin)}</a>` : escape(origin);
 		const meta = [by, renderDay(date), link].filter(Boolean).join('<span aria-hidden="true"> · </span>');
-		return `<li>${UPDATE_ICON}<p>${shortcutHints(escape(text))}</p>${meta ? `<p class="story-update-meta">${meta}</p>` : ''}</li>`;
+		return `<li>${UPDATE_ICON}<p>${body}</p>${meta ? `<p class="story-update-meta">${meta}</p>` : ''}</li>`;
 	}).join('')}</ul></div>` : '';
 	return next + log;
 }
@@ -97,17 +119,17 @@ function chapterPicker(title, steps, icon) {
 	</div>`;
 }
 
-export function renderStoryChapter(step, index, total, { twitter = false, sourceIcon } = {}) {
+export function renderStoryChapter(step, index, total, { twitter = false, sourceIcon, people } = {}) {
 	const cite = citationRenderer(sourceIcon || '↗');
 	return `<article id="${escape(step.id)}" class="story-step" data-story-step data-story-index="${index}" aria-labelledby="${escape(step.id)}-heading">
 				<p class="story-step-kicker"><span class="story-step-index">${String(index + 1).padStart(2, '0')}</span> / ${String(total).padStart(2, '0')}${twitter ? `<span class="story-step-time">${(step.seconds ?? step.time).toFixed(1)}s</span>` : ''}</p>
 				<h2 id="${escape(step.id)}-heading">${escape(step.title)}</h2><p class="story-step-summary">${shortcutHints(escape(step.description))}</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>${shortcutHints(escape(step.body))}</p>${step.quote ? renderStoryQuote(step.quote) : ''}${step.code || ''}</div></details>
-				${renderKeyPoints(step)}${cite(step.href, step.source, step.sourceDetail)}
+				${renderKeyPoints(step, 'h3', people)}${cite(step.href, step.source, step.sourceDetail)}
 			</article>`;
 }
 
-export function renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel = 'Interactive figure', controls = '', appearance = '', sourcesHref = '', sourcesLabel, sourcesDetail, suggestedSteps, updates, readingHint = `One drawing. ${steps.length} moments. Scroll to follow the work.`, twitter = false, icons = {} }) {
+export function renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel = 'Interactive figure', controls = '', appearance = '', sourcesHref = '', sourcesLabel, sourcesDetail, suggestedSteps, updates, people = {}, readingHint = `One drawing. ${steps.length} moments. Scroll to follow the work.`, twitter = false, icons = {} }) {
 	const cite = citationRenderer(icons.sources || '↗');
 	const modes = STORY_MODES.filter(([id]) => id !== 'lifeline' || twitter).map(([id, label, icon]) => [id, label, icons[icon]]);
 	return `<main id="content" tabindex="-1" data-vpk-story data-story-mode="page">
@@ -144,8 +166,8 @@ ${hero}
 		</section>
 		<div class="story-reading" data-story-steps>${twitter ? `
 			<div class="story-thread-labels" aria-hidden="true"><span>Step</span><span></span><span>Time</span></div>` : ''}
-			<header class="story-intro"><p class="story-kicker">${escape(eyebrow)}</p><h1>${escape(title)}</h1><p class="story-deck">${shortcutHints(escape(description))}</p><p class="story-reading-hint">${shortcutHints(escape(readingHint))}</p>${renderKeyPoints({ suggestedSteps, updates }, 'h2')}${cite(sourcesHref, sourcesLabel, sourcesDetail, 'h2')}<a class="story-start" href="#${escape(steps[0].id)}" data-story-jump="0">Begin the story <span aria-hidden="true">↓</span></a></header>
-			${steps.map((step, index) => renderStoryChapter(step, index, steps.length, { twitter, sourceIcon: icons.sources })).join('')}
+			<header class="story-intro"><p class="story-kicker">${escape(eyebrow)}</p><h1>${escape(title)}</h1><p class="story-deck">${shortcutHints(escape(description))}</p><p class="story-reading-hint">${shortcutHints(escape(readingHint))}</p>${renderKeyPoints({ suggestedSteps, updates }, 'h2', people)}${cite(sourcesHref, sourcesLabel, sourcesDetail, 'h2')}<a class="story-start" href="#${escape(steps[0].id)}" data-story-jump="0">Begin the story <span aria-hidden="true">↓</span></a></header>
+			${steps.map((step, index) => renderStoryChapter(step, index, steps.length, { twitter, sourceIcon: icons.sources, people })).join('')}
 		</div>
 	</div>
 	${controls}
