@@ -46,7 +46,7 @@ export const story = {
 		{
 			id: "parents", title: "Any row can be a parent",
 			description: "Rows with children stay closed while a drag passes over them.",
-			body: "Admins choose what can nest, so a task or a story can hold children as well as an epic. Before, any parent you paused on opened in place and pushed the rows below down, so the row you were heading for kept moving away. Now every parent stays closed and the List holds still, and letting go on one nests the row under it as a child.",
+			body: "Admins choose what can nest, so a task or a story can hold children as well as an epic. Before, any parent you paused on opened in place and pushed the rows below down, so the row you were heading for kept moving away. Now every parent stays closed while you carry a row over it, and opens only when you let go, with the row as its first child.",
 			quote: {
 				author: "Ee Venn Soh", href: loom+"?t=17", source: "Walkthrough",
 				text: "we’re aiming to have one single pattern that could scale across all these different permutations.",

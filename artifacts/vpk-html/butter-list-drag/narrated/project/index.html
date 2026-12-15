@@ -681,6 +681,9 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .ss-row>.gutter-grip{grid-row:auto;grid-column:auto;align-self:auto;justify-self:auto}
 #board .gutter-grip{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
 #board .gutter-grip svg{width:28px;height:28px}
+/* R1S-2 holds subtasks in both Lists, so it shows the parent's expand chevron in the first column, as R1S-14 does. */
+#board .expander{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
+#board .expander svg{width:28px;height:28px}
 #board .identity,#board .issue,#board .relationship,#board .shortcut{display:flex;align-items:center}
 #board .identity{height:48px;gap:18px;font-weight:430;letter-spacing:-.55px;position:relative}
 #board .issue{gap:14px;font-weight:570;min-width:158px;font-size:30px;letter-spacing:-.7px}
@@ -742,6 +745,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .compare{left:26px;top:16px;width:349px}
 .compact #board :is(.ticket:not(.t14) .handle,.gutter-grip){left:-17px;margin-top:-7px}
 .compact #board .gutter-grip,.compact #board .gutter-grip svg{width:14px;height:14px}
+.compact #board .expander,.compact #board .expander svg{width:14px;height:14px}
 .compact #board .revised{top:293px}
 .compact #board .version{font-size:17px;line-height:22px;letter-spacing:-.4px;margin-left:3px}
 .compact #board .items{margin-top:6px;height:144px}
@@ -829,6 +833,12 @@ for(const parent of document.querySelectorAll("#board .t14 .work")){
 	grip.className="gutter-grip"
 	grip.removeAttribute("data-target")
 	parent.append(grip)
+}
+for(const lead of document.querySelectorAll("#board .t2 .ss-row__lead")){
+	const expander=document.createElement("span")
+	expander.className="expander"
+	expander.append(document.querySelector("#board .t14 .handle svg").cloneNode(true))
+	lead.append(expander)
 }
 const priorities={14:"high",15:"high",2:"medium",9:"low",21:"medium",22:"high"}
 const priorityGlyph={
@@ -1087,87 +1097,94 @@ for(const side of ["prior","revised"]){
 	tl.to(carried,{scale:1.005,backgroundColor:paint("ui-lift"),boxShadow:shadow(7,18,"30"),duration:.22},any+1.1)
 	if(newer)hide(".t15 .meta",any+1.15,.16)
 	if(!newer)lead(any+1.6,0)
+	// Both Lists end the same way: R1S-15 is let go on R1S-2 and becomes its first subtask, above R1S-40 and R1S-41, inside
+	// the open parent's ring; R1S-2 takes the carried row's old slot and R1S-9 sits below the subtasks. Only how they get
+	// there differs: the earlier List opens R1S-2 while the row rests on it, the update keeps it closed and previews.
+	const child=fresh(el(".t21").cloneNode(true),parentRow.offsetTop)
+	child.classList.replace("t21","nested")
+	relabel(child.querySelector(".identity .issue"),"R1S-15",carried.querySelector(".identity .issue .task"))
+	child.querySelector(".summary .ss-text").textContent=carried.querySelector(".summary .short .ss-text")?.textContent||"Draft R1S infotainment sprint planning doc"
+	const childStatus=child.querySelector(".status"),carriedStatus=carried.querySelector(".status")
+	if(childStatus&&carriedStatus){childStatus.innerHTML=carriedStatus.innerHTML;childStatus.dataset.status=carriedStatus.dataset.status}
+	child.querySelector(".priority").replaceWith(carried.querySelector(".priority").cloneNode(true))
+	child.style.opacity="0"
+	child.style.backgroundColor="transparent"
+	for(const part of child.querySelectorAll(".identity .issue,.summary"))part.style.transform="translateX("+indent+"px)"
+	items15.append(child)
+	const ring=el(".family").cloneNode(true)
+	el(".family").after(ring)
+	const edge=getComputedStyle(ring)
+	const inset=edge.borderTopWidth
+	const radius=parseFloat(edge.borderTopLeftRadius)-parseFloat(inset)
+	const family=el(".family").offsetHeight
+	const expander=el(".t2 .expander")
+	// R1S-2 opens: its fill gives way to the ring's top edge, its chevron turns and its subtasks come in below it.
+	const openParent=(at,top,height)=>{
+		ring.style.cssText="top:"+top+"px;height:"+height+"px"
+		tl.to(parentRow,{backgroundColor:paint("ui-preview"),duration:.18},at-.1)
+		tl.set(parentRow,{borderBottomLeftRadius:0,borderBottomRightRadius:0,clipPath:`inset(${inset} ${inset} 0 round ${radius}px ${radius}px 0 0)`},at)
+		tl.fromTo(ring,{opacity:0,scaleY:.26,transformOrigin:"top center"},{opacity:1,scaleY:1,duration:.45,immediateRender:false},at)
+		tl.to(expander,{rotation:90,duration:.26},at)
+		tl.to(below,{y:2*pitch,duration:.45,ease:"power2.inOut"},at)
+		kids.forEach((kid,i)=>tl.fromTo(kid,{opacity:0,y:-18},{opacity:1,y:0,duration:.36,immediateRender:false},at+.18+i*.065))
+	}
+	// Letting go: the hand opens where it is, and R1S-15 lands under it as the first subtask, briefly highlighted.
+	const land=at=>{
+		change(".grab",".open",at)
+		tl.set(carried,{attr:{"data-carrying":"false"}},at)
+		tl.fromTo(child,{opacity:0,y:-18,backgroundColor:paint("ui-preview")},{opacity:1,y:0,duration:.36,immediateRender:false},at+.1)
+		tl.to(child,{backgroundColor:"rgba(0,0,0,0)",duration:.8},at+1.4)
+	}
 	if(newer){
 		const preview=target=>{
 			const box=fresh(el(".destination").cloneNode(true),target.offsetTop)
 			const [mover,,parent]=box.querySelector(".relationship").children
 			relabel(mover,"R1S-15")
-			relabel(parent,target===below?"R1S-9":"R1S-2",el(".t2 .identity .issue .task"))
+			relabel(parent,"R1S-2",el(".t2 .identity .issue .task"))
 			box.style.opacity="0"
 			el(".items").append(box)
 			return box
 		}
-		// As in the hover chapter: the hand moves onto the target while the row waits in its slot, then the row settles,
-		// slides into the target and fades as the target gives way to the preview, whose relationship rises and arrow slides in.
-		const glimpse=(box,target,at,until)=>{
-			tl.to(hand,{y:from+rowOf(target),duration:.68,ease:"power2.inOut"},at)
-			tl.to(carried,{scale:1,boxShadow:shadow(0,0,"00"),duration:.29},at+.6)
-			tl.to(target,{opacity:0,duration:.19},at+.71)
-			tl.to(carried,{y:rowOf(target),opacity:0,duration:.31,ease:"power2.inOut"},at+.84)
-			tl.to(box,{opacity:1,duration:.15},at+.86)
-			tl.fromTo(box.querySelector(".relationship"),{opacity:0,y:9},{opacity:1,y:0,duration:.36,immediateRender:false},at+1.11)
-			tl.fromTo(box.querySelector(".arrow"),{x:-10,opacity:0},{x:0,opacity:1,duration:.35,immediateRender:false},at+1.29)
-			tl.fromTo(box.querySelector(".relationship .issue:last-child"),{x:-14,opacity:0},{x:0,opacity:1,duration:.4,immediateRender:false},at+1.33)
-			tl.to(box,{opacity:0,duration:.12},until)
-		}
-		glimpse(preview(parentRow),parentRow,any+1.6,any+3.8)
-		// Letting go nests R1S-15 under R1S-2, which stays closed while it is carried over and shows its new child on the
-		// drop: R1S-2 takes the carried row's old slot and R1S-15 sits indented under it, so R1S-9 and the rows below hold still.
-		const child=fresh(el(".t21").cloneNode(true),parentRow.offsetTop)
-		child.classList.replace("t21","nested")
-		relabel(child.querySelector(".identity .issue"),"R1S-15",carried.querySelector(".identity .issue .task"))
-		child.querySelector(".summary .ss-text").textContent=carried.querySelector(".summary .short .ss-text")?.textContent||"Draft R1S infotainment sprint planning doc"
-		const childStatus=child.querySelector(".status"),carriedStatus=carried.querySelector(".status")
-		if(childStatus&&carriedStatus){childStatus.innerHTML=carriedStatus.innerHTML;childStatus.dataset.status=carriedStatus.dataset.status}
-		child.querySelector(".priority").replaceWith(carried.querySelector(".priority").cloneNode(true))
-		child.style.opacity="0"
-		for(const part of child.querySelectorAll(".identity .issue,.summary"))part.style.transform="translateX("+indent+"px)"
-		items15.append(child)
-		change(".grab",".open",any+3.8)
-		tl.set(carried,{attr:{"data-carrying":"false"}},any+3.8)
-		tl.to(hand,{x:x+40,y:from+rowOf(parentRow)+.35*pitch,duration:.4,ease:"power2.out"},any+3.85)
-		tl.set(parentRow,{y:-pitch},any+3.8)
-		tl.to(parentRow,{opacity:1,duration:.2},any+3.8)
-		const nest=el(".family").cloneNode(true)
-		nest.style.cssText="top:"+(parentRow.offsetTop-pitch)+"px;height:"+(el(".family").offsetHeight-2*pitch)+"px"
-		el(".family").after(nest)
-		tl.fromTo(nest,{opacity:0,scaleY:.5,transformOrigin:"top center"},{opacity:1,scaleY:1,duration:.4,immediateRender:false},any+3.8)
-		tl.to(parentRow,{backgroundColor:"transparent",duration:.2},any+3.8)
-		tl.fromTo(child,{opacity:0,y:-18,backgroundColor:paint("ui-preview")},{opacity:1,y:0,duration:.36,immediateRender:false},any+3.9)
-		tl.to(child,{backgroundColor:"rgba(0,0,0,0)",duration:.8},any+5.2)
-		// The loop resets for its next pass: the child leaves and R1S-2 returns to its slot as the row comes home.
-		tl.to(child,{opacity:0,duration:.2},any+6.8)
-		tl.to(nest,{opacity:0,duration:.25},any+6.8)
-		tl.to(parentRow,{backgroundColor:restingRow,duration:.3},any+6.8)
-		tl.to(parentRow,{y:0,duration:.3,ease:"power2.inOut"},any+6.85)
+		// As in the hover chapter: the hand moves onto R1S-2 while the row waits in its slot, then the row settles, slides
+		// into R1S-2 and fades as R1S-2 gives way to the preview, whose relationship rises and arrow slides in. R1S-2 stays
+		// closed until the drop, then opens with R1S-15 as its first subtask.
+		const box=preview(parentRow)
+		const at=any+1.6,drop=any+3.8
+		tl.to(hand,{y:from+rowOf(parentRow),duration:.68,ease:"power2.inOut"},at)
+		tl.to(carried,{scale:1,boxShadow:shadow(0,0,"00"),duration:.29},at+.6)
+		tl.to(parentRow,{opacity:0,duration:.19},at+.71)
+		tl.to(carried,{y:rowOf(parentRow),opacity:0,duration:.31,ease:"power2.inOut"},at+.84)
+		tl.to(box,{opacity:1,duration:.15},at+.86)
+		tl.fromTo(box.querySelector(".relationship"),{opacity:0,y:9},{opacity:1,y:0,duration:.36,immediateRender:false},at+1.11)
+		tl.fromTo(box.querySelector(".arrow"),{x:-10,opacity:0},{x:0,opacity:1,duration:.35,immediateRender:false},at+1.29)
+		tl.fromTo(box.querySelector(".relationship .issue:last-child"),{x:-14,opacity:0},{x:0,opacity:1,duration:.4,immediateRender:false},at+1.33)
+		tl.to(box,{opacity:0,duration:.12},drop)
+		tl.set(parentRow,{y:-pitch},drop)
+		tl.to(parentRow,{opacity:1,duration:.2},drop)
+		openParent(drop,parentRow.offsetTop-pitch,family)
+		land(drop)
 	}else{
-		const ring=el(".family").cloneNode(true)
-		ring.style.cssText="top:"+parentRow.offsetTop+"px;height:"+(el(".family").offsetHeight-pitch)+"px"
-		el(".family").after(ring)
-		const edge=getComputedStyle(ring)
-		const inset=edge.borderTopWidth
-		const radius=parseFloat(edge.borderTopLeftRadius)-parseFloat(inset)
-		// The carried copy steps aside while it rests, as the earlier List's chip did, so the opening parent stays in view.
+		// The carried copy steps aside while it rests, as the earlier List's chip did, so the opening parent stays in view;
+		// on the drop R1S-2 moves up into the row's old slot and its ring grows to take R1S-15.
+		lead(any+1.6,0)
 		tl.to(carried,{opacity:0,duration:.25},any+2.75)
-		tl.to(parentRow,{backgroundColor:paint("ui-preview"),duration:.18},any+2.9)
-		tl.set(parentRow,{borderBottomLeftRadius:0,borderBottomRightRadius:0,clipPath:`inset(${inset} ${inset} 0 round ${radius}px ${radius}px 0 0)`},any+3)
-		tl.fromTo(ring,{opacity:0,scaleY:.26,transformOrigin:"top center"},{opacity:1,scaleY:1,duration:.45,immediateRender:false},any+3)
-		tl.to(below,{y:2*pitch,duration:.45,ease:"power2.inOut"},any+3)
-		kids.forEach((kid,i)=>tl.fromTo(kid,{opacity:0,y:-18},{opacity:1,y:0,duration:.36,immediateRender:false},any+3.18+i*.065))
-		lead(any+4.4,pitch)
-		tl.to(ring,{opacity:0,duration:.3},any+6.8)
-		for(const kid of kids)tl.to(kid,{opacity:0,duration:.2},any+6.8)
-		tl.to(parentRow,{backgroundColor:restingRow,duration:.3},any+6.8)
-		tl.set(parentRow,{clipPath:"none",borderBottomLeftRadius:closedRadius,borderBottomRightRadius:closedRadius},any+7.1)
-		tl.to(below,{y:0,duration:.5,ease:"power2.inOut"},any+6.85)
+		openParent(any+3,parentRow.offsetTop,family-pitch)
+		const drop=any+4.4
+		tl.to(parentRow,{y:-pitch,duration:.35,ease:"power2.inOut"},drop)
+		tl.to(ring,{y:-pitch,height:family,duration:.35,ease:"power2.inOut"},drop)
+		land(drop)
 	}
-	// Esc: the row fades home (two rows up, it would cross R1S-2) and the List is as it was.
-	tl.to(carried,{opacity:0,duration:.12},any+6.8)
+	// The loop resets for its next pass: the subtasks and ring leave, R1S-2 closes back into its slot and R1S-9 rises.
+	for(const node of [child,...kids])tl.to(node,{opacity:0,duration:.2},any+6.8)
+	tl.to(ring,{opacity:0,duration:.25},any+6.8)
+	tl.to(expander,{rotation:0,duration:.26},any+6.8)
+	tl.to(parentRow,{backgroundColor:restingRow,duration:.3},any+6.8)
+	tl.set(parentRow,{clipPath:"none",borderBottomLeftRadius:closedRadius,borderBottomRightRadius:closedRadius},any+7.1)
+	tl.to(parentRow,{y:0,duration:.35,ease:"power2.inOut"},any+6.85)
+	tl.to(below,{y:0,duration:.5,ease:"power2.inOut"},any+6.85)
+	// R1S-15 fades back home for the next pass.
 	tl.set(carried,{y:0,scale:1,boxShadow:shadow(0,0,"00"),backgroundColor:restingRow},any+6.95)
 	tl.to(carried,{opacity:1,duration:.3},any+7.05)
-	tl.to(hand,{y:from,duration:.5,ease:"power2.inOut"},any+6.8)
-	change(".grab",".open",any+6.8)
-	tl.set(carried,{attr:{"data-carrying":"false"}},any+6.8)
 	if(newer)tl.to(el(".t15 .meta"),{opacity:1,duration:.22},any+7)
 	tl.set(carried,{zIndex:"auto"},any+7.4)
 	tl.to(hand,{x:x+64,y:from+20,opacity:0,duration:.5},any+7.3)
