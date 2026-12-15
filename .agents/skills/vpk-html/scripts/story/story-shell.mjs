@@ -1,5 +1,5 @@
 import { shortcutHints } from './story-keycaps.mjs';
-import { inlineProductIcon } from '../icons.mjs';
+import { inlineIcon, inlineProductIcon } from '../icons.mjs';
 
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const jsonIsland = value => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -47,18 +47,22 @@ function renderDay(date) {
 	return year ? `<time datetime="${date}">${Number(day)} ${MONTHS[month - 1]} ${year}</time>` : '';
 }
 
+// ADS glyphs mark each kind: an open task for a suggested step, a decision for a recorded decision or update.
+const STEP_ICON = inlineIcon('task-to-do', { className: 'story-key-point-icon' });
+const UPDATE_ICON = inlineIcon('decision', { className: 'story-key-point-icon' });
+
 // Suggested steps and Decisions and updates: what the reader does next and what changed, each linked to its evidence.
 export function renderKeyPoints({ suggestedSteps = [], updates = [] } = {}, heading = 'h3') {
 	if (!suggestedSteps.length && !updates.length) return '';
 	const next = suggestedSteps.length ? `<div class="story-key-points" data-key-points="steps"><${heading}>Suggested steps</${heading}>
-			<ul role="list">${suggestedSteps.map(step => `<li>${shortcutHints(escape(step))}</li>`).join('')}</ul></div>` : '';
+			<ul role="list">${suggestedSteps.map(step => `<li>${STEP_ICON}<p>${shortcutHints(escape(step))}</p></li>`).join('')}</ul></div>` : '';
 	const log = updates.length ? `<div class="story-key-points" data-key-points="updates"><${heading}>Decisions and updates</${heading}>
 			<ul role="list">${updates.map(({ text, author, date, source, href }) => {
 		const origin = source || linkProvider(href);
 		const by = author ? `<span class="story-update-author">${escape(author)}</span>` : '';
 		const link = origin && href ? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(origin + ', opens in a new tab')}">${escape(origin)}</a>` : escape(origin);
 		const meta = [by, renderDay(date), link].filter(Boolean).join('<span aria-hidden="true"> · </span>');
-		return `<li><p>${shortcutHints(escape(text))}</p>${meta ? `<p class="story-update-meta">${meta}</p>` : ''}</li>`;
+		return `<li>${UPDATE_ICON}<p>${shortcutHints(escape(text))}</p>${meta ? `<p class="story-update-meta">${meta}</p>` : ''}</li>`;
 	}).join('')}</ul></div>` : '';
 	return next + log;
 }
