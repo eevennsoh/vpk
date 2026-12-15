@@ -4,7 +4,7 @@ const list = "/packages/prototypes/butter/experiences/source-list/"
 const thread = "https://atlassian.enterprise.slack.com/archives/C0CAYK6SR4L/"
 const comment = id => loom+"?replyToComment=00000000-0b94-8000-8000-0000000"+id
 const ideas = "https://www.loom.com/share/977d4fda09e04c90b483ddb003bb859b"
-// The team's Slack thread on the drag changes: chapters whose updates quote it list it under Sources too.
+// The team's Slack thread on the drag changes: a chapter whose updates quote it lists it under Sources too.
 const discussion = { href: thread+"p1797205608841919", label: "Team discussion on the drag changes", detail: "14 Dec 2026" }
 // Where each chapter starts in the 47-second Video view (the film's beats in story order, __timelines.video in
 // narrated/project/index.html). Page and Slides loop each chapter's own beat (narrated/chapters.js).
@@ -71,7 +71,7 @@ export const story = {
 				{ text: "Magda asked what happens when the drag carries a group of items", author: "Magda Bytnerowicz", date: "2026-12-14", source: "Loom comment", href: comment("010cc") },
 				{ text: "Every row you can drop into gets the same highlight", author: "Ee Venn Soh", date: "2026-12-14", source: "Loom reply", href: ideas+"?t=221" },
 			],
-			href: repo+"9dfd20b96f63237950e8444a603766c00923a0b8"+list+"list-row-drag.ts", source: "After · jira/butter/esoh", sources: [discussion],
+			href: repo+"9dfd20b96f63237950e8444a603766c00923a0b8"+list+"list-row-drag.ts", source: "After · jira/butter/esoh",
 		},
 		{
 			id: "undo", title: "You can see how to undo",
@@ -81,7 +81,7 @@ export const story = {
 				author: "Ee Venn Soh", href: loom+"?t=179", source: "Walkthrough",
 				text: "hit on command Z to then further undo their nest relationship if they want to.",
 			},
-			href: loom+"?t=179", source: "Undoing a move", sources: [discussion],
+			href: loom+"?t=179", source: "Undoing a move",
 		}
 	]
 }

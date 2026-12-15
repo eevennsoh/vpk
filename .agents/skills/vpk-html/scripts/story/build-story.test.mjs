@@ -46,6 +46,17 @@ test('sources render below the opening and step descriptions, including steps wi
 	assert.doesNotMatch(renderStoryShell({ steps, hero }), /story-reference/);
 });
 
+test('sources list each cited place after the main link, naming Slack threads', () => {
+	const thread = { href: 'https://team.enterprise.slack.com/archives/C1/p1', label: 'Team discussion', detail: '14 Dec 2026' };
+	const html = renderStoryShell({
+		title: 'Drag a row', description: 'Overview', hero, sources: [thread],
+		steps: [{ ...steps[0], href: 'https://www.loom.com/share/demo?t=10', source: 'Lifting', sources: [thread] }, steps[1]],
+	});
+	assert.match(html, /<h2>Sources<\/h2>\s*<ul role="list"><li><a [^>]*aria-label="Slack, Team discussion, 14 Dec 2026, opens in a new tab"/);
+	assert.match(html, /<h3>Sources<\/h3>\s*<ul role="list"><li>[^]*?Lifting<\/span>[^]*?<\/li><li><a [^>]*href="https:\/\/team\.enterprise\.slack\.com\/archives\/C1\/p1"/);
+	assert.equal(html.match(/class="story-reference"/g)?.length, 2);
+});
+
 function buildTiny(options = {}) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vpk-story-kit-'));
 	const output = path.join(dir, 'tiny.html');
