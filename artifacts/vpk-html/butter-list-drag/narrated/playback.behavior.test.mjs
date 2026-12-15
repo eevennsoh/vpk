@@ -5,7 +5,8 @@ import {fileURLToPath} from "node:url"
 const enabled=process.env.VPK_HTML_BROWSER==="1"
 const options={skip:enabled?false:"set VPK_HTML_BROWSER=1 to run the browser suite",timeout:30000}
 const files=["../butter-list-drag.html","butter-stageshow.html"]
-const times=[0,14,24,32]
+// Each page reads its chapter start times from its own player model (the story has six chapters, the stageshow four).
+const chapterTimes=page=>page.evaluate(()=>JSON.parse(document.querySelector("[data-story-player-model]").textContent).states.map(state=>state.time))
 let browser
 before(async()=>{
 	if(!enabled)return
@@ -14,6 +15,10 @@ before(async()=>{
 })
 after(async()=>browser?.close())
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+// Chapter changes slide the figure out before the new chapter draws, so wait for that swap to finish.
+const swapped=async page=>{await settle(page);await page.waitForFunction(()=>!document.querySelector("#story-hero").getAnimations().length)}
+// The direction chapter (index 2) plays one cut from 46s of the film, so local 2.25 is film 48.25.
+const directionAt225=48.25
 async function open(file,run,settings={}){
 	const page=await browser.newPage({viewport:{width:1440,height:900},colorScheme:"light",...settings})
 	const errors=[]
@@ -38,6 +43,7 @@ const position=page=>page.evaluate(()=>{
 	return {index:state.selectedIndex,time:state.time,renderTime:state.renderTime,playing:state.wantsPlay,transitioning:state.transitioning,audioPaused:document.querySelector("#narrator")?.paused}
 })
 async function assertChapter(page,index){
+	const times=await chapterTimes(page)
 	assert.deepEqual(await position(page),{index,time:times[index],renderTime:times[index],playing:false,transitioning:false,audioPaused:true})
 	if(await page.locator("[data-vpk-story]").getAttribute("data-story-mode")==="theater"){
 		await page.waitForFunction(time=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-time)<.001,times[index])
@@ -50,7 +56,7 @@ for(const file of files){
 			for(const [width,height] of [[1440,900],[390,844]]){
 				await page.setViewportSize({width,height})
 				for(const keyboard of [false,true]){
-					for(let index=0;index<4;index++){
+					for(let index=0,count=(await chapterTimes(page)).length;index<count;index++){
 						await mode(page,"page",keyboard)
 						await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
 						await mode(page,"carousel",keyboard)
@@ -155,7 +161,7 @@ test("an interrupted chapter jump resolves to the selected chapter and Video aud
 		})
 		await page.evaluate(()=>window.__vpkStoryPlayer.pause())
 		const paused=await position(page)
-		assert.equal(paused.index,1)
+		assert.equal(paused.index,(await chapterTimes(page)).findLastIndex(time=>time<=paused.time))
 		assert.equal(paused.audioPaused,true)
 		await mode(page,"page")
 		assert.equal((await position(page)).time,paused.time)
@@ -169,11 +175,11 @@ test("hidden cover resizes do no iframe work and visible breakpoint changes keep
 	await open(files[0],async page=>{
 		await mode(page,"page")
 		await page.evaluate(()=>window.__vpkStory.select(2,{animate:false}))
-		await settle(page)
-		const pause=page.locator(".list-loop button")
+		await swapped(page)
+		const pause=page.locator("#story-hero + .list-loop button")
 		await page.locator(".story-figure").hover({position:{x:24,y:24}})
 		if(await pause.getAttribute("aria-label")==="Pause chapter")await pause.click()
-		await page.locator(".list-loop input").evaluate(element=>{element.value="2.25";element.dispatchEvent(new Event("input",{bubbles:true}))})
+		await page.locator("#story-hero + .list-loop input").evaluate(element=>{element.value="2.25";element.dispatchEvent(new Event("input",{bubbles:true}))})
 		await mode(page,"carousel")
 		await page.locator(".cover-button").click()
 		await settle(page)
@@ -187,13 +193,14 @@ test("hidden cover resizes do no iframe work and visible breakpoint changes keep
 		}
 		assert.equal(await page.evaluate(()=>window.__frameChanges),0)
 		await page.locator("[data-story-slide-index='2']").click()
+		await swapped(page)
 		await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentDocument.querySelector("#root")?.classList.contains("compact"))
-		assert.equal(await page.locator(".list-loop input").inputValue(),"2.25")
-		await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-23.95)<.001)
+		assert.equal(await page.locator("#story-hero + .list-loop input").inputValue(),"2.25")
+		await page.waitForFunction(target=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-target)<.001,directionAt225)
 		await page.setViewportSize({width:1440,height:900})
 		await page.waitForFunction(()=>!document.querySelector(".hf-walkthrough").contentDocument.querySelector("#root")?.classList.contains("compact"))
-		assert.equal(await page.locator(".list-loop input").inputValue(),"2.25")
-		await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-23.95)<.001)
+		assert.equal(await page.locator("#story-hero + .list-loop input").inputValue(),"2.25")
+		await page.waitForFunction(target=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-target)<.001,directionAt225)
 		assert.equal(await page.evaluate(()=>window.__frameChanges),2)
 	})
 })
@@ -201,33 +208,35 @@ test("hidden cover resizes do no iframe work and visible breakpoint changes keep
 test("each local progress position survives revisits and reduced motion does not reset scrubs or explicit playback",options,async()=>{
 	await open(files[0],async page=>{
 		await mode(page,"page")
-		for(let index=0;index<4;index++){
+		for(let index=0,count=(await chapterTimes(page)).length;index<count;index++){
 			await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
-			await settle(page)
-			const button=page.locator(".list-loop button")
+			await swapped(page)
+			const button=page.locator("#story-hero + .list-loop button")
 			await page.locator(".story-figure").hover({position:{x:24,y:24}})
 			if(await button.getAttribute("aria-label")==="Pause chapter")await button.click()
-			await page.locator(".list-loop input").evaluate((element,value)=>{element.value=String(value);element.dispatchEvent(new Event("input",{bubbles:true}))},2+index/4)
+			await page.locator("#story-hero + .list-loop input").evaluate((element,value)=>{element.value=String(value);element.dispatchEvent(new Event("input",{bubbles:true}))},2+index/4)
 		}
 		await mode(page,"theater")
 		await mode(page,"carousel")
-		for(let index=0;index<4;index++){
+		for(let index=0,count=(await chapterTimes(page)).length;index<count;index++){
 			await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
-			assert.equal(await page.locator(".list-loop input").inputValue(),String(2+index/4))
-			assert.equal(await page.locator(".list-loop button").getAttribute("aria-label"),"Play chapter")
+			await swapped(page)
+			assert.equal(await page.locator("#story-hero + .list-loop input").inputValue(),String(2+index/4))
+			assert.equal(await page.locator("#story-hero + .list-loop button").getAttribute("aria-label"),"Play chapter")
 		}
+		const last=String(2+((await chapterTimes(page)).length-1)/4)
 		await page.emulateMedia({reducedMotion:"reduce"})
 		await settle(page)
-		assert.equal(await page.locator(".list-loop input").inputValue(),"2.75")
+		assert.equal(await page.locator("#story-hero + .list-loop input").inputValue(),last)
 		await page.locator(".story-figure").hover({position:{x:24,y:24}})
-		await page.locator(".list-loop button").click()
-		await page.waitForFunction(()=>Number(document.querySelector(".list-loop input").value)>2.8)
-		await page.locator(".list-loop button").click()
-		const paused=await page.locator(".list-loop input").inputValue()
+		await page.locator("#story-hero + .list-loop button").click()
+		await page.waitForFunction(last=>Number(document.querySelector("#story-hero + .list-loop input").value)>Number(last)+.05,last)
+		await page.locator("#story-hero + .list-loop button").click()
+		const paused=await page.locator("#story-hero + .list-loop input").inputValue()
 		await page.emulateMedia({reducedMotion:"no-preference"})
 		await settle(page)
-		assert.equal(await page.locator(".list-loop input").inputValue(),paused)
-		assert.equal(await page.locator(".list-loop button").getAttribute("aria-label"),"Play chapter")
+		assert.equal(await page.locator("#story-hero + .list-loop input").inputValue(),paused)
+		assert.equal(await page.locator("#story-hero + .list-loop button").getAttribute("aria-label"),"Play chapter")
 		assert.equal((await position(page)).audioPaused,true)
 	})
 })
@@ -286,12 +295,12 @@ test("preview hover, keyboard and scrubbing reveal the inline controls while coa
 	await open(files[0],async page=>{
 		await mode(page,"page")
 		await page.evaluate(()=>window.__vpkStory.select(1,{animate:false}))
-		const bar=page.locator(".list-loop")
+		const bar=page.locator("#story-hero + .list-loop")
 		await page.mouse.move(0,0)
-		await page.waitForFunction(()=>getComputedStyle(document.querySelector(".list-loop")).opacity==="0")
+		await page.waitForFunction(()=>getComputedStyle(document.querySelector("#story-hero + .list-loop")).opacity==="0")
 		await page.locator(".story-figure").hover({position:{x:24,y:24}})
-		await page.waitForFunction(()=>getComputedStyle(document.querySelector(".list-loop")).opacity==="1")
-		const range=page.locator(".list-loop input")
+		await page.waitForFunction(()=>getComputedStyle(document.querySelector("#story-hero + .list-loop")).opacity==="1")
+		const range=page.locator("#story-hero + .list-loop input")
 		const bounds=await range.boundingBox()
 		await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2)
 		await page.mouse.down()
@@ -308,8 +317,8 @@ test("preview hover, keyboard and scrubbing reveal the inline controls while coa
 	await open(files[0],async page=>{
 		await mode(page,"page")
 		await page.evaluate(()=>window.__vpkStory.select(1,{animate:false}))
-		assert.equal(await page.locator(".list-loop").evaluate(element=>getComputedStyle(element).opacity),"1")
-		assert.equal(await page.locator(".list-loop").evaluate(element=>getComputedStyle(element).pointerEvents),"auto")
+		assert.equal(await page.locator("#story-hero + .list-loop").evaluate(element=>getComputedStyle(element).opacity),"1")
+		assert.equal(await page.locator("#story-hero + .list-loop").evaluate(element=>getComputedStyle(element).pointerEvents),"auto")
 	},{viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 })
 
