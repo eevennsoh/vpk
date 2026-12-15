@@ -133,7 +133,8 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 			for(const [video,time] of [[35,64],[44,36],[35,64],[19,19],[9,9]]){
 				await page.evaluate(video=>window.__vpkStoryPlayer.seek(video),video)
 				await page.waitForFunction(time=>document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()===time,time)
-				assert.equal(await clip(),time===19?expected:"none")
+				// An open parent keeps its highlighted fill, clipped inside the ring, while it is open (the preview and the drop).
+				assert.equal(await clip(),time===19||time===64?expected:"none")
 				const corners=await frame.locator(".compare .t14").evaluateAll(rows=>rows.map(row=>{
 					const css=getComputedStyle(row)
 					return [css.borderTopLeftRadius,css.borderTopRightRadius,css.borderBottomLeftRadius,css.borderBottomRightRadius]
