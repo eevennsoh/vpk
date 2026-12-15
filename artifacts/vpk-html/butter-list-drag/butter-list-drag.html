@@ -4018,10 +4018,17 @@ body[data-vpk-layout="story"] [data-vpk-story] .story-key-points .story-key-poin
 }
 body[data-vpk-layout="story"] [data-vpk-story] .story-key-points li > p { grid-column: 2; margin: 0; max-inline-size: 58ch; font: inherit; color: inherit; }
 body[data-vpk-layout="story"] [data-vpk-story] .story-key-points .story-update-meta {
+	/* A flex row so the 20px author tag, the date and the source share one vertical centre; the gap stands in for the
+	separators' spaces, which a flex item trims. */
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: var(--space-4);
 	margin-block-start: var(--space-2);
 	color: var(--muted-text);
 	font: var(--size-small)/var(--line-16) var(--font-body);
 }
+body[data-vpk-layout="story"] [data-vpk-story] .story-key-points .story-update-meta > .story-mention { margin-inline: 0; }
 body[data-vpk-layout="story"] [data-vpk-story] .story-update-meta a { color: inherit; text-decoration: underline transparent var(--stroke-rule); text-underline-offset: var(--space-4); }
 @media (hover: hover) {
 	body[data-vpk-layout="story"] [data-vpk-story] .story-update-meta a:hover { color: var(--ink); text-decoration-color: currentColor; }
