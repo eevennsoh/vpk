@@ -263,7 +263,7 @@ test('key points are validated in JSON stories and buildStory modules', () => {
 	assert.doesNotThrow(() => readStory({ title: 'T', description: 'D', suggestedSteps: ['Ship it'], updates: [{ text: 'Agreed', date: '2026-12-15' }], steps: [{ ...steps[0], figure: { asset: 'diagrams/flowchart.html' }, suggestedSteps: ['Check'] }] }));
 });
 
-test('known people in key points render as VPK user tags with inline faces, once per line', () => {
+test('known people in key points and quote credits render as VPK user tags with inline faces, once per line', () => {
 	const face = 'data:image/jpeg;base64,AAAA';
 	const html = renderStoryShell({
 		title: 'T', description: 'D', hero, people: { 'Sam Lee': { avatar: face }, 'Ana Ruiz': {} },
@@ -272,5 +272,7 @@ test('known people in key points render as VPK user tags with inline faces, once
 	assert.match(html, /Agree with <span class="story-mention" data-slot="tag" data-type="user" title="Sam Lee" aria-label="Sam Lee"><img src="data:image\/jpeg;base64,AAAA" alt="" width="16" height="16"><span>Sam<\/span><\/span> and <span class="story-mention"[^>]*><span class="story-mention-initial" aria-hidden="true">A<\/span><span>Ana<\/span>/);
 	assert.doesNotMatch(html, /Sam asked for a spec<\/p><p class="story-update-meta"><span class="story-mention"/, 'the author tagged in the line is not repeated');
 	assert.match(html, /<p class="story-update-meta"><span class="story-mention" data-slot="tag" data-type="user"><span class="story-mention-initial" aria-hidden="true">A<\/span><span>Ana Ruiz<\/span><\/span>/);
+	const quoted = renderStoryShell({ title: 'T', description: 'D', hero, people: { 'Sam Lee': { avatar: face } }, steps: [{ ...steps[0], quote: { text: 'Hold it.', author: 'Sam Lee', source: 'Walkthrough', href: 'https://www.loom.com/share/demo?t=41' } }, steps[1]] });
+	assert.match(quoted, /<figcaption><span class="story-mention" data-slot="tag" data-type="user"><img src="data:image\/jpeg;base64,AAAA"[^>]*><span>Sam Lee<\/span><\/span><span aria-hidden="true">·<\/span><a [^>]*aria-label="Sam Lee, Walkthrough · 0:41, opens in a new tab">Walkthrough · 0:41<\/a><\/figcaption>/, 'a quote credits a known speaker with their tag, like an update');
 	assert.throws(() => readStory({ title: 'T', description: 'D', people: { 'Sam Lee': { avatar: 'https://example.com/a.png' } }, steps: [{ ...steps[0], figure: { asset: 'diagrams/flowchart.html' } }] }), /inline image data URI/);
 });

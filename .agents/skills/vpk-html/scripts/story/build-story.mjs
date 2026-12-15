@@ -130,7 +130,7 @@ ${kitFile('story-player.css')}
 ${css}
 ${kitFile('story-layout.css')}
 ${kitFile('story-timeline.css')}
-${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQuotationCssBlock() : ''}${shell.includes('class="story-key-points"') ? '\n' + kitFile('story-key-points.css') : ''}`;
+${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQuotationCssBlock() : ''}${/class="story-(?:key-points|mention)"/.test(shell) ? '\n' + kitFile('story-key-points.css') : ''}`;
 	const runtime = [...prelude, `<!-- vpk-story-runtime:begin -->${script('data-vpk-story-runtime', kitFile('story-layout.js'))}${script('data-vpk-story-actions', kitFile('story-actions.js'))}<!-- vpk-story-runtime:end -->`];
 	if (player) {
 		if (videoFile) runtime.push(script('type="video/mp4" data-story-mp4', fs.readFileSync(videoFile).toString('base64')));

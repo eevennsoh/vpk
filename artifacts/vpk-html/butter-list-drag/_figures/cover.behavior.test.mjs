@@ -166,24 +166,28 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 						const p=box(".story-step-body p"),note=box(".story-quote")
 						const quote=article.querySelector(".story-quote blockquote")
 						const style=getComputedStyle(quote)
-						const credit=article.querySelector(".story-quote figcaption a")
+						const caption=article.querySelector(".story-quote figcaption")
+						const credit=caption.querySelector("a")
+						const by=caption.firstElementChild
 						const text=document.createRange()
 						text.selectNodeContents(quote)
 						return {
 							distance:note.top-p.bottom,inset:note.left-p.left,delta:note.width-p.width,
 							sourceAfter:box(".story-reference").top>=note.bottom-1,
-							text:quote.textContent,href:credit.href,cite:quote.cite,author:credit.querySelector("strong").textContent,
+							text:quote.textContent,href:credit.href,cite:quote.cite,author:by.getAttribute("title")||by.textContent,mention:by.matches(".story-mention")&&!!by.querySelector("img"),
 							indent:Math.round(text.getBoundingClientRect().left-note.left),size:style.fontSize,leading:style.lineHeight,
-							font:style.fontFamily,style:style.fontStyle,byline:getComputedStyle(credit).fontFamily,
+							font:style.fontFamily,style:style.fontStyle,byline:getComputedStyle(caption).fontFamily,
 							rule:style.borderInlineStartColor,
 							outerBorder:getComputedStyle(quote.parentElement).borderInlineStartWidth,
-							creditOffset:credit.getBoundingClientRect().left-p.left,
-							creditGap:credit.getBoundingClientRect().top-quote.getBoundingClientRect().bottom,
+							creditOffset:caption.getBoundingClientRect().left-p.left,
+							creditGap:caption.getBoundingClientRect().top-quote.getBoundingClientRect().bottom,
+							centres:[...caption.children].map(el=>{const r=el.getBoundingClientRect();return Math.round(r.top+r.height/2)}),
 							accent:getComputedStyle(quote).getPropertyValue("--ill-accent").trim(),
-							creditStyles:[credit,...credit.querySelectorAll("*")].map(el=>{
-								const css=getComputedStyle(el)
-								return [css.fontFamily,css.fontSize,css.fontWeight,css.lineHeight,css.color,css.textDecorationLine]
-							}),
+							creditStyles:(()=>{
+								const meta=document.querySelector(".story-update-meta")
+								const look=el=>{const css=getComputedStyle(el);return [css.fontFamily,css.fontSize,css.fontWeight,css.lineHeight,css.color]}
+								return {caption:look(caption),meta:look(meta),link:[getComputedStyle(credit).color,getComputedStyle(credit).textDecorationColor]}
+							})(),
 							marker:!!article.querySelector("sup[data-quote-offset]"),
 						}
 					})
@@ -194,10 +198,10 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 					assert.equal(positions.author,step.quote.author)
 					assert.equal(positions.outerBorder,"0px",label)
 					assert.ok(Math.abs(positions.creditOffset)<1&&positions.creditGap>=0,label)
-					for(const style of positions.creditStyles){
-						assert.deepEqual(style,positions.creditStyles[0],label)
-						assert.equal(style.at(-1),"none",label)
-					}
+					assert.deepEqual(positions.creditStyles.caption,positions.creditStyles.meta,label)
+					assert.equal(positions.creditStyles.link[1],"rgba(0, 0, 0, 0)",label)
+					assert.equal(positions.mention,true,label)
+					for(const centre of positions.centres)assert.ok(Math.abs(centre-positions.centres[0])<=1,label)
 					assert.equal(positions.href,step.quote.href)
 					assert.equal(positions.cite,positions.href)
 					assert.equal(positions.marker,false)
@@ -213,21 +217,21 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 	})
 })
 
-test("quotation attribution underlines both labels on hover without changing ink",options,async()=>{
+test("quotation attribution reads like an update's meta line and underlines its source on hover",options,async()=>{
 	await open(async page=>{
 		await page.evaluate(()=>window.__vpkStory.select(4,{animate:false}))
 		const credit=page.getByRole("link",{name:"Ee Venn Soh, Walkthrough · 0:10, opens in a new tab",exact:true})
-		const styles=()=>credit.locator(":scope > *").evaluateAll(nodes=>nodes.map(node=>{
-			const {color,textDecorationLine}=getComputedStyle(node)
-			return [color,textDecorationLine]
-		}))
-		const ink=await credit.evaluate(node=>getComputedStyle(node).color)
-		const rest=[[ink,"none"],[ink,"none"]]
-		assert.deepEqual(await styles(),rest)
+		const look=()=>credit.evaluate(node=>{const css=getComputedStyle(node);return [css.color,css.textDecorationColor]})
+		const muted=await credit.evaluate(node=>getComputedStyle(node.parentElement).color)
+		assert.deepEqual(await look(),[muted,"rgba(0, 0, 0, 0)"])
 		await credit.hover()
-		assert.deepEqual(await styles(),[[ink,"underline"],[ink,"underline"]])
+		await credit.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)))
+		const [ink,line]=await look()
+		assert.notEqual(ink,muted)
+		assert.equal(line,ink)
 		await page.mouse.move(1,1)
-		assert.deepEqual(await styles(),rest)
+		await credit.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)))
+		assert.deepEqual(await look(),[muted,"rgba(0, 0, 0, 0)"])
 	},{reducedMotion:"reduce"})
 })
 

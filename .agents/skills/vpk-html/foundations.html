@@ -1655,30 +1655,24 @@ figure.story-quote {
 	text-wrap: pretty;
 }
 
-.story-quote figcaption,
-.story-quote figcaption a {
+/* The attribution matches a key point's meta line (story-key-points.css .story-update-meta): the speaker's user tag, a
+dot and the source link on one centred row, muted 12/16 text, the link underlined on hover. */
+.story-quote figcaption {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--space-4) var(--space-12);
-	inline-size: fit-content;
-	max-inline-size: 100%;
-	color: var(--ink);
+	column-gap: var(--space-4);
+	margin: var(--space-8) 0 0;
+	color: var(--muted-text);
 	text-align: start;
-	font: var(--weight-medium) var(--size-small)/var(--line-16) var(--font-body);
-	text-decoration: none;
+	font: var(--size-small)/var(--line-16) var(--font-body);
 }
-
-.story-quote figcaption { margin: var(--space-8) 0 0; }
-.story-quote figcaption strong { font-weight: inherit; }
-.story-quote figcaption a { padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
+body[data-vpk-layout="story"] [data-vpk-story] .story-quote figcaption > .story-mention { margin-inline: 0; }
+.story-quote figcaption a { color: inherit; text-decoration: underline transparent var(--stroke-rule); text-underline-offset: var(--space-4); }
 @media (hover: hover) {
-	.story-quote figcaption a:hover > :is(strong, span) {
-		text-decoration: underline currentColor var(--stroke-rule);
-		text-underline-offset: var(--space-4);
-	}
+	.story-quote figcaption a:hover { color: var(--ink); text-decoration-color: currentColor; }
 }
-.story-quote figcaption a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-4); }
+.story-quote figcaption a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-2); }
 
 @media (max-width: 550px) {
 	.story-quote blockquote { padding-inline-start: var(--space-12); font-size: var(--size-body); line-height: var(--line-22); }
@@ -2679,7 +2673,7 @@ main {
 		<details class="fd-details"><summary>Inset quotation</summary>
 			<figure class="story-quote" data-vpkh-no-lightbox>
 		<blockquote cite="https://www.notion.com/a-new-shape-for-work#what-is-the-new-shape-for-work">Start with one workflow, or one team. See if it works for you. Then go from there.</blockquote>
-		<figcaption><a href="https://www.notion.com/a-new-shape-for-work#what-is-the-new-shape-for-work" target="_blank" rel="noopener noreferrer" aria-label="Notion, A new shape for work, opens in a new tab"><strong>Notion</strong><span>A new shape for work</span></a></figcaption>
+		<figcaption><span class="story-quote-author">Notion</span><span aria-hidden="true">·</span><a href="https://www.notion.com/a-new-shape-for-work#what-is-the-new-shape-for-work" target="_blank" rel="noopener noreferrer" aria-label="Notion, A new shape for work, opens in a new tab">A new shape for work</a></figcaption>
 	</figure>
 		</details><details class="fd-details"><summary>Components and variants<span>34</span></summary>
 		<table aria-label="Components and variants"><thead><tr><th scope="col">Component</th><th scope="col">Variants</th><th scope="col">Behavior</th></tr></thead>

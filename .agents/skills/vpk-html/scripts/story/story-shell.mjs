@@ -16,16 +16,18 @@ function loomTimestamp(url) {
 	return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-export function renderStoryQuote({ text, author, href, source }) {
+// The attribution reads like a key point's meta line: the speaker (as a user tag when the story has their avatar), a
+// dot, then the source and Loom moment as the link.
+export function renderStoryQuote({ text, author, href, source }, people = {}) {
 	const stamp = href && loomTimestamp(URL.parse(href));
 	const caption = [source, stamp].filter(Boolean).join(' · ');
-	const credit = `<strong>${escape(author)}</strong>${caption ? `<span>${escape(caption)}</span>` : ''}`;
-	const byline = href
-		? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape([author, caption, 'opens in a new tab'].filter(Boolean).join(', '))}">${credit}</a>`
-		: credit;
+	const by = people[author] ? mentionTag(author, author, people[author]) : `<span class="story-quote-author">${escape(author)}</span>`;
+	const origin = href
+		? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape([author, caption, 'opens in a new tab'].filter(Boolean).join(', '))}">${escape(caption || 'Source')}</a>`
+		: caption ? `<span>${escape(caption)}</span>` : '';
 	return `<figure class="story-quote" data-vpkh-no-lightbox>
 		<blockquote${href ? ` cite="${escape(href)}"` : ''}>${escape(text)}</blockquote>
-		<figcaption>${byline}</figcaption>
+		<figcaption>${[by, origin].filter(Boolean).join('<span aria-hidden="true">·</span>')}</figcaption>
 	</figure>`;
 }
 
@@ -124,7 +126,7 @@ export function renderStoryChapter(step, index, total, { twitter = false, source
 	return `<article id="${escape(step.id)}" class="story-step" data-story-step data-story-index="${index}" aria-labelledby="${escape(step.id)}-heading">
 				<p class="story-step-kicker"><span class="story-step-index">${String(index + 1).padStart(2, '0')}</span> / ${String(total).padStart(2, '0')}${twitter ? `<span class="story-step-time">${(step.seconds ?? step.time).toFixed(1)}s</span>` : ''}</p>
 				<h2 id="${escape(step.id)}-heading">${escape(step.title)}</h2><p class="story-step-summary">${shortcutHints(escape(step.description))}</p>
-				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>${shortcutHints(escape(step.body))}</p>${step.quote ? renderStoryQuote(step.quote) : ''}${step.code || ''}</div></details>
+				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>${shortcutHints(escape(step.body))}</p>${step.quote ? renderStoryQuote(step.quote, people) : ''}${step.code || ''}</div></details>
 				${renderKeyPoints(step, 'h3', people)}${cite(step.href, step.source, step.sourceDetail)}
 			</article>`;
 }
