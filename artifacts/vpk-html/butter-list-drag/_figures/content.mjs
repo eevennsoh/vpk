@@ -16,9 +16,10 @@ export const story = {
 	],
 	updates: [
 		{ text: "Drag, undo, inline create and nest states landed on butter/main", author: "Ee Venn Soh", date: "2026-12-13", source: "Bitbucket PR #2901", href: "https://bitbucket.org/atlassian/prototyping/pull-requests/2901" },
-		{ text: "The team keeps butter/main as the source of truth and work in progress on branches", date: "2026-12-14", href: thread+"p1797207667579489" },
+		{ text: "The team keeps butter/main as the source of truth and work in progress on branches", author: "Tim Swan", date: "2026-12-14", href: thread+"p1797207667579489" },
 		{ text: "The reorder-or-nest behaviour should hold. Visual details stay open", author: "Ee Venn Soh", date: "2026-12-14", href: thread+"p1797210081525819?thread_ts=1797205608.841919&cid=C0CAYK6SR4L" },
-		{ text: "Matt needs the final treatment on butter/main for the changeboarding vignettes", date: "2026-12-14", href: thread+"p1797222484452569?thread_ts=1797205608.841919&cid=C0CAYK6SR4L" },
+		{ text: "Magda asked to roll back from main until the team aligns, with a before-and-after spec of the logic", author: "Magda Bytnerowicz", date: "2026-12-14", href: thread+"p1797205608841919" },
+		{ text: "Matt needs the final treatment on butter/main for the changeboarding vignettes", author: "Matt Merrison", date: "2026-12-14", href: thread+"p1797222484452569?thread_ts=1797205608.841919&cid=C0CAYK6SR4L" },
 	],
 	steps: [
 		{
@@ -41,7 +42,7 @@ export const story = {
 			},
 			suggestedSteps: [
 				"Try a neutral dashed outline for the pending parent",
-				"Confirm the earlier hold: 600 ms in code, 400 ms in Magda’s comment",
+				"Confirm the earlier hold with Magda: 600 ms in code, 400 ms in her comment",
 			],
 			updates: [
 				{ text: "Emily proposed a neutral outline for the draft state instead of blue", author: "Emily Yeung", date: "2026-12-14", source: "Loom comment", href: comment("0542c") },

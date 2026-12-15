@@ -164,16 +164,18 @@ function mount(markup,markNumbers){
 	new IntersectionObserver(([entry])=>grid.dataset.offscreen=String(!entry.isIntersecting)).observe(grid)
 }
 const escape=value=>String(value).replace(/[&<>\"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]))
-const groups=[["I","Before you let go"],["II","After the drop"]]
+// Chapters before the drop (lifting, carrying, cancelling, previewing a parent) and after it (landing, undoing).
+const firstAfterDrop=story.steps.findIndex(step=>step.id==="drop")
+const groups=[["I","Before you let go",0,firstAfterDrop],["II","After the drop",firstAfterDrop,story.steps.length]]
 const markup=`<div class="bo-overview">
 <div class="bo-grid" aria-hidden="true">
 	${tiles.map(([,view,svg])=>`<div class="bo-tile"><div class="bo-picture"><svg viewBox="${view}" aria-hidden="true">${svg}</svg></div></div>`).join("")}
 </div>
 <nav class="bo-index" aria-label="Chapters">
-	${groups.map(([numeral,label],g)=>`<section class="bo-chapter-group" aria-labelledby="bo-group-${g}">
+	${groups.map(([numeral,label,from,to],g)=>`<section class="bo-chapter-group" aria-labelledby="bo-group-${g}">
 		<h2 id="bo-group-${g}">${numeral}. <span class="bo-group-label">${escape(label)}</span></h2>
-		${story.steps.slice(g*2,g*2+2).map((step,j)=>{
-			const i=g*2+j
+		${story.steps.slice(from,to).map((step,j)=>{
+			const i=from+j
 			return `<a class="bo-index-link" href="#${escape(step.id)}" data-cover-index="${i}">
 				<span class="bo-title">${escape(step.title)}</span><span class="bo-folio">${g+1}.${j+1}</span>
 			</a>`
