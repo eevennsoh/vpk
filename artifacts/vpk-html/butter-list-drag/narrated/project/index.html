@@ -1102,41 +1102,49 @@ for(const side of ["prior","revised"]){
 		const ring=el(".family").cloneNode(true)
 		ring.style.cssText="top:"+parentRow.offsetTop+"px;height:"+family+"px"
 		const zone=el(".family").cloneNode(true)
-		zone.style.cssText="top:"+zoneRow.offsetTop+"px;height:"+(family-3*pitch)+"px"
+		zone.style.cssText="top:"+zoneRow.offsetTop+"px;height:"+(family-2*pitch)+"px"
 		el(".family").after(ring,zone)
 		const move=(k,at)=>tl.to(hand,{y:row(k),duration:.7,ease:"power2.inOut"},at)
-		// R1S-2: the hand rests on it, it highlights, and 600 ms later it opens in place with R1S-9 as its first child.
+		// Each row the hand reaches opens straight away, whether or not it has children, with R1S-9 placed first beneath it.
+		// R1S-2: it opens over its subtasks, R1S-40 and R1S-41.
 		move(2,nest+1.6)
-		tl.to(parentRow,{backgroundColor:paint("ui-preview"),duration:.18},nest+2.4)
-		tl.set(parentRow,{borderBottomLeftRadius:0,borderBottomRightRadius:0,clipPath:`inset(${inset} ${inset} 0 round ${radius}px ${radius}px 0 0)`},nest+3)
-		tl.fromTo(ring,{opacity:0,scaleY:.26,transformOrigin:"top center"},{opacity:1,scaleY:1,duration:.45,immediateRender:false},nest+3)
-		tl.to(expander,{rotation:90,duration:.26},nest+3)
-		tl.to(task,{...placeholder,duration:.26},nest+3)
-		indentTask(nest+3,indent)
-		kids.forEach((kid,i)=>tl.fromTo(kid,{opacity:0,y:-18},{opacity:1,y:0,duration:.36,immediateRender:false},nest+3.18+i*.065))
-		// R1S-15: R1S-9 leaves R1S-2, which stays open below it, and R1S-15 lights up as a drop zone.
+		const atParent=nest+2.3
+		tl.to(parentRow,{backgroundColor:paint("ui-preview"),duration:.18},atParent)
+		tl.set(parentRow,{borderBottomLeftRadius:0,borderBottomRightRadius:0,clipPath:`inset(${inset} ${inset} 0 round ${radius}px ${radius}px 0 0)`},atParent)
+		tl.fromTo(ring,{opacity:0,scaleY:.26,transformOrigin:"top center"},{opacity:1,scaleY:1,duration:.45,immediateRender:false},atParent)
+		tl.to(expander,{rotation:90,duration:.26},atParent)
+		tl.to(task,{...placeholder,duration:.26},atParent)
+		indentTask(atParent,indent)
+		kids.forEach((kid,i)=>tl.fromTo(kid,{opacity:0,y:-18},{opacity:1,y:0,duration:.36,immediateRender:false},atParent+.18+i*.065))
+		// R1S-15: R1S-9 leaves R1S-2, which stays open below it, and R1S-15 opens with R1S-9 as its only child.
 		move(1,nest+4.4)
 		tl.to(parentRow,{backgroundColor:"transparent",duration:.2},nest+4.5)
 		tl.to(task,{...lift,y:-pitch,duration:.5,ease:"power2.inOut"},nest+4.5)
 		indentTask(nest+4.5,0)
 		tl.to(parentRow,{y:pitch,duration:.5,ease:"power2.inOut"},nest+4.5)
 		tl.to(ring,{y:pitch,height:family-pitch,duration:.5,ease:"power2.inOut"},nest+4.5)
-		tl.set(zoneRow,{clipPath:`inset(${inset} round ${radius}px)`},nest+5.2)
-		tl.to(zoneRow,{backgroundColor:paint("ui-preview"),duration:.18},nest+5.2)
-		tl.fromTo(zone,{opacity:0},{opacity:1,duration:.25,immediateRender:false},nest+5.2)
+		const atZone=nest+5.1
+		tl.set(zoneRow,{borderBottomLeftRadius:0,borderBottomRightRadius:0,clipPath:`inset(${inset} ${inset} 0 round ${radius}px ${radius}px 0 0)`},atZone)
+		tl.to(zoneRow,{backgroundColor:paint("ui-preview"),duration:.18},atZone)
+		tl.fromTo(zone,{opacity:0,scaleY:.5,transformOrigin:"top center"},{opacity:1,scaleY:1,duration:.4,immediateRender:false},atZone)
+		tl.to(task,{...placeholder,duration:.26},atZone)
+		indentTask(atZone,indent)
 		// R1S-14: R1S-15 drops back below R1S-9, then the epic opens and its children push R1S-15 and R1S-2's family down.
 		move(0,nest+6.6)
 		tl.to(zone,{opacity:0,duration:.2},nest+6.6)
 		tl.to(zoneRow,{backgroundColor:restingRow,duration:.2},nest+6.6)
-		tl.set(zoneRow,{clipPath:"none"},nest+6.85)
-		tl.to(task,{y:-2*pitch,duration:.5,ease:"power2.inOut"},nest+6.7)
+		tl.set(zoneRow,{clipPath:"none",borderBottomLeftRadius:closedRadius,borderBottomRightRadius:closedRadius},nest+6.85)
+		tl.to(task,{...lift,y:-2*pitch,duration:.5,ease:"power2.inOut"},nest+6.7)
+		indentTask(nest+6.7,0)
 		tl.to(zoneRow,{y:pitch,duration:.5,ease:"power2.inOut"},nest+6.7)
-		tl.to(epic,{backgroundColor:paint("ui-preview"),duration:.18},nest+7.3)
-		openEpic(nest+7.9)
-		tl.to(task,{...placeholder,duration:.26},nest+7.9)
-		indentTask(nest+7.9,indent)
-		for(const node of [zoneRow,parentRow,ring])tl.to(node,{y:3*pitch,duration:.45,ease:"power2.inOut"},nest+7.9)
-		for(const kid of kids)tl.to(kid,{y:2*pitch,duration:.45,ease:"power2.inOut"},nest+7.9)
+		// R1S-14: the epic opens over its children, which push R1S-15 and R1S-2's family down.
+		const atEpic=nest+7.3
+		tl.to(epic,{backgroundColor:paint("ui-preview"),duration:.18},atEpic)
+		openEpic(atEpic)
+		tl.to(task,{...placeholder,duration:.26},atEpic)
+		indentTask(atEpic,indent)
+		for(const node of [zoneRow,parentRow,ring])tl.to(node,{y:3*pitch,duration:.45,ease:"power2.inOut"},atEpic)
+		for(const kid of kids)tl.to(kid,{y:2*pitch,duration:.45,ease:"power2.inOut"},atEpic)
 		// The drop: R1S-9 stays where it waited, first among R1S-14's children.
 		tl.to(epic,{backgroundColor:"transparent",duration:.2},nest+8.9)
 		// The loop resets: both parents close and every row returns to its slot.
@@ -1148,8 +1156,10 @@ for(const side of ["prior","revised"]){
 		for(const kid of kids)tl.set(kid,{y:0},reset+.3)
 		tl.set(ring,{y:0,height:family},reset+.3)
 	}else{
-		// As in the hover chapter, for each row the hand rests on: the row waits, settles, slides into the target and fades
-		// as the target gives way to a preview of the move; moving on puts the target back. No row opens until the drop.
+		// As in the hover chapter, for each row the hand rests on: the carried row waits in the slot just below it, settles,
+		// slides into the target and fades as the target gives way to a preview of the move. Moving on, the List reorders:
+		// the target drops into the row's slot and the row is lifted back under the hand, just below the next target.
+		// No row opens until the drop.
 		const preview=(target,key,icon)=>{
 			const box=el(".destination").cloneNode(true)
 			box.style.cssText="top:"+target.offsetTop+"px;opacity:0"
@@ -1164,7 +1174,7 @@ for(const side of ["prior","revised"]){
 		}
 		const rest=(k,target,box,at)=>{
 			tl.to(hand,{y:row(k),duration:.68,ease:"power2.inOut"},at)
-			if(k===2)tl.to(task,{scale:1,boxShadow:shadow(0,0,"00"),duration:.29},at+.6)
+			tl.to(task,{scale:1,boxShadow:shadow(0,0,"00"),duration:.29},at+.6)
 			tl.to(target,{opacity:0,duration:.19},at+.71)
 			tl.to(task,{y:row(k)-y,opacity:0,duration:.31,ease:"power2.inOut"},at+.84)
 			tl.to(box,{opacity:1,duration:.15},at+.86)
@@ -1172,18 +1182,21 @@ for(const side of ["prior","revised"]){
 			tl.fromTo(box.querySelector(".arrow"),{x:-10,opacity:0},{x:0,opacity:1,duration:.35,immediateRender:false},at+1.29)
 			tl.fromTo(box.querySelector(".relationship .issue:last-child"),{x:-14,opacity:0},{x:0,opacity:1,duration:.4,immediateRender:false},at+1.33)
 		}
-		const leave=(target,box,at)=>{
+		const moveOn=(k,target,box,at)=>{
 			tl.to(box,{opacity:0,duration:.12},at)
-			tl.to(target,{opacity:1,duration:.2},at)
+			tl.to(target,{opacity:1,duration:.15},at+.1)
+			tl.to(target,{y:pitch,duration:.4,ease:"power2.inOut"},at+.1)
+			tl.set(task,{y:-(3-k)*pitch,...lift},at+.1)
+			tl.to(task,{opacity:1,duration:.15},at+.1)
 		}
 		const toParent=preview(parentRow,"R1S-2",el(".t2 .identity .issue .task"))
 		const toZone=preview(zoneRow,"R1S-15",el(".t15 .identity .issue .task"))
 		const toEpic=preview(epic)
 		rest(2,parentRow,toParent,nest+1.6)
-		leave(parentRow,toParent,nest+4.4)
-		rest(1,zoneRow,toZone,nest+4.4)
-		leave(zoneRow,toZone,nest+6.6)
-		rest(0,epic,toEpic,nest+6.6)
+		moveOn(2,parentRow,toParent,nest+4.4)
+		rest(1,zoneRow,toZone,nest+4.6)
+		moveOn(1,zoneRow,toZone,nest+6.6)
+		rest(0,epic,toEpic,nest+6.8)
 		// The drop: R1S-14 opens inside the same ring, with R1S-9 highlighted as its first child.
 		const drop=nest+8.9
 		tl.to(toEpic,{opacity:0,duration:.12},drop)
