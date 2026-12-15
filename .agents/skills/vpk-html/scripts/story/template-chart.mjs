@@ -7,7 +7,7 @@ const label = (x, y, value, anchor = 'start', ink = 'ill-line') =>
 
 function barOutline(start, end, centerY) {
 	const width = end - start;
-	if (width === 0) return '';
+	if (width === 0) return `M${start} ${centerY - 9} V${centerY + 9}`;
 	const radius = Math.min(3, width / 2);
 	const top = centerY - 9;
 	const bottom = centerY + 9;
@@ -55,7 +55,7 @@ export function valueChart({ values, unit, focus, label: title }) {
 			? `<line data-vpk-line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${edge}" stroke-width="var(--stroke-connector)"/>
 				<circle data-vpk-face cx="${a}" cy="${y}" r="7" stroke="${edge}" fill="var(--paper)"/>
 				<rect data-vpk-face x="${b - 5}" y="${y - 5}" width="10" height="10" rx="2" stroke="${edge}" ${fill}/>`
-			: `<path data-vpk-face d="${barOutline(start, a, y)}" stroke="${edge}" ${fill}/>`;
+			: `<path data-vpk-face d="${barOutline(start, a, y)}" stroke="${edge}"${first === 0 ? ' style="stroke: none"' : ''} ${fill}/>`;
 		return `<g data-vpk-point aria-label="${text}" data-tooltip="${text}">${mark}</g>
 			<g aria-hidden="true">
 			${label(12, y + 4, name)}${label(end + column, y + 4, first, 'end')}
