@@ -1,5 +1,5 @@
 /* Suggested steps and Decisions and updates (story-shell.mjs renderKeyPoints). The ADS task-to-do glyph marks an action
-the reader has not started; the ADS decision glyph marks a recorded decision or update. Both share the Sources heading style. */
+the reader has not started; the ADS node dot marks a recorded decision or update. Both share the Sources heading style. */
 body[data-vpk-layout="story"] .story-key-points {
 	max-inline-size: 100%;
 	margin-block: var(--space-24) 0;

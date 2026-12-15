@@ -52,7 +52,7 @@ function renderDay(date) {
 
 // ADS glyphs mark each kind: an open task for a suggested step, a decision for a recorded decision or update.
 const STEP_ICON = inlineIcon('task-to-do', { className: 'story-key-point-icon' });
-const UPDATE_ICON = inlineIcon('decision', { className: 'story-key-point-icon' });
+const UPDATE_ICON = inlineIcon('node', { className: 'story-key-point-icon' });
 const QUOTE_ICON = inlineIcon('quotation-mark', { className: 'story-quote-icon' });
 
 // A person as a VPK user tag: their avatar (or initial) in a pill, the name as written, the full name for assistive tech.
