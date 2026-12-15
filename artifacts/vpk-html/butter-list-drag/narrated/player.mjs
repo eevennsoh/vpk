@@ -21,7 +21,7 @@ const film=read("project/index.html")
 		const board=document.querySelector("#board")
 		// Page and Slides loop each chapter's beat on the film clock (chapters.js), where the chapter cards play no part.
 		window.showFrame=t=>{
-			tl.seek(Math.min(t,tl.duration()-.01))
+			filmAt(Math.min(t,tl.duration()-.01))
 			board.style.opacity=""
 			for(const scene of scenes)scene.hidden=true
 		}

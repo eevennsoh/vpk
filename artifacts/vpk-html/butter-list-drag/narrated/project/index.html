@@ -1264,11 +1264,22 @@ for(const side of ["prior","revised"]){
 tl.fromTo("#text-3",{opacity:.85,y:12},{opacity:1,y:0,duration:.4,immediateRender:false},53)
 tl.to("#text-3",{opacity:0,y:-14,duration:.3},68.69)
 window.__timelines.main=tl
+// The chapters share their rows, so a later beat's tweens leave its start state behind when the playhead jumps back
+// past them (R1S-21 stayed 18 px high from the drop chapter when the undo chapter looped). Going back, the film
+// redraws forward from the start, so every frame is the same however it is reached.
+window.filmAt=t=>{
+	if(t<tl.time())tl.seek(0)
+	tl.seek(t)
+}
 // Video view and the rendered MP4 play the film in story order: lift, Esc and direction (0 to 14 s) run straight into
 // the hover chapter (14 to 24 s); the drop chapter is its own beat (53 to 69 s, past the 39 s film), then the film's undo
 // (32 to 39 s). The board dips at the two cuts, where the List jumps between takes.
 const video=gsap.timeline({paused:true})
-for(const [from,to] of [[0,24],[53,69],[32,39]])video.add(tl.tweenFromTo(from,to,{ease:"none",immediateRender:false}))
+let filmTime=0
+const film={time:t=>t===undefined?filmTime:(filmTime=t,filmAt(t))}
+for(const [from,to] of [[0,24],[53,69],[32,39]]){
+	video.add(gsap.fromTo(film,{time:from},{time:to,duration:to-from,ease:"none",immediateRender:false}))
+}
 for(const at of [24,40]){
 	video.to("#board",{opacity:0,duration:.14,ease:"power1.in"},at-.14)
 	video.to("#board",{opacity:1,duration:.2,ease:"power1.out"},at)

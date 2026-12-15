@@ -103,6 +103,24 @@ test("the cropped board has transparent corners and Video retains its backdrop",
 	})
 })
 
+test("a jump back from a later chapter draws the undo chapter as a straight run does",options,async()=>{
+	await open(files[0],async page=>{
+		await page.evaluate(()=>window.__vpkStory.select(1,{animate:false}))
+		const film=page.frameLocator(".hf-walkthrough").locator("#root")
+		const rows=()=>film.evaluate(()=>[...document.querySelectorAll(".t21,.t22")].map(row=>gsap.getProperty(row,"y")))
+		// Film 31 s opens the undo chapter; the drop chapter (53 to 69 s) and the undo loop's own end (36.5 s) come after it.
+		await film.evaluate(()=>{window.filmAt(0);window.filmAt(31)})
+		const straight=await rows()
+		for(const from of [65,36.5]){
+			await film.evaluate(from=>{window.filmAt(from);window.filmAt(31)},from)
+			assert.deepEqual(await rows(),straight)
+		}
+		// The Video's undo beat (40 s) follows the drop chapter.
+		await film.evaluate(()=>{const video=window.__timelines.video;video.seek(30);video.seek(40.2)})
+		assert.deepEqual(await rows(),straight)
+	})
+})
+
 test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 row clear",options,async()=>{
 	for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
 		await open(files[0],async page=>{
