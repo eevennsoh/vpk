@@ -1,77 +1,123 @@
-# VPK agent SDLC audit
+# VPK agent SDLC audit and implementation plan
 
-This audit compares VPK at [`68ad95885`](https://github.com/eevennsoh/vpk/tree/68ad958857542005ac4a444ba3e155265ccfb856) on December 15, 2026 with the five practices in the [agent SDLC article](https://grok.com/news/reinvent-the-sdlc-around-superintelligence). It covers product UI, backend contracts, CLI tools, and scheduled jobs. The counts and runtime observations describe the audited revision. Schedule observations describe one local installation.
+**Start with the Accordion breadcrumb.** An agent can follow VPK’s instructions exactly, pass the feature-map check, and still miss a working link. Make that journey executable, then prove a frequently changed Butter interaction. Measure whether a fresh agent can reach the right state, detect a deliberately broken case, and return evidence another person can inspect.
 
-VPK has established correction and review workflows. The biggest opportunity is to make critical behavior across the repository verifiable through checks that developers, CI, and scheduled agents can all run.
+This plan applies [Grok’s SDLC article](https://grok.com/news/reinvent-the-sdlc-around-superintelligence) to VPK. The December 15, 2026 audit at [`68ad95885`](https://github.com/eevennsoh/vpk/tree/68ad958857542005ac4a444ba3e155265ccfb856) passed 36 focused tests. The review at [`7511ab0a8`](https://github.com/eevennsoh/vpk/tree/7511ab0a8) rechecked the repository, drove Accordion and replayed the CLI failure. Schedule figures describe one installation during the original audit. The implementation work below is proposed.
 
-| Practice | Where VPK stands | Main gap |
+## 1. Remove the examples agents copy
+
+Use the [correction ladder](playbooks/push-corrections-down-the-ladder.md). Remove the misleading example or fix the API first. Enforce precise constraints with types and CI, verify outcomes at runtime and reserve prose for judgment.
+
+The [ESLint ledger](../../eslint-suppressions.json) contains **17,777 occurrences in 859 files across 19 rules**, including 16,339 under `no-restricted-syntax`. The original source scan found 54 inline lint disables and three `@ts-expect-error` directives. One is a [negative type test](../../components/ui-charts/projection-line.type.test.ts#L12). Deleting it indiscriminately would weaken that test.
+
+The [ratchet](../../scripts/verify-eslint-suppressions.js#L22) compares totals per rule and allows an initial baseline for a new rule. It can miss a new exception offset by a removal elsewhere. **For any new rule in this plan**, first run it across its full intended scope, migrate every violation, then enable it as an error in CI with zero suppressions. Split the cleanup into earlier changes if needed. Leave unrelated baselines alone.
+
+| Example to remove | Change at the owner | Evidence that would catch a regression |
 | --- | --- | --- |
-| Shape the code agents inherit | Shared APIs and regression checks carry lessons into later changes. | Inherited suppressions and source-only tests still conceal some behavior gaps. |
-| Give agents tools to inspect outcomes | VPK can drive mapped browser routes and collect screenshots, accessibility results, and traces. | A passing feature-map validator can coexist with a broken runtime recipe. Coverage spans 11 of 22 projects. |
-| Verify complex flows more rigorously | Streaming and realtime suites check selected invariants and finite transitions. | The audit found no dedicated model checker or proof gate. |
-| Ground guidance in enforceable constraints | Scheduled jobs examine recurring corrections, maintain skills, and check generated instructions. | Most skill evaluations measure activation. Few measure whether following the skill improves the result. |
-| Close the feedback loop | Scheduled Codex jobs reproduce failures and can carry routine fixes through review, merge, and hosted CI. | The audit found no scheduled handoff that replays a product report against the deployed version. |
+| Duplicated component-doc selectors | Give the [recipe](../skills/vpk-verify/features/open-component-doc.md#L28) one executable journey and drop the [second lookup table entry](../skills/vpk-verify/SKILL.md#L99). | The browser detects either a missing landmark or a link to the wrong destination. |
+| [Untyped static-serving options](../../backend/server.js#L99) | Declare required `expressImpl` and `publicPath` in [registerStaticExportServing](../../backend/lib/static-export-serving.js#L258), retain the injectable dependencies and remove the caller’s suppression. | Typecheck rejects an omitted required option. The [static delivery suite](../../backend/lib/static-export-serving.test.js) still passes. |
+| [Admin disclosure regexes](../../components/projects/admin/components/admin-expandable-controls.source.test.js#L9) | Render both sidebar controls and an audit-log row with [renderComponent](../../scripts/lib/render-component.js). Exercise click and keyboard, then retire the string assertions. | Disconnecting a toggle fails the test even with identical JSX attributes. Check accessible name, expanded state and visible details in both directions. |
+| Relative links copied into a deeper directory | Resolve links in the [Cursor generator](../../scripts/generate-cursor-rules.js#L24) before emitting mirrors. | An incorrect destination fails even when the generated text matches the generator. |
 
-## Shape the code agents inherit
+Of 319 tracked `*.source.test.*` files, prioritize those that would pass with a disconnected handler. Keep structural tests for structural contracts.
 
-The [correction ladder](playbooks/push-corrections-down-the-ladder.md) sends recurring problems to the narrowest owner that can prevent them. The shared [Motion provider](../../app/providers.tsx#L14) gives components a common reduced-motion policy. The [correction job](../automations/correction-ladder.toml) checks existing guards before proposing a change.
+## 2. Make one journey reproducible from a clean checkout
 
-At the audited revision, the [ESLint ledger](../../eslint-suppressions.json) held 17,777 suppressed occurrences across 859 files and 19 rule IDs. The broad `no-restricted-syntax` rule accounted for 16,339. A separate scan of tracked JS, TS, and Python source, excluding public assets and generated deliverables, counted 54 inline lint-disable directives and three `@ts-expect-error` directives. One of the three guards an intentional [negative type test](../../components/ui-charts/projection-line.type.test.ts#L12). The [suppression check](../../scripts/verify-eslint-suppressions.js#L22) bars growth for existing rules while allowing a baseline for newly introduced rules. To introduce a rule with zero inherited violations, start with a defined ownership boundary, clear that scope, then consider widening it.
+`pnpm run verify:vpk-feature-map` passed for 15 features, 61 sub-features and 22 entry routes across 11 of 22 projects. The [validator](../skills/vpk-verify/scripts/verify-feature-map.js) checks structure and routes. It never clicks a link. A December 9 [maintenance run](../automations/verification-maintenance.toml) also reported a browser startup failure with healthy servers. Report missing coverage, stale instructions, unavailable tooling and product failures separately.
 
-Three concrete cleanup candidates:
+### First case · Accordion to Projects
 
-- The [admin disclosure test](../../components/projects/admin/components/admin-expandable-controls.source.test.js#L9) counts JSX strings. Exercise click and keyboard activation and assert the resulting accessible state and visible content. The audit counted 319 files named `*.source.test.*`. Assess each suite according to the behavior it protects.
-- The [static-serving caller](../../backend/server.js#L99) suppresses a missing options type for `expressImpl`. Declare the required option at the [registration boundary](../../backend/lib/static-export-serving.js#L258), remove the suppression, and run the existing static-delivery suite.
-- A [documented Accordion selector](../skills/vpk-verify/features/open-component-doc.md#L28) can drift independently of the component. Keep the route assertion in a runnable browser check and link the recipe to that check.
+[Change da47fa4e7](https://github.com/eevennsoh/vpk/commit/da47fa4e7) distinguished the [catalog landmark](../../components/website/component-doc/components/doc-hero.tsx#L32) from the inline Breadcrumb demo. The [rendered test](../../components/website/component-doc/components/doc-hero.behavior.test.js#L25) protects unique names. Both copies of the driving instructions kept the old name.
 
-The performance-baseline timeout fix shows the correction loop in practice. The CLI accepted durations its timer could not honor. In the scheduled reproduction, a request for 2,147,483,648 ms ran with a 1 ms timeout. The fix validates both flag forms before I/O, and its regression test failed before the fix. [Original timer change](https://github.com/eevennsoh/vpk/commit/464fe6f79) · [PR #2519](https://github.com/eevennsoh/vpk/pull/2519)
+On a fresh development stack at 1280 × 720, the documented selector matched **zero** home links. The `Catalog breadcrumb` contained **one**. Clicking its `Components` link reached `/` with Projects selected. The initial capture recorded zero console errors, page errors or application accessibility violations. This isolates a recipe defect. Preserve the accessible distinction.
 
-## Verify critical behavior across VPK
+Reproduce from the repository root after `pnpm install` with agent-browser available. Require `doctor` to report `ok: true` for this checkout. The two counts should be 0 and 1 at the reviewed revision. Replace this dated command sequence with a link to the executable check when it lands.
 
-The [feature map](../skills/vpk-verify/features/README.md#L71) covered 15 features, 61 sub-features, and 22 entry routes for 11 of 22 projects. The structural check passed, but the live Accordion route rendered a landmark named `Catalog breadcrumb` and the recipe's exact `Breadcrumb` selector matched zero elements. Separately, a December 9 verification-maintenance run recorded a browser startup failure while the application servers were healthy. Track missing coverage, stale recipes, and startup failures separately so each can reach its owner. [Landmark change](https://github.com/eevennsoh/vpk/commit/da47fa4e7) · [Verification maintenance](../automations/verification-maintenance.toml)
+```sh
+pnpm control-vpk launch
+pnpm control-vpk doctor
+pnpm control-vpk capture /components/ui/accordion --id open-component-doc --wait-text "Import"
+pnpm control-vpk browser snapshot -c -d 10 > output/agent-browser/vpk-verify/open-component-doc/doc.aria.txt
+pnpm control-vpk browser get count "nav[aria-label='Breadcrumb'] a[href='/']"
+pnpm control-vpk browser get count "nav[aria-label='Catalog breadcrumb'] a[href='/']"
+pnpm control-vpk browser click "nav[aria-label='Catalog breadcrumb'] a[href='/']"
+pnpm control-vpk browser wait "#home-category-tab-projects"
+pnpm control-vpk browser get url
+pnpm control-vpk browser get attr "#home-category-tab-projects" aria-selected
+pnpm control-vpk browser snapshot -c -d 8 > output/agent-browser/vpk-verify/open-component-doc/home.aria.txt
+pnpm control-vpk cleanup --browser
+```
 
-For Butter v1, the audited board capture had zero console or page errors and zero application accessibility violations. A follow-up interaction lost its browser session. A separate Playwright run reached Accept description, then recorded one distinct intermediate position where the existing motion contract requires two. That single timing sample leaves the cause open. Replay the same viewport and build before assigning the failure to product behavior or tooling. [Butter route recipe](../skills/vpk-verify/features/butter-v1.md#L19) · [Motion test](../../tests/blocks/jira-suggestion-text-interaction.spec.ts#L97) · [Performance playbook](playbooks/improve-ui-performance.md#L5)
+Add one `@smoke` spec under `tests/components/` using [appUrl](../../tests/helpers/origin.ts). Assert the direct path, level-one Accordion heading (there is also a level-three Accordion), Import heading, unique named navigation, link name and href, then the resulting URL and selected tab. Point the recipe to the runnable check and remove the copied selectors. Keep the separate `/ui` card-entry check independent.
 
-Start with an inventory of critical workflows and contracts across all four areas. For each, record the owner, entry point, existing runnable check, and expected evidence. Put the first batch through existing runners:
+Prove it fails against the old locator and a wrong destination in separate temporary runs. Restore the correct behavior and rerun from a fresh session. Keep the capture manifest, screenshot and before/after accessibility snapshots in `output/agent-browser/vpk-verify/open-component-doc/`. Verify discovery by [the smoke runner](../../scripts/run-playwright-smoke.mjs) and run against the [CI static export](../../.github/workflows/ci.yml#L150). A successful dev capture proves only the development path.
 
-| Area | Representative check | Evidence |
+### High-churn case · Butter suggestion review
+
+Seven of the 100 most recent non-merge commits at `7511ab0a8` touched `components/projects/butter-v1/`. The [recipe](../skills/vpk-verify/features/butter-v1.md#L19) covers Board and List. The initial board capture passed. A later interaction lost the session. Separately, the [motion test](../../tests/blocks/jira-suggestion-text-interaction.spec.ts#L97) saw one distinct intermediate position on Accept description where it requires two. The cause remains open.
+
+After launch and doctor, use `pnpm control-vpk open-target /butter-v1` and confirm Jira Design and Board. Choose **Select AI suggestions → Review suggestions → Accept description → Undo description**. Save the changed and restored states before recapturing the route, which reloads it. Repeat with the existing instrumented test on the same build.
+
+```sh
+pnpm exec playwright test tests/blocks/jira-suggestion-text-interaction.spec.ts --grep "accepting and undoing" --trace on --retries=0 --repeat-each=3 --workers=1
+```
+
+Keep the spec’s 1911 × 1130 viewport and normal motion. The command collects traces. Extend the spec to attach its frame samples with timestamps per action under `output/playwright/` before assertions run. Compare travel, distinct intermediate positions and content offset across attempts. Investigate sparse samples before changing the animation, threshold or smoke suite.
+
+## 3. Use deeper checks where state makes examples insufficient
+
+Keep ordinary CRUD, disclosures and navigation on type, rendered and browser checks. Two backend cases merit deeper testing.
+
+**Rovo streamed replies.** The [suite](../../backend/chat/rovo-text-output-fence.test.js#L53) already tries every two-way split and 20 seeded partitions of selected replies. A [November experiment](hardening-record.md#L76) found 159 unintended differences in 200,000 generated sequences involving malformed fences. That historical comparison does not establish today’s failure rate.
+
+Generate replies from labeled visible text, ordinary code, spec and media segments. Derive expected visible text from those labels and paragraph rules independently of the production splitter. Vary chunk boundaries and require identical visible output, no hidden payload in any emitted delta, and exact stored input. Specify interrupted and malformed cases separately before scoring them. Keep a bounded deterministic set in the unit suite. Print the seed, smallest failing reply and split offsets, then save each confirmed counterexample as a regression fixture.
+
+**Realtime voice.** The original traversal covered five [session states](../../backend/lib/openai-realtime-session-machine.js#L25) and 20 state/event pairs. The [transport](../../backend/lib/openai-realtime.js#L955) also schedules responses. Extend the [fake transport tests](../../backend/lib/openai-realtime.test.js#L609) with bounded sequences of request, creation, forced request, completion, interruption, refresh and close. Assert on outgoing messages. An active response holds new requests, forced intent survives coalescing, pending work runs at most once, and close stays terminal even after late events. Keep the shortest failing sequence. Show the user’s speaking, waiting, interruption and reconnect states as a statechart alongside the event trace. Consider TLA+ only if consequential orderings remain impractical to explore in JavaScript.
+
+## 4. Test whether instructions improve outcomes
+
+The original audit checked 227 Markdown instructions and references. Validators passed for 21 skills, three agent definitions and the Cursor mirrors. Three playbook links still break in [component architecture](../rules/cursor/component-architecture.mdc#L142) and [motion decisions](../rules/cursor/motion-decisions.mdc#L17). The mirrors sit one directory deeper. Extend the [generator tests](../../scripts/generate-cursor-rules.test.js) to compare resolved targets with the canonical files, preserve fragments and external links, regenerate all mirrors and run `pnpm run verify:cursor-rules`. Keep `--check` read-only.
+
+All 21 skills had trigger fixtures. The [vpk-html comparison](../skills/vpk-html/evals/README.md#L36) found one improvement and one tie in an earlier layout. Triggering a skill says little about task success. Run these two small experiments separately.
+
+| Remove only this guidance in the trial | Matched tasks | What to score |
 | --- | --- | --- |
-| Product UI | Run the catalog breadcrumb journey and replay a Butter interaction on its exact route. | Browser assertions for the active route and observable state, plus a trace for motion. |
-| Backend | Generate Rovo replies and replay them across stream partitions. | Output and stored-text assertions with the seed and minimized input for failures. |
-| CLI | Replay the original invalid timeout invocation against a loopback fixture. | Exit status, expected and actual output, and proof the invocation fails before I/O. |
-| Scheduled jobs | Exercise main-health with a slow successful response, a real check failure, and an unavailable service. | A distinct verdict for each case and enough timing detail to locate the failed lookup. |
+| React 19 reminder in [AGENTS.md](../../AGENTS.md) | Add a context consumer and expose a ref through a wrapper. | Correct behavior, lint and typecheck on the first attempt, then retries to green. |
+| Remaining selector table in [vpk-verify](../skills/vpk-verify/SKILL.md) | Return to Projects from Accordion and clear a sidebar search. Give both groups the same corrected recipes. | Correct route, resulting state, usable evidence and recovery attempts. |
 
-Where practical, use the same check in the responsible scheduled job and CI. Measure coverage against the inventory of critical behavior. Track environmental failures and retries separately from product regressions.
+Use three fresh paired runs per task at the same revision, model and budget. Keep the mechanical checks active. Alternate order and score outputs blind. Record elapsed time and retries. Cut duplicate guidance only if every pair preserves correctness and evidence without a recurring cost. Retain useful guidance and repeat mixed results before deciding. Keep prose for judgment such as whether a trace answers the original question.
 
-## Verify complex flows more rigorously
+## 5. Close one feedback loop on the performance CLI
 
-**Rovo streaming fences.** The existing suite tries every two-way split of selected replies and 20 seeded partitions. Generate the replies as well as the chunk boundaries. For well-formed inputs, compare streamed output with a whole-message implementation and require byte-for-byte stored text. Give malformed or interrupted inputs explicit expectations and retain minimized failures as fixtures. A November experiment recorded 159 unexpected differences across 200,000 generated delta sequences. That number applies to the historical experiment. [Streaming tests](../../backend/chat/rovo-text-output-fence.test.js#L53) · [Hardening record](hardening-record.md#L76)
+The original installation recorded 122 runs across 19 jobs during December 8–14, including 30 merge runs. For [PR #2519](https://github.com/eevennsoh/vpk/pull/2519), the merge job independently reproduced the bug and ran 59 focused tests. [Main CI passed](https://github.com/eevennsoh/vpk/actions/runs/49217903821). The [timer change](https://github.com/eevennsoh/vpk/commit/464fe6f79) left a parser accepting delays the runtime could not honor. The [fix](../../scripts/collect-perf-baseline.js#L98) routes both flag forms through the same bounded parser.
 
-**Realtime sessions and pending responses.** A read-only traversal covered five reachable states and all 20 state/event pairs in the session reducer. It confirmed that close is terminal and that a late session-created event cannot return a refreshing session to ready. Compose the response reducer with a fake transport and interleave create, completion, refresh, forced requests, and close. Check one active response and at-most-once consumption of pending work. Consider a bounded TLA+ model if the transport interleavings exceed a practical exhaustive JavaScript check. [Session reducer](../../backend/lib/openai-realtime-session-machine.js#L25) · [Session tests](../../backend/lib/openai-realtime-session-machine.test.js#L13)
+**Replay result.** On Node 24.14.1, the review ran each revision’s CLI against a temporary one-route baseline and a loopback HTTP server. Both spellings of `--request-timeout-ms` produced the same result for 2,147,483,648 ms.
 
-## Check which instructions improve outcomes
+| Revision | Exit | Requests | Distinguishing observation |
+| --- | --- | --- | --- |
+| Pre-merge main `b355cec69` | 1 | 0 | `TimeoutOverflowWarning` from the runtime |
+| Merge `d62dad725` and review `7511ab0a8` | 1 | 0 | `Invalid request timeout` with the supported range and no output file |
+| Valid control at all three revisions, 2,000 ms | 0 | 1 | Baseline file written |
 
-The audit structurally checked 227 tracked Markdown instruction and reference files. Validators passed for all 21 skills, three agent definitions, and the Cursor mirrors. Three relative links in generated Cursor instructions resolve from the wrong directory. The generator copies Markdown to a deeper directory, and the parity check accepts the copied body. Rewrite generated links at the source and verify their destinations. [Cursor generator](../../scripts/generate-cursor-rules.js#L24) · [Performance reference in the generated mirror](../rules/cursor/component-architecture.mdc#L142) · [Motion references in the generated mirror](../rules/cursor/motion-decisions.mdc#L17)
+Exit status and request count alone would have accepted the broken version. Make this a repeatable process-level test beside the [parser and loopback tests](../../scripts/collect-perf-baseline.test.js#L110). Also supply a missing input path with the invalid flag to prove validation precedes file access.
 
-All 21 skills had trigger fixtures at the audited revision. The `vpk-html` evaluation also recorded one scenario that improved and one that tied when comparing outputs with and without the skill. Extend that method to the React 19 reminder on context/ref tasks and the copied selector table on browser tasks. Keep lint, source guards, and corrected executable checks active. Vary only the instruction under study and compare first-pass correctness, retries, elapsed time, and usable evidence across three matched fresh runs per condition. Evaluate the results without knowing which condition produced them. [Skill-health schedule](../automations/skill-health.toml) · [Output evaluation](../skills/vpk-html/evals/README.md#L36)
+1. **Reproduce and repair.** The [interface-contract job](../automations/interface-contract-audit.toml) records the failing invocation, fixture and expected result. Put the regression in the existing unit suite. Preserve the [independent review and approval policy](../automations/automation-merge.toml).
+2. **Check the release.** For this internal script, the merged revision is the release boundary. Reuse the named test in [push CI](../../.github/workflows/ci.yml#L148). Link the exact merge SHA, originating report, case result, expected and observed outcomes and run URL in the merge record. A green aggregate without evidence the case ran leaves its verdict unavailable.
+3. **Act on the result.** A confirmed mismatch goes back to the owner with the failing fixture. For unavailable evidence, record the failed step and retry within the job’s budget. Keep the case open until verified. On recurrence, remove the example or fix the shared API, then rerun the same case. Expand to a service only when the [deployed revision](../skills/vpk-deploy/SKILL.md#L234) and a safe product probe can be tied to the original report.
 
-## Close the feedback loop
+### Operational follow-ups outside the pilot
 
-The audited local installation had 20 active definitions, including 15 producers. It recorded 122 cron runs across 19 jobs during December 8–14 local time, including 30 runs of the merge job. Counts include housekeeping runs and count executions regardless of their outcome. On December 14 the interface-contract job opened [PR #2519](https://github.com/eevennsoh/vpk/pull/2519). The merge job independently reproduced the failure, ran 59 focused tests against the proposed revision, and waited for hosted checks and review. [CI passed on the resulting main commit](https://github.com/eevennsoh/vpk/actions/runs/49217903821). Sensitive changes follow the human approval requirements in the [merge policy](../automations/automation-merge.toml).
-
-Two concrete operating gaps:
-
-- **Main health.** The five-second GitHub lookup returned `unknown` four consecutive weekdays, December 7–10. It classified red on December 11 and green on December 14. Measure the slow calls and give the scheduled path a bounded retry if needed. Keep the interactive check responsive. [Health deadline](../skills/vpk-git-ship/scripts/main-health.js#L178)
-- **Schedule drift.** Nineteen of 20 installed jobs matched the tracked portable fields. The cleanup job differed in name, prompt, and cadence. Git specified Sunday at 22:00 and the installed job ran every six hours. Extend the existing checker to report portable field differences and explicit local overrides without rewriting installed jobs. [Tracked cleanup schedule](../automations/worktree-sweep.toml#L7) · [Producer validator](../../scripts/verify-saved-producer-automations.mjs#L66)
-
-For the next relevant performance CLI fix, replay the original faulty invocation against a loopback fixture from the merge commit. Store the SHA, expected and actual outcomes, and a pass, fail, or unavailable verdict with the merge record. A failed replay gives main-health a concrete starting point. For code deployed to a service, run the analogous behavior check against the deployed revision and link it to the originating report. [Hosted CI](../../.github/workflows/ci.yml) · [Deployment verification](../skills/vpk-deploy/SKILL.md#L234)
+- [Main health](../skills/vpk-git-ship/scripts/main-health.js#L178) returned unknown on December 7–10, red on December 11 and green on December 14. [Transient retries and deadline tests](../skills/vpk-git-ship/scripts/main-health.test.js#L246) already exist. Measure each lookup against the five-second deadline using slow success, known failure and outage fixtures before changing the scheduled budget. Preserve the interactive deadline.
+- One of 20 installed jobs differed from Git. The [cleanup job](../automations/worktree-sweep.toml#L7) ran every six hours instead of Sunday at 22:00 and differed in name and prompt. It is outside the [15-producer checker](../../scripts/verify-saved-producer-automations.mjs). Compare portable fields separately and read-only, distinguish explicit overrides and test a seeded cadence mismatch. Never assume the installed schedule is wrong.
 
 ## Proposed sequence
 
-1. **Start repo-wide verification coverage.** Inventory critical behaviors in all four areas and run the first batch through existing tooling. Include the confirmed Accordion failure as one browser case. A fresh session should find one catalog breadcrumb, follow Components home, and fail if either contract breaks.
-2. **Make scheduled health and schedule drift observable.** Validate the health verdicts on slow success, real failure, and outage. Make the read-only schedule checker identify a seeded cadence mismatch by job and field.
-3. **Convert source assertions in one component family.** Start with admin disclosures and require the rendered test to fail when the toggle breaks. Remove the old regex assertions once behavior is covered.
-4. **Increase verification depth for Rovo and realtime.** Land generated stream cases with replayable seeds first, then test response and session transitions together through a fake transport.
-5. **Add one replay after merge, then after deployment.** Prove the loop with an internal CLI fix and carry the same evidence format into a deployed product surface.
+Take one row per review. Before editing, name the evidence and demonstrate that the check can fail for the intended reason. Afterward, cold-start any changed tooling, run the focused check and `pnpm run check`, then use `pnpm run ci:pr` and the relevant hosted jobs before merging.
 
-These are proposed changes. The audit ran 36 focused tests across stream fencing, session state, and the suppression check. All passed. The separate Butter motion replay recorded the timing failure described above.
+| Order | Change | Why now and when to stop |
+| --- | --- | --- |
+| 1 | **Accordion journey** | A confirmed failure with a working UI. One fresh run proves the destination, two negative controls fail and both stale instructions are gone. |
+| 2 | **Cursor link generation** | One generator fixes three broken references. All local mirror links reach their canonical targets and a second generation makes no changes. |
+| 3 | **Performance CLI replay** | The historical failure is reproducible. The same case distinguishes both revisions and the merge record shows a case-specific verdict. |
+| 4 | **Butter accept and undo** | Frequent changes and uncertain timing warrant better evidence. Return three comparable traces and frame samples, or identify the exact blocker. Decide on a product fix separately. |
+| 5 | **Rovo fence properties** | Historical failures justify broader inputs. Replay a seed, demonstrate detection of a leaked segment, and retain the minimized case in CI. |
