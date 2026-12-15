@@ -136,13 +136,14 @@ test("chapter paragraphs match their summaries and numbers and issue keys stay i
 							return [css.fontFamily,css.fontSize,css.lineHeight,css.fontWeight,css.color,css.letterSpacing]
 						}
 						const runs=[...article.querySelectorAll(".list-number")].map(el=>[el.textContent,getComputedStyle(el).fontFamily])
-						return {summary:type(".story-step-summary"),body:type(".story-step-body > p"),runs}
+						const durations=[...article.querySelectorAll(".list-duration")].map(el=>el.textContent)
+						return {summary:type(".story-step-summary"),body:type(".story-step-body > p"),runs,durations}
 					})
 					assert.deepEqual(result.body,result.summary,step.id)
 					for(const [,font] of result.runs)assert.match(font,/^["']?Geist Mono["']?,/)
 					const labels=result.runs.map(([label])=>label)
 					if(step.id==="lift")assert.ok(labels.includes("R1S-9"))
-					if(step.id==="hover")assert.ok(labels.includes("600"))
+					if(step.id==="hover")assert.deepEqual(result.durations,["600\u00a0ms","600\u00a0ms","400\u00a0ms","400\u00a0ms"])
 				}
 			}
 		}

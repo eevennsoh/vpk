@@ -15,6 +15,23 @@ svg[data-vpk-anatomy-camera] text.key {
 	font-variant-numeric:tabular-nums;
 }
 #content .list-number {white-space:nowrap}
+/* Durations match the story's shortcut keycaps (kbd[data-slot="kbd"]). */
+#content .list-duration {
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	vertical-align:middle;
+	box-sizing:border-box;
+	height:var(--space-16);
+	padding-inline:var(--space-4);
+	border-radius:var(--radius-control);
+	background:var(--neutral-selected);
+	color:var(--neutral-ink);
+	font:var(--weight-regular) var(--size-small)/var(--line-16) var(--font-body);
+	font-variant-numeric:tabular-nums;
+	letter-spacing:normal;
+	white-space:nowrap;
+}
 [data-vpk-figure="list-drag"] .iso-figure {margin:0!important}
 svg[data-vpk-anatomy-camera] {
 	--line:var(--ill-wire);

@@ -1614,6 +1614,23 @@ svg[data-vpk-anatomy-camera] text.key {
 	font-variant-numeric:tabular-nums;
 }
 #content .list-number {white-space:nowrap}
+/* Durations match the story's shortcut keycaps (kbd[data-slot="kbd"]). */
+#content .list-duration {
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	vertical-align:middle;
+	box-sizing:border-box;
+	height:var(--space-16);
+	padding-inline:var(--space-4);
+	border-radius:var(--radius-control);
+	background:var(--neutral-selected);
+	color:var(--neutral-ink);
+	font:var(--weight-regular) var(--size-small)/var(--line-16) var(--font-body);
+	font-variant-numeric:tabular-nums;
+	letter-spacing:normal;
+	white-space:nowrap;
+}
 [data-vpk-figure="list-drag"] .iso-figure {margin:0!important}
 svg[data-vpk-anatomy-camera] {
 	--line:var(--ill-wire);
@@ -6181,7 +6198,7 @@ getFrameLoop(self);
 	}
 	root.querySelectorAll([
 		".bo-title",".story-deck",".story-step h2",".story-step-summary",".story-step-body > p",
-		".story-quote blockquote",".story-smart-link > span",
+		".story-quote blockquote",".story-smart-link > span",".story-key-points li > p:not(.story-update-meta)",
 		".story-chapter-list button > span:last-child"
 	].join(",")).forEach(markNumbers)
 	window.addEventListener("load",()=>{
@@ -6221,10 +6238,11 @@ getFrameLoop(self);
 		const text=node.data
 		let start=0
 		const parts=[]
-		for(const match of text.matchAll(/\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+(?:[-.:][A-Za-z0-9]+)*\b/g)){
+		// A duration (600 ms) reads as one chip in the shortcut hints' style; other runs with a digit set in mono.
+		for(const match of text.matchAll(/\b(\d+(?:\.\d+)?)[ \u00a0]?(ms|s)\b|\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+(?:[-.:][A-Za-z0-9]+)*\b/g)){
 			const run=document.createElement("bdi")
-			run.className="list-number"
-			run.textContent=match[0]
+			run.className=match[1]?"list-duration":"list-number"
+			run.textContent=match[1]?match[1]+"\u00a0"+match[2]:match[0]
 			parts.push(text.slice(start,match.index),run)
 			start=match.index+match[0].length
 		}

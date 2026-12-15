@@ -64,10 +64,11 @@ export function markNumbers(element){
 		const text=node.data
 		let start=0
 		const parts=[]
-		for(const match of text.matchAll(/\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+(?:[-.:][A-Za-z0-9]+)*\b/g)){
+		// A duration (600 ms) reads as one chip in the shortcut hints' style; other runs with a digit set in mono.
+		for(const match of text.matchAll(/\b(\d+(?:\.\d+)?)[ \u00a0]?(ms|s)\b|\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+(?:[-.:][A-Za-z0-9]+)*\b/g)){
 			const run=document.createElement("bdi")
-			run.className="list-number"
-			run.textContent=match[0]
+			run.className=match[1]?"list-duration":"list-number"
+			run.textContent=match[1]?match[1]+"\u00a0"+match[2]:match[0]
 			parts.push(text.slice(start,match.index),run)
 			start=match.index+match[0].length
 		}
@@ -128,7 +129,7 @@ function mount(markup,markNumbers){
 	}
 	root.querySelectorAll([
 		".bo-title",".story-deck",".story-step h2",".story-step-summary",".story-step-body > p",
-		".story-quote blockquote",".story-smart-link > span",
+		".story-quote blockquote",".story-smart-link > span",".story-key-points li > p:not(.story-update-meta)",
 		".story-chapter-list button > span:last-child"
 	].join(",")).forEach(markNumbers)
 	window.addEventListener("load",()=>{
