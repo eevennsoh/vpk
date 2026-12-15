@@ -716,6 +716,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .ss-kbd__key{color:var(--neutral-muted);font:500 21px/28px Geist;min-width:30px;height:30px;padding:0 7px;border-radius:5px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--neutral-border)}
 #board .destination{background:var(--ui-preview);border:3px dashed var(--drop-target);opacity:0;z-index:6;display:flex;align-items:center;padding:0 64px}
 #board .relationship{gap:26px;color:var(--ui-strong)}
+/* The keys size to their text here, so the arrow sits an equal gap from each. */
+#board .relationship .issue{min-width:0}
 #board .arrow svg{width:40px;height:40px}
 #board .hand{width:78px;height:78px;position:absolute;z-index:10;opacity:0;top:0;left:0;pointer-events:none}
 #board .hand span{position:absolute;inset:0;display:grid;place-items:center}
@@ -771,6 +773,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .ss-kbd{gap:2px}
 .compact #board .destination{border-width:1.5px;padding:0 32px}
 .compact #board .relationship{gap:8px}
+.compact #board .relationship .issue{min-width:0}
 .compact #board .arrow svg{width:20px;height:20px}
 .compact #board .hand,.compact #board .hand svg{width:35px;height:35px}
 .compact #board .hand svg{filter:drop-shadow(0 1px 1.5px var(--story-preview-shadow)) drop-shadow(0 3px 5px var(--story-preview-shadow))}
