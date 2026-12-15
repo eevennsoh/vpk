@@ -139,7 +139,10 @@ body #content[data-figure-view="recording"] #story-hero+.list-loop{display:none!
 .figure-view button:enabled:active{background-color:var(--neutral-pressed)}
 .figure-view button[aria-pressed=true]{z-index:1;border-color:var(--chip-selected);background-color:var(--selected);color:var(--ink)}
 @media(hover:hover){.figure-view button[aria-pressed=true]:hover{background-color:var(--ui-pressed)}}
-.figure-view :focus-visible{z-index:2;outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
+/* The focus ring is drawn on a layer above both buttons, so the focused button's box is never raised over its
+neighbour and the selected button's shared border is never covered. */
+body[data-vpk-layout="story"] .figure-view button:focus-visible{outline:none;box-shadow:none}
+.figure-view button:focus-visible::after{content:"";position:absolute;z-index:2;inset:calc(-1 * (var(--stroke-rule) + var(--space-2) + var(--stroke-focus)));border:var(--stroke-focus) solid var(--neutral-focus);border-radius:inherit;pointer-events:none}
 /* Centred over the figure in every reading mode (Slides pins the heading over the stage's top edge). */
 body[data-vpk-layout="story"] .story-stage-heading:has(> .figure-view){justify-content:center}
 body[data-vpk-layout="story"] .story-figure .story-stage-heading:has(> .figure-view){inset-inline:0;margin-inline:auto;inline-size:fit-content}
