@@ -1,5 +1,5 @@
 #board :is(.t21,.t22,.t9) .summary{margin-right:36px}
-#root.compact{width:390px;height:684px}
+#root.compact{width:390px;height:758px}
 .compact #brand{top:24px;left:20px;font-size:12px;letter-spacing:1px}
 .compact .shot{left:20px;top:58px;width:350px}
 .compact .shot br{display:none}
@@ -8,13 +8,13 @@
 .compact .tag{font-size:13px}
 .compact #guide{left:20px;width:350px;bottom:16px;height:3px}
 .compact #progress{height:3px}
-.compact #board{top:172px;left:0;width:390px;height:482px;padding:0;border:0;border-radius:0}
-.compact #board :is(.ss-stage,.ss-fit){width:390px!important;height:482px!important}
+.compact #board{transform:none;top:172px;left:0;width:390px;height:556px;padding:0;border:0;border-radius:0}
+.compact #board :is(.ss-stage,.ss-fit){width:390px!important;height:556px!important}
 .compact #board .compare{left:15px;top:16px;width:360px}
 .compact #board .revised{top:293px}
 .compact #board .version{font-size:17px;line-height:22px;letter-spacing:-.4px;margin-left:3px}
 .compact #board .items{margin-top:6px;height:144px}
-.compact #board .prior .items{height:218px}
+.compact #board .items{height:218px}
 .compact #board .ticket,.compact #board .destination{height:33px;border-radius:6px}
 .compact #board .family{height:141px;border-radius:6px;border-width:1px}
 .compact #board .ticket.t14{top:0!important}
