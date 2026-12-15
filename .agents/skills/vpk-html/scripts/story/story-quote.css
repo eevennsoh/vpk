@@ -14,9 +14,9 @@ figure.story-quote {
 	margin: 0;
 	padding: 0;
 	box-sizing: content-box;
-	/* The text starts where a key point's label does (story-key-points.css: a 16px icon column and a 12px gap), so the
+	/* The text starts where a key point's label does (story-key-points.css: a 12px icon column and an 8px gap), so the
 	rule lines up with the icons and the quote with the labels. */
-	padding-inline-start: calc(var(--space-16) + var(--space-12) - var(--stroke-quote));
+	padding-inline-start: calc(var(--space-12) + var(--space-8) - var(--stroke-quote));
 	border-inline-start: var(--stroke-quote) solid var(--ill-accent);
 	max-inline-size: 58ch;
 	font: var(--weight-regular) var(--size-control)/var(--line-24) var(--font-mono);
