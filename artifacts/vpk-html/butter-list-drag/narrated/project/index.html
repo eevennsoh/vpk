@@ -690,6 +690,9 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .short .ss-text,#board .long .ss-text{display:inline}
 #board .t9 .short{max-width:305px}
 #board .status{font:490 28px/36px Geist;letter-spacing:-.4px;height:43px;border-radius:8px;padding:0 16px;margin-right:16px;background:var(--neutral-rest);color:var(--neutral-muted)}
+/* The assignee column sits beside the status: the earlier List's lifted row keeps both, the update fades them with the drag. */
+#board .meta{display:inline-flex;align-items:center;gap:14px;flex:none;margin-left:16px}
+#board .assignee{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--neutral-pressed);color:var(--neutral-ink);font:560 18px/1 Geist;letter-spacing:-.2px}
 #board .t15 .status,#board .t22 .status,#board .nested .status{background:var(--neutral-pressed);color:var(--neutral-ink)}
 #board .shortcut{color:var(--neutral-ink);position:absolute;right:14px;top:2px;gap:10px;opacity:0;font:480 28px/44px Geist}
 #board .ss-kbd{gap:5px}
@@ -755,7 +758,9 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .hand,.compact #board .hand svg{width:35px;height:35px}
 .compact #board .hand .point svg{width:38px;height:38px}
 .compact #board .t9 .summary {flex:none;width:140px}
-.compact #board .t9 .status {margin-left:auto}
+.compact #board .t9 .meta {margin-left:auto}
+.compact #board .meta{gap:5px;margin-left:6px}
+.compact #board .assignee{width:18px;height:18px;font:600 7.5px/1 Geist;letter-spacing:0}
 .compact #board .t9 .short{max-width:110px}
 .compact #board .t9 .summary {width:146px}
 .compact #board .t9 .long{max-width:146px}
@@ -792,6 +797,17 @@ times.forEach((at,i)=>{
 const theme=getComputedStyle(document.documentElement)
 const paint=name=>theme.getPropertyValue("--"+name).trim()
 const shadow=(y,blur,alpha)=>"0 "+y+"px "+blur+"px "+paint("ill-accent-ink")+alpha
+// Each row's assignee, set beside its status before the beats measure the List.
+const assignees={14:"AS",15:"AR",2:"AS",9:"CH",21:"AP",22:"BH"}
+for(const [id,initials] of Object.entries(assignees))for(const status of document.querySelectorAll("#board .t"+id+" .status")){
+	const meta=document.createElement("span")
+	meta.className="meta"
+	const avatar=document.createElement("span")
+	avatar.className="assignee"
+	avatar.textContent=initials
+	status.replaceWith(meta)
+	meta.append(avatar,status)
+}
 for(const side of ["prior","revised"]){
 	const root=document.querySelector("."+side)
 	const el=query=>root.querySelector(query)
@@ -830,7 +846,7 @@ for(const side of ["prior","revised"]){
 	tl.to(task,{scale:1.005,backgroundColor:paint("ui-lift"),boxShadow:shadow(7,18,"30"),duration:.24},7.3)
 	if(newer){
 		tl.to(el(".t9 .short"),{opacity:0,y:-8,duration:.16},7.35)
-		hide(".t9 .status",7.35)
+		hide(".t9 .meta",7.35)
 		up(".long",7.52)
 		up(".cancel",7.68)
 		tl.to(el(".cancel .ss-kbd"),{scale:.91,y:3,duration:.15,yoyo:true,repeat:1},12.56)
@@ -862,7 +878,7 @@ for(const side of ["prior","revised"]){
 		hide(".undo",34)
 		hide(".long",34)
 		tl.fromTo(el(".t9 .short"),{opacity:0,y:-10},{opacity:1,y:0,duration:.35,immediateRender:false},34.25)
-		show(".t9 .status",34.3)
+		show(".t9 .meta",34.3)
 	}else{
 		const ring=getComputedStyle(el(".family"))
 		const inset=ring.borderTopWidth
@@ -919,7 +935,7 @@ for(const side of ["prior","revised"]){
 	const reveal=(at,from=9)=>{
 		if(!newer)return
 		tl.to(el(".t9 .short"),{opacity:0,y:-Math.sign(from)*8,duration:.16},at)
-		tl.to(el(".t9 .status"),{opacity:0,duration:.16},at)
+		tl.to(el(".t9 .meta"),{opacity:0,duration:.16},at)
 		roll(at+.14,from)
 		tl.fromTo(el(".cancel"),{opacity:0,y:9},{opacity:1,y:0,duration:.32,immediateRender:false},at+.3)
 	}
@@ -935,7 +951,7 @@ for(const side of ["prior","revised"]){
 			tl.to(el(".long"),{opacity:0,duration:.16},at)
 			tl.to(el(".cancel"),{opacity:0,duration:.16},at)
 			tl.fromTo(el(".t9 .short"),{opacity:0,y:-6},{opacity:1,y:0,duration:.28,immediateRender:false},at+.12)
-			tl.to(el(".t9 .status"),{opacity:1,duration:.22},at+.14)
+			tl.to(el(".t9 .meta"),{opacity:1,duration:.22},at+.14)
 		}
 		tl.to(hand,{x:x+64,y:y+20,opacity:0,duration:.5},at+.5)
 	}
@@ -1013,7 +1029,7 @@ for(const side of ["prior","revised"]){
 	tl.set(carried,{attr:{"data-carrying":"true"}},any+1)
 	tl.to(carried,{scale:.991,duration:.1,transformOrigin:(x+hand.offsetWidth/2)+"px center"},any+1)
 	tl.to(carried,{scale:1.005,backgroundColor:paint("ui-lift"),boxShadow:shadow(7,18,"30"),duration:.22},any+1.1)
-	if(newer)hide(".t15 .status",any+1.15,.16)
+	if(newer)hide(".t15 .meta",any+1.15,.16)
 	if(!newer)lead(any+1.6,0)
 	if(newer){
 		const preview=target=>{
@@ -1047,6 +1063,7 @@ for(const side of ["prior","revised"]){
 		child.querySelector(".summary .ss-text").textContent=carried.querySelector(".summary .short .ss-text")?.textContent||"Draft R1S infotainment sprint planning doc"
 		const childStatus=child.querySelector(".status"),carriedStatus=carried.querySelector(".status")
 		if(childStatus&&carriedStatus)childStatus.textContent=carriedStatus.textContent
+		child.querySelector(".assignee").textContent=carried.querySelector(".assignee").textContent
 		child.style.opacity="0"
 		for(const part of child.querySelectorAll(".identity .issue,.summary"))part.style.transform="translateX("+indent+"px)"
 		items15.append(child)
@@ -1088,7 +1105,7 @@ for(const side of ["prior","revised"]){
 	tl.to(hand,{y:from,duration:.5,ease:"power2.inOut"},any+6.8)
 	change(".grab",".open",any+6.8)
 	tl.set(carried,{attr:{"data-carrying":"false"}},any+6.8)
-	if(newer)tl.to(el(".t15 .status"),{opacity:1,duration:.22},any+7)
+	if(newer)tl.to(el(".t15 .meta"),{opacity:1,duration:.22},any+7)
 	tl.set(carried,{zIndex:"auto"},any+7.4)
 	tl.to(hand,{x:x+64,y:from+20,opacity:0,duration:.5},any+7.3)
 }
