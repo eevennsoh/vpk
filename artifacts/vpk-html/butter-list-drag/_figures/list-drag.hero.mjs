@@ -1,4 +1,4 @@
-import { story } from "./content.mjs"
+import { story, filmTimes } from "./content.mjs"
 
 export const hero = {
 	id: "list-drag", tier: "figure", width: 656, height: 428,
@@ -9,7 +9,7 @@ export const hero = {
 export const data = {
 	rowOrigins: {before:50,after:284},
 	duration: 11.64,
-	states: story.steps.map(({id,time,title,description})=>({id,time,title,description,phase:id}))
+	states: story.steps.map(({id,title,description})=>({id,time:filmTimes[id],title,description,phase:id}))
 }
 export function model(input, data) {
 	const time = input.time ?? 0

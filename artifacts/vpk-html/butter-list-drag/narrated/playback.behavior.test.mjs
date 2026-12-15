@@ -5,7 +5,9 @@ import {fileURLToPath} from "node:url"
 const enabled=process.env.VPK_HTML_BROWSER==="1"
 const options={skip:enabled?false:"set VPK_HTML_BROWSER=1 to run the browser suite",timeout:30000}
 const files=["../butter-list-drag.html","butter-stageshow.html"]
-// Each page reads its chapter start times from its own player model (the story has six chapters, the stageshow four).
+// Each page reads its chapter start times from its own player model.
+// Video view runs on its own clock (__timelines.video): the film's beats in story order, so film time differs from it.
+const videoClock=()=>document.querySelector(".hf-walkthrough").contentWindow.__timelines.video.time()
 const chapterTimes=page=>page.evaluate(()=>JSON.parse(document.querySelector("[data-story-player-model]").textContent).states.map(state=>state.time))
 let browser
 before(async()=>{
@@ -46,12 +48,12 @@ async function assertChapter(page,index){
 	const times=await chapterTimes(page)
 	assert.deepEqual(await position(page),{index,time:times[index],renderTime:times[index],playing:false,transitioning:false,audioPaused:true})
 	if(await page.locator("[data-vpk-story]").getAttribute("data-story-mode")==="theater"){
-		await page.waitForFunction(time=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()-time)<.001,times[index])
+		await page.waitForFunction(`Math.abs((${videoClock})()-${times[index]})<.001`)
 	}
 }
 
 for(const file of files){
-	test(file+" preserves all four chapter positions through pointer and keyboard mode changes",options,async()=>{
+	test(file+" preserves every chapter position through pointer and keyboard mode changes",options,async()=>{
 		await open(file,async page=>{
 			for(const [width,height] of [[1440,900],[390,844]]){
 				await page.setViewportSize({width,height})
@@ -105,7 +107,8 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 	for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
 		await open(files[0],async page=>{
 			await mode(page,"theater")
-			await page.evaluate(()=>window.__vpkStoryPlayer.seek(19))
+			// Video 27 s is film 19 s, the epic preview.
+			await page.evaluate(()=>window.__vpkStoryPlayer.seek(27))
 			await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentWindow.__timelines?.main.time()===19)
 			const colors=await page.frameLocator(".hf-walkthrough").locator(".prior").evaluate(list=>{
 				const style=selector=>getComputedStyle(list.querySelector(selector))
@@ -118,7 +121,7 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 			const frame=page.frameLocator(".hf-walkthrough")
 			const epic=frame.locator(".prior .t14")
 			const clip=()=>epic.evaluate(row=>getComputedStyle(row).clipPath)
-			const expected=await frame.locator(".prior .family").evaluate(group=>{
+			const expected=await frame.locator(".prior .family").first().evaluate(group=>{
 				const style=getComputedStyle(group)
 				const edge=style.borderTopWidth
 				const radius=parseFloat(style.borderTopLeftRadius)-parseFloat(edge)
@@ -126,8 +129,9 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 			})
 			assert.equal(await clip(),expected)
 			assert.equal(await frame.locator(".revised .t14").evaluate(row=>getComputedStyle(row).clipPath),"none")
-			for(const time of [27,36,27,19,9]){
-				await page.evaluate(time=>window.__vpkStoryPlayer.seek(time),time)
+			// [video, film] seconds: from the epic preview on, the film runs 8 s behind the video clock.
+			for(const [video,time] of [[35,27],[44,36],[35,27],[27,19],[9,9]]){
+				await page.evaluate(video=>window.__vpkStoryPlayer.seek(video),video)
 				await page.waitForFunction(time=>document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()===time,time)
 				assert.equal(await clip(),time===19?expected:"none")
 				const corners=await frame.locator(".compare .t14").evaluateAll(rows=>rows.map(row=>{
@@ -156,7 +160,7 @@ test("an interrupted chapter jump resolves to the selected chapter and Video aud
 		await page.waitForFunction(()=>{
 			const state=window.__vpkStoryPlayer.getState()
 			const audio=document.querySelector("#narrator")
-			const clock=document.querySelector(".hf-walkthrough").contentWindow.__timelines.main.time()
+			const clock=document.querySelector(".hf-walkthrough").contentWindow.__timelines.video.time()
 			return state.time>17.2&&!audio.paused&&Math.abs(audio.currentTime-state.time)<.28&&Math.abs(clock-state.time)<.2
 		})
 		await page.evaluate(()=>window.__vpkStoryPlayer.pause())
@@ -275,13 +279,13 @@ test("the compressed offline film decodes once and keeps rapid first-frame seeks
 					window.__vpkStoryPlayer.seek(17)
 					window.__releaseFilm()
 				})
-				await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines?.main.time()-17)<.001)
+				await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines?.video.time()-17)<.001)
 				assert.equal((await position(page)).time,17,name+" "+file)
 				assert.equal((await position(page)).playing,false,name+" "+file)
 				assert.equal(await page.evaluate(()=>window.__filmDecodes),1,name+" "+file)
 				await page.setViewportSize({width:390,height:844})
 				await page.waitForFunction(()=>document.querySelector(".hf-walkthrough").contentDocument.querySelector("#root")?.classList.contains("compact"))
-				await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines?.main.time()-17)<.001)
+				await page.waitForFunction(()=>Math.abs(document.querySelector(".hf-walkthrough").contentWindow.__timelines?.video.time()-17)<.001)
 				assert.equal(await page.evaluate(()=>window.__filmDecodes),1,name+" "+file)
 				await page.close()
 			}
@@ -325,7 +329,8 @@ test("preview hover, keyboard and scrubbing reveal the inline controls while coa
 test("the comparison and its destinations follow the reader palette in both themes",options,async()=>{
 	await open(files[0],async page=>{
 		await mode(page,"theater")
-		await page.evaluate(()=>window.__vpkStoryPlayer.seek(19))
+		// Video 27 s is film 19 s, the epic preview.
+		await page.evaluate(()=>window.__vpkStoryPlayer.seek(27))
 		for(const theme of ["dark","light"]){
 			await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme)
 			await page.waitForFunction(theme=>{

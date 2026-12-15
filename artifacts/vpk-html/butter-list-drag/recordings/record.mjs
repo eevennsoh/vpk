@@ -78,7 +78,10 @@ async function glide(page, from, to, ms) {
 
 async function lift(page, key) {
 	const r = await row(page, key);
-	const at = { x: r.x, y: r.y };
+	return liftAt(page, { x: r.x, y: r.y });
+}
+
+async function liftAt(page, at) {
 	await page.mouse.move(at.x, at.y);
 	await sleep(500);
 	await page.mouse.down();
@@ -143,8 +146,24 @@ const takes = {
 		await page.keyboard.press('Escape');
 		await page.mouse.up();
 	},
-	// Rest on the closed parent R1S-14 for 1.6 s, then move away. Before opens its children over the rows (600 ms);
-	// After rings the parent and shows R1S-9 → R1S-14 without opening it.
+	// Any work item can take children, not only the epic. Carry a subtask of R1S-2 down the List, resting on each row
+	// for a reading pause, then back up. Before opens every parent it rests on and pushes the
+	// rows below down; After keeps them closed and the List still. The take ends back up among R1S-2's subtasks.
+	async parents(page) {
+		const next = await row(page, 'R1S-9');
+		const start = await liftAt(page, { x: next.x, y: next.y - next.height });
+		let at = start;
+		for (let i = 0; i < 4; i++) {
+			at = await glide(page, at, { x: at.x, y: at.y + 40 }, 350);
+			await sleep(900);
+		}
+		at = await glide(page, at, { x: at.x, y: start.y - 160 }, 1400);
+		await sleep(1300);
+		await page.keyboard.press('Escape');
+		await page.mouse.up();
+	},
+	// Rest on the closed parent R1S-14 for 1.6 s, then move away. Before opens it in place (600 ms) and its children push
+	// the rows below down; After rings the parent and shows R1S-9 → R1S-14 without opening it.
 	async hover(page) {
 		const parent = await row(page, 'R1S-14');
 		const start = await lift(page, 'R1S-9');
@@ -171,6 +190,28 @@ const takes = {
 	},
 };
 
+// The List a take starts from, set up off camera, and put back after it.
+const setups = {
+	// R1S-16's subtasks, opened above the view, give the List room to scroll R1S-2 and the parents below it into the
+	// 400px the clip shows, with the pointer far from the edge where a drag scrolls the List.
+	async parents(page) {
+		for (const key of ['R1S-16', 'R1S-2']) {
+			await page.getByRole('button', { name: 'Expand ' + key, exact: true }).click();
+			await sleep(1000);
+		}
+		const top = (await row(page, 'R1S-2')).top;
+		await page.locator('[data-list-table-scroller]').first().evaluate((node, top) => { node.scrollTop += top - node.getBoundingClientRect().top - 40; }, top);
+		await sleep(1200);
+	},
+};
+const teardowns = {
+	async parents(page) {
+		for (const key of ['R1S-2', 'R1S-16']) await page.getByRole('button', { name: 'Collapse ' + key, exact: true }).click();
+		await page.locator('[data-list-table-scroller]').first().evaluate(node => { node.scrollTop = 0; });
+		await sleep(800);
+	},
+};
+
 const browser = await chromium.launch();
 try {
 	for (const [side, origin] of Object.entries(sides)) {
@@ -178,7 +219,9 @@ try {
 		const page = await openList(browser, origin);
 		for (const [name, take] of Object.entries(takes)) {
 			if (only && !only.includes(name)) continue;
+			await setups[name]?.(page);
 			const count = await capture(page, path.join(OUT, side, name), () => take(page));
+			await teardowns[name]?.(page);
 			console.log(side, name, count, 'frames');
 			if (name !== 'drop') await sleep(1200);
 		}

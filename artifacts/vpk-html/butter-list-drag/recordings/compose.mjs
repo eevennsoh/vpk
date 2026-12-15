@@ -13,7 +13,7 @@ import { chromium } from '@playwright/test';
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 const REC = path.join(ROOT, 'output/vpk-html/butter-list-drag/rec');
 const OUT = import.meta.dirname;
-const CLIPS = process.argv.slice(2).length ? process.argv.slice(2) : ['lift', 'escape', 'direction', 'hover', 'drop', 'undo'];
+const CLIPS = process.argv.slice(2).length ? process.argv.slice(2) : ['lift', 'escape', 'direction', 'parents', 'hover', 'drop', 'undo'];
 const HEIGHT = 400;
 const BAR = 56;
 const LEAD = 0.25;

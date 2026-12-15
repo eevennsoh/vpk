@@ -3,7 +3,7 @@ import {join} from "node:path"
 import {gzipSync} from "node:zlib"
 import {buildStory} from "../../../../.agents/skills/vpk-html/scripts/story/build-story.mjs"
 import {inlineIcon} from "../../../../.agents/skills/vpk-html/scripts/icons.mjs"
-import {story,loom} from "../_figures/content.mjs"
+import {story,loom,filmTimes} from "../_figures/content.mjs"
 import {opening,markNumbers} from "../_figures/opening.mjs"
 
 const read=f=>readFileSync(join(import.meta.dirname,f),"utf8")
@@ -18,15 +18,23 @@ const film=read("project/index.html")
 	.replace("</body>",`<script>
 		document.querySelectorAll(".issue,.ss-text,.note").forEach(${markNumbers.toString()})
 		const scenes=Array.from(document.querySelectorAll(".shot"))
+		const board=document.querySelector("#board")
+		// Page and Slides loop each chapter's beat on the film clock (chapters.js), where the chapter cards play no part.
 		window.showFrame=t=>{
-			// Past 39 s the timeline holds chapter beats that only Page and Slides loop (chapters.js); Video stops at 39 s.
 			tl.seek(Math.min(t,tl.duration()-.01))
+			board.style.opacity=""
+			for(const scene of scenes)scene.hidden=true
+		}
+		// Video view runs on the video clock: the film's beats in story order (__timelines.video), with each card in its slot.
+		window.showVideoFrame=t=>{
+			const video=window.__timelines.video
+			video.seek(Math.min(t,video.duration()-.01))
 			for(const scene of scenes){
 				const start=Number(scene.dataset.start)
-				scene.hidden=t<start||Math.min(t,38.99)>=start+Number(scene.dataset.duration)
+				scene.hidden=t<start||Math.min(t,video.duration()-.01)>=start+Number(scene.dataset.duration)
 			}
 		}
-		showFrame(0)
+		showVideoFrame(0)
 	</script></body>`)
 
 function mount(compressedFilm,soundtrack,icons,standalone){
@@ -38,7 +46,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	frame.className="hf-walkthrough"
 	frame.title="List drag, before and after. A narrated comparison of Butter List"
 	frame.tabIndex=-1
-	frame.onload=()=>frame.contentWindow.showFrame?.(player.getState().renderTime)
+	frame.onload=()=>theater()?frame.contentWindow.showVideoFrame?.(player.getState().renderTime):frame.contentWindow.showFrame?.(player.getState().renderTime)
 	let compact,frameSource,frameTheme
 	stage.append(frame)
 	const fit=()=>{
@@ -72,7 +80,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	// Video view plays the film on the story player's clock: every seek (playback, scrubbing, chapter jumps) draws that
 	// frame. Page and Slides loop each chapter's own beat instead (chapters.js).
 	stage.querySelector("[data-vpk-figure]").addEventListener("vpk:figure-seek",e=>{
-		if(theater())frame.contentWindow?.showFrame?.(e.detail.time)
+		if(theater())frame.contentWindow?.showVideoFrame?.(e.detail.time)
 	})
 	const filmBytes=Uint8Array.from(atob(compressedFilm),character=>character.charCodeAt(0))
 	new Response(new Blob([filmBytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(source=>{
@@ -105,7 +113,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 				return
 			}
 			if(!pending&&Math.abs(audio.currentTime-s.time)>.16)audio.currentTime=s.time
-			if(audio.paused&&!pending&&s.time<38.98){
+			if(audio.paused&&!pending&&s.time<46.98){
 				pending=true
 				audio.play().catch(err=>{
 					if(err.name==="NotAllowedError"){player.pause();toggle.title="Press Play to enable narration"}
@@ -135,7 +143,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	const launch=document.createElement("button")
 	launch.type="button"
 	launch.className="watch-list"
-	launch.textContent=soundtrack?"Play narrated walkthrough · 0:39":"Play walkthrough · 0:39"
+	launch.textContent=soundtrack?"Play narrated walkthrough · 0:47":"Play walkthrough · 0:47"
 	launch.onclick=()=>{window.__vpkStory.setMode("theater");player.replay()}
 	const links=document.createElement("div")
 	links.className="story-links"
@@ -149,8 +157,6 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 }
 
 const sound=process.argv.includes("--silent")?null:"data:audio/mpeg;base64,"+data("project/assets/web.mp3")
-// Where each chapter starts in the 39-second film (Video view). Page and Slides loop each chapter's own beat (chapters.js).
-export const filmTimes={lift:0,escape:9,direction:10.5,hover:14,drop:24,undo:32}
 const steps=story.steps.map(s=>({...s,time:filmTimes[s.id]}))
 const states=steps.map(({id,title,description,time})=>({id,title,description,time,phase:id}))
 // Slide and context thumbnails: a still of each chapter's illustration, light and dark (stills.mjs renders them).
@@ -166,7 +172,7 @@ export function narratedPlayer(standalone=false){
 const args=JSON.stringify([gzipSync(Buffer.from(film)).toString("base64"),sound,[inlineIcon("volume-high"),inlineIcon("volume-muted")],standalone]).replaceAll("<","\\u003c")
 return {
 	steps,
-	player:{figure:"list-drag",states,duration:39,playbackRate:1},
+	player:{figure:"list-drag",states,duration:47,playbackRate:1},
 	css:thumbs+`
 		.story-state-thumb .story-thumb-svg{opacity:0!important}
 		.hf-volume{display:none!important}

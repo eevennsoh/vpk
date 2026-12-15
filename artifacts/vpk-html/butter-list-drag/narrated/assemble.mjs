@@ -15,18 +15,24 @@ const shots=[
 	[24,8,"03  /  04","Drop<br>to nest","R1S-9 joins the epic"],
 	[32,7,"04  /  04","Undo<br>the move","⌘ Z restores the row"]
 ]
+// The soundtrack runs on the 47 s Video clock (__timelines.video in project/index.html): the film's beats in story order,
+// with the parents beat (film 53 s) between direction and hover. `--audio-only` remixes it and leaves index.html alone:
+// index.html now carries beats this script does not write (Esc, direction and parents, and the video timeline).
 if(!process.argv.includes('--styles-only')){
-const voices=[.35,7,14,24,32]
-const tracks=[...voices.map((t,i)=>["voice-"+i,"v"+i+".wav",t,1,1]),["pick","click-soft.mp3",7.28,2,.21],["drop","click-soft.mp3",24.3,2,.24],["key","key-press.mp3",33.95,2,.13]]
+const voices=[["v0",.35],["v1",7],["v5",14],["v2",22],["v3",32],["v4",40]]
+const tracks=[...voices.map(([file,t])=>["voice-"+file,file+".wav",t,1,1]),["pick","click-soft.mp3",7.28,2,.21],["drop","click-soft.mp3",32.3,2,.24],["key","key-press.mp3",41.95,2,.13]]
 const ff=["-v","error","-y"]
 const mix=[]
 for(const [i,[id,file,t,lane,volume]] of tracks.entries()){
 	ff.push("-i","project/assets/"+file)
 	mix.push("["+i+":a]aresample=48000,volume="+volume+",adelay="+Math.round(t*1000)+":all=1[a"+i+"]")
 }
-mix.push(tracks.map((_,i)=>"[a"+i+"]").join("")+"amix=inputs="+tracks.length+":normalize=0,apad,atrim=duration=39,loudnorm=I=-16:TP=-2:LRA=8,aresample=48000[out]")
+mix.push(tracks.map((_,i)=>"[a"+i+"]").join("")+"amix=inputs="+tracks.length+":normalize=0,apad,atrim=duration=47,loudnorm=I=-16:TP=-2:LRA=8,aresample=48000[out]")
 execFileSync("ffmpeg",[...ff,"-filter_complex",mix.join(";"),"-map","[out]","-ac","1","project/assets/walkthrough.wav"])
 execFileSync("ffmpeg",["-v","error","-y","-i","project/assets/walkthrough.wav","-b:a","96k","project/assets/walkthrough.mp3"])
+// The story embeds this lighter copy (player.mjs).
+execFileSync("ffmpeg",["-v","error","-y","-i","project/assets/walkthrough.wav","-ar","32000","-b:a","64k","project/assets/web.mp3"])
+if(process.argv.includes('--audio-only'))process.exit(0)
 }
 const css=`
 ${buildThemeCssFromTokens()}
