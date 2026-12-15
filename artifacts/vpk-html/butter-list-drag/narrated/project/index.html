@@ -716,8 +716,6 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .ss-kbd__key{color:var(--neutral-muted);font:500 21px/28px Geist;min-width:30px;height:30px;padding:0 7px;border-radius:5px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--neutral-border)}
 #board .destination{background:var(--ui-preview);border:3px dashed var(--drop-target);opacity:0;z-index:6;display:flex;align-items:center;padding:0 64px}
 #board .relationship{gap:26px;color:var(--ui-strong)}
-/* The keys size to their text here, so the arrow sits an equal gap from each. */
-#board .relationship .issue{min-width:0}
 #board .arrow svg{width:40px;height:40px}
 #board .hand{width:78px;height:78px;position:absolute;z-index:10;opacity:0;top:0;left:0;pointer-events:none}
 #board .hand span{position:absolute;inset:0;display:grid;place-items:center}
@@ -729,6 +727,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .ss-row__title{overflow:visible}
 /* With the status faded, the unrolled title runs on to the Esc cue. */
 #board .t9 .long{max-inline-size:none;right:-267px}
+#board .t15 .long{max-inline-size:none;right:-303px}
 #board .t9 .identity{padding-right:0}
 #board .ss-row__head{width:100%}
 #board .ticket .ss-row__body{min-width:0}
@@ -789,8 +788,10 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .t9 .summary {flex:1;width:auto}
 .compact #board .t9 .summary{overflow:visible}
 .compact #board .t9 .long{right:-99px}
-.compact #board .t9 .shortcut{right:0;gap:8px}
-.compact #board .t9 .shortcut .ss-kbd{gap:2px}
+.compact #board .t15 .summary{overflow:visible}
+.compact #board .t15 .long{right:-104px}
+.compact #board :is(.t9,.t15) .shortcut{right:0;gap:8px}
+.compact #board :is(.t9,.t15) .shortcut .ss-kbd{gap:2px}
 
 </style></head>
 <body><div id="root" data-composition-id="video" data-start="0" data-duration="47" data-width="1920" data-height="1080">
@@ -841,6 +842,14 @@ for(const lead of document.querySelectorAll("#board .t2 .ss-row__lead")){
 	expander.className="expander"
 	expander.append(document.querySelector("#board .t14 .handle svg").cloneNode(true))
 	lead.append(expander)
+}
+// R1S-15 is carried in the parents chapter, so the update's copy gets the lifted row's parts: its full title and the Esc cue.
+for(const row of document.querySelectorAll("#board .revised .t15")){
+	const source=row.closest(".compare").querySelector(".t9")
+	const long=source.querySelector(".long").cloneNode(true)
+	long.querySelector(".ss-text").textContent="Draft R1S infotainment sprint planning doc"
+	row.querySelector(".summary").append(long)
+	row.querySelector(".status").after(source.querySelector(".cancel").cloneNode(true))
 }
 const priorities={14:"high",15:"high",2:"medium",9:"low",21:"medium",22:"high"}
 const priorityGlyph={
@@ -908,9 +917,9 @@ for(const side of ["prior","revised"]){
 	if(newer){
 		tl.to(el(".t9 .short"),{opacity:0,y:-8,duration:.16},7.35)
 		hide(".t9 .meta",7.35)
-		up(".long",7.52)
-		up(".cancel",7.68)
-		tl.to(el(".cancel .ss-kbd"),{scale:.91,y:3,duration:.15,yoyo:true,repeat:1},12.56)
+		up(".t9 .long",7.52)
+		up(".t9 .cancel",7.68)
+		tl.to(el(".t9 .cancel .ss-kbd"),{scale:.91,y:3,duration:.15,yoyo:true,repeat:1},12.56)
 	}
 	tl.to(hand,{y:y-pitch*2,...carry},10.63)
 	tl.to(task,{y:-pitch*2,...carry},10.63)
@@ -921,7 +930,7 @@ for(const side of ["prior","revised"]){
 	if(newer){
 		tl.to(task,{scale:1,boxShadow:shadow(0,0,"00"),duration:.29},14.66)
 		tl.to(task,{y:-pitch*3,opacity:0,duration:.31,ease:"power2.inOut"},14.9)
-		hide(".cancel",14.94)
+		hide(".t9 .cancel",14.94)
 		hide(".t14",14.77,.19)
 		show(".destination",14.92,.15)
 		up(".relationship",15.17)
@@ -931,13 +940,13 @@ for(const side of ["prior","revised"]){
 		hide(".destination",24.25,.12)
 		show(".t14",24.37)
 		tl.to(task,{opacity:1,y:-pitch*2,backgroundColor:paint("selected"),duration:.42,ease:"power2.out"},open)
-		up(".undo",open+.4)
-		tl.to(el(".undo .ss-kbd"),{scale:1.09,duration:.3,repeat:1,yoyo:true},31.95)
-		for(const [i,key] of [...root.querySelectorAll(".undo kbd")].entries()){
+		up(".t9 .undo",open+.4)
+		tl.to(el(".t9 .undo .ss-kbd"),{scale:1.09,duration:.3,repeat:1,yoyo:true},31.95)
+		for(const [i,key] of [...root.querySelectorAll(".t9 .undo kbd")].entries()){
 			tl.to(key,{y:3,scale:.93,backgroundColor:paint("ill-accent"),color:paint("ill-accent-ink"),duration:.13,repeat:1,yoyo:true},33.62+i*.12)
 		}
-		hide(".undo",34)
-		hide(".long",34)
+		hide(".t9 .undo",34)
+		hide(".t9 .long",34)
 		tl.fromTo(el(".t9 .short"),{opacity:0,y:-10},{opacity:1,y:0,duration:.35,immediateRender:false},34.25)
 		show(".t9 .meta",34.3)
 	}else{
@@ -1002,13 +1011,13 @@ for(const side of ["prior","revised"]){
 		tl.to(task,{scale:.991,duration:.1,transformOrigin:(x+hand.offsetWidth/2)+"px center"},at+1)
 		tl.to(task,{scale:1.005,backgroundColor:paint("ui-lift"),boxShadow:shadow(7,18,"30"),duration:.22},at+1.1)
 	}
-	const roll=(at,from)=>tl.fromTo(el(".long"),{opacity:0,y:from},{opacity:1,y:0,duration:.32,immediateRender:false},at)
+	const roll=(at,from)=>tl.fromTo(el(".t9 .long"),{opacity:0,y:from},{opacity:1,y:0,duration:.32,immediateRender:false},at)
 	const reveal=(at,from=9)=>{
 		if(!newer)return
 		tl.to(el(".t9 .short"),{opacity:0,y:-Math.sign(from)*8,duration:.16},at)
 		tl.to(el(".t9 .meta"),{opacity:0,duration:.16},at)
 		roll(at+.14,from)
-		tl.fromTo(el(".cancel"),{opacity:0,y:9},{opacity:1,y:0,duration:.32,immediateRender:false},at+.3)
+		tl.fromTo(el(".t9 .cancel"),{opacity:0,y:9},{opacity:1,y:0,duration:.32,immediateRender:false},at+.3)
 	}
 	const settle=(at,duration)=>{
 		tl.to(task,{y:0,duration,ease:"power2.inOut"},at)
@@ -1019,8 +1028,8 @@ for(const side of ["prior","revised"]){
 		tl.set(task,{attr:{"data-carrying":"false"}},at)
 		tl.to(task,{scale:1,boxShadow:shadow(0,0,"00"),backgroundColor:restingRow,duration:.3},at)
 		if(newer){
-			tl.to(el(".long"),{opacity:0,duration:.16},at)
-			tl.to(el(".cancel"),{opacity:0,duration:.16},at)
+			tl.to(el(".t9 .long"),{opacity:0,duration:.16},at)
+			tl.to(el(".t9 .cancel"),{opacity:0,duration:.16},at)
 			tl.fromTo(el(".t9 .short"),{opacity:0,y:-6},{opacity:1,y:0,duration:.28,immediateRender:false},at+.12)
 			tl.to(el(".t9 .meta"),{opacity:1,duration:.22},at+.14)
 		}
@@ -1034,8 +1043,8 @@ for(const side of ["prior","revised"]){
 	tl.to(hand,{y:y-pitch,duration:.85,ease:"power2.inOut"},esc+1.8)
 	tl.to(el(".t2"),{y:pitch,duration:.4,ease:"power3.out"},esc+2.05)
 	if(newer){
-		tl.to(el(".cancel .ss-kbd"),{scale:.91,y:3,duration:.13,yoyo:true,repeat:1},esc+3.3)
-		for(const key of root.querySelectorAll(".cancel kbd"))tl.to(key,{backgroundColor:paint("ill-accent"),color:paint("ill-accent-ink"),duration:.13,yoyo:true,repeat:1},esc+3.3)
+		tl.to(el(".t9 .cancel .ss-kbd"),{scale:.91,y:3,duration:.13,yoyo:true,repeat:1},esc+3.3)
+		for(const key of root.querySelectorAll(".t9 .cancel kbd"))tl.to(key,{backgroundColor:paint("ill-accent"),color:paint("ill-accent-ink"),duration:.13,yoyo:true,repeat:1},esc+3.3)
 	}
 	settle(esc+3.55,.45)
 	tl.to(el(".t2"),{y:0,duration:.4,ease:"power3.out"},esc+3.6)
@@ -1097,7 +1106,13 @@ for(const side of ["prior","revised"]){
 	tl.set(carried,{attr:{"data-carrying":"true"}},any+1)
 	tl.to(carried,{scale:.991,duration:.1,transformOrigin:(x+hand.offsetWidth/2)+"px center"},any+1)
 	tl.to(carried,{scale:1.005,backgroundColor:paint("ui-lift"),boxShadow:shadow(7,18,"30"),duration:.22},any+1.1)
-	if(newer)hide(".t15 .meta",any+1.15,.16)
+	if(newer){
+		// As every drag in the update does: the lifted row drops its columns, its full title unrolls and the Esc cue appears.
+		tl.to(el(".t15 .short"),{opacity:0,y:-8,duration:.16},any+1.15)
+		hide(".t15 .meta",any+1.15,.16)
+		tl.fromTo(el(".t15 .long"),{opacity:0,y:9},{opacity:1,y:0,duration:.32,immediateRender:false},any+1.29)
+		tl.fromTo(el(".t15 .cancel"),{opacity:0,y:9},{opacity:1,y:0,duration:.32,immediateRender:false},any+1.45)
+	}
 	if(!newer)lead(any+1.6,0)
 	// Both Lists end the same way: R1S-15 is let go on R1S-2 and becomes its first subtask, above R1S-40 and R1S-41, inside
 	// the open parent's ring; R1S-2 takes the carried row's old slot and R1S-9 sits below the subtasks. Only how they get
@@ -1187,7 +1202,11 @@ for(const side of ["prior","revised"]){
 	// R1S-15 fades back home for the next pass.
 	tl.set(carried,{y:0,scale:1,boxShadow:shadow(0,0,"00"),backgroundColor:restingRow},any+6.95)
 	tl.to(carried,{opacity:1,duration:.3},any+7.05)
-	if(newer)tl.to(el(".t15 .meta"),{opacity:1,duration:.22},any+7)
+	if(newer){
+		tl.set([el(".t15 .long"),el(".t15 .cancel")],{opacity:0},any+6.95)
+		tl.set(el(".t15 .short"),{opacity:1,y:0},any+6.95)
+		tl.to(el(".t15 .meta"),{opacity:1,duration:.22},any+7)
+	}
 	tl.set(carried,{zIndex:"auto"},any+7.4)
 	tl.to(hand,{x:x+64,y:from+20,opacity:0,duration:.5},any+7.3)
 }
