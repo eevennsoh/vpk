@@ -671,7 +671,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .t9{z-index:5}
 #board .t21,#board .t22{opacity:0}
 #board .family{height:304px;top:0;opacity:0;background:var(--accent-soft);border:3px solid transparent}
-#board .prior .family{border-color:var(--drop-target)}
+/* An open parent and its children share one ring in both Lists, whether it opened mid-drag or on the drop. */
+#board .family{border-color:var(--drop-target)}
 #board .handle{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
 #board .handle svg{width:28px;height:28px}
 /* The first column belongs to a parent's expand chevron; a row's drag grip sits in the gutter outside the row. */
@@ -701,8 +702,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .meta .status{margin-right:0;display:inline-flex;align-items:center;gap:9px;padding:0 10px 0 11px;box-shadow:inset 0 0 0 2px var(--neutral-border);white-space:nowrap}
 #board .status svg{flex:none;width:22px;height:22px}
 #board .status .chevron{width:20px;height:20px;margin-left:2px}
-#board .status[data-status=progress]{background:var(--collection-software);color:var(--accent-navy);box-shadow:none}
-#board .status[data-status=review]{background:var(--accent-purple);color:var(--neutral-ink);box-shadow:none}
+#board .status[data-status=progress]{background:var(--accent-soft-strong);color:var(--neutral-ink);box-shadow:none}
+#board .status[data-status=review]{background:var(--neutral-pressed);color:var(--neutral-ink);box-shadow:none}
 /* Priority, the first column: the List's chevron glyph for its level (in the reader's ink, told apart by shape), then the level. */
 #board .priority{display:inline-flex;align-items:center;gap:8px;color:var(--neutral-muted);font:490 26px/36px Geist;letter-spacing:-.3px;white-space:nowrap}
 #board .priority svg{flex:none;width:24px;height:24px}
@@ -934,9 +935,19 @@ for(const side of ["prior","revised"]){
 		tl.to(epic,{backgroundColor:paint("ui-preview"),duration:.18},14.74)
 		tl.set(epic,{clipPath:`inset(${inset} ${inset} 0 round ${radius}px ${radius}px 0 0)`},open)
 		tl.to(task,{scale:1,boxShadow:shadow(0,0,"00"),backgroundColor:"transparent",duration:.26},open)
-		tl.to(el(".family"),{borderColor:"transparent",duration:.2},24.25)
 		tl.to(epic,{backgroundColor:"transparent",duration:.2},24.26)
 		tl.set(epic,{clipPath:"none"},">")
+		tl.to(epic,{backgroundColor:restingRow,duration:.4},34.1)
+	}
+	if(newer){
+		// The update opens the epic on the drop inside the same ring the earlier List draws: the epic's own fill gives way so
+		// the ring's top edge shows, as it does there.
+		const ring=getComputedStyle(el(".family"))
+		const inset=ring.borderTopWidth
+		const radius=parseFloat(ring.borderTopLeftRadius)-parseFloat(inset)
+		tl.set(epic,{clipPath:`inset(${inset} ${inset} 0 round ${radius}px ${radius}px 0 0)`},open)
+		tl.to(epic,{backgroundColor:"transparent",duration:.2},open)
+		tl.set(epic,{clipPath:"none"},open+.25)
 		tl.to(epic,{backgroundColor:restingRow,duration:.4},34.1)
 	}
 	tl.to(el(".t14 .handle"),{rotation:90,duration:.26},open)
@@ -1121,10 +1132,17 @@ for(const side of ["prior","revised"]){
 		tl.to(hand,{x:x+40,y:from+rowOf(parentRow)+.35*pitch,duration:.4,ease:"power2.out"},any+3.85)
 		tl.set(parentRow,{y:-pitch},any+3.8)
 		tl.to(parentRow,{opacity:1,duration:.2},any+3.8)
+		const nest=el(".family").cloneNode(true)
+		nest.style.cssText="top:"+(parentRow.offsetTop-pitch)+"px;height:"+(el(".family").offsetHeight-2*pitch)+"px"
+		el(".family").after(nest)
+		tl.fromTo(nest,{opacity:0,scaleY:.5,transformOrigin:"top center"},{opacity:1,scaleY:1,duration:.4,immediateRender:false},any+3.8)
+		tl.to(parentRow,{backgroundColor:"transparent",duration:.2},any+3.8)
 		tl.fromTo(child,{opacity:0,y:-18,backgroundColor:paint("ui-preview")},{opacity:1,y:0,duration:.36,immediateRender:false},any+3.9)
 		tl.to(child,{backgroundColor:"rgba(0,0,0,0)",duration:.8},any+5.2)
 		// The loop resets for its next pass: the child leaves and R1S-2 returns to its slot as the row comes home.
 		tl.to(child,{opacity:0,duration:.2},any+6.8)
+		tl.to(nest,{opacity:0,duration:.25},any+6.8)
+		tl.to(parentRow,{backgroundColor:restingRow,duration:.3},any+6.8)
 		tl.to(parentRow,{y:0,duration:.3,ease:"power2.inOut"},any+6.85)
 	}else{
 		const ring=el(".family").cloneNode(true)
