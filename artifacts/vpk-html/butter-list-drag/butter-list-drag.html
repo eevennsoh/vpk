@@ -1740,6 +1740,15 @@ body[data-vpk-layout="story"] [data-vpk-story]:not([data-story-mode="theater"]) 
 		max-block-size:calc(var(--story-hero-height) - 64px);
 	}
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .iso-stage {max-block-size:calc(var(--story-hero-height) - var(--story-slides-reserve) - 48px)}
+	/* Slides: the figure fills its row and stops above the thumbnails instead of growing with the Actual UI deck, and the
+	List starts below the Illustration / Actual UI toggle (pinned 18px in, 32px tall) with 16px between them. */
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] :is(.story-stage,.story-reading) {block-size:100%;min-block-size:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure {box-sizing:border-box;block-size:100%;flex-direction:column}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero {flex:1 1 0;min-block-size:0;margin-block-start:calc(var(--space-32) + var(--space-16))}
+	/* The Actual UI recording shrinks to the room left above its controls. */
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck {block-size:100%;min-block-size:0;padding-block-start:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck section {block-size:100%;min-block-size:0;grid-template-rows:minmax(0,1fr) max-content;border-block-end:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck video {block-size:100%;min-block-size:0;max-block-size:none;aspect-ratio:auto}
 }
 @media (max-width:760px) {
 	body[data-vpk-layout="story"] {--story-figure-least-height:calc(clamp(116px,23svh,190px) * 428 / 388)}
@@ -4633,13 +4642,17 @@ getFrameLoop(self);
 			const before = new Map(surfaces.map(element => [element, { rect: element.getBoundingClientRect(), opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform, visible: element.checkVisibility() }]));
 			clearModeAnimations();
 			const previousMode = mode, previousScrollY = window.scrollY;
-			preview = null;
+			// Every view starts from its beginning: Page at the top, Slides on the first slide, Video at 0:00.
+			preview = null; index = 0; time = steps[0].time; following = true; suspendedReason = '';
 			mode = value; connected = true; userIntentAt = -Infinity; awaitingUserScroll = true;
 			root.toggleAttribute('data-mode-motion', options.animate === true);
 			sync();
+			dirtyGeometry = true; measure();
+			if (mode === 'page') { window.scrollTo({ top: 0, behavior: 'instant' }); lastScrollY = window.scrollY; }
+			else align();
+			// The player moves to the first step before the view's own listeners run, so none of them reports the old one.
+			updateHash(); emit('mode', index, true);
 			root.dispatchEvent(new CustomEvent('vpk:story-mode', { bubbles: true, detail: { mode, previousMode, previousScrollY, animate: options.animate === true } }));
-			dirtyGeometry = true; measure(); align();
-			emit('mode', index, true);
 			if (options.animate === true && !reducedMotion && !printing && !window.__vpkStoryPlayer?.getState().playing) {
 				const style = getComputedStyle(document.documentElement);
 				const duration = Number.parseFloat(style.getPropertyValue('--vpk-dur-pop')) || 150;
@@ -6092,7 +6105,7 @@ getFrameLoop(self);
 				storyDriving = true;
 				try {
 					if (event.detail.reason === 'scroll') seek(event.detail.time);
-					else if (event.detail.reason === 'mode') { clearPreviewSources(); showCurrent(); }
+					else if (event.detail.reason === 'mode') { clearPreviewSources(); select(event.detail.index, { animate: false }); }
 					else select(event.detail.index, { animate: event.detail.animate });
 				} finally { storyDriving = false; }
 			});
@@ -6242,7 +6255,7 @@ getFrameLoop(self);
 		root.addEventListener('vpk:story-player-state', sync);
 		root.addEventListener('vpk:story-mode', event => {
 			if (event.detail.mode !== 'theater') return;
-			if (explorer.getState().time > duration) explorer.seek(0);
+			explorer.seek(0);
 			sync();
 		});
 		root.dataset.videoMounted = 'true';
@@ -6316,11 +6329,6 @@ getFrameLoop(self);
 			changes.observe(label,{childList:true})
 		}
 	},{once:true})
-	let coverEnd=0
-	new ResizeObserver(()=>{
-		if(root.dataset.storyMode==="page")coverEnd=window.scrollY+opening.getBoundingClientRect().bottom
-	}).observe(opening)
-	opening.isPageCover=scrollY=>coverEnd>0?Number(scrollY)+innerHeight*.4<coverEnd:Number(scrollY)<innerHeight/2
 	opening.addEventListener("click",event=>{
 		const link=event.target.closest("[data-cover-index]")
 		if(!link||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return
@@ -6695,12 +6703,10 @@ window.addEventListener('load',()=>(function mount(compressedFilm,soundtrack,ico
 		document.addEventListener("visibilitychange",sync)
 		window.addEventListener("pagehide",()=>audio.pause())
 	}
-	app.addEventListener("vpk:story-mode",event=>{
-		const state=player.getState()
-		const fromCover=app.hasAttribute("data-cover")||
-			(event.detail.previousMode==="page"&&app.querySelector(".butter-opening").isPageCover(event.detail.previousScrollY))
+	// Each view starts from its beginning; Page and Slides draw their first chapter through the story player.
+	app.addEventListener("vpk:story-mode",()=>{
 		player.pause()
-		player.seek(theater()&&fromCover?0:state.time)
+		if(theater())player.seek(0)
 		fit()
 		if(theater())transportOrder()
 	})
@@ -6731,7 +6737,6 @@ window.addEventListener('load',()=>(function mount(compressedFilm,soundtrack,ico
 	const track=root.querySelector(".story-slide-carousel")
 	const opening=root.querySelector(".butter-opening")
 	const chapters=[...track.querySelectorAll("[data-story-slide-index]")]
-	let navigationEpoch=0
 	const item=document.createElement("li")
 	item.className="story-slide-item"
 	const cover=document.createElement("button")
@@ -6802,22 +6807,12 @@ window.addEventListener('load',()=>(function mount(compressedFilm,soundtrack,ico
 		else if(chapters[index])story.select(index,options)
 	}
 	cover.onclick=showCover
+	// Each view starts from its beginning, so Slides always opens on the cover.
 	root.addEventListener("vpk:story-mode",event=>{
-		const wasCover=root.hasAttribute("data-cover")||
-			(event.detail.previousMode==="page"&&opening.isPageCover(event.detail.previousScrollY))
 		root.removeAttribute("data-cover")
-		if(event.detail.mode==="carousel"){
-			if(wasCover)showCover()
-			else sync()
-		}else if(wasCover&&event.detail.mode==="page"){
-			const epoch=navigationEpoch
-			requestAnimationFrame(()=>{
-				if(epoch===navigationEpoch&&root.dataset.storyMode==="page")window.scrollTo(0,0)
-			})
-		}
+		if(event.detail.mode==="carousel")showCover()
 	})
 	root.addEventListener("vpk:story-frame",event=>{
-		if(event.detail.reason==="navigate")navigationEpoch++
 		if(event.detail.reason!=="navigate"||root.dataset.storyMode!=="carousel"||!root.hasAttribute("data-cover"))return
 		root.removeAttribute("data-cover")
 		const chapter=chapters[event.detail.index]

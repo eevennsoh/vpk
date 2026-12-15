@@ -96,18 +96,20 @@ test('Share toggles on click, stays open on pointer leave and closes accessibly 
 	});
 });
 
-test('touch has no hover tips and mode changes retain one time with motion only for pointer activation', { skip, timeout: 30000 }, async () => {
+test('touch has no hover tips and every mode change starts from the beginning with motion only for pointer activation', { skip, timeout: 30000 }, async () => {
 	await withBrowser(async browser => {
 		const { page, errors } = await open(browser, `file://${FILE}`);
+		const start = await page.evaluate(() => JSON.parse(document.querySelector('[data-story-player-model]').textContent).states[0].time);
 		await page.evaluate(() => window.__vpkStoryPlayer.seek(1.25));
 		await page.locator('button[data-story-mode="carousel"]').click();
 		const pointer = await page.evaluate(() => ({ time: window.__vpkStoryPlayer.getState().time, animations: document.getAnimations().filter(animation => animation.id === 'story-mode-bridge').length }));
-		assert.equal(pointer.time, 1.25);
+		assert.equal(pointer.time, start);
 		assert.ok(pointer.animations > 0, 'pointer switching bridges changed content surfaces');
+		await page.evaluate(() => window.__vpkStoryPlayer.seek(1.25));
 		await page.locator('button[data-story-mode="theater"]').focus();
 		await page.keyboard.press('Enter');
 		assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.id === 'story-mode-bridge').length), 0, 'keyboard switching is immediate');
-		assert.equal(await page.evaluate(() => window.__vpkStoryPlayer.getState().time), 1.25);
+		assert.equal(await page.evaluate(() => window.__vpkStoryPlayer.getState().time), start);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.locator('button[data-story-mode="carousel"]').click();
 		assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.id === 'story-mode-bridge').length), 0);

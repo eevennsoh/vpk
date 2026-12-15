@@ -127,12 +127,10 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 		document.addEventListener("visibilitychange",sync)
 		window.addEventListener("pagehide",()=>audio.pause())
 	}
-	app.addEventListener("vpk:story-mode",event=>{
-		const state=player.getState()
-		const fromCover=app.hasAttribute("data-cover")||
-			(event.detail.previousMode==="page"&&app.querySelector(".butter-opening").isPageCover(event.detail.previousScrollY))
+	// Each view starts from its beginning; Page and Slides draw their first chapter through the story player.
+	app.addEventListener("vpk:story-mode",()=>{
 		player.pause()
-		player.seek(theater()&&fromCover?0:state.time)
+		if(theater())player.seek(0)
 		fit()
 		if(theater())transportOrder()
 	})

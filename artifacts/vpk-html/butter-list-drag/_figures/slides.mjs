@@ -7,7 +7,6 @@ function mount(left,right){
 	const track=root.querySelector(".story-slide-carousel")
 	const opening=root.querySelector(".butter-opening")
 	const chapters=[...track.querySelectorAll("[data-story-slide-index]")]
-	let navigationEpoch=0
 	const item=document.createElement("li")
 	item.className="story-slide-item"
 	const cover=document.createElement("button")
@@ -78,22 +77,12 @@ function mount(left,right){
 		else if(chapters[index])story.select(index,options)
 	}
 	cover.onclick=showCover
+	// Each view starts from its beginning, so Slides always opens on the cover.
 	root.addEventListener("vpk:story-mode",event=>{
-		const wasCover=root.hasAttribute("data-cover")||
-			(event.detail.previousMode==="page"&&opening.isPageCover(event.detail.previousScrollY))
 		root.removeAttribute("data-cover")
-		if(event.detail.mode==="carousel"){
-			if(wasCover)showCover()
-			else sync()
-		}else if(wasCover&&event.detail.mode==="page"){
-			const epoch=navigationEpoch
-			requestAnimationFrame(()=>{
-				if(epoch===navigationEpoch&&root.dataset.storyMode==="page")window.scrollTo(0,0)
-			})
-		}
+		if(event.detail.mode==="carousel")showCover()
 	})
 	root.addEventListener("vpk:story-frame",event=>{
-		if(event.detail.reason==="navigate")navigationEpoch++
 		if(event.detail.reason!=="navigate"||root.dataset.storyMode!=="carousel"||!root.hasAttribute("data-cover"))return
 		root.removeAttribute("data-cover")
 		const chapter=chapters[event.detail.index]

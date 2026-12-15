@@ -139,6 +139,26 @@ for (const slug of EXAMPLES) {
 		} finally { await browser.close(); }
 	});
 
+	test(`${slug}: every switch of view starts that view from its beginning`, { skip, timeout: 60000 }, async () => {
+		const { chromium } = await import('@playwright/test');
+		const browser = await chromium.launch();
+		try {
+			const { page, errors, model } = await openExample(browser, slug);
+			const last = model.times.length - 1;
+			for (const [from, to] of [['page', 'carousel'], ['carousel', 'theater'], ['theater', 'page'], ['page', 'theater'], ['theater', 'carousel'], ['carousel', 'page']]) {
+				await page.evaluate(from => window.__vpkStory.setMode(from), from);
+				await selectAndSettle(page, last);
+				await page.locator(`button[data-story-mode="${to}"]`).click();
+				const state = await stageState(page);
+				assert.equal(state.story.index, 0, `${from} to ${to} opens on the first step`);
+				assert.equal(state.player.selectedIndex, 0);
+				assert.equal(state.player.time, model.times[0]);
+				if (to === 'page') assert.equal(await page.evaluate(() => window.scrollY), 0, 'Page opens at the top');
+			}
+			assert.deepEqual(errors, []);
+		} finally { await browser.close(); }
+	});
+
 	test(`${slug}: every chapter shows its own figure in Page, Slides and Video`, { skip, timeout: 180000 }, async t => {
 		const { chromium } = await import('@playwright/test');
 		const browser = await chromium.launch();

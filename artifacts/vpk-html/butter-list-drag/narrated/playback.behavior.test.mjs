@@ -53,28 +53,35 @@ async function assertChapter(page,index){
 }
 
 for(const file of files){
-	test(file+" preserves every chapter position through pointer and keyboard mode changes",options,async()=>{
+	test(file+" starts every view from its beginning through pointer and keyboard mode changes",options,async()=>{
 		await open(file,async page=>{
+			// The standalone stageshow has no cover slide; Slides there opens on its first chapter.
+			const covered=await page.locator(".cover-button").count()>0
+			const cover=()=>page.locator("[data-vpk-story]").getAttribute("data-cover")
 			for(const [width,height] of [[1440,900],[390,844]]){
 				await page.setViewportSize({width,height})
 				for(const keyboard of [false,true]){
-					for(let index=0,count=(await chapterTimes(page)).length;index<count;index++){
+					const count=(await chapterTimes(page)).length
+					for(const index of [1,count-1]){
+						// Slides opens on its cover, Page at the top, Video at 0:00, wherever the last view was.
 						await mode(page,"page",keyboard)
 						await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
 						await mode(page,"carousel",keyboard)
-						await assertChapter(page,index)
-						assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),null)
+						assert.equal(await cover(),covered?"":null)
+						assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),0)
+						await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
 						await mode(page,"page",keyboard)
-						await assertChapter(page,index)
+						await assertChapter(page,0)
+						assert.equal(await page.evaluate(()=>window.scrollY),0)
+						await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
 						await mode(page,"theater",keyboard)
-						await assertChapter(page,index)
+						await assertChapter(page,0)
+						await page.evaluate(()=>window.__vpkStoryPlayer.seek(20))
 						await mode(page,"page",keyboard)
-						await assertChapter(page,index)
+						await assertChapter(page,0)
+						assert.equal(await page.evaluate(()=>window.scrollY),0)
 					}
 				}
-				await page.evaluate(()=>window.scrollTo(0,0))
-				await mode(page,"theater")
-				await assertChapter(page,0)
 			}
 			await mode(page,"page")
 			assert.match(await page.locator(".butter-opening h1").evaluate(element=>getComputedStyle(element).fontFamily),/^["']?Geist["']?,/)
@@ -166,14 +173,14 @@ test("the Before preview clips R1S-14 inside the group ring and keeps the R1S-9 
 	}
 })
 
-test("an interrupted chapter jump resolves to the selected chapter and Video audio stays synchronized at 17 seconds",options,async()=>{
+test("a chapter jump cut short by a switch to Video starts the Video at 0:00 and its audio stays synchronized at 17 seconds",options,async()=>{
 	await open(files[0],async page=>{
 		await mode(page,"carousel")
 		await page.evaluate(()=>{
 			window.__vpkStory.select(3)
 			window.__vpkStory.setMode("theater")
 		})
-		await assertChapter(page,3)
+		await assertChapter(page,0)
 		await page.evaluate(()=>window.__vpkStoryPlayer.seek(17))
 		await page.locator("[data-timeline-action='play']").click()
 		await page.waitForFunction(()=>{
@@ -187,10 +194,9 @@ test("an interrupted chapter jump resolves to the selected chapter and Video aud
 		assert.equal(paused.index,(await chapterTimes(page)).findLastIndex(time=>time<=paused.time))
 		assert.equal(paused.audioPaused,true)
 		await mode(page,"page")
-		assert.equal((await position(page)).time,paused.time)
+		await assertChapter(page,0)
 		await mode(page,"theater")
-		assert.equal((await position(page)).time,paused.time)
-		assert.equal((await position(page)).audioPaused,true)
+		await assertChapter(page,0)
 	})
 })
 

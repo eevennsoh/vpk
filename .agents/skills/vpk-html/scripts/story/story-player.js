@@ -387,7 +387,7 @@
 				storyDriving = true;
 				try {
 					if (event.detail.reason === 'scroll') seek(event.detail.time);
-					else if (event.detail.reason === 'mode') { clearPreviewSources(); showCurrent(); }
+					else if (event.detail.reason === 'mode') { clearPreviewSources(); select(event.detail.index, { animate: false }); }
 					else select(event.detail.index, { animate: event.detail.animate });
 				} finally { storyDriving = false; }
 			});

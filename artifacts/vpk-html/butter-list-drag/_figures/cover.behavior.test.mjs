@@ -365,7 +365,7 @@ test("slide arrows use neutral interaction colors in both themes",options,async(
 	}
 })
 
-test("Slides cover navigation owns only its thumbnails and keeps chapter selections across modes",options,async()=>{
+test("Slides cover navigation owns only its thumbnails and every switch into Slides or Page starts from the beginning",options,async()=>{
 	await open(async page=>{
 		await cover(page,"carousel")
 		await page.locator(".cover-button").focus()
@@ -381,10 +381,13 @@ test("Slides cover navigation owns only its thumbnails and keeps chapter selecti
 			},index)
 			await settle(page)
 			await page.locator("button[data-story-mode='carousel']").click()
-			assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),null)
-			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),index)
+			assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),"")
+			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),0)
+			await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
 			await page.locator("button[data-story-mode='page']").click()
-			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),index)
+			await settle(page)
+			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),0)
+			assert.equal(await page.evaluate(()=>window.scrollY),0)
 		}
 		await cover(page,"carousel")
 		await page.locator("button[data-story-mode='page']").click()

@@ -193,13 +193,17 @@
 			const before = new Map(surfaces.map(element => [element, { rect: element.getBoundingClientRect(), opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform, visible: element.checkVisibility() }]));
 			clearModeAnimations();
 			const previousMode = mode, previousScrollY = window.scrollY;
-			preview = null;
+			// Every view starts from its beginning: Page at the top, Slides on the first slide, Video at 0:00.
+			preview = null; index = 0; time = steps[0].time; following = true; suspendedReason = '';
 			mode = value; connected = true; userIntentAt = -Infinity; awaitingUserScroll = true;
 			root.toggleAttribute('data-mode-motion', options.animate === true);
 			sync();
+			dirtyGeometry = true; measure();
+			if (mode === 'page') { window.scrollTo({ top: 0, behavior: 'instant' }); lastScrollY = window.scrollY; }
+			else align();
+			// The player moves to the first step before the view's own listeners run, so none of them reports the old one.
+			updateHash(); emit('mode', index, true);
 			root.dispatchEvent(new CustomEvent('vpk:story-mode', { bubbles: true, detail: { mode, previousMode, previousScrollY, animate: options.animate === true } }));
-			dirtyGeometry = true; measure(); align();
-			emit('mode', index, true);
 			if (options.animate === true && !reducedMotion && !printing && !window.__vpkStoryPlayer?.getState().playing) {
 				const style = getComputedStyle(document.documentElement);
 				const duration = Number.parseFloat(style.getPropertyValue('--vpk-dur-pop')) || 150;

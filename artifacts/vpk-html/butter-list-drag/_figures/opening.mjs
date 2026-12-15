@@ -136,11 +136,6 @@ function mount(markup,markNumbers){
 			changes.observe(label,{childList:true})
 		}
 	},{once:true})
-	let coverEnd=0
-	new ResizeObserver(()=>{
-		if(root.dataset.storyMode==="page")coverEnd=window.scrollY+opening.getBoundingClientRect().bottom
-	}).observe(opening)
-	opening.isPageCover=scrollY=>coverEnd>0?Number(scrollY)+innerHeight*.4<coverEnd:Number(scrollY)<innerHeight/2
 	opening.addEventListener("click",event=>{
 		const link=event.target.closest("[data-cover-index]")
 		if(!link||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return
