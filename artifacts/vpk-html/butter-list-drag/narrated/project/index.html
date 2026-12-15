@@ -690,9 +690,11 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .short .ss-text,#board .long .ss-text{display:inline}
 #board .t9 .short{max-width:305px}
 #board .status{font:490 28px/36px Geist;letter-spacing:-.4px;height:43px;border-radius:8px;padding:0 16px;margin-right:16px;background:var(--neutral-rest);color:var(--neutral-muted)}
-/* The assignee column sits beside the status: the earlier List's lifted row keeps both, the update fades them with the drag. */
-#board .meta{display:inline-flex;align-items:center;gap:14px;flex:none;margin-left:16px}
-#board .assignee{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--neutral-pressed);color:var(--neutral-ink);font:560 18px/1 Geist;letter-spacing:-.2px}
+/* Due date and status sit in fixed columns, so every row lines up like a table: the earlier List's lifted row keeps both,
+   the update fades them with the drag. */
+#board .meta{display:grid;grid-template-columns:100px 146px;column-gap:20px;align-items:center;justify-items:start;flex:none;margin:0 16px 0 20px}
+#board .meta .status{margin-right:0}
+#board .due{color:var(--neutral-muted);font:470 26px/36px Geist;letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #board .t15 .status,#board .t22 .status,#board .nested .status{background:var(--neutral-pressed);color:var(--neutral-ink)}
 #board .shortcut{color:var(--neutral-ink);position:absolute;right:14px;top:2px;gap:10px;opacity:0;font:480 28px/44px Geist}
 #board .ss-kbd{gap:5px}
@@ -709,7 +711,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .ss-stage{overflow:hidden}
 #board .ss-row__title{overflow:visible}
 #board .revised .t9 .short{max-width:305px}
-#board .t21 .short,#board .t22 .short{max-width:480px}
+#board .t21 .short,#board .t22 .short{max-width:420px}
 #board .revised .t9 .long{width:500px}
 #board .t9 .identity{padding-right:0}
 #board .ss-row__head{width:100%}
@@ -759,11 +761,12 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .hand .point svg{width:38px;height:38px}
 .compact #board .t9 .summary {flex:none;width:140px}
 .compact #board .t9 .meta {margin-left:auto}
-.compact #board .meta{gap:5px;margin-left:6px}
-.compact #board .assignee{width:18px;height:18px;font:600 7.5px/1 Geist;letter-spacing:0}
+.compact #board .meta{grid-template-columns:38px 56px;column-gap:6px;margin:0 0 0 6px}
+.compact #board .meta .status{margin-right:0}
+.compact #board .due{font:470 10px/14px Geist;letter-spacing:0}
 .compact #board .t9 .short{max-width:110px}
-.compact #board .t9 .summary {width:146px}
-.compact #board .t9 .long{max-width:146px}
+.compact #board .t9 .summary {width:134px}
+.compact #board .t9 .long{max-width:134px}
 .compact #board .t9 .shortcut{right:0;gap:8px}
 .compact #board .t9 .shortcut .ss-kbd{gap:2px}
 
@@ -797,16 +800,16 @@ times.forEach((at,i)=>{
 const theme=getComputedStyle(document.documentElement)
 const paint=name=>theme.getPropertyValue("--"+name).trim()
 const shadow=(y,blur,alpha)=>"0 "+y+"px "+blur+"px "+paint("ill-accent-ink")+alpha
-// Each row's assignee, set beside its status before the beats measure the List.
-const assignees={14:"AS",15:"AR",2:"AS",9:"CH",21:"AP",22:"BH"}
-for(const [id,initials] of Object.entries(assignees))for(const status of document.querySelectorAll("#board .t"+id+" .status")){
+// Each row's due date, set in its column beside the status before the beats measure the List.
+const dues={14:"Jan 30",15:"Dec 12",2:"Dec 27",9:"Feb 6",21:"Jan 15",22:"Dec 18"}
+for(const [id,date] of Object.entries(dues))for(const status of document.querySelectorAll("#board .t"+id+" .status")){
 	const meta=document.createElement("span")
 	meta.className="meta"
-	const avatar=document.createElement("span")
-	avatar.className="assignee"
-	avatar.textContent=initials
+	const due=document.createElement("span")
+	due.className="due"
+	due.textContent=date
 	status.replaceWith(meta)
-	meta.append(avatar,status)
+	meta.append(due,status)
 }
 for(const side of ["prior","revised"]){
 	const root=document.querySelector("."+side)
@@ -1063,7 +1066,7 @@ for(const side of ["prior","revised"]){
 		child.querySelector(".summary .ss-text").textContent=carried.querySelector(".summary .short .ss-text")?.textContent||"Draft R1S infotainment sprint planning doc"
 		const childStatus=child.querySelector(".status"),carriedStatus=carried.querySelector(".status")
 		if(childStatus&&carriedStatus)childStatus.textContent=carriedStatus.textContent
-		child.querySelector(".assignee").textContent=carried.querySelector(".assignee").textContent
+		child.querySelector(".due").textContent=carried.querySelector(".due").textContent
 		child.style.opacity="0"
 		for(const part of child.querySelectorAll(".identity .issue,.summary"))part.style.transform="translateX("+indent+"px)"
 		items15.append(child)
