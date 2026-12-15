@@ -1,5 +1,5 @@
 // Stacks each recorded Before / After take into one comparison clip, in the layout of the earlier four-clips:
-// a label bar ("Before" / "After", "Project Butter v2 / List") over the cropped List, Before on top.
+// a label bar ("Before" / "After", "Project Butter / List") over the cropped List, Before on top.
 //
 //   node artifacts/vpk-html/butter-list-drag/recordings/compose.mjs [clip …]
 //
@@ -24,7 +24,7 @@ async function labels(width) {
 	const files = {};
 	for (const [side, label, color] of [['before', 'Before', '#292a2e'], ['after', 'After', '#c25100']]) {
 		await page.setContent(`<body style="margin:0;height:${BAR}px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#f5f4f0;font:500 20px/1 -apple-system,'SF Pro Text',system-ui,sans-serif;box-sizing:border-box">
-			<b style="font-weight:600;color:${color}">${label}</b><span style="color:#292a2e;font-weight:400">Project Butter v2 &nbsp;/&nbsp; List</span></body>`);
+			<b style="font-weight:600;color:${color}">${label}</b><span style="color:#292a2e;font-weight:400">Project Butter &nbsp;/&nbsp; List</span></body>`);
 		files[side] = path.join(REC, `label-${side}.png`);
 		await page.screenshot({ path: files[side] });
 	}
