@@ -596,6 +596,28 @@ test('desktop view modes and rail tools share the same top, right and bottom ins
 	});
 });
 
+test('the theme tooltip names the current theme and System shows the devices glyph', { skip, timeout: 30000 }, async () => {
+	await withBrowser(async browser => {
+		const { page, errors } = await open(browser, `file://${FILE}`);
+		const theme = page.locator('[data-vpk-theme-toggle]');
+		await page.waitForFunction(() => document.querySelector('[data-story-theme] [data-vpk-theme-toggle]'));
+		const read = () => theme.evaluate(button => ({ choice: button.dataset.vpkThemeChoice, tip: button.closest('[data-tip]')?.dataset.tip, label: button.getAttribute('aria-label'), glyph: button.querySelector('svg').innerHTML }));
+		const seen = {};
+		for (let i = 0; i < 3; i++) {
+			const state = await read();
+			seen[state.choice] = state;
+			await theme.click();
+		}
+		for (const [choice, tip, next] of [['system', 'System theme', 'Light theme'], ['light', 'Light theme', 'Dark theme'], ['dark', 'Dark theme', 'System theme']]) {
+			assert.equal(seen[choice].tip, tip);
+			assert.equal(seen[choice].label, `${tip}. Activate for ${next}.`);
+		}
+		assert.equal(seen.light.glyph, seen.dark.glyph, 'light and dark share the contrast glyph');
+		assert.notEqual(seen.system.glyph, seen.light.glyph, 'system shows the devices glyph');
+		assert.deepEqual(errors, []);
+	});
+});
+
 test('the theme button keeps its Page position across Slides and Video', { skip, timeout: 30000 }, async () => {
 	await withBrowser(async browser => {
 		const { page, errors } = await open(browser, `file://${FILE}`);

@@ -93,20 +93,26 @@ export function renderKeyPoints({ suggestedSteps = [], updates = [] } = {}, head
 	return next + log;
 }
 
+// Sources lists the main link first, then any `sources` entries ({ href, label, detail }), such as the thread a decision
+// came from, so every place an update links to also appears here.
 function citationRenderer(fallbackIcon) {
-	return (href, label, detail, heading = 'h3') => {
-		if (!href) return '';
+	const link = ({ href, label, detail }) => {
 		const url = URL.parse(href);
 		const host = url?.hostname.replace(/^www\./, '');
-		const provider = host === 'loom.com' ? 'Loom' : host === 'bitbucket.org' ? 'Bitbucket' : host;
+		const provider = host === 'loom.com' ? 'Loom' : host === 'bitbucket.org' ? 'Bitbucket' : /(^|\.)slack\.com$/.test(host) ? 'Slack' : host;
 		const logo = provider === 'Loom' || provider === 'Bitbucket' ? inlineProductIcon(provider.toLowerCase()) : '';
 		const timestamp = loomTimestamp(url);
 		const revision = provider === 'Bitbucket' ? url.pathname.match(/\/src\/([a-f0-9]{7,40})(?:\/|$)/i)?.[1].slice(0, 7) : '';
 		const metadata = detail || timestamp || revision;
 		const title = label || provider || href;
 		const name = [provider !== title && provider, title, metadata, 'opens in a new tab'].filter(Boolean).join(', ');
+		return `<li><a class="story-smart-link" href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(name)}">${logo || fallbackIcon}<span>${escape(title)}</span>${metadata ? ` <small>${escape(metadata)}</small>` : ''}</a></li>`;
+	};
+	return (href, label, detail, heading = 'h3', more = []) => {
+		const links = [href && { href, label, detail }, ...more].filter(entry => entry?.href);
+		if (!links.length) return '';
 		return `<div class="story-reference"><${heading}>Sources</${heading}>
-			<ul role="list"><li><a class="story-smart-link" href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(name)}">${logo || fallbackIcon}<span>${escape(title)}</span>${metadata ? ` <small>${escape(metadata)}</small>` : ''}</a></li></ul>
+			<ul role="list">${links.map(link).join('')}</ul>
 		</div>`;
 	};
 }
@@ -129,11 +135,11 @@ export function renderStoryChapter(step, index, total, { twitter = false, source
 				<p class="story-step-kicker"><span class="story-step-index">${String(index + 1).padStart(2, '0')}</span> / ${String(total).padStart(2, '0')}${twitter ? `<span class="story-step-time">${(step.seconds ?? step.time).toFixed(1)}s</span>` : ''}</p>
 				<h2 id="${escape(step.id)}-heading">${escape(step.title)}</h2><p class="story-step-summary">${shortcutHints(escape(step.description))}</p>
 				<details class="story-step-detail" open><summary>How it works</summary><div class="story-step-body"><p>${shortcutHints(escape(step.body))}</p>${step.quote ? renderStoryQuote(step.quote, people) : ''}${step.code || ''}</div></details>
-				${renderKeyPoints(step, 'h3', people)}${cite(step.href, step.source, step.sourceDetail)}
+				${renderKeyPoints(step, 'h3', people)}${cite(step.href, step.source, step.sourceDetail, 'h3', step.sources)}
 			</article>`;
 }
 
-export function renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel = 'Interactive figure', controls = '', appearance = '', sourcesHref = '', sourcesLabel, sourcesDetail, suggestedSteps, updates, people = {}, readingHint = `One drawing. ${steps.length} moments. Scroll to follow the work.`, twitter = false, icons = {} }) {
+export function renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel = 'Interactive figure', controls = '', appearance = '', sourcesHref = '', sourcesLabel, sourcesDetail, sources = [], suggestedSteps, updates, people = {}, readingHint = `One drawing. ${steps.length} moments. Scroll to follow the work.`, twitter = false, icons = {} }) {
 	const cite = citationRenderer(icons.sources || '↗');
 	const modes = STORY_MODES.filter(([id]) => id !== 'lifeline' || twitter).map(([id, label, icon]) => [id, label, icons[icon]]);
 	return `<main id="content" tabindex="-1" data-vpk-story data-story-mode="page">
@@ -170,7 +176,7 @@ ${hero}
 		</section>
 		<div class="story-reading" data-story-steps>${twitter ? `
 			<div class="story-thread-labels" aria-hidden="true"><span>Step</span><span></span><span>Time</span></div>` : ''}
-			<header class="story-intro"><p class="story-kicker">${escape(eyebrow)}</p><h1>${escape(title)}</h1><p class="story-deck">${shortcutHints(escape(description))}</p><p class="story-reading-hint">${shortcutHints(escape(readingHint))}</p>${renderKeyPoints({ suggestedSteps, updates }, 'h2', people)}${cite(sourcesHref, sourcesLabel, sourcesDetail, 'h2')}<a class="story-start" href="#${escape(steps[0].id)}" data-story-jump="0">Begin the story <span aria-hidden="true">↓</span></a></header>
+			<header class="story-intro"><p class="story-kicker">${escape(eyebrow)}</p><h1>${escape(title)}</h1><p class="story-deck">${shortcutHints(escape(description))}</p><p class="story-reading-hint">${shortcutHints(escape(readingHint))}</p>${renderKeyPoints({ suggestedSteps, updates }, 'h2', people)}${cite(sourcesHref, sourcesLabel, sourcesDetail, 'h2', sources)}<a class="story-start" href="#${escape(steps[0].id)}" data-story-jump="0">Begin the story <span aria-hidden="true">↓</span></a></header>
 			${steps.map((step, index) => renderStoryChapter(step, index, steps.length, { twitter, sourceIcon: icons.sources, people })).join('')}
 		</div>
 	</div>

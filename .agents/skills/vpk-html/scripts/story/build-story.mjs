@@ -85,6 +85,8 @@ ${CSS_MARKERS.end}
  *        (scripts/twg-people.mjs). Known names in key points render as VPK user tags.
  * @param {string} [story.sourcesLabel] Descriptive title of the linked source.
  * @param {string} [story.sourcesDetail] Optional metadata such as the recording duration.
+ * @param {Array<{href: string, label?: string, detail?: string}>} [story.sources] More links under Sources, after the
+ *        main one: each place the key points cite, such as a Slack thread. A step takes the same `sources` list.
  * @param {string} [story.css]         Document CSS, after the kit’s tokens and before the layout CSS.
  * @param {Array<string|{attributes: string, code: string}>} [story.scripts] Extra runtime, after the kit’s.
  * @param {boolean} [story.audit]      Audit anatomy heroes; a failed audit throws and writes nothing.
@@ -119,12 +121,12 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 async function writeStory({
 	output, title, description, eyebrow, steps, hero, heroLabel, player = null, videoFile,
 	controls = player ? PLAYER_CONTROLS : '', appearance = player ? VARIANT_CONTROLS : '',
-	sourcesHref = '', sourcesLabel, sourcesDetail, suggestedSteps, updates, people, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
+	sourcesHref = '', sourcesLabel, sourcesDetail, sources, suggestedSteps, updates, people, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
 	css = '', scripts = [], audit = true, prelude = [],
 }) {
 	if (typeof hero !== 'string' || !hero.trim()) throw new Error('buildStory: hero markup is required');
 	const twitter = process.argv.slice(2).includes('--twitter');
-	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, suggestedSteps, updates, people, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
+	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, sources, suggestedSteps, updates, people, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
 	const styles = `${CODE_BLOCK_CSS}${shell.includes('<kbd data-slot="kbd') ? '\n' + KEYCAP_CSS : ''}
 ${kitFile('story-player.css')}
 ${css}

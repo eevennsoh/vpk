@@ -394,7 +394,10 @@
 			const attachStory = () => {
 				const theme = document.querySelector('[data-vpk-theme-toggle]');
 				const slot = document.querySelector('[data-story-theme]');
-				if (theme && slot) slot.append(theme);
+				if (theme && slot) {
+					slot.append(theme);
+					if (theme.dataset.vpkThemeTip) slot.dataset.tip = theme.dataset.vpkThemeTip;
+				}
 				window.__vpkStory?.follow();
 			};
 			if (window.__vpkStory) attachStory();

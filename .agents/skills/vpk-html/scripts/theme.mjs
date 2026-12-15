@@ -1,8 +1,10 @@
 import { inlineIcon } from "./icons.mjs";
 import { insertBeforeBodyEnd, replaceMarkedBlock } from "./runtime/blocks.mjs";
 
-// Inline @atlaskit contrast/theme glyph baked in at build time (pure HTML — no React import).
+// Inline @atlaskit glyphs baked in at build time (pure HTML — no React import): the contrast glyph for a fixed light or
+// dark choice, the devices glyph while the page follows the system.
 const ICON_THEME = inlineIcon("theme");
+const ICON_SYSTEM = inlineIcon("devices");
 
 const STORAGE_KEY = "vpk-html-theme";
 const INIT_START = "<!-- vpk-theme-init:start -->";
@@ -42,7 +44,8 @@ export function buildThemeRuntimeScript() {
 	return `(() => {
 \tconst key = "${STORAGE_KEY}";
 \tconst states = ["system", "light", "dark"];
-\tconst labels = { system: "system", light: "light", dark: "dark" };
+\tconst labels = { system: "System theme", light: "Light theme", dark: "Dark theme" };
+\tconst icons = { system: ${JSON.stringify(ICON_SYSTEM)}, light: ${JSON.stringify(ICON_THEME)}, dark: ${JSON.stringify(ICON_THEME)} };
 \tconst valid = new Set(states);
 \tconst media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
@@ -98,8 +101,16 @@ export function buildThemeRuntimeScript() {
 \t\tconst state = button.querySelector(".vpk-theme-toggle__state");
 \t\tconst next = states[(states.indexOf(choice) + 1) % states.length];
 \t\tif (state) state.textContent = labels[choice];
+\t\tif (button.dataset.vpkThemeChoice !== choice) {
+\t\t\tconst icon = button.querySelector("svg");
+\t\t\tif (icon) icon.outerHTML = icons[choice];
+\t\t}
 \t\tbutton.dataset.vpkThemeChoice = choice;
-\t\tbutton.setAttribute("aria-label", "Theme: " + labels[choice] + ". Activate for " + labels[next] + ".");
+\t\tbutton.setAttribute("aria-label", labels[choice] + ". Activate for " + labels[next] + ".");
+\t\t// The tooltip names the current theme: on the story's theme slot (the wrapper) when the button sits in one.
+\t\tbutton.dataset.vpkThemeTip = labels[choice];
+\t\tconst slot = button.closest("[data-story-theme]");
+\t\tif (slot) slot.dataset.tip = labels[choice];
 \t\tbutton.removeAttribute("aria-pressed");
 \t}
 
