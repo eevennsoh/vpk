@@ -657,7 +657,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board:after{display:none}
 #board .ss-stage{font-family:var(--font-body);--ss-font:var(--font-body);--ss-text-strong:var(--neutral-ink);--ss-text:var(--neutral-ink);color:var(--neutral-ink);background:transparent}
 #board .ss-stage svg{width:initial;height:initial}
-#board .compare{width:1040px;position:absolute;left:20px;top:14px}
+#board .compare{width:1004px;position:absolute;left:56px;top:14px}
 #board .revised{top:600px}
 #board .version{color:var(--neutral-ink);font:610 39px/48px Geist;letter-spacing:-1.35px;margin-left:12px}
 #board .items{position:relative;margin-top:14px;height:308px}
@@ -674,6 +674,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .prior .family{border-color:var(--drop-target)}
 #board .handle{display:grid;place-items:center;color:var(--neutral-muted);width:36px;height:36px}
 #board .handle svg{width:28px;height:28px}
+/* The first column belongs to a parent's expand chevron; a row's drag grip sits in the gutter outside the row. */
+#board .ticket:not(.t14) .handle{position:absolute;left:-42px;top:50%;margin-top:-18px}
 #board .identity,#board .issue,#board .relationship,#board .shortcut{display:flex;align-items:center}
 #board .identity{height:48px;gap:18px;font-weight:430;letter-spacing:-.55px;position:relative}
 #board .issue{gap:14px;font-weight:570;min-width:158px;font-size:30px;letter-spacing:-.7px}
@@ -735,7 +737,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact .tag{font-size:13px}
 .compact #board{transform:none;top:172px;left:0;width:390px;height:556px;padding:0;border:0;border-radius:0}
 .compact #board :is(.ss-stage,.ss-fit){width:390px!important;height:556px!important}
-.compact #board .compare{left:15px;top:16px;width:360px}
+.compact #board .compare{left:26px;top:16px;width:349px}
+.compact #board .ticket:not(.t14) .handle{left:-17px;margin-top:-7px}
 .compact #board .revised{top:293px}
 .compact #board .version{font-size:17px;line-height:22px;letter-spacing:-.4px;margin-left:3px}
 .compact #board .items{margin-top:6px;height:144px}
