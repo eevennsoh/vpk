@@ -96,8 +96,9 @@ function mount(markup,markNumbers){
 	label.className="bo-label"
 	label.textContent="List view"
 	title.before(label)
-	const [first,second]=title.textContent.split(/\s+or\s+/)
-	if(second)title.replaceChildren(document.createTextNode(first+" "),document.createElement("br"),document.createTextNode("or "+second))
+	// The cover sets the question on two lines, breaking after its first comma.
+	const [first,...rest]=title.textContent.split(", ")
+	if(rest.length)title.replaceChildren(document.createTextNode(first+", "),document.createElement("br"),document.createTextNode(rest.join(", ")))
 	const reference=intro.querySelector(".story-reference")
 	if(reference){
 		const first=layout.querySelector("[data-story-step]")

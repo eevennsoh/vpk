@@ -5,8 +5,8 @@ const thread = "https://atlassian.enterprise.slack.com/archives/C0CAYK6SR4L/"
 const comment = id => loom+"?replyToComment=00000000-0b94-8000-8000-0000000"+id
 const ideas = "https://www.loom.com/share/977d4fda09e04c90b483ddb003bb859b"
 export const story = {
-	eyebrow: "Project Butter v2 / List",
-	title: "Reorder or nest?",
+	eyebrow: "Project Butter / List",
+	title: "List drag, before and after",
 	description: "One drag can change a task’s position or give it a new parent. The updated List shows you which move you’re about to make before you let go.",
 	readingHint: "Each chapter plays the same drag recorded in both versions of the prototype: the earlier List on top, the update below. Esc cancels a drag. ⌘Z undoes a drop.",
 	suggestedSteps: [

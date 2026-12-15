@@ -35,7 +35,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	const theater=()=>app.dataset.storyMode==="theater"
 	const frame=document.createElement("iframe")
 	frame.className="hf-walkthrough"
-	frame.title="Reorder or nest? A narrated comparison of Butter List"
+	frame.title="List drag, before and after. A narrated comparison of Butter List"
 	frame.tabIndex=-1
 	frame.onload=()=>frame.contentWindow.showFrame?.(player.getState().renderTime)
 	let compact,frameSource,frameTheme
