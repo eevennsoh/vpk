@@ -96,7 +96,6 @@ async function startServer() {
 
 	const publicPath = path.join(__dirname, "public");
 	registerStaticExportServing(runtime.app, {
-		// @ts-expect-error -- static-export-serving.js has no JSDoc, so its options type is inferred from the defaults and lacks expressImpl.
 		expressImpl: express,
 		publicPath,
 	});
