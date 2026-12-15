@@ -19,7 +19,8 @@ const film=read("project/index.html")
 		document.querySelectorAll(".issue,.ss-text,.note").forEach(${markNumbers.toString()})
 		const scenes=Array.from(document.querySelectorAll(".shot"))
 		window.showFrame=t=>{
-			tl.seek(Math.min(t,38.99))
+			// Past 39 s the timeline holds chapter beats that only Page and Slides loop (chapters.js); Video stops at 39 s.
+			tl.seek(Math.min(t,tl.duration()-.01))
 			for(const scene of scenes){
 				const start=Number(scene.dataset.start)
 				scene.hidden=t<start||Math.min(t,38.99)>=start+Number(scene.dataset.duration)

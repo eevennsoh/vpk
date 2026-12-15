@@ -590,3 +590,14 @@ test("a chapter change slides the figure with the reading direction: vertical in
 		assert.ok(frames.every(([opacity,translate])=>opacity===1&&translate==="none"),"reduced motion swaps without moving: "+JSON.stringify(frames))
 	},{reducedMotion:"reduce"})
 })
+
+test("every chapter has its own illustration beat and recording",async()=>{
+	const {readFileSync}=await import("node:fs")
+	const source=readFileSync(new URL("../narrated/chapters.js",import.meta.url),"utf8")
+	const beats=JSON.parse(source.match(/const beats=(\[[\s\S]*?\n\t\])/)[1])
+	assert.equal(beats.length,story.steps.length)
+	const ordered=[...beats].sort((a,b)=>a[0]-b[0])
+	for(let i=1;i<ordered.length;i++)assert.ok(ordered[i][0]>=ordered[i-1][1]-.3,"illustration beats overlap: "+JSON.stringify([ordered[i-1],ordered[i]]))
+	const clips=story.steps.map(step=>readFileSync(new URL("../recordings/"+step.id+".mp4",import.meta.url)).toString("base64"))
+	assert.equal(new Set(clips).size,clips.length)
+})

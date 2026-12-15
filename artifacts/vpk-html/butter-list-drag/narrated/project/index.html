@@ -900,6 +900,72 @@ for(const side of ["prior","revised"]){
 	tl.to(task,{boxShadow:shadow(6,12,"20"),duration:.18},34.04)
 	tl.to(task,{y:0,backgroundColor:paint("ui-hover"),duration:.68,ease:"power2.inOut"},34.07)
 	tl.to(task,{boxShadow:shadow(0,0,"00"),backgroundColor:restingRow,duration:.58},35.15)
+
+	// Chapter beats past the 39 s film, for Page and Slides only (Video stops at 39 s, where every row is back at rest).
+	// Each starts and ends at rest so its loop is seamless.
+	const grabAt=at=>{
+		tl.set(hand,{x:x+1.5*pitch,y:y+.27*pitch,opacity:0},at)
+		tl.to(hand,{opacity:1,duration:.2},at)
+		tl.to(hand,{x,y,duration:.7,ease:"power2.inOut"},at+.05)
+		tl.to(task,{backgroundColor:paint("ui-hover"),duration:.2},at+.5)
+		change(".open",".grab",at+1)
+		tl.set(task,{attr:{"data-carrying":"true"}},at+1)
+		tl.to(task,{scale:.991,duration:.1,transformOrigin:(x+hand.offsetWidth/2)+"px center"},at+1)
+		tl.to(task,{scale:1.005,backgroundColor:paint("ui-lift"),boxShadow:shadow(7,18,"30"),duration:.22},at+1.1)
+	}
+	const roll=(at,from)=>tl.fromTo(el(".long"),{opacity:0,y:from},{opacity:1,y:0,duration:.32,immediateRender:false},at)
+	const reveal=(at,from=9)=>{
+		if(!newer)return
+		tl.to(el(".t9 .short"),{opacity:0,y:-Math.sign(from)*8,duration:.16},at)
+		tl.to(el(".t9 .status"),{opacity:0,duration:.16},at)
+		roll(at+.14,from)
+		tl.fromTo(el(".cancel"),{opacity:0,y:9},{opacity:1,y:0,duration:.32,immediateRender:false},at+.3)
+	}
+	const settle=(at,duration)=>{
+		tl.to(task,{y:0,duration,ease:"power2.inOut"},at)
+		tl.to(hand,{y,duration,ease:"power2.inOut"},at)
+	}
+	const release=at=>{
+		change(".grab",".open",at)
+		tl.set(task,{attr:{"data-carrying":"false"}},at)
+		tl.to(task,{scale:1,boxShadow:shadow(0,0,"00"),backgroundColor:restingRow,duration:.3},at)
+		if(newer){
+			tl.to(el(".long"),{opacity:0,duration:.16},at)
+			tl.to(el(".cancel"),{opacity:0,duration:.16},at)
+			tl.fromTo(el(".t9 .short"),{opacity:0,y:-6},{opacity:1,y:0,duration:.28,immediateRender:false},at+.12)
+			tl.to(el(".t9 .status"),{opacity:1,duration:.22},at+.14)
+		}
+		tl.to(hand,{x:x+64,y:y+20,opacity:0,duration:.5},at+.5)
+	}
+	// Esc: lift R1S-9, carry it up a row, press Esc, and it snaps back. Only the update shows the Esc cue being pressed.
+	const esc=40
+	grabAt(esc)
+	reveal(esc+1.15)
+	tl.to(task,{y:-pitch,duration:.85,ease:"power2.inOut"},esc+1.8)
+	tl.to(hand,{y:y-pitch,duration:.85,ease:"power2.inOut"},esc+1.8)
+	tl.to(el(".t2"),{y:pitch,duration:.4,ease:"power3.out"},esc+2.05)
+	if(newer){
+		tl.to(el(".cancel .ss-kbd"),{scale:.91,y:3,duration:.13,yoyo:true,repeat:1},esc+3.3)
+		for(const key of root.querySelectorAll(".cancel kbd"))tl.to(key,{backgroundColor:paint("ill-accent"),color:paint("ill-accent-ink"),duration:.13,yoyo:true,repeat:1},esc+3.3)
+	}
+	settle(esc+3.55,.45)
+	tl.to(el(".t2"),{y:0,duration:.4,ease:"power3.out"},esc+3.6)
+	release(esc+3.6)
+	// Direction: carry R1S-9 up two rows, then back down. The update rolls the full title up, then re-rolls it down when
+	// the direction turns; the earlier row keeps its cut-off title and columns either way.
+	const turn=46
+	grabAt(turn)
+	reveal(turn+1.15,9)
+	tl.to(task,{y:-pitch*2,duration:1.2,ease:"power2.inOut"},turn+1.6)
+	tl.to(hand,{y:y-pitch*2,duration:1.2,ease:"power2.inOut"},turn+1.6)
+	for(const [q,at] of [[".t2",turn+1.85],[".t15",turn+2.2]])tl.to(el(q),{y:pitch,duration:.45,ease:"power3.out"},at)
+	if(newer){
+		tl.to(el(".long"),{opacity:0,y:8,duration:.14},turn+3.25)
+		roll(turn+3.39,-9)
+	}
+	settle(turn+3.35,1.2)
+	for(const [q,at] of [[".t15",turn+3.55],[".t2",turn+3.95]])tl.to(el(q),{y:0,duration:.45,ease:"power3.out"},at)
+	release(turn+4.75)
 }
 
 window.__timelines.main=tl
