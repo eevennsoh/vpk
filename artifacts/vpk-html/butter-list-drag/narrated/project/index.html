@@ -1017,11 +1017,12 @@ for(const side of ["prior","revised"]){
 	settle(esc+3.55,.45)
 	tl.to(el(".t2"),{y:0,duration:.4,ease:"power3.out"},esc+3.6)
 	release(esc+3.6)
-	// Direction: carry R1S-9 up two rows, then back down. The update rolls the full title up, then re-rolls it down when
-	// the direction turns; the earlier row keeps its cut-off title and columns either way.
+	// Direction: carry R1S-9 up two rows, then back down. The update's full title simply fades in on the lift, as in the
+	// lift chapter, and only rolls when the direction turns, re-rolling downward; the earlier row keeps its cut-off title
+	// and columns either way.
 	const turn=46
 	grabAt(turn)
-	reveal(turn+1.15,9)
+	reveal(turn+1.15,0)
 	tl.to(task,{y:-pitch*2,duration:1.2,ease:"power2.inOut"},turn+1.6)
 	tl.to(hand,{y:y-pitch*2,duration:1.2,ease:"power2.inOut"},turn+1.6)
 	for(const [q,at] of [[".t2",turn+1.85],[".t15",turn+2.2]])tl.to(el(q),{y:pitch,duration:.45,ease:"power3.out"},at)

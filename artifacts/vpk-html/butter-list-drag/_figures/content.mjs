@@ -36,7 +36,7 @@ export const story = {
 		{
 			id: "direction", title: "The title follows the drag",
 			description: "The full title unrolls in the direction you move the row.",
-			body: "The earlier row slid with the same truncated title either way. Now dragging R1S-9 down unrolls its title downward, and dragging it back up rolls it upward, in step with the List’s flow.",
+			body: "The earlier row slid with the same truncated title either way. Now the full title stays put while you carry R1S-9 up, and when you turn back down it re-rolls downward, in step with the List’s flow.",
 			quote: {
 				author: "Ee Venn Soh", href: loom+"?t=79", source: "Walkthrough",
 				text: "given that list view has a certain flow from top to bottom or bottom to top",
