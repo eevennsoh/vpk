@@ -5,6 +5,15 @@ const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '
 const label = (x, y, value, anchor = 'start', ink = 'ill-line') =>
 	`<text x="${x}" y="${y}" font-family="var(--font-mono)" font-size="var(--size-small)" fill="var(--${ink})" text-anchor="${anchor}">${escape(value)}</text>`;
 
+function barOutline(start, end, centerY) {
+	const width = end - start;
+	if (width === 0) return '';
+	const radius = Math.min(3, width / 2);
+	const top = centerY - 9;
+	const bottom = centerY + 9;
+	return `M${start} ${top} H${end - radius} a${radius} ${radius} 0 0 1 ${radius} ${radius} V${bottom - radius} a${radius} ${radius} 0 0 1 -${radius} ${radius} H${start}`;
+}
+
 export function valueChart({ values, unit, focus, label: title }) {
 	if (!Array.isArray(values) || !values.length) throw new Error('figure.values needs at least one row');
 	if (typeof unit !== 'string' || !unit.trim()) throw new Error('figure.unit must name the measurement');
@@ -33,7 +42,7 @@ export function valueChart({ values, unit, focus, label: title }) {
 	const width = length + reserved;
 	const height = 80 + values.length * 38;
 	const x = value => start + (maximum ? value / maximum * length : 0);
-	const grid = (maximum ? [0, 0.25, 0.5, 0.75, 1] : [0]).map(t =>
+	const grid = (maximum ? [0, 0.25, 0.5, 0.75, 1] : [0]).filter(t => paired || t > 0).map(t =>
 		`<line x1="${start + t * length}" y1="38" x2="${start + t * length}" y2="${height - 35}" stroke="var(--ill-guide)" stroke-width="var(--stroke-${t ? "guide" : "rule"})"/>`
 	).join('');
 	const marks = values.map(([name, first, last], i) => {
@@ -46,7 +55,7 @@ export function valueChart({ values, unit, focus, label: title }) {
 			? `<line data-vpk-line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${edge}" stroke-width="var(--stroke-connector)"/>
 				<circle data-vpk-face cx="${a}" cy="${y}" r="7" stroke="${edge}" fill="var(--paper)"/>
 				<rect data-vpk-face x="${b - 5}" y="${y - 5}" width="10" height="10" rx="2" stroke="${edge}" ${fill}/>`
-			: `<rect data-vpk-face x="${start}" y="${y - 9}" width="${a - start}" height="18" rx="3" stroke="${edge}" ${fill}/>`;
+			: `<path data-vpk-face d="${barOutline(start, a, y)}" stroke="${edge}" ${fill}/>`;
 		return `<g data-vpk-point aria-label="${text}" data-tooltip="${text}">${mark}</g>
 			<g aria-hidden="true">
 			${label(12, y + 4, name)}${label(end + column, y + 4, first, 'end')}
@@ -58,5 +67,6 @@ export function valueChart({ values, unit, focus, label: title }) {
 				<rect x="${end + column * 2 - 51}" y="17" width="10" height="10" rx="2" fill="var(--ill-tone1)" stroke="${edge}"/>${label(end + column * 2, 26, 'After', 'end')}` : label(end + column, 26, 'Value', 'end')}
 			${label(start, height - 12, 0, 'middle', 'ill-ink50')}${maximum ? label(end, height - 12, maximum, 'end', 'ill-ink50') : ''}</g>
 		${marks}
+		${paired ? '' : `<line data-vpk-axis aria-hidden="true" pointer-events="none" x1="${start}" y1="38" x2="${start}" y2="${height - 35}" stroke="var(--ill-guide)" stroke-width="var(--stroke-rule)"/>`}
 	</svg>`;
 }
