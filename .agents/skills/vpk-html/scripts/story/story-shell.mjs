@@ -16,8 +16,9 @@ function loomTimestamp(url) {
 	return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-// The attribution reads like a key point's meta line: the speaker (as a user tag when the story has their avatar), a
-// dot, then the source and Loom moment as the link.
+// A quote follows the key point pattern: the ADS quotation mark in the 12px icon column, the words and then the
+// attribution in the label column. The attribution reads like a key point's meta line: the speaker (as a user tag when
+// the story has their avatar), a dot, then the source and Loom moment as the link.
 export function renderStoryQuote({ text, author, href, source }, people = {}) {
 	const stamp = href && loomTimestamp(URL.parse(href));
 	const caption = [source, stamp].filter(Boolean).join(' · ');
@@ -25,7 +26,7 @@ export function renderStoryQuote({ text, author, href, source }, people = {}) {
 	const origin = href
 		? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escape([author, caption, 'opens in a new tab'].filter(Boolean).join(', '))}">${escape(caption || 'Source')}</a>`
 		: caption ? `<span>${escape(caption)}</span>` : '';
-	return `<figure class="story-quote" data-vpkh-no-lightbox>
+	return `<figure class="story-quote" data-vpkh-no-lightbox>${QUOTE_ICON}
 		<blockquote${href ? ` cite="${escape(href)}"` : ''}>${escape(text)}</blockquote>
 		<figcaption>${[by, origin].filter(Boolean).join('<span aria-hidden="true">·</span>')}</figcaption>
 	</figure>`;
@@ -52,6 +53,7 @@ function renderDay(date) {
 // ADS glyphs mark each kind: an open task for a suggested step, a decision for a recorded decision or update.
 const STEP_ICON = inlineIcon('task-to-do', { className: 'story-key-point-icon' });
 const UPDATE_ICON = inlineIcon('decision', { className: 'story-key-point-icon' });
+const QUOTE_ICON = inlineIcon('quotation-mark', { className: 'story-quote-icon' });
 
 // A person as a VPK user tag: their avatar (or initial) in a pill, the name as written, the full name for assistive tech.
 function mentionTag(label, name, person) {

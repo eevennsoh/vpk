@@ -1632,8 +1632,11 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	.fd-details::details-content {content-visibility:visible}
 }
 
+/* The key point pattern (story-key-points.css): a 12px icon column, an 8px gap, then the quote and its attribution. */
 figure.story-quote {
-	display: block;
+	display: grid;
+	grid-template-columns: var(--space-12) minmax(0, 1fr);
+	column-gap: var(--space-8);
 	box-sizing: border-box;
 	inline-size: 100%;
 	margin: var(--space-28) 0 var(--space-16);
@@ -1644,17 +1647,25 @@ figure.story-quote {
 	overflow-wrap: anywhere;
 }
 
+.story-quote blockquote,
+.story-quote .story-quote-icon {
+	font: var(--weight-regular) var(--size-control)/var(--line-24) var(--font-mono);
+}
 .story-quote blockquote {
+	grid-column: 2;
 	margin: 0;
 	padding: 0;
-	box-sizing: content-box;
-	/* The text starts where a key point's label does (story-key-points.css: a 12px icon column and an 8px gap), so the
-	rule lines up with the icons and the quote with the labels. */
-	padding-inline-start: calc(var(--space-12) + var(--space-8) - var(--stroke-quote));
-	border-inline-start: var(--stroke-quote) solid var(--ill-accent);
 	max-inline-size: 58ch;
-	font: var(--weight-regular) var(--size-control)/var(--line-24) var(--font-mono);
 	text-wrap: pretty;
+}
+.story-quote .story-quote-icon {
+	grid-row: 1;
+	grid-column: 1;
+	align-self: start;
+	margin-block-start: calc((1lh - var(--space-12)) / 2);
+	inline-size: var(--space-12);
+	block-size: var(--space-12);
+	color: var(--subtlest-text);
 }
 
 /* The attribution matches a key point's meta line (story-key-points.css .story-update-meta): the speaker's user tag, a
@@ -1664,7 +1675,8 @@ dot and the source link on one centred row, muted 12/16 text, the link underline
 	flex-wrap: wrap;
 	align-items: center;
 	column-gap: var(--space-4);
-	margin: var(--space-8) 0 0;
+	grid-column: 2;
+	margin: var(--space-2) 0 0;
 	color: var(--muted-text);
 	text-align: start;
 	font: var(--size-small)/var(--line-16) var(--font-body);
@@ -1677,7 +1689,7 @@ body[data-vpk-layout="story"] [data-vpk-story] .story-quote figcaption > .story-
 .story-quote figcaption a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-2); }
 
 @media (max-width: 550px) {
-	.story-quote blockquote { font-size: var(--size-body); line-height: var(--line-22); }
+	.story-quote :is(blockquote, .story-quote-icon) { font-size: var(--size-body); line-height: var(--line-22); }
 }
 
 .vpk-code { display: block; inline-size: 100%; min-inline-size: 0; max-inline-size: 100%; margin: var(--space-24) 0 0; text-align: start; }
@@ -2673,7 +2685,7 @@ main {
 		</dl></div>
 	</details>
 		<details class="fd-details"><summary>Inset quotation</summary>
-			<figure class="story-quote" data-vpkh-no-lightbox>
+			<figure class="story-quote" data-vpkh-no-lightbox><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" class="story-quote-icon" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M0 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4v-1.5A2.5 2.5 0 0 0 5.5 10V9H2a2 2 0 0 1-2-2zm5.5 3.5V4a.5.5 0 0 0-.5-.5H2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5zM9 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4v-1.5a2.5 2.5 0 0 0 2.5-2.5V9H11a2 2 0 0 1-2-2zm5.5 3.5V4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5z" clip-rule="evenodd"/></svg>
 		<blockquote cite="https://www.notion.com/a-new-shape-for-work#what-is-the-new-shape-for-work">Start with one workflow, or one team. See if it works for you. Then go from there.</blockquote>
 		<figcaption><span class="story-quote-author">Notion</span><span aria-hidden="true">·</span><a href="https://www.notion.com/a-new-shape-for-work#what-is-the-new-shape-for-work" target="_blank" rel="noopener noreferrer" aria-label="Notion, A new shape for work, opens in a new tab">A new shape for work</a></figcaption>
 	</figure>

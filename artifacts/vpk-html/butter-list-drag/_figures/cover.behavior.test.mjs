@@ -152,7 +152,7 @@ test("chapter paragraphs match their summaries and numbers and issue keys stay i
 	})
 })
 
-test("every inset quote follows its paragraph, uses Geist Mono and an orange rule and links to its own recording time",options,async()=>{
+test("every inset quote follows its paragraph, uses Geist Mono beside the quotation icon, aligned like a key point, and links to its own recording time",options,async()=>{
 	await open(async page=>{
 		for(const [width,height] of [[1440,900],[1110,1100],[390,844]]){
 			await page.setViewportSize({width,height})
@@ -177,9 +177,10 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 							text:quote.textContent,href:credit.href,cite:quote.cite,author:by.getAttribute("title")||by.textContent,mention:by.matches(".story-mention")&&!!by.querySelector("img"),
 							indent:Math.round(text.getBoundingClientRect().left-note.left),size:style.fontSize,leading:style.lineHeight,
 							font:style.fontFamily,style:style.fontStyle,byline:getComputedStyle(caption).fontFamily,
-							rule:style.borderInlineStartColor,
+							icon:(()=>{const icon=article.querySelector(".story-quote > .story-quote-icon");const r=icon.getBoundingClientRect();const line=document.createRange();line.selectNodeContents(quote);const first=line.getClientRects()[0];return {width:r.width,height:r.height,left:r.left-note.left,centre:Math.round(r.top+r.height/2-(first.top+first.height/2)),color:getComputedStyle(icon).color,subtlest:getComputedStyle(icon).getPropertyValue("--subtlest-text").trim()}})(),
+							rule:style.borderInlineStartWidth,
 							outerBorder:getComputedStyle(quote.parentElement).borderInlineStartWidth,
-							creditOffset:caption.getBoundingClientRect().left-p.left,
+							creditOffset:caption.getBoundingClientRect().left-text.getBoundingClientRect().left,
 							creditGap:caption.getBoundingClientRect().top-quote.getBoundingClientRect().bottom,
 							centres:[...caption.children].map(el=>{const r=el.getBoundingClientRect();return Math.round(r.top+r.height/2)}),
 							accent:getComputedStyle(quote).getPropertyValue("--ill-accent").trim(),
@@ -208,8 +209,11 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 					assert.equal(positions.style,"normal")
 					assert.match(positions.font,/^["']?Geist Mono["']?,/)
 					assert.match(positions.byline,/^["']?Geist["']?,/)
-					const rgb=positions.accent.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)).join(", ")
-					assert.equal(positions.rule,"rgb("+rgb+")")
+					assert.equal(positions.rule,"0px",label)
+					const {icon}=positions
+					assert.deepEqual([icon.width,icon.height,icon.left],[12,12,0],label)
+					assert.ok(Math.abs(icon.centre)<=1,label)
+					assert.equal(icon.color,"rgb("+icon.subtlest.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)).join(", ")+")",label)
 					assert.deepEqual([positions.indent,positions.size,positions.leading],width===390?[20,"14px","22px"]:[20,"15px","24px"],label)
 				}
 			}

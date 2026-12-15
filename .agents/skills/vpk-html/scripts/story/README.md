@@ -47,7 +47,7 @@ await buildStory({
 
 ### Quotations and testimonials
 
-Add `quote` to any step in a JSON story or a `buildStory()` module. Supply the speaker’s exact words without enclosing quotation marks. Set the quote in upright Geist Mono beside an orange rule. Use Geist Sans for the attribution.
+Add `quote` to any step in a JSON story or a `buildStory()` module. Supply the speaker’s exact words without enclosing quotation marks. The quote sits in upright Geist Mono beside the ADS quotation mark, laid out like a key point. The attribution beneath it uses the key point meta style: the speaker as a user tag when `people` has them, then the source link.
 
 ```json
 {

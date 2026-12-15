@@ -8,7 +8,7 @@ The cover follows the `chapter` and `contents` specimens in `taste/notion-work/i
 
 The grid button beneath the vertical ticks opens the same groups and decimal numbers in a floating index. The panel fits its contents and shares the notch preview shadow. It grows leftward from the centre of its right edge. The fade and scale run together for 180ms on open and 120ms on close. Keyboard navigation and reduced motion show the settled state immediately.
 
-The story embeds Geist Sans and Geist Mono. An orange rule marks each quotation. Text and links appear immediately. Hover underline applies only to a fine pointer. Focus and reduced-motion feedback are immediate.
+The story embeds Geist Sans and Geist Mono. A 12px quotation mark marks each quotation, in the same icon column as the key points. Text and links appear immediately. Hover underline applies only to a fine pointer. Focus and reduced-motion feedback are immediate.
 
 ## Local motion inventory
 
