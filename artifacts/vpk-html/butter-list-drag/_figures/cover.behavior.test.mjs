@@ -542,37 +542,51 @@ test("the figure opens on the illustration and its toggle swaps in each chapter'
 	})
 })
 
-test("scrolling to the next chapter fades the figure out, swaps it at the blank midpoint and fades it back in",options,async()=>{
+test("a chapter change slides the figure with the reading direction: vertical in Page, horizontal in Slides",options,async()=>{
+	// Samples the figure each frame after a chapter change: opacity, translate and which recording is shown.
+	const watch=(page,go)=>page.evaluate(async go=>{
+		const hero=document.querySelector("#story-hero"),out=[]
+		new Function(go)()
+		const start=performance.now()
+		while(performance.now()-start<550){
+			await new Promise(resolve=>requestAnimationFrame(resolve))
+			const [x="0",y="0"]=getComputedStyle(hero).translate.replace("none","0").split(" ")
+			out.push({opacity:Number(getComputedStyle(hero).opacity),x:parseFloat(x),y:parseFloat(y),clip:[...document.querySelectorAll(".clip-deck section")].find(panel=>!panel.hidden).dataset.clip})
+		}
+		return out
+	},go)
+	const check=(samples,to,axis,sign)=>{
+		const label=JSON.stringify(samples)
+		const swap=samples.findIndex(sample=>sample.clip===to)
+		assert.ok(swap>0,label)
+		const before=samples.slice(0,swap),after=samples.slice(swap)
+		assert.ok(before.some(sample=>sample.opacity<1&&Math.sign(sample[axis])===-sign),"the old chapter leaves against the reading direction: "+label)
+		assert.ok(samples[swap].opacity<.35&&Math.sign(samples[swap][axis])===sign,"the new chapter arrives from the far side while nearly blank: "+label)
+		assert.ok(after.every(sample=>sample[axis==="x"?"y":"x"]===0),"it moves on one axis only: "+label)
+		assert.deepEqual([samples.at(-1).opacity,samples.at(-1).x,samples.at(-1).y],[1,0,0],label)
+	}
 	await open(async page=>{
 		await page.evaluate(()=>{window.__vpkStory.setMode("page");document.querySelector("#lift").scrollIntoView({block:"start"})})
 		await page.locator('[data-figure-choice="recording"]').click()
 		await page.waitForTimeout(600)
-		const samples=await page.evaluate(async()=>{
-			const hero=document.querySelector("#story-hero"),out=[]
-			document.querySelector("#escape").scrollIntoView({block:"start"})
-			const start=performance.now()
-			while(performance.now()-start<500){
-				await new Promise(resolve=>requestAnimationFrame(resolve))
-				out.push({opacity:Number(getComputedStyle(hero).opacity),clip:[...document.querySelectorAll(".clip-deck section")].find(panel=>!panel.hidden).dataset.clip})
-			}
-			return out
-		})
-		const label=JSON.stringify(samples)
-		const swap=samples.findIndex(sample=>sample.clip==="escape")
-		assert.ok(swap>0,label)
-		assert.ok(samples.slice(0,swap).some(sample=>sample.opacity<1),"the old chapter fades out first: "+label)
-		assert.ok(samples[swap].opacity<.35,"the content swaps while the figure is nearly blank: "+label)
-		assert.equal(samples.at(-1).opacity,1,label)
+		check(await watch(page,'document.querySelector("#escape").scrollIntoView({block:"start"})'),"escape","y",1)
+		await page.waitForTimeout(300)
+		check(await watch(page,'document.querySelector("#lift").scrollIntoView({block:"start"})'),"lift","y",-1)
+		await page.evaluate(()=>{window.__vpkStory.setMode("carousel");window.__vpkStory.select(2,{animate:false})})
+		await page.waitForTimeout(700)
+		check(await watch(page,"window.__vpkStory.select(3)"),"hover","x",1)
+		await page.waitForTimeout(300)
+		check(await watch(page,"window.__vpkStory.select(2)"),"direction","x",-1)
 	})
 	await open(async page=>{
 		await page.evaluate(()=>{window.__vpkStory.setMode("page");document.querySelector("#lift").scrollIntoView({block:"start"})})
 		await page.waitForTimeout(400)
-		const opacities=await page.evaluate(async()=>{
+		const frames=await page.evaluate(async()=>{
 			const hero=document.querySelector("#story-hero"),out=[]
 			document.querySelector("#escape").scrollIntoView({block:"start"})
-			for(let i=0;i<12;i++){await new Promise(resolve=>requestAnimationFrame(resolve));out.push(Number(getComputedStyle(hero).opacity))}
+			for(let i=0;i<12;i++){await new Promise(resolve=>requestAnimationFrame(resolve));const css=getComputedStyle(hero);out.push([Number(css.opacity),css.translate])}
 			return out
 		})
-		assert.ok(opacities.every(value=>value===1),"reduced motion swaps without a fade: "+opacities)
+		assert.ok(frames.every(([opacity,translate])=>opacity===1&&translate==="none"),"reduced motion swaps without moving: "+JSON.stringify(frames))
 	},{reducedMotion:"reduce"})
 })

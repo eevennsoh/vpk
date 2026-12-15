@@ -27,29 +27,41 @@ function mount(clips){
 	let visible=false
 	let view="illustration"
 	root.dataset.figureView=view
-	// Neighbouring chapters can look nearly identical, so a chapter change fades the figure out, swaps its content at
-	// the blank midpoint, then fades it back in. Changes that arrive mid-fade join the same swap; Video view and reduced
-	// motion swap at once. The drawn film (../narrated/chapters.js) routes its chapter changes through this too.
+	// Neighbouring chapters can look nearly identical, so a chapter change moves the figure with the reading direction:
+	// the old chapter slides out and fades, the new one slides in from the far side and fades up. Page reads top to
+	// bottom, so scrolling down sends the old chapter up and brings the new one from below; Slides runs left to right.
+	// Going back reverses both. Changes that arrive mid-move join the same swap; Video view and reduced motion swap at
+	// once. The drawn film (../narrated/chapters.js) routes its chapter changes through this too.
 	const stage=root.querySelector("#story-hero")
 	const tokens=getComputedStyle(document.documentElement)
 	const token=(name,fallback)=>tokens.getPropertyValue(name).trim()||fallback
 	const seconds=value=>parseFloat(value)*(value.endsWith("ms")?1:1000)
-	let fade=null,fading=null,queued=[]
-	window.__vpkFigureSwap=apply=>{
-		if(motion.matches||root.dataset.storyMode==="theater"||!stage){fade?.cancel();fade=fading=null;const run=queued.concat(apply);queued=[];run.forEach(f=>f());return}
+	let move=null,moving=null,queued=[],shownIndex=window.__vpkStory.getState().index,heading=shownIndex
+	const offset=(direction,distance)=>{
+		const carousel=root.dataset.storyMode==="carousel"
+		const amount=direction*(carousel?distance*1.5:distance)+"px"
+		return carousel?amount+" 0":"0 "+amount
+	}
+	window.__vpkFigureSwap=(apply,index=heading)=>{
+		heading=index
+		if(motion.matches||root.dataset.storyMode==="theater"||!stage){move?.cancel();move=moving=null;const run=queued.concat(apply);queued=[];run.forEach(f=>f());shownIndex=index;return}
 		queued.push(apply)
-		if(fading==="out")return
-		const from=fade?Number(getComputedStyle(stage).opacity):1
-		fade?.cancel()
-		fading="out"
-		fade=stage.animate([{opacity:from},{opacity:0}],{duration:seconds(token("--vpk-dur-slide-out","120ms"))*from,easing:token("--ease-in","ease-in"),fill:"forwards"})
-		fade.onfinish=()=>{
+		if(moving==="out")return
+		const direction=Math.sign(index-shownIndex)||1
+		const from=move?getComputedStyle(stage):null
+		move?.cancel()
+		moving="out"
+		const start=from?{opacity:Number(from.opacity),translate:from.translate==="none"?"0 0":from.translate}:{opacity:1,translate:"0 0"}
+		move=stage.animate([start,{opacity:0,translate:offset(-direction,16)}],{duration:seconds(token("--vpk-dur-slide-out","120ms"))*Math.max(.3,start.opacity),easing:token("--ease-in","ease-in"),fill:"forwards"})
+		move.onfinish=()=>{
 			const run=queued
 			queued=[]
 			run.forEach(f=>f())
-			fading="in"
-			fade=stage.animate([{opacity:0},{opacity:1}],{duration:seconds(token("--vpk-dur-switch","200ms")),easing:token("--vpk-ui-out","ease-out"),fill:"forwards"})
-			fade.onfinish=()=>{fade.cancel();fade=fading=null}
+			const arrive=Math.sign(heading-shownIndex)||direction
+			shownIndex=heading
+			moving="in"
+			move=stage.animate([{opacity:0,translate:offset(arrive,24)},{opacity:1,translate:"0 0"}],{duration:seconds(token("--vpk-dur-switch","200ms"))*1.25,easing:token("--ease-out","ease-out"),fill:"forwards"})
+			move.onfinish=()=>{move.cancel();move=moving=null}
 		}
 	}
 	const shown=()=>view==="recording"&&root.dataset.storyMode!=="theater"&&!root.hasAttribute("data-cover")
@@ -119,7 +131,7 @@ function mount(clips){
 		if(index===target){if(!swapping)show(index);return}
 		target=index
 		swapping=true
-		window.__vpkFigureSwap(()=>show(index))
+		window.__vpkFigureSwap(()=>show(index),index)
 	}
 	function show(index){
 		if(index!==target)return
