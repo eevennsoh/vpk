@@ -44,11 +44,11 @@ async function cover(page,mode="page"){
 
 test("the cover keeps the reference type, exact chapter titles and decimal folios without overflow",options,async()=>{
 	await open(async page=>{
-		assert.equal(await page.locator(".bo-index-link").count(),4)
+		assert.equal(await page.locator(".bo-index-link").count(),story.steps.length)
 		assert.equal(await page.locator(".bo-grid .bo-tile").count(),4)
 		assert.equal(await page.locator(".bo-motion").count(),0)
 		assert.deepEqual(await page.locator(".bo-index .bo-title").allTextContents(),story.steps.map(step=>step.title))
-		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","2.1","2.2"])
+		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","1.3","1.4","2.1","2.2"])
 		const picker=page.locator("#story-chapters")
 		assert.deepEqual(await page.locator(".bo-chapter-group h2").allTextContents(),["I. Before you let go","II. After the drop"])
 		assert.deepEqual(await picker.locator("strong").allTextContents(),["Before you let go","After the drop"])
@@ -73,15 +73,16 @@ test("the cover keeps the reference type, exact chapter titles and decimal folio
 			assert.equal(state.line,width<=760?"48px":"64px")
 			assert.match(state.groupFont,/^["']?Geist["']?,/)
 			const fonts=await page.locator(".butter-opening .story-kicker, .butter-opening .story-deck, .bo-index, .bo-title").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).fontFamily))
-			assert.equal(fonts.length,7)
+			assert.equal(fonts.length,3+story.steps.length)
 			for(const font of fonts)assert.equal(font,state.groupFont)
 			const folios=await page.locator(".bo-folio").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).fontFamily))
 			for(const font of folios)assert.match(font,/^["']?Geist Mono["']?,/)
 			assert.equal(state.groupSize,"16px")
 			assert.equal(state.groupWeight,"400")
 			assert.ok(state.links.every(link=>link.height===32))
-			assert.equal(state.links[0].folio,state.links[1].folio)
-			assert.equal(state.links[2].folio,state.links[3].folio)
+			const second=story.steps.findIndex(step=>step.id==="drop")
+			for(const group of [state.links.slice(0,second),state.links.slice(second)])
+				for(const link of group)assert.equal(link.folio,group[0].folio)
 		}
 		assert.equal(await page.locator(".butter-opening :is(.bo-footer,.watch-list,.story-reference,.story-reading-hint)").count(),0)
 		assert.equal(await page.locator("#lift .watch-list").count(),0)
@@ -211,7 +212,7 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 
 test("quotation attribution underlines both labels on hover without changing ink",options,async()=>{
 	await open(async page=>{
-		await page.evaluate(()=>window.__vpkStory.select(2,{animate:false}))
+		await page.evaluate(()=>window.__vpkStory.select(4,{animate:false}))
 		const credit=page.getByRole("link",{name:"Ee Venn Soh, Walkthrough · 0:10, opens in a new tab",exact:true})
 		const styles=()=>credit.locator(":scope > *").evaluateAll(nodes=>nodes.map(node=>{
 			const {color,textDecorationLine}=getComputedStyle(node)
@@ -230,8 +231,8 @@ test("quotation attribution underlines both labels on hover without changing ink
 test("inline playback uses neutral button and progress colors in both themes",options,async()=>{
 	for(const colorScheme of ["light","dark"]){
 		await open(async page=>{
-			await page.evaluate(()=>window.__vpkStory.select(2,{animate:false}))
-			const bar=page.locator(".list-loop")
+			await page.evaluate(()=>window.__vpkStory.select(4,{animate:false}))
+			const bar=page.locator(".clip-deck section:not([hidden]) .list-loop")
 			await page.locator(".story-figure").hover({position:{x:24,y:24}})
 			assert.equal(await bar.evaluate(node=>getComputedStyle(node).opacity),"1")
 			const {fill,icon,track,solid,onSolid}=await bar.evaluate(node=>{
@@ -295,7 +296,7 @@ test("the cover's dotted rule follows the last paragraph or the full quote and a
 	})
 })
 
-test("all four index links select their chapter in Page and Slides, including keyboard activation",options,async()=>{
+test("every index link select their chapter in Page and Slides, including keyboard activation",options,async()=>{
 	await open(async page=>{
 		for(const mode of ["page","carousel"]){
 			for(let index=0;index<story.steps.length;index++){
@@ -357,7 +358,7 @@ test("Slides cover navigation owns only its thumbnails and keeps chapter selecti
 		await cover(page,"carousel")
 		await page.locator(".cover-button").focus()
 		await page.keyboard.press("End")
-		assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),3)
+		assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),story.steps.length-1)
 		await page.keyboard.press("Home")
 		assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),"")
 		assert.equal(await page.locator(".cover-button").evaluate(element=>element===document.activeElement),true)

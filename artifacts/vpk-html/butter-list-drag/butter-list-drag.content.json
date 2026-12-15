@@ -4,16 +4,33 @@
 	"brief": {
 		"reader_job": {
 			"quick_read": "See how List distinguishes reordering from nesting.",
-			"deep_audit": "Compare the lifted row, closed parent preview, drop and undo against the previous main revision."
+			"deep_audit": "Compare lift, Esc, title direction, closed parent preview, drop and undo against the previous main revision, recorded in both builds."
 		},
-		"formats": ["html", "mp4"],
-		"length_target": "Four steps with a continuously looping comparison, shared progress slider and embedded browser recording",
-		"viewport": {"width": 1440, "height": 900},
-		"figure_engine": "anatomy-hero",
+		"formats": [
+			"html"
+		],
+		"length_target": "Six chapters, each with real Before and After recordings of one drag, plus TWG key points",
+		"viewport": {
+			"width": 1440,
+			"height": 900
+		},
+		"figure_engine": "none",
 		"figure_engine_source": "user",
-		"figures": [{"id":"list-drag","engine":"anatomy-hero","tier":"figure","kind":"explainer","job":"Compare two List rows over time. Keep Before and After labels (.version), work keys (.key), title excerpts (.summary), status (.status) and shortcuts (.hint)."}],
-		"acceptance_checks": ["--check-placeholders", "--verify", "check-html", "--check-content", "four modes in both themes at two widths", "ffmpeg decode"],
-		"evidence": ["Bitbucket jira/butter/main 94cc7d9cddc", "jira/butter/esoh 9dfd20b96f6", "Loom 83dbcb357b644eab91e4851116db478d"],
-		"assumptions": ["Use the last main revision before the drag refinements. Keep native work keys, titles, keyboard hints and List colors in captured evidence."]
+		"acceptance_checks": [
+			"--check-placeholders",
+			"--verify",
+			"check-html",
+			"--check-content",
+			"Page and Slides in both themes at two widths",
+			"ffmpeg decode"
+		],
+		"evidence": [
+			"Bitbucket jira/butter/main 94cc7d9cddc",
+			"jira/butter/esoh 9dfd20b96f6",
+			"Loom 83dbcb357b644eab91e4851116db478d"
+		],
+		"assumptions": [
+			"Before is jira/butter/main 94cc7d9cddc, the last main revision before the drag refinements; After is jira/butter/esoh 9dfd20b96f6. Both are recorded with the same scripted pointer path."
+		]
 	}
 }
