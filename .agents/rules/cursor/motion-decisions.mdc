@@ -14,8 +14,8 @@ The **decision layer**: which `--duration-*` / `--ease-*` token to pick for a gi
 - Implementing: reuse existing patterns first, use VPK duration/easing tokens, avoid layout-thrashing motion, and gate reduced motion only where the global owners cannot see it ([Reduced motion](#reduced-motion)). Motion for React APIs: the global `motion` skill.
 - Token table + Tailwind aliases: `token-priority.md`
 - Animating Base UI surfaces (popups, menus, dialogs) on exit: `motion-base-ui.md`
-- Reference-video UI recreation and sequence proof: [Recreate reference motion](../docs/playbooks/recreate-reference-motion.md)
-- Why each choice holds, spatial anchoring, the full reduced-motion contract, and the five pre-ship quality lenses: [Motion decisions reference](../docs/motion-decisions-reference.md)
+- Reference-video UI recreation and sequence proof: [Recreate reference motion](../../docs/playbooks/recreate-reference-motion.md)
+- Why each choice holds, spatial anchoring, the full reduced-motion contract, and the five pre-ship quality lenses: [Motion decisions reference](../../docs/motion-decisions-reference.md)
 
 ## Should-I-animate gate
 

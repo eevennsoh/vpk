@@ -21,7 +21,26 @@ function parseRule(source, fileName) {
 	return { body: source.slice(match[0].length).replace(/^\n+/u, ""), description, globs };
 }
 
-function renderCursorRule(source, fileName) {
+function rebaseRuleLinks(body, rulesDir, cursorDir) {
+	function rebase(destination) {
+		const angleWrapped = destination.startsWith("<");
+		const href = angleWrapped ? destination.slice(1, -1) : destination;
+		if (/^(?:[a-z][a-z\d+.-]*:|\/|#|\?)/iu.test(href)) return destination;
+		const suffixAt = href.search(/[?#]/u);
+		const target = suffixAt < 0 ? href : href.slice(0, suffixAt);
+		const suffix = suffixAt < 0 ? "" : href.slice(suffixAt);
+		const relative = path.relative(cursorDir, path.resolve(rulesDir, target)).split(path.sep).join("/");
+		const rebased = `${relative}${suffix}`;
+		return angleWrapped ? `<${rebased}>` : rebased;
+	}
+
+	return body.replace(/(`+|~{3,})[\s\S]*?\1|(\]\([ \t]*)(<[^>\n]+>|[^\s)]+)|(^ {0,3}\[[^\]\n]+\]:[ \t]*)(<[^>\n]+>|[^\s]+)/gmu,
+		(match, codeDelimiter, inlinePrefix, inlineDestination, referencePrefix, referenceDestination) => (
+			codeDelimiter ? match : `${inlinePrefix ?? referencePrefix}${rebase(inlineDestination ?? referenceDestination)}`
+		));
+}
+
+function renderCursorRule(source, fileName, { rulesDir = RULES_DIR, cursorDir = CURSOR_DIR } = {}) {
 	const { body, description, globs } = parseRule(source, fileName);
 	const frontmatter = globs.length > 0
 		? [`description: ${description}`, `globs: ${globs.join(", ")}`, "alwaysApply: false"]
@@ -33,21 +52,21 @@ function renderCursorRule(source, fileName) {
 		"",
 		`<!-- Generated from .agents/rules/${fileName} by scripts/generate-cursor-rules.js. Edit the .md source, then rerun the script. -->`,
 		"",
-		body,
+		rebaseRuleLinks(body, rulesDir, cursorDir),
 	].join("\n");
 }
 
-function expectedCursorRules(rulesDir = RULES_DIR) {
+function expectedCursorRules(rulesDir = RULES_DIR, cursorDir = CURSOR_DIR) {
 	const expected = new Map();
 	for (const fileName of readdirSync(rulesDir).filter((name) => name.endsWith(".md")).sort()) {
 		const source = readFileSync(path.join(rulesDir, fileName), "utf8");
-		expected.set(fileName.replace(/\.md$/u, ".mdc"), renderCursorRule(source, fileName));
+		expected.set(fileName.replace(/\.md$/u, ".mdc"), renderCursorRule(source, fileName, { rulesDir, cursorDir }));
 	}
 	return expected;
 }
 
 function syncCursorRules({ cursorDir = CURSOR_DIR, rulesDir = RULES_DIR, write = true } = {}) {
-	const expected = expectedCursorRules(rulesDir);
+	const expected = expectedCursorRules(rulesDir, cursorDir);
 	const existing = existsSync(cursorDir) ? readdirSync(cursorDir).filter((name) => name.endsWith(".mdc")) : [];
 	const drift = [];
 	for (const [fileName, content] of expected) {
