@@ -96,7 +96,6 @@ Prefer ARIA roles, accessible names, and `id` / `href` handles from the feature 
 | `role=searchbox` name `Search components` | Sidebar filter (`#sidebar-search`) |
 | `role=button` name `Clear search` | Clears the sidebar filter |
 | `role=button` name `Light theme` / `Dark theme` / `System theme` | Header theme cycle |
-| `role=navigation` name `Breadcrumb` | Component doc trail |
 | `role=textbox` name `Message` | Studio composer (placeholder `Describe the agent you want to build`) |
 | `role=button` name `Browse all agents` | Studio home |
 

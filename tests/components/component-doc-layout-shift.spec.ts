@@ -2,6 +2,24 @@ import { expect, test } from "@playwright/test";
 
 import { appUrl } from "@/tests/helpers/origin";
 
+test("Accordion documentation returns to the Projects catalog", { tag: "@smoke" }, async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.goto(appUrl("/components/ui/accordion"));
+	await expect(page).toHaveURL(appUrl("/components/ui/accordion"));
+	await expect(page.getByRole("heading", { name: "Accordion", exact: true, level: 1 })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Import", exact: true })).toBeVisible();
+
+	const breadcrumb = page.getByRole("navigation", { name: "Catalog breadcrumb", exact: true });
+	await expect(breadcrumb).toHaveCount(1);
+	const components = breadcrumb.getByRole("link", { name: "Components", exact: true });
+	await expect(components).toHaveCount(1);
+	await expect(components).toHaveAttribute("href", "/");
+	await components.click();
+
+	await expect(page).toHaveURL(appUrl("/"));
+	await expect(page.locator("#home-category-tab-projects")).toHaveAttribute("aria-selected", "true");
+});
+
 // Measured on the production export: every doc page has a 0.0024 shift from the site header, and
 // demos settling inside their own preview frame add up to about 0.02. Editor Palette scored 0.61
 // when its late demo pushed the sections below it down. 0.05 sits between the two, at half of
