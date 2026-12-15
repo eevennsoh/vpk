@@ -141,6 +141,15 @@ body[data-vpk-layout="story"] [data-vpk-story]:not([data-story-mode="theater"]) 
 		max-block-size:calc(var(--story-hero-height) - 64px);
 	}
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .iso-stage {max-block-size:calc(var(--story-hero-height) - var(--story-slides-reserve) - 48px)}
+	/* Slides: the figure fills its row and stops above the thumbnails instead of growing with the Actual UI deck, and the
+	List starts below the Illustration / Actual UI toggle (pinned 18px in, 32px tall) with 16px between them. */
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] :is(.story-stage,.story-reading) {block-size:100%;min-block-size:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure {box-sizing:border-box;block-size:100%;flex-direction:column}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero {flex:1 1 0;min-block-size:0;margin-block-start:calc(var(--space-32) + var(--space-16))}
+	/* The Actual UI recording shrinks to the room left above its controls. */
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck {block-size:100%;min-block-size:0;padding-block-start:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck section {block-size:100%;min-block-size:0;grid-template-rows:minmax(0,1fr) max-content;border-block-end:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck video {block-size:100%;min-block-size:0;max-block-size:none;aspect-ratio:auto}
 }
 @media (max-width:760px) {
 	body[data-vpk-layout="story"] {--story-figure-least-height:calc(clamp(116px,23svh,190px) * 428 / 388)}
