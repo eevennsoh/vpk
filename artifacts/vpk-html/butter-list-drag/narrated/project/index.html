@@ -711,9 +711,10 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .priority svg{flex:none;width:24px;height:24px}
 #board .priority svg{color:var(--neutral-ink)}
 
-#board .shortcut{color:var(--neutral-ink);position:absolute;right:14px;top:2px;gap:10px;opacity:0;font:480 28px/44px Geist}
+/* The Esc cue is as quiet as the List's: a small key in a 1px outline and a label at the size of the row's secondary text. */
+#board .shortcut{color:var(--neutral-muted);position:absolute;right:14px;top:2px;gap:8px;opacity:0;font:470 24px/44px Geist;letter-spacing:-.2px}
 #board .ss-kbd{gap:5px}
-#board .ss-kbd__key{color:var(--neutral-ink);font:500 31px/36px Geist;min-width:36px;height:36px;padding:0 7px;border-radius:6px;background:var(--neutral-lift);box-shadow:0 2px 0 var(--neutral-muted),inset 0 0 0 1px var(--neutral-border)}
+#board .ss-kbd__key{color:var(--neutral-muted);font:500 21px/28px Geist;min-width:30px;height:30px;padding:0 7px;border-radius:5px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--neutral-border)}
 #board .destination{background:var(--ui-preview);border:3px dashed var(--drop-target);opacity:0;z-index:6;display:flex;align-items:center;padding:0 64px}
 #board .relationship{gap:26px;color:var(--ui-strong)}
 #board .arrow svg{width:40px;height:40px}
@@ -726,7 +727,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 #board .ss-stage{overflow:hidden}
 #board .ss-row__title{overflow:visible}
 /* With the status faded, the unrolled title runs on to the Esc cue. */
-#board .t9 .long{max-inline-size:none;right:-246px}
+#board .t9 .long{max-inline-size:none;right:-275px}
 #board .t9 .identity{padding-right:0}
 #board .ss-row__head{width:100%}
 #board .ticket .ss-row__body{min-width:0}
@@ -766,8 +767,8 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .summary{height:18px;overflow:hidden}
 .compact #board :is(.t21,.t22,.t9) .summary{margin-right:12px}
 .compact #board .status{height:20px;font:500 11px/14px Geist;padding:0 5px;margin-right:-3px;letter-spacing:0;border-radius:4px}
-.compact #board .shortcut{font:500 11px/16px Geist;gap:4px;right:0;top:0}
-.compact #board .ss-kbd__key{min-width:17px;height:18px;font:500 11.5px/14px Geist;padding:0 3px;border-radius:3px}
+.compact #board .shortcut{font:470 9.5px/18px Geist;gap:3px;right:0;top:0;letter-spacing:0}
+.compact #board .ss-kbd__key{min-width:14px;height:13px;font:500 8.5px/12px Geist;padding:0 3px;border-radius:2.5px;box-shadow:inset 0 0 0 1px var(--neutral-border)}
 .compact #board .ss-kbd{gap:2px}
 .compact #board .destination{border-width:1.5px;padding:0 32px}
 .compact #board .relationship{gap:8px}
@@ -786,7 +787,7 @@ h1{font:560 84px/1.02 Geist;letter-spacing:-4px;margin:23px 0 34px}
 .compact #board .status[data-status=review]{box-shadow:none}
 .compact #board .t9 .summary {flex:1;width:auto}
 .compact #board .t9 .summary{overflow:visible}
-.compact #board .t9 .long{right:-90px}
+.compact #board .t9 .long{right:-99px}
 .compact #board .t9 .shortcut{right:0;gap:8px}
 .compact #board .t9 .shortcut .ss-kbd{gap:2px}
 
