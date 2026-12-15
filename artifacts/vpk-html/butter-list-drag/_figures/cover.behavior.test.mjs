@@ -144,7 +144,8 @@ test("chapter paragraphs match their summaries and numbers and issue keys stay i
 					assert.deepEqual(result.body,result.summary,step.id)
 					for(const [,font] of result.runs)assert.match(font,/^["']?Geist Mono["']?,/)
 					const labels=result.runs.map(([label])=>label)
-					if(step.id==="lift")assert.ok(labels.includes("R1S-9"))
+					// Titles say what changed in plain words, not which sample work item the figure happens to drag.
+					assert.doesNotMatch(step.title,/\bR1S-\d+/,step.id)
 					if(step.id==="hover")assert.deepEqual(result.durations,["600\u00a0ms","600\u00a0ms","400\u00a0ms","400\u00a0ms"])
 				}
 			}

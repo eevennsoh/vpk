@@ -55,7 +55,7 @@ function undo(){
 const tiles=[
 	["Drag to reorder","-235 -124 362 290",rows()],
 	["Hover to preview","-148 -104 296 194",hover()],
-	["Drop to nest","-192 -114 384 222",nest()],
+	["Drop inside a row","-192 -114 384 222",nest()],
 	["Undo the move","-148 -116 296 210",undo()]
 ]
 export function markNumbers(element){
