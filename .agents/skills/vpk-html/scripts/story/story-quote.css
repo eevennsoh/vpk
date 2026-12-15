@@ -42,7 +42,7 @@ dot and the source link on one centred row, muted 12/16 text, the link underline
 	align-items: center;
 	column-gap: var(--space-4);
 	grid-column: 2;
-	margin: var(--space-2) 0 0;
+	margin: var(--space-8) 0 0;
 	color: var(--muted-text);
 	text-align: start;
 	font: var(--size-small)/var(--line-16) var(--font-body);
