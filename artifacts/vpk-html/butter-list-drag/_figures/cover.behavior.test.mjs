@@ -210,7 +210,7 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 					assert.match(positions.byline,/^["']?Geist["']?,/)
 					const rgb=positions.accent.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)).join(", ")
 					assert.equal(positions.rule,"rgb("+rgb+")")
-					assert.deepEqual([positions.indent,positions.size,positions.leading],width===390?[16,"14px","22px"]:[20,"15px","24px"],label)
+					assert.deepEqual([positions.indent,positions.size,positions.leading],width===390?[28,"14px","22px"]:[28,"15px","24px"],label)
 				}
 			}
 		}
