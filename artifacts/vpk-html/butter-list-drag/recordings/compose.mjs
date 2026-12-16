@@ -33,9 +33,23 @@ async function labels(width) {
 }
 
 // A concat list that shows each frame until the next one arrived, starting LEAD seconds before the take began.
+// Each take's frames.json, written by record.mjs: its start, crop and frame times. A missing or partial file stops the
+// compose with the take it belongs to.
+function readFrames(dir) {
+	const file = path.join(dir, 'frames.json');
+	let take;
+	try {
+		take = JSON.parse(fs.readFileSync(file, 'utf8'));
+	} catch (error) {
+		throw new Error(`compose: cannot read ${file}; record the take again with record.mjs`, { cause: error });
+	}
+	if (!Number.isFinite(take?.started) || !take.crop || !Array.isArray(take.frames)) throw new Error(`compose: ${file} lacks started, crop or frames`);
+	return take;
+}
+
 function timeline(side, clip) {
 	const dir = path.join(REC, side, clip);
-	const { started, crop, frames } = JSON.parse(fs.readFileSync(path.join(dir, 'frames.json'), 'utf8'));
+	const { started, crop, frames } = readFrames(dir);
 	const from = started - LEAD;
 	const first = Math.max(0, frames.findLastIndex(frame => frame.t <= from));
 	const kept = frames.slice(first);
@@ -50,7 +64,7 @@ function timeline(side, clip) {
 	return { list, crop, seconds: kept.at(-1).t - Math.max(kept[0].t, from) };
 }
 
-const sample = JSON.parse(fs.readFileSync(path.join(REC, 'after', CLIPS[0], 'frames.json'), 'utf8')).crop;
+const sample = readFrames(path.join(REC, 'after', CLIPS[0])).crop;
 const width = sample.width - (sample.width % 2);
 const bars = await labels(width);
 for (const clip of CLIPS) {

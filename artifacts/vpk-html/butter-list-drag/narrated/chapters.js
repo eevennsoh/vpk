@@ -1,5 +1,9 @@
 function chapters(app,player,frame,stage,theater){
-	const {timelineIcons}=JSON.parse(document.querySelector("[data-story-player-model]").textContent)
+	// The story player's model, which the build writes into the page; without its icons the loop controls cannot draw.
+	let model
+	try{model=JSON.parse(document.querySelector("[data-story-player-model]")?.textContent??"")}catch(error){throw new Error("chapters: the page has no readable story player model",{cause:error})}
+	const timelineIcons=model?.timelineIcons
+	if(!timelineIcons)throw new Error("chapters: the story player model has no timelineIcons")
 	// Each chapter's loop, in story order: the film cuts it plays back to back ([from, to] in film seconds) and the film
 	// frame shown under reduced motion. A third number holds a cut's last frame for that many seconds. A cut only joins the next where nothing moves between them, so the loop reads as
 	// one take. Hover starts at rest, before the grab, and carries R1S-9 up onto the epic. Drop plays its own beat: the whole drag from the grab, past R1S-2 and R1S-15, to the release on R1S-14, then holds the nested row 2 s: film 66.1 to 67.1 s, before the reset at 67.4 s, is still, and its last frame holds a second more.
