@@ -79,6 +79,13 @@ screenshot. Each entry in `blockedRequests` is a feature that goes blank in the 
 either accept that or add a target hook (below). Entries in `missingAssets` or `pageErrors`
 fail the run and must be fixed before publishing.
 
+The script only loads the page and takes one screenshot. If the file has views, toggles,
+audio, video, or nested iframes, also drive each one in the same sandboxed frame and check
+that playback advances. A page error about reading a property from a cross-origin frame
+means the page reaches into a nested iframe: switch that iframe to `postMessage` (see
+[Nested frames](references/viewer-constraints.md#nested-frames)). Do not loosen `--sandbox`
+to make the error go away.
+
 ### 4. Publish or update
 
 Dry-run first, show the user the plan, and publish after they confirm:

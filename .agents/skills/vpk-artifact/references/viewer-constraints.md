@@ -15,6 +15,11 @@ the console of a live artifact when behavior changes, and update `VIEWER_CSP` in
 - `localStorage` and `sessionStorage` may throw in the sandboxed frame. The build installs an
   in-memory fallback, so settings work for a visit but reset on reload. The verifier's frame
   defaults to `sandbox="allow-scripts"` (an opaque origin) so this path is exercised.
+- Nested iframes inherit the sandbox, so each one gets its **own** opaque origin, separate
+  from the artifact's. The artifact cannot read `frame.contentDocument` (it is `null`) or call
+  functions on `frame.contentWindow`. Each call throws "Blocked a frame with origin "null" from
+  accessing a cross-origin frame", and the frame stays blank. A throw during setup also skips
+  everything after it, such as audio setup. See [Nested frames](#nested-frames) for the fix.
 
 ## Content Security Policy
 
@@ -52,3 +57,32 @@ Fetch API cannot load <url>. Refused to connect because it violates the document
 Do not send requests through an allowlisted Atlassian service, such as the Forge outbound
 proxy, to reach a host the policy refuses. That gets around a security control; artifacts
 doing it may be flagged or break when the policy tightens.
+
+## Nested frames
+
+A page that embeds a second document in an iframe (a vpk-html story's narrated film, a
+HyperFrames composition, a sandboxed demo) must drive it by message, not by reaching into it:
+
+```js
+// Parent: "*" because the sandboxed artifact's own origin is opaque ("null").
+const film = (command, detail) => frame.contentWindow?.postMessage({ vpkFilm: command, ...detail }, "*");
+frame.onload = () => film("frame", { t: currentTime });
+
+// Child: accept commands only from the embedding page.
+const commands = { frame: ({ t }) => showFrame(t) };
+addEventListener("message", ({ source, data }) => {
+	if (source === parent && data && Object.hasOwn(commands, data.vpkFilm)) commands[data.vpkFilm](data);
+});
+```
+
+Send DOM changes to the child as commands too (for example, a `scene` command that sets
+styles on its root), because the parent cannot reach the child's DOM. The child can keep its
+`window.*` functions for local tooling and tests that run without a sandbox. Messages sent
+before the child loads are lost, so send the current state again from `load`.
+
+The verifier reports this failure as `pageErrors`, so it fails the run. To prove a fix, drive
+every view (Page, Slides, Video, toggles, play) inside `viewerHostHtml("allow-scripts")` with
+the viewer CSP. Check that media `currentTime` advances and that the nested frame draws.
+`artifacts/vpk-html/butter-list-drag/narrated/player.mjs` is the reference fix, and
+`narrated/playback.behavior.test.mjs` ("…inside the Artifacts viewer sandbox") is the
+reference test.
