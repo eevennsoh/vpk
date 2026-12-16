@@ -8,9 +8,11 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 
-// Provisional: a worktree is stale after this many days without branch activity
-// (commit, checkout, reset, index write). Tune with the owner; --stale-days overrides it.
-const DEFAULT_STALE_DAYS = 7;
+// A worktree is stale after this many days without branch activity (commit, checkout,
+// reset, index write). Agents create and touch worktrees daily, so a longer wait meant a
+// landed, clean, process-free worktree was almost never removable; one idle day keeps a
+// session that is still open today. --stale-days overrides it.
+const DEFAULT_STALE_DAYS = 1;
 
 // Provisional: an index.lock younger than this may belong to a git command that is
 // still running between writes (a rebase, a long add). --lock-min-age-minutes overrides it.

@@ -99,7 +99,7 @@ gh api repos/:owner/:repo \
 ```
 
 The same report lists stale worktrees (`stale`: no branch activity and no
-process for `--stale-days`, default 7, each with why it is or is not safe; a
+process for `--stale-days`, default 1, each with why it is or is not safe; a
 process check that could not run is never safe) and every `index.lock` with its
 holders (`indexLocks`). It removes nothing except, with
 `--remove-stale-locks`, an `index.lock` no process holds that is older than
@@ -126,10 +126,12 @@ exists, retry read-only GitHub commands with
    If directory removal is blocked, or the request is branch-only, use
    [retained worktrees](references/retain-worktrees.md) to remove the local branch
    without losing the checkout. For directory removal use `cleanable: true`
-   targets or the narrowly verified stopped-stack
-   and superseded tracked-edit exceptions below. The report checks committed
+   targets or the superseded tracked-edit exception below. The report checks committed
    landing, tracked/untracked/skip-worktree/assume-unchanged changes, ignored
-   content outside its regenerable list, half-done operations, reflog-only
+   content outside its regenerable list, env files that differ from the main
+   checkout (`unmatchedEnvFiles`; a `.env.development.local` holding only
+   `VPK_BUTTER_*` preview settings is disposable), a `.dev-stack.json` whose
+   stack has not stopped, half-done operations, reflog-only
    commits, the remote branch tip, every PR on the branch (by name; forks
    excluded), and current/default/locked/shared worktrees (the full list is in
    the header of `scripts/clean-candidates.js`). Recheck exact-path processes,
@@ -139,7 +141,7 @@ exists, retry read-only GitHub commands with
    Resolve recoverable blockers before asking the owner:
 
    - **Reflog-only history:** for a landed target blocked only by reflog history,
-     a missing worktree, or independently verified stopped-stack metadata, retain
+     or a missing worktree, retain
      each otherwise-unreachable branch/HEAD reflog tip and per-worktree ref as
      an exact local `refs/tags/rescue/vpk-git-clean/<full-oid>` ref. For missing
      worktrees use the report's `rescue` OIDs. Create refs with an expected empty
@@ -149,24 +151,10 @@ exists, retry read-only GitHub commands with
      truncated, or unreadable reflogs. Record the tag-to-branch mapping in a
      mode-0600 manifest under a mode-0700 directory in the common Git directory;
      report its path and the recovery refs.
-   - **Environment files:** immediately before removal, compare each listed
-     regular file silently (`cmp -s`) with the same relative path in the
-     surviving persistent checkout; require that counterpart to be a regular
-     non-symlink file. An exact duplicate is recoverable there and needs no
-     separate confirmation. Never print file contents or hashes. If any file
-     differs, is missing, or cannot be compared, show all such paths together
+   - **Environment files:** the report compares them (never printing contents).
+     When `unmatchedEnvFiles` is the only blocker, show all those paths together
      and wait for the owner to authorize their removal. Do all other safe work
      first. Do not infer consent for a different list from an earlier answer.
-   - **Stopped stack metadata:** an ignored `.dev-stack.json` may be disregarded
-     only after verifying the record belongs to that exact checkout, its
-     recorded tmux session is absent, its service processes and exact-path cwd
-     owners are gone, and recorded ports have no listener owned by that path.
-     An old `starting` phase alone is not proof of activity or of safety. Require
-     the report's staleness age to be known and past its configured threshold.
-     Only the record and recursively empty ignored directories may remain as report
-     blockers; `.dev-stack.json.lock`, unknown processes, unreadable records,
-     symlinks and other ignored files remain blockers. Run the fetched report
-     again and recheck all facts immediately before plain worktree removal.
    - **Uncommitted or unlanded work:** compare the actual diff, commits, PRs and
      current main code and tests; identify what is incorporated or superseded.
      A patch-equivalent historical commit or a merged PR with later local
@@ -176,15 +164,15 @@ exists, retry read-only GitHub commands with
      tests, preserve an exact binary patch and base commit in a private
      directory under the common Git directory. Require no staged,
      untracked, hidden or `artifacts/**` changes; no other ignored content
-     except the checked environment and stopped-stack cases above; and no
+     the report blocks on; and no
      active or unclear owner. All report blockers other than the verified dirty
-     edits and stopped-stack metadata must first be resolved, including reflog
+     edits must first be resolved, including reflog
      history, unfinished operations, locked or shared ownership, remote tips,
      and unreadable facts. Require the report's staleness age to be known and
      past its configured threshold. Create the backup directory with mode 0700 and
      patch/manifest with mode 0600, tag the base commit, and verify the patch
      applies to that base using an isolated temporary index. Recheck that the
-     worktree status, environment comparison, diff and head still match the
+     worktree status, `unmatchedEnvFiles`, diff and head still match the
      backup and the process check is clear immediately before using
      `git worktree remove --force`. Record the evidence and backup paths. If
      any hunk is uncertain, keep the worktree and explain why. Preserve local
@@ -218,9 +206,8 @@ exists, retry read-only GitHub commands with
    Stop a listener only after `lsof -a -d cwd -p <pid> -Fn` reports the exact
    candidate path. Send TERM, recheck, then KILL only the same surviving PID.
 5. Immediately before removal, run the report again and require the target to
-   be still `cleanable: true`, or satisfy only the independently verified
-   stopped-stack metadata or backed-up superseded tracked-edit exceptions in
-   step 2, with the same `head` and `ignoredEnvFiles`; the
+   be still `cleanable: true`, or satisfy only the backed-up superseded
+   tracked-edit exception in step 2, with the same `head` and `ignoredEnvFiles`; the
    report applies the ignored-files rule, which plain `git status` does not (it
    never shows ignored files created since). Then recheck PR ownership and
    exact-path process state. Remove a registered, clean, landed, process-safe
