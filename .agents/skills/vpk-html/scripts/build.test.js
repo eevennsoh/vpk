@@ -214,7 +214,7 @@ test("shared control chrome uses ink text and 34px theme toggle", async () => {
 
 test("the gallery sections reuse the cover index's ruled groups and rows", async () => {
 	const { buildIndexHtml } = await import("./build-index.mjs");
-	const source = buildIndexHtml();
+	const source = await buildIndexHtml();
 	const sections = [...source.matchAll(/<section class="cover-index-group gallery-section" id="([a-z-]+)"/g)];
 	assert.equal(sections.length, 8);
 	assert.doesNotMatch(source, /module-index-post|gallery-row__meta|gallery-row__uses/, "the old row layout is gone");

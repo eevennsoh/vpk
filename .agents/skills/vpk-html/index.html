@@ -1631,22 +1631,819 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	.fd-details::details-content {content-visibility:visible}
 }
 
+body[data-vpk-layout="story"] {
+	--story-dock-width: 64px;
+	--story-dock-right: var(--space-16);
+	--story-tool-inset: calc(var(--story-dock-right) + var(--space-4));
+	--story-dock-reserve: 96px;
+	--story-preview-gap: var(--space-12);
+	--story-preview-width: 272px;
+}
+
+body[data-vpk-layout="story"] #content[data-vpk-story] {
+	padding-inline-start: var(--story-gutter);
+	padding-inline-end: calc(var(--story-gutter) + var(--story-dock-reserve));
+	padding-block-end: 0;
+}
+
+body[data-vpk-layout="story"] .story-bar {
+	margin-inline-start: calc(-1 * var(--story-gutter));
+	margin-inline-end: calc(-1 * (var(--story-gutter) + var(--story-dock-reserve)));
+	padding-inline: var(--story-gutter);
+}
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock {
+	position: fixed;
+	inset-inline-start: auto;
+	inset-inline-end: var(--story-dock-right);
+	inset-block: 0;
+	z-index: 55;
+	isolation: isolate;
+	inline-size: var(--story-dock-width);
+	block-size: min(calc(var(--story-time-span, 401px) + 32px), 100dvh);
+	min-inline-size: 0;
+	margin: auto 0;
+	padding: 0;
+	border: 0;
+	color: var(--ink);
+}
+
+body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="page"] #story-player-controls.story-timeline-dock {
+	block-size: min(calc(var(--story-page-span, 221px) + 32px), 100dvh);
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock[data-context-visible="true"]::before {
+	content: "";
+	position: absolute;
+	inset-inline-end: 100%;
+	inset-block: 0;
+	inline-size: var(--story-preview-gap);
+	pointer-events: auto;
+}
+
+body[data-vpk-layout="story"] .story-dock-bar {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	justify-items: center;
+	gap: var(--space-10);
+	block-size: 100%;
+	padding: var(--space-8);
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+body[data-vpk-layout="story"] .story-dock-transport {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0;
+	min-inline-size: 0;
+}
+
+body[data-vpk-layout="story"] .story-dock-actions { display: flex; align-items: center; justify-content: center; gap: var(--space-8); }
+
+body[data-vpk-layout="story"] .story-chapter-picker {
+	display: none;
+}
+@supports selector(:popover-open) {
+	@media screen and (min-width:761px) {
+		body[data-vpk-layout="story"] :is([data-story-mode="page"], [data-story-mode="lifeline"]) .story-chapter-picker {
+			display: block;
+			position: fixed;
+			z-index: 56;
+			inset-inline-end: var(--story-tool-inset);
+			inset-block-start: var(--story-chapter-top);
+		}
+	}
+}
+body[data-vpk-layout="story"] .story-chapter-trigger {
+	display: grid;
+	place-items: center;
+	border: 0;
+	background: transparent;
+	color: var(--muted-text);
+	cursor: pointer;
+}
+.story-chapter-trigger svg { inline-size: 15px; block-size: 15px; }
+body[data-vpk-layout="story"] .story-chapter-trigger:is(:focus-visible, [aria-expanded="true"]) {
+	color: var(--neutral-ink);
+	background: var(--neutral-selected);
+}
+body[data-vpk-layout="story"] .story-chapter-trigger[aria-expanded="true"]::after { display: none; }
+body[data-vpk-layout="story"] .story-context-surface,
+body[data-vpk-layout="story"] #story-chapters,
+body[data-vpk-layout="story"] #story-share-menu {
+	box-sizing: border-box;
+	padding: var(--space-8);
+	border-radius: var(--radius-figure);
+	background: var(--surface-overlay);
+	box-shadow: var(--shadow-preview);
+}
+body[data-vpk-layout="story"] #story-chapters {
+	--chapter-center: calc(var(--story-chapter-top) + var(--space-22));
+	--chapter-edge: var(--space-16);
+	position: fixed;
+	inset: var(--chapter-center) calc(var(--story-dock-right) + var(--story-dock-width) + var(--story-preview-gap)) auto auto;
+	translate: 0 clamp(calc(var(--chapter-edge) - var(--chapter-center)), -50%, calc(100dvh - var(--chapter-edge) - var(--chapter-center) - 100%));
+	width: max-content;
+	max-width: min(380px, calc(100dvw - 112px));
+	max-height: calc(100dvh - 2 * var(--chapter-edge));
+	scroll-padding-block: var(--space-8);
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	margin: 0;
+	opacity: 0;
+	transform: scale(.94);
+	transform-origin: right center;
+	pointer-events: none;
+	color: var(--neutral-ink);
+	border: 0;
+	font: var(--weight-index) var(--size-body)/var(--line-20) var(--font-body);
+	letter-spacing: normal;
+	transition: none;
+}
+body[data-vpk-layout="story"] #story-chapters:popover-open {
+	transform: none;
+	opacity: 1;
+	pointer-events: auto;
+}
+#story-chapters .story-chapter-list strong:first-child { margin-top: 0; }
+#story-chapters .story-chapter-list strong {
+	display: block;
+	margin: var(--space-12) 0 var(--space-4);
+	padding-inline: calc(var(--space-10) + var(--space-30)) var(--space-10);
+	font-weight: var(--weight-medium);
+	overflow-wrap: anywhere;
+}
+body[data-vpk-layout="story"] #story-chapters .story-chapter-list button {
+	display: grid;
+	grid-template-columns: 30px minmax(0,1fr);
+	width: 100%;
+	height: auto;
+	text-align: start;
+	align-items: baseline;
+	padding: var(--space-2) var(--space-10);
+	border-radius: var(--radius-tooltip);
+	color: var(--neutral-muted);
+	background: none;
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+	min-height: 0;
+	box-shadow: none;
+	transition: none;
+	overflow-wrap: anywhere;
+}
+body[data-vpk-layout="story"] #story-chapters button[aria-current="step"] { color: var(--ui-strong); background: var(--selected); font-weight: var(--weight-medium); }
+body[data-vpk-layout="story"] #story-chapters button:focus-visible {
+	outline: var(--stroke-focus) solid var(--neutral-focus);
+	outline-offset: var(--space-2);
+	color: var(--neutral-ink);
+}
+@media (hover:hover) and (pointer:fine) {
+	body[data-vpk-layout="story"] .story-chapter-trigger:hover { background: var(--neutral-hover); color: var(--neutral-ink); }
+	body[data-vpk-layout="story"] #story-chapters button:hover {
+		background: var(--ui-hover);
+		color: var(--ui-strong);
+	}
+}
+body[data-vpk-layout="story"] #story-chapters button:enabled:active { background: var(--ui-pressed); }
+@media (prefers-reduced-motion: no-preference) {
+	body[data-vpk-layout="story"] [data-chapter-input="pointer"] #story-chapters {
+		transition-property: transform, opacity, display, overlay;
+		transition-duration: var(--vpk-dur-slide-out);
+		transition-timing-function: var(--vpk-ui-out);
+		transition-behavior: allow-discrete;
+	}
+	body[data-vpk-layout="story"] [data-chapter-input="pointer"] #story-chapters:popover-open {
+		transition-duration: var(--vpk-dur-menu);
+	}
+	@starting-style {
+		body[data-vpk-layout="story"] #story-chapters:popover-open { transform: scale(.94); opacity: 0; }
+	}
+}
+@media print { body[data-vpk-layout="story"] #story-chapters { display: none !important; } }
+
+body[data-vpk-layout="story"] [data-orientation="vertical"] .story-dock-transport { display: none; }
+body[data-vpk-layout="story"] [data-orientation="vertical"] .story-dock-actions { display: none; }
+body[data-vpk-layout="story"] .story-rail-tools {
+	position: fixed;
+	z-index: 56;
+	inset-inline-end: var(--story-tool-inset);
+	inset-block-end: var(--story-tool-inset);
+	inline-size: var(--target-reader);
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-player-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	gap: var(--space-6);
+	inline-size: var(--space-32);
+	min-inline-size: var(--space-32);
+	block-size: var(--space-32);
+	min-block-size: var(--space-32);
+	margin: 0;
+	padding: 0;
+	border: var(--stroke-rule) solid transparent;
+	border-radius: var(--radius-tooltip);
+	background: transparent;
+	color: var(--muted-text);
+	font: var(--size-micro)/var(--leading-heading) var(--font-body);
+	box-shadow: none;
+	cursor: pointer;
+	transition: background-color var(--vpk-dur-press) var(--vpk-ui-out), color var(--vpk-dur-press) var(--vpk-ui-out);
+}
+
+body[data-vpk-layout="story"] .story-dock-icon { font-size: var(--size-control); line-height: var(--leading-flat); transition: transform var(--vpk-dur-release) var(--vpk-ui-out); }
+body[data-vpk-layout="story"] .story-player-button:active:not(:focus-visible) .story-dock-icon { transform: scale(.97); transition-duration: var(--vpk-dur-press); }
+body[data-vpk-layout="story"] .story-player-button:focus-visible { transition: none !important; }
+@media print { body[data-vpk-layout="story"] .story-rail-tools { display: none !important; } }
+@media (min-width: 761px) and (max-width: 1023px) {
+	body[data-vpk-layout="story"] [data-timeline-view="theater"] .story-dock-actions { margin-inline-end: var(--space-52); }
+}
+body[data-vpk-layout="story"] .story-rail-tools :is(.vpk-theme-toggle, .story-doc-action) svg { inline-size: 15px; block-size: 15px; }
+body[data-vpk-layout="story"] .story-bar .story-tools:not(:has([data-story-theme], a:not([hidden]), button:not([hidden]))) { display: none; }
+body[data-vpk-layout="story"] .story-timeline-dock .story-player-button svg { display: block; inline-size: 15px; block-size: 15px; }
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-player-button[data-timeline-action="play"] {
+	background: var(--neutral-solid);
+	color: var(--neutral-on-solid);
+}
+
+body[data-vpk-layout="story"] [data-vpk-story]:not([data-story-mode="theater"]) #story-player-controls.story-timeline-dock .story-player-button[data-timeline-action="play"] {
+	display: none;
+}
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-player-button[aria-disabled="true"] { color: var(--neutral-disabled-ink); background: var(--neutral-disabled); cursor: default; }
+
+body[data-vpk-layout="story"] .story-dock-ruler {
+	position: relative;
+	display: grid;
+	place-items: center;
+	inline-size: var(--target-reader);
+	block-size: 100%;
+	min-block-size: 0;
+	padding-block: var(--space-8);
+}
+
+body[data-vpk-layout="story"] .story-timeline-ruler {
+	position: relative;
+	inline-size: var(--target-reader);
+	block-size: min(100%, var(--story-time-span, 401px));
+	min-block-size: 0;
+	cursor: ns-resize;
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="page"] .story-timeline-ruler {
+	block-size: min(100%, var(--story-page-span, 221px));
+}
+
+body[data-vpk-layout="story"] .story-timeline-ticks { position: absolute; inset: 0; pointer-events: none; translate: 0 0; }
+
+body[data-vpk-layout="story"] .story-timeline-mark {
+	position: absolute;
+	inset-inline-end: var(--space-8);
+	display: flex;
+	justify-content: center;
+	inline-size: 16px;
+	block-size: 1px;
+	transform: translateY(-50%);
+}
+
+body[data-vpk-layout="story"] .story-timeline-tick {
+	display: block;
+	inline-size: 14px;
+	block-size: 1px;
+	background: var(--ink);
+	opacity: var(--opacity-idle);
+	transform: scaleX(1);
+	transform-origin: 100% 50%;
+}
+
+body[data-vpk-layout="story"] .story-timeline-tick.story-timeline-playhead {
+	background: var(--ill-accent);
+	opacity: 1;
+}
+
+body[data-vpk-layout="story"] .story-video-playhead {
+	display: none;
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block-start: 4px;
+	z-index: 3;
+	inline-size: 2px;
+	block-size: 36px;
+	background: var(--ill-accent);
+	transform: translateX(0);
+	pointer-events: none;
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="theater"] .story-video-playhead { display: block; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="theater"]:not([data-previewing="true"]) .story-timeline-tick.story-timeline-playhead { background: var(--ink); }
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-chapter-context {
+	position: absolute;
+	inset-inline-end: calc(100% + var(--story-preview-gap));
+	inset-block-start: 0;
+	z-index: 3;
+	display: block;
+	inline-size: min(var(--story-preview-width), calc(100dvw - var(--story-dock-right) - var(--story-dock-width) - var(--story-preview-gap) - 12px));
+	box-sizing: border-box;
+	block-size: auto !important;
+	height: auto !important;
+	min-inline-size: 0;
+	min-block-size: var(--target-reader);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-figure);
+	background: transparent;
+	color: var(--ink);
+	text-align: start;
+	box-shadow: none;
+	visibility: hidden;
+	pointer-events: none;
+	cursor: pointer;
+	transition: visibility 0s var(--vpk-dur-slide-out);
+}
+
+body[data-vpk-layout="story"] .story-context-surface {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	justify-items: stretch;
+	gap: var(--space-10);
+	opacity: 0;
+	transform: translateX(4px) scale(.97);
+	transform-origin: right center;
+	transition: opacity var(--vpk-dur-slide-out) var(--vpk-ui-out), transform var(--vpk-dur-slide-out) var(--vpk-ui-out);
+}
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock[data-context-visible="true"] .story-chapter-context {
+	visibility: visible;
+	pointer-events: auto;
+	transition-delay: 0s;
+}
+body[data-vpk-layout="story"] [data-context-visible="true"] .story-context-surface { opacity: 1; transform: none; transition-duration: var(--vpk-dur-pop); }
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock:is([data-context-motion="none"], [data-scrubbing="true"], [data-context-source="scroll"], [data-context-source="scrub"]) :is(.story-chapter-context, .story-context-surface) {
+	transition: none;
+}
+
+body[data-vpk-layout="story"] .story-context-title {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-8);
+	min-inline-size: 0;
+	padding: 0 var(--space-6) var(--space-4);
+	color: var(--ink);
+	font: var(--type-preview-title);
+	text-wrap: pretty;
+	overflow-wrap: anywhere;
+}
+body[data-vpk-layout="story"] .story-context-title .story-slide-number {
+	font-size: var(--size-caption);
+	font-weight: var(--weight-medium);
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock #story-player-timeline {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	appearance: none;
+	writing-mode: vertical-lr;
+	direction: ltr;
+	inline-size: 100%;
+	block-size: var(--target-reader);
+	min-block-size: var(--target-reader);
+	width: var(--target-reader);
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-control);
+	background: transparent;
+	color: transparent;
+	cursor: ns-resize;
+	touch-action: none;
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock #story-player-timeline::-webkit-slider-runnable-track { width: var(--target-reader); height: 100%; border: 0; background: transparent; }
+body[data-vpk-layout="story"] .story-timeline-dock #story-player-timeline::-webkit-slider-thumb { appearance: none; width: var(--target-reader); height: 1px; margin: 0; border: 0; background: transparent; }
+body[data-vpk-layout="story"] .story-timeline-dock #story-player-timeline::-moz-range-track { width: var(--target-reader); height: 100%; border: 0; background: transparent; }
+body[data-vpk-layout="story"] .story-timeline-dock #story-player-timeline::-moz-range-progress { background: transparent; }
+body[data-vpk-layout="story"] .story-timeline-dock #story-player-timeline::-moz-range-thumb { width: var(--target-reader); height: 1px; border: 0; background: transparent; }
+
+body[data-vpk-layout="story"] .story-chapter-trigger:active,
+body[data-vpk-layout="story"] .story-rail-tools :is(.vpk-theme-toggle, .story-doc-action):active,
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-player-button:active:not([aria-disabled="true"]) {
+	background: var(--neutral-pressed);
+	color: var(--neutral-ink);
+}
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-player-button[data-timeline-action="play"]:active {
+	background: var(--neutral-selected-pressed);
+	color: var(--neutral-on-solid);
+}
+
+body[data-vpk-layout="story"] .story-dock-sr {
+	position: absolute !important;
+	inline-size: 1px !important;
+	block-size: 1px !important;
+	min-block-size: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: clip !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock .story-state-thumb {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 8 / 5;
+	padding: var(--space-6);
+	border-radius: var(--radius-tooltip);
+	background: var(--story-preview-surface);
+	box-shadow: inset 0 0 0 var(--stroke-rule) var(--story-preview-edge);
+	overflow: clip;
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock .story-context-thumb {
+	padding: var(--space-10);
+	border-radius: var(--radius-popover);
+}
+
+body[data-vpk-layout="story"] .story-state-thumb .iso-edge {
+	vector-effect: non-scaling-stroke;
+	stroke-width: var(--stroke-thumbnail) !important;
+}
+
+body[data-vpk-layout="story"] .story-state-thumb .story-thumb-svg {
+	display: block;
+	inline-size: 100% !important;
+	block-size: 100% !important;
+	max-inline-size: none !important;
+	max-block-size: none !important;
+}
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock :is(button, input):focus-visible {
+	outline: var(--stroke-focus) solid var(--neutral-focus);
+	outline-offset: var(--space-4);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-player-button:where(:not([aria-disabled="true"],:active)):hover { background: var(--neutral-hover); color: var(--neutral-ink); }
+	body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock .story-player-button[data-timeline-action="play"]:hover:not(:active) { background: var(--neutral-selected-hover); color: var(--neutral-on-solid); }
+}
+
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] { --story-dock-width: 0px; --story-dock-right: 0px; --story-dock-reserve: 0px; --story-preview-gap: var(--space-10); --story-hero-height: max(clamp(116px, 23svh, 190px), var(--story-figure-least-height, 0px)); }
+	body[data-vpk-layout="story"] #story-player-controls[data-orientation="vertical"] { display: none; }
+	body[data-vpk-layout="story"] .story-dock-bar { gap: var(--space-8); padding: var(--space-4) var(--space-2); }
+	body[data-vpk-layout="story"] .story-dock-ruler { padding-block: var(--space-6); }
+	body[data-vpk-layout="story"] .story-step { scroll-margin-block-start: calc(var(--story-top) + var(--story-hero-height) + 76px); }
+}
+
+@media (max-height: 650px) {
+	body[data-vpk-layout="story"] .story-dock-bar { gap: var(--space-4); padding-block: var(--space-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock :is(.story-chapter-context, .story-context-surface, .story-player-button, .story-dock-icon) { transition: none; }
+	body[data-vpk-layout="story"] .story-context-surface { transform: none; }
+	body[data-vpk-layout="story"] .story-player-button:active .story-dock-icon { transform: none; }
+}
+
+@media print {
+	body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock { display: none !important; }
+	body[data-vpk-layout="story"] #content[data-vpk-story] { padding-inline: 0; padding-block-end: 0; }
+	body[data-vpk-layout="story"] .story-bar { margin-inline: 0; }
+}
+
+/* From 1024 px the content ends at the rail lane (the dock and the icon stack, which share its centre line); the figure
+   card keeps --story-rail-room clear of it (story-layout.css). */
+@media (min-width: 1024px) {
+	body[data-vpk-layout="story"] { --story-dock-lane: calc(var(--story-dock-right) + var(--story-dock-width)); }
+	body[data-vpk-layout="story"] #content[data-vpk-story] { padding-inline-end: var(--story-dock-lane); }
+}
+
+body[data-vpk-layout="story"]:has([data-vpk-story][data-story-mode="theater"]) { --story-dock-reserve: 0px; }
+/* Wide Video keeps Page's right reserve (the icon rail stays there), so its columns sit exactly where Page's do. */
+@media (min-width: 1024px) {
+	body[data-vpk-layout="story"]:has([data-vpk-story][data-story-mode="theater"]) { --story-dock-reserve: 96px; }
+}
+
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock[data-orientation="horizontal"] {
+	position: relative;
+	inset: auto;
+	inline-size: 100%;
+	block-size: auto;
+	margin: 0;
+}
+
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"]::before { inset-inline: 0; inset-block: auto 100%; inline-size: 100%; block-size: 12px; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-bar {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-rows: auto;
+	align-items: center;
+	gap: var(--space-18);
+	padding: 0;
+}
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-transport { flex-direction: row; gap: var(--space-6); }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-ruler {
+	inline-size: 100%;
+	block-size: 84px;
+	min-block-size: 0;
+	padding-block: var(--space-20);
+}
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-timeline-ruler { inline-size: 100%; block-size: var(--target-reader); cursor: ew-resize; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-timeline-mark {
+	inset-inline-end: auto;
+	inset-block-start: 6px;
+	inline-size: 1px;
+	block-size: 32px;
+	align-items: center;
+	justify-content: center;
+	transform: translateX(-50%);
+}
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-timeline-tick { inline-size: 1px; block-size: 14px; transform-origin: 50% 50%; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-timeline-tick[data-intermediate="true"] { block-size: 8px; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] #story-player-timeline {
+	writing-mode: horizontal-tb;
+	inline-size: 100%;
+	block-size: var(--target-reader);
+	width: 100%;
+	height: var(--target-reader);
+	cursor: ew-resize;
+}
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] #story-player-timeline::-webkit-slider-runnable-track { width: 100%; height: var(--target-reader); }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] #story-player-timeline::-webkit-slider-thumb { width: 1px; height: var(--target-reader); }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] #story-player-timeline::-moz-range-track { width: 100%; height: var(--target-reader); }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] #story-player-timeline::-moz-range-thumb { width: 1px; height: var(--target-reader); }
+body[data-vpk-layout="story"] .story-timeline-timestamps { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 16px; color: var(--muted-text); font: var(--type-timestamp); pointer-events: none; }
+body[data-vpk-layout="story"] .story-timeline-timestamp { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+body[data-vpk-layout="story"] .story-timeline-timestamp[data-edge="start"] { transform: none; }
+body[data-vpk-layout="story"] .story-timeline-timestamp[data-edge="end"] { transform: translateX(-100%); }
+body[data-vpk-layout="story"] #story-player-controls[data-orientation="horizontal"] .story-chapter-context {
+	inset-inline: 0 auto;
+	inset-block: auto calc(100% + 12px);
+	inline-size: min(var(--story-preview-width), calc(100dvw - 32px));
+}
+body[data-vpk-layout="story"] #story-player-controls[data-orientation="horizontal"][data-popup-side="below"] .story-chapter-context { inset-block: calc(100% + 12px) auto; }
+body[data-vpk-layout="story"] [data-orientation="horizontal"] .story-context-surface { transform: translateY(4px) scale(.97); transform-origin: center bottom; }
+body[data-vpk-layout="story"] [data-orientation="horizontal"][data-popup-side="below"] .story-context-surface { transform: translateY(-4px) scale(.97); transform-origin: center top; }
+body[data-vpk-layout="story"] [data-orientation="horizontal"][data-context-visible="true"] .story-context-surface { transform: none; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"][data-popup-side="below"]::before { inset-block: 100% auto; }
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-bar { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12); justify-items: stretch; }
+	body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-ruler { grid-column: 1 / -1; grid-row: 1; }
+	body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-transport { justify-content: flex-start; }
+	body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-actions { justify-content: flex-end; }
+}
+
+body[data-vpk-layout="story"]:has([data-vpk-story][data-story-mode="carousel"]) { --story-dock-reserve: 0px; }
+/* Wide Slides keeps Page's right reserve too (the icon rail is there in every view), so its columns match Page's. */
+@media (min-width: 1024px) {
+	body[data-vpk-layout="story"]:has([data-vpk-story][data-story-mode="carousel"]) { --story-dock-reserve: 96px; }
+}
+body[data-vpk-layout="story"] [data-story-mode="carousel"] .story-layout { padding-block-end: var(--space-148); }
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock[data-timeline-view="carousel"] {
+	position: fixed;
+	inset-inline: 0;
+	inset-block: auto max(16px, env(safe-area-inset-bottom, 0px));
+	inline-size: min(calc(var(--story-page-span, 221px) + 140px), calc(100dvw - 32px));
+	block-size: auto;
+	margin-inline: auto;
+	margin-block: 0;
+	padding: var(--space-8) var(--space-12);
+	background: var(--paper);
+}
+
+/* Slides carousel: a left-to-right strip of chapter thumbnails replaces the tick ruler in Slides.
+   Hover previews a slide, click or Enter selects it, and the arrow keys step through the deck. */
+body[data-vpk-layout="story"] .story-slide-carousel { display: none; }
+body[data-vpk-layout="story"] #story-player-controls[data-timeline-view="carousel"] :is(.story-dock-bar, .story-chapter-context) { display: none !important; }
+body[data-vpk-layout="story"] #story-player-controls.story-timeline-dock[data-timeline-view="carousel"] {
+	inline-size: var(--story-stage-width, 100dvw);
+	max-inline-size: calc(100dvw - 2 * (var(--story-dock-width) + var(--story-dock-right)));
+	padding: 0;
+	background: var(--paper-background);
+}
+body[data-vpk-layout="story"] #story-player-controls[data-timeline-view="carousel"] .story-slide-carousel {
+	display: flex;
+	gap: var(--space-10);
+	margin: 0;
+	padding: var(--space-4) var(--space-24) var(--space-6);
+	list-style: none;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x proximity;
+	scroll-padding-inline: 24px;
+	scrollbar-width: none;
+	mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+body[data-vpk-layout="story"] .story-slide-carousel::-webkit-scrollbar { display: none; }
+body[data-vpk-layout="story"] .story-slide-item { flex: 0 0 120px; margin: 0; padding: 0; scroll-snap-align: center; }
+body[data-vpk-layout="story"] .story-slide-thumb {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-6);
+	inline-size: 100%;
+	block-size: auto; /* the template sizes every button at 34px */
+	height: auto;
+	margin: 0;
+	padding: var(--space-4) var(--space-4) var(--space-6);
+	border: 0;
+	border-radius: var(--radius-slide);
+	background: transparent;
+	color: var(--muted-text);
+	text-align: start;
+	cursor: pointer;
+	transition: background-color var(--vpk-dur-press) var(--vpk-ui-out);
+}
+body[data-vpk-layout="story"] .story-slide-image .story-thumb-svg {
+	opacity: var(--opacity-thumbnail);
+	transition: opacity var(--vpk-dur-press) var(--vpk-ui-out);
+}
+body[data-vpk-layout="story"] .story-slide-caption { display: flex; margin-inline: var(--space-2); gap: var(--space-6); min-inline-size: 0; font: var(--type-slide-caption); }
+body[data-vpk-layout="story"] .story-slide-number { flex: 0 0 auto; color: var(--subtlest-text); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+body[data-vpk-layout="story"] .story-slide-title { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body[data-vpk-layout="story"] .story-slide-thumb:is(:focus-visible, [data-preview], [aria-current="step"]) .story-thumb-svg { opacity: 1; }
+body[data-vpk-layout="story"] .story-slide-thumb:focus-visible,
+body[data-vpk-layout="story"] .story-slide-thumb:focus-visible .story-thumb-svg { transition: none; }
+body[data-vpk-layout="story"] [data-story-navigation-motion="none"] :is(.story-slide-thumb, .story-slide-image .story-thumb-svg) { transition: none; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-slide-thumb:hover .story-thumb-svg { opacity: 1; }
+	body[data-vpk-layout="story"] .story-slide-thumb:hover { background: var(--neutral-hover); }
+}
+body[data-vpk-layout="story"] .story-slide-thumb[data-preview] { background: var(--neutral-preview); color: var(--neutral-ink); }
+body[data-vpk-layout="story"] .story-slide-thumb:enabled:active { background: var(--neutral-pressed); color: var(--neutral-ink); }
+body[data-vpk-layout="story"] .story-slide-thumb[aria-current="step"] { color: var(--ui-strong); background: var(--selected); }
+body[data-vpk-layout="story"] .story-slide-thumb[aria-current="step"] .story-slide-image {
+	box-shadow: 0 0 0 var(--stroke-focus) var(--ill-accent);
+}
+body[data-vpk-layout="story"] .story-slide-thumb[aria-current="step"] .story-slide-number { color: inherit; }
+body[data-vpk-layout="story"] .story-slide-thumb:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-2); }
+@media (prefers-reduced-motion: reduce) {
+	body[data-vpk-layout="story"] :is(.story-slide-thumb, .story-slide-image .story-thumb-svg) { transition: none; }
+}
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] .story-slide-item { flex-basis: 96px; }
+	body[data-vpk-layout="story"] #story-player-controls[data-timeline-view="carousel"] .story-slide-carousel { padding-inline: var(--space-16); scroll-padding-inline: 16px; }
+}
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"] .story-dock-bar {
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto;
+	gap: var(--space-16);
+}
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"] .story-dock-transport { display: none; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"] .story-dock-ruler {
+	grid-column: 1;
+	grid-row: 1;
+	block-size: var(--target-reader);
+	padding: 0 var(--space-8);
+}
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"] .story-timeline-mark { align-items: flex-end; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"] .story-timeline-tick { transform-origin: 50% 100%; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"] .story-timeline-ruler { inline-size: min(100%, var(--story-page-span, 221px)); margin-inline: auto; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-timeline-view="carousel"] .story-dock-actions {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+/* The top controls and bottom actions sit outside the centred chapter ruler. */
+@media (min-width: 761px) {
+	body[data-vpk-layout="story"] {
+		--story-bar-height: 0px;
+		--story-top: 0px;
+		--story-tool-size: 44px;
+	}
+	body[data-vpk-layout="story"] .story-bar {
+		position: fixed;
+		inset-block-start: var(--story-tool-inset);
+		inset-inline-end: var(--story-tool-inset);
+		z-index: 56;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-2);
+		inline-size: var(--target-reader);
+		min-block-size: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+	body[data-vpk-layout="story"] .story-bar :is(.story-modes, .story-tools) { flex-direction: column; align-items: center; gap: var(--space-2); justify-self: auto; }
+	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: var(--space-6); padding-block-start: var(--space-6); border-block-start: var(--stroke-rule) solid var(--rule); }
+}
+/* Short windows: the tools column keeps the tick centre line and the modes sit in a second column to its left, so the
+   stack never eats the rail's height. Down to 701 px the one column still leaves the page rail its height, and keeps the
+   rail lane 80 px wide, which the figure's fit at 1248 px counts on (story-layout.css). */
+@media (min-width: 761px) and (max-height: 700px) {
+	body[data-vpk-layout="story"] .story-bar { flex-direction: row-reverse; align-items: flex-start; inline-size: auto; }
+	body[data-vpk-layout="story"] .story-bar .story-tools { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; margin-inline-start: var(--space-6); padding-inline-start: var(--space-6); border-inline-start: var(--stroke-rule) solid var(--rule); }
+}
+body[data-vpk-layout="story"] .story-chapter-trigger,
+body[data-vpk-layout="story"] .story-rail-tools :is(.vpk-theme-toggle, .story-doc-action),
+body[data-vpk-layout="story"] .story-bar :is(.story-modes button, .story-doc-action, .story-tools .vpk-theme-toggle) {
+	inline-size: var(--story-tool-size, 44px);
+	block-size: var(--story-tool-size, 44px);
+	min-inline-size: 0;
+	min-block-size: 0;
+	padding: 0;
+	border-radius: var(--radius-circle);
+}
+/* Same box and glyph as the rail's theme button (44px, 15px icon), so the stack and the ticks read as one column. */
+body[data-vpk-layout="story"] .story-bar :is(.story-modes button, .story-doc-action, .vpk-theme-toggle) svg { display: block; inline-size: 15px !important; block-size: 15px !important; }
+body[data-vpk-layout="story"] .story-bar .story-doc-action[aria-expanded="true"] { background: var(--neutral-selected); color: var(--neutral-ink); }
+
+/* Anchored hover tips share the reader's entrance/exit vocabulary; focus and adjacent tips settle immediately. */
+body[data-vpk-layout="story"] [data-tip] { position: relative; }
+body[data-vpk-layout="story"] [data-tip]::after {
+	content: attr(data-tip);
+	position: absolute;
+	inset-inline-end: calc(100% + 4px);
+	inset-block-start: 50%;
+	z-index: 200;
+	inline-size: max-content;
+	max-inline-size: 320px;
+	padding: var(--space-6) var(--space-12);
+	border-radius: var(--radius-tooltip);
+	background: var(--neutral-solid);
+	color: var(--neutral-on-solid);
+	font: var(--type-tooltip);
+	pointer-events: none;
+	opacity: 0;
+	translate: 8px -50%;
+	transition: opacity var(--vpk-dur-slide-out) var(--vpk-ui-out), translate var(--vpk-dur-slide-out) var(--vpk-ui-out);
+}
+body[data-vpk-layout="story"] [data-tip]:is(:focus-visible, :has(:focus-visible))::after {
+	opacity: 1;
+	translate: 0 -50%;
+	transition: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] [data-tip]:hover::after { opacity: 1; translate: 0 -50%; transition: opacity var(--vpk-dur-pop) var(--vpk-ui-out), translate var(--vpk-dur-pop) var(--vpk-ui-out); }
+	body[data-vpk-layout="story"] [data-tip][data-tip-immediate="true"]:hover::after { transition: none; }
+}
+/* A horizontal dock (Video) is a row of controls beside the timeline: its tips open above (side top slides in from
+   8px below), so they never cover the neighbouring controls or the timeline. The transport's tips start at their
+   button and the trailing actions' tips end at theirs, so neither runs off the screen edge the dock can sit against. */
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]::after { inset-inline-start: 0; inset-inline-end: auto; inset-block-start: auto; inset-block-end: calc(100% + 6px); translate: 0 8px; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-actions [data-tip]::after { inset-inline-start: auto; inset-inline-end: 0; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]:is(:focus-visible, :has(:focus-visible))::after { translate: 0 0; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]:hover::after { translate: 0 0; }
+}
+@media (max-width: 760px) {
+	/* The controls are a top row on small screens: the tooltip opens below (side bottom slides in from 8px above). */
+	body[data-vpk-layout="story"] .story-bar [data-tip]::after { inset-inline-end: auto; inset-inline-start: 50%; inset-block-start: calc(100% + 4px); translate: -50% -8px; }
+	body[data-vpk-layout="story"] .story-bar .story-tools [data-tip]::after { inset-inline-start: auto; inset-inline-end: 0; translate: 0 -8px; }
+	body[data-vpk-layout="story"] .story-bar [data-tip]:is(:focus-visible, :has(:focus-visible))::after { translate: -50% 0; }
+	body[data-vpk-layout="story"] .story-bar .story-tools [data-tip]:is(:focus-visible, :has(:focus-visible))::after { translate: 0 0; }
+}
+@media (max-width: 760px) and (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-bar [data-tip]:hover::after { translate: -50% 0; }
+	body[data-vpk-layout="story"] .story-bar .story-tools [data-tip]:hover::after { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	body[data-vpk-layout="story"] [data-tip]::after { transition: none !important; }
+	body[data-vpk-layout="story"] :is([data-orientation="horizontal"], [data-orientation="horizontal"][data-popup-side="below"]) .story-context-surface { transform: none; }
+}
+@media print { body[data-vpk-layout="story"] [data-tip]::after { display: none; } }
+
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] { --story-bar-height: 53px; --story-top: var(--story-bar-height); }
+	body[data-vpk-layout="story"] .story-bar { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); }
+	body[data-vpk-layout="story"] .story-bar :is(.story-modes, .story-tools) { flex-direction: row; gap: var(--space-2); }
+	body[data-vpk-layout="story"] .story-bar .story-rail-tools { position: static; inline-size: auto; }
+	body[data-vpk-layout="story"] .story-layout:fullscreen .story-rail-tools { inset: 4px var(--story-gutter) auto auto; flex-direction: row; inline-size: auto; }
+}
+
 /* The gallery landing's cover (gallery-cover.mjs), set to the Butter story cover's measures in design.md. */
 .gallery-cover {
 	--cover-width: 720px;
 	--cover-gap: round(nearest, clamp(28px, 8svh - 44px, 56px), var(--space-2));
-	display: grid;
-	align-content: center;
-	min-height: 100svh;
-	padding: round(nearest, clamp(var(--space-40), 6svh, var(--space-80)), var(--space-2)) var(--space-24);
-}
-.cover-overview {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--cover-gap);
 	inline-size: 100%;
 	max-inline-size: 960px;
 	margin-inline: auto;
+	padding-block-start: round(nearest, clamp(var(--space-40), 6svh, var(--space-80)), var(--space-2));
 }
 .cover-intro {
 	display: flex;
@@ -1780,17 +2577,6 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	fill-opacity: .36;
 }
 .cover-mark-fill { fill: var(--face); stroke: var(--rim); stroke-width: var(--stroke-fine); }
-.cover-index {
-	--cover-index-inset: var(--space-10);
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	align-items: start;
-	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
-	row-gap: var(--space-32);
-	min-inline-size: 0;
-	margin-block-start: round(nearest, clamp(var(--space-20), 4svh - var(--space-12), var(--space-48)), var(--space-2));
-	font-family: var(--font-body);
-}
 .cover-index-group {
 	display: block;
 	min-inline-size: 0;
@@ -1833,17 +2619,70 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	outline-offset: var(--space-4);
 }
 @media (max-width: 760px) {
-	.gallery-cover { padding-inline: var(--space-16); }
 	.cover-kicker { gap: var(--space-16); font-size: var(--size-control); }
 	.cover-title { font-size: var(--size-cover); line-height: var(--line-48); }
-	.cover-index { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
 	.cover-grid { gap: var(--space-8); }
 	.cover-picture svg { height: 96px; }
 }
+
+/* The one index of the library: every group a ruled index group, flowing in two balanced columns at the cover's width. */
+.gallery-contents {
+	--cover-index-inset: var(--space-10);
+	column-count: 2;
+	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
+	max-inline-size: 960px;
+	margin: round(nearest, clamp(var(--space-40), 6svh, var(--space-64)), var(--space-2)) auto 0;
+	padding-block-end: var(--space-70);
+	font-family: var(--font-body);
+}
+.gallery-contents .gallery-section {
+	break-inside: avoid;
+	margin-block-end: var(--space-32);
+	scroll-margin-block-start: var(--space-40);
+}
+@media (max-width: 760px) {
+	.gallery-contents { column-count: 1; }
+}
+
+/* The story page's reading dock (story-timeline.css) on the landing: the rail and its tools sit in the right lane, which
+   the page keeps clear on both sides so the cover stays centred. The rules story-layout.css gives the dock's tools come
+   with it; the rest of that sheet styles story markup the landing does not have. */
+body[data-vpk-layout="story"] { --story-gutter: round(nearest, clamp(20px, 3.5vw, 56px), var(--space-2)); }
+body[data-vpk-layout="story"] #content.gallery-landing {
+	display: block;
+	padding-inline: calc(var(--story-gutter) + var(--story-dock-reserve));
+}
+body[data-vpk-layout="story"] .gallery-landing .story-bar { display: contents; }
+body[data-vpk-layout="story"] .story-tools { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle {
+	position: static !important;
+	inset: auto !important;
+	z-index: auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--muted-text);
+	box-shadow: none;
+	backdrop-filter: none;
+	cursor: pointer;
+}
+body[data-vpk-layout="story"] .story-tools :is(.vpk-theme-toggle__label, .vpk-theme-toggle__state) { display: none; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle:hover { background: var(--neutral-hover); color: var(--neutral-ink); }
+}
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] #content.gallery-landing { padding-inline: var(--space-16); }
+	body[data-vpk-layout="story"] .gallery-landing #story-player-controls { display: none; }
+}
 @media print {
-	.gallery-cover { min-height: 0; }
+	body[data-vpk-layout="story"] .gallery-landing :is(#story-player-controls, .story-chapter-picker, .story-rail-tools) { display: none !important; }
 }
 
 
@@ -2005,32 +2844,6 @@ main.gallery-landing {
 	padding: 0 0 var(--space-70);
 }
 
-/* The section lists share the cover index's groups and rows, flowed in two balanced columns at its width. */
-.gallery-landing .gallery-contents {
-	column-count: 2;
-	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
-	margin: var(--space-48) auto 0;
-	max-width: 960px;
-	padding-inline: var(--space-24);
-	font-family: var(--font-body);
-}
-
-.gallery-contents .gallery-section {
-	break-inside: avoid;
-	margin-bottom: var(--space-48);
-}
-
-.gallery-contents .gallery-section:last-child {
-	margin-bottom: 0;
-}
-
-@media (max-width: 760px) {
-	.gallery-landing .gallery-contents {
-		column-count: 1;
-		padding-inline: var(--space-16);
-	}
-}
-
 .module-index__title {
 	font: var(--type-gallery-title);
 	color: var(--headline);
@@ -2084,287 +2897,167 @@ main.gallery-landing {
 		grid-template-columns: 1fr;
 	}
 }
-
-/* vpk presentation mode */
-@media screen {
-	.docnav-controls {
-		align-items: center;
-		backdrop-filter: blur(10px);
-		background: var(--vpk-control-surface);
-		border: var(--stroke-rule) solid var(--vpk-control-border);
-		border-radius: var(--radius-round);
-		bottom: 24px;
-		box-shadow: none;
-		display: flex;
-		font-family: var(--font-mono);
-		gap: var(--space-4);
-		letter-spacing: 0;
-		padding: var(--space-4);
-		position: fixed;
-		right: var(--vpk-pager-right, 24px);
-		/* Above the scroll fade, below the lightbox overlay. */
-		z-index: 2147483001;
-	}
-
-	.docnav-controls button {
-		align-items: center;
-		background: transparent;
-		border: var(--stroke-rule) solid var(--vpk-control-border);
-		border-radius: var(--radius-round);
-		color: var(--vpk-control-text);
-		cursor: pointer;
-		display: flex;
-		font-family: var(--font-mono);
-		font-size: var(--size-lead);
-		height: 24px;
-		justify-content: center;
-		line-height: var(--leading-flat);
-		padding: 0;
-		width: 24px;
-	}
-
-	.docnav-controls button svg {
-		display: block;
-	}
-
-	.docnav-controls button:hover,
-	.docnav-controls button:focus-visible {
-		background: var(--vpk-control-surface-hover);
-		color: var(--vpk-control-text-strong);
-		outline: none;
-	}
-
-	.docnav-controls button:disabled {
-		cursor: default;
-		opacity: var(--opacity-faint);
-	}
-
-	.docnav-counter {
-		color: var(--vpk-control-text);
-		font-family: var(--font-mono);
-		font-size: var(--size-caption);
-		font-variant-numeric: tabular-nums;
-		min-width: 40px;
-		text-align: center;
-	}
-
-	.vpk-nav-next-wrap {
-		align-items: center;
-		display: grid;
-		height: 24px;
-		justify-items: center;
-		position: relative;
-		width: 24px;
-	}
-
-	.vpk-nav-next-wrap button {
-		position: relative;
-		z-index: 1;
-	}
-
-	.vpk-nav-progress {
-		inset: 0;
-		pointer-events: none;
-		position: absolute;
-		transform: rotate(-90deg);
-		z-index: 2;
-	}
-
-	.vpk-nav-progress__arc {
-		fill: none;
-		stroke: var(--ink);
-		stroke-dasharray: var(--vpk-progress-circumference, 72.26);
-		stroke-dashoffset: var(--vpk-progress-offset, 72.26);
-		stroke-linecap: round;
-		stroke-width: var(--stroke-rule);
-		opacity: 0;
-		transition: stroke-dashoffset var(--vpk-dur-fast) var(--vpk-ui-move);
-	}
-
-	body[data-vpk-docnav] main > section {
-		scroll-margin-top: 32px;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.vpk-nav-progress__arc {
-		transition: none !important;
-	}
-}
-
-@media print {
-	.docnav-controls {
-		display: none !important;
-	}
-
-	body[data-vpk-docnav] main > section {
-		animation: none !important;
-		transition: none !important;
-		transform: none !important;
-		opacity: 1 !important;
-		filter: none !important;
-	}
-}
 </style>
 </head>
-<body data-vpk-motion="document" data-vpk-chrome="catalog" data-vpk-docnav="true">
+<body data-vpk-motion="document" data-vpk-chrome="catalog" data-vpk-docnav="off" data-vpk-layout="story">
 <div class="container">
 	<div class="site-container">
-		<main class="gallery-landing" aria-labelledby="gallery-title">
-			<header class="gallery-cover">
-	<div class="cover-overview">
-		<div class="cover-intro">
-			<p class="cover-kicker"><span>vpk-html</span></p>
-			<p class="cover-label">Story design library</p>
-			<h1 class="cover-title" id="gallery-title">Stories and assets</h1>
-		</div>
-		<div class="cover-grid" aria-hidden="true">
-			<div class="cover-tile"><div class="cover-picture"><svg viewBox="-136 -100 272 184" aria-hidden="true"><g transform="translate(-44 22)"><path class="cover-side" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 10.6L122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6Z"/><path class="cover-shade-0" d="M122.2 12.4L121.1 14.1L121.1 9.2L122.2 7.5ZM121.1 14.1L119 15.5L119 10.6L121.1 9.2ZM119 15.5L31 59.5L31 54.6L119 10.6ZM31 59.5L28.1 60.5L28.1 55.6L31 54.6Z"/><path class="cover-shade-1" d="M28.1 60.5L24.8 61.1L24.8 56.2L28.1 55.6ZM24.8 61.1L21.2 61.1L21.2 56.2L24.8 56.2Z"/><path class="cover-shade-2" d="M21.2 61.1L17.9 60.5L17.9 55.6L21.2 56.2Z"/><path class="cover-shade-3" d="M17.9 60.5L15 59.5L15 54.6L17.9 55.6ZM15 59.5L-119 -7.5L-119 -12.4L15 54.6ZM-119 -7.5L-121.1 -8.9L-121.1 -13.8L-119 -12.4ZM-121.1 -8.9L-122.2 -10.6L-122.2 -15.5L-121.1 -13.8Z"/><path class="cover-face" d="M119 2.6L121.1 4L122.2 5.7L122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4Z"/><path class="cover-edge" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 7.5M122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6M122.2 7.5L122.2 12.4M-122.2 -15.5L-122.2 -10.6M122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5"/><g transform="matrix(1 0.5 -1 0.5 0 -4.899)"></g></g><g transform="translate(-22 11)"><path class="cover-side" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 10.6L122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6Z"/><path class="cover-shade-0" d="M122.2 12.4L121.1 14.1L121.1 9.2L122.2 7.5ZM121.1 14.1L119 15.5L119 10.6L121.1 9.2ZM119 15.5L31 59.5L31 54.6L119 10.6ZM31 59.5L28.1 60.5L28.1 55.6L31 54.6Z"/><path class="cover-shade-1" d="M28.1 60.5L24.8 61.1L24.8 56.2L28.1 55.6ZM24.8 61.1L21.2 61.1L21.2 56.2L24.8 56.2Z"/><path class="cover-shade-2" d="M21.2 61.1L17.9 60.5L17.9 55.6L21.2 56.2Z"/><path class="cover-shade-3" d="M17.9 60.5L15 59.5L15 54.6L17.9 55.6ZM15 59.5L-119 -7.5L-119 -12.4L15 54.6ZM-119 -7.5L-121.1 -8.9L-121.1 -13.8L-119 -12.4ZM-121.1 -8.9L-122.2 -10.6L-122.2 -15.5L-121.1 -13.8Z"/><path class="cover-face" d="M119 2.6L121.1 4L122.2 5.7L122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4Z"/><path class="cover-edge" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 7.5M122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6M122.2 7.5L122.2 12.4M-122.2 -15.5L-122.2 -10.6M122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5"/><g transform="matrix(1 0.5 -1 0.5 0 -4.899)"></g></g><g transform="translate(0 0)"><path class="cover-side" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 10.6L122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6Z"/><path class="cover-shade-0" d="M122.2 12.4L121.1 14.1L121.1 9.2L122.2 7.5ZM121.1 14.1L119 15.5L119 10.6L121.1 9.2ZM119 15.5L31 59.5L31 54.6L119 10.6ZM31 59.5L28.1 60.5L28.1 55.6L31 54.6Z"/><path class="cover-shade-1" d="M28.1 60.5L24.8 61.1L24.8 56.2L28.1 55.6ZM24.8 61.1L21.2 61.1L21.2 56.2L24.8 56.2Z"/><path class="cover-shade-2" d="M21.2 61.1L17.9 60.5L17.9 55.6L21.2 56.2Z"/><path class="cover-shade-3" d="M17.9 60.5L15 59.5L15 54.6L17.9 55.6ZM15 59.5L-119 -7.5L-119 -12.4L15 54.6ZM-119 -7.5L-121.1 -8.9L-121.1 -13.8L-119 -12.4ZM-121.1 -8.9L-122.2 -10.6L-122.2 -15.5L-121.1 -13.8Z"/><path class="cover-face" d="M119 2.6L121.1 4L122.2 5.7L122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4Z"/><path class="cover-edge" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 7.5M122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6M122.2 7.5L122.2 12.4M-122.2 -15.5L-122.2 -10.6M122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5"/><g transform="matrix(1 0.5 -1 0.5 0 -4.899)"><rect x="-6" y="-30" width="64" height="6" rx="3" class="cover-rule"/><rect x="-6" y="-14" width="48" height="6" rx="3" class="cover-rule"/><rect x="-6" y="2" width="56" height="6" rx="3" class="cover-rule"/><rect x="-6" y="18" width="40" height="6" rx="3" class="cover-rule"/><g transform="translate(0 0)" class="cover-accent"><rect x="-62" y="-34" width="46" height="68" rx="6" class="cover-mark-fill"/></g></g></g></svg></div></div>
-			<div class="cover-tile"><div class="cover-picture"><svg viewBox="-104 -168 208 248" aria-hidden="true"><g transform="translate(0 0)"><path class="cover-side" d="M-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3Z"/><path class="cover-shade-0" d="M112.8 1.3L111.1 3.9L111.1 -5.9L112.8 -8.5ZM111.1 3.9L108 6L108 -3.8L111.1 -5.9ZM108 6L12 54L12 44.2L108 -3.8ZM12 54L7.7 55.6L7.7 45.8L12 44.2Z"/><path class="cover-shade-1" d="M7.7 55.6L2.7 56.4L2.7 46.6L7.7 45.8Z"/><path class="cover-shade-2" d="M2.7 56.4L-2.7 56.4L-2.7 46.6L2.7 46.6ZM-2.7 56.4L-7.7 55.6L-7.7 45.8L-2.7 46.6Z"/><path class="cover-shade-3" d="M-7.7 55.6L-12 54L-12 44.2L-7.7 45.8ZM-12 54L-108 6L-108 -3.8L-12 44.2ZM-108 6L-111.1 3.9L-111.1 -5.9L-108 -3.8ZM-111.1 3.9L-112.8 1.3L-112.8 -8.5L-111.1 -5.9Z"/><path class="cover-face" d="M108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8Z"/><path class="cover-edge" d="M-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5M112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3M112.8 -8.5L112.8 1.3M-112.8 -8.5L-112.8 1.3M112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5"/><g transform="matrix(1 0.5 -1 0.5 0 -9.798)"></g></g><g transform="translate(0 -44)" class="cover-accent"><path class="cover-side" d="M-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3Z"/><path class="cover-shade-0" d="M112.8 1.3L111.1 3.9L111.1 -5.9L112.8 -8.5ZM111.1 3.9L108 6L108 -3.8L111.1 -5.9ZM108 6L12 54L12 44.2L108 -3.8ZM12 54L7.7 55.6L7.7 45.8L12 44.2Z"/><path class="cover-shade-1" d="M7.7 55.6L2.7 56.4L2.7 46.6L7.7 45.8Z"/><path class="cover-shade-2" d="M2.7 56.4L-2.7 56.4L-2.7 46.6L2.7 46.6ZM-2.7 56.4L-7.7 55.6L-7.7 45.8L-2.7 46.6Z"/><path class="cover-shade-3" d="M-7.7 55.6L-12 54L-12 44.2L-7.7 45.8ZM-12 54L-108 6L-108 -3.8L-12 44.2ZM-108 6L-111.1 3.9L-111.1 -5.9L-108 -3.8ZM-111.1 3.9L-112.8 1.3L-112.8 -8.5L-111.1 -5.9Z"/><path class="cover-face" d="M108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8Z"/><path class="cover-edge" d="M-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5M112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3M112.8 -8.5L112.8 1.3M-112.8 -8.5L-112.8 1.3M112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5"/><g transform="matrix(1 0.5 -1 0.5 0 -9.798)"></g></g><g transform="translate(0 -88)"><path class="cover-side" d="M-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3Z"/><path class="cover-shade-0" d="M112.8 1.3L111.1 3.9L111.1 -5.9L112.8 -8.5ZM111.1 3.9L108 6L108 -3.8L111.1 -5.9ZM108 6L12 54L12 44.2L108 -3.8ZM12 54L7.7 55.6L7.7 45.8L12 44.2Z"/><path class="cover-shade-1" d="M7.7 55.6L2.7 56.4L2.7 46.6L7.7 45.8Z"/><path class="cover-shade-2" d="M2.7 56.4L-2.7 56.4L-2.7 46.6L2.7 46.6ZM-2.7 56.4L-7.7 55.6L-7.7 45.8L-2.7 46.6Z"/><path class="cover-shade-3" d="M-7.7 55.6L-12 54L-12 44.2L-7.7 45.8ZM-12 54L-108 6L-108 -3.8L-12 44.2ZM-108 6L-111.1 3.9L-111.1 -5.9L-108 -3.8ZM-111.1 3.9L-112.8 1.3L-112.8 -8.5L-111.1 -5.9Z"/><path class="cover-face" d="M108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8Z"/><path class="cover-edge" d="M-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5M112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3M112.8 -8.5L112.8 1.3M-112.8 -8.5L-112.8 1.3M112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5"/><g transform="matrix(1 0.5 -1 0.5 0 -9.798)"><rect x="-36" y="-36" width="32" height="32" rx="6" class="cover-stroke"/><rect x="4" y="-36" width="32" height="32" rx="6" class="cover-stroke"/><rect x="-36" y="4" width="32" height="32" rx="6" class="cover-stroke"/><rect x="4" y="4" width="32" height="32" rx="6" class="cover-stroke"/></g></g></svg></div></div>
-			<div class="cover-tile"><div class="cover-picture"><svg viewBox="-148 -108 296 204" aria-hidden="true"><path class="cover-branch" d="M0-43V-14L-90 31V48M0-14L90 31V48"/><path class="cover-connect" d="M0-43V-14L90 31V48"/><g transform="translate(0 -52)"><path class="cover-side" d="M-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5L-59.6 -5.5Z"/><path class="cover-shade-0" d="M59.6 5.5L58.3 7.4L58.3 -3.6L59.6 -5.5ZM58.3 7.4L56 9L56 -2L58.3 -3.6ZM56 9L18 28L18 17L56 -2ZM18 28L14.8 29.2L14.8 18.1L18 17Z"/><path class="cover-shade-1" d="M14.8 29.2L11 29.8L11 18.8L14.8 18.1Z"/><path class="cover-shade-2" d="M11 29.8L7 29.8L7 18.8L11 18.8ZM7 29.8L3.2 29.2L3.2 18.1L7 18.8Z"/><path class="cover-shade-3" d="M3.2 29.2L0 28L0 17L3.2 18.1ZM0 28L-56 0L-56 -11L0 17ZM-56 0L-58.3 -1.6L-58.3 -12.6L-56 -11ZM-58.3 -1.6L-59.6 -3.5L-59.6 -14.5L-58.3 -12.6Z"/><path class="cover-face" d="M56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39Z"/><path class="cover-edge" d="M-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5M59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5M59.6 -5.5L59.6 5.5M-59.6 -14.5L-59.6 -3.5M59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5"/><g transform="matrix(1 0.5 -1 0.5 0 -11.023)"><rect x="-10" y="-10" width="20" height="20" rx="4" class="cover-stroke"/></g></g><g transform="translate(-90 52)"><path class="cover-side" d="M-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5L-59.6 -5.5Z"/><path class="cover-shade-0" d="M59.6 5.5L58.3 7.4L58.3 -3.6L59.6 -5.5ZM58.3 7.4L56 9L56 -2L58.3 -3.6ZM56 9L18 28L18 17L56 -2ZM18 28L14.8 29.2L14.8 18.1L18 17Z"/><path class="cover-shade-1" d="M14.8 29.2L11 29.8L11 18.8L14.8 18.1Z"/><path class="cover-shade-2" d="M11 29.8L7 29.8L7 18.8L11 18.8ZM7 29.8L3.2 29.2L3.2 18.1L7 18.8Z"/><path class="cover-shade-3" d="M3.2 29.2L0 28L0 17L3.2 18.1ZM0 28L-56 0L-56 -11L0 17ZM-56 0L-58.3 -1.6L-58.3 -12.6L-56 -11ZM-58.3 -1.6L-59.6 -3.5L-59.6 -14.5L-58.3 -12.6Z"/><path class="cover-face" d="M56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39Z"/><path class="cover-edge" d="M-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5M59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5M59.6 -5.5L59.6 5.5M-59.6 -14.5L-59.6 -3.5M59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5"/><g transform="matrix(1 0.5 -1 0.5 0 -11.023)"><rect x="-10" y="-10" width="20" height="20" rx="4" class="cover-stroke"/></g></g><g transform="translate(90 52)" class="cover-accent"><path class="cover-side" d="M-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5L-59.6 -5.5Z"/><path class="cover-shade-0" d="M59.6 5.5L58.3 7.4L58.3 -3.6L59.6 -5.5ZM58.3 7.4L56 9L56 -2L58.3 -3.6ZM56 9L18 28L18 17L56 -2ZM18 28L14.8 29.2L14.8 18.1L18 17Z"/><path class="cover-shade-1" d="M14.8 29.2L11 29.8L11 18.8L14.8 18.1Z"/><path class="cover-shade-2" d="M11 29.8L7 29.8L7 18.8L11 18.8ZM7 29.8L3.2 29.2L3.2 18.1L7 18.8Z"/><path class="cover-shade-3" d="M3.2 29.2L0 28L0 17L3.2 18.1ZM0 28L-56 0L-56 -11L0 17ZM-56 0L-58.3 -1.6L-58.3 -12.6L-56 -11ZM-58.3 -1.6L-59.6 -3.5L-59.6 -14.5L-58.3 -12.6Z"/><path class="cover-face" d="M56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39Z"/><path class="cover-edge" d="M-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5M59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5M59.6 -5.5L59.6 5.5M-59.6 -14.5L-59.6 -3.5M59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5"/><g transform="matrix(1 0.5 -1 0.5 0 -11.023)"><rect x="-10" y="-10" width="20" height="20" rx="4" class="cover-stroke"/></g></g></svg></div></div>
-			<div class="cover-tile"><div class="cover-picture"><svg viewBox="-150 -176 300 252" aria-hidden="true"><path class="cover-side" d="M-148.8 -40.7L-147.1 -43.2L-144 -45.3L-76 -79.3L-71.7 -80.9L-66.7 -81.7L-61.3 -81.7L-56.3 -80.9L-52 -79.3L144 18.7L147.1 20.8L148.8 23.3L148.8 26L148.8 33.3L147.1 35.9L144 38L76 72L71.7 73.6L66.7 74.4L61.3 74.4L56.3 73.6L52 72L-144 -26L-147.1 -28.1L-148.8 -30.7L-148.8 -33.3Z"/><path class="cover-shade-0" d="M148.8 33.3L147.1 35.9L147.1 28.5L148.8 26ZM147.1 35.9L144 38L144 30.7L147.1 28.5ZM144 38L76 72L76 64.7L144 30.7ZM76 72L71.7 73.6L71.7 66.2L76 64.7Z"/><path class="cover-shade-1" d="M71.7 73.6L66.7 74.4L66.7 67L71.7 66.2Z"/><path class="cover-shade-2" d="M66.7 74.4L61.3 74.4L61.3 67L66.7 67ZM61.3 74.4L56.3 73.6L56.3 66.2L61.3 67Z"/><path class="cover-shade-3" d="M56.3 73.6L52 72L52 64.7L56.3 66.2ZM52 72L-144 -26L-144 -33.3L52 64.7ZM-144 -26L-147.1 -28.1L-147.1 -35.5L-144 -33.3ZM-147.1 -28.1L-148.8 -30.7L-148.8 -38L-147.1 -35.5Z"/><path class="cover-face" d="M144 18.7L147.1 20.8L148.8 23.3L148.8 26L147.1 28.5L144 30.7L76 64.7L71.7 66.2L66.7 67L61.3 67L56.3 66.2L52 64.7L-144 -33.3L-147.1 -35.5L-148.8 -38L-148.8 -40.7L-147.1 -43.2L-144 -45.3L-76 -79.3L-71.7 -80.9L-66.7 -81.7L-61.3 -81.7L-56.3 -80.9L-52 -79.3Z"/><path class="cover-edge" d="M-148.8 -38L-148.8 -40.7L-147.1 -43.2L-144 -45.3L-76 -79.3L-71.7 -80.9L-66.7 -81.7L-61.3 -81.7L-56.3 -80.9L-52 -79.3L144 18.7L147.1 20.8L148.8 23.3L148.8 26M148.8 33.3L147.1 35.9L144 38L76 72L71.7 73.6L66.7 74.4L61.3 74.4L56.3 73.6L52 72L-144 -26L-147.1 -28.1L-148.8 -30.7M148.8 26L148.8 33.3M-148.8 -38L-148.8 -30.7M148.8 26L147.1 28.5L144 30.7L76 64.7L71.7 66.2L66.7 67L61.3 67L56.3 66.2L52 64.7L-144 -33.3L-147.1 -35.5L-148.8 -38"/><g transform="translate(0 0)"><path class="cover-side" d="M-95.6 -86.9L-95 -87.7L-94 -88.4L-74 -98.4L-72.6 -99L-70.9 -99.2L-69.1 -99.2L-67.4 -99L-66 -98.4L-46 -88.4L-45 -87.7L-44.4 -86.9L-44.4 -42.8L-44.4 -41.9L-45 -41.1L-46 -40.3L-66 -30.3L-67.4 -29.8L-69.1 -29.6L-70.9 -29.6L-72.6 -29.8L-74 -30.3L-94 -40.3L-95 -41.1L-95.6 -41.9Z"/><path class="cover-shade-0" d="M-44.4 -41.9L-45 -41.1L-45 -85.2L-44.4 -86ZM-45 -41.1L-46 -40.3L-46 -84.4L-45 -85.2ZM-46 -40.3L-66 -30.3L-66 -74.4L-46 -84.4ZM-66 -30.3L-67.4 -29.8L-67.4 -73.9L-66 -74.4Z"/><path class="cover-shade-1" d="M-67.4 -29.8L-69.1 -29.6L-69.1 -73.6L-67.4 -73.9ZM-69.1 -29.6L-70.9 -29.6L-70.9 -73.6L-69.1 -73.6Z"/><path class="cover-shade-2" d="M-70.9 -29.6L-72.6 -29.8L-72.6 -73.9L-70.9 -73.6Z"/><path class="cover-shade-3" d="M-72.6 -29.8L-74 -30.3L-74 -74.4L-72.6 -73.9ZM-74 -30.3L-94 -40.3L-94 -84.4L-74 -74.4ZM-94 -40.3L-95 -41.1L-95 -85.2L-94 -84.4ZM-95 -41.1L-95.6 -41.9L-95.6 -86L-95 -85.2Z"/><path class="cover-face" d="M-46 -88.4L-45 -87.7L-44.4 -86.9L-44.4 -86L-45 -85.2L-46 -84.4L-66 -74.4L-67.4 -73.9L-69.1 -73.6L-70.9 -73.6L-72.6 -73.9L-74 -74.4L-94 -84.4L-95 -85.2L-95.6 -86L-95.6 -86.9L-95 -87.7L-94 -88.4L-74 -98.4L-72.6 -99L-70.9 -99.2L-69.1 -99.2L-67.4 -99L-66 -98.4Z"/><path class="cover-edge" d="M-95.6 -86L-95.6 -86.9L-95 -87.7L-94 -88.4L-74 -98.4L-72.6 -99L-70.9 -99.2L-69.1 -99.2L-67.4 -99L-66 -98.4L-46 -88.4L-45 -87.7L-44.4 -86.9L-44.4 -86M-44.4 -41.9L-45 -41.1L-46 -40.3L-66 -30.3L-67.4 -29.8L-69.1 -29.6L-70.9 -29.6L-72.6 -29.8L-74 -30.3L-94 -40.3L-95 -41.1L-95.6 -41.9M-44.4 -86L-44.4 -41.9M-95.6 -86L-95.6 -41.9M-44.4 -86L-45 -85.2L-46 -84.4L-66 -74.4L-67.4 -73.9L-69.1 -73.6L-70.9 -73.6L-72.6 -73.9L-74 -74.4L-94 -84.4L-95 -85.2L-95.6 -86"/></g><g transform="translate(0 0)"><path class="cover-side" d="M-47.6 -92.3L-47 -93.1L-46 -93.8L-26 -103.8L-24.6 -104.4L-22.9 -104.6L-21.1 -104.6L-19.4 -104.4L-18 -103.8L2 -93.8L3 -93.1L3.6 -92.3L3.6 -17.9L3 -17.1L2 -16.3L-18 -6.3L-19.4 -5.8L-21.1 -5.6L-22.9 -5.6L-24.6 -5.8L-26 -6.3L-46 -16.3L-47 -17.1L-47.6 -17.9Z"/><path class="cover-shade-0" d="M3.6 -17.9L3 -17.1L3 -90.5L3.6 -91.4ZM3 -17.1L2 -16.3L2 -89.8L3 -90.5ZM2 -16.3L-18 -6.3L-18 -79.8L2 -89.8ZM-18 -6.3L-19.4 -5.8L-19.4 -79.3L-18 -79.8Z"/><path class="cover-shade-1" d="M-19.4 -5.8L-21.1 -5.6L-21.1 -79L-19.4 -79.3Z"/><path class="cover-shade-2" d="M-21.1 -5.6L-22.9 -5.6L-22.9 -79L-21.1 -79ZM-22.9 -5.6L-24.6 -5.8L-24.6 -79.3L-22.9 -79Z"/><path class="cover-shade-3" d="M-24.6 -5.8L-26 -6.3L-26 -79.8L-24.6 -79.3ZM-26 -6.3L-46 -16.3L-46 -89.8L-26 -79.8ZM-46 -16.3L-47 -17.1L-47 -90.5L-46 -89.8ZM-47 -17.1L-47.6 -17.9L-47.6 -91.4L-47 -90.5Z"/><path class="cover-face" d="M2 -93.8L3 -93.1L3.6 -92.3L3.6 -91.4L3 -90.5L2 -89.8L-18 -79.8L-19.4 -79.3L-21.1 -79L-22.9 -79L-24.6 -79.3L-26 -79.8L-46 -89.8L-47 -90.5L-47.6 -91.4L-47.6 -92.3L-47 -93.1L-46 -93.8L-26 -103.8L-24.6 -104.4L-22.9 -104.6L-21.1 -104.6L-19.4 -104.4L-18 -103.8Z"/><path class="cover-edge" d="M-47.6 -91.4L-47.6 -92.3L-47 -93.1L-46 -93.8L-26 -103.8L-24.6 -104.4L-22.9 -104.6L-21.1 -104.6L-19.4 -104.4L-18 -103.8L2 -93.8L3 -93.1L3.6 -92.3L3.6 -91.4M3.6 -17.9L3 -17.1L2 -16.3L-18 -6.3L-19.4 -5.8L-21.1 -5.6L-22.9 -5.6L-24.6 -5.8L-26 -6.3L-46 -16.3L-47 -17.1L-47.6 -17.9M3.6 -91.4L3.6 -17.9M-47.6 -91.4L-47.6 -17.9M3.6 -91.4L3 -90.5L2 -89.8L-18 -79.8L-19.4 -79.3L-21.1 -79L-22.9 -79L-24.6 -79.3L-26 -79.8L-46 -89.8L-47 -90.5L-47.6 -91.4"/></g><g transform="translate(0 0)"><path class="cover-side" d="M0.4 -53.6L1 -54.4L2 -55.1L22 -65.1L23.4 -65.7L25.1 -65.9L26.9 -65.9L28.6 -65.7L30 -65.1L50 -55.1L51 -54.4L51.6 -53.6L51.6 5.2L51.6 6.1L51 6.9L50 7.7L30 17.7L28.6 18.2L26.9 18.4L25.1 18.4L23.4 18.2L22 17.7L2 7.7L1 6.9L0.4 6.1L0.4 5.2Z"/><path class="cover-shade-0" d="M51.6 6.1L51 6.9L51 -51.9L51.6 -52.7ZM51 6.9L50 7.7L50 -51.1L51 -51.9ZM50 7.7L30 17.7L30 -41.1L50 -51.1ZM30 17.7L28.6 18.2L28.6 -40.6L30 -41.1Z"/><path class="cover-shade-1" d="M28.6 18.2L26.9 18.4L26.9 -40.3L28.6 -40.6ZM26.9 18.4L25.1 18.4L25.1 -40.3L26.9 -40.3Z"/><path class="cover-shade-2" d="M25.1 18.4L23.4 18.2L23.4 -40.6L25.1 -40.3Z"/><path class="cover-shade-3" d="M23.4 18.2L22 17.7L22 -41.1L23.4 -40.6ZM22 17.7L2 7.7L2 -51.1L22 -41.1ZM2 7.7L1 6.9L1 -51.9L2 -51.1ZM1 6.9L0.4 6.1L0.4 -52.7L1 -51.9Z"/><path class="cover-face" d="M50 -55.1L51 -54.4L51.6 -53.6L51.6 -52.7L51 -51.9L50 -51.1L30 -41.1L28.6 -40.6L26.9 -40.3L25.1 -40.3L23.4 -40.6L22 -41.1L2 -51.1L1 -51.9L0.4 -52.7L0.4 -53.6L1 -54.4L2 -55.1L22 -65.1L23.4 -65.7L25.1 -65.9L26.9 -65.9L28.6 -65.7L30 -65.1Z"/><path class="cover-edge" d="M0.4 -52.7L0.4 -53.6L1 -54.4L2 -55.1L22 -65.1L23.4 -65.7L25.1 -65.9L26.9 -65.9L28.6 -65.7L30 -65.1L50 -55.1L51 -54.4L51.6 -53.6L51.6 -52.7M51.6 6.1L51 6.9L50 7.7L30 17.7L28.6 18.2L26.9 18.4L25.1 18.4L23.4 18.2L22 17.7L2 7.7L1 6.9L0.4 6.1M51.6 -52.7L51.6 6.1M0.4 -52.7L0.4 6.1M51.6 -52.7L51 -51.9L50 -51.1L30 -41.1L28.6 -40.6L26.9 -40.3L25.1 -40.3L23.4 -40.6L22 -41.1L2 -51.1L1 -51.9L0.4 -52.7"/></g><g transform="translate(0 0)" class="cover-accent"><path class="cover-side" d="M48.4 -82.6L48.4 -83.5L49 -84.3L50 -85L70 -95L71.4 -95.5L73.1 -95.8L74.9 -95.8L76.6 -95.5L78 -95L98 -85L99 -84.3L99.6 -83.5L99.6 29.2L99.6 30.1L99 30.9L98 31.7L78 41.7L76.6 42.2L74.9 42.4L73.1 42.4L71.4 42.2L70 41.7L50 31.7L49 30.9L48.4 30.1Z"/><path class="cover-shade-0" d="M99.6 30.1L99 30.9L99 -81.7L99.6 -82.6ZM99 30.9L98 31.7L98 -81L99 -81.7ZM98 31.7L78 41.7L78 -71L98 -81ZM78 41.7L76.6 42.2L76.6 -70.5L78 -71Z"/><path class="cover-shade-1" d="M76.6 42.2L74.9 42.4L74.9 -70.2L76.6 -70.5ZM74.9 42.4L73.1 42.4L73.1 -70.2L74.9 -70.2Z"/><path class="cover-shade-2" d="M73.1 42.4L71.4 42.2L71.4 -70.5L73.1 -70.2Z"/><path class="cover-shade-3" d="M71.4 42.2L70 41.7L70 -71L71.4 -70.5ZM70 41.7L50 31.7L50 -81L70 -71ZM50 31.7L49 30.9L49 -81.7L50 -81ZM49 30.9L48.4 30.1L48.4 -82.6L49 -81.7Z"/><path class="cover-face" d="M98 -85L99 -84.3L99.6 -83.5L99.6 -82.6L99 -81.7L98 -81L78 -71L76.6 -70.5L74.9 -70.2L73.1 -70.2L71.4 -70.5L70 -71L50 -81L49 -81.7L48.4 -82.6L48.4 -83.5L49 -84.3L50 -85L70 -95L71.4 -95.5L73.1 -95.8L74.9 -95.8L76.6 -95.5L78 -95Z"/><path class="cover-edge" d="M48.4 -82.6L48.4 -83.5L49 -84.3L50 -85L70 -95L71.4 -95.5L73.1 -95.8L74.9 -95.8L76.6 -95.5L78 -95L98 -85L99 -84.3L99.6 -83.5L99.6 -82.6M99.6 30.1L99 30.9L98 31.7L78 41.7L76.6 42.2L74.9 42.4L73.1 42.4L71.4 42.2L70 41.7L50 31.7L49 30.9L48.4 30.1M99.6 -82.6L99.6 30.1M48.4 -82.6L48.4 30.1M99.6 -82.6L99 -81.7L98 -81L78 -71L76.6 -70.5L74.9 -70.2L73.1 -70.2L71.4 -70.5L70 -71L50 -81L49 -81.7L48.4 -82.6"/></g></svg></div></div>
-		</div>
-		<p class="cover-deck">Read example stories and find illustrations, diagrams and charts for your own work.</p>
-		<nav class="cover-index" aria-label="Contents">
-		<section class="cover-index-group" aria-labelledby="cover-group-read">
-			<h2 id="cover-group-read">I. Read</h2>
-			<a class="cover-index-link" href="foundations.html"><span class="cover-index-title">Foundations</span><span class="cover-folio">1</span></a>
-			<a class="cover-index-link" href="assets/examples/support-automation-review/support-automation-review.html"><span class="cover-index-title">Automation now does the routine work. People still own the handoffs.</span><span class="cover-folio">2.1</span></a>
-			<a class="cover-index-link" href="assets/examples/page-read-path/page-read-path.html"><span class="cover-index-title">How a published page reaches a reader</span><span class="cover-folio">2.2</span></a>
-			<a class="cover-index-link" href="local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html" data-gallery-local hidden><span class="cover-index-title">From Done to an endless wall.</span><span class="cover-folio">2.3</span></a>
-			<a class="cover-index-link" href="local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html" data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</span><span class="cover-folio">2.4</span></a>
-		</section>
-		<section class="cover-index-group" aria-labelledby="cover-group-assets">
-			<h2 id="cover-group-assets">II. Assets</h2>
-			<a class="cover-index-link" href="#illustrations"><span class="cover-index-title">Illustrations</span><span class="cover-folio">3</span></a>
-			<a class="cover-index-link" href="#diagrams"><span class="cover-index-title">Diagrams</span><span class="cover-folio">4</span></a>
-			<a class="cover-index-link" href="#charts-distribution"><span class="cover-index-title">Charts: distributions</span><span class="cover-folio">5</span></a>
-			<a class="cover-index-link" href="#charts-comparison"><span class="cover-index-title">Charts: comparison</span><span class="cover-folio">6</span></a>
-			<a class="cover-index-link" href="#charts-time-series"><span class="cover-index-title">Charts: time series</span><span class="cover-folio">7</span></a>
-			<a class="cover-index-link" href="#charts-parts-intensity"><span class="cover-index-title">Charts: parts and intensity</span><span class="cover-folio">8</span></a>
-			<a class="cover-index-link" href="#charts-relationships"><span class="cover-index-title">Charts: relationships</span><span class="cover-folio">9</span></a>
-		</section>
+		<main id="content" class="gallery-landing" tabindex="-1" data-vpk-story data-story-mode="page" aria-labelledby="gallery-title">
+			<nav class="story-bar" aria-label="Reading controls">
+		<div class="story-tools"><div data-story-theme data-tip="Theme"></div></div>
+	</nav>
+	<div class="story-chapter-picker" data-vpkh-no-lightbox>
+		<button type="button" class="story-chapter-trigger" popovertarget="story-chapters" aria-label="Contents" aria-controls="story-chapters" aria-expanded="false" data-tip="Contents"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M1 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v4.25h4.75V2.5zm5.75 0v4.75h4.75V3a.5.5 0 0 0-.5-.5zm4.75 6.25H8.75v4.75H13a.5.5 0 0 0 .5-.5zM7.25 13.5V8.75H2.5V13a.5.5 0 0 0 .5.5z" clip-rule="evenodd"/></svg></button>
+		<nav id="story-chapters" popover="auto" aria-label="Gallery index">
+			<div class="story-chapter-list" inert>
+				<strong>Stories and assets</strong>
+				<button type="button" data-story-jump="0"><span>I.</span><span>Read</span></button>
+				<button type="button" data-story-jump="1"><span>II.</span><span>Illustrations</span></button>
+				<button type="button" data-story-jump="2"><span>III.</span><span>Diagrams</span></button>
+				<button type="button" data-story-jump="3"><span>IV.</span><span>Charts: distributions</span></button>
+				<button type="button" data-story-jump="4"><span>V.</span><span>Charts: comparison</span></button>
+				<button type="button" data-story-jump="5"><span>VI.</span><span>Charts: time series</span></button>
+				<button type="button" data-story-jump="6"><span>VII.</span><span>Charts: parts and intensity</span></button>
+				<button type="button" data-story-jump="7"><span>VIII.</span><span>Charts: relationships</span></button>
+			</div>
 		</nav>
 	</div>
+	<div id="story-player-controls"></div>
+			<div class="story-layout">
+				<header class="gallery-cover">
+	<div class="cover-intro">
+		<p class="cover-kicker"><span>vpk-html</span></p>
+		<p class="cover-label">Story design library</p>
+		<h1 class="cover-title" id="gallery-title">Stories and assets</h1>
+	</div>
+	<div class="cover-grid" aria-hidden="true">
+		<div class="cover-tile"><div class="cover-picture"><svg viewBox="-136 -100 272 184" aria-hidden="true" data-cover-tile="0"><g transform="translate(-44 22)"><path class="cover-side" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 10.6L122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6Z"/><path class="cover-shade-0" d="M122.2 12.4L121.1 14.1L121.1 9.2L122.2 7.5ZM121.1 14.1L119 15.5L119 10.6L121.1 9.2ZM119 15.5L31 59.5L31 54.6L119 10.6ZM31 59.5L28.1 60.5L28.1 55.6L31 54.6Z"/><path class="cover-shade-1" d="M28.1 60.5L24.8 61.1L24.8 56.2L28.1 55.6ZM24.8 61.1L21.2 61.1L21.2 56.2L24.8 56.2Z"/><path class="cover-shade-2" d="M21.2 61.1L17.9 60.5L17.9 55.6L21.2 56.2Z"/><path class="cover-shade-3" d="M17.9 60.5L15 59.5L15 54.6L17.9 55.6ZM15 59.5L-119 -7.5L-119 -12.4L15 54.6ZM-119 -7.5L-121.1 -8.9L-121.1 -13.8L-119 -12.4ZM-121.1 -8.9L-122.2 -10.6L-122.2 -15.5L-121.1 -13.8Z"/><path class="cover-face" d="M119 2.6L121.1 4L122.2 5.7L122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4Z"/><path class="cover-edge" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 7.5M122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6M122.2 7.5L122.2 12.4M-122.2 -15.5L-122.2 -10.6M122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5"/><g transform="matrix(1 0.5 -1 0.5 0 -4.899)"></g></g><g transform="translate(-22 11)"><path class="cover-side" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 10.6L122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6Z"/><path class="cover-shade-0" d="M122.2 12.4L121.1 14.1L121.1 9.2L122.2 7.5ZM121.1 14.1L119 15.5L119 10.6L121.1 9.2ZM119 15.5L31 59.5L31 54.6L119 10.6ZM31 59.5L28.1 60.5L28.1 55.6L31 54.6Z"/><path class="cover-shade-1" d="M28.1 60.5L24.8 61.1L24.8 56.2L28.1 55.6ZM24.8 61.1L21.2 61.1L21.2 56.2L24.8 56.2Z"/><path class="cover-shade-2" d="M21.2 61.1L17.9 60.5L17.9 55.6L21.2 56.2Z"/><path class="cover-shade-3" d="M17.9 60.5L15 59.5L15 54.6L17.9 55.6ZM15 59.5L-119 -7.5L-119 -12.4L15 54.6ZM-119 -7.5L-121.1 -8.9L-121.1 -13.8L-119 -12.4ZM-121.1 -8.9L-122.2 -10.6L-122.2 -15.5L-121.1 -13.8Z"/><path class="cover-face" d="M119 2.6L121.1 4L122.2 5.7L122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4Z"/><path class="cover-edge" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 7.5M122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6M122.2 7.5L122.2 12.4M-122.2 -15.5L-122.2 -10.6M122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5"/><g transform="matrix(1 0.5 -1 0.5 0 -4.899)"></g></g><g transform="translate(0 0)"><path class="cover-side" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 10.6L122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6Z"/><path class="cover-shade-0" d="M122.2 12.4L121.1 14.1L121.1 9.2L122.2 7.5ZM121.1 14.1L119 15.5L119 10.6L121.1 9.2ZM119 15.5L31 59.5L31 54.6L119 10.6ZM31 59.5L28.1 60.5L28.1 55.6L31 54.6Z"/><path class="cover-shade-1" d="M28.1 60.5L24.8 61.1L24.8 56.2L28.1 55.6ZM24.8 61.1L21.2 61.1L21.2 56.2L24.8 56.2Z"/><path class="cover-shade-2" d="M21.2 61.1L17.9 60.5L17.9 55.6L21.2 56.2Z"/><path class="cover-shade-3" d="M17.9 60.5L15 59.5L15 54.6L17.9 55.6ZM15 59.5L-119 -7.5L-119 -12.4L15 54.6ZM-119 -7.5L-121.1 -8.9L-121.1 -13.8L-119 -12.4ZM-121.1 -8.9L-122.2 -10.6L-122.2 -15.5L-121.1 -13.8Z"/><path class="cover-face" d="M119 2.6L121.1 4L122.2 5.7L122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4Z"/><path class="cover-edge" d="M-122.2 -15.5L-122.2 -17.3L-121.1 -19L-119 -20.4L-31 -64.4L-28.1 -65.4L-24.8 -66L-21.2 -66L-17.9 -65.4L-15 -64.4L119 2.6L121.1 4L122.2 5.7L122.2 7.5M122.2 12.4L121.1 14.1L119 15.5L31 59.5L28.1 60.5L24.8 61.1L21.2 61.1L17.9 60.5L15 59.5L-119 -7.5L-121.1 -8.9L-122.2 -10.6M122.2 7.5L122.2 12.4M-122.2 -15.5L-122.2 -10.6M122.2 7.5L121.1 9.2L119 10.6L31 54.6L28.1 55.6L24.8 56.2L21.2 56.2L17.9 55.6L15 54.6L-119 -12.4L-121.1 -13.8L-122.2 -15.5"/><g transform="matrix(1 0.5 -1 0.5 0 -4.899)"><rect x="-6" y="-30" width="64" height="6" rx="3" class="cover-rule"/><rect x="-6" y="-14" width="48" height="6" rx="3" class="cover-rule"/><rect x="-6" y="2" width="56" height="6" rx="3" class="cover-rule"/><rect x="-6" y="18" width="40" height="6" rx="3" class="cover-rule"/><g transform="translate(0 0)" class="cover-accent"><rect x="-62" y="-34" width="46" height="68" rx="6" class="cover-mark-fill"/></g></g></g></svg></div></div>
+		<div class="cover-tile"><div class="cover-picture"><svg viewBox="-104 -168 208 248" aria-hidden="true" data-cover-tile="1"><g transform="translate(0 0)"><path class="cover-side" d="M-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3Z"/><path class="cover-shade-0" d="M112.8 1.3L111.1 3.9L111.1 -5.9L112.8 -8.5ZM111.1 3.9L108 6L108 -3.8L111.1 -5.9ZM108 6L12 54L12 44.2L108 -3.8ZM12 54L7.7 55.6L7.7 45.8L12 44.2Z"/><path class="cover-shade-1" d="M7.7 55.6L2.7 56.4L2.7 46.6L7.7 45.8Z"/><path class="cover-shade-2" d="M2.7 56.4L-2.7 56.4L-2.7 46.6L2.7 46.6ZM-2.7 56.4L-7.7 55.6L-7.7 45.8L-2.7 46.6Z"/><path class="cover-shade-3" d="M-7.7 55.6L-12 54L-12 44.2L-7.7 45.8ZM-12 54L-108 6L-108 -3.8L-12 44.2ZM-108 6L-111.1 3.9L-111.1 -5.9L-108 -3.8ZM-111.1 3.9L-112.8 1.3L-112.8 -8.5L-111.1 -5.9Z"/><path class="cover-face" d="M108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8Z"/><path class="cover-edge" d="M-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5M112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3M112.8 -8.5L112.8 1.3M-112.8 -8.5L-112.8 1.3M112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5"/><g transform="matrix(1 0.5 -1 0.5 0 -9.798)"></g></g><g transform="translate(0 -44)" class="cover-accent"><path class="cover-side" d="M-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3Z"/><path class="cover-shade-0" d="M112.8 1.3L111.1 3.9L111.1 -5.9L112.8 -8.5ZM111.1 3.9L108 6L108 -3.8L111.1 -5.9ZM108 6L12 54L12 44.2L108 -3.8ZM12 54L7.7 55.6L7.7 45.8L12 44.2Z"/><path class="cover-shade-1" d="M7.7 55.6L2.7 56.4L2.7 46.6L7.7 45.8Z"/><path class="cover-shade-2" d="M2.7 56.4L-2.7 56.4L-2.7 46.6L2.7 46.6ZM-2.7 56.4L-7.7 55.6L-7.7 45.8L-2.7 46.6Z"/><path class="cover-shade-3" d="M-7.7 55.6L-12 54L-12 44.2L-7.7 45.8ZM-12 54L-108 6L-108 -3.8L-12 44.2ZM-108 6L-111.1 3.9L-111.1 -5.9L-108 -3.8ZM-111.1 3.9L-112.8 1.3L-112.8 -8.5L-111.1 -5.9Z"/><path class="cover-face" d="M108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8Z"/><path class="cover-edge" d="M-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5M112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3M112.8 -8.5L112.8 1.3M-112.8 -8.5L-112.8 1.3M112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5"/><g transform="matrix(1 0.5 -1 0.5 0 -9.798)"></g></g><g transform="translate(0 -88)"><path class="cover-side" d="M-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3Z"/><path class="cover-shade-0" d="M112.8 1.3L111.1 3.9L111.1 -5.9L112.8 -8.5ZM111.1 3.9L108 6L108 -3.8L111.1 -5.9ZM108 6L12 54L12 44.2L108 -3.8ZM12 54L7.7 55.6L7.7 45.8L12 44.2Z"/><path class="cover-shade-1" d="M7.7 55.6L2.7 56.4L2.7 46.6L7.7 45.8Z"/><path class="cover-shade-2" d="M2.7 56.4L-2.7 56.4L-2.7 46.6L2.7 46.6ZM-2.7 56.4L-7.7 55.6L-7.7 45.8L-2.7 46.6Z"/><path class="cover-shade-3" d="M-7.7 55.6L-12 54L-12 44.2L-7.7 45.8ZM-12 54L-108 6L-108 -3.8L-12 44.2ZM-108 6L-111.1 3.9L-111.1 -5.9L-108 -3.8ZM-111.1 3.9L-112.8 1.3L-112.8 -8.5L-111.1 -5.9Z"/><path class="cover-face" d="M108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8Z"/><path class="cover-edge" d="M-112.8 -8.5L-112.8 -11.1L-111.1 -13.7L-108 -15.8L-12 -63.8L-7.7 -65.4L-2.7 -66.2L2.7 -66.2L7.7 -65.4L12 -63.8L108 -15.8L111.1 -13.7L112.8 -11.1L112.8 -8.5M112.8 1.3L111.1 3.9L108 6L12 54L7.7 55.6L2.7 56.4L-2.7 56.4L-7.7 55.6L-12 54L-108 6L-111.1 3.9L-112.8 1.3M112.8 -8.5L112.8 1.3M-112.8 -8.5L-112.8 1.3M112.8 -8.5L111.1 -5.9L108 -3.8L12 44.2L7.7 45.8L2.7 46.6L-2.7 46.6L-7.7 45.8L-12 44.2L-108 -3.8L-111.1 -5.9L-112.8 -8.5"/><g transform="matrix(1 0.5 -1 0.5 0 -9.798)"><rect x="-36" y="-36" width="32" height="32" rx="6" class="cover-stroke"/><rect x="4" y="-36" width="32" height="32" rx="6" class="cover-stroke"/><rect x="-36" y="4" width="32" height="32" rx="6" class="cover-stroke"/><rect x="4" y="4" width="32" height="32" rx="6" class="cover-stroke"/></g></g></svg></div></div>
+		<div class="cover-tile"><div class="cover-picture"><svg viewBox="-148 -108 296 204" aria-hidden="true" data-cover-tile="2"><path class="cover-branch" d="M0-43V-14L-90 31V48M0-14L90 31V48"/><path class="cover-connect" d="M0-43V-14L90 31V48"/><g transform="translate(0 -52)"><path class="cover-side" d="M-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5L-59.6 -5.5Z"/><path class="cover-shade-0" d="M59.6 5.5L58.3 7.4L58.3 -3.6L59.6 -5.5ZM58.3 7.4L56 9L56 -2L58.3 -3.6ZM56 9L18 28L18 17L56 -2ZM18 28L14.8 29.2L14.8 18.1L18 17Z"/><path class="cover-shade-1" d="M14.8 29.2L11 29.8L11 18.8L14.8 18.1Z"/><path class="cover-shade-2" d="M11 29.8L7 29.8L7 18.8L11 18.8ZM7 29.8L3.2 29.2L3.2 18.1L7 18.8Z"/><path class="cover-shade-3" d="M3.2 29.2L0 28L0 17L3.2 18.1ZM0 28L-56 0L-56 -11L0 17ZM-56 0L-58.3 -1.6L-58.3 -12.6L-56 -11ZM-58.3 -1.6L-59.6 -3.5L-59.6 -14.5L-58.3 -12.6Z"/><path class="cover-face" d="M56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39Z"/><path class="cover-edge" d="M-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5M59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5M59.6 -5.5L59.6 5.5M-59.6 -14.5L-59.6 -3.5M59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5"/><g transform="matrix(1 0.5 -1 0.5 0 -11.023)"><rect x="-10" y="-10" width="20" height="20" rx="4" class="cover-stroke"/></g></g><g transform="translate(-90 52)"><path class="cover-side" d="M-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5L-59.6 -5.5Z"/><path class="cover-shade-0" d="M59.6 5.5L58.3 7.4L58.3 -3.6L59.6 -5.5ZM58.3 7.4L56 9L56 -2L58.3 -3.6ZM56 9L18 28L18 17L56 -2ZM18 28L14.8 29.2L14.8 18.1L18 17Z"/><path class="cover-shade-1" d="M14.8 29.2L11 29.8L11 18.8L14.8 18.1Z"/><path class="cover-shade-2" d="M11 29.8L7 29.8L7 18.8L11 18.8ZM7 29.8L3.2 29.2L3.2 18.1L7 18.8Z"/><path class="cover-shade-3" d="M3.2 29.2L0 28L0 17L3.2 18.1ZM0 28L-56 0L-56 -11L0 17ZM-56 0L-58.3 -1.6L-58.3 -12.6L-56 -11ZM-58.3 -1.6L-59.6 -3.5L-59.6 -14.5L-58.3 -12.6Z"/><path class="cover-face" d="M56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39Z"/><path class="cover-edge" d="M-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5M59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5M59.6 -5.5L59.6 5.5M-59.6 -14.5L-59.6 -3.5M59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5"/><g transform="matrix(1 0.5 -1 0.5 0 -11.023)"><rect x="-10" y="-10" width="20" height="20" rx="4" class="cover-stroke"/></g></g><g transform="translate(90 52)" class="cover-accent"><path class="cover-side" d="M-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5L-59.6 -5.5Z"/><path class="cover-shade-0" d="M59.6 5.5L58.3 7.4L58.3 -3.6L59.6 -5.5ZM58.3 7.4L56 9L56 -2L58.3 -3.6ZM56 9L18 28L18 17L56 -2ZM18 28L14.8 29.2L14.8 18.1L18 17Z"/><path class="cover-shade-1" d="M14.8 29.2L11 29.8L11 18.8L14.8 18.1Z"/><path class="cover-shade-2" d="M11 29.8L7 29.8L7 18.8L11 18.8ZM7 29.8L3.2 29.2L3.2 18.1L7 18.8Z"/><path class="cover-shade-3" d="M3.2 29.2L0 28L0 17L3.2 18.1ZM0 28L-56 0L-56 -11L0 17ZM-56 0L-58.3 -1.6L-58.3 -12.6L-56 -11ZM-58.3 -1.6L-59.6 -3.5L-59.6 -14.5L-58.3 -12.6Z"/><path class="cover-face" d="M56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39Z"/><path class="cover-edge" d="M-59.6 -14.5L-59.6 -16.5L-58.3 -18.4L-56 -20L-18 -39L-14.8 -40.2L-11 -40.8L-7 -40.8L-3.2 -40.2L0 -39L56 -11L58.3 -9.4L59.6 -7.5L59.6 -5.5M59.6 5.5L58.3 7.4L56 9L18 28L14.8 29.2L11 29.8L7 29.8L3.2 29.2L0 28L-56 0L-58.3 -1.6L-59.6 -3.5M59.6 -5.5L59.6 5.5M-59.6 -14.5L-59.6 -3.5M59.6 -5.5L58.3 -3.6L56 -2L18 17L14.8 18.1L11 18.8L7 18.8L3.2 18.1L0 17L-56 -11L-58.3 -12.6L-59.6 -14.5"/><g transform="matrix(1 0.5 -1 0.5 0 -11.023)"><rect x="-10" y="-10" width="20" height="20" rx="4" class="cover-stroke"/></g></g></svg></div></div>
+		<div class="cover-tile"><div class="cover-picture"><svg viewBox="-150 -176 300 252" aria-hidden="true" data-cover-tile="3"><path class="cover-side" d="M-148.8 -40.7L-147.1 -43.2L-144 -45.3L-76 -79.3L-71.7 -80.9L-66.7 -81.7L-61.3 -81.7L-56.3 -80.9L-52 -79.3L144 18.7L147.1 20.8L148.8 23.3L148.8 26L148.8 33.3L147.1 35.9L144 38L76 72L71.7 73.6L66.7 74.4L61.3 74.4L56.3 73.6L52 72L-144 -26L-147.1 -28.1L-148.8 -30.7L-148.8 -33.3Z"/><path class="cover-shade-0" d="M148.8 33.3L147.1 35.9L147.1 28.5L148.8 26ZM147.1 35.9L144 38L144 30.7L147.1 28.5ZM144 38L76 72L76 64.7L144 30.7ZM76 72L71.7 73.6L71.7 66.2L76 64.7Z"/><path class="cover-shade-1" d="M71.7 73.6L66.7 74.4L66.7 67L71.7 66.2Z"/><path class="cover-shade-2" d="M66.7 74.4L61.3 74.4L61.3 67L66.7 67ZM61.3 74.4L56.3 73.6L56.3 66.2L61.3 67Z"/><path class="cover-shade-3" d="M56.3 73.6L52 72L52 64.7L56.3 66.2ZM52 72L-144 -26L-144 -33.3L52 64.7ZM-144 -26L-147.1 -28.1L-147.1 -35.5L-144 -33.3ZM-147.1 -28.1L-148.8 -30.7L-148.8 -38L-147.1 -35.5Z"/><path class="cover-face" d="M144 18.7L147.1 20.8L148.8 23.3L148.8 26L147.1 28.5L144 30.7L76 64.7L71.7 66.2L66.7 67L61.3 67L56.3 66.2L52 64.7L-144 -33.3L-147.1 -35.5L-148.8 -38L-148.8 -40.7L-147.1 -43.2L-144 -45.3L-76 -79.3L-71.7 -80.9L-66.7 -81.7L-61.3 -81.7L-56.3 -80.9L-52 -79.3Z"/><path class="cover-edge" d="M-148.8 -38L-148.8 -40.7L-147.1 -43.2L-144 -45.3L-76 -79.3L-71.7 -80.9L-66.7 -81.7L-61.3 -81.7L-56.3 -80.9L-52 -79.3L144 18.7L147.1 20.8L148.8 23.3L148.8 26M148.8 33.3L147.1 35.9L144 38L76 72L71.7 73.6L66.7 74.4L61.3 74.4L56.3 73.6L52 72L-144 -26L-147.1 -28.1L-148.8 -30.7M148.8 26L148.8 33.3M-148.8 -38L-148.8 -30.7M148.8 26L147.1 28.5L144 30.7L76 64.7L71.7 66.2L66.7 67L61.3 67L56.3 66.2L52 64.7L-144 -33.3L-147.1 -35.5L-148.8 -38"/><g transform="translate(0 0)"><path class="cover-side" d="M-95.6 -86.9L-95 -87.7L-94 -88.4L-74 -98.4L-72.6 -99L-70.9 -99.2L-69.1 -99.2L-67.4 -99L-66 -98.4L-46 -88.4L-45 -87.7L-44.4 -86.9L-44.4 -42.8L-44.4 -41.9L-45 -41.1L-46 -40.3L-66 -30.3L-67.4 -29.8L-69.1 -29.6L-70.9 -29.6L-72.6 -29.8L-74 -30.3L-94 -40.3L-95 -41.1L-95.6 -41.9Z"/><path class="cover-shade-0" d="M-44.4 -41.9L-45 -41.1L-45 -85.2L-44.4 -86ZM-45 -41.1L-46 -40.3L-46 -84.4L-45 -85.2ZM-46 -40.3L-66 -30.3L-66 -74.4L-46 -84.4ZM-66 -30.3L-67.4 -29.8L-67.4 -73.9L-66 -74.4Z"/><path class="cover-shade-1" d="M-67.4 -29.8L-69.1 -29.6L-69.1 -73.6L-67.4 -73.9ZM-69.1 -29.6L-70.9 -29.6L-70.9 -73.6L-69.1 -73.6Z"/><path class="cover-shade-2" d="M-70.9 -29.6L-72.6 -29.8L-72.6 -73.9L-70.9 -73.6Z"/><path class="cover-shade-3" d="M-72.6 -29.8L-74 -30.3L-74 -74.4L-72.6 -73.9ZM-74 -30.3L-94 -40.3L-94 -84.4L-74 -74.4ZM-94 -40.3L-95 -41.1L-95 -85.2L-94 -84.4ZM-95 -41.1L-95.6 -41.9L-95.6 -86L-95 -85.2Z"/><path class="cover-face" d="M-46 -88.4L-45 -87.7L-44.4 -86.9L-44.4 -86L-45 -85.2L-46 -84.4L-66 -74.4L-67.4 -73.9L-69.1 -73.6L-70.9 -73.6L-72.6 -73.9L-74 -74.4L-94 -84.4L-95 -85.2L-95.6 -86L-95.6 -86.9L-95 -87.7L-94 -88.4L-74 -98.4L-72.6 -99L-70.9 -99.2L-69.1 -99.2L-67.4 -99L-66 -98.4Z"/><path class="cover-edge" d="M-95.6 -86L-95.6 -86.9L-95 -87.7L-94 -88.4L-74 -98.4L-72.6 -99L-70.9 -99.2L-69.1 -99.2L-67.4 -99L-66 -98.4L-46 -88.4L-45 -87.7L-44.4 -86.9L-44.4 -86M-44.4 -41.9L-45 -41.1L-46 -40.3L-66 -30.3L-67.4 -29.8L-69.1 -29.6L-70.9 -29.6L-72.6 -29.8L-74 -30.3L-94 -40.3L-95 -41.1L-95.6 -41.9M-44.4 -86L-44.4 -41.9M-95.6 -86L-95.6 -41.9M-44.4 -86L-45 -85.2L-46 -84.4L-66 -74.4L-67.4 -73.9L-69.1 -73.6L-70.9 -73.6L-72.6 -73.9L-74 -74.4L-94 -84.4L-95 -85.2L-95.6 -86"/></g><g transform="translate(0 0)"><path class="cover-side" d="M-47.6 -92.3L-47 -93.1L-46 -93.8L-26 -103.8L-24.6 -104.4L-22.9 -104.6L-21.1 -104.6L-19.4 -104.4L-18 -103.8L2 -93.8L3 -93.1L3.6 -92.3L3.6 -17.9L3 -17.1L2 -16.3L-18 -6.3L-19.4 -5.8L-21.1 -5.6L-22.9 -5.6L-24.6 -5.8L-26 -6.3L-46 -16.3L-47 -17.1L-47.6 -17.9Z"/><path class="cover-shade-0" d="M3.6 -17.9L3 -17.1L3 -90.5L3.6 -91.4ZM3 -17.1L2 -16.3L2 -89.8L3 -90.5ZM2 -16.3L-18 -6.3L-18 -79.8L2 -89.8ZM-18 -6.3L-19.4 -5.8L-19.4 -79.3L-18 -79.8Z"/><path class="cover-shade-1" d="M-19.4 -5.8L-21.1 -5.6L-21.1 -79L-19.4 -79.3Z"/><path class="cover-shade-2" d="M-21.1 -5.6L-22.9 -5.6L-22.9 -79L-21.1 -79ZM-22.9 -5.6L-24.6 -5.8L-24.6 -79.3L-22.9 -79Z"/><path class="cover-shade-3" d="M-24.6 -5.8L-26 -6.3L-26 -79.8L-24.6 -79.3ZM-26 -6.3L-46 -16.3L-46 -89.8L-26 -79.8ZM-46 -16.3L-47 -17.1L-47 -90.5L-46 -89.8ZM-47 -17.1L-47.6 -17.9L-47.6 -91.4L-47 -90.5Z"/><path class="cover-face" d="M2 -93.8L3 -93.1L3.6 -92.3L3.6 -91.4L3 -90.5L2 -89.8L-18 -79.8L-19.4 -79.3L-21.1 -79L-22.9 -79L-24.6 -79.3L-26 -79.8L-46 -89.8L-47 -90.5L-47.6 -91.4L-47.6 -92.3L-47 -93.1L-46 -93.8L-26 -103.8L-24.6 -104.4L-22.9 -104.6L-21.1 -104.6L-19.4 -104.4L-18 -103.8Z"/><path class="cover-edge" d="M-47.6 -91.4L-47.6 -92.3L-47 -93.1L-46 -93.8L-26 -103.8L-24.6 -104.4L-22.9 -104.6L-21.1 -104.6L-19.4 -104.4L-18 -103.8L2 -93.8L3 -93.1L3.6 -92.3L3.6 -91.4M3.6 -17.9L3 -17.1L2 -16.3L-18 -6.3L-19.4 -5.8L-21.1 -5.6L-22.9 -5.6L-24.6 -5.8L-26 -6.3L-46 -16.3L-47 -17.1L-47.6 -17.9M3.6 -91.4L3.6 -17.9M-47.6 -91.4L-47.6 -17.9M3.6 -91.4L3 -90.5L2 -89.8L-18 -79.8L-19.4 -79.3L-21.1 -79L-22.9 -79L-24.6 -79.3L-26 -79.8L-46 -89.8L-47 -90.5L-47.6 -91.4"/></g><g transform="translate(0 0)"><path class="cover-side" d="M0.4 -53.6L1 -54.4L2 -55.1L22 -65.1L23.4 -65.7L25.1 -65.9L26.9 -65.9L28.6 -65.7L30 -65.1L50 -55.1L51 -54.4L51.6 -53.6L51.6 5.2L51.6 6.1L51 6.9L50 7.7L30 17.7L28.6 18.2L26.9 18.4L25.1 18.4L23.4 18.2L22 17.7L2 7.7L1 6.9L0.4 6.1L0.4 5.2Z"/><path class="cover-shade-0" d="M51.6 6.1L51 6.9L51 -51.9L51.6 -52.7ZM51 6.9L50 7.7L50 -51.1L51 -51.9ZM50 7.7L30 17.7L30 -41.1L50 -51.1ZM30 17.7L28.6 18.2L28.6 -40.6L30 -41.1Z"/><path class="cover-shade-1" d="M28.6 18.2L26.9 18.4L26.9 -40.3L28.6 -40.6ZM26.9 18.4L25.1 18.4L25.1 -40.3L26.9 -40.3Z"/><path class="cover-shade-2" d="M25.1 18.4L23.4 18.2L23.4 -40.6L25.1 -40.3Z"/><path class="cover-shade-3" d="M23.4 18.2L22 17.7L22 -41.1L23.4 -40.6ZM22 17.7L2 7.7L2 -51.1L22 -41.1ZM2 7.7L1 6.9L1 -51.9L2 -51.1ZM1 6.9L0.4 6.1L0.4 -52.7L1 -51.9Z"/><path class="cover-face" d="M50 -55.1L51 -54.4L51.6 -53.6L51.6 -52.7L51 -51.9L50 -51.1L30 -41.1L28.6 -40.6L26.9 -40.3L25.1 -40.3L23.4 -40.6L22 -41.1L2 -51.1L1 -51.9L0.4 -52.7L0.4 -53.6L1 -54.4L2 -55.1L22 -65.1L23.4 -65.7L25.1 -65.9L26.9 -65.9L28.6 -65.7L30 -65.1Z"/><path class="cover-edge" d="M0.4 -52.7L0.4 -53.6L1 -54.4L2 -55.1L22 -65.1L23.4 -65.7L25.1 -65.9L26.9 -65.9L28.6 -65.7L30 -65.1L50 -55.1L51 -54.4L51.6 -53.6L51.6 -52.7M51.6 6.1L51 6.9L50 7.7L30 17.7L28.6 18.2L26.9 18.4L25.1 18.4L23.4 18.2L22 17.7L2 7.7L1 6.9L0.4 6.1M51.6 -52.7L51.6 6.1M0.4 -52.7L0.4 6.1M51.6 -52.7L51 -51.9L50 -51.1L30 -41.1L28.6 -40.6L26.9 -40.3L25.1 -40.3L23.4 -40.6L22 -41.1L2 -51.1L1 -51.9L0.4 -52.7"/></g><g transform="translate(0 0)" class="cover-accent"><path class="cover-side" d="M48.4 -82.6L48.4 -83.5L49 -84.3L50 -85L70 -95L71.4 -95.5L73.1 -95.8L74.9 -95.8L76.6 -95.5L78 -95L98 -85L99 -84.3L99.6 -83.5L99.6 29.2L99.6 30.1L99 30.9L98 31.7L78 41.7L76.6 42.2L74.9 42.4L73.1 42.4L71.4 42.2L70 41.7L50 31.7L49 30.9L48.4 30.1Z"/><path class="cover-shade-0" d="M99.6 30.1L99 30.9L99 -81.7L99.6 -82.6ZM99 30.9L98 31.7L98 -81L99 -81.7ZM98 31.7L78 41.7L78 -71L98 -81ZM78 41.7L76.6 42.2L76.6 -70.5L78 -71Z"/><path class="cover-shade-1" d="M76.6 42.2L74.9 42.4L74.9 -70.2L76.6 -70.5ZM74.9 42.4L73.1 42.4L73.1 -70.2L74.9 -70.2Z"/><path class="cover-shade-2" d="M73.1 42.4L71.4 42.2L71.4 -70.5L73.1 -70.2Z"/><path class="cover-shade-3" d="M71.4 42.2L70 41.7L70 -71L71.4 -70.5ZM70 41.7L50 31.7L50 -81L70 -71ZM50 31.7L49 30.9L49 -81.7L50 -81ZM49 30.9L48.4 30.1L48.4 -82.6L49 -81.7Z"/><path class="cover-face" d="M98 -85L99 -84.3L99.6 -83.5L99.6 -82.6L99 -81.7L98 -81L78 -71L76.6 -70.5L74.9 -70.2L73.1 -70.2L71.4 -70.5L70 -71L50 -81L49 -81.7L48.4 -82.6L48.4 -83.5L49 -84.3L50 -85L70 -95L71.4 -95.5L73.1 -95.8L74.9 -95.8L76.6 -95.5L78 -95Z"/><path class="cover-edge" d="M48.4 -82.6L48.4 -83.5L49 -84.3L50 -85L70 -95L71.4 -95.5L73.1 -95.8L74.9 -95.8L76.6 -95.5L78 -95L98 -85L99 -84.3L99.6 -83.5L99.6 -82.6M99.6 30.1L99 30.9L98 31.7L78 41.7L76.6 42.2L74.9 42.4L73.1 42.4L71.4 42.2L70 41.7L50 31.7L49 30.9L48.4 30.1M99.6 -82.6L99.6 30.1M48.4 -82.6L48.4 30.1M99.6 -82.6L99 -81.7L98 -81L78 -71L76.6 -70.5L74.9 -70.2L73.1 -70.2L71.4 -70.5L70 -71L50 -81L49 -81.7L48.4 -82.6"/></g></svg></div></div>
+	</div>
+	<p class="cover-deck">Read example stories and find illustrations, diagrams and charts for your own work.</p>
 </header>
-			<div class="module-index gallery-contents" role="group" aria-label="Gallery groups">
-				<section class="cover-index-group gallery-section" id="examples" aria-labelledby="examples-title">
-			<h2 id="examples-title">2. Examples</h2>
-			<a class="cover-index-link" href="assets/examples/support-automation-review/support-automation-review.html" data-gallery-row><span class="cover-index-title">Automation now does the routine work. People still own the handoffs.</span><span class="cover-folio">2.1</span></a>
-			<a class="cover-index-link" href="assets/examples/page-read-path/page-read-path.html" data-gallery-row><span class="cover-index-title">How a published page reaches a reader</span><span class="cover-folio">2.2</span></a>
-			<a class="cover-index-link" href="local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">From Done to an endless wall.</span><span class="cover-folio">2.3</span></a>
-			<a class="cover-index-link" href="local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</span><span class="cover-folio">2.4</span></a>
+				<nav class="gallery-contents" aria-label="Gallery index">
+					<section class="cover-index-group gallery-section" id="examples" data-gallery-tile="0" aria-labelledby="examples-title">
+			<h2 id="examples-title">I. Read</h2>
+			<a class="cover-index-link" href="foundations.html"><span class="cover-index-title">Foundations</span><span class="cover-folio">1.1</span></a>
+			<a class="cover-index-link" href="assets/examples/support-automation-review/support-automation-review.html" data-gallery-row><span class="cover-index-title">Automation now does the routine work. People still own the handoffs.</span><span class="cover-folio">1.2</span></a>
+			<a class="cover-index-link" href="assets/examples/page-read-path/page-read-path.html" data-gallery-row><span class="cover-index-title">How a published page reaches a reader</span><span class="cover-folio">1.3</span></a>
+			<a class="cover-index-link" href="local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">From Done to an endless wall.</span><span class="cover-folio">1.4</span></a>
+			<a class="cover-index-link" href="local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</span><span class="cover-folio">1.5</span></a>
 		</section>
-<section class="cover-index-group gallery-section" id="illustrations" aria-labelledby="illustrations-title">
-			<h2 id="illustrations-title">3. Illustrations</h2>
-			<a class="cover-index-link" href="assets/illustrations/isometric-device.html" data-gallery-row><span class="cover-index-title">Handheld device</span><span class="cover-folio">3.1</span></a>
-			<a class="cover-index-link" href="assets/illustrations/exploded-assembly.html" data-gallery-row><span class="cover-index-title">Keyboard key anatomy</span><span class="cover-folio">3.2</span></a>
-			<a class="cover-index-link" href="assets/illustrations/annotated-mechanism.html" data-gallery-row><span class="cover-index-title">Belt drive</span><span class="cover-folio">3.3</span></a>
-			<a class="cover-index-link" href="assets/illustrations/cutaway-section.html" data-gallery-row><span class="cover-index-title">Power cable cutaway</span><span class="cover-folio">3.4</span></a>
-			<a class="cover-index-link" href="assets/illustrations/isometric-pipeline.html" data-gallery-row><span class="cover-index-title">Content pipeline</span><span class="cover-folio">3.5</span></a>
-			<a class="cover-index-link" href="assets/illustrations/iso-exploded-stack.html" data-gallery-row><span class="cover-index-title">Exploded stack</span><span class="cover-folio">3.6</span></a>
-			<a class="cover-index-link" href="assets/illustrations/iso-flatpack-shelf.html" data-gallery-row><span class="cover-index-title">Flat-pack shelf</span><span class="cover-folio">3.7</span></a>
-			<a class="cover-index-link" href="assets/illustrations/iso-phone-anatomy.html" data-gallery-row><span class="cover-index-title">Phone anatomy</span><span class="cover-folio">3.8</span></a>
-			<a class="cover-index-link" href="assets/illustrations/iso-cache-shelves.html" data-gallery-row><span class="cover-index-title">Cache tiers</span><span class="cover-folio">3.9</span></a>
-			<a class="cover-index-link" href="assets/illustrations/iso-parcel-tray.html" data-gallery-row><span class="cover-index-title">Parcel tray</span><span class="cover-folio">3.10</span></a>
-			<a class="cover-index-link" href="assets/illustrations/iso-turntable-anatomy.html" data-gallery-row><span class="cover-index-title">Turntable anatomy</span><span class="cover-folio">3.11</span></a>
-			<a class="cover-index-link" href="assets/illustrations/iso-card-stack-ui.html" data-gallery-row><span class="cover-index-title">Card anatomy</span><span class="cover-folio">3.12</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery.html" data-gallery-row><span class="cover-index-title">Illustration gallery</span><span class="cover-folio">3.13</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-interfaces.html" data-gallery-row><span class="cover-index-title">Hairline: interfaces</span><span class="cover-folio">3.14</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-data.html" data-gallery-row><span class="cover-index-title">Hairline: data</span><span class="cover-folio">3.15</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-machines.html" data-gallery-row><span class="cover-index-title">Hairline: machines</span><span class="cover-folio">3.16</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-devices.html" data-gallery-row><span class="cover-index-title">Hairline: devices</span><span class="cover-folio">3.17</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-coding.html" data-gallery-row><span class="cover-index-title">Hairline: coding</span><span class="cover-folio">3.18</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-security.html" data-gallery-row><span class="cover-index-title">Hairline: security</span><span class="cover-folio">3.19</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-connectivity.html" data-gallery-row><span class="cover-index-title">Hairline: connectivity</span><span class="cover-folio">3.20</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-empty.html" data-gallery-row><span class="cover-index-title">Hairline: empty states</span><span class="cover-folio">3.21</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-marks.html" data-gallery-row><span class="cover-index-title">Hairline: marks</span><span class="cover-folio">3.22</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-1.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 1</span><span class="cover-folio">3.23</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-2.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 2</span><span class="cover-folio">3.24</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-3.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 3</span><span class="cover-folio">3.25</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-4.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 4</span><span class="cover-folio">3.26</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-webgl.html" data-gallery-row><span class="cover-index-title">Anatomy collection, WebGL</span><span class="cover-folio">3.27</span></a>
-			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-teardown.html" data-gallery-row><span class="cover-index-title">Teardowns</span><span class="cover-folio">3.28</span></a>
+<section class="cover-index-group gallery-section" id="illustrations" data-gallery-tile="1" aria-labelledby="illustrations-title">
+			<h2 id="illustrations-title">II. Illustrations</h2>
+			<a class="cover-index-link" href="assets/illustrations/isometric-device.html" data-gallery-row><span class="cover-index-title">Handheld device</span><span class="cover-folio">2.1</span></a>
+			<a class="cover-index-link" href="assets/illustrations/exploded-assembly.html" data-gallery-row><span class="cover-index-title">Keyboard key anatomy</span><span class="cover-folio">2.2</span></a>
+			<a class="cover-index-link" href="assets/illustrations/annotated-mechanism.html" data-gallery-row><span class="cover-index-title">Belt drive</span><span class="cover-folio">2.3</span></a>
+			<a class="cover-index-link" href="assets/illustrations/cutaway-section.html" data-gallery-row><span class="cover-index-title">Power cable cutaway</span><span class="cover-folio">2.4</span></a>
+			<a class="cover-index-link" href="assets/illustrations/isometric-pipeline.html" data-gallery-row><span class="cover-index-title">Content pipeline</span><span class="cover-folio">2.5</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-exploded-stack.html" data-gallery-row><span class="cover-index-title">Exploded stack</span><span class="cover-folio">2.6</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-flatpack-shelf.html" data-gallery-row><span class="cover-index-title">Flat-pack shelf</span><span class="cover-folio">2.7</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-phone-anatomy.html" data-gallery-row><span class="cover-index-title">Phone anatomy</span><span class="cover-folio">2.8</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-cache-shelves.html" data-gallery-row><span class="cover-index-title">Cache tiers</span><span class="cover-folio">2.9</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-parcel-tray.html" data-gallery-row><span class="cover-index-title">Parcel tray</span><span class="cover-folio">2.10</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-turntable-anatomy.html" data-gallery-row><span class="cover-index-title">Turntable anatomy</span><span class="cover-folio">2.11</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-card-stack-ui.html" data-gallery-row><span class="cover-index-title">Card anatomy</span><span class="cover-folio">2.12</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery.html" data-gallery-row><span class="cover-index-title">Illustration gallery</span><span class="cover-folio">2.13</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-interfaces.html" data-gallery-row><span class="cover-index-title">Hairline: interfaces</span><span class="cover-folio">2.14</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-data.html" data-gallery-row><span class="cover-index-title">Hairline: data</span><span class="cover-folio">2.15</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-machines.html" data-gallery-row><span class="cover-index-title">Hairline: machines</span><span class="cover-folio">2.16</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-devices.html" data-gallery-row><span class="cover-index-title">Hairline: devices</span><span class="cover-folio">2.17</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-coding.html" data-gallery-row><span class="cover-index-title">Hairline: coding</span><span class="cover-folio">2.18</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-security.html" data-gallery-row><span class="cover-index-title">Hairline: security</span><span class="cover-folio">2.19</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-connectivity.html" data-gallery-row><span class="cover-index-title">Hairline: connectivity</span><span class="cover-folio">2.20</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-empty.html" data-gallery-row><span class="cover-index-title">Hairline: empty states</span><span class="cover-folio">2.21</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-marks.html" data-gallery-row><span class="cover-index-title">Hairline: marks</span><span class="cover-folio">2.22</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-1.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 1</span><span class="cover-folio">2.23</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-2.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 2</span><span class="cover-folio">2.24</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-3.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 3</span><span class="cover-folio">2.25</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-4.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 4</span><span class="cover-folio">2.26</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-webgl.html" data-gallery-row><span class="cover-index-title">Anatomy collection, WebGL</span><span class="cover-folio">2.27</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-teardown.html" data-gallery-row><span class="cover-index-title">Teardowns</span><span class="cover-folio">2.28</span></a>
 		</section>
-<section class="cover-index-group gallery-section" id="diagrams" aria-labelledby="diagrams-title">
-			<h2 id="diagrams-title">4. Diagrams</h2>
-			<a class="cover-index-link" href="assets/diagrams/architecture.html" data-gallery-row><span class="cover-index-title">Architecture</span><span class="cover-folio">4.1</span></a>
-			<a class="cover-index-link" href="assets/diagrams/flowchart.html" data-gallery-row><span class="cover-index-title">Flowchart</span><span class="cover-folio">4.2</span></a>
-			<a class="cover-index-link" href="assets/diagrams/swimlane.html" data-gallery-row><span class="cover-index-title">Swimlane</span><span class="cover-folio">4.3</span></a>
-			<a class="cover-index-link" href="assets/diagrams/state-machine.html" data-gallery-row><span class="cover-index-title">State machine</span><span class="cover-folio">4.4</span></a>
-			<a class="cover-index-link" href="assets/diagrams/timeline.html" data-gallery-row><span class="cover-index-title">Timeline</span><span class="cover-folio">4.5</span></a>
-			<a class="cover-index-link" href="assets/diagrams/tree.html" data-gallery-row><span class="cover-index-title">Tree</span><span class="cover-folio">4.6</span></a>
-			<a class="cover-index-link" href="assets/diagrams/layer-stack.html" data-gallery-row><span class="cover-index-title">Layer stack</span><span class="cover-folio">4.7</span></a>
-			<a class="cover-index-link" href="assets/diagrams/quadrant.html" data-gallery-row><span class="cover-index-title">Quadrant</span><span class="cover-folio">4.8</span></a>
-			<a class="cover-index-link" href="assets/diagrams/venn.html" data-gallery-row><span class="cover-index-title">Venn</span><span class="cover-folio">4.9</span></a>
+<section class="cover-index-group gallery-section" id="diagrams" data-gallery-tile="2" aria-labelledby="diagrams-title">
+			<h2 id="diagrams-title">III. Diagrams</h2>
+			<a class="cover-index-link" href="assets/diagrams/architecture.html" data-gallery-row><span class="cover-index-title">Architecture</span><span class="cover-folio">3.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/flowchart.html" data-gallery-row><span class="cover-index-title">Flowchart</span><span class="cover-folio">3.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/swimlane.html" data-gallery-row><span class="cover-index-title">Swimlane</span><span class="cover-folio">3.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/state-machine.html" data-gallery-row><span class="cover-index-title">State machine</span><span class="cover-folio">3.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/timeline.html" data-gallery-row><span class="cover-index-title">Timeline</span><span class="cover-folio">3.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/tree.html" data-gallery-row><span class="cover-index-title">Tree</span><span class="cover-folio">3.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/layer-stack.html" data-gallery-row><span class="cover-index-title">Layer stack</span><span class="cover-folio">3.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/quadrant.html" data-gallery-row><span class="cover-index-title">Quadrant</span><span class="cover-folio">3.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/venn.html" data-gallery-row><span class="cover-index-title">Venn</span><span class="cover-folio">3.9</span></a>
 		</section>
-<section class="cover-index-group gallery-section" id="charts-distribution" aria-labelledby="charts-distribution-title">
-			<h2 id="charts-distribution-title">5. Charts: distributions</h2>
-			<a class="cover-index-link" href="assets/diagrams/box-plot.html" data-gallery-row><span class="cover-index-title">Box plot</span><span class="cover-folio">5.1</span></a>
-			<a class="cover-index-link" href="assets/diagrams/histogram.html" data-gallery-row><span class="cover-index-title">Histogram</span><span class="cover-folio">5.2</span></a>
-			<a class="cover-index-link" href="assets/diagrams/ridgeline.html" data-gallery-row><span class="cover-index-title">Ridgeline</span><span class="cover-folio">5.3</span></a>
-			<a class="cover-index-link" href="assets/diagrams/beeswarm.html" data-gallery-row><span class="cover-index-title">Beeswarm</span><span class="cover-folio">5.4</span></a>
-			<a class="cover-index-link" href="assets/diagrams/dot-strip.html" data-gallery-row><span class="cover-index-title">Dot strip</span><span class="cover-folio">5.5</span></a>
-			<a class="cover-index-link" href="assets/diagrams/violin-plot.html" data-gallery-row><span class="cover-index-title">Violin plot</span><span class="cover-folio">5.6</span></a>
+<section class="cover-index-group gallery-section" id="charts-distribution" data-gallery-tile="3" aria-labelledby="charts-distribution-title">
+			<h2 id="charts-distribution-title">IV. Charts: distributions</h2>
+			<a class="cover-index-link" href="assets/diagrams/box-plot.html" data-gallery-row><span class="cover-index-title">Box plot</span><span class="cover-folio">4.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/histogram.html" data-gallery-row><span class="cover-index-title">Histogram</span><span class="cover-folio">4.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/ridgeline.html" data-gallery-row><span class="cover-index-title">Ridgeline</span><span class="cover-folio">4.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/beeswarm.html" data-gallery-row><span class="cover-index-title">Beeswarm</span><span class="cover-folio">4.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/dot-strip.html" data-gallery-row><span class="cover-index-title">Dot strip</span><span class="cover-folio">4.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/violin-plot.html" data-gallery-row><span class="cover-index-title">Violin plot</span><span class="cover-folio">4.6</span></a>
 		</section>
-<section class="cover-index-group gallery-section" id="charts-comparison" aria-labelledby="charts-comparison-title">
-			<h2 id="charts-comparison-title">6. Charts: comparison</h2>
-			<a class="cover-index-link" href="assets/diagrams/bar-chart.html" data-gallery-row><span class="cover-index-title">Bar chart</span><span class="cover-folio">6.1</span></a>
-			<a class="cover-index-link" href="assets/diagrams/slope-chart.html" data-gallery-row><span class="cover-index-title">Slope chart</span><span class="cover-folio">6.2</span></a>
-			<a class="cover-index-link" href="assets/diagrams/dumbbell.html" data-gallery-row><span class="cover-index-title">Dumbbell</span><span class="cover-folio">6.3</span></a>
-			<a class="cover-index-link" href="assets/diagrams/lollipop.html" data-gallery-row><span class="cover-index-title">Lollipop</span><span class="cover-folio">6.4</span></a>
-			<a class="cover-index-link" href="assets/diagrams/bullet.html" data-gallery-row><span class="cover-index-title">Bullet</span><span class="cover-folio">6.5</span></a>
-			<a class="cover-index-link" href="assets/diagrams/population-pyramid.html" data-gallery-row><span class="cover-index-title">Population pyramid</span><span class="cover-folio">6.6</span></a>
-			<a class="cover-index-link" href="assets/diagrams/bump-chart.html" data-gallery-row><span class="cover-index-title">Bump chart</span><span class="cover-folio">6.7</span></a>
-			<a class="cover-index-link" href="assets/diagrams/isotype.html" data-gallery-row><span class="cover-index-title">Isotype</span><span class="cover-folio">6.8</span></a>
+<section class="cover-index-group gallery-section" id="charts-comparison" data-gallery-tile="3" aria-labelledby="charts-comparison-title">
+			<h2 id="charts-comparison-title">V. Charts: comparison</h2>
+			<a class="cover-index-link" href="assets/diagrams/bar-chart.html" data-gallery-row><span class="cover-index-title">Bar chart</span><span class="cover-folio">5.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/slope-chart.html" data-gallery-row><span class="cover-index-title">Slope chart</span><span class="cover-folio">5.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/dumbbell.html" data-gallery-row><span class="cover-index-title">Dumbbell</span><span class="cover-folio">5.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/lollipop.html" data-gallery-row><span class="cover-index-title">Lollipop</span><span class="cover-folio">5.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/bullet.html" data-gallery-row><span class="cover-index-title">Bullet</span><span class="cover-folio">5.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/population-pyramid.html" data-gallery-row><span class="cover-index-title">Population pyramid</span><span class="cover-folio">5.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/bump-chart.html" data-gallery-row><span class="cover-index-title">Bump chart</span><span class="cover-folio">5.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/isotype.html" data-gallery-row><span class="cover-index-title">Isotype</span><span class="cover-folio">5.8</span></a>
 		</section>
-<section class="cover-index-group gallery-section" id="charts-time-series" aria-labelledby="charts-time-series-title">
-			<h2 id="charts-time-series-title">7. Charts: time series</h2>
-			<a class="cover-index-link" href="assets/diagrams/line-chart.html" data-gallery-row><span class="cover-index-title">Line chart</span><span class="cover-folio">7.1</span></a>
-			<a class="cover-index-link" href="assets/diagrams/annotated-line.html" data-gallery-row><span class="cover-index-title">Annotated line</span><span class="cover-folio">7.2</span></a>
-			<a class="cover-index-link" href="assets/diagrams/index-chart.html" data-gallery-row><span class="cover-index-title">Index chart</span><span class="cover-folio">7.3</span></a>
-			<a class="cover-index-link" href="assets/diagrams/small-multiples.html" data-gallery-row><span class="cover-index-title">Small multiples</span><span class="cover-folio">7.4</span></a>
-			<a class="cover-index-link" href="assets/diagrams/band-chart.html" data-gallery-row><span class="cover-index-title">Band chart</span><span class="cover-folio">7.5</span></a>
-			<a class="cover-index-link" href="assets/diagrams/stacked-area.html" data-gallery-row><span class="cover-index-title">Stacked area</span><span class="cover-folio">7.6</span></a>
-			<a class="cover-index-link" href="assets/diagrams/candlestick.html" data-gallery-row><span class="cover-index-title">Candlestick</span><span class="cover-folio">7.7</span></a>
-			<a class="cover-index-link" href="assets/diagrams/waterfall.html" data-gallery-row><span class="cover-index-title">Waterfall</span><span class="cover-folio">7.8</span></a>
-			<a class="cover-index-link" href="assets/diagrams/streamgraph.html" data-gallery-row><span class="cover-index-title">Streamgraph</span><span class="cover-folio">7.9</span></a>
-			<a class="cover-index-link" href="assets/diagrams/horizon-chart.html" data-gallery-row><span class="cover-index-title">Horizon chart</span><span class="cover-folio">7.10</span></a>
-			<a class="cover-index-link" href="assets/diagrams/fan-chart.html" data-gallery-row><span class="cover-index-title">Fan chart</span><span class="cover-folio">7.11</span></a>
-			<a class="cover-index-link" href="assets/diagrams/priestley-timeline.html" data-gallery-row><span class="cover-index-title">Priestley timeline</span><span class="cover-folio">7.12</span></a>
-			<a class="cover-index-link" href="assets/diagrams/seismogram.html" data-gallery-row><span class="cover-index-title">Seismogram</span><span class="cover-folio">7.13</span></a>
-			<a class="cover-index-link" href="assets/diagrams/gantt.html" data-gallery-row><span class="cover-index-title">Gantt</span><span class="cover-folio">7.14</span></a>
+<section class="cover-index-group gallery-section" id="charts-time-series" data-gallery-tile="3" aria-labelledby="charts-time-series-title">
+			<h2 id="charts-time-series-title">VI. Charts: time series</h2>
+			<a class="cover-index-link" href="assets/diagrams/line-chart.html" data-gallery-row><span class="cover-index-title">Line chart</span><span class="cover-folio">6.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/annotated-line.html" data-gallery-row><span class="cover-index-title">Annotated line</span><span class="cover-folio">6.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/index-chart.html" data-gallery-row><span class="cover-index-title">Index chart</span><span class="cover-folio">6.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/small-multiples.html" data-gallery-row><span class="cover-index-title">Small multiples</span><span class="cover-folio">6.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/band-chart.html" data-gallery-row><span class="cover-index-title">Band chart</span><span class="cover-folio">6.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/stacked-area.html" data-gallery-row><span class="cover-index-title">Stacked area</span><span class="cover-folio">6.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/candlestick.html" data-gallery-row><span class="cover-index-title">Candlestick</span><span class="cover-folio">6.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/waterfall.html" data-gallery-row><span class="cover-index-title">Waterfall</span><span class="cover-folio">6.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/streamgraph.html" data-gallery-row><span class="cover-index-title">Streamgraph</span><span class="cover-folio">6.9</span></a>
+			<a class="cover-index-link" href="assets/diagrams/horizon-chart.html" data-gallery-row><span class="cover-index-title">Horizon chart</span><span class="cover-folio">6.10</span></a>
+			<a class="cover-index-link" href="assets/diagrams/fan-chart.html" data-gallery-row><span class="cover-index-title">Fan chart</span><span class="cover-folio">6.11</span></a>
+			<a class="cover-index-link" href="assets/diagrams/priestley-timeline.html" data-gallery-row><span class="cover-index-title">Priestley timeline</span><span class="cover-folio">6.12</span></a>
+			<a class="cover-index-link" href="assets/diagrams/seismogram.html" data-gallery-row><span class="cover-index-title">Seismogram</span><span class="cover-folio">6.13</span></a>
+			<a class="cover-index-link" href="assets/diagrams/gantt.html" data-gallery-row><span class="cover-index-title">Gantt</span><span class="cover-folio">6.14</span></a>
 		</section>
-<section class="cover-index-group gallery-section" id="charts-parts-intensity" aria-labelledby="charts-parts-intensity-title">
-			<h2 id="charts-parts-intensity-title">8. Charts: parts and intensity</h2>
-			<a class="cover-index-link" href="assets/diagrams/donut-chart.html" data-gallery-row><span class="cover-index-title">Donut chart</span><span class="cover-folio">8.1</span></a>
-			<a class="cover-index-link" href="assets/diagrams/calendar-heatmap.html" data-gallery-row><span class="cover-index-title">Calendar heatmap</span><span class="cover-folio">8.2</span></a>
-			<a class="cover-index-link" href="assets/diagrams/matrix-heatmap.html" data-gallery-row><span class="cover-index-title">Matrix heatmap</span><span class="cover-folio">8.3</span></a>
-			<a class="cover-index-link" href="assets/diagrams/waffle.html" data-gallery-row><span class="cover-index-title">Waffle</span><span class="cover-folio">8.4</span></a>
-			<a class="cover-index-link" href="assets/diagrams/grid-choropleth.html" data-gallery-row><span class="cover-index-title">Grid choropleth</span><span class="cover-folio">8.5</span></a>
-			<a class="cover-index-link" href="assets/diagrams/treemap.html" data-gallery-row><span class="cover-index-title">Treemap</span><span class="cover-folio">8.6</span></a>
-			<a class="cover-index-link" href="assets/diagrams/marimekko.html" data-gallery-row><span class="cover-index-title">Marimekko</span><span class="cover-folio">8.7</span></a>
-			<a class="cover-index-link" href="assets/diagrams/polar-area.html" data-gallery-row><span class="cover-index-title">Polar area</span><span class="cover-folio">8.8</span></a>
-			<a class="cover-index-link" href="assets/diagrams/sunburst.html" data-gallery-row><span class="cover-index-title">Sunburst</span><span class="cover-folio">8.9</span></a>
-			<a class="cover-index-link" href="assets/diagrams/circle-packing.html" data-gallery-row><span class="cover-index-title">Circle packing</span><span class="cover-folio">8.10</span></a>
-			<a class="cover-index-link" href="assets/diagrams/hexbin.html" data-gallery-row><span class="cover-index-title">Hexbin</span><span class="cover-folio">8.11</span></a>
-			<a class="cover-index-link" href="assets/diagrams/voronoi-treemap.html" data-gallery-row><span class="cover-index-title">Voronoi treemap</span><span class="cover-folio">8.12</span></a>
-			<a class="cover-index-link" href="assets/diagrams/contour-density.html" data-gallery-row><span class="cover-index-title">Contour density</span><span class="cover-folio">8.13</span></a>
-			<a class="cover-index-link" href="assets/diagrams/grid-cartogram.html" data-gallery-row><span class="cover-index-title">Grid cartogram</span><span class="cover-folio">8.14</span></a>
+<section class="cover-index-group gallery-section" id="charts-parts-intensity" data-gallery-tile="3" aria-labelledby="charts-parts-intensity-title">
+			<h2 id="charts-parts-intensity-title">VII. Charts: parts and intensity</h2>
+			<a class="cover-index-link" href="assets/diagrams/donut-chart.html" data-gallery-row><span class="cover-index-title">Donut chart</span><span class="cover-folio">7.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/calendar-heatmap.html" data-gallery-row><span class="cover-index-title">Calendar heatmap</span><span class="cover-folio">7.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/matrix-heatmap.html" data-gallery-row><span class="cover-index-title">Matrix heatmap</span><span class="cover-folio">7.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/waffle.html" data-gallery-row><span class="cover-index-title">Waffle</span><span class="cover-folio">7.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/grid-choropleth.html" data-gallery-row><span class="cover-index-title">Grid choropleth</span><span class="cover-folio">7.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/treemap.html" data-gallery-row><span class="cover-index-title">Treemap</span><span class="cover-folio">7.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/marimekko.html" data-gallery-row><span class="cover-index-title">Marimekko</span><span class="cover-folio">7.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/polar-area.html" data-gallery-row><span class="cover-index-title">Polar area</span><span class="cover-folio">7.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/sunburst.html" data-gallery-row><span class="cover-index-title">Sunburst</span><span class="cover-folio">7.9</span></a>
+			<a class="cover-index-link" href="assets/diagrams/circle-packing.html" data-gallery-row><span class="cover-index-title">Circle packing</span><span class="cover-folio">7.10</span></a>
+			<a class="cover-index-link" href="assets/diagrams/hexbin.html" data-gallery-row><span class="cover-index-title">Hexbin</span><span class="cover-folio">7.11</span></a>
+			<a class="cover-index-link" href="assets/diagrams/voronoi-treemap.html" data-gallery-row><span class="cover-index-title">Voronoi treemap</span><span class="cover-folio">7.12</span></a>
+			<a class="cover-index-link" href="assets/diagrams/contour-density.html" data-gallery-row><span class="cover-index-title">Contour density</span><span class="cover-folio">7.13</span></a>
+			<a class="cover-index-link" href="assets/diagrams/grid-cartogram.html" data-gallery-row><span class="cover-index-title">Grid cartogram</span><span class="cover-folio">7.14</span></a>
 		</section>
-<section class="cover-index-group gallery-section" id="charts-relationships" aria-labelledby="charts-relationships-title">
-			<h2 id="charts-relationships-title">9. Charts: relationships</h2>
-			<a class="cover-index-link" href="assets/diagrams/sankey.html" data-gallery-row><span class="cover-index-title">Sankey</span><span class="cover-folio">9.1</span></a>
-			<a class="cover-index-link" href="assets/diagrams/arc-diagram.html" data-gallery-row><span class="cover-index-title">Arc diagram</span><span class="cover-folio">9.2</span></a>
-			<a class="cover-index-link" href="assets/diagrams/scatter.html" data-gallery-row><span class="cover-index-title">Scatter</span><span class="cover-folio">9.3</span></a>
-			<a class="cover-index-link" href="assets/diagrams/connected-scatter.html" data-gallery-row><span class="cover-index-title">Connected scatter</span><span class="cover-folio">9.4</span></a>
-			<a class="cover-index-link" href="assets/diagrams/icicle.html" data-gallery-row><span class="cover-index-title">Icicle</span><span class="cover-folio">9.5</span></a>
-			<a class="cover-index-link" href="assets/diagrams/parallel-coordinates.html" data-gallery-row><span class="cover-index-title">Parallel coordinates</span><span class="cover-folio">9.6</span></a>
-			<a class="cover-index-link" href="assets/diagrams/chord-diagram.html" data-gallery-row><span class="cover-index-title">Chord diagram</span><span class="cover-folio">9.7</span></a>
-			<a class="cover-index-link" href="assets/diagrams/upset-plot.html" data-gallery-row><span class="cover-index-title">UpSet plot</span><span class="cover-folio">9.8</span></a>
-			<a class="cover-index-link" href="assets/diagrams/edge-bundling.html" data-gallery-row><span class="cover-index-title">Edge bundling</span><span class="cover-folio">9.9</span></a>
-			<a class="cover-index-link" href="assets/diagrams/force-network.html" data-gallery-row><span class="cover-index-title">Force network</span><span class="cover-folio">9.10</span></a>
+<section class="cover-index-group gallery-section" id="charts-relationships" data-gallery-tile="3" aria-labelledby="charts-relationships-title">
+			<h2 id="charts-relationships-title">VIII. Charts: relationships</h2>
+			<a class="cover-index-link" href="assets/diagrams/sankey.html" data-gallery-row><span class="cover-index-title">Sankey</span><span class="cover-folio">8.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/arc-diagram.html" data-gallery-row><span class="cover-index-title">Arc diagram</span><span class="cover-folio">8.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/scatter.html" data-gallery-row><span class="cover-index-title">Scatter</span><span class="cover-folio">8.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/connected-scatter.html" data-gallery-row><span class="cover-index-title">Connected scatter</span><span class="cover-folio">8.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/icicle.html" data-gallery-row><span class="cover-index-title">Icicle</span><span class="cover-folio">8.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/parallel-coordinates.html" data-gallery-row><span class="cover-index-title">Parallel coordinates</span><span class="cover-folio">8.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/chord-diagram.html" data-gallery-row><span class="cover-index-title">Chord diagram</span><span class="cover-folio">8.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/upset-plot.html" data-gallery-row><span class="cover-index-title">UpSet plot</span><span class="cover-folio">8.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/edge-bundling.html" data-gallery-row><span class="cover-index-title">Edge bundling</span><span class="cover-folio">8.9</span></a>
+			<a class="cover-index-link" href="assets/diagrams/force-network.html" data-gallery-row><span class="cover-index-title">Force network</span><span class="cover-folio">8.10</span></a>
 		</section>
+				</nav>
 			</div>
 		</main>
 	</div>
@@ -2383,6 +3076,998 @@ main.gallery-landing {
 		const link = row.matches("a[href]") ? row : row.querySelector("a[href]");
 		fetch(link.href, { method: "HEAD", cache: "no-store" }).then(response => { if (response.ok) row.hidden = false; }).catch(() => {});
 	}
+})();
+</script>
+<script data-story-frame-loop>(() => {
+const FRAME_LOOP_VERSION = 1;
+
+function createFrameLoop(env = {}) {
+const g = env.global || globalThis;
+const later = env.setTimeout || ((fn, ms) => g.setTimeout(fn, ms));
+const now = env.now || (() => (g.performance ? g.performance.now() : Date.now()));
+const raf = env.raf || (fn => g.requestAnimationFrame(fn));
+const caf = env.caf || (!env.raf && g.cancelAnimationFrame ? id => g.cancelAnimationFrame(id) : null);
+const IO = "IO" in env ? env.IO : g.IntersectionObserver;
+const mm = "matchMedia" in env ? env.matchMedia : g.matchMedia && (q => g.matchMedia(q));
+const mql = mm ? mm("(prefers-reduced-motion: reduce)") : null;
+const boards = new Set();
+const stages = new Map();
+const listeners = new Set();
+let io = null, pending = false, handle = null, gen = 0, frames = 0, override = null;
+const rethrow = error => later(() => { throw error; }, 0);
+const safely = (fn, arg) => { try { return fn(arg); } catch (error) { rethrow(error); } };
+const reducedMotion = () => (override === null ? !!mql?.matches : override);
+const due = () => [...boards].some(b => b.awake && b.visible);
+const count = key => [...boards].filter(b => b[key]).length;
+let calm = reducedMotion();
+
+function schedule() {
+if (pending || !due()) return;
+pending = true;
+const mine = ++gen;
+handle = raf(() => mine === gen && run());
+}
+
+function cancel() {
+if (!pending) return;
+pending = false;
+gen += 1;
+if (caf && handle != null) caf(handle);
+}
+
+function run() {
+pending = false;
+frames += 1;
+const t = now();
+const c = reducedMotion();
+for (const b of [...boards]) {
+if (!b.awake || !b.visible) continue;
+const dt = Math.min(0.05, Math.max(0, (t - b.last) / 1000));
+b.last = t;
+if (!safely(() => b.tick(dt, t, c))) b.awake = false;
+}
+schedule();
+}
+
+function update() {
+const next = reducedMotion();
+if (next === calm) return;
+calm = next;
+const t = now();
+for (const b of boards) {
+if (!b.awake) b.last = t;
+b.awake = true;
+}
+for (const fn of [...listeners]) safely(fn, next);
+schedule();
+}
+
+mql?.addEventListener?.("change", update);
+
+function onEntries(entries) {
+const t = now();
+for (const entry of entries) {
+const visible = !!(entry.isIntersecting || entry.intersectionRatio > 0);
+for (const b of stages.get(entry.target) || []) {
+if (visible && !b.visible) b.last = t;
+b.visible = visible;
+}
+}
+if (due()) schedule();
+else cancel();
+}
+
+function onPrint() {
+for (const b of [...boards]) if (b.rest) safely(b.rest);
+}
+
+function listenPrint(on) {
+if (typeof g.addEventListener === "function") g[on ? "addEventListener" : "removeEventListener"]("beforeprint", onPrint);
+}
+
+function register(stage, tick, opts) {
+if (!stage || typeof tick !== "function") throw new TypeError("vpkFrameLoop.register: stage and tick required");
+const rest = opts && typeof opts.rest === "function" ? opts.rest : null;
+const board = { tick, rest, visible: !IO, awake: false, last: 0, live: true };
+let peers = stages.get(stage);
+if (peers) board.visible = [...peers][0].visible;
+else {
+stages.set(stage, peers = new Set());
+if (IO) (io ||= new IO(onEntries, { rootMargin: "120px 0px" })).observe(stage);
+}
+peers.add(board);
+boards.add(board);
+if (boards.size === 1) listenPrint(true);
+return Object.freeze({
+wake() {
+if (!board.live || board.awake) return;
+board.awake = true;
+board.last = now();
+schedule();
+},
+unregister() {
+if (!board.live) return;
+board.live = board.awake = false;
+boards.delete(board);
+peers.delete(board);
+if (!peers.size) {
+stages.delete(stage);
+io?.unobserve(stage);
+}
+if (!boards.size) {
+io?.disconnect();
+io = null;
+listenPrint(false);
+}
+if (!due()) cancel();
+},
+});
+}
+
+return Object.freeze({
+version: FRAME_LOOP_VERSION,
+register,
+reducedMotion,
+setReducedMotion(on) {
+override = on == null ? null : !!on;
+update();
+},
+onReducedMotionChange(fn) {
+if (typeof fn !== "function") throw new TypeError("vpkFrameLoop.onReducedMotionChange: fn required");
+listeners.add(fn);
+return () => void listeners.delete(fn);
+},
+stats: () => ({ boards: boards.size, visible: count("visible"), awake: count("awake"), frames }),
+});
+}
+
+function getFrameLoop(win = globalThis) {
+return (win.vpkFrameLoop ??= createFrameLoop({ global: win }));
+}
+getFrameLoop(self);
+})();</script>
+<script data-story-timeline-motion>window.vpkTimelineMotion=(function createTimelineMotion(resolveMagneticAxisOffset) {
+	const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+	const smooth = value => value * value * (3 - 2 * value);
+	const marks = intervals => Array.from({ length: intervals + 1 }, (_, index) => ({ fraction: index / Math.max(1, intervals) }));
+	const nearest = (items, fraction) => items.reduce((best, item, index) => Math.abs(item.fraction - fraction) < Math.abs(items[best].fraction - fraction) ? index : best, 0);
+	const target = (point, rect) => {
+		if (!point) return { x: 0, y: 0, amount: 0, center: 0 };
+		const anchorX = rect.right - 8;
+		const dx = Math.abs(point.x - anchorX);
+		const dy = Math.max(rect.top - point.y, 0, point.y - rect.bottom);
+		const amount = smooth(clamp(1 - (Math.hypot(dx, dy) - 20) / 26, 0, 1));
+		return {
+			x: 0,
+			y: resolveMagneticAxisOffset(point.y - (rect.top + rect.bottom) / 2, (rect.bottom - rect.top) / 2, 3) * amount,
+			amount,
+			center: clamp((point.y - rect.top) / Math.max(1, rect.bottom - rect.top), 0, 1),
+		};
+	};
+	const spring = () => ({ value: 0, velocity: 0 });
+	const advance = (state, to, elapsed) => {
+		let remaining = Math.min(0.05, elapsed);
+		while (remaining > 0) {
+			const dt = Math.min(1 / 240, remaining);
+			state.velocity += (260 * (to - state.value) - 22 * state.velocity) / 0.55 * dt;
+			state.value += state.velocity * dt;
+			remaining -= dt;
+		}
+		const moving = Math.abs(state.value - to) > 0.001 || Math.abs(state.velocity) > 0.01;
+		if (!moving) { state.value = to; state.velocity = 0; }
+		return moving;
+	};
+	const pose = (mark, center, height, amount, active, baseLength = 14) => {
+		const distance = Math.abs(mark.fraction - center) * height;
+		const radius = clamp(height * 0.14, 56, 100);
+		const glow = Math.exp(-((distance / radius) ** 2) / 0.65);
+		const engagement = clamp(amount, 0, 1);
+		const falloff = Math.max(0, 1 - distance / radius) ** 1.5;
+		const length = baseLength + engagement * ((32 - baseLength) * falloff + 4 * (1 - falloff) * glow);
+		return {
+			scale: length / baseLength,
+			offsetY: engagement ? (mark.fraction - 0.5) * 16 * engagement : 0,
+			opacity: active ? 1 : 0.46 + 0.4 * engagement * glow,
+		};
+	};
+	return { marks, nearest, target, spring, advance, pose };
+})(function resolveMagneticAxisOffset(delta        , halfSize        , distance        )         {
+	return halfSize > 0 ? Math.max(-1, Math.min(1, delta / halfSize)) * distance : 0;
+});</script>
+<script data-story-timeline-runtime>(() => {
+	window.mountStoryTimeline = ({ controls, states, duration, playbackRate, icons = {}, snapshot, onAction, onSeek, onPreview, onClearPreview }) => {
+		const loop = window.vpkFrameLoop;
+		const motion = window.vpkTimelineMotion;
+		const storyRoot = document.querySelector('[data-vpk-story]');
+		const picker = 'showPopover' in HTMLElement.prototype ? storyRoot.querySelector('.story-chapter-picker') : null;
+		const chapters = picker?.querySelector('[popover]');
+		const picking = () => Boolean(chapters?.matches(':popover-open'));
+		const home = document.createComment('timeline home');
+		controls.before(home);
+		let horizontal = false;
+		let pageBased = ['page', 'carousel'].includes(storyRoot?.dataset.storyMode);
+		const node = (tag, className, text) => {
+			const element = document.createElement(tag);
+			if (className) element.className = className;
+			if (text !== undefined) element.textContent = text;
+			return element;
+		};
+		const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+		const setIcon = (element, action, fallback) => {
+			if (element.dataset.storyIcon === action) return;
+			element.dataset.storyIcon = action;
+			if (icons[action]) element.innerHTML = icons[action];
+			else element.textContent = fallback;
+		};
+		const durationSeconds = duration / playbackRate;
+		const timeIntervals = Math.max(12, Math.min(32, Math.ceil(durationSeconds)));
+		const spacingStep = parseFloat(getComputedStyle(controls).getPropertyValue('--space-2'));
+		let tickGap = 20;
+		controls.classList.add('story-timeline-dock');
+		controls.setAttribute('role', 'group');
+		controls.setAttribute('aria-label', 'Chapter navigation');
+		const bar = node('div', 'story-dock-bar');
+		const transport = node('div', 'story-dock-transport');
+		const actionButton = (action, symbol, label, className = '') => {
+			const button = node('button', `story-player-button ${className}`.trim());
+			button.type = 'button';
+			button.dataset.timelineAction = action;
+			button.setAttribute('aria-label', label);
+			button.dataset.tip = label;
+			const icon = node('span', 'story-dock-icon');
+			icon.setAttribute('aria-hidden', 'true');
+			setIcon(icon, action, symbol);
+			button.append(icon);
+			return button;
+		};
+		const playButton = actionButton('play', '▶', 'Play animation');
+		const replayButton = actionButton('replay', '↻', 'Replay story');
+		transport.append(playButton);
+		const rulerGroup = node('div', 'story-dock-ruler');
+		const label = node('label', 'story-dock-sr', 'Chapter navigation');
+		label.htmlFor = 'story-player-timeline';
+		const ruler = node('div', 'story-timeline-ruler');
+		const ticks = node('div', 'story-timeline-ticks');
+		ticks.setAttribute('aria-hidden', 'true');
+		const videoPlayhead = node('span', 'story-video-playhead');
+		videoPlayhead.setAttribute('aria-hidden', 'true');
+		const tickLines = [];
+		let tickCount = 0, tickPositions = [];
+		const tickRows = [];
+		const timestampLabels = node('div', 'story-timeline-timestamps');
+		timestampLabels.setAttribute('aria-hidden', 'true');
+		const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+		const buildTicks = videoIntervals => {
+			tickCount = pageBased ? states.length - 1 : horizontal ? videoIntervals ?? Math.max(1, Math.floor((window.innerWidth - 240) / tickGap)) : timeIntervals;
+			tickPositions = motion.marks(tickCount);
+			timeline.max = String(pageBased ? states.length - 1 : durationSeconds);
+			timeline.step = pageBased ? 'any' : '0.01';
+			tickLines.length = tickRows.length = 0;
+			ticks.replaceChildren(); timestampLabels.replaceChildren();
+			for (const [index, position] of tickPositions.entries()) {
+				const mark = node('span', 'story-timeline-mark');
+				mark.dataset.timelinePosition = String(position.fraction);
+				const tick = node('span', 'story-timeline-tick');
+				tick.dataset.timelineTick = String(index);
+				tick.dataset.intermediate = String(horizontal && !pageBased && index % 4 !== 0);
+				mark.append(tick); ticks.append(mark); tickLines.push(tick); tickRows.push(mark);
+			}
+			if (horizontal && !pageBased) {
+				const times=[];for(let seconds=0;seconds<durationSeconds;seconds+=5)times.push(seconds);times.push(durationSeconds);
+				for(const seconds of times) {
+					const label=node('span','story-timeline-timestamp',formatTime(seconds));
+					label.dataset.timelinePosition=String(seconds/durationSeconds);
+					label.dataset.edge=seconds===0?'start':seconds===durationSeconds?'end':'';
+					timestampLabels.append(label);
+				}
+			}
+		};
+		ruler.append(ticks, videoPlayhead);
+		const timeline = node('input');
+		timeline.type = 'range';
+		timeline.setAttribute('aria-orientation', 'vertical');
+		timeline.id = 'story-player-timeline';
+		timeline.min = '0';
+		timeline.value = '0';
+		timeline.setAttribute('aria-describedby', 'story-player-hint');
+		buildTicks();
+		ruler.append(timeline);
+		rulerGroup.append(label, ruler);
+		const playbackStatus = node('span', 'story-player-status story-dock-sr');
+		playbackStatus.dataset.storyPlaybackStatus = '';
+		const fullscreen = actionButton('fullscreen', '⛶', 'Enter fullscreen', 'story-video-fullscreen');
+		fullscreen.dataset.videoAction = 'fullscreen';
+		fullscreen.hidden = true;
+		const syncFullscreen = () => {
+			const expanded = document.fullscreenElement === storyRoot.querySelector('.story-layout');
+			const label = expanded ? 'Exit fullscreen' : 'Enter fullscreen';
+			setIcon(fullscreen.querySelector('.story-dock-icon'), expanded ? 'exitFullscreen' : 'fullscreen', expanded ? '↙' : '⛶');
+			fullscreen.dataset.tip = label;
+			fullscreen.setAttribute('aria-label', label);
+			fullscreen.setAttribute('aria-pressed', String(expanded));
+		};
+		document.addEventListener('fullscreenchange', syncFullscreen);
+		syncFullscreen();
+		const dockActions = node('div', 'story-dock-actions');
+		dockActions.append(fullscreen);
+		const themeSlot = storyRoot.querySelector('[data-story-theme]');
+		const share = storyRoot.querySelector('.story-share');
+		const railTools = node('div', 'story-tools story-rail-tools');
+		if (themeSlot) {
+			railTools.append(themeSlot);
+			if (share) railTools.append(share);
+			const compact = matchMedia('(max-width: 760px)');
+			const layout = storyRoot.querySelector('.story-layout');
+			const header = storyRoot.querySelector('.story-bar');
+			const placeTools = () => {
+				const parent = document.fullscreenElement === layout ? layout : compact.matches ? header : storyRoot;
+				if (railTools.parentElement !== parent) parent.append(railTools);
+			};
+			placeTools();
+			compact.addEventListener('change', placeTools);
+			document.addEventListener('fullscreenchange', placeTools);
+		}
+		bar.append(transport, rulerGroup, dockActions);
+		const context = node('button', 'story-chapter-context');
+		context.type = 'button';
+		const contextThumb = node('span', 'story-state-thumb story-context-thumb');
+		contextThumb.setAttribute('aria-hidden', 'true');
+		const contextCaption = node('span', 'story-context-title');
+		const contextNumber = node('span', 'story-slide-number');
+		const contextTitle = node('span');
+		contextCaption.append(contextNumber, contextTitle);
+		const contextSurface = node('span', 'story-context-surface');
+		contextSurface.append(contextThumb, contextCaption);
+		context.append(contextSurface);
+		const chapterNumber = index => String(index + 1).padStart(2, '0');
+		const carousel = node('ol', 'story-slide-carousel');
+		carousel.setAttribute('role', 'list');
+		carousel.setAttribute('aria-label', 'Slides');
+		const slideButtons = states.map((state, index) => {
+			const item = node('li', 'story-slide-item');
+			const choice = node('button', 'story-slide-thumb');
+			choice.type = 'button';
+			choice.dataset.storySlideIndex = String(index);
+			choice.setAttribute('aria-label', `${index + 1}. ${state.title}`);
+			choice.tabIndex = index === 0 ? 0 : -1;
+			const thumbnail = node('span', 'story-state-thumb story-slide-image');
+			thumbnail.setAttribute('aria-hidden', 'true');
+			thumbnail.append(snapshot(index, 'slide'));
+			const caption = node('span', 'story-slide-caption');
+			caption.setAttribute('aria-hidden', 'true');
+			caption.append(node('span', 'story-slide-number', chapterNumber(index)), node('span', 'story-slide-title', state.title));
+			choice.append(thumbnail, caption);
+			item.append(choice);
+			carousel.append(item);
+			return choice;
+		});
+		const centreSlide = index => {
+			const card = slideButtons[index].getBoundingClientRect(), track = carousel.getBoundingClientRect();
+			carousel.scrollTo({ left: Math.max(0, carousel.scrollLeft + card.left - track.left - (carousel.clientWidth - card.width) / 2), behavior: 'instant' });
+		};
+		const hint = node('p', 'story-player-hint story-dock-sr', 'Explore chapters with the rail. Select a preview to move there. Use the arrow keys to navigate. Escape closes previews.');
+		hint.id = 'story-player-hint';
+		const announcement = node('p', 'story-player-announcement');
+		announcement.setAttribute('aria-live', 'polite');
+		announcement.setAttribute('aria-atomic', 'true');
+		controls.append(bar, carousel, context, playbackStatus, hint, announcement);
+
+		let pointerInside = false, focusInside = false, dismissed = false;
+		let dragging = false, pointerId = null, hoverLocked = false, hoverIndex = null, hoverTime = null, focusIndex = null;
+		let lastPointer = null, pointerFocus = false, selectedIndex = 0;
+		let contextVisible = false, contextIndex = 0, contextFraction = 0, contextY = 0, contextClosing = false;
+		let contextImageSource = null, imageSerial = 0, scrollingUntil = 0, scrollTimer = null;
+		let rulerHeight = 0, rulerTop = 0, controlsTop = 0, controlsLeft = 0, contextHeight = 0, contextWidth = 0, geometryDirty = true, spacingDirty = false;
+		let pendingRailY = null, fraction = 0, playbackFraction = 0, playbackSeconds = 0, activeTick = -1, lensCenter = 0, latestPoint = null;
+		let rulerBounds = { top: 0, bottom: 0, left: 0, right: 0 };
+		const magnet = { x: motion.spring(), y: motion.spring(), amount: motion.spring() };
+		const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+		const canHover = event => event.pointerType !== 'touch' && hoverQuery.matches;
+		const coordinate = event => horizontal ? event.clientX : event.clientY;
+		const proximityTarget = point => {
+			if (!horizontal) return motion.target(point, rulerBounds);
+			const right = (rulerBounds.top + rulerBounds.bottom) / 2 + 8;
+			return motion.target(point ? { x: point.y, y: point.x } : null, { left: right - (rulerBounds.bottom - rulerBounds.top), right, top: rulerBounds.left, bottom: rulerBounds.right });
+		};
+		const clampIndex = value => Math.max(0, Math.min(states.length - 1, Math.trunc(Number(value) || 0)));
+		const chapterFraction = index => pageBased ? index / Math.max(1, states.length - 1) : states[index].time / duration;
+		const pageTime = value => {
+			const position = Math.max(0, Math.min(states.length - 1, Number(value) || 0));
+			const index = Math.floor(position), next = Math.min(states.length - 1, index + 1);
+			return states[index].time + (states[next].time - states[index].time) * (position - index);
+		};
+		const pagePosition = time => {
+			const index = Math.max(0, states.findLastIndex(state => state.time <= time));
+			const next = states[index + 1];
+			return next ? index + Math.max(0, Math.min(1, (time - states[index].time) / (next.time - states[index].time))) : index;
+		};
+		const nearestChapter = y => {
+			const position = Math.max(0, Math.min(1, (y - rulerTop) / Math.max(1, rulerHeight)));
+			if (pageBased) return Math.round(position * (states.length - 1));
+			const target = position * duration;
+			return states.reduce((closest, state, index) => Math.abs(state.time - target) < Math.abs(states[closest].time - target) ? index : closest, 0);
+		};
+		const clearSource = source => {
+			if (source === 'hover') { if (hoverIndex === null) return; hoverIndex = hoverTime = null; }
+			else { if (focusIndex === null) return; focusIndex = null; }
+			onClearPreview(source);
+		};
+		const clearSources = () => { clearSource('hover'); clearSource('focus'); };
+		const syncContextImage = () => {
+			const source = slideButtons[contextIndex].querySelector('.story-state-thumb svg');
+			if (!source || source === contextImageSource) return;
+			contextImageSource = source;
+			const copy = source.cloneNode(true);
+			const elements = [copy, ...copy.querySelectorAll('*')];
+			const prefix = `story-context-${++imageSerial}-`;
+			const ids = new Map(elements.filter(element => element.id).map(element => [element.id, `${prefix}${element.id}`]));
+			const rewriteUrls = value => value.replace(/url\(\s*(['"]?)#([^\s)'"]+)\1\s*\)/g, (match, quote, id) => ids.has(id) ? `url(#${ids.get(id)})` : match);
+			for (const element of elements) {
+				if (element.id) element.id = ids.get(element.id);
+				for (const attribute of [...element.attributes]) {
+					let value = rewriteUrls(attribute.value);
+					if (attribute.localName === 'href' && value.startsWith('#') && ids.has(value.slice(1))) value = `#${ids.get(value.slice(1))}`;
+					if (attribute.name === 'aria-labelledby' || attribute.name === 'aria-describedby') value = value.split(/\s+/).map(id => ids.get(id) || id).join(' ');
+					if (value !== attribute.value) element.setAttributeNS(attribute.namespaceURI, attribute.name, value);
+				}
+				if (element.tagName.toLowerCase() === 'style') element.textContent = rewriteUrls(element.textContent);
+			}
+			contextThumb.dataset.heroVariant = source.dataset.heroVariant;
+			contextThumb.replaceChildren(copy);
+			setText(contextNumber, chapterNumber(contextIndex));
+			setText(contextTitle, states[contextIndex].title);
+			context.setAttribute('aria-label', slideButtons[contextIndex].getAttribute('aria-label'));
+			context.dataset.storyContextIndex = String(contextIndex);
+			geometryDirty = true;
+		};
+		const refreshContext = () => {
+			const visible = !dismissed && !document.hidden && !picking() && (pointerInside || focusInside || dragging || scrollingUntil > performance.now());
+			if (!visible && context.contains(document.activeElement)) {
+				contextClosing = true;
+				timeline.focus({ preventScroll: true });
+				contextClosing = false;
+			}
+			contextVisible = visible;
+			controls.dataset.contextVisible = String(visible);
+			context.inert = !visible;
+			context.tabIndex = visible ? 0 : -1;
+			context.setAttribute('aria-hidden', String(!visible));
+			if (visible) { syncContextImage(); contextBoard.wake(); }
+		};
+		const showContext = (index, nextFraction, source) => {
+			contextIndex = clampIndex(index);
+			contextFraction = Math.max(0, Math.min(1, loop.reducedMotion() ? chapterFraction(contextIndex) : nextFraction));
+			controls.dataset.contextSource = source;
+			if (dragging || focusInside || ['focus', 'scroll', 'scrub'].includes(source)) controls.dataset.contextMotion = 'none';
+			else if (source === 'hover' || pointerInside) controls.dataset.contextMotion = 'hover';
+			refreshContext();
+		};
+		const reflectContext = () => {
+			const preview = hoverIndex ?? focusIndex;
+			showContext(preview ?? selectedIndex, fraction, preview !== null ? hoverIndex !== null ? 'hover' : 'focus' : dragging ? 'scrub' : scrollingUntil > performance.now() ? 'scroll' : 'current');
+		};
+		const pulseContext = () => {
+			if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+			scrollingUntil = performance.now() + 1000;
+			scrollTimer = window.setTimeout(() => { scrollTimer = null; scrollingUntil = 0; refreshContext(); }, 1000);
+			reflectContext();
+		};
+		const lockHover = () => { hoverLocked = true; pendingRailY = null; hoverIndex = hoverTime = null; focusIndex = null; };
+		const previewFrame = (index, source, time = states[index].time) => {
+			if (dragging || picking() || (source === 'hover' && hoverLocked)) return;
+			if (source === 'hover') { if (hoverIndex === index && hoverTime === time) return; hoverIndex = index; hoverTime = time; }
+			else { if (focusIndex === index) return; focusIndex = index; }
+			onPreview(index, source, time);
+			reflectContext();
+		};
+		const dismiss = () => {
+			dismissed = true;
+			pointerInside = focusInside = false;
+			scrollingUntil = 0;
+			if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+			scrollTimer = null;
+			clearSources();
+			lockHover();
+			refreshContext();
+		};
+		if (chapters) {
+			const trigger = picker.querySelector('.story-chapter-trigger');
+			const list = chapters.querySelector('.story-chapter-list');
+			const links = [...list.querySelectorAll('[data-story-jump]')];
+			const current = () => links.find(link => link.hasAttribute('aria-current')) ?? links[0];
+			const focusChapter = entry => {
+				entry.focus({ preventScroll: true });
+				entry.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			};
+			const close = () => {
+				if (picking()) chapters.hidePopover();
+			};
+			picker.dataset.chapterInput = 'keyboard';
+			picker.addEventListener('pointerdown', () => { picker.dataset.chapterInput = 'pointer'; });
+			trigger.addEventListener('click', event => { picker.dataset.chapterInput = event.detail > 0 ? 'pointer' : 'keyboard'; });
+			chapters.addEventListener('beforetoggle', event => {
+				const opening = event.newState === 'open';
+				trigger.setAttribute('aria-expanded', String(opening));
+				list.inert = !opening;
+				if (opening) {
+					dismiss();
+					latestPoint = null;
+					contextBoard.wake();
+				} else dismissed = false;
+			});
+			chapters.addEventListener('toggle', () => {
+				if (!picking() || list.contains(document.activeElement)) return;
+				if (picker.dataset.chapterInput === 'keyboard') focusChapter(current());
+				else current().scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			});
+			chapters.addEventListener('click', event => {
+				if (!event.target.closest('[data-story-jump]')) return;
+				close();
+				trigger.focus({ preventScroll: true });
+			});
+			picker.addEventListener('keydown', event => {
+				picker.dataset.chapterInput = 'keyboard';
+				if (event.key === 'Escape' && picking()) {
+					event.preventDefault();
+					close();
+					trigger.focus({ preventScroll: true });
+					return;
+				}
+				const index = links.indexOf(event.target);
+				const next = { Home: 0, End: links.length - 1, ArrowUp: index - 1, ArrowDown: index + 1 }[event.key];
+				if (next === undefined) return;
+				event.preventDefault();
+				if (!picking()) chapters.showPopover({ source: trigger });
+				focusChapter(index < 0 && event.key.startsWith('Arrow') ? current() : links[(next + links.length) % links.length]);
+			});
+			picker.addEventListener('focusout', event => {
+				if (picker.dataset.chapterInput === 'keyboard' && event.relatedTarget && !picker.contains(event.relatedTarget)) close();
+			});
+			storyRoot.addEventListener('vpk:story-mode', close);
+			window.addEventListener('beforeprint', close);
+			matchMedia('(max-width: 760px)').addEventListener('change', close);
+		}
+		let pickerMaxTop = Infinity;
+		const configureSpacing = () => {
+			spacingDirty = false;
+			geometryDirty = true;
+			const header = storyRoot.querySelector('.story-bar').getBoundingClientRect();
+			pickerMaxTop = railTools.getBoundingClientRect().top - (picker?.offsetHeight ?? 0);
+			const available = horizontal ? window.innerHeight - header.height - 144
+				: window.innerHeight - 2 * (Math.max(header.bottom, window.innerHeight - pickerMaxTop) + 24);
+			const intervals = !horizontal && pageBased ? Math.max(1, states.length - 1) : timeIntervals;
+			const limit = Math.min(20, (window.innerWidth - 160) / Math.max(1, states.length - 1), available / intervals);
+			tickGap = Math.max(1, Math.floor(limit / spacingStep)) * spacingStep;
+			controls.style.setProperty('--story-tick-gap',`${tickGap}px`);
+			controls.style.setProperty('--story-page-span',`${(states.length-1)*tickGap+1}px`);
+			controls.style.setProperty('--story-time-span',`${timeIntervals*tickGap+1}px`);
+		};
+		const measure = () => {
+			const bounds = ruler.getBoundingClientRect();
+			if(horizontal&&!pageBased) {
+				const count=Math.max(1,Math.floor((bounds.width-1)/tickGap));
+				if(count!==tickCount){activeTick=-1;buildTicks(count);}
+			}
+			rulerBounds = { top: bounds.top, bottom: bounds.bottom, left: bounds.left, right: bounds.right };
+			rulerHeight = horizontal ? bounds.width : bounds.height;
+			rulerTop = horizontal ? bounds.left : bounds.top;
+			const controlsBounds = controls.getBoundingClientRect(), contextBounds = context.getBoundingClientRect();
+			controlsTop = controlsBounds.top; controlsLeft = controlsBounds.left;
+			contextHeight = contextBounds.height; contextWidth = contextBounds.width;
+			if (picker && !horizontal) {
+				const fromBottom = Math.round((window.innerHeight - controlsBounds.bottom) / spacingStep) * spacingStep;
+				picker.style.setProperty('--story-chapter-top', Math.min(pickerMaxTop, window.innerHeight - fromBottom) + 'px');
+			}
+			if (horizontal) {
+				const headerBottom = storyRoot.querySelector('.story-bar').getBoundingClientRect().bottom;
+				const above = controlsTop - Math.max(0, headerBottom) - 24;
+				const below = window.innerHeight - controlsBounds.bottom - 24;
+				const useBelow = above < Math.min(200, below);
+				controls.dataset.popupSide = useBelow ? 'below' : 'above';
+			}
+			const ratio = window.devicePixelRatio || 1;
+			const spacing = tickGap;
+			const inset = Math.round((rulerHeight - 1 - spacing * tickCount) * ratio / 2) / ratio;
+			for (const [index, row] of tickRows.entries()) {
+				row.style[horizontal ? 'left' : 'top'] = `${inset + index * spacing + 0.5}px`;
+			}
+			const labels = [...timestampLabels.children];
+			const labelWidths = labels.map(label => label.getBoundingClientRect().width);
+			const positions = labels.map(label => inset + Number(label.dataset.timelinePosition) * spacing * tickCount + 0.5);
+			const endLeft = positions.at(-1) - (labelWidths.at(-1) || 0);
+			let previousRight = positions[0] + (labelWidths[0] || 0);
+			for (const [index, label] of labels.entries()) {
+				const edge = index === 0 || index === labels.length - 1;
+				const left = positions[index] - labelWidths[index] / 2, right = left + labelWidths[index];
+				const visible = edge || left >= previousRight + 12 && right <= endLeft - 12;
+				label.style.left = `${positions[index]}px`;
+				label.style.visibility = visible ? 'visible' : 'hidden';
+				if (visible && !edge) previousRight = right;
+			}
+			geometryDirty = false;
+		};
+		const paintTicks = () => {
+			const nearest = motion.nearest(tickPositions, fraction);
+			if (nearest !== activeTick) {
+				if (activeTick >= 0) tickLines[activeTick].classList.remove('story-timeline-playhead');
+				activeTick = nearest;
+				tickLines[activeTick].classList.add('story-timeline-playhead');
+			}
+			const translate = horizontal ? `${magnet.y.value.toFixed(3)}px ${magnet.x.value.toFixed(3)}px` : `${magnet.x.value.toFixed(3)}px ${magnet.y.value.toFixed(3)}px`;
+			if (ticks.style.translate !== translate) ticks.style.translate = translate;
+			for (const [index, tick] of tickLines.entries()) {
+				const baseLength = horizontal && tick.dataset.intermediate === 'true' ? 8 : 14;
+				const pose = motion.pose(tickPositions[index], lensCenter, rulerHeight, magnet.amount.value, index === activeTick, baseLength);
+				const rowTranslate = horizontal ? `${pose.offsetY.toFixed(3)}px 0px` : `0px ${pose.offsetY.toFixed(3)}px`;
+				if (tickRows[index].style.translate !== rowTranslate) tickRows[index].style.translate = rowTranslate;
+				const transform = `scale${horizontal ? 'Y' : 'X'}(${pose.scale.toFixed(4)})`;
+				const opacity = Math.max(0, pose.opacity - (horizontal && tick.dataset.intermediate === 'true' && index !== activeTick ? 0.24 : 0)).toFixed(4);
+				if (tick.style.transform !== transform) tick.style.transform = transform;
+				if (tick.style.opacity !== opacity) tick.style.opacity = opacity;
+			}
+		};
+		const snapToPixel = (offset, origin) => {
+			const ratio = window.devicePixelRatio || 1;
+			return Math.round((origin + offset) * ratio) / ratio - origin;
+		};
+		const writePosition = () => {
+			paintTicks();
+			if (horizontal && !pageBased) {
+				const position = 1 + playbackFraction * Math.max(0, rulerHeight - 2);
+				videoPlayhead.style.transform = `translateX(${position}px) translateX(-50%)`;
+				videoPlayhead.dataset.playbackSeconds = String(playbackSeconds);
+			}
+			if (!contextVisible && !horizontal) return;
+			if (horizontal) {
+				const minimum = 12 - controlsLeft, maximum = Math.max(minimum, innerWidth - 12 - controlsLeft - contextWidth);
+				const position = Math.max(minimum, Math.min(maximum, rulerTop - controlsLeft + contextFraction * rulerHeight + magnet.y.value - contextWidth / 2));
+				context.style.transform = `translateX(${snapToPixel(position, controlsLeft)}px)`;
+				return;
+			}
+			const minimum = 12 - controlsTop;
+			const maximum = Math.max(minimum, window.innerHeight - 12 - controlsTop - contextHeight);
+			const contextOffset = motion.pose({ fraction: contextFraction }, lensCenter, rulerHeight, magnet.amount.value, false).offsetY;
+			contextY = Math.max(minimum, Math.min(maximum, rulerTop - controlsTop + contextFraction * rulerHeight + contextOffset + magnet.y.value - contextHeight / 2));
+			context.style.transform = `translateY(${snapToPixel(contextY, controlsTop)}px)`;
+		};
+		const contextBoard = loop.register(controls, dt => {
+			if(spacingDirty)configureSpacing();
+			if (geometryDirty) measure();
+			if (pendingRailY !== null && !dragging && !hoverLocked) {
+				if(loop.reducedMotion())previewFrame(nearestChapter(pendingRailY),'hover');
+				else {
+					const position=Math.max(0,Math.min(1,(pendingRailY-rulerTop)/Math.max(1,rulerHeight)));
+					const time=pageBased?pageTime(position*(states.length-1)):position*duration;
+					const index=Math.max(0,states.findLastIndex(state=>state.time<=time+.00001));
+					previewFrame(index,'hover',time);
+				}
+			}
+			if (geometryDirty) measure();
+			const target = proximityTarget(loop.reducedMotion() || document.hidden ? null : latestPoint);
+			if (target.amount > 0) lensCenter = target.center;
+			let moving = false;
+			for (const axis of ['x', 'y', 'amount']) {
+				if (loop.reducedMotion() || document.hidden) { magnet[axis].value = 0; magnet[axis].velocity = 0; }
+				else moving = motion.advance(magnet[axis], target[axis], dt) || moving;
+			}
+			writePosition();
+			return moving;
+		});
+		const scheduleLens = clientY => { if (clientY === null) latestPoint = null; contextBoard.wake(); };
+		document.addEventListener('pointermove', event => {
+			latestPoint = canHover(event) && !picking() && !picker?.contains(event.target) ? { x: event.clientX, y: event.clientY } : null;
+			if (geometryDirty || proximityTarget(latestPoint).amount > 0 || magnet.amount.value > 0) contextBoard.wake();
+		}, { passive: true });
+		document.addEventListener('pointerleave', () => scheduleLens(null));
+		const finishDrag = event => {
+			if (pointerId !== null && event?.pointerId !== undefined && event.pointerId !== pointerId) return;
+			dragging = false;
+			pointerId = null;
+			controls.dataset.scrubbing = 'false';
+			refreshContext();
+		};
+		controls.addEventListener('pointerenter', event => {
+			if (!canHover(event)) return;
+			pointerInside = true;
+			reflectContext();
+		});
+		controls.addEventListener('pointerleave', event => {
+			if (event.pointerType === 'touch') return;
+			pointerInside = false;
+			pendingRailY = null;
+			dismissed = false;
+			clearSource('hover');
+			scheduleLens(null);
+			refreshContext();
+		});
+		controls.addEventListener('pointermove', event => {
+			if (!canHover(event)) return;
+			pointerInside = true;
+			const moved = !lastPointer || Math.abs(event.clientX - lastPointer.x) + Math.abs(event.clientY - lastPointer.y) > .5;
+			lastPointer = { x: event.clientX, y: event.clientY };
+			if (!moved) return;
+			hoverLocked = false;
+			if (rulerGroup.contains(event.target)) { dismissed = false; pendingRailY = coordinate(event); scheduleLens(coordinate(event)); }
+			else {
+				pendingRailY = null;
+				scheduleLens(null);
+				const slide = event.target.closest('[data-story-slide-index]');
+				if (slide && carousel.contains(slide)) { if (!slideHoverPaused) previewFrame(Number(slide.dataset.storySlideIndex), 'hover'); }
+				else if (!context.contains(event.target) && !(horizontal && event.target === controls) && !carousel.contains(event.target)) clearSource('hover');
+			}
+			refreshContext();
+		});
+		controls.addEventListener('pointerdown', event => {
+			pointerFocus = true;
+			if (event.pointerType === 'touch' && !context.contains(event.target)) { clearSources(); pulseContext(); }
+		});
+		controls.addEventListener('focusin', event => {
+			if (contextClosing) return;
+			if (pointerFocus) { pointerFocus = false; return; }
+			if (!controls.contains(event.relatedTarget) && !picking()) dismissed = false;
+			if (dismissed) return;
+			focusInside = true;
+			if (!context.contains(event.target)) reflectContext();
+			else refreshContext();
+		});
+		controls.addEventListener('focusout', event => {
+			if (controls.contains(event.relatedTarget)) return;
+			focusInside = false;
+			dismissed = false;
+			clearSource('focus');
+			refreshContext();
+		});
+		controls.addEventListener('keydown', event => {
+			pointerFocus = false;
+			controls.dataset.contextMotion = 'none';
+			if (event.key === 'Escape') { event.preventDefault(); dismiss(); }
+		});
+		context.addEventListener('click', event => { const index = contextIndex; clearSources(); lockHover(); onAction('select', index, { animate: event.detail > 0 }); });
+		context.addEventListener('focus', () => { if (!pointerFocus && !dismissed) previewFrame(contextIndex, 'focus'); });
+		context.addEventListener('blur', () => clearSource('focus'));
+		for (const button of [playButton, replayButton]) button.addEventListener('click', event => {
+			clearSources();
+			lockHover();
+			onAction(button.dataset.timelineAction, undefined, { animate: event.detail > 0 });
+		});
+		timeline.addEventListener('pointerdown', event => {
+			if (dragging) return;
+			dragging = true;
+			pointerId = event.pointerId;
+			dismissed = false;
+			controls.dataset.scrubbing = 'true';
+			clearSources();
+			lockHover();
+			reflectContext();
+		});
+		for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) timeline.addEventListener(type, finishDrag);
+		window.addEventListener('pointerup', finishDrag);
+		window.addEventListener('pointercancel', finishDrag);
+		window.addEventListener('blur', () => { finishDrag(); clearSources(); pendingRailY = null; pointerInside = false; focusInside = false; scheduleLens(null); refreshContext(); });
+		const scrub = () => {
+			dismissed = false;
+			lockHover();
+			onSeek(pageBased ? pageTime(timeline.value) : Number(timeline.value) * playbackRate);
+			reflectContext();
+		};
+		timeline.addEventListener('input', scrub);
+		timeline.addEventListener('change', scrub);
+		timeline.addEventListener('keydown', event => {
+			if (!pageBased || event.altKey || event.ctrlKey || event.metaKey) return;
+			const direction = { ArrowUp: -1, ArrowLeft: -1, PageUp: -1, ArrowDown: 1, ArrowRight: 1, PageDown: 1 }[event.key];
+			const target = event.key === 'Home' ? 0 : event.key === 'End' ? states.length - 1 : direction !== undefined ? clampIndex(selectedIndex + direction) : null;
+			if (target === null) return;
+			event.preventDefault();
+			timeline.value = String(target);
+			scrub();
+		});
+		document.addEventListener('pointerdown', event => { if (!controls.contains(event.target) && contextVisible) dismiss(); });
+		const inSlides = () => controls.dataset.timelineView === 'carousel';
+		// Selecting re-centres the strip under a still pointer; hover previews wait until the pointer really moves.
+		let slideHoverPaused = false;
+		carousel.addEventListener('pointermove', () => { slideHoverPaused = false; }, { passive: true });
+		const selectSlide = (index, focus = false, options = {}) => {
+			const target = Math.max(0, Math.min(states.length - 1, index));
+			slideHoverPaused = true;
+			clearSources(); lockHover(); onAction('select', target, options);
+			if (focus) slideButtons[target].focus({ preventScroll: true });
+		};
+		for (const [index, choice] of slideButtons.entries()) {
+			choice.addEventListener('click', event => selectSlide(index, false, { animate: event.detail > 0 }));
+			choice.addEventListener('keydown', event => {
+				const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: states.length - 1 }[event.key];
+				if (target === undefined) return;
+				event.preventDefault(); selectSlide(target, true, { animate: false });
+			});
+		}
+		// Page-level arrow keys in Slides are owned by story-layout.js; the carousel handles only its own focused keys.
+		document.addEventListener('keydown', event => {
+			if (event.key === 'Escape' && contextVisible && !controls.contains(event.target)) { event.preventDefault(); dismiss(); }
+		});
+		document.addEventListener('visibilitychange', () => { if (document.hidden) { finishDrag(); clearSources(); pendingRailY = null; scheduleLens(null); refreshContext(); } });
+		loop.onReducedMotionChange(() => { scheduleLens(null); reflectContext(); });
+		if (window.ResizeObserver) {
+			const resize = new ResizeObserver(() => { geometryDirty = true; contextBoard.wake(); });
+			resize.observe(ruler); resize.observe(context);
+			const tools = new ResizeObserver(() => {
+				spacingDirty = geometryDirty = true; contextBoard.wake();
+			});
+			tools.observe(storyRoot.querySelector('.story-bar'));
+			tools.observe(railTools);
+		}
+		window.addEventListener('resize', () => { spacingDirty = geometryDirty = true; contextBoard.wake(); }, { passive: true });
+		document.addEventListener('scroll', event => {
+			if (horizontal && !controls.contains(event.target)) { geometryDirty = true; contextBoard.wake(); }
+		}, { passive: true, capture: true });
+		const render = ({ time, displayTime = time, selectedIndex: currentIndex, previewIndex, playAction, status }) => {
+			const selectedChanged = currentIndex !== selectedIndex;
+			selectedIndex = currentIndex;
+			setIcon(playButton.querySelector('.story-dock-icon'), playAction === 'Pause' ? 'pause' : 'play', playAction === 'Pause' ? 'Ⅱ' : '▶');
+			playButton.setAttribute('aria-label', `${playAction} ${horizontal && !pageBased ? 'video preview' : 'animation'}`);
+			playButton.dataset.tip = `${playAction} ${horizontal && !pageBased ? 'video preview' : 'animation'}`;
+			playButton.setAttribute('aria-pressed', String(playAction === 'Pause'));
+			timeline.value = String(pageBased ? pagePosition(time) : time / playbackRate);
+			timeline.setAttribute('aria-valuetext', horizontal && !pageBased ? `${formatTime(time / playbackRate)} of ${formatTime(durationSeconds)}. ${states[selectedIndex].title}` : states[selectedIndex].title);
+			setText(playbackStatus, status);
+			for (const [index, choice] of slideButtons.entries()) {
+				if (index === selectedIndex) choice.setAttribute('aria-current', 'step');
+				else choice.removeAttribute('aria-current');
+				choice.toggleAttribute('data-preview', index === previewIndex);
+				choice.tabIndex = index === selectedIndex ? 0 : -1;
+			}
+			if (selectedChanged && inSlides()) centreSlide(selectedIndex);
+			fraction = pageBased ? pagePosition(displayTime) / Math.max(1, states.length - 1) : Math.max(0, Math.min(1, displayTime / duration));
+			playbackFraction = Math.max(0, Math.min(1, time / duration));
+			playbackSeconds = playbackFraction * durationSeconds;
+			reflectContext();
+			if (geometryDirty) measure();
+			writePosition();
+		};
+		const getState = () => ({ orientation: horizontal ? 'horizontal' : 'vertical', navigation: pageBased ? 'pages' : 'time', dismissed, dragging, selectedIndex, hoverLocked, hoverIndex, focusIndex, contextVisible, contextIndex, contextFraction, contextY, activeTick, magnet: { x: magnet.x.value, y: magnet.y.value, amount: magnet.amount.value }, scrolling: scrollingUntil > performance.now() });
+		const orient = () => {
+			const nextVideo = storyRoot?.dataset.storyMode === 'theater';
+			const nextHorizontal = nextVideo || storyRoot?.dataset.storyMode === 'carousel';
+			const nextPageBased = ['page', 'carousel'].includes(storyRoot?.dataset.storyMode);
+			controls.dataset.orientation = nextHorizontal ? 'horizontal' : 'vertical';
+			controls.dataset.timelineView = storyRoot?.dataset.storyMode || 'page';
+			// Slides swaps the tick ruler for the carousel; the unused set leaves layout, tab order and the a11y tree.
+			const slidesView = storyRoot?.dataset.storyMode === 'carousel';
+			carousel.hidden = carousel.inert = !slidesView;
+			bar.hidden = bar.inert = slidesView;
+			if (horizontal === nextHorizontal && pageBased === nextPageBased) {
+				configureSpacing();
+				return;
+			}
+			dismiss(); finishDrag();
+			const focused = controls.contains(document.activeElement) ? document.activeElement : null;
+			const wasVideo = horizontal && !pageBased;
+			horizontal = nextHorizontal;
+			pageBased = nextPageBased;
+			if (nextVideo && !wasVideo) {
+				storyRoot.querySelector('[data-video-timeline]').append(controls);
+				transport.append(replayButton); rulerGroup.append(timestampLabels);
+				playButton.dataset.videoAction = 'play'; replayButton.dataset.videoAction = 'replay'; timeline.dataset.videoProgress = '';
+			} else if (!nextVideo && wasVideo) {
+				home.after(controls); replayButton.remove();
+				timestampLabels.remove();
+				delete playButton.dataset.videoAction; delete replayButton.dataset.videoAction; delete timeline.dataset.videoProgress;
+			}
+			fullscreen.hidden = !nextVideo;
+			configureSpacing();
+			timeline.setAttribute('aria-orientation', horizontal ? 'horizontal' : 'vertical');
+			timeline.setAttribute('aria-label', nextVideo ? 'Video preview progress' : horizontal ? 'Slide navigation' : 'Chapter navigation');
+			for (const state of Object.values(magnet)) { state.value = 0; state.velocity = 0; }
+			latestPoint = pendingRailY = lastPointer = null; activeTick = -1; geometryDirty = true;
+			buildTicks();
+			dismissed = false;
+			focused?.focus({ preventScroll: true }); contextBoard.wake();
+			if (inSlides()) requestAnimationFrame(() => centreSlide(selectedIndex));
+		};
+		storyRoot?.addEventListener('vpk:story-mode', orient);
+		let tipTimer = null, activeTip = null;
+		storyRoot?.addEventListener('pointerover', event => {
+			if (!canHover(event)) return;
+			const tip = event.target.closest('[data-tip]');
+			if (!tip || tip === activeTip) return;
+			if (tipTimer !== null) clearTimeout(tipTimer);
+			tipTimer = null;
+			tip.dataset.tipImmediate = String(Boolean(activeTip));
+			activeTip = tip;
+		});
+		storyRoot?.addEventListener('pointerout', event => {
+			if (!activeTip || activeTip.contains(event.relatedTarget)) return;
+			if (tipTimer !== null) clearTimeout(tipTimer);
+			tipTimer = setTimeout(() => { activeTip = null; tipTimer = null; }, 120);
+		});
+		controls.dataset.scrubbing = 'false';
+		controls.dataset.contextVisible = 'false';
+		context.inert = true;
+		context.tabIndex = -1;
+		context.setAttribute('aria-hidden', 'true');
+		orient();
+		window.__vpkStoryTimeline = { getState, dismiss, showContext: () => { dismissed = false; pulseContext(); }, hideContext: dismiss };
+		return { render, lockHover, slideButtons, announcement };
+	};
+})();
+</script>
+<script data-gallery-dock>// The gallery landing's reading rail: the story page's dock (story-timeline.js) driven by page scroll, one tick per
+// index group. Hovering the rail previews a group with its cover tile; selecting a tick, a preview or a chapter in the
+// grid scrolls to that group; the theme button moves into the dock's foot as on a story page.
+(() => {
+	const root = document.querySelector('[data-vpk-story]');
+	const controls = document.getElementById('story-player-controls');
+	const groups = [...root.querySelectorAll('.gallery-section')];
+	if (!controls || !groups.length || !window.mountStoryTimeline) return;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const tiles = [...root.querySelectorAll('[data-cover-tile]')];
+	const states = groups.map((group, index) => ({ title: group.querySelector('h2').textContent.replace(/^[IVX]+\.\s*/, ''), time: index }));
+	const jumps = [...root.querySelectorAll('#story-chapters [data-story-jump]')];
+	const snapshot = index => {
+		const copy = tiles[Number(groups[index].dataset.galleryTile)].cloneNode(true);
+		copy.removeAttribute('data-cover-tile');
+		copy.classList.add('story-thumb-svg', 'cover-picture');
+		return copy;
+	};
+	// A chosen group stays selected until the reader scrolls: a right-column group shares the reading line with the
+	// left column's, which the scroll position alone would pick.
+	let selected = 0, driving = false, frame = 0, chosen = null;
+	const go = (index, { animate = false } = {}) => {
+		chosen = Math.max(0, Math.min(groups.length - 1, Math.round(index)));
+		const target = groups[chosen];
+		driving = true;
+		target.scrollIntoView({ block: 'start', behavior: animate && !reduced.matches ? 'smooth' : 'instant' });
+		requestAnimationFrame(() => { driving = false; follow(); });
+	};
+	const dock = window.mountStoryTimeline({
+		controls, states, duration: Math.max(1, states.length - 1), playbackRate: 1, icons: {}, snapshot,
+		onAction: (action, index, options) => {
+			if (action === 'select') go(index, options);
+			else if (action === 'previous') go(selected - 1, options);
+			else if (action === 'next') go(selected + 1, options);
+		},
+		onSeek: time => go(time),
+		onPreview: () => {},
+		onClearPreview: () => {},
+	});
+	// The group the reader is in: the first one (in index order, so the left column before the right) that spans the
+	// reading line, else the one whose heading last passed it. The index flows in two columns, so heading order alone
+	// would put a right-column group ahead of the left column's.
+	const position = () => {
+		const line = innerHeight * 0.3;
+		const rects = groups.map(group => group.getBoundingClientRect());
+		const within = rects.findIndex(rect => rect.top <= line && rect.bottom > line);
+		if (within >= 0) return within;
+		return Math.max(0, rects.reduce((best, rect, index) => rect.top <= line && (best < 0 || rect.top > rects[best].top) ? index : best, -1));
+	};
+	function follow() {
+		frame = 0;
+		const time = chosen ?? position();
+		selected = Math.round(time);
+		dock.render({ time, displayTime: time, selectedIndex: selected, previewIndex: null, playAction: 'Play', status: '' });
+		for (const [index, jump] of jumps.entries()) {
+			if (index === selected) jump.setAttribute('aria-current', 'step');
+			else jump.removeAttribute('aria-current');
+		}
+	}
+	const release = () => { chosen = null; };
+	for (const type of ['wheel', 'touchmove']) addEventListener(type, release, { passive: true });
+	addEventListener('keydown', event => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key) && !event.target.closest?.('#story-player-controls, #story-chapters')) release(); });
+	addEventListener('scroll', () => { if (!driving && !frame) frame = requestAnimationFrame(follow); }, { passive: true });
+	addEventListener('resize', () => { if (!frame) frame = requestAnimationFrame(follow); }, { passive: true });
+	root.addEventListener('click', event => {
+		const jump = event.target instanceof Element ? event.target.closest('[data-story-jump]') : null;
+		if (jump) go(Number(jump.dataset.storyJump), { animate: event.detail > 0 });
+	});
+	const placeTheme = () => {
+		const theme = document.querySelector('[data-vpk-theme-toggle]');
+		const slot = root.querySelector('[data-story-theme]');
+		if (!theme || !slot) return;
+		slot.append(theme);
+		if (theme.dataset.vpkThemeTip) slot.dataset.tip = theme.dataset.vpkThemeTip;
+	};
+	placeTheme();
+	addEventListener('load', () => { placeTheme(); follow(); }, { once: true });
+	follow();
 })();
 </script>
 <!-- vpk-theme-runtime:start -->
@@ -2475,95 +4160,6 @@ main.gallery-landing {
 })();
 </script>
 <!-- vpk-theme-runtime:end -->
-
-<script data-vpk-docnav-runtime>
-(() => {
-	if (!document.body.matches('[data-vpk-docnav]:not([data-vpk-docnav="off"])')) return;
-	const sectionTargets = [...document.querySelectorAll('main > section')]
-		.filter(el => el.getBoundingClientRect().height > 0);
-	const targets = sectionTargets.length >= 2
-		? sectionTargets
-		: [...document.querySelectorAll('main h1, main h2, main section[id]')]
-			.filter(el => el.getBoundingClientRect().height > 0);
-	if (targets.length < 2) return;
-	let activeIndex = 0;
-
-	function progressSvg() {
-		return '<svg class="vpk-nav-progress" data-vpk-progress-ring aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle class="vpk-nav-progress__arc" data-vpk-progress-arc cx="12" cy="12" r="11.5"></circle></svg>';
-	}
-
-	const controls = document.createElement('nav');
-	controls.className = 'docnav-controls';
-	controls.setAttribute('aria-label', 'Document section navigation');
-	controls.innerHTML = '<button type="button" data-docnav-prev aria-label="Previous section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 15V3.56l3.72 3.72 1.06-1.06-5-5a.75.75 0 0 0-1.06 0l-5 5 1.06 1.06 3.72-3.72V15z\" clip-rule=\"evenodd\"/></svg>" + '</button><span class="docnav-counter" aria-live="polite"></span><span class="vpk-nav-next-wrap"><button type="button" data-docnav-next aria-label="Next section">' + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8.75 1v11.44l3.72-3.72 1.06 1.06-5 5a.75.75 0 0 1-1.06 0l-5-5 1.06-1.06 3.72 3.72V1z\" clip-rule=\"evenodd\"/></svg>" + '</button>' + progressSvg() + '</span>';
-	document.body.appendChild(controls);
-
-	const prevButton = controls.querySelector('[data-docnav-prev]');
-	const nextButton = controls.querySelector('[data-docnav-next]');
-	const counter = controls.querySelector('.docnav-counter');
-	const arc = controls.querySelector('[data-vpk-progress-arc]');
-
-	function updateControls() {
-		prevButton.disabled = activeIndex === 0;
-		nextButton.disabled = activeIndex === targets.length - 1;
-		counter.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(targets.length).padStart(2, '0');
-		const radius = Number(arc.getAttribute('r') || 11.5);
-		const circumference = 2 * Math.PI * radius;
-		const progress = activeIndex / (targets.length - 1);
-		arc.style.setProperty('--vpk-progress-circumference', String(circumference));
-		arc.style.setProperty('--vpk-progress-offset', String(circumference * (1 - progress)));
-		arc.style.opacity = progress <= 0 ? '0' : '1';
-	}
-
-	function setActive(index, animate = false) {
-		activeIndex = Math.max(0, Math.min(targets.length - 1, index));
-		arc.style.transition = animate ? '' : 'none';
-		targets.forEach((target, targetIndex) => {
-			target.classList.toggle('is-docnav-active', targetIndex === activeIndex);
-		});
-		updateControls();
-		document.body.dataset.docnavReady = 'true';
-	}
-
-	function currentIndex() {
-		const doc = document.documentElement;
-		const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
-		// At (or effectively at) the bottom, the final sections sit in the non-scrollable
-		// zone and their tops never reach the activation line, so snap to the last target.
-		if (maxScroll - window.scrollY <= 2) return targets.length - 1;
-		const y = window.scrollY + 80;
-		let selected = 0;
-		targets.forEach((target, index) => {
-			if (target.getBoundingClientRect().top + window.scrollY <= y) selected = index;
-		});
-		return selected;
-	}
-
-	function go(delta, pointer = false) {
-		const next = Math.max(0, Math.min(targets.length - 1, activeIndex + delta));
-		setActive(next, pointer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-		targets[next].scrollIntoView({ block: 'start', behavior: 'instant' });
-	}
-
-	prevButton.addEventListener('click', event => go(-1, event.detail > 0));
-	nextButton.addEventListener('click', event => go(1, event.detail > 0));
-
-	document.addEventListener('keydown', event => {
-		if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-		const control = event.target?.closest?.('a, button, input, textarea, select, summary, video, [role="button"], [role="slider"], [role="tab"], [role="listbox"], [contenteditable]:not([contenteditable="false"])');
-		if (control) return;
-		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-		event.preventDefault();
-		go(event.key === 'ArrowDown' ? 1 : -1);
-	});
-
-	document.addEventListener('scroll', () => {
-		const index = currentIndex();
-		if (index !== activeIndex) setActive(index);
-	}, { passive: true });
-	setActive(currentIndex());
-})();
-</script>
 <!-- vpkh-enhance:begin -->
 <style data-vpkh-enhance>
 .vpkh-scroll-fade {

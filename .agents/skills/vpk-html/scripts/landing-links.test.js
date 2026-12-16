@@ -51,24 +51,26 @@ test("gallery rows link only to examples, figure assets and iso-kit collections"
 	}
 });
 
-test("the gallery cover indexes foundations, examples and asset groups in section order", async () => {
+test("the gallery has one index, numbered like a story cover", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 	const sections = [...html.matchAll(/<section class="cover-index-group gallery-section" id="([a-z-]+)"/g)].map(match => match[1]);
 	assert.deepEqual(sections, ["examples", "illustrations", "diagrams", "charts-distribution", "charts-comparison", "charts-time-series", "charts-parts-intensity", "charts-relationships"]);
-	assert.doesNotMatch(html, /id="site-sidebar-right"/, "the cover index replaces the landing sidebar");
+	assert.doesNotMatch(html, /id="site-sidebar-right"|class="cover-index"/, "one index: no sidebar and no separate summary");
 	assert.equal((html.match(/<h1\b/g) || []).length, 1);
 	assert.match(html, /<h1 class="cover-title" id="gallery-title">Stories and assets<\/h1>/);
-	const cover = html.slice(html.indexOf('<nav class="cover-index"'), html.indexOf("</nav>", html.indexOf('<nav class="cover-index"')));
-	const links = [...cover.matchAll(/<a class="cover-index-link" href="([^"]+)"[^>]*>[\s\S]*?class="cover-folio">([^<]+)</g)].map(match => [match[1], match[2]]);
-	assert.deepEqual(links[0], ["foundations.html", "1"]);
-	const exampleRows = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^(?:assets\/examples|local)\//.test(href));
-	assert.deepEqual(links.slice(1, 1 + exampleRows.length).map(([href]) => href), exampleRows, "the cover lists every example");
-	assert.deepEqual(links.slice(1 + exampleRows.length).map(([href]) => href.slice(1)), sections.slice(1), "the cover lists every asset group");
-	assert.deepEqual(links.slice(1 + exampleRows.length).map(([, folio]) => folio), sections.slice(1).map((_, i) => String(i + 3)));
-	assert.match(cover, /data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</, "local examples stay hidden on the cover too");
+	const headings = [...html.matchAll(/<h2 id="[a-z-]+-title">([^<]+)<\/h2>/g)].map(match => match[1]);
+	assert.deepEqual(headings.map(heading => heading.split(". ")[0]), ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]);
+	assert.equal(headings[0], "I. Read");
+	for (const [index, id] of sections.entries()) {
+		const group = html.slice(html.indexOf(`id="${id}"`), sections[index + 1] ? html.indexOf(`id="${sections[index + 1]}"`) : undefined);
+		const folios = [...group.matchAll(/class="cover-folio">([^<]+)</g)].map(match => match[1]);
+		assert.deepEqual(folios, folios.map((_, row) => `${index + 1}.${row + 1}`), `${id} rows count within the group`);
+	}
+	const read = html.slice(html.indexOf('id="examples"'), html.indexOf('id="illustrations"'));
+	assert.match(read, /<a class="cover-index-link" href="foundations\.html"><span class="cover-index-title">Foundations<\/span><span class="cover-folio">1\.1</, "Foundations opens Read");
 	const illustrations = html.slice(html.indexOf('id="illustrations"'), html.indexOf('id="diagrams"'));
-	assert.match(illustrations, /id="illustrations-title">3\. Illustrations<\/h2>/);
+	assert.match(illustrations, /id="illustrations-title">II\. Illustrations<\/h2>/);
 	const allIllustrations = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^assets\/(illustrations\/|demos\/demo-illustration-gallery)/.test(href));
 	assert.deepEqual([...illustrations.matchAll(/href="([^"]+)" data-gallery-row/g)].map(match => match[1]), allIllustrations);
 	for (const retired of ["Document types", "Exploration and planning", "Code review and understanding", "Prototyping", "Decks", "Research and learning", "Reports", "Custom editing interfaces"]) {
@@ -76,7 +78,6 @@ test("the gallery cover indexes foundations, examples and asset groups in sectio
 	}
 	const examples = html.slice(html.indexOf('id="examples"'), html.indexOf('id="illustrations"'));
 	assert.equal((examples.match(/data-gallery-row/g) || []).length, 4, "every example has a row");
-	assert.match(examples, /class="cover-folio">2\.4</, "rows carry their section number");
 	// The Butter List comparison is a local row: hidden until a development host serves its artifact.
 	assert.match(examples, /href="local\/artifacts\/vpk-html\/butter-list-drag\/butter-list-drag\.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</);
 });
@@ -110,7 +111,7 @@ test("the gallery and Foundations link both ways without stacking their content"
 		const contents = page.getByRole("button", { name: "Contents", exact: true });
 		await page.goto(index);
 		assert.equal(await page.getByRole("tab").count(), 0);
-		await page.locator('.cover-index a[href="foundations.html"]').click();
+		await page.locator('#examples a[href="foundations.html"]').click();
 		await page.waitForURL("**/foundations.html");
 		assert.equal(await page.getByRole("tab").count(), 8);
 		assert.equal(await page.getByRole("tab", { name: "States" }).count(), 1);
@@ -122,6 +123,40 @@ test("the gallery and Foundations link both ways without stacking their content"
 		await page.goto(index + "#fd-motion");
 		await page.waitForURL("**/foundations.html#fd-motion");
 		assert.equal(await page.locator("#fd-motion").getAttribute("aria-selected"), "true");
+	} finally { await browser.close(); }
+});
+
+test("the gallery reads like a story page: the reading rail, chapter grid and theme replace docnav", {
+	skip: process.env.VPK_HTML_BROWSER !== "1",
+	timeout: 30000,
+}, async () => {
+	const { ROOT } = await loadModules();
+	const { chromium } = await import("@playwright/test");
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+		await page.goto(pathToFileURL(path.join(ROOT, "index.html")).href);
+		await page.waitForFunction(() => document.querySelector(".story-rail-tools [data-vpk-theme-toggle]"));
+		assert.equal(await page.locator(".docnav-controls").count(), 0, "no docnav stepper");
+		assert.equal(await page.locator("body > [data-vpk-theme-toggle]").count(), 0, "the theme sits in the dock, not a corner");
+		const ticks = page.locator(".story-timeline-tick");
+		assert.equal(await ticks.count(), 8, "one tick per index group");
+		const active = () => page.evaluate(() => [...document.querySelectorAll(".story-timeline-tick")].findIndex(tick => tick.classList.contains("story-timeline-playhead")));
+		assert.equal(await active(), 0);
+		const ruler = await page.locator(".story-timeline-ruler").boundingBox();
+		await page.mouse.move(ruler.x + ruler.width / 2, ruler.y + ruler.height * 3 / 7);
+		await page.waitForFunction(() => document.querySelector("#story-player-controls").dataset.contextVisible === "true");
+		assert.match(await page.locator(".story-context-title").textContent(), /Charts: distributions/);
+		assert.equal(await page.locator(".story-context-thumb svg").count(), 1, "the preview shows the group's cover tile");
+		await page.mouse.move(700, 500);
+		await page.locator(".story-chapter-trigger").click();
+		await page.locator('#story-chapters [data-story-jump="6"]').click();
+		await page.waitForFunction(() => Math.abs(document.getElementById("charts-parts-intensity").getBoundingClientRect().top) < 80);
+		assert.equal(await active(), 6);
+		assert.equal(await page.locator('#story-chapters [data-story-jump="6"]').getAttribute("aria-current"), "step");
+		await page.locator("[data-vpk-theme-toggle]").click();
+		await page.locator("[data-vpk-theme-toggle]").click();
+		assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
 	} finally { await browser.close(); }
 });
 

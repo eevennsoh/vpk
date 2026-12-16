@@ -18,7 +18,10 @@ import { mountTemplateGallery } from "./foundation-specimens.mjs";
 import { CODE_BLOCK_CSS } from "./code/highlight.mjs";
 import { buildChartInteractionScriptBlock } from "./chart-runtime.mjs";
 import { ISO_CSS } from "./iso/runtime-css.mjs";
-import { indexGroup, renderGalleryCover } from "./gallery-cover.mjs";
+import { TILE_FOR, indexGroup, renderGalleryCover } from "./gallery-cover.mjs";
+import { frameLoopSource } from "./anatomy/runtime.mjs";
+import { inlineIcon } from "./icons.mjs";
+import { createTimelineMotion } from "./story/timeline-motion.mjs";
 
 // Asset groups as the catalog grouped them. Paths are relative to assets/; diagrams/ and illustrations/ files are the
 // ones a story step can name as its figure ({ asset: "<path>" }). The iso kit's collection pages live in demos/.
@@ -183,11 +186,23 @@ function escapeHtml(value) {
 		.replace(/"/g, "&quot;");
 }
 
-const SECTIONS = [{ id: "examples", title: "Examples" }, ...ASSET_GROUPS];
+// The library's one index, numbered like a story cover: roman group numbers, and each row its group's arabic number
+// and position (I. Read → 1.1, 1.2; II. Illustrations → 2.1). Foundations opens Read; the examples follow it.
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+export const INDEX_GROUPS = [
+	{ id: "examples", title: "Read", tile: TILE_FOR.read, items: [{ href: "foundations.html", title: "Foundations" }, ...EXAMPLES.map(example => ({ ...example, row: true }))] },
+	...ASSET_GROUPS.map(group => ({
+		id: group.id,
+		title: group.title,
+		tile: TILE_FOR[group.id.startsWith("charts") ? "charts" : group.id],
+		items: group.items.map(([asset, title]) => ({ href: `assets/${asset}`, title, row: true })),
+	})),
+].map((group, index) => ({ ...group, numeral: ROMAN[index], number: index + 1 }));
 
 function renderSidebar(foundations) {
 	const gallery = foundations ? "index.html" : "";
-	const nav = SECTIONS.map((section, index) => `<a href="${gallery}#${section.id}"><span>${index + 2}.</span>${escapeHtml(section.title)}</a>`).join("\n\t\t\t\t");
+	const [read, ...assets] = INDEX_GROUPS;
+	const link = group => `<a href="${gallery}#${group.id}"><span>${group.numeral}.</span>${escapeHtml(group.title)}</a>`;
 	return `<aside id="site-sidebar-right" aria-label="Gallery navigation">
 	<div class="sidebar">
 		<div class="sidebar__brand">
@@ -198,8 +213,9 @@ function renderSidebar(foundations) {
 		</div>
 		<nav class="sidebar__section" aria-label="Gallery sections">
 			<div class="sidebar-list" id="gallery-sections">
-				<a href="${foundations ? "#foundations" : "foundations.html"}"${foundations ? ' aria-current="page"' : ""}><span>1.</span>Foundations</a>
-				${nav}
+				${link(read)}
+				<a href="${foundations ? "#foundations" : "foundations.html"}"${foundations ? ' aria-current="page"' : ""}><span>1.1</span>Foundations</a>
+				${assets.map(link).join("\n\t\t\t\t")}
 			</div>
 		</nav>
 		<nav class="sidebar__bottom-links" id="gallery-references" aria-label="Reference links">
@@ -211,21 +227,45 @@ function renderSidebar(foundations) {
 </aside>`;
 }
 
-// Each section is a ruled index group like the cover's: the numbered heading, then one row per entry with its
-// number at the right edge. Groups flow in two balanced columns (.gallery-contents).
-function renderSections() {
-	return SECTIONS.map((group, index) => {
-		const number = index + 2;
-		const items = group.id === "examples" ? EXAMPLES : group.items.map(([asset, title]) => ({ href: `assets/${asset}`, title }));
-		return indexGroup({
-			id: group.id,
-			className: "gallery-section",
-			heading: `${number}. ${group.title}`,
-			headingId: `${group.id}-title`,
-			links: items.map((item, row) => ({ ...item, folio: `${number}.${row + 1}`, row: true })),
-		});
-	}).join("\n");
+// Every group is a ruled index group (gallery-cover.mjs); the groups flow in two balanced columns (.gallery-contents).
+function renderIndex() {
+	return INDEX_GROUPS.map(group => indexGroup({
+		id: group.id,
+		className: "gallery-section",
+		tile: group.tile,
+		heading: `${group.numeral}. ${group.title}`,
+		headingId: `${group.id}-title`,
+		links: group.items.map((item, row) => ({ ...item, folio: `${group.number}.${row + 1}` })),
+	})).join("\n");
 }
+
+// The story page's reading rail and tools (story-timeline.js), mounted by gallery-dock.js: one tick per index group,
+// the chapter grid at its top and the theme at its foot. The markup mirrors the story shell's (story-shell.mjs).
+function renderDock() {
+	return `<nav class="story-bar" aria-label="Reading controls">
+		<div class="story-tools"><div data-story-theme data-tip="Theme"></div></div>
+	</nav>
+	<div class="story-chapter-picker" data-vpkh-no-lightbox>
+		<button type="button" class="story-chapter-trigger" popovertarget="story-chapters" aria-label="Contents" aria-controls="story-chapters" aria-expanded="false" data-tip="Contents">${inlineIcon("grid")}</button>
+		<nav id="story-chapters" popover="auto" aria-label="Gallery index">
+			<div class="story-chapter-list" inert>
+				<strong>Stories and assets</strong>
+				${INDEX_GROUPS.map((group, index) => `<button type="button" data-story-jump="${index}"><span>${group.numeral}.</span><span>${escapeHtml(group.title)}</span></button>`).join("\n\t\t\t\t")}
+			</div>
+		</nav>
+	</div>
+	<div id="story-player-controls"></div>`;
+}
+
+// The rail's magnetic response comes from VPK app code (as in build-story.mjs). It is a .ts module, so it loads only when
+// the landing is built: importing it eagerly would make every importer of the pipeline print Node's module-type notice.
+const MAGNETIC_MODEL = new URL("../../../../components/ui-custom/hooks/magnetic-proximity-model.ts", import.meta.url);
+const DOCK_SCRIPTS = ({ resolveMagneticAxisOffset }) => [
+	`<script data-story-frame-loop>(() => {\n${frameLoopSource()}\ngetFrameLoop(self);\n})();</script>`,
+	`<script data-story-timeline-motion>window.vpkTimelineMotion=(${createTimelineMotion.toString()})(${resolveMagneticAxisOffset.toString()});</script>`,
+	`<script data-story-timeline-runtime>${fs.readFileSync(new URL("./story/story-timeline.js", import.meta.url), "utf8")}</script>`,
+	`<script data-gallery-dock>${fs.readFileSync(new URL("./gallery-dock.js", import.meta.url), "utf8")}</script>`,
+].join("\n");
 
 // A local example row appears only when the host serves its file (a VPK development host); file:// and production
 // hosts never answer, so the row stays hidden there.
@@ -246,7 +286,7 @@ const LOCAL_ROWS_SCRIPT = `<script data-gallery-local-rows>
 })();
 </script>`;
 
-export function buildIndexHtml({ foundations = false } = {}) {
+export async function buildIndexHtml({ foundations = false } = {}) {
 	const title = foundations ? "Foundations" : "Stories and assets";
 	const description = foundations
 		? "Explore the colors, typography, spacing, effects, motion, components and templates used in vpk-html stories."
@@ -260,17 +300,20 @@ export function buildIndexHtml({ foundations = false } = {}) {
 				${renderFoundations()}
 			</div>
 		</main>`
-		: `<main class="gallery-landing" aria-labelledby="gallery-title">
-			${renderGalleryCover({ title, description, examples: EXAMPLES, groups: ASSET_GROUPS })}
-			<div class="module-index gallery-contents" role="group" aria-label="Gallery groups">
-				${renderSections()}
+		: `<main id="content" class="gallery-landing" tabindex="-1" data-vpk-story data-story-mode="page" aria-labelledby="gallery-title">
+			${renderDock()}
+			<div class="story-layout">
+				${renderGalleryCover({ title, description })}
+				<nav class="gallery-contents" aria-label="Gallery index">
+					${renderIndex()}
+				</nav>
 			</div>
 		</main>`;
 	const scripts = foundations
 		? `${buildChartInteractionScriptBlock()}
 <script data-state-gallery>(${mountStates.toString()})();</script>
 <script data-template-gallery>(${mountTemplateGallery.toString()})();</script>`
-		: LOCAL_ROWS_SCRIPT;
+		: `${LOCAL_ROWS_SCRIPT}\n${DOCK_SCRIPTS(await import(MAGNETIC_MODEL.href))}`;
 	return retrofitThemeRuntime(`<!doctype html>
 <html lang="en">
 <head>
@@ -283,7 +326,7 @@ ${buildFaviconLinkBlock()}
 <style>
 ${buildSharedCssBlock()}
 ${fs.readFileSync(new URL("./foundation-gallery.css", import.meta.url), "utf8")}
-${foundations ? "" : fs.readFileSync(new URL("./gallery-cover.css", import.meta.url), "utf8")}
+${foundations ? "" : ["./story/story-timeline.css", "./gallery-cover.css"].map(file => fs.readFileSync(new URL(file, import.meta.url), "utf8")).join("\n")}
 ${foundations ? [buildQuotationCssBlock(), CODE_BLOCK_CSS, ISO_CSS, paletteStyles(), fs.readFileSync(new URL("./foundation-specimens.css", import.meta.url), "utf8")].join("\n") : ""}
 
 *,
@@ -443,32 +486,6 @@ main.gallery-landing {
 	padding: 0 0 var(--space-70);
 }
 
-/* The section lists share the cover index's groups and rows, flowed in two balanced columns at its width. */
-.gallery-landing .gallery-contents {
-	column-count: 2;
-	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
-	margin: var(--space-48) auto 0;
-	max-width: 960px;
-	padding-inline: var(--space-24);
-	font-family: var(--font-body);
-}
-
-.gallery-contents .gallery-section {
-	break-inside: avoid;
-	margin-bottom: var(--space-48);
-}
-
-.gallery-contents .gallery-section:last-child {
-	margin-bottom: 0;
-}
-
-@media (max-width: 760px) {
-	.gallery-landing .gallery-contents {
-		column-count: 1;
-		padding-inline: var(--space-16);
-	}
-}
-
 .module-index__title {
 	font: var(--type-gallery-title);
 	color: var(--headline);
@@ -524,7 +541,7 @@ main.gallery-landing {
 }
 </style>
 </head>
-<body data-vpk-motion="document" data-vpk-chrome="catalog"${foundations ? ' data-vpk-docnav="off"' : ""}>
+<body data-vpk-motion="document" data-vpk-chrome="catalog" data-vpk-docnav="off"${foundations ? "" : ' data-vpk-layout="story"'}>
 <div class="container">
 	<div class="site-container">
 		${body}

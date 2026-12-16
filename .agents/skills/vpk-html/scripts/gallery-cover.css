@@ -3,17 +3,12 @@
 	--cover-width: 720px;
 	--cover-gap: round(nearest, clamp(28px, 8svh - 44px, 56px), var(--space-2));
 	display: grid;
-	align-content: center;
-	min-height: 100svh;
-	padding: round(nearest, clamp(var(--space-40), 6svh, var(--space-80)), var(--space-2)) var(--space-24);
-}
-.cover-overview {
-	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--cover-gap);
 	inline-size: 100%;
 	max-inline-size: 960px;
 	margin-inline: auto;
+	padding-block-start: round(nearest, clamp(var(--space-40), 6svh, var(--space-80)), var(--space-2));
 }
 .cover-intro {
 	display: flex;
@@ -147,17 +142,6 @@
 	fill-opacity: .36;
 }
 .cover-mark-fill { fill: var(--face); stroke: var(--rim); stroke-width: var(--stroke-fine); }
-.cover-index {
-	--cover-index-inset: var(--space-10);
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	align-items: start;
-	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
-	row-gap: var(--space-32);
-	min-inline-size: 0;
-	margin-block-start: round(nearest, clamp(var(--space-20), 4svh - var(--space-12), var(--space-48)), var(--space-2));
-	font-family: var(--font-body);
-}
 .cover-index-group {
 	display: block;
 	min-inline-size: 0;
@@ -200,15 +184,68 @@
 	outline-offset: var(--space-4);
 }
 @media (max-width: 760px) {
-	.gallery-cover { padding-inline: var(--space-16); }
 	.cover-kicker { gap: var(--space-16); font-size: var(--size-control); }
 	.cover-title { font-size: var(--size-cover); line-height: var(--line-48); }
-	.cover-index { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
 	.cover-grid { gap: var(--space-8); }
 	.cover-picture svg { height: 96px; }
 }
+
+/* The one index of the library: every group a ruled index group, flowing in two balanced columns at the cover's width. */
+.gallery-contents {
+	--cover-index-inset: var(--space-10);
+	column-count: 2;
+	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
+	max-inline-size: 960px;
+	margin: round(nearest, clamp(var(--space-40), 6svh, var(--space-64)), var(--space-2)) auto 0;
+	padding-block-end: var(--space-70);
+	font-family: var(--font-body);
+}
+.gallery-contents .gallery-section {
+	break-inside: avoid;
+	margin-block-end: var(--space-32);
+	scroll-margin-block-start: var(--space-40);
+}
+@media (max-width: 760px) {
+	.gallery-contents { column-count: 1; }
+}
+
+/* The story page's reading dock (story-timeline.css) on the landing: the rail and its tools sit in the right lane, which
+   the page keeps clear on both sides so the cover stays centred. The rules story-layout.css gives the dock's tools come
+   with it; the rest of that sheet styles story markup the landing does not have. */
+body[data-vpk-layout="story"] { --story-gutter: round(nearest, clamp(20px, 3.5vw, 56px), var(--space-2)); }
+body[data-vpk-layout="story"] #content.gallery-landing {
+	display: block;
+	padding-inline: calc(var(--story-gutter) + var(--story-dock-reserve));
+}
+body[data-vpk-layout="story"] .gallery-landing .story-bar { display: contents; }
+body[data-vpk-layout="story"] .story-tools { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle {
+	position: static !important;
+	inset: auto !important;
+	z-index: auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--muted-text);
+	box-shadow: none;
+	backdrop-filter: none;
+	cursor: pointer;
+}
+body[data-vpk-layout="story"] .story-tools :is(.vpk-theme-toggle__label, .vpk-theme-toggle__state) { display: none; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle:hover { background: var(--neutral-hover); color: var(--neutral-ink); }
+}
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] #content.gallery-landing { padding-inline: var(--space-16); }
+	body[data-vpk-layout="story"] .gallery-landing #story-player-controls { display: none; }
+}
 @media print {
-	.gallery-cover { min-height: 0; }
+	body[data-vpk-layout="story"] .gallery-landing :is(#story-player-controls, .story-chapter-picker, .story-rail-tools) { display: none !important; }
 }

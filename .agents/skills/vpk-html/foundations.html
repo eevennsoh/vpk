@@ -2132,32 +2132,6 @@ main.gallery-landing {
 	padding: 0 0 var(--space-70);
 }
 
-/* The section lists share the cover index's groups and rows, flowed in two balanced columns at its width. */
-.gallery-landing .gallery-contents {
-	column-count: 2;
-	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
-	margin: var(--space-48) auto 0;
-	max-width: 960px;
-	padding-inline: var(--space-24);
-	font-family: var(--font-body);
-}
-
-.gallery-contents .gallery-section {
-	break-inside: avoid;
-	margin-bottom: var(--space-48);
-}
-
-.gallery-contents .gallery-section:last-child {
-	margin-bottom: 0;
-}
-
-@media (max-width: 760px) {
-	.gallery-landing .gallery-contents {
-		column-count: 1;
-		padding-inline: var(--space-16);
-	}
-}
-
 .module-index__title {
 	font: var(--type-gallery-title);
 	color: var(--headline);
@@ -2226,15 +2200,15 @@ main.gallery-landing {
 		</div>
 		<nav class="sidebar__section" aria-label="Gallery sections">
 			<div class="sidebar-list" id="gallery-sections">
-				<a href="#foundations" aria-current="page"><span>1.</span>Foundations</a>
-				<a href="index.html#examples"><span>2.</span>Examples</a>
-				<a href="index.html#illustrations"><span>3.</span>Illustrations</a>
-				<a href="index.html#diagrams"><span>4.</span>Diagrams</a>
-				<a href="index.html#charts-distribution"><span>5.</span>Charts: distributions</a>
-				<a href="index.html#charts-comparison"><span>6.</span>Charts: comparison</a>
-				<a href="index.html#charts-time-series"><span>7.</span>Charts: time series</a>
-				<a href="index.html#charts-parts-intensity"><span>8.</span>Charts: parts and intensity</a>
-				<a href="index.html#charts-relationships"><span>9.</span>Charts: relationships</a>
+				<a href="index.html#examples"><span>I.</span>Read</a>
+				<a href="#foundations" aria-current="page"><span>1.1</span>Foundations</a>
+				<a href="index.html#illustrations"><span>II.</span>Illustrations</a>
+				<a href="index.html#diagrams"><span>III.</span>Diagrams</a>
+				<a href="index.html#charts-distribution"><span>IV.</span>Charts: distributions</a>
+				<a href="index.html#charts-comparison"><span>V.</span>Charts: comparison</a>
+				<a href="index.html#charts-time-series"><span>VI.</span>Charts: time series</a>
+				<a href="index.html#charts-parts-intensity"><span>VII.</span>Charts: parts and intensity</a>
+				<a href="index.html#charts-relationships"><span>VIII.</span>Charts: relationships</a>
 			</div>
 		</nav>
 		<nav class="sidebar__bottom-links" id="gallery-references" aria-label="Reference links">

@@ -1,5 +1,5 @@
 // The gallery landing's cover, set like the Butter story cover: a ruled kicker, a label, the title, four illustration
-// tiles, the description and a ruled two-group index into the sections below. Styles: gallery-cover.css.
+// tiles and the description, then the one ruled index of the whole library (indexGroup). Styles: gallery-cover.css.
 import * as kit from "./anatomy/vendor/kit/iso-kit.mjs";
 
 const camera = { origin: [0, 0], scale: Math.sqrt(1.25), azimuth: 45, elevation: 30 };
@@ -62,38 +62,27 @@ function indexLink({ href, title, folio, local = false, row = false }) {
 }
 
 /** A ruled index group, shared by the cover's index and the section lists below it. */
-export function indexGroup({ heading, headingId, links, id = "", className = "" }) {
-	return `<section class="cover-index-group${className ? ` ${className}` : ""}"${id ? ` id="${id}"` : ""} aria-labelledby="${headingId}">
+export function indexGroup({ heading, headingId, links, id = "", className = "", tile }) {
+	return `<section class="cover-index-group${className ? ` ${className}` : ""}"${id ? ` id="${id}"` : ""}${tile === undefined ? "" : ` data-gallery-tile="${tile}"`} aria-labelledby="${headingId}">
 			<h2 id="${headingId}">${escapeHtml(heading)}</h2>
 			${links.map(indexLink).join("\n\t\t\t")}
 		</section>`;
 }
 
-/**
- * @param {{ title: string, description: string, examples: { href: string, title: string, local?: boolean }[], groups: { id: string, title: string }[] }} options
- * `groups` are the asset sections in page order; they take section numbers from 3, after Foundations (1) and Examples (2).
- */
-export function renderGalleryCover({ title, description, examples, groups }) {
-	const read = [
-		{ href: "foundations.html", title: "Foundations", folio: "1" },
-		...examples.map((example, i) => ({ ...example, folio: `2.${i + 1}` })),
-	];
-	const assets = groups.map((section, i) => ({ href: `#${section.id}`, title: section.title, folio: String(i + 3) }));
+/** The cover above the gallery's index: kicker, label, title, the four tiles and the description. */
+export function renderGalleryCover({ title, description }) {
 	return `<header class="gallery-cover">
-	<div class="cover-overview">
-		<div class="cover-intro">
-			<p class="cover-kicker"><span>vpk-html</span></p>
-			<p class="cover-label">Story design library</p>
-			<h1 class="cover-title" id="gallery-title">${escapeHtml(title)}</h1>
-		</div>
-		<div class="cover-grid" aria-hidden="true">
-			${TILES.map(([view, svg]) => `<div class="cover-tile"><div class="cover-picture"><svg viewBox="${view}" aria-hidden="true">${svg}</svg></div></div>`).join("\n\t\t\t")}
-		</div>
-		<p class="cover-deck">${escapeHtml(description)}</p>
-		<nav class="cover-index" aria-label="Contents">
-		${indexGroup({ heading: "I. Read", headingId: "cover-group-read", links: read })}
-		${indexGroup({ heading: "II. Assets", headingId: "cover-group-assets", links: assets })}
-		</nav>
+	<div class="cover-intro">
+		<p class="cover-kicker"><span>vpk-html</span></p>
+		<p class="cover-label">Story design library</p>
+		<h1 class="cover-title" id="gallery-title">${escapeHtml(title)}</h1>
 	</div>
+	<div class="cover-grid" aria-hidden="true">
+		${TILES.map(([view, svg], i) => `<div class="cover-tile"><div class="cover-picture"><svg viewBox="${view}" aria-hidden="true" data-cover-tile="${i}">${svg}</svg></div></div>`).join("\n\t\t")}
+	</div>
+	<p class="cover-deck">${escapeHtml(description)}</p>
 </header>`;
 }
+
+// The cover tile that previews each kind of index group on the reading rail (gallery-dock.js).
+export const TILE_FOR = Object.freeze({ read: 0, illustrations: 1, diagrams: 2, charts: 3 });
