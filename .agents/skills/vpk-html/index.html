@@ -2005,21 +2005,30 @@ main.gallery-landing {
 	padding: 0 0 var(--space-70);
 }
 
+/* The section lists share the cover index's groups and rows, flowed in two balanced columns at its width. */
 .gallery-landing .gallery-contents {
-	margin: 0 auto;
-	max-width: 800px;
+	column-count: 2;
+	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
+	margin: var(--space-48) auto 0;
+	max-width: 960px;
 	padding-inline: var(--space-24);
+	font-family: var(--font-body);
 }
 
-.gallery-part {
-	color: var(--muted-text);
-	font-family: var(--font-mono);
-	font-size: var(--size-caption);
-	font-weight: var(--weight-medium);
-	letter-spacing: var(--tracking-count);
-	line-height: var(--line-32);
-	margin: var(--space-48) 0 0;
-	text-transform: uppercase;
+.gallery-contents .gallery-section {
+	break-inside: avoid;
+	margin-bottom: var(--space-48);
+}
+
+.gallery-contents .gallery-section:last-child {
+	margin-bottom: 0;
+}
+
+@media (max-width: 760px) {
+	.gallery-landing .gallery-contents {
+		column-count: 1;
+		padding-inline: var(--space-16);
+	}
 }
 
 .module-index__title {
@@ -2028,124 +2037,7 @@ main.gallery-landing {
 	margin: 0 0 var(--space-30);
 }
 
-.module-index-section {
-	margin-bottom: var(--space-50);
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: var(--line-32);
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font: var(--type-gallery-section);
-	gap: var(--space-6);
-	padding-bottom: var(--space-6);
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-6);
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: var(--size-control);
-	gap: var(--space-6);
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: var(--size-label);
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: var(--size-label);
-	gap: var(--space-20);
-	line-height: var(--leading-control);
-	white-space: nowrap;
-}
-
-.module-index-heading__title {
-	color: var(--ink);
-	font: inherit;
-	margin: 0;
-}
-
-.module-index-post + .module-index-post {
-	border-top: var(--stroke-rule) solid var(--rule);
-}
-
-.module-index-post[hidden] {
-	display: none;
-}
-
-.module-index-post:has(.gallery-row__uses) {
-	align-items: baseline;
-	padding-top: var(--space-6);
-}
-
-.gallery-row__uses {
-	color: var(--muted-text);
-	font-size: var(--size-label);
-	line-height: var(--leading-description);
-	margin: var(--space-2) 0 var(--space-10);
-	max-width: 56ch;
-}
-
-.gallery-row__meta {
-	color: var(--subtlest-text);
-	font: var(--type-gallery-meta);
-	white-space: nowrap;
-}
-
-.gallery-row {
-	color: var(--ink);
-	display: inline;
-	text-decoration-line: underline;
-	text-decoration-color: transparent;
-	text-decoration-thickness: var(--stroke-rule);
-	text-underline-offset: 4px;
-}
-
-.gallery-row:focus-visible {
-	text-decoration-color: currentColor;
-}
-.gallery-row:visited { color: var(--neutral-muted); }
-@media (hover: hover) and (pointer: fine) { .gallery-row:hover { color: var(--neutral-ink); text-decoration-color: currentColor; } }
-.gallery-row:active { color: var(--neutral-ink); background: var(--neutral-pressed); }
-
 .sidebar a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-4); }
-
-.gallery-row:focus-visible {
-	border-radius: var(--radius-edge);
-	box-shadow: 0 0 0 var(--stroke-focus) var(--neutral-focus);
-	outline: 0;
-}
 
 @media (max-width: 1130px) {
 	.container {
@@ -2191,17 +2083,6 @@ main.gallery-landing {
 	.sidebar-list {
 		grid-template-columns: 1fr;
 	}
-
-	.module-index-post {
-		align-items: flex-start;
-		display: grid;
-		grid-template-columns: 40px minmax(0, 1fr);
-		padding-block: var(--space-8);
-	}
-
-	.in-review-item__count { grid-column: 2; }
-	.gallery-row__meta { white-space: normal; overflow-wrap: anywhere; }
-	.module-index-number { width: 40px; flex-basis: 40px; }
 }
 
 /* vpk presentation mode */
@@ -2367,550 +2248,122 @@ main.gallery-landing {
 	</div>
 </header>
 			<div class="module-index gallery-contents" role="group" aria-label="Gallery groups">
-				<section class="module-index-section gallery-section" id="examples" aria-labelledby="examples-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">2.</span>
-					<h2 class="module-index-heading__title" id="examples-title">Examples</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">2.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/examples/support-automation-review/support-automation-review.html">Automation now does the routine work. People still own the handoffs.</a><p class="gallery-row__uses">Charts: connected scatter, index chart, stacked area, waffle and chord diagram.</p></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">5 steps</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">2.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/examples/page-read-path/page-read-path.html">How a published page reaches a reader</a><p class="gallery-row__uses">Diagrams: architecture, swimlane, layer stack and state machine. Illustrations: card anatomy and content pipeline.</p></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">6 steps</span></div>
-				</div>
-<div class="module-index-post" data-gallery-local hidden>
-					<span class="module-index-number module-index-post__number">2.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html">From Done to an endless wall.</a><p class="gallery-row__uses">Figure: one anatomy-hero drawing that the story player scrubs through twelve states. Shown when a VPK development host serves local artifacts.</p></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">12 steps</span></div>
-				</div>
-<div class="module-index-post" data-gallery-local hidden>
-					<span class="module-index-number module-index-post__number">2.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html">Dragging rows, before and after</a><p class="gallery-row__uses">Figure: one animated Before and After comparison per step, with an Actual UI recording beside it and a narrated Video. Shown when a VPK development host serves local artifacts.</p></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">5 steps</span></div>
-				</div>
-			</div>
+				<section class="cover-index-group gallery-section" id="examples" aria-labelledby="examples-title">
+			<h2 id="examples-title">2. Examples</h2>
+			<a class="cover-index-link" href="assets/examples/support-automation-review/support-automation-review.html" data-gallery-row><span class="cover-index-title">Automation now does the routine work. People still own the handoffs.</span><span class="cover-folio">2.1</span></a>
+			<a class="cover-index-link" href="assets/examples/page-read-path/page-read-path.html" data-gallery-row><span class="cover-index-title">How a published page reaches a reader</span><span class="cover-folio">2.2</span></a>
+			<a class="cover-index-link" href="local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">From Done to an endless wall.</span><span class="cover-folio">2.3</span></a>
+			<a class="cover-index-link" href="local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</span><span class="cover-folio">2.4</span></a>
 		</section>
-<p class="gallery-part">Assets</p><section class="module-index-section gallery-section" id="illustrations" aria-labelledby="illustrations-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">3.</span>
-					<h2 class="module-index-heading__title" id="illustrations-title">Illustrations</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/isometric-device.html">Handheld device</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/isometric-device.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/exploded-assembly.html">Keyboard key anatomy</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/exploded-assembly.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/annotated-mechanism.html">Belt drive</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/annotated-mechanism.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/cutaway-section.html">Power cable cutaway</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/cutaway-section.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.5</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/isometric-pipeline.html">Content pipeline</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/isometric-pipeline.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.6</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-exploded-stack.html">Exploded stack</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-exploded-stack.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.7</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-flatpack-shelf.html">Flat-pack shelf</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-flatpack-shelf.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.8</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-phone-anatomy.html">Phone anatomy</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-phone-anatomy.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.9</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-cache-shelves.html">Cache tiers</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-cache-shelves.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.10</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-parcel-tray.html">Parcel tray</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-parcel-tray.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.11</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-turntable-anatomy.html">Turntable anatomy</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-turntable-anatomy.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.12</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/illustrations/iso-card-stack-ui.html">Card anatomy</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">illustrations/iso-card-stack-ui.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.13</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery.html">Illustration gallery</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.14</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-interfaces.html">Hairline: interfaces</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.15</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-data.html">Hairline: data</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.16</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-machines.html">Hairline: machines</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.17</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-devices.html">Hairline: devices</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.18</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-coding.html">Hairline: coding</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.19</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-security.html">Hairline: security</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.20</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-connectivity.html">Hairline: connectivity</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.21</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-empty.html">Hairline: empty states</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.22</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-hairline-marks.html">Hairline: marks</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.23</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-1.html">Anatomy collection, part 1</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.24</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-2.html">Anatomy collection, part 2</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.25</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-3.html">Anatomy collection, part 3</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.26</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-4.html">Anatomy collection, part 4</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.27</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-anatomy-webgl.html">Anatomy collection, WebGL</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">3.28</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/demos/demo-illustration-gallery-teardown.html">Teardowns</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">collection</span></div>
-				</div>
-			</div>
+<section class="cover-index-group gallery-section" id="illustrations" aria-labelledby="illustrations-title">
+			<h2 id="illustrations-title">3. Illustrations</h2>
+			<a class="cover-index-link" href="assets/illustrations/isometric-device.html" data-gallery-row><span class="cover-index-title">Handheld device</span><span class="cover-folio">3.1</span></a>
+			<a class="cover-index-link" href="assets/illustrations/exploded-assembly.html" data-gallery-row><span class="cover-index-title">Keyboard key anatomy</span><span class="cover-folio">3.2</span></a>
+			<a class="cover-index-link" href="assets/illustrations/annotated-mechanism.html" data-gallery-row><span class="cover-index-title">Belt drive</span><span class="cover-folio">3.3</span></a>
+			<a class="cover-index-link" href="assets/illustrations/cutaway-section.html" data-gallery-row><span class="cover-index-title">Power cable cutaway</span><span class="cover-folio">3.4</span></a>
+			<a class="cover-index-link" href="assets/illustrations/isometric-pipeline.html" data-gallery-row><span class="cover-index-title">Content pipeline</span><span class="cover-folio">3.5</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-exploded-stack.html" data-gallery-row><span class="cover-index-title">Exploded stack</span><span class="cover-folio">3.6</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-flatpack-shelf.html" data-gallery-row><span class="cover-index-title">Flat-pack shelf</span><span class="cover-folio">3.7</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-phone-anatomy.html" data-gallery-row><span class="cover-index-title">Phone anatomy</span><span class="cover-folio">3.8</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-cache-shelves.html" data-gallery-row><span class="cover-index-title">Cache tiers</span><span class="cover-folio">3.9</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-parcel-tray.html" data-gallery-row><span class="cover-index-title">Parcel tray</span><span class="cover-folio">3.10</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-turntable-anatomy.html" data-gallery-row><span class="cover-index-title">Turntable anatomy</span><span class="cover-folio">3.11</span></a>
+			<a class="cover-index-link" href="assets/illustrations/iso-card-stack-ui.html" data-gallery-row><span class="cover-index-title">Card anatomy</span><span class="cover-folio">3.12</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery.html" data-gallery-row><span class="cover-index-title">Illustration gallery</span><span class="cover-folio">3.13</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-interfaces.html" data-gallery-row><span class="cover-index-title">Hairline: interfaces</span><span class="cover-folio">3.14</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-data.html" data-gallery-row><span class="cover-index-title">Hairline: data</span><span class="cover-folio">3.15</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-machines.html" data-gallery-row><span class="cover-index-title">Hairline: machines</span><span class="cover-folio">3.16</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-devices.html" data-gallery-row><span class="cover-index-title">Hairline: devices</span><span class="cover-folio">3.17</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-coding.html" data-gallery-row><span class="cover-index-title">Hairline: coding</span><span class="cover-folio">3.18</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-security.html" data-gallery-row><span class="cover-index-title">Hairline: security</span><span class="cover-folio">3.19</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-connectivity.html" data-gallery-row><span class="cover-index-title">Hairline: connectivity</span><span class="cover-folio">3.20</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-empty.html" data-gallery-row><span class="cover-index-title">Hairline: empty states</span><span class="cover-folio">3.21</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-hairline-marks.html" data-gallery-row><span class="cover-index-title">Hairline: marks</span><span class="cover-folio">3.22</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-1.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 1</span><span class="cover-folio">3.23</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-2.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 2</span><span class="cover-folio">3.24</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-3.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 3</span><span class="cover-folio">3.25</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-4.html" data-gallery-row><span class="cover-index-title">Anatomy collection, part 4</span><span class="cover-folio">3.26</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-anatomy-webgl.html" data-gallery-row><span class="cover-index-title">Anatomy collection, WebGL</span><span class="cover-folio">3.27</span></a>
+			<a class="cover-index-link" href="assets/demos/demo-illustration-gallery-teardown.html" data-gallery-row><span class="cover-index-title">Teardowns</span><span class="cover-folio">3.28</span></a>
 		</section>
-<section class="module-index-section gallery-section" id="diagrams" aria-labelledby="diagrams-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">4.</span>
-					<h2 class="module-index-heading__title" id="diagrams-title">Diagrams</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/architecture.html">Architecture</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/architecture.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/flowchart.html">Flowchart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/flowchart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/swimlane.html">Swimlane</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/swimlane.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/state-machine.html">State machine</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/state-machine.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.5</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/timeline.html">Timeline</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/timeline.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.6</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/tree.html">Tree</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/tree.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.7</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/layer-stack.html">Layer stack</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/layer-stack.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.8</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/quadrant.html">Quadrant</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/quadrant.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">4.9</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/venn.html">Venn</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/venn.html</span></div>
-				</div>
-			</div>
+<section class="cover-index-group gallery-section" id="diagrams" aria-labelledby="diagrams-title">
+			<h2 id="diagrams-title">4. Diagrams</h2>
+			<a class="cover-index-link" href="assets/diagrams/architecture.html" data-gallery-row><span class="cover-index-title">Architecture</span><span class="cover-folio">4.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/flowchart.html" data-gallery-row><span class="cover-index-title">Flowchart</span><span class="cover-folio">4.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/swimlane.html" data-gallery-row><span class="cover-index-title">Swimlane</span><span class="cover-folio">4.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/state-machine.html" data-gallery-row><span class="cover-index-title">State machine</span><span class="cover-folio">4.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/timeline.html" data-gallery-row><span class="cover-index-title">Timeline</span><span class="cover-folio">4.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/tree.html" data-gallery-row><span class="cover-index-title">Tree</span><span class="cover-folio">4.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/layer-stack.html" data-gallery-row><span class="cover-index-title">Layer stack</span><span class="cover-folio">4.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/quadrant.html" data-gallery-row><span class="cover-index-title">Quadrant</span><span class="cover-folio">4.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/venn.html" data-gallery-row><span class="cover-index-title">Venn</span><span class="cover-folio">4.9</span></a>
 		</section>
-<section class="module-index-section gallery-section" id="charts-distribution" aria-labelledby="charts-distribution-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">5.</span>
-					<h2 class="module-index-heading__title" id="charts-distribution-title">Charts: distributions</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/box-plot.html">Box plot</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/box-plot.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/histogram.html">Histogram</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/histogram.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/ridgeline.html">Ridgeline</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/ridgeline.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/beeswarm.html">Beeswarm</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/beeswarm.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.5</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/dot-strip.html">Dot strip</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/dot-strip.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">5.6</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/violin-plot.html">Violin plot</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/violin-plot.html</span></div>
-				</div>
-			</div>
+<section class="cover-index-group gallery-section" id="charts-distribution" aria-labelledby="charts-distribution-title">
+			<h2 id="charts-distribution-title">5. Charts: distributions</h2>
+			<a class="cover-index-link" href="assets/diagrams/box-plot.html" data-gallery-row><span class="cover-index-title">Box plot</span><span class="cover-folio">5.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/histogram.html" data-gallery-row><span class="cover-index-title">Histogram</span><span class="cover-folio">5.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/ridgeline.html" data-gallery-row><span class="cover-index-title">Ridgeline</span><span class="cover-folio">5.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/beeswarm.html" data-gallery-row><span class="cover-index-title">Beeswarm</span><span class="cover-folio">5.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/dot-strip.html" data-gallery-row><span class="cover-index-title">Dot strip</span><span class="cover-folio">5.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/violin-plot.html" data-gallery-row><span class="cover-index-title">Violin plot</span><span class="cover-folio">5.6</span></a>
 		</section>
-<section class="module-index-section gallery-section" id="charts-comparison" aria-labelledby="charts-comparison-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">6.</span>
-					<h2 class="module-index-heading__title" id="charts-comparison-title">Charts: comparison</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/bar-chart.html">Bar chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/bar-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/slope-chart.html">Slope chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/slope-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/dumbbell.html">Dumbbell</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/dumbbell.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/lollipop.html">Lollipop</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/lollipop.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.5</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/bullet.html">Bullet</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/bullet.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.6</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/population-pyramid.html">Population pyramid</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/population-pyramid.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.7</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/bump-chart.html">Bump chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/bump-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">6.8</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/isotype.html">Isotype</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/isotype.html</span></div>
-				</div>
-			</div>
+<section class="cover-index-group gallery-section" id="charts-comparison" aria-labelledby="charts-comparison-title">
+			<h2 id="charts-comparison-title">6. Charts: comparison</h2>
+			<a class="cover-index-link" href="assets/diagrams/bar-chart.html" data-gallery-row><span class="cover-index-title">Bar chart</span><span class="cover-folio">6.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/slope-chart.html" data-gallery-row><span class="cover-index-title">Slope chart</span><span class="cover-folio">6.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/dumbbell.html" data-gallery-row><span class="cover-index-title">Dumbbell</span><span class="cover-folio">6.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/lollipop.html" data-gallery-row><span class="cover-index-title">Lollipop</span><span class="cover-folio">6.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/bullet.html" data-gallery-row><span class="cover-index-title">Bullet</span><span class="cover-folio">6.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/population-pyramid.html" data-gallery-row><span class="cover-index-title">Population pyramid</span><span class="cover-folio">6.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/bump-chart.html" data-gallery-row><span class="cover-index-title">Bump chart</span><span class="cover-folio">6.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/isotype.html" data-gallery-row><span class="cover-index-title">Isotype</span><span class="cover-folio">6.8</span></a>
 		</section>
-<section class="module-index-section gallery-section" id="charts-time-series" aria-labelledby="charts-time-series-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">7.</span>
-					<h2 class="module-index-heading__title" id="charts-time-series-title">Charts: time series</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/line-chart.html">Line chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/line-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/annotated-line.html">Annotated line</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/annotated-line.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/index-chart.html">Index chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/index-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/small-multiples.html">Small multiples</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/small-multiples.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.5</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/band-chart.html">Band chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/band-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.6</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/stacked-area.html">Stacked area</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/stacked-area.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.7</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/candlestick.html">Candlestick</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/candlestick.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.8</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/waterfall.html">Waterfall</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/waterfall.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.9</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/streamgraph.html">Streamgraph</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/streamgraph.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.10</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/horizon-chart.html">Horizon chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/horizon-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.11</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/fan-chart.html">Fan chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/fan-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.12</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/priestley-timeline.html">Priestley timeline</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/priestley-timeline.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.13</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/seismogram.html">Seismogram</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/seismogram.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">7.14</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/gantt.html">Gantt</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/gantt.html</span></div>
-				</div>
-			</div>
+<section class="cover-index-group gallery-section" id="charts-time-series" aria-labelledby="charts-time-series-title">
+			<h2 id="charts-time-series-title">7. Charts: time series</h2>
+			<a class="cover-index-link" href="assets/diagrams/line-chart.html" data-gallery-row><span class="cover-index-title">Line chart</span><span class="cover-folio">7.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/annotated-line.html" data-gallery-row><span class="cover-index-title">Annotated line</span><span class="cover-folio">7.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/index-chart.html" data-gallery-row><span class="cover-index-title">Index chart</span><span class="cover-folio">7.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/small-multiples.html" data-gallery-row><span class="cover-index-title">Small multiples</span><span class="cover-folio">7.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/band-chart.html" data-gallery-row><span class="cover-index-title">Band chart</span><span class="cover-folio">7.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/stacked-area.html" data-gallery-row><span class="cover-index-title">Stacked area</span><span class="cover-folio">7.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/candlestick.html" data-gallery-row><span class="cover-index-title">Candlestick</span><span class="cover-folio">7.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/waterfall.html" data-gallery-row><span class="cover-index-title">Waterfall</span><span class="cover-folio">7.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/streamgraph.html" data-gallery-row><span class="cover-index-title">Streamgraph</span><span class="cover-folio">7.9</span></a>
+			<a class="cover-index-link" href="assets/diagrams/horizon-chart.html" data-gallery-row><span class="cover-index-title">Horizon chart</span><span class="cover-folio">7.10</span></a>
+			<a class="cover-index-link" href="assets/diagrams/fan-chart.html" data-gallery-row><span class="cover-index-title">Fan chart</span><span class="cover-folio">7.11</span></a>
+			<a class="cover-index-link" href="assets/diagrams/priestley-timeline.html" data-gallery-row><span class="cover-index-title">Priestley timeline</span><span class="cover-folio">7.12</span></a>
+			<a class="cover-index-link" href="assets/diagrams/seismogram.html" data-gallery-row><span class="cover-index-title">Seismogram</span><span class="cover-folio">7.13</span></a>
+			<a class="cover-index-link" href="assets/diagrams/gantt.html" data-gallery-row><span class="cover-index-title">Gantt</span><span class="cover-folio">7.14</span></a>
 		</section>
-<section class="module-index-section gallery-section" id="charts-parts-intensity" aria-labelledby="charts-parts-intensity-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">8.</span>
-					<h2 class="module-index-heading__title" id="charts-parts-intensity-title">Charts: parts and intensity</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/donut-chart.html">Donut chart</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/donut-chart.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/calendar-heatmap.html">Calendar heatmap</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/calendar-heatmap.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/matrix-heatmap.html">Matrix heatmap</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/matrix-heatmap.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/waffle.html">Waffle</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/waffle.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.5</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/grid-choropleth.html">Grid choropleth</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/grid-choropleth.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.6</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/treemap.html">Treemap</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/treemap.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.7</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/marimekko.html">Marimekko</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/marimekko.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.8</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/polar-area.html">Polar area</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/polar-area.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.9</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/sunburst.html">Sunburst</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/sunburst.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.10</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/circle-packing.html">Circle packing</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/circle-packing.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.11</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/hexbin.html">Hexbin</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/hexbin.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.12</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/voronoi-treemap.html">Voronoi treemap</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/voronoi-treemap.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.13</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/contour-density.html">Contour density</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/contour-density.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">8.14</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/grid-cartogram.html">Grid cartogram</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/grid-cartogram.html</span></div>
-				</div>
-			</div>
+<section class="cover-index-group gallery-section" id="charts-parts-intensity" aria-labelledby="charts-parts-intensity-title">
+			<h2 id="charts-parts-intensity-title">8. Charts: parts and intensity</h2>
+			<a class="cover-index-link" href="assets/diagrams/donut-chart.html" data-gallery-row><span class="cover-index-title">Donut chart</span><span class="cover-folio">8.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/calendar-heatmap.html" data-gallery-row><span class="cover-index-title">Calendar heatmap</span><span class="cover-folio">8.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/matrix-heatmap.html" data-gallery-row><span class="cover-index-title">Matrix heatmap</span><span class="cover-folio">8.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/waffle.html" data-gallery-row><span class="cover-index-title">Waffle</span><span class="cover-folio">8.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/grid-choropleth.html" data-gallery-row><span class="cover-index-title">Grid choropleth</span><span class="cover-folio">8.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/treemap.html" data-gallery-row><span class="cover-index-title">Treemap</span><span class="cover-folio">8.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/marimekko.html" data-gallery-row><span class="cover-index-title">Marimekko</span><span class="cover-folio">8.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/polar-area.html" data-gallery-row><span class="cover-index-title">Polar area</span><span class="cover-folio">8.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/sunburst.html" data-gallery-row><span class="cover-index-title">Sunburst</span><span class="cover-folio">8.9</span></a>
+			<a class="cover-index-link" href="assets/diagrams/circle-packing.html" data-gallery-row><span class="cover-index-title">Circle packing</span><span class="cover-folio">8.10</span></a>
+			<a class="cover-index-link" href="assets/diagrams/hexbin.html" data-gallery-row><span class="cover-index-title">Hexbin</span><span class="cover-folio">8.11</span></a>
+			<a class="cover-index-link" href="assets/diagrams/voronoi-treemap.html" data-gallery-row><span class="cover-index-title">Voronoi treemap</span><span class="cover-folio">8.12</span></a>
+			<a class="cover-index-link" href="assets/diagrams/contour-density.html" data-gallery-row><span class="cover-index-title">Contour density</span><span class="cover-folio">8.13</span></a>
+			<a class="cover-index-link" href="assets/diagrams/grid-cartogram.html" data-gallery-row><span class="cover-index-title">Grid cartogram</span><span class="cover-folio">8.14</span></a>
 		</section>
-<section class="module-index-section gallery-section" id="charts-relationships" aria-labelledby="charts-relationships-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">9.</span>
-					<h2 class="module-index-heading__title" id="charts-relationships-title">Charts: relationships</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.1</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/sankey.html">Sankey</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/sankey.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.2</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/arc-diagram.html">Arc diagram</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/arc-diagram.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.3</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/scatter.html">Scatter</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/scatter.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.4</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/connected-scatter.html">Connected scatter</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/connected-scatter.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.5</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/icicle.html">Icicle</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/icicle.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.6</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/parallel-coordinates.html">Parallel coordinates</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/parallel-coordinates.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.7</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/chord-diagram.html">Chord diagram</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/chord-diagram.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.8</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/upset-plot.html">UpSet plot</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/upset-plot.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.9</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/edge-bundling.html">Edge bundling</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/edge-bundling.html</span></div>
-				</div>
-<div class="module-index-post">
-					<span class="module-index-number module-index-post__number">9.10</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="assets/diagrams/force-network.html">Force network</a></div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">diagrams/force-network.html</span></div>
-				</div>
-			</div>
+<section class="cover-index-group gallery-section" id="charts-relationships" aria-labelledby="charts-relationships-title">
+			<h2 id="charts-relationships-title">9. Charts: relationships</h2>
+			<a class="cover-index-link" href="assets/diagrams/sankey.html" data-gallery-row><span class="cover-index-title">Sankey</span><span class="cover-folio">9.1</span></a>
+			<a class="cover-index-link" href="assets/diagrams/arc-diagram.html" data-gallery-row><span class="cover-index-title">Arc diagram</span><span class="cover-folio">9.2</span></a>
+			<a class="cover-index-link" href="assets/diagrams/scatter.html" data-gallery-row><span class="cover-index-title">Scatter</span><span class="cover-folio">9.3</span></a>
+			<a class="cover-index-link" href="assets/diagrams/connected-scatter.html" data-gallery-row><span class="cover-index-title">Connected scatter</span><span class="cover-folio">9.4</span></a>
+			<a class="cover-index-link" href="assets/diagrams/icicle.html" data-gallery-row><span class="cover-index-title">Icicle</span><span class="cover-folio">9.5</span></a>
+			<a class="cover-index-link" href="assets/diagrams/parallel-coordinates.html" data-gallery-row><span class="cover-index-title">Parallel coordinates</span><span class="cover-folio">9.6</span></a>
+			<a class="cover-index-link" href="assets/diagrams/chord-diagram.html" data-gallery-row><span class="cover-index-title">Chord diagram</span><span class="cover-folio">9.7</span></a>
+			<a class="cover-index-link" href="assets/diagrams/upset-plot.html" data-gallery-row><span class="cover-index-title">UpSet plot</span><span class="cover-folio">9.8</span></a>
+			<a class="cover-index-link" href="assets/diagrams/edge-bundling.html" data-gallery-row><span class="cover-index-title">Edge bundling</span><span class="cover-folio">9.9</span></a>
+			<a class="cover-index-link" href="assets/diagrams/force-network.html" data-gallery-row><span class="cover-index-title">Force network</span><span class="cover-folio">9.10</span></a>
 		</section>
 			</div>
 		</main>

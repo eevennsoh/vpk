@@ -55,13 +55,16 @@ function escapeHtml(value) {
 	return String(value).replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
 }
 
-function indexLink({ href, title, folio, local = false }) {
-	return `<a class="cover-index-link" href="${escapeHtml(href)}"${local ? " data-gallery-local hidden" : ""}><span class="cover-index-title">${escapeHtml(title)}</span><span class="cover-folio">${escapeHtml(folio)}</span></a>`;
+// One index row: the title, then its number at the right edge. `row` marks the section lists' rows (the gallery's
+// entries), as opposed to the cover's own index; `local` rows stay hidden until a development host serves them.
+function indexLink({ href, title, folio, local = false, row = false }) {
+	return `<a class="cover-index-link" href="${escapeHtml(href)}"${row ? " data-gallery-row" : ""}${local ? " data-gallery-local hidden" : ""}><span class="cover-index-title">${escapeHtml(title)}</span><span class="cover-folio">${escapeHtml(folio)}</span></a>`;
 }
 
-function indexGroup(numeral, label, id, links) {
-	return `<section class="cover-index-group" aria-labelledby="${id}">
-			<h2 id="${id}">${numeral}. ${escapeHtml(label)}</h2>
+/** A ruled index group, shared by the cover's index and the section lists below it. */
+export function indexGroup({ heading, headingId, links, id = "", className = "" }) {
+	return `<section class="cover-index-group${className ? ` ${className}` : ""}"${id ? ` id="${id}"` : ""} aria-labelledby="${headingId}">
+			<h2 id="${headingId}">${escapeHtml(heading)}</h2>
 			${links.map(indexLink).join("\n\t\t\t")}
 		</section>`;
 }
@@ -88,8 +91,8 @@ export function renderGalleryCover({ title, description, examples, groups }) {
 		</div>
 		<p class="cover-deck">${escapeHtml(description)}</p>
 		<nav class="cover-index" aria-label="Contents">
-		${indexGroup("I", "Read", "cover-group-read", read)}
-		${indexGroup("II", "Assets", "cover-group-assets", assets)}
+		${indexGroup({ heading: "I. Read", headingId: "cover-group-read", links: read })}
+		${indexGroup({ heading: "II. Assets", headingId: "cover-group-assets", links: assets })}
 		</nav>
 	</div>
 </header>`;

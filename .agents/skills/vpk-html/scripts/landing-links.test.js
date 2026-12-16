@@ -24,7 +24,7 @@ async function loadModules() {
 
 function readLandingRows(indexPath) {
 	const html = fs.readFileSync(indexPath, "utf8");
-	return [...html.matchAll(/<a\s+class="gallery-row"\s+href="([^"]+)"/g)].map(match => match[1]);
+	return [...html.matchAll(/<a class="cover-index-link" href="([^"]+)" data-gallery-row/g)].map(match => match[1]);
 }
 
 function readCssBlock(html, selector) {
@@ -54,7 +54,7 @@ test("gallery rows link only to examples, figure assets and iso-kit collections"
 test("the gallery cover indexes foundations, examples and asset groups in section order", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-	const sections = [...html.matchAll(/<section class="module-index-section gallery-section" id="([a-z-]+)"/g)].map(match => match[1]);
+	const sections = [...html.matchAll(/<section class="cover-index-group gallery-section" id="([a-z-]+)"/g)].map(match => match[1]);
 	assert.deepEqual(sections, ["examples", "illustrations", "diagrams", "charts-distribution", "charts-comparison", "charts-time-series", "charts-parts-intensity", "charts-relationships"]);
 	assert.doesNotMatch(html, /id="site-sidebar-right"/, "the cover index replaces the landing sidebar");
 	assert.equal((html.match(/<h1\b/g) || []).length, 1);
@@ -68,18 +68,17 @@ test("the gallery cover indexes foundations, examples and asset groups in sectio
 	assert.deepEqual(links.slice(1 + exampleRows.length).map(([, folio]) => folio), sections.slice(1).map((_, i) => String(i + 3)));
 	assert.match(cover, /data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</, "local examples stay hidden on the cover too");
 	const illustrations = html.slice(html.indexOf('id="illustrations"'), html.indexOf('id="diagrams"'));
-	assert.match(illustrations, /id="illustrations-title">Illustrations<\/h2>/);
+	assert.match(illustrations, /id="illustrations-title">3\. Illustrations<\/h2>/);
 	const allIllustrations = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^assets\/(illustrations\/|demos\/demo-illustration-gallery)/.test(href));
-	assert.deepEqual([...illustrations.matchAll(/class="gallery-row" href="([^"]+)"/g)].map(match => match[1]), allIllustrations);
+	assert.deepEqual([...illustrations.matchAll(/href="([^"]+)" data-gallery-row/g)].map(match => match[1]), allIllustrations);
 	for (const retired of ["Document types", "Exploration and planning", "Code review and understanding", "Prototyping", "Decks", "Research and learning", "Reports", "Custom editing interfaces"]) {
 		assert.doesNotMatch(html, new RegExp(`>${retired}<`), `template section ${retired} is gone`);
 	}
 	const examples = html.slice(html.indexOf('id="examples"'), html.indexOf('id="illustrations"'));
-	assert.equal((examples.match(/class="gallery-row__uses"/g) || []).length, 4, "every example says which assets it uses");
-	assert.match(examples, /Charts: connected scatter, index chart, stacked area, waffle and chord diagram\./);
-	assert.match(examples, /Diagrams: architecture, swimlane, layer stack and state machine\. Illustrations: card anatomy and content pipeline\./);
+	assert.equal((examples.match(/data-gallery-row/g) || []).length, 4, "every example has a row");
+	assert.match(examples, /class="cover-folio">2\.4</, "rows carry their section number");
 	// The Butter List comparison is a local row: hidden until a development host serves its artifact.
-	assert.match(examples, /data-gallery-local hidden>[\s\S]*?href="local\/artifacts\/vpk-html\/butter-list-drag\/butter-list-drag\.html">Dragging rows, before and after</);
+	assert.match(examples, /href="local\/artifacts\/vpk-html\/butter-list-drag\/butter-list-drag\.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</);
 });
 
 test("the dedicated page and design guide contain the full foundations reference", async () => {
@@ -115,7 +114,7 @@ test("the gallery and Foundations link both ways without stacking their content"
 		await page.waitForURL("**/foundations.html");
 		assert.equal(await page.getByRole("tab").count(), 8);
 		assert.equal(await page.getByRole("tab", { name: "States" }).count(), 1);
-		assert.equal(await page.locator(".gallery-row, .docnav-controls").count(), 0);
+		assert.equal(await page.locator("[data-gallery-row], .docnav-controls").count(), 0);
 		await contents.click();
 		await page.locator('a[href="index.html#illustrations"]').click();
 		await page.waitForURL(index + "#illustrations");
@@ -285,8 +284,8 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 test("the EU26 example row stays hidden until a host serves local artifacts", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-	assert.match(html, /<div class="module-index-post" data-gallery-local hidden>[\s\S]*?href="local\/artifacts\/vpk-html\/eu26-animation-explained\/eu26-animation-explained\.html"/);
-	assert.match(html, /\.module-index-post\[hidden\] \{\n\tdisplay: none;\n\}/, "hidden beats the row's flex display");
+	assert.match(html, /href="local\/artifacts\/vpk-html\/eu26-animation-explained\/eu26-animation-explained\.html" data-gallery-row data-gallery-local hidden>/);
+	assert.match(html, /\.cover-index-link\[hidden\] \{ display: none; \}/, "hidden beats the row's flex display");
 	const script = html.match(/<script data-gallery-local-rows>([\s\S]*?)<\/script>/)[1];
 	assert.match(script, /location\.protocol/, "file:// never probes");
 	assert.match(script, /method: "HEAD"/);
@@ -296,7 +295,7 @@ test("landing removes decorative section separators", async () => {
 	const { ROOT } = await loadModules();
 	const landing = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
-	for (const selector of [".gallery-part", ".gallery-row__uses", ".module-index-post"]) {
+	for (const selector of [".cover-index-link", ".cover-index-group"]) {
 		assert.doesNotMatch(readCssBlock(landing, selector), /border-(?:top|bottom)\s*:/);
 	}
 
