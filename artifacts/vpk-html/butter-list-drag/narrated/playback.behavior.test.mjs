@@ -401,3 +401,50 @@ test("the comparison and its destinations follow the reader palette in both them
 		}
 	})
 })
+
+// The Artifacts viewer runs the story in a srcdoc frame sandboxed without allow-same-origin, so the nested film frame gets
+// its own opaque origin: the story must drive it by message. Direct calls into the film threw, left it blank, and stopped
+// the narration from being set up.
+test("butter-list-drag.html draws the film and plays narration inside the Artifacts viewer sandbox",options,async()=>{
+	const {readFile}=await import("node:fs/promises")
+	const {VIEWER_CSP,viewerHostHtml}=await import("../../../../scripts/verify-artifact-html.mjs")
+	const html=await readFile(new URL("../butter-list-drag.html",import.meta.url),"utf8")
+	const page=await browser.newPage({viewport:{width:1440,height:900},colorScheme:"light"})
+	const errors=[]
+	page.on("pageerror",error=>errors.push(String(error)))
+	try{
+		await page.route("https://artifacts-viewer.test/**",route=>{
+			const {pathname}=new URL(route.request().url())
+			if(pathname==="/")return route.fulfill({body:viewerHostHtml("allow-scripts"),contentType:"text/html",headers:{"content-security-policy":VIEWER_CSP}})
+			if(pathname==="/artifact.html")return route.fulfill({body:html,contentType:"text/html"})
+			return route.fulfill({status:404,body:""})
+		})
+		await page.goto("https://artifacts-viewer.test/")
+		const story=await (async()=>{
+			for(;;){
+				const frame=page.frames().find(candidate=>candidate.url()==="about:srcdoc"&&candidate.parentFrame()===page.mainFrame())
+				if(frame&&await frame.evaluate(()=>!!window.__vpkStory).catch(()=>false))return frame
+				await page.waitForTimeout(100)
+			}
+		})()
+		const film=async()=>{
+			for(;;){
+				const frame=page.frames().find(candidate=>candidate.parentFrame()===story)
+				if(frame&&await frame.evaluate(()=>!!window.__timelines?.video).catch(()=>false))return frame
+				await page.waitForTimeout(100)
+			}
+		}
+		// Page view: the first chapter's beat draws on the film's main clock.
+		await story.locator("button[data-story-mode='carousel']").click()
+		await story.locator("button[aria-label='Next slide']").click()
+		await (await film()).waitForFunction(()=>window.__timelines.main.time()>0)
+		// Video view: the film follows the player's clock and the narration plays.
+		await story.locator("button[data-story-mode='theater']").click()
+		await story.locator("button[aria-label='Play video preview']").click()
+		await story.waitForFunction(()=>{const audio=document.querySelector("#narrator");return audio&&!audio.paused&&audio.currentTime>1})
+		await (await film()).waitForFunction(()=>window.__timelines.video.time()>1)
+		assert.deepEqual(errors,[])
+	}finally{
+		await page.close()
+	}
+})

@@ -1,4 +1,4 @@
-function chapters(app,player,frame,stage,theater){
+function chapters(app,player,frame,stage,theater,film){
 	// The story player's model, which the build writes into the page; without its icons the loop controls cannot draw.
 	let model
 	try{model=JSON.parse(document.querySelector("[data-story-player-model]")?.textContent??"")}catch(error){throw new Error("chapters: the page has no readable story player model",{cause:error})}
@@ -58,7 +58,7 @@ function chapters(app,player,frame,stage,theater){
 			button.innerHTML=timelineIcons[icon]
 			button.setAttribute("aria-label",clip.paused?"Play chapter":"Pause chapter")
 		}
-		frame.contentWindow.showFrame?.(filmTime(clip))
+		film("frame",{t:filmTime(clip)})
 	}
 	const clockBoard=window.vpkFrameLoop.register(stage,dt=>{
 		const clip=clips[active]

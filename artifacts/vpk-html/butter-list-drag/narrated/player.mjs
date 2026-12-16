@@ -35,6 +35,21 @@ const film=read("project/index.html")
 			}
 		}
 		showVideoFrame(0)
+		// The story drives the film by message, not by reaching into this window: in a sandboxed viewer (the Artifacts
+		// app's srcdoc frame without allow-same-origin) this frame gets its own opaque origin and direct calls throw.
+		const commands={
+			frame:({t})=>showFrame(t),
+			video:({t})=>showVideoFrame(t),
+			scene:({video,transform})=>{
+				const root=document.querySelector("#root")
+				root.style.backgroundColor=video?"":"transparent"
+				root.style.transform=transform
+				root.toggleAttribute("data-cropped",!video)
+			}
+		}
+		addEventListener("message",({source,data})=>{
+			if(source===parent&&data&&Object.hasOwn(commands,data.vpkFilm))commands[data.vpkFilm](data)
+		})
 	</script></body>`)
 
 function mount(compressedFilm,soundtrack,icons,standalone){
@@ -46,7 +61,9 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	frame.className="hf-walkthrough"
 	frame.title="List drag, before and after. A narrated comparison of Butter List"
 	frame.tabIndex=-1
-	frame.onload=()=>theater()?frame.contentWindow.showVideoFrame?.(player.getState().renderTime):frame.contentWindow.showFrame?.(player.getState().renderTime)
+	// Commands for the film frame (its message listener above); "*" because a sandboxed story's own origin is opaque.
+	const film=(vpkFilm,detail)=>frame.contentWindow?.postMessage({vpkFilm,...detail},"*")
+	frame.onload=()=>film(theater()?"video":"frame",{t:player.getState().renderTime})
 	let compact,frameSource,frameTheme
 	stage.append(frame)
 	const fit=()=>{
@@ -66,22 +83,17 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 			const source=frameSource.replace('<html lang="en">','<html lang="en" data-theme="'+theme+'">')
 			frame.srcdoc=narrow?source.replace('id="root"','id="root" class="compact"'):source
 		}
-		const scene=frame.contentDocument?.querySelector("#root")
-		if(scene){
-			scene.style.backgroundColor=video?"":"transparent"
-			scene.style.transform=video?"":narrow?"translateY(-172px)":"translate(-809px,-20px)"
-			scene.toggleAttribute("data-cropped",!video)
-		}
+		film("scene",{video,transform:video?"":narrow?"translateY(-172px)":"translate(-809px,-20px)"})
 		frame.style.transform="translate(-50%,-50%) scale("+scale+")"
 	}
 	frame.addEventListener("load",fit)
 	new ResizeObserver(fit).observe(stage)
 	new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})
-	chapters(app,player,frame,stage,theater)
+	chapters(app,player,frame,stage,theater,film)
 	// Video view plays the film on the story player's clock: every seek (playback, scrubbing, chapter jumps) draws that
 	// frame. Page and Slides loop each chapter's own beat instead (chapters.js).
 	stage.querySelector("[data-vpk-figure]").addEventListener("vpk:figure-seek",e=>{
-		if(theater())frame.contentWindow?.showVideoFrame?.(e.detail.time)
+		if(theater())film("video",{t:e.detail.time})
 	})
 	const filmBytes=Uint8Array.from(atob(compressedFilm),character=>character.charCodeAt(0))
 	new Response(new Blob([filmBytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(source=>{
