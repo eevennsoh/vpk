@@ -3234,6 +3234,15 @@ body[data-vpk-layout="story"] [data-tip]:is(:focus-visible, :has(:focus-visible)
 	body[data-vpk-layout="story"] [data-tip]:hover::after { opacity: 1; translate: 0 -50%; transition: opacity var(--vpk-dur-pop) var(--vpk-ui-out), translate var(--vpk-dur-pop) var(--vpk-ui-out); }
 	body[data-vpk-layout="story"] [data-tip][data-tip-immediate="true"]:hover::after { transition: none; }
 }
+/* A horizontal dock (Video) is a row of controls beside the timeline: its tips open above (side top slides in from
+   8px below), so they never cover the neighbouring controls or the timeline. The transport's tips start at their
+   button and the trailing actions' tips end at theirs, so neither runs off the screen edge the dock can sit against. */
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]::after { inset-inline-start: 0; inset-inline-end: auto; inset-block-start: auto; inset-block-end: calc(100% + 6px); translate: 0 8px; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-actions [data-tip]::after { inset-inline-start: auto; inset-inline-end: 0; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]:is(:focus-visible, :has(:focus-visible))::after { translate: 0 0; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]:hover::after { translate: 0 0; }
+}
 @media (max-width: 760px) {
 	/* The controls are a top row on small screens: the tooltip opens below (side bottom slides in from 8px above). */
 	body[data-vpk-layout="story"] .story-bar [data-tip]::after { inset-inline-end: auto; inset-inline-start: 50%; inset-block-start: calc(100% + 4px); translate: -50% -8px; }
@@ -3722,7 +3731,8 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 (() => {
 	const key = "vpk-html-theme";
 	const states = ["system", "light", "dark"];
-	const labels = { system: "system", light: "light", dark: "dark" };
+	const labels = { system: "System theme", light: "Light theme", dark: "Dark theme" };
+	const icons = { system: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" d=\"M14.5 8a.5.5 0 0 0-.5-.5h-2.5a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5zM13 3a.5.5 0 0 0-.5-.5h-9A.5.5 0 0 0 3 3v7h5v1.5H1.5v.5a.5.5 0 0 0 .5.5h6V14H2a2 2 0 0 1-2-2v-1.25l.004-.077A.75.75 0 0 1 .75 10h.75V3a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1.5H13zm3 11a2 2 0 0 1-2 2h-2.5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2z\"/></svg>", light: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.25-5H8a5 5 0 0 1 0 10h-.75z\" clip-rule=\"evenodd\"/></svg>", dark: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentcolor\" fill-rule=\"evenodd\" d=\"M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.25-5H8a5 5 0 0 1 0 10h-.75z\" clip-rule=\"evenodd\"/></svg>" };
 	const valid = new Set(states);
 	const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
@@ -3778,8 +3788,16 @@ body[data-vpk-layout="story"] .story-print-still { display: none; }
 		const state = button.querySelector(".vpk-theme-toggle__state");
 		const next = states[(states.indexOf(choice) + 1) % states.length];
 		if (state) state.textContent = labels[choice];
+		if (button.dataset.vpkThemeChoice !== choice) {
+			const icon = button.querySelector("svg");
+			if (icon) icon.outerHTML = icons[choice];
+		}
 		button.dataset.vpkThemeChoice = choice;
-		button.setAttribute("aria-label", "Theme: " + labels[choice] + ". Activate for " + labels[next] + ".");
+		button.setAttribute("aria-label", labels[choice] + ". Activate for " + labels[next] + ".");
+		// The tooltip names the current theme: on the story's theme slot (the wrapper) when the button sits in one.
+		button.dataset.vpkThemeTip = labels[choice];
+		const slot = button.closest("[data-story-theme]");
+		if (slot) slot.dataset.tip = labels[choice];
 		button.removeAttribute("aria-pressed");
 	}
 
@@ -4447,7 +4465,7 @@ getFrameLoop(self);
 		const edges = document.createElementNS(SVG_NS, "g");
 		edges.setAttribute("data-vpk-edge-layer", "");
 		edges.setAttribute("aria-hidden", "true");
-		chart.appendChild(edges);
+		chart.insertBefore(edges, chart.querySelector(":scope > [data-vpk-axis]"));
 		let stop = points[0];
 		let tabbable = true;
 		const syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));
@@ -5012,13 +5030,17 @@ getFrameLoop(self);
 			const before = new Map(surfaces.map(element => [element, { rect: element.getBoundingClientRect(), opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform, visible: element.checkVisibility() }]));
 			clearModeAnimations();
 			const previousMode = mode, previousScrollY = window.scrollY;
-			preview = null;
+			// Every view starts from its beginning: Page at the top, Slides on the first slide, Video at 0:00.
+			preview = null; index = 0; time = steps[0].time; following = true; suspendedReason = '';
 			mode = value; connected = true; userIntentAt = -Infinity; awaitingUserScroll = true;
 			root.toggleAttribute('data-mode-motion', options.animate === true);
 			sync();
+			dirtyGeometry = true; measure();
+			if (mode === 'page') { window.scrollTo({ top: 0, behavior: 'instant' }); lastScrollY = window.scrollY; }
+			else align();
+			// The player moves to the first step before the view's own listeners run, so none of them reports the old one.
+			updateHash(); emit('mode', index, true);
 			root.dispatchEvent(new CustomEvent('vpk:story-mode', { bubbles: true, detail: { mode, previousMode, previousScrollY, animate: options.animate === true } }));
-			dirtyGeometry = true; measure(); align();
-			emit('mode', index, true);
 			if (options.animate === true && !reducedMotion && !printing && !window.__vpkStoryPlayer?.getState().playing) {
 				const style = getComputedStyle(document.documentElement);
 				const duration = Number.parseFloat(style.getPropertyValue('--vpk-dur-pop')) || 150;
@@ -6470,14 +6492,17 @@ getFrameLoop(self);
 				storyDriving = true;
 				try {
 					if (event.detail.reason === 'scroll') seek(event.detail.time);
-					else if (event.detail.reason === 'mode') { clearPreviewSources(); showCurrent(); }
+					else if (event.detail.reason === 'mode') { clearPreviewSources(); select(event.detail.index, { animate: false }); }
 					else select(event.detail.index, { animate: event.detail.animate });
 				} finally { storyDriving = false; }
 			});
 			const attachStory = () => {
 				const theme = document.querySelector('[data-vpk-theme-toggle]');
 				const slot = document.querySelector('[data-story-theme]');
-				if (theme && slot) slot.append(theme);
+				if (theme && slot) {
+					slot.append(theme);
+					if (theme.dataset.vpkThemeTip) slot.dataset.tip = theme.dataset.vpkThemeTip;
+				}
 				window.__vpkStory?.follow();
 			};
 			if (window.__vpkStory) attachStory();
@@ -6617,7 +6642,7 @@ getFrameLoop(self);
 		root.addEventListener('vpk:story-player-state', sync);
 		root.addEventListener('vpk:story-mode', event => {
 			if (event.detail.mode !== 'theater') return;
-			if (explorer.getState().time > duration) explorer.seek(0);
+			explorer.seek(0);
 			sync();
 		});
 		root.dataset.videoMounted = 'true';

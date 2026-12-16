@@ -15,6 +15,23 @@ svg[data-vpk-anatomy-camera] text.key {
 	font-variant-numeric:tabular-nums;
 }
 #content .list-number {white-space:nowrap}
+/* Durations match the story's shortcut keycaps (kbd[data-slot="kbd"]). */
+#content .list-duration {
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	vertical-align:middle;
+	box-sizing:border-box;
+	height:var(--space-16);
+	padding-inline:var(--space-4);
+	border-radius:var(--radius-control);
+	background:var(--neutral-selected);
+	color:var(--neutral-ink);
+	font:var(--weight-regular) var(--size-small)/var(--line-16) var(--font-body);
+	font-variant-numeric:tabular-nums;
+	letter-spacing:normal;
+	white-space:nowrap;
+}
 [data-vpk-figure="list-drag"] .iso-figure {margin:0!important}
 svg[data-vpk-anatomy-camera] {
 	--line:var(--ill-wire);
@@ -124,6 +141,15 @@ body[data-vpk-layout="story"] [data-vpk-story]:not([data-story-mode="theater"]) 
 		max-block-size:calc(var(--story-hero-height) - 64px);
 	}
 	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .iso-stage {max-block-size:calc(var(--story-hero-height) - var(--story-slides-reserve) - 48px)}
+	/* Slides: the figure fills its row and stops above the thumbnails instead of growing with the Actual UI deck, and the
+	List starts below the Illustration / Actual UI toggle (pinned 18px in, 32px tall) with 16px between them. */
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] :is(.story-stage,.story-reading) {block-size:100%;min-block-size:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure {box-sizing:border-box;block-size:100%;flex-direction:column}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero {flex:1 1 0;min-block-size:0;margin-block-start:calc(var(--space-32) + var(--space-16))}
+	/* The Actual UI recording shrinks to the room left above its controls. */
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck {block-size:100%;min-block-size:0;padding-block-start:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck section {block-size:100%;min-block-size:0;grid-template-rows:minmax(0,1fr) max-content;border-block-end:0}
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="carousel"] .story-figure #story-hero .clip-deck video {block-size:100%;min-block-size:0;max-block-size:none;aspect-ratio:auto}
 }
 @media (max-width:760px) {
 	body[data-vpk-layout="story"] {--story-figure-least-height:calc(clamp(116px,23svh,190px) * 428 / 388)}
@@ -132,3 +158,6 @@ body[data-vpk-layout="story"] [data-vpk-story]:not([data-story-mode="theater"]) 
 	.list-loop {width:100%;gap:var(--space-10);margin-top:0;font-size:var(--size-caption)}
 }
 @media print {.list-loop {display:none!important}}
+
+/* The floating index's group labels match the cover's group headings and the key points' headings. */
+body[data-vpk-layout="story"] #story-chapters .story-chapter-list strong {color:var(--muted-text);font:var(--type-preview-title);letter-spacing:normal}

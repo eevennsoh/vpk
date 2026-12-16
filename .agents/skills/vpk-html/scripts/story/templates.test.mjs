@@ -55,8 +55,8 @@ test('inset quotations keep their own attribution, escape text and use the share
 	assert.equal(html.match(/<figure class="story-quote"/g)?.length, 2);
 	assert.ok(html.includes('<blockquote cite="' + quote.href + '">'));
 	assert.ok(html.includes('>A &lt; B &amp; C</blockquote>'));
-	assert.ok(html.includes('<strong>A &amp; B</strong><span>Walkthrough · 0:41</span>'));
-	assert.ok(html.includes('<figcaption><strong>Lee</strong></figcaption>'));
+	assert.ok(html.includes('<figcaption><span class="story-quote-author">A &amp; B</span><span aria-hidden="true">·</span><a href="' + quote.href + '" target="_blank" rel="noopener noreferrer" aria-label="A &amp; B, Walkthrough · 0:41, opens in a new tab">Walkthrough · 0:41</a></figcaption>'));
+	assert.ok(html.includes('<figcaption><span class="story-quote-author">Lee</span></figcaption>'));
 	assert.throws(() => prepareStep({ quote: { ...quote, href: 'javascript:void(0)' } }), /quote.href/);
 	assert.throws(() => prepareStep({ quote: { text: 'No speaker' } }), /quote.author/);
 	delete input.steps[0].quote;

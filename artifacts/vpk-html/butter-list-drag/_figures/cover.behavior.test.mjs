@@ -44,11 +44,11 @@ async function cover(page,mode="page"){
 
 test("the cover keeps the reference type, exact chapter titles and decimal folios without overflow",options,async()=>{
 	await open(async page=>{
-		assert.equal(await page.locator(".bo-index-link").count(),4)
+		assert.equal(await page.locator(".bo-index-link").count(),story.steps.length)
 		assert.equal(await page.locator(".bo-grid .bo-tile").count(),4)
 		assert.equal(await page.locator(".bo-motion").count(),0)
 		assert.deepEqual(await page.locator(".bo-index .bo-title").allTextContents(),story.steps.map(step=>step.title))
-		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","2.1","2.2"])
+		assert.deepEqual(await page.locator(".bo-folio").allTextContents(),["1.1","1.2","1.3","2.1","2.2"])
 		const picker=page.locator("#story-chapters")
 		assert.deepEqual(await page.locator(".bo-chapter-group h2").allTextContents(),["I. Before you let go","II. After the drop"])
 		assert.deepEqual(await picker.locator("strong").allTextContents(),["Before you let go","After the drop"])
@@ -73,15 +73,18 @@ test("the cover keeps the reference type, exact chapter titles and decimal folio
 			assert.equal(state.line,width<=760?"48px":"64px")
 			assert.match(state.groupFont,/^["']?Geist["']?,/)
 			const fonts=await page.locator(".butter-opening .story-kicker, .butter-opening .story-deck, .bo-index, .bo-title").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).fontFamily))
-			assert.equal(fonts.length,7)
+			assert.equal(fonts.length,3+story.steps.length)
 			for(const font of fonts)assert.equal(font,state.groupFont)
 			const folios=await page.locator(".bo-folio").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).fontFamily))
 			for(const font of folios)assert.match(font,/^["']?Geist Mono["']?,/)
-			assert.equal(state.groupSize,"16px")
-			assert.equal(state.groupWeight,"400")
+			const keyPoints=await page.locator(".story-key-points > :is(h2,h3)").first().evaluate(node=>{const css=getComputedStyle(node);return [css.fontFamily,css.fontSize,css.fontWeight,css.lineHeight,css.color]})
+			const groups=await page.locator(".bo-chapter-group h2, #story-chapters .story-chapter-list strong").evaluateAll(nodes=>nodes.map(node=>{const css=getComputedStyle(node);return [css.fontFamily,css.fontSize,css.fontWeight,css.lineHeight,css.color]}))
+			assert.equal(groups.length,4)
+			for(const group of groups)assert.deepEqual(group,keyPoints)
 			assert.ok(state.links.every(link=>link.height===32))
-			assert.equal(state.links[0].folio,state.links[1].folio)
-			assert.equal(state.links[2].folio,state.links[3].folio)
+			const second=story.steps.findIndex(step=>step.id==="drop")
+			for(const group of [state.links.slice(0,second),state.links.slice(second)])
+				for(const link of group)assert.equal(link.folio,group[0].folio)
 		}
 		assert.equal(await page.locator(".butter-opening :is(.bo-footer,.watch-list,.story-reference,.story-reading-hint)").count(),0)
 		assert.equal(await page.locator("#lift .watch-list").count(),0)
@@ -135,20 +138,22 @@ test("chapter paragraphs match their summaries and numbers and issue keys stay i
 							return [css.fontFamily,css.fontSize,css.lineHeight,css.fontWeight,css.color,css.letterSpacing]
 						}
 						const runs=[...article.querySelectorAll(".list-number")].map(el=>[el.textContent,getComputedStyle(el).fontFamily])
-						return {summary:type(".story-step-summary"),body:type(".story-step-body > p"),runs}
+						const durations=[...article.querySelectorAll(".list-duration")].map(el=>el.textContent)
+						return {summary:type(".story-step-summary"),body:type(".story-step-body > p"),runs,durations}
 					})
 					assert.deepEqual(result.body,result.summary,step.id)
 					for(const [,font] of result.runs)assert.match(font,/^["']?Geist Mono["']?,/)
 					const labels=result.runs.map(([label])=>label)
-					if(step.id==="lift")assert.ok(labels.includes("R1S-9"))
-					if(step.id==="hover")assert.ok(labels.includes("600"))
+					// Titles say what changed in plain words, not which sample work item the figure happens to drag.
+					assert.doesNotMatch(step.title,/\bR1S-\d+/,step.id)
+					if(step.id==="hover")assert.deepEqual(result.durations,["600\u00a0ms","600\u00a0ms","400\u00a0ms","400\u00a0ms"])
 				}
 			}
 		}
 	})
 })
 
-test("every inset quote follows its paragraph, uses Geist Mono and an orange rule and links to its own recording time",options,async()=>{
+test("every inset quote follows its paragraph, uses Geist Mono beside the quotation icon, aligned like a key point, and links to its own recording time",options,async()=>{
 	await open(async page=>{
 		for(const [width,height] of [[1440,900],[1110,1100],[390,844]]){
 			await page.setViewportSize({width,height})
@@ -162,24 +167,29 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 						const p=box(".story-step-body p"),note=box(".story-quote")
 						const quote=article.querySelector(".story-quote blockquote")
 						const style=getComputedStyle(quote)
-						const credit=article.querySelector(".story-quote figcaption a")
+						const caption=article.querySelector(".story-quote figcaption")
+						const credit=caption.querySelector("a")
+						const by=caption.firstElementChild
 						const text=document.createRange()
 						text.selectNodeContents(quote)
 						return {
 							distance:note.top-p.bottom,inset:note.left-p.left,delta:note.width-p.width,
 							sourceAfter:box(".story-reference").top>=note.bottom-1,
-							text:quote.textContent,href:credit.href,cite:quote.cite,author:credit.querySelector("strong").textContent,
+							text:quote.textContent,href:credit.href,cite:quote.cite,author:by.getAttribute("title")||by.textContent,mention:by.matches(".story-mention")&&!!by.querySelector("img"),
 							indent:Math.round(text.getBoundingClientRect().left-note.left),size:style.fontSize,leading:style.lineHeight,
-							font:style.fontFamily,style:style.fontStyle,byline:getComputedStyle(credit).fontFamily,
-							rule:style.borderInlineStartColor,
+							font:style.fontFamily,style:style.fontStyle,byline:getComputedStyle(caption).fontFamily,
+							icon:(()=>{const icon=article.querySelector(".story-quote > .story-quote-icon");const r=icon.getBoundingClientRect();const line=document.createRange();line.selectNodeContents(quote);const first=line.getClientRects()[0];return {width:r.width,height:r.height,left:r.left-note.left,centre:Math.round(r.top+r.height/2-(first.top+first.height/2)),color:getComputedStyle(icon).color,subtlest:getComputedStyle(icon).getPropertyValue("--subtlest-text").trim()}})(),
+							rule:style.borderInlineStartWidth,
 							outerBorder:getComputedStyle(quote.parentElement).borderInlineStartWidth,
-							creditOffset:credit.getBoundingClientRect().left-p.left,
-							creditGap:credit.getBoundingClientRect().top-quote.getBoundingClientRect().bottom,
+							creditOffset:caption.getBoundingClientRect().left-text.getBoundingClientRect().left,
+							creditGap:caption.getBoundingClientRect().top-quote.getBoundingClientRect().bottom,
+							centres:[...caption.children].map(el=>{const r=el.getBoundingClientRect();return Math.round(r.top+r.height/2)}),
 							accent:getComputedStyle(quote).getPropertyValue("--ill-accent").trim(),
-							creditStyles:[credit,...credit.querySelectorAll("*")].map(el=>{
-								const css=getComputedStyle(el)
-								return [css.fontFamily,css.fontSize,css.fontWeight,css.lineHeight,css.color,css.textDecorationLine]
-							}),
+							creditStyles:(()=>{
+								const meta=document.querySelector(".story-update-meta")
+								const look=el=>{const css=getComputedStyle(el);return [css.fontFamily,css.fontSize,css.fontWeight,css.lineHeight,css.color]}
+								return {caption:look(caption),meta:look(meta),link:[getComputedStyle(credit).color,getComputedStyle(credit).textDecorationColor]}
+							})(),
 							marker:!!article.querySelector("sup[data-quote-offset]"),
 						}
 					})
@@ -190,48 +200,51 @@ test("every inset quote follows its paragraph, uses Geist Mono and an orange rul
 					assert.equal(positions.author,step.quote.author)
 					assert.equal(positions.outerBorder,"0px",label)
 					assert.ok(Math.abs(positions.creditOffset)<1&&positions.creditGap>=0,label)
-					for(const style of positions.creditStyles){
-						assert.deepEqual(style,positions.creditStyles[0],label)
-						assert.equal(style.at(-1),"none",label)
-					}
+					assert.deepEqual(positions.creditStyles.caption,positions.creditStyles.meta,label)
+					assert.equal(positions.creditStyles.link[1],"rgba(0, 0, 0, 0)",label)
+					assert.equal(positions.mention,true,label)
+					for(const centre of positions.centres)assert.ok(Math.abs(centre-positions.centres[0])<=1,label)
 					assert.equal(positions.href,step.quote.href)
 					assert.equal(positions.cite,positions.href)
 					assert.equal(positions.marker,false)
 					assert.equal(positions.style,"normal")
 					assert.match(positions.font,/^["']?Geist Mono["']?,/)
 					assert.match(positions.byline,/^["']?Geist["']?,/)
-					const rgb=positions.accent.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)).join(", ")
-					assert.equal(positions.rule,"rgb("+rgb+")")
-					assert.deepEqual([positions.indent,positions.size,positions.leading],width===390?[16,"14px","22px"]:[20,"15px","24px"],label)
+					assert.equal(positions.rule,"0px",label)
+					const {icon}=positions
+					assert.deepEqual([icon.width,icon.height,icon.left],[12,12,0],label)
+					assert.ok(Math.abs(icon.centre)<=1,label)
+					assert.equal(icon.color,"rgb("+icon.subtlest.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)).join(", ")+")",label)
+					assert.deepEqual([positions.indent,positions.size,positions.leading],width===390?[20,"14px","22px"]:[20,"15px","24px"],label)
 				}
 			}
 		}
 	})
 })
 
-test("quotation attribution underlines both labels on hover without changing ink",options,async()=>{
+test("quotation attribution reads like an update's meta line and underlines its source on hover",options,async()=>{
 	await open(async page=>{
-		await page.evaluate(()=>window.__vpkStory.select(2,{animate:false}))
+		await page.evaluate(()=>window.__vpkStory.select(4,{animate:false}))
 		const credit=page.getByRole("link",{name:"Ee Venn Soh, Walkthrough · 0:10, opens in a new tab",exact:true})
-		const styles=()=>credit.locator(":scope > *").evaluateAll(nodes=>nodes.map(node=>{
-			const {color,textDecorationLine}=getComputedStyle(node)
-			return [color,textDecorationLine]
-		}))
-		const ink=await credit.evaluate(node=>getComputedStyle(node).color)
-		const rest=[[ink,"none"],[ink,"none"]]
-		assert.deepEqual(await styles(),rest)
+		const look=()=>credit.evaluate(node=>{const css=getComputedStyle(node);return [css.color,css.textDecorationColor]})
+		const muted=await credit.evaluate(node=>getComputedStyle(node.parentElement).color)
+		assert.deepEqual(await look(),[muted,"rgba(0, 0, 0, 0)"])
 		await credit.hover()
-		assert.deepEqual(await styles(),[[ink,"underline"],[ink,"underline"]])
+		await credit.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)))
+		const [ink,line]=await look()
+		assert.notEqual(ink,muted)
+		assert.equal(line,ink)
 		await page.mouse.move(1,1)
-		assert.deepEqual(await styles(),rest)
+		await credit.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)))
+		assert.deepEqual(await look(),[muted,"rgba(0, 0, 0, 0)"])
 	},{reducedMotion:"reduce"})
 })
 
 test("inline playback uses neutral button and progress colors in both themes",options,async()=>{
 	for(const colorScheme of ["light","dark"]){
 		await open(async page=>{
-			await page.evaluate(()=>window.__vpkStory.select(2,{animate:false}))
-			const bar=page.locator(".list-loop")
+			await page.evaluate(()=>window.__vpkStory.select(4,{animate:false}))
+			const bar=page.locator(".clip-deck section:not([hidden]) .list-loop")
 			await page.locator(".story-figure").hover({position:{x:24,y:24}})
 			assert.equal(await bar.evaluate(node=>getComputedStyle(node).opacity),"1")
 			const {fill,icon,track,solid,onSolid}=await bar.evaluate(node=>{
@@ -295,7 +308,7 @@ test("the cover's dotted rule follows the last paragraph or the full quote and a
 	})
 })
 
-test("all four index links select their chapter in Page and Slides, including keyboard activation",options,async()=>{
+test("every index link select their chapter in Page and Slides, including keyboard activation",options,async()=>{
 	await open(async page=>{
 		for(const mode of ["page","carousel"]){
 			for(let index=0;index<story.steps.length;index++){
@@ -352,12 +365,12 @@ test("slide arrows use neutral interaction colors in both themes",options,async(
 	}
 })
 
-test("Slides cover navigation owns only its thumbnails and keeps chapter selections across modes",options,async()=>{
+test("Slides cover navigation owns only its thumbnails and every switch into Slides or Page starts from the beginning",options,async()=>{
 	await open(async page=>{
 		await cover(page,"carousel")
 		await page.locator(".cover-button").focus()
 		await page.keyboard.press("End")
-		assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),3)
+		assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),story.steps.length-1)
 		await page.keyboard.press("Home")
 		assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),"")
 		assert.equal(await page.locator(".cover-button").evaluate(element=>element===document.activeElement),true)
@@ -368,10 +381,13 @@ test("Slides cover navigation owns only its thumbnails and keeps chapter selecti
 			},index)
 			await settle(page)
 			await page.locator("button[data-story-mode='carousel']").click()
-			assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),null)
-			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),index)
+			assert.equal(await page.locator("[data-vpk-story]").getAttribute("data-cover"),"")
+			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),0)
+			await page.evaluate(index=>window.__vpkStory.select(index,{animate:false}),index)
 			await page.locator("button[data-story-mode='page']").click()
-			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),index)
+			await settle(page)
+			assert.equal(await page.evaluate(()=>window.__vpkStory.getState().index),0)
+			assert.equal(await page.evaluate(()=>window.scrollY),0)
 		}
 		await cover(page,"carousel")
 		await page.locator("button[data-story-mode='page']").click()
@@ -505,4 +521,107 @@ test("coarse-input emulation retains readable index links",options,async()=>{
 		await cover(page)
 		assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
 	},{viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+})
+
+test("the figure opens on the illustration and its toggle swaps in each chapter's recording",options,async()=>{
+	await open(async page=>{
+		const root=page.locator("[data-vpk-story]")
+		const playing=()=>page.evaluate(()=>[...document.querySelectorAll(".clip-deck video")].map(video=>!video.paused))
+		await page.evaluate(()=>{window.__vpkStory.setMode("page");window.__vpkStory.select(2,{animate:false})})
+		await page.locator("#hover").scrollIntoViewIfNeeded()
+		assert.equal(await root.getAttribute("data-figure-view"),"illustration")
+		assert.equal(await page.locator(".hf-walkthrough").evaluate(frame=>getComputedStyle(frame).visibility),"visible")
+		assert.ok((await playing()).every(on=>!on))
+		await page.locator('[data-figure-choice="recording"]').click()
+		assert.equal(await page.locator('[data-figure-choice="recording"]').getAttribute("aria-pressed"),"true")
+		assert.equal(await page.locator(".hf-walkthrough").evaluate(frame=>getComputedStyle(frame).visibility),"hidden")
+		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"]').hidden)
+		assert.equal(await page.locator('.clip-deck section[data-clip="hover"]').evaluate(panel=>getComputedStyle(panel.closest(".clip-deck")).visibility),"visible")
+		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="hover"] video').paused)
+		await page.evaluate(()=>window.__vpkStory.select(4,{animate:false}))
+		await page.waitForFunction(()=>!document.querySelector('.clip-deck section[data-clip="undo"] video').paused)
+		assert.deepEqual(await playing(),[false,false,false,false,true])
+		await page.locator('[data-figure-choice="illustration"]').click()
+		assert.ok((await playing()).every(on=>!on))
+	})
+})
+
+test("a chapter change slides the figure with the reading direction: vertical in Page, horizontal in Slides",options,async()=>{
+	// Samples the figure each frame after a chapter change: opacity, translate and which recording is shown.
+	const watch=(page,go)=>page.evaluate(async go=>{
+		const hero=document.querySelector("#story-hero"),out=[]
+		new Function(go)()
+		const start=performance.now()
+		while(performance.now()-start<550){
+			await new Promise(resolve=>requestAnimationFrame(resolve))
+			const [x="0",y="0"]=getComputedStyle(hero).translate.replace("none","0").split(" ")
+			out.push({opacity:Number(getComputedStyle(hero).opacity),x:parseFloat(x),y:parseFloat(y),clip:[...document.querySelectorAll(".clip-deck section")].find(panel=>!panel.hidden).dataset.clip})
+		}
+		return out
+	},go)
+	const check=(samples,to,axis,sign)=>{
+		const label=JSON.stringify(samples)
+		const swap=samples.findIndex(sample=>sample.clip===to)
+		assert.ok(swap>0,label)
+		const before=samples.slice(0,swap),after=samples.slice(swap)
+		assert.ok(before.some(sample=>sample.opacity<1&&Math.sign(sample[axis])===-sign),"the old chapter leaves against the reading direction: "+label)
+		assert.ok(samples[swap].opacity<.35&&Math.sign(samples[swap][axis])===sign,"the new chapter arrives from the far side while nearly blank: "+label)
+		assert.ok(after.every(sample=>sample[axis==="x"?"y":"x"]===0),"it moves on one axis only: "+label)
+		assert.deepEqual([samples.at(-1).opacity,samples.at(-1).x,samples.at(-1).y],[1,0,0],label)
+	}
+	await open(async page=>{
+		await page.evaluate(()=>{window.__vpkStory.setMode("page");document.querySelector("#lift").scrollIntoView({block:"start"})})
+		await page.locator('[data-figure-choice="recording"]').click()
+		await page.waitForTimeout(600)
+		check(await watch(page,'document.querySelector("#escape").scrollIntoView({block:"start"})'),"escape","y",1)
+		await page.waitForTimeout(300)
+		check(await watch(page,'document.querySelector("#lift").scrollIntoView({block:"start"})'),"lift","y",-1)
+		await page.evaluate(()=>{window.__vpkStory.setMode("carousel");window.__vpkStory.select(1,{animate:false})})
+		await page.waitForTimeout(700)
+		check(await watch(page,"window.__vpkStory.select(2)"),"hover","x",1)
+		await page.waitForTimeout(300)
+		check(await watch(page,"window.__vpkStory.select(1)"),"escape","x",-1)
+	})
+	await open(async page=>{
+		await page.evaluate(()=>{window.__vpkStory.setMode("page");document.querySelector("#lift").scrollIntoView({block:"start"})})
+		await page.waitForTimeout(400)
+		const frames=await page.evaluate(async()=>{
+			const hero=document.querySelector("#story-hero"),out=[]
+			document.querySelector("#escape").scrollIntoView({block:"start"})
+			for(let i=0;i<12;i++){await new Promise(resolve=>requestAnimationFrame(resolve));const css=getComputedStyle(hero);out.push([Number(css.opacity),css.translate])}
+			return out
+		})
+		assert.ok(frames.every(([opacity,translate])=>opacity===1&&translate==="none"),"reduced motion swaps without moving: "+JSON.stringify(frames))
+	},{reducedMotion:"reduce"})
+})
+
+test("every chapter has its own illustration beat and recording",async()=>{
+	const {readFileSync}=await import("node:fs")
+	const source=readFileSync(new URL("../narrated/chapters.js",import.meta.url),"utf8")
+	const beats=new Function("return "+source.match(/const beats=(\[[\s\S]*?\n\t\])/)[1])()
+	assert.equal(beats.length,story.steps.length)
+	// No two chapters loop the same cuts or rest on the same frame.
+	assert.equal(new Set(beats.map(beat=>JSON.stringify(beat.cuts))).size,beats.length)
+	const stills=beats.map(beat=>beat.still).sort((a,b)=>a-b)
+	for(let i=1;i<stills.length;i++)assert.ok(stills[i]-stills[i-1]>=1,"two chapters rest on nearly the same frame: "+stills)
+	for(const beat of beats)assert.ok(beat.cuts.some(([from,to])=>beat.still>=from&&beat.still<=to),"each still is inside its loop: "+JSON.stringify(beat))
+	// Drop plays its own beat (53 to 69 s of the film) from the grab through the release on R1S-14 (61.9 s).
+	const drop=beats[story.steps.findIndex(step=>step.id==="drop")]
+	assert.ok(drop.cuts[0][0]<=53&&drop.cuts.at(-1)[1]>61.9,JSON.stringify(drop))
+	const clips=story.steps.map(step=>readFileSync(new URL("../recordings/"+(step.clip||step.id)+".mp4",import.meta.url)).toString("base64"))
+	assert.equal(new Set(clips).size,clips.length)
+})
+
+test("Video view draws the film at the player's time and leaves progress to the transport",options,async()=>{
+	await open(async page=>{
+		await page.evaluate(()=>window.__vpkStory.setMode("theater"))
+		await page.waitForFunction(()=>document.querySelector(".hf-walkthrough")?.contentWindow?.showVideoFrame)
+		const shownAt=time=>page.evaluate(async time=>{
+			window.__vpkStoryPlayer.seek(time)
+			await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+			const film=document.querySelector(".hf-walkthrough").contentDocument
+			return {shot:[...film.querySelectorAll(".shot")].find(shot=>!shot.hidden)?.id,guide:film.querySelectorAll("#guide, #progress").length}
+		},time)
+		for(const [time,shot] of [[5,"shot-0"],[16,"shot-2"],[27,"shot-3"],[35,"shot-3"],[43,"shot-4"]])assert.deepEqual(await shownAt(time),{shot,guide:0})
+	})
 })

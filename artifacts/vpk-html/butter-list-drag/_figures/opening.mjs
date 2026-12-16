@@ -55,7 +55,7 @@ function undo(){
 const tiles=[
 	["Drag to reorder","-235 -124 362 290",rows()],
 	["Hover to preview","-148 -104 296 194",hover()],
-	["Drop to nest","-192 -114 384 222",nest()],
+	["Drop inside a row","-192 -114 384 222",nest()],
 	["Undo the move","-148 -116 296 210",undo()]
 ]
 export function markNumbers(element){
@@ -64,10 +64,11 @@ export function markNumbers(element){
 		const text=node.data
 		let start=0
 		const parts=[]
-		for(const match of text.matchAll(/\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+(?:[-.:][A-Za-z0-9]+)*\b/g)){
+		// A duration (600 ms) reads as one chip in the shortcut hints' style; other runs with a digit set in mono.
+		for(const match of text.matchAll(/\b(\d+(?:\.\d+)?)[ \u00a0]?(ms|s)\b|\b(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+(?:[-.:][A-Za-z0-9]+)*\b/g)){
 			const run=document.createElement("bdi")
-			run.className="list-number"
-			run.textContent=match[0]
+			run.className=match[1]?"list-duration":"list-number"
+			run.textContent=match[1]?match[1]+"\u00a0"+match[2]:match[0]
 			parts.push(text.slice(start,match.index),run)
 			start=match.index+match[0].length
 		}
@@ -95,8 +96,9 @@ function mount(markup,markNumbers){
 	label.className="bo-label"
 	label.textContent="List view"
 	title.before(label)
-	const [first,second]=title.textContent.split(/\s+or\s+/)
-	if(second)title.replaceChildren(document.createTextNode(first+" "),document.createElement("br"),document.createTextNode("or "+second))
+	// The cover sets the question on two lines, breaking after its first comma.
+	const [first,...rest]=title.textContent.split(", ")
+	if(rest.length)title.replaceChildren(document.createTextNode(first+", "),document.createElement("br"),document.createTextNode(rest.join(", ")))
 	const reference=intro.querySelector(".story-reference")
 	if(reference){
 		const first=layout.querySelector("[data-story-step]")
@@ -121,7 +123,7 @@ function mount(markup,markNumbers){
 	}
 	root.querySelectorAll([
 		".bo-title",".story-deck",".story-step h2",".story-step-summary",".story-step-body > p",
-		".story-quote blockquote",".story-smart-link > span",
+		".story-quote blockquote",".story-smart-link > span",".story-key-points li > p:not(.story-update-meta)",
 		".story-chapter-list button > span:last-child"
 	].join(",")).forEach(markNumbers)
 	window.addEventListener("load",()=>{
@@ -134,11 +136,6 @@ function mount(markup,markNumbers){
 			changes.observe(label,{childList:true})
 		}
 	},{once:true})
-	let coverEnd=0
-	new ResizeObserver(()=>{
-		if(root.dataset.storyMode==="page")coverEnd=window.scrollY+opening.getBoundingClientRect().bottom
-	}).observe(opening)
-	opening.isPageCover=scrollY=>coverEnd>0?Number(scrollY)+innerHeight*.4<coverEnd:Number(scrollY)<innerHeight/2
 	opening.addEventListener("click",event=>{
 		const link=event.target.closest("[data-cover-index]")
 		if(!link||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return
@@ -157,16 +154,18 @@ function mount(markup,markNumbers){
 	new IntersectionObserver(([entry])=>grid.dataset.offscreen=String(!entry.isIntersecting)).observe(grid)
 }
 const escape=value=>String(value).replace(/[&<>\"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]))
-const groups=[["I","Before you let go"],["II","After the drop"]]
+// Chapters before the drop (lifting, carrying, cancelling, previewing a parent) and after it (landing, undoing).
+const firstAfterDrop=story.steps.findIndex(step=>step.id==="drop")
+const groups=[["I","Before you let go",0,firstAfterDrop],["II","After the drop",firstAfterDrop,story.steps.length]]
 const markup=`<div class="bo-overview">
 <div class="bo-grid" aria-hidden="true">
 	${tiles.map(([,view,svg])=>`<div class="bo-tile"><div class="bo-picture"><svg viewBox="${view}" aria-hidden="true">${svg}</svg></div></div>`).join("")}
 </div>
 <nav class="bo-index" aria-label="Chapters">
-	${groups.map(([numeral,label],g)=>`<section class="bo-chapter-group" aria-labelledby="bo-group-${g}">
+	${groups.map(([numeral,label,from,to],g)=>`<section class="bo-chapter-group" aria-labelledby="bo-group-${g}">
 		<h2 id="bo-group-${g}">${numeral}. <span class="bo-group-label">${escape(label)}</span></h2>
-		${story.steps.slice(g*2,g*2+2).map((step,j)=>{
-			const i=g*2+j
+		${story.steps.slice(from,to).map((step,j)=>{
+			const i=from+j
 			return `<a class="bo-index-link" href="#${escape(step.id)}" data-cover-index="${i}">
 				<span class="bo-title">${escape(step.title)}</span><span class="bo-folio">${g+1}.${j+1}</span>
 			</a>`

@@ -139,6 +139,51 @@ for (const slug of EXAMPLES) {
 		} finally { await browser.close(); }
 	});
 
+	test(`${slug}: every switch of view starts that view from its beginning`, { skip, timeout: 60000 }, async () => {
+		const { chromium } = await import('@playwright/test');
+		const browser = await chromium.launch();
+		try {
+			const { page, errors, model } = await openExample(browser, slug);
+			const last = model.times.length - 1;
+			for (const [from, to] of [['page', 'carousel'], ['carousel', 'theater'], ['theater', 'page'], ['page', 'theater'], ['theater', 'carousel'], ['carousel', 'page']]) {
+				await page.evaluate(from => window.__vpkStory.setMode(from), from);
+				await selectAndSettle(page, last);
+				await page.locator(`button[data-story-mode="${to}"]`).click();
+				const state = await stageState(page);
+				assert.equal(state.story.index, 0, `${from} to ${to} opens on the first step`);
+				assert.equal(state.player.selectedIndex, 0);
+				assert.equal(state.player.time, model.times[0]);
+				if (to === 'page') assert.equal(await page.evaluate(() => window.scrollY), 0, 'Page opens at the top');
+			}
+			assert.deepEqual(errors, []);
+		} finally { await browser.close(); }
+	});
+
+	test(`${slug}: Video's control tips open above their buttons and stay on screen`, { skip, timeout: 60000 }, async () => {
+		const { chromium } = await import('@playwright/test');
+		const browser = await chromium.launch();
+		try {
+			for (const width of [1440, 600]) {
+				const { page, errors } = await openExample(browser, slug, { viewport: { width, height: 900 } });
+				await page.locator('button[data-story-mode="theater"]').click();
+				for (const selector of ['[data-timeline-action="play"]', '[data-video-action="fullscreen"]']) {
+					const button = page.locator(`.story-timeline-dock ${selector}`).first();
+					await button.hover();
+					// The tip is the button's ::after; its box comes from the computed insets against the button's own box.
+					const tip = await button.evaluate(node => {
+						const box = node.getBoundingClientRect(), style = getComputedStyle(node, '::after');
+						const left = style.left === 'auto' ? box.width - parseFloat(style.right) - parseFloat(style.width) : parseFloat(style.left);
+						return { bottom: box.bottom - parseFloat(style.bottom), top: box.top, left: box.left + left, right: box.left + left + parseFloat(style.width) };
+					});
+					assert.ok(tip.bottom <= tip.top, `${width} px ${selector}: the tip ends above the button`);
+					assert.ok(tip.left >= 0 && tip.right <= width, `${width} px ${selector}: the tip stays on screen`);
+				}
+				assert.deepEqual(errors, []);
+				await page.close();
+			}
+		} finally { await browser.close(); }
+	});
+
 	test(`${slug}: every chapter shows its own figure in Page, Slides and Video`, { skip, timeout: 180000 }, async t => {
 		const { chromium } = await import('@playwright/test');
 		const browser = await chromium.launch();

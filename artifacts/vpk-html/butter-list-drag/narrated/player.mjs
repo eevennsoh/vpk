@@ -1,9 +1,9 @@
-import {readFileSync} from "node:fs"
+import {existsSync,readFileSync} from "node:fs"
 import {join} from "node:path"
 import {gzipSync} from "node:zlib"
 import {buildStory} from "../../../../.agents/skills/vpk-html/scripts/story/build-story.mjs"
 import {inlineIcon} from "../../../../.agents/skills/vpk-html/scripts/icons.mjs"
-import {story,loom} from "../_figures/content.mjs"
+import {story,loom,filmTimes} from "../_figures/content.mjs"
 import {opening,markNumbers} from "../_figures/opening.mjs"
 
 const read=f=>readFileSync(join(import.meta.dirname,f),"utf8")
@@ -18,27 +18,35 @@ const film=read("project/index.html")
 	.replace("</body>",`<script>
 		document.querySelectorAll(".issue,.ss-text,.note").forEach(${markNumbers.toString()})
 		const scenes=Array.from(document.querySelectorAll(".shot"))
+		const board=document.querySelector("#board")
+		// Page and Slides loop each chapter's beat on the film clock (chapters.js), where the chapter cards play no part.
 		window.showFrame=t=>{
-			tl.seek(Math.min(t,38.99))
+			filmAt(Math.min(t,tl.duration()-.01))
+			board.style.opacity=""
+			for(const scene of scenes)scene.hidden=true
+		}
+		// Video view runs on the video clock: the film's beats in story order (__timelines.video), with each card in its slot.
+		window.showVideoFrame=t=>{
+			const video=window.__timelines.video
+			video.seek(Math.min(t,video.duration()-.01))
 			for(const scene of scenes){
 				const start=Number(scene.dataset.start)
-				scene.hidden=t<start||Math.min(t,38.99)>=start+Number(scene.dataset.duration)
+				scene.hidden=t<start||Math.min(t,video.duration()-.01)>=start+Number(scene.dataset.duration)
 			}
 		}
-		showFrame(0)
+		showVideoFrame(0)
 	</script></body>`)
 
 function mount(compressedFilm,soundtrack,icons,standalone){
 	const app=document.querySelector('[data-vpk-story]')
 	const player=window.__vpkStoryPlayer
 	const stage=document.querySelector("#story-hero")
-	const original=stage.querySelector("[data-vpk-figure]")
 	const theater=()=>app.dataset.storyMode==="theater"
 	const frame=document.createElement("iframe")
 	frame.className="hf-walkthrough"
-	frame.title="Reorder or nest? A narrated comparison of Butter List"
+	frame.title="List drag, before and after. A narrated comparison of Butter List"
 	frame.tabIndex=-1
-	frame.onload=()=>frame.contentWindow.showFrame?.(player.getState().renderTime)
+	frame.onload=()=>theater()?frame.contentWindow.showVideoFrame?.(player.getState().renderTime):frame.contentWindow.showFrame?.(player.getState().renderTime)
 	let compact,frameSource,frameTheme
 	stage.append(frame)
 	const fit=()=>{
@@ -47,7 +55,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 		const video=theater()
 		const narrow=video?width/height<1.1:width<560
 		const w=narrow?390:video?1920:1128
-		const h=narrow?(video?610:408):video?1080:882
+		const h=narrow?(video?830:628):video?1080:1349
 		const scale=Math.min(width/w,height/h)
 		if(frame.width!==String(w))frame.width=w
 		if(frame.height!==String(h))frame.height=h
@@ -61,7 +69,8 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 		const scene=frame.contentDocument?.querySelector("#root")
 		if(scene){
 			scene.style.backgroundColor=video?"":"transparent"
-			scene.style.transform=video?"":narrow?"translateY(-172px)":"translate(-680px,-99px)"
+			scene.style.transform=video?"":narrow?"translateY(-172px)":"translate(-809px,-20px)"
+			scene.toggleAttribute("data-cropped",!video)
 		}
 		frame.style.transform="translate(-50%,-50%) scale("+scale+")"
 	}
@@ -69,19 +78,16 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	new ResizeObserver(fit).observe(stage)
 	new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})
 	chapters(app,player,frame,stage,theater)
+	// Video view plays the film on the story player's clock: every seek (playback, scrubbing, chapter jumps) draws that
+	// frame. Page and Slides loop each chapter's own beat instead (chapters.js).
+	stage.querySelector("[data-vpk-figure]").addEventListener("vpk:figure-seek",e=>{
+		if(theater())frame.contentWindow?.showVideoFrame?.(e.detail.time)
+	})
 	const filmBytes=Uint8Array.from(atob(compressedFilm),character=>character.charCodeAt(0))
 	new Response(new Blob([filmBytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(source=>{
 		frameSource=source
 		fit()
 	})
-	const cues=[[0,1.8],[14,5.4],[24,7.3],[32,9.9],[39,11.64]]
-	original.addEventListener("vpk:figure-seek",e=>{
-		const t=Math.min(39,e.detail.time)
-		if(theater())frame.contentWindow.showFrame?.(t)
-		const i=Math.min(3,cues.findLastIndex(([at])=>at<=t))
-		const [a,x]=cues[i], [b,y]=cues[i+1]
-		e.detail.time=x+(y-x)*(t-a)/(b-a)
-	},true)
 	const audio=soundtrack?new Audio(soundtrack):null
 	if(audio){
 		audio.hidden=true
@@ -108,7 +114,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 				return
 			}
 			if(!pending&&Math.abs(audio.currentTime-s.time)>.16)audio.currentTime=s.time
-			if(audio.paused&&!pending&&s.time<38.98){
+			if(audio.paused&&!pending&&s.time<46.98){
 				pending=true
 				audio.play().catch(err=>{
 					if(err.name==="NotAllowedError"){player.pause();toggle.title="Press Play to enable narration"}
@@ -121,12 +127,10 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 		document.addEventListener("visibilitychange",sync)
 		window.addEventListener("pagehide",()=>audio.pause())
 	}
-	app.addEventListener("vpk:story-mode",event=>{
-		const state=player.getState()
-		const fromCover=app.hasAttribute("data-cover")||
-			(event.detail.previousMode==="page"&&app.querySelector(".butter-opening").isPageCover(event.detail.previousScrollY))
+	// Each view starts from its beginning; Page and Slides draw their first chapter through the story player.
+	app.addEventListener("vpk:story-mode",()=>{
 		player.pause()
-		player.seek(theater()&&fromCover?0:state.time)
+		if(theater())player.seek(0)
 		fit()
 		if(theater())transportOrder()
 	})
@@ -138,7 +142,7 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 	const launch=document.createElement("button")
 	launch.type="button"
 	launch.className="watch-list"
-	launch.textContent=soundtrack?"Play narrated walkthrough · 0:39":"Play walkthrough · 0:39"
+	launch.textContent=soundtrack?"Play narrated walkthrough · 0:47":"Play walkthrough · 0:47"
 	launch.onclick=()=>{window.__vpkStory.setMode("theater");player.replay()}
 	const links=document.createElement("div")
 	links.className="story-links"
@@ -152,19 +156,22 @@ function mount(compressedFilm,soundtrack,icons,standalone){
 }
 
 const sound=process.argv.includes("--silent")?null:"data:audio/mpeg;base64,"+data("project/assets/web.mp3")
-const steps=story.steps.map((s,i)=>({...s,time:[0,14,24,32][i]}))
+const steps=story.steps.map(s=>({...s,time:filmTimes[s.id]}))
 const states=steps.map(({id,title,description,time})=>({id,title,description,time,phase:id}))
-const thumbs=["","dark-"].flatMap(prefix=>[9,19,27,36].map((n,i)=>`
+// Slide and context thumbnails: a still of each chapter's illustration, light and dark (stills.mjs renders them).
+const thumbs=["","dark-"].flatMap(prefix=>steps.map(({id},i)=>{
+	const file="assets/"+prefix+id+".webp"
+	return existsSync(join(import.meta.dirname,file))?`
 	${prefix?'[data-theme="dark"] ':""}:is([data-story-slide-index="${i}"] .story-slide-image,[data-story-context-index="${i}"] .story-context-thumb){
-		background-image:url("data:image/webp;base64,${data("assets/"+prefix+n+".webp")}")!important;
+		background-image:url("data:image/webp;base64,${data(file)}")!important;
 		background-origin:content-box!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important
 	}
-`)).join("")
+`:""})).join("")
 export function narratedPlayer(standalone=false){
 const args=JSON.stringify([gzipSync(Buffer.from(film)).toString("base64"),sound,[inlineIcon("volume-high"),inlineIcon("volume-muted")],standalone]).replaceAll("<","\\u003c")
 return {
 	steps,
-	player:{figure:"list-drag",states,duration:39,playbackRate:1},
+	player:{figure:"list-drag",states,duration:47,playbackRate:1},
 	css:thumbs+`
 		.story-state-thumb .story-thumb-svg{opacity:0!important}
 		.hf-volume{display:none!important}

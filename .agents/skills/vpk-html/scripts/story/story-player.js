@@ -387,14 +387,17 @@
 				storyDriving = true;
 				try {
 					if (event.detail.reason === 'scroll') seek(event.detail.time);
-					else if (event.detail.reason === 'mode') { clearPreviewSources(); showCurrent(); }
+					else if (event.detail.reason === 'mode') { clearPreviewSources(); select(event.detail.index, { animate: false }); }
 					else select(event.detail.index, { animate: event.detail.animate });
 				} finally { storyDriving = false; }
 			});
 			const attachStory = () => {
 				const theme = document.querySelector('[data-vpk-theme-toggle]');
 				const slot = document.querySelector('[data-story-theme]');
-				if (theme && slot) slot.append(theme);
+				if (theme && slot) {
+					slot.append(theme);
+					if (theme.dataset.vpkThemeTip) slot.dataset.tip = theme.dataset.vpkThemeTip;
+				}
 				window.__vpkStory?.follow();
 			};
 			if (window.__vpkStory) attachStory();

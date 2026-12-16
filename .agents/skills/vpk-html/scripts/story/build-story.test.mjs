@@ -7,6 +7,7 @@ import test from 'node:test';
 import { collectStoryExplainerIssues } from '../check-html-story.mjs';
 import { buildStory } from './build-story.mjs';
 import { STORY_MODES, renderStoryShell } from './story-shell.mjs';
+import { prepareStep, readStory } from './templates.mjs';
 
 const hero = '<svg viewBox="0 0 120 80" role="img" aria-label="Two squares"><rect x="10" y="20" width="40" height="40" fill="currentColor"/><rect x="70" y="20" width="40" height="40" fill="none" stroke="currentColor"/></svg>';
 const steps = [
@@ -43,6 +44,21 @@ test('sources render below the opening and step descriptions, including steps wi
 	}
 	assert.equal(html.split('href="' + href + '"').length - 1, 2);
 	assert.doesNotMatch(renderStoryShell({ steps, hero }), /story-reference/);
+});
+
+test('sources list each cited place after the main link, naming Slack threads', () => {
+	const thread = { href: 'https://team.enterprise.slack.com/archives/C1/p1', label: 'Team discussion', detail: '14 Dec 2026' };
+	const html = renderStoryShell({
+		title: 'Drag a row', description: 'Overview', hero, sources: [thread],
+		steps: [{ ...steps[0], href: 'https://www.loom.com/share/demo?t=10', source: 'Lifting', sources: [thread] }, steps[1]],
+	});
+	assert.match(html, /<h2>Sources<\/h2>\s*<ul role="list"><li><a [^>]*aria-label="Slack, Team discussion, 14 Dec 2026, opens in a new tab"/);
+	assert.match(html, /<h3>Sources<\/h3>\s*<ul role="list"><li>[^]*?Lifting<\/span>[^]*?<\/li><li><a [^>]*href="https:\/\/team\.enterprise\.slack\.com\/archives\/C1\/p1"/);
+	assert.equal(html.match(/class="story-reference"/g)?.length, 2);
+	// A Slack source carries the Slack logo, as VPK Smart Links do, not the generic link icon.
+	const slack = html.match(/aria-label="Slack, Team discussion[^"]*">(<img [^>]*src="data:image\/svg\+xml;base64,([^"]+)")/);
+	assert.ok(slack, 'the Slack source starts with a logo image');
+	assert.match(Buffer.from(slack[2], 'base64').toString(), /fill="#e01e5a"[^]*fill="#36c5f0"[^]*fill="#2eb67d"[^]*fill="#ecb22e"/);
 });
 
 function buildTiny(options = {}) {
@@ -231,4 +247,49 @@ test('Smart Links keep neutral feedback and provider artwork in both themes', { 
 		assert.equal(await link.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
 		await page.close();
 	}
+});
+
+test('suggested steps and decisions render above Sources, each update linked to its evidence', () => {
+	const slack = 'https://atlassian.slack.com/archives/C01/p1765700000';
+	const html = renderStoryShell({
+		title: 'Drag a row', description: 'Overview', hero,
+		suggestedSteps: ['Agree whether main keeps the changes'],
+		steps: [
+			{ ...steps[0], href: 'https://www.loom.com/share/demo?t=41', source: 'Walkthrough',
+				suggestedSteps: ['Draft the before-and-after spec', 'Press ⌘Z to check undo'],
+				updates: [{ text: 'Design asked for a spec or a rollback', author: 'Sam Lee', date: '2026-12-14', href: slack }, { text: 'Spec drafted', source: 'Confluence' }, { text: 'Decision recorded', href: 'https://example.com/decision' }] },
+			steps[1],
+		],
+	});
+	assert.match(html, /<header class="story-intro">[\s\S]*?<h2>Suggested steps<\/h2>[\s\S]*?Agree whether main keeps the changes[\s\S]*?<\/header>/);
+	assert.match(html, /<h3>Suggested steps<\/h3>[\s\S]*?Draft the before-and-after spec[\s\S]*?<kbd[\s\S]*?<h3>Decisions and updates<\/h3>[\s\S]*?<h3>Sources<\/h3>/);
+	assert.match(html, /Sam Lee<\/span><span aria-hidden="true"> · <\/span><time datetime="2026-12-14">14 Dec 2026<\/time><span aria-hidden="true"> · <\/span><a href="https:\/\/atlassian\.slack\.com[^"]*" target="_blank" rel="noopener noreferrer" aria-label="Slack, opens in a new tab">Slack<\/a>/);
+	assert.match(html, /<p class="story-update-meta">Confluence<\/p>/);
+	// An unknown provider still links its evidence, named by its host.
+	assert.match(html, /<a href="https:\/\/example\.com\/decision" target="_blank" rel="noopener noreferrer" aria-label="example\.com, opens in a new tab">example\.com<\/a>/);
+	assert.equal(html.match(/class="story-key-points"/g).length, 3);
+	assert.doesNotMatch(renderStoryShell({ steps, hero }), /story-key-points/);
+});
+
+test('key points are validated in JSON stories and buildStory modules', () => {
+	assert.throws(() => prepareStep({ ...steps[0], suggestedSteps: [] }), /suggestedSteps needs a list/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'No evidence' }] }), /needs an href, date or source/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'x', date: '14 Dec' }] }), /ISO day/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'x', href: 'javascript:alert(1)' }] }), /HTTP\(S\)/);
+	assert.throws(() => prepareStep({ ...steps[0], updates: [{ text: 'x', source: 'Slack', when: 'today' }] }), /Unknown field/);
+	assert.doesNotThrow(() => readStory({ title: 'T', description: 'D', suggestedSteps: ['Ship it'], updates: [{ text: 'Agreed', date: '2026-12-15' }], steps: [{ ...steps[0], figure: { asset: 'diagrams/flowchart.html' }, suggestedSteps: ['Check'] }] }));
+});
+
+test('known people in key points and quote credits render as VPK user tags with inline faces, once per line', () => {
+	const face = 'data:image/jpeg;base64,AAAA';
+	const html = renderStoryShell({
+		title: 'T', description: 'D', hero, people: { 'Sam Lee': { avatar: face }, 'Ana Ruiz': {} },
+		steps: [{ ...steps[0], suggestedSteps: ['Agree with Sam and Ana'], updates: [{ text: 'Sam asked for a spec', author: 'Sam Lee', date: '2026-12-14' }, { text: 'Spec drafted', author: 'Ana Ruiz', source: 'Confluence' }] }, steps[1]],
+	});
+	assert.match(html, /Agree with <span class="story-mention" data-slot="tag" data-type="user" title="Sam Lee" aria-label="Sam Lee"><img src="data:image\/jpeg;base64,AAAA" alt="" width="16" height="16"><span>Sam<\/span><\/span> and <span class="story-mention"[^>]*><span class="story-mention-initial" aria-hidden="true">A<\/span><span>Ana<\/span>/);
+	assert.doesNotMatch(html, /Sam asked for a spec<\/p><p class="story-update-meta"><span class="story-mention"/, 'the author tagged in the line is not repeated');
+	assert.match(html, /<p class="story-update-meta"><span class="story-mention" data-slot="tag" data-type="user"><span class="story-mention-initial" aria-hidden="true">A<\/span><span>Ana Ruiz<\/span><\/span>/);
+	const quoted = renderStoryShell({ title: 'T', description: 'D', hero, people: { 'Sam Lee': { avatar: face } }, steps: [{ ...steps[0], quote: { text: 'Hold it.', author: 'Sam Lee', source: 'Walkthrough', href: 'https://www.loom.com/share/demo?t=41' } }, steps[1]] });
+	assert.match(quoted, /<figcaption><span class="story-mention" data-slot="tag" data-type="user"><img src="data:image\/jpeg;base64,AAAA"[^>]*><span>Sam Lee<\/span><\/span><span aria-hidden="true">·<\/span><a [^>]*aria-label="Sam Lee, Walkthrough · 0:41, opens in a new tab">Walkthrough · 0:41<\/a><\/figcaption>/, 'a quote credits a known speaker with their tag, like an update');
+	assert.throws(() => readStory({ title: 'T', description: 'D', people: { 'Sam Lee': { avatar: 'https://example.com/a.png' } }, steps: [{ ...steps[0], figure: { asset: 'diagrams/flowchart.html' } }] }), /inline image data URI/);
 });

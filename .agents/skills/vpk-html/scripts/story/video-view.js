@@ -91,7 +91,7 @@
 		root.addEventListener('vpk:story-player-state', sync);
 		root.addEventListener('vpk:story-mode', event => {
 			if (event.detail.mode !== 'theater') return;
-			if (explorer.getState().time > duration) explorer.seek(0);
+			explorer.seek(0);
 			sync();
 		});
 		root.dataset.videoMounted = 'true';

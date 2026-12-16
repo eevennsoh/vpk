@@ -9,10 +9,10 @@ Every story keeps this baseline, which the kit ships and your figures must not b
 ```html
 <!-- BAD -->  <button type="button" title="Slides"><svg>…</svg></button>
 <!-- GOOD --> <button type="button" aria-label="Slides" data-tip="Slides" aria-pressed="false"><svg aria-hidden="true">…</svg></button>
-<!-- GOOD, wrapper --> <div data-tip="Theme"><button type="button" aria-label="Theme: System. Activate for Light.">…</button></div>
+<!-- GOOD, wrapper --> <div data-tip="System theme"><button type="button" aria-label="System theme. Activate for Light theme.">…</button></div>
 ```
 
-Set `aria-label` on every element that carries `data-tip`, or screen readers read the tip as content. Never use `title`. When the tip sits on a wrapper (the theme toggle), the inner button carries the matching `aria-label` and the wrapper only `data-tip`.
+Set `aria-label` on every element that carries `data-tip`, or screen readers read the tip as content. Never use `title`. When the tip sits on a wrapper (the theme toggle), the inner button carries the matching `aria-label` and the wrapper only `data-tip`. The theme tip names the current theme (Light theme, Dark theme, System theme), and the button shows the devices glyph while it follows the system.
 The tell: a native tooltip appears late in the system font, and screen readers announce the name twice. Tooltip look: [paper system](paper-system.md#5-reading-controls-live-in-the-rail-column).
 
 ## Hit targets are at least 44 × 44px

@@ -47,7 +47,7 @@ await buildStory({
 
 ### Quotations and testimonials
 
-Add `quote` to any step in a JSON story or a `buildStory()` module. Supply the speaker’s exact words without enclosing quotation marks. Set the quote in upright Geist Mono beside an orange rule. Use Geist Sans for the attribution.
+Add `quote` to any step in a JSON story or a `buildStory()` module. Supply the speaker’s exact words without enclosing quotation marks. The quote sits in upright Geist Mono beside the ADS quotation mark, laid out like a key point. The attribution beneath it uses the key point meta style: the speaker as a user tag when `people` has them, then the source link.
 
 ```json
 {
@@ -61,6 +61,21 @@ Add `quote` to any step in a JSON story or a `buildStory()` module. Supply the s
 ```
 
 Only `text` and `author` are required. The optional `href` links the attribution. For a Loom link with `?t=41`, the reader appends 0:41 to the source label. The chapter’s own citation stays separate.
+
+### Suggested steps and Decisions and updates
+
+Add `suggestedSteps` and `updates` to the story for the opening, or to a step for its chapter. Both render after the body and quote, above Sources, in every mode and in print.
+
+```json
+{
+	"suggestedSteps": ["Draft the before-and-after spec", "Agree whether main keeps the changes"],
+	"updates": [
+		{ "text": "Design asked for a spec or a rollback", "author": "Sam Lee", "date": "2026-12-14", "href": "https://…slack.com/archives/…" }
+	]
+}
+```
+
+A suggested step is a short imperative the reader can act on. An update records a decision, request or change that already happened. It needs an `href`, `date` or `source`. `date` is an ISO day and reads as 14 Dec 2026. A missing `source` is named from the link (Slack, Loom, Bitbucket, Jira, Confluence, GitHub, Figma). Gather candidates with `node .agents/skills/vpk-html/scripts/twg-key-points.mjs` when the Teamwork Graph is available ([source policy](../../references/source-policy.md#key-points-from-the-teamwork-graph)).
 
 ### Citations
 

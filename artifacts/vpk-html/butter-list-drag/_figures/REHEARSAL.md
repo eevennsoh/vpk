@@ -4,11 +4,11 @@
 
 The cover follows the `chapter` and `contents` specimens in `taste/notion-work/index.html`. Equal 1px rules at 10% ink frame the project label. The centered question uses 64/64px Geist Sans at −.046em. Ruled chapter headings use Geist Sans at 400 16/24px. Index links and decimal folios use Inter 420 at 15/20px with 6px vertical padding for 32px rows. At 760px wide or narrower the question uses 42/48px. Short desktop Slides windows use 48/48px to fit the complete index above the thumbnails.
 
-“Before you let go” contains lift and hover. “After the drop” contains drop and undo. Four equal tiles sit below the two-line question. The description follows the tiles, then the ruled index closes the cover. The first chapter contains the screen recording and full Loom link. Each quotation and attribution sits below its paragraph.
+“Before you let go” contains lift, Esc and hover. “After the drop” contains drop and undo. Four equal tiles sit below the two-line question. The description follows the tiles, then the ruled index closes the cover. Each chapter plays its own Before and After recording (`recordings/`, from `record.mjs` and `compose.mjs`) in the figure, and the first chapter links the full Loom. Each quotation and attribution sits below its paragraph.
 
 The grid button beneath the vertical ticks opens the same groups and decimal numbers in a floating index. The panel fits its contents and shares the notch preview shadow. It grows leftward from the centre of its right edge. The fade and scale run together for 180ms on open and 120ms on close. Keyboard navigation and reduced motion show the settled state immediately.
 
-The story embeds Geist Sans and Geist Mono. An orange rule marks each quotation. Text and links appear immediately. Hover underline applies only to a fine pointer. Focus and reduced-motion feedback are immediate.
+The story embeds Geist Sans and Geist Mono. A 12px quotation mark marks each quotation, in the same icon column as the key points. Text and links appear immediately. Hover underline applies only to a fine pointer. Focus and reduced-motion feedback are immediate.
 
 ## Local motion inventory
 

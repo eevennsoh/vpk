@@ -103,9 +103,10 @@ body[data-vpk-layout="story"] [data-vpk-story] .butter-opening .story-deck {text
 body[data-vpk-layout="story"] .bo-chapter-group h2 {
 	margin:0 var(--bo-index-inset) var(--space-4);
 	padding:0;
-	color:var(--index-ink);
-	font:var(--type-index-heading);
-	letter-spacing:0;
+	/* Every group heading on the page shares the key points' heading style (Suggested steps, Decisions and updates). */
+	color:var(--muted-text);
+	font:var(--type-preview-title);
+	letter-spacing:normal;
 }
 .bo-chapter-group h2::after {margin-block-start:var(--space-8)}
 body[data-vpk-layout="story"] .bo-index-link {
@@ -147,7 +148,7 @@ body[data-vpk-layout="story"] .bo-index-link {
 .bo-symbol {stroke-width:var(--stroke-halo)}
 .bo-dashed {stroke-dasharray:5 5;stroke:var(--ill-guide)}
 .bo-highlight {stroke:var(--ill-accent);stroke-width:var(--stroke-series)}
-.bo-cursor {fill:var(--face);stroke:var(--ill-accent-ink);stroke-width:var(--stroke-emphasis)}
+.bo-cursor {fill:var(--face);stroke:var(--ill-accent-ink);stroke-width:var(--stroke-emphasis);filter:drop-shadow(0 2px 2px var(--story-preview-shadow)) drop-shadow(0 5px 8px var(--story-preview-shadow))}
 .bo-branch,.bo-connect {stroke-width:var(--stroke-focus)}
 .bo-connect {stroke:var(--ill-accent);stroke-dasharray:171;stroke-dashoffset:171}
 .bo-carry {animation:bo-carry var(--bo-period) var(--ease-in-out) infinite}
@@ -218,3 +219,4 @@ body[data-vpk-layout="story"] .bo-index-link {
 	.bo-overview {display:block}
 	.bo-chapter-group {margin-block-end:var(--space-24)}
 }
+

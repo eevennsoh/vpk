@@ -15,18 +15,34 @@ const shots=[
 	[24,8,"03  /  04","Drop<br>to nest","R1S-9 joins the epic"],
 	[32,7,"04  /  04","Undo<br>the move","⌘ Z restores the row"]
 ]
+// The soundtrack runs on the 47 s Video clock (__timelines.video in project/index.html): the film's beats in story order,
+// with the drop beat (film 53 to 69 s, Video 24 to 40 s) after hover; its two voices are the parents line, then the drop
+// line. `--audio-only` remixes it and leaves index.html alone: index.html now carries beats this script does not write
+// (Esc, the carry up and back down (the lift chapter) and drop, and the video timeline).
+// The narration (Kokoro af_heart; v0 and v5 at 1.1 and 1.08 speed, the rest at 1.0), in Video order:
+// v0 "In Project Butter, one drag can move a row up or down, or drop it inside another row. Watch the dragged row."
+// v1 "Pick it up. The other columns fade, so the full title is easy to read, and a hint shows Escape cancels."
+// v2 "Hold it over another row. Before, that row opened and pushed the rows below it down. Now, it stays closed, and a
+//    preview shows where your row will go."
+// v5 "Before, every row you passed opened and closed, so the list kept moving under you. Now, every row stays closed
+//    until you let go."
+// v3 "Let go, and only that row opens, with your row first inside it. A hint shows how to undo."
+// v4 "Made a mistake? Press Command Z to put the row back where it was."
 if(!process.argv.includes('--styles-only')){
-const voices=[.35,7,14,24,32]
-const tracks=[...voices.map((t,i)=>["voice-"+i,"v"+i+".wav",t,1,1]),["pick","click-soft.mp3",7.28,2,.21],["drop","click-soft.mp3",24.3,2,.24],["key","key-press.mp3",33.95,2,.13]]
+const voices=[["v0",.35],["v1",7],["v2",14],["v5",24.2],["v3",32.3],["v4",40]]
+const tracks=[...voices.map(([file,t])=>["voice-"+file,file+".wav",t,1,1]),["pick","click-soft.mp3",7.28,2,.21],["drop","click-soft.mp3",32.9,2,.24],["key","key-press.mp3",41.95,2,.13]]
 const ff=["-v","error","-y"]
 const mix=[]
 for(const [i,[id,file,t,lane,volume]] of tracks.entries()){
 	ff.push("-i","project/assets/"+file)
 	mix.push("["+i+":a]aresample=48000,volume="+volume+",adelay="+Math.round(t*1000)+":all=1[a"+i+"]")
 }
-mix.push(tracks.map((_,i)=>"[a"+i+"]").join("")+"amix=inputs="+tracks.length+":normalize=0,apad,atrim=duration=39,loudnorm=I=-16:TP=-2:LRA=8,aresample=48000[out]")
+mix.push(tracks.map((_,i)=>"[a"+i+"]").join("")+"amix=inputs="+tracks.length+":normalize=0,apad,atrim=duration=47,loudnorm=I=-16:TP=-2:LRA=8,aresample=48000[out]")
 execFileSync("ffmpeg",[...ff,"-filter_complex",mix.join(";"),"-map","[out]","-ac","1","project/assets/walkthrough.wav"])
 execFileSync("ffmpeg",["-v","error","-y","-i","project/assets/walkthrough.wav","-b:a","96k","project/assets/walkthrough.mp3"])
+// The story embeds this lighter copy (player.mjs).
+execFileSync("ffmpeg",["-v","error","-y","-i","project/assets/walkthrough.wav","-ar","32000","-b:a","64k","project/assets/web.mp3"])
+if(process.argv.includes('--audio-only'))process.exit(0)
 }
 const css=`
 ${buildThemeCssFromTokens()}

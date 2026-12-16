@@ -99,6 +99,23 @@
 @media screen and (max-width:760px) {
 	body[data-vpk-layout="story"] #content[data-cover] .butter-opening {padding-inline:var(--space-4)}
 }
+/* Slides cover: a slide is short, so from 560px wide the four tiles sit in one row instead of a 2×2 grid. The row
+widens past the text column so the tiles stay large, and the cover's rows hug their content so the saved
+height goes to the centred whole rather than stretching the tiles. Page keeps the 2×2 grid; narrow screens keep it too. */
+@media screen and (min-width:560px) {
+	[data-story-mode="carousel"][data-cover] .bo-overview {grid-template-rows:repeat(4,max-content);align-content:center}
+	[data-story-mode="carousel"][data-cover] .bo-grid {
+		grid-template-columns:repeat(4,minmax(0,1fr));
+		grid-template-rows:none;
+		grid-auto-rows:auto;
+		gap:var(--space-12);
+		max-inline-size:min(100%,880px);
+	}
+	/* Each tile fills its column at 4:3 (the grid is a size container: four columns, three 12px gaps), capped by the
+	window height so a short slide still fits the title, row, description and index above the thumbnails. */
+	[data-story-mode="carousel"][data-cover] .bo-tile {block-size:min((100cqi - 3 * var(--space-12)) / 4 * .75, round(down, clamp(88px, 24svh - 56px, 160px), var(--space-2)));place-items:stretch;padding:var(--space-8)}
+	[data-story-mode="carousel"][data-cover] .bo-grid .bo-picture svg {position:absolute;inset:0;height:100%}
+}
 @media(prefers-reduced-motion:reduce) {
 	.slide-arrow svg {transition:none}
 	.slide-arrow:active:enabled svg {transform:none}
