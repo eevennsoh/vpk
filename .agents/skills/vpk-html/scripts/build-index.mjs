@@ -186,9 +186,8 @@ function escapeHtml(value) {
 		.replace(/"/g, "&quot;");
 }
 
-// The library's one index, numbered like a story cover: roman group numbers, and each row its group's arabic number
-// and position (I. Read → 1.1, 1.2; II. Illustrations → 2.1). Foundations opens Read; the examples follow it.
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+// The library's one index, numbered like a story cover: each group a number, and each row its group's number and
+// position (1. Read → 1.1, 1.2; 2. Illustrations → 2.1). Foundations opens Read; the examples follow it.
 export const INDEX_GROUPS = [
 	{ id: "examples", title: "Read", tile: TILE_FOR.read, items: [{ href: "foundations.html", title: "Foundations" }, ...EXAMPLES.map(example => ({ ...example, row: true }))] },
 	...ASSET_GROUPS.map(group => ({
@@ -197,12 +196,12 @@ export const INDEX_GROUPS = [
 		tile: TILE_FOR[group.id.startsWith("charts") ? "charts" : group.id],
 		items: group.items.map(([asset, title]) => ({ href: `assets/${asset}`, title, row: true })),
 	})),
-].map((group, index) => ({ ...group, numeral: ROMAN[index], number: index + 1 }));
+].map((group, index) => ({ ...group, number: index + 1 }));
 
 function renderSidebar(foundations) {
 	const gallery = foundations ? "index.html" : "";
 	const [read, ...assets] = INDEX_GROUPS;
-	const link = group => `<a href="${gallery}#${group.id}"><span>${group.numeral}.</span>${escapeHtml(group.title)}</a>`;
+	const link = group => `<a href="${gallery}#${group.id}"><span>${group.number}.</span>${escapeHtml(group.title)}</a>`;
 	return `<aside id="site-sidebar-right" aria-label="Gallery navigation">
 	<div class="sidebar">
 		<div class="sidebar__brand">
@@ -233,7 +232,7 @@ function renderIndex() {
 		id: group.id,
 		className: "gallery-section",
 		tile: group.tile,
-		heading: `${group.numeral}. ${group.title}`,
+		heading: `${group.number}. ${group.title}`,
 		headingId: `${group.id}-title`,
 		links: group.items.map((item, row) => ({ ...item, folio: `${group.number}.${row + 1}` })),
 	})).join("\n");
@@ -250,7 +249,7 @@ function renderDock() {
 		<nav id="story-chapters" popover="auto" aria-label="Gallery index">
 			<div class="story-chapter-list" inert>
 				<strong>Stories and assets</strong>
-				${INDEX_GROUPS.map((group, index) => `<button type="button" data-story-jump="${index}"><span>${group.numeral}.</span><span>${escapeHtml(group.title)}</span></button>`).join("\n\t\t\t\t")}
+				${INDEX_GROUPS.map((group, index) => `<button type="button" data-story-jump="${index}"><span>${group.number}.</span><span>${escapeHtml(group.title)}</span></button>`).join("\n\t\t\t\t")}
 			</div>
 		</nav>
 	</div>

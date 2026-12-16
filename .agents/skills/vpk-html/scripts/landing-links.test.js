@@ -60,8 +60,8 @@ test("the gallery has one index, numbered like a story cover", async () => {
 	assert.equal((html.match(/<h1\b/g) || []).length, 1);
 	assert.match(html, /<h1 class="cover-title" id="gallery-title">Stories and assets<\/h1>/);
 	const headings = [...html.matchAll(/<h2 id="[a-z-]+-title">([^<]+)<\/h2>/g)].map(match => match[1]);
-	assert.deepEqual(headings.map(heading => heading.split(". ")[0]), ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]);
-	assert.equal(headings[0], "I. Read");
+	assert.deepEqual(headings.map(heading => heading.split(". ")[0]), ["1", "2", "3", "4", "5", "6", "7", "8"]);
+	assert.equal(headings[0], "1. Read");
 	for (const [index, id] of sections.entries()) {
 		const group = html.slice(html.indexOf(`id="${id}"`), sections[index + 1] ? html.indexOf(`id="${sections[index + 1]}"`) : undefined);
 		const folios = [...group.matchAll(/class="cover-folio">([^<]+)</g)].map(match => match[1]);
@@ -70,7 +70,7 @@ test("the gallery has one index, numbered like a story cover", async () => {
 	const read = html.slice(html.indexOf('id="examples"'), html.indexOf('id="illustrations"'));
 	assert.match(read, /<a class="cover-index-link" href="foundations\.html"><span class="cover-index-title">Foundations<\/span><span class="cover-folio">1\.1</, "Foundations opens Read");
 	const illustrations = html.slice(html.indexOf('id="illustrations"'), html.indexOf('id="diagrams"'));
-	assert.match(illustrations, /id="illustrations-title">II\. Illustrations<\/h2>/);
+	assert.match(illustrations, /id="illustrations-title">2\. Illustrations<\/h2>/);
 	const allIllustrations = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^assets\/(illustrations\/|demos\/demo-illustration-gallery)/.test(href));
 	assert.deepEqual([...illustrations.matchAll(/href="([^"]+)" data-gallery-row/g)].map(match => match[1]), allIllustrations);
 	for (const retired of ["Document types", "Exploration and planning", "Code review and understanding", "Prototyping", "Decks", "Research and learning", "Reports", "Custom editing interfaces"]) {

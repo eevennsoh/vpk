@@ -8,7 +8,7 @@
 	if (!controls || !groups.length || !window.mountStoryTimeline) return;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 	const tiles = [...root.querySelectorAll('[data-cover-tile]')];
-	const states = groups.map((group, index) => ({ title: group.querySelector('h2').textContent.replace(/^[IVX]+\.\s*/, ''), time: index }));
+	const states = groups.map((group, index) => ({ title: group.querySelector('h2').textContent.replace(/^\d+\.\s*/, ''), time: index }));
 	const jumps = [...root.querySelectorAll('#story-chapters [data-story-jump]')];
 	const snapshot = index => {
 		const copy = tiles[Number(groups[index].dataset.galleryTile)].cloneNode(true);
