@@ -180,8 +180,8 @@ const example = (slug, story) => ({
 	meta: `${story.steps.length} steps`,
 });
 
-// Finished documents built with the story kit. EU26 lives under artifacts/, which only a development host serves
-// (backend/routes/vpk-html.js local/ pages), so its row stays hidden until the host answers for it.
+// Finished documents built with the story kit. EU26 and the Butter List comparison live under artifacts/, which only a
+// development host serves (backend/routes/vpk-html.js local/ pages), so their rows stay hidden until the host answers.
 export const EXAMPLES = [
 	example("support-automation-review", supportAutomationReview),
 	example("page-read-path", pageReadPath),
@@ -190,6 +190,13 @@ export const EXAMPLES = [
 		title: "From Done to an endless wall.",
 		line: "Figure: one anatomy-hero drawing that the story player scrubs through twelve states. Shown when a VPK development host serves local artifacts.",
 		meta: "12 steps",
+		local: true,
+	},
+	{
+		href: "local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html",
+		title: "Dragging rows, before and after",
+		line: "Figure: one animated Before and After comparison per step, with an Actual UI recording beside it and a narrated Video. Shown when a VPK development host serves local artifacts.",
+		meta: "5 steps",
 		local: true,
 	},
 ];

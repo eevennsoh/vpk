@@ -67,9 +67,11 @@ test("the gallery lists foundations, examples and asset groups in sidebar order"
 		assert.doesNotMatch(html, new RegExp(`>${retired}<`), `template section ${retired} is gone`);
 	}
 	const examples = html.slice(html.indexOf('id="examples"'), html.indexOf('id="illustrations"'));
-	assert.equal((examples.match(/class="gallery-row__uses"/g) || []).length, 3, "every example says which assets it uses");
+	assert.equal((examples.match(/class="gallery-row__uses"/g) || []).length, 4, "every example says which assets it uses");
 	assert.match(examples, /Charts: connected scatter, index chart, stacked area, waffle and chord diagram\./);
 	assert.match(examples, /Diagrams: architecture, swimlane, layer stack and state machine\. Illustrations: card anatomy and content pipeline\./);
+	// The Butter List comparison is a local row: hidden until a development host serves its artifact.
+	assert.match(examples, /data-gallery-local hidden>[\s\S]*?href="local\/artifacts\/vpk-html\/butter-list-drag\/butter-list-drag\.html">Dragging rows, before and after</);
 });
 
 test("the dedicated page and design guide contain the full foundations reference", async () => {
