@@ -23,12 +23,13 @@ build a document from supplied material (build it with `vpk-html`, then publish 
 
 ## Preconditions
 
-- **TWG must be signed in to production.** In this repo's environment TWG defaults to
-  staging (`--env stg`), where `hello` resolves to `hello.jira-dev.com` and every call fails
-  with "Access blocked … not in the Atlassian organization associated with your OAuth
-  token". Pass `--env prod` on every command; `scripts/publish-artifact.mjs` does this.
-  Check with `twg --env prod whoami`. If it is not signed in, ask the user to run
-  `twg --env prod login --site hello` in their terminal (it is a browser device flow).
+- **TWG must be signed in to production.** TWG 1.6 removed the global `--env` flag: commands
+  run on the default login profile, and `TWG_PROFILE` (or `--profile <name>`) picks another.
+  The default must be the production `hello.atlassian.net` login; a staging profile resolves
+  `hello` to `hello.jira-dev.com` and every call fails with "Access blocked … not in the
+  Atlassian organization associated with your OAuth token". Check with `twg whoami`. If it is
+  not signed in, ask the user to run `twg login --env prod --site hello` in their terminal
+  (it is a browser device flow).
 - **Sandboxed shells:** TWG token refresh writes `~/.config/twg`, the build downloads fonts
   from Google Fonts, and the verify step drives WebGL in Chromium. Run those commands
   outside the sandbox when they fail with a write, network, or GPU denial.

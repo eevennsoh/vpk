@@ -41,7 +41,8 @@ export function planPublish({ access, description, entry, file, forceNew = false
 		: ["artifacts", "file", "create", file, "--name", resolvedName, "--access", access ?? "private"];
 	if (update && access) args.push("--access", access);
 	if (description) args.push("--description", description);
-	return { args: ["--env", "prod", ...args, "-o", "json"], mode: update ? "update" : "create", name: resolvedName };
+	// TWG 1.6 removed the global --env flag: commands run on the default login profile (TWG_PROFILE picks another).
+	return { args: [...args, "-o", "json"], mode: update ? "update" : "create", name: resolvedName };
 }
 
 /** Parses twg JSON output (after any warning preamble) into the fields worth keeping. */
@@ -53,7 +54,7 @@ export function parseTwgResult(stdout) {
 	const result = JSON.parse(stdout.slice(start));
 	if (result.ok === false) {
 		const message = result.error?.message ?? "twg reported an error";
-		const hint = /401|organization|login|OAuth/iu.test(message) ? "\nSign in to production TWG: twg --env prod login --site hello" : "";
+		const hint = /401|organization|login|OAuth/iu.test(message) ? "\nSign in to production TWG: twg login --env prod --site hello" : "";
 		throw new Error(`${message}${hint}`);
 	}
 	const { artifactUrl, id, name, type } = result.data ?? {};

@@ -13,17 +13,17 @@ test("slugForFile uses the file name without extension", () => {
 test("planPublish updates a recorded slug and keeps its name", () => {
 	const plan = planPublish({ entry: ENTRY, file: "awake.html" });
 	assert.equal(plan.mode, "update");
-	assert.deepEqual(plan.args, ["--env", "prod", "artifacts", "file", "update", "ab6ac8ca", "awake.html", "--name", "Awake", "-o", "json"]);
+	assert.deepEqual(plan.args, ["artifacts", "file", "update", "ab6ac8ca", "awake.html", "--name", "Awake", "-o", "json"]);
 });
 
 test("planPublish creates private artifacts by default and honours --new, --access, and --description", () => {
 	const created = planPublish({ file: "out/report.html" });
 	assert.equal(created.mode, "create");
-	assert.deepEqual(created.args.slice(2), ["artifacts", "file", "create", "out/report.html", "--name", "report.html", "--access", "private", "-o", "json"]);
+	assert.deepEqual(created.args, ["artifacts", "file", "create", "out/report.html", "--name", "report.html", "--access", "private", "-o", "json"]);
 
 	const forced = planPublish({ access: "shared", description: "Q3", entry: ENTRY, file: "awake.html", forceNew: true, name: "Awake 2" });
 	assert.equal(forced.mode, "create");
-	assert.deepEqual(forced.args.slice(2, -2), ["artifacts", "file", "create", "awake.html", "--name", "Awake 2", "--access", "shared", "--description", "Q3"]);
+	assert.deepEqual(forced.args.slice(0, -2), ["artifacts", "file", "create", "awake.html", "--name", "Awake 2", "--access", "shared", "--description", "Q3"]);
 
 	assert.ok(planPublish({ access: "open", entry: ENTRY, file: "awake.html" }).args.includes("open"));
 	assert.throws(() => planPublish({ access: "public", file: "x.html" }), /--access/u);
@@ -39,7 +39,7 @@ test("parseTwgResult skips warning preambles and drops the signed raw-file URL",
 test("parseTwgResult surfaces twg errors with a login hint for auth failures", () => {
 	assert.throws(
 		() => parseTwgResult(`{"ok": false, "error": {"message": "Access blocked: Site is not in the Atlassian organization associated with your OAuth token."}}`),
-		/twg --env prod login --site hello/u,
+		/twg login --env prod --site hello/u,
 	);
 	assert.throws(() => parseTwgResult("no json here"), /no JSON/u);
 });
