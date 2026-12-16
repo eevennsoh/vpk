@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { expect, test, type Locator } from "@playwright/test";
 
+import { chooseDialKitOption, dialKitPanel } from "@/tests/helpers/dialkit";
 import { withDesignVariants } from "@/tests/helpers/design-variants";
 import { appUrl } from "@/tests/helpers/origin";
 
@@ -35,7 +36,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 	test(`the carried session follows later pointer moves while its source is inert (${reducedMotion})`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion });
 		await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-		await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+		await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 		const source = page.getByTestId("agent-session-row-peel-claude").locator("article");
 		const box = (await source.boundingBox())!;
 		const pickup = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -96,7 +97,7 @@ test("pure vertical movement keeps the rendered card free of forward/back pitch"
 		}
 	});
 	await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const box = (await page.getByTestId("agent-session-row-peel-claude").locator("article").boundingBox())!;
 	const x = box.x + 100;
 	let y = box.y + 30;
@@ -170,7 +171,7 @@ test("Team EU26 defaults Peel visual off, persists its switch, and prepares only
 
 test("Claude's avatar-coloured flash passes through the card face and fades without an exterior halo", async ({ page }) => {
 	await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const source = page.getByTestId("agent-session-row-peel-claude").locator("article");
 	const accent = await source.evaluate((element) => getComputedStyle(element).getPropertyValue("--card-glow-tile-accent").trim());
 	const box = (await source.boundingBox())!;
@@ -284,7 +285,7 @@ test("the prepared Claude wave joins the completed card and avatar within two fr
 		}).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-peel-ready", "data-peel-prepared", "data-session-drag-overlay"] });
 	});
 	await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const source = page.getByTestId("agent-session-row-peel-claude").locator("article");
 	const prepared = page.locator("[data-session-preview-idle] [data-peel-prepared=true]");
 	// Begin the first drag as soon as the real card is visible. Do not wait for
@@ -326,7 +327,7 @@ test("the prepared Claude wave joins the completed card and avatar within two fr
 		await page.waitForTimeout(200);
 		expect(await page.evaluate(() => (window as typeof window & { peelHandoff: { frames: number } }).peelHandoff.frames)).toBe(parkedFrames);
 	}
-	await page.getByRole("radio", { name: "Illustration", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Illustration");
 	await expect(page.locator("[data-session-drag-overlay]")).toHaveCount(0);
 	await expect(page.locator('[data-peel-session-visibility="hidden"][aria-hidden="true"][inert]')).toHaveCount(1);
 	await expect(page.locator('[data-peel-session-visibility="hidden"] .shimmer')).toHaveCount(0);
@@ -359,7 +360,7 @@ test("the font stylesheet stays readable and drag capture logs no CSSOM security
 		try { return { readable: true, count: link.sheet.cssRules.length }; }
 		catch (error) { return { readable: false, name: (error as Error).name }; }
 	})).toEqual({ readable: true, count: 1 });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const source = page.getByTestId("agent-session-row-peel-claude").locator("article");
 	await expect(source).toBeVisible();
 	const box = (await source.boundingBox())!;
@@ -437,7 +438,7 @@ test("touch toggles the stamp at mobile size and live reduced motion leaves a st
 
 test("the standalone Claude drag bends its real preview and links with the glow drop effect", async ({ page }) => {
 	await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const source = page.getByTestId("agent-session-row-peel-claude").locator("article");
 	const target = page.getByTestId("peel-work-item");
 	await expect(source).toBeVisible();
@@ -507,7 +508,7 @@ test("the standalone Claude drag bends its real preview and links with the glow 
 
 test("outside and cancelled Claude drops leave the session detached and no preview running", async ({ page }) => {
 	await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const source = page.getByTestId("agent-session-row-peel-claude").locator("article");
 	for (const cancelled of [false, true]) {
 		const box = (await source.boundingBox())!;
@@ -530,7 +531,7 @@ test("outside and cancelled Claude drops leave the session detached and no previ
 
 test("the session menu links by keyboard and restores focus through Reset", async ({ page }) => {
 	await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const menu = page.getByRole("button", { name: /^More actions for Final readiness/ });
 	await menu.focus();
 	await menu.press("Enter");
@@ -550,7 +551,7 @@ test("a real touch drag drops Claude at mobile size", async ({ browser }) => {
 	const page = await context.newPage();
 	try {
 		await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-		await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+		await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 		const source = (await page.getByTestId("agent-session-row-peel-claude").locator("article").boundingBox())!;
 		const x = source.x + source.width / 2;
 		const y = source.y + source.height / 2;
@@ -796,7 +797,7 @@ for (const grab of [{ name: "avatar", x: 0.09, y: 0.5 }, { name: "title", x: 0.7
 test("reduced motion keeps the native Claude drag and still commits the work item drop", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(PEEL_URL, { waitUntil: "networkidle" });
-	await page.getByRole("radio", { name: "Agent session", exact: true }).click();
+	await chooseDialKitOption(dialKitPanel(page, "Peel"), "Object", "Agent session");
 	const source = page.getByTestId("agent-session-row-peel-claude").locator("article");
 	const box = (await source.boundingBox())!;
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

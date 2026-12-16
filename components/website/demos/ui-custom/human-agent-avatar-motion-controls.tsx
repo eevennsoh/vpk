@@ -67,11 +67,13 @@ const ORBIT_CONTROLS: readonly NumberControl[] = [
 	{ key: "scaleAmount", label: "Size swap", min: 0, max: 100, step: 5, factor: 100, unit: "%" },
 ];
 export function HumanAgentAvatarMotionControls({
+	title = "Motion properties",
 	config,
 	onChange,
 	onReplay,
 	sizePx,
 }: Readonly<{
+	title?: string;
 	config: HumanAgentAvatarMotionOptions;
 	onChange: (patch: Partial<HumanAgentAvatarMotionOptions>) => void;
 	onReplay: () => void;
@@ -92,7 +94,7 @@ export function HumanAgentAvatarMotionControls({
 		));
 
 	return (
-		<ControlledDialKit title={"Motion properties"} dials={[
+		<ControlledDialKit title={title} dials={[
 			dial.select({ label: "Animation variation", value: config.variant, defaultValue: "orbit", options: [
 					{ value: "orbit", label: "Orbit" },
 					{ value: "horizontal-group", label: "Horizontal group" },
