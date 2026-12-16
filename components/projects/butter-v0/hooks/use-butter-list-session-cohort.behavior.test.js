@@ -4,7 +4,7 @@ const { renderComponent } = require(process.cwd() + "/scripts/lib/render-compone
 
 const source = `
 	import { useLayoutEffect, useState } from "react";
-	import { useButterList } from "@/components/projects/butter/hooks/use-butter-list";
+	import { useButterList } from "@/components/projects/butter-v0/hooks/use-butter-list";
 
 	const columns = [
 		{ title: "To do", count: 2, cards: [

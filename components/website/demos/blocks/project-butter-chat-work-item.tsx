@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, type ComponentProps } from "react";
 import { RovoChatProvider } from "@/app/contexts/context-rovo-chat";
 import { useRovoChatControls } from "@/app/contexts/context-rovo-chat-controls";
 import JiraWorkItem, { type JiraWorkItemProps, type ProjectButterChatHost } from "@/components/blocks/jira-work-item";
-import { BUTTER_CHAT_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter/data/chat-agent-profiles";
+import { BUTTER_CHAT_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter-v0/data/chat-agent-profiles";
 import { JgpRovoOverlay } from "@/components/projects/jira-golden-journey-v1/components/jira-golden-journey-v1-rovo-overlay";
 import { useJgpAgentChatDemo } from "@/components/projects/jira-golden-journey-v1/hooks/use-jira-golden-journey-v1-agent-chat-demo";
 import ChatPanel, { type ChatComposerPrefillRequest } from "@/components/projects/sidebar-chat/page";

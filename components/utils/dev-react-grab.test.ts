@@ -59,7 +59,7 @@ test("hides react-grab on Atlas Tunnel hosts even for project routes", () => {
 });
 
 test("disables React Grab only in the iframe when a local preview is embedded", () => {
-	const preview = { hostname: "vpk.localhost", pathname: "/preview/projects/butter" };
+	const preview = { hostname: "vpk.localhost", pathname: "/preview/projects/butter-v0" };
 	assert.equal(shouldDisableReactGrab({ ...preview, isInIframe: true }), true);
 	assert.equal(shouldDisableReactGrab({ ...preview, isInIframe: false }), false);
 });

@@ -13,8 +13,8 @@ import {
 	JGP_KANBAN_DEFAULT_AGENT_ID,
 } from "@/components/projects/jira-golden-journey-v1/data/kanban-activity-data";
 import type { UseJgpAgentChatDemoResult } from "@/components/projects/jira-golden-journey-v1/hooks/use-jira-golden-journey-v1-agent-chat-demo";
-import { progressButterWorkItemOnStart } from "@/components/projects/butter/lib/list-rows";
-import { BUTTER_BOARD_AGENTS } from "@/components/projects/butter/data/presentation-board";
+import { progressButterWorkItemOnStart } from "@/components/projects/butter-v0/lib/list-rows";
+import { BUTTER_BOARD_AGENTS } from "@/components/projects/butter-v0/data/presentation-board";
 
 interface UseButterGenerativeActionsOptions {
 	openAgentChat: UseJgpAgentChatDemoResult["openAgentChat"];

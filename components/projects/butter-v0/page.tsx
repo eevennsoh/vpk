@@ -24,7 +24,7 @@ import type { ProjectButterDevelopmentJourneyProps } from "@/components/blocks/j
 import { AGENT_BRAND_TINT_FALLBACK, resolveAgentBrandTintColor, resolveAgentTintSeed } from "@/components/blocks/agent-session/agent-brand-tint";
 import type { JiraIssueAgentSessionRef } from "@/components/blocks/jira-issue/agent-session-transfer";
 import type { ProjectButterRelatedSearchItem, RelatedItemOpener } from "@/components/blocks/jira-work-item/project-butter/related-model";
-import { butterRelatedCatalog } from "@/components/projects/butter/data/related-scope";
+import { butterRelatedCatalog } from "@/components/projects/butter-v0/data/related-scope";
 import type { JiraKanbanCardData } from "@/components/blocks/jira-kanban";
 import ExperimentalJiraKanbanPage from "@/components/blocks/jira-kanban/experimental/page";
 import { countNeedsInputAgents } from "@/components/blocks/jira-kanban/experimental/lib/board-agent-filter";
@@ -44,7 +44,7 @@ import { statusVariant } from "@/components/blocks/jira-work-item/team-eu26/comp
 import { renderEu26HeaderAssignee } from "@/components/projects/shared/components/eu26-header-assignee";
 
 import { JgpRovoOverlay } from "@/components/projects/jira-golden-journey-v1/components/jira-golden-journey-v1-rovo-overlay";
-import { BUTTER_CHAT_AGENT_PROFILES, BUTTER_DIRECTORY_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter/data/chat-agent-profiles";
+import { BUTTER_CHAT_AGENT_PROFILES, BUTTER_DIRECTORY_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter-v0/data/chat-agent-profiles";
 import { useJgpAgentChatDemo } from "@/components/projects/jira-golden-journey-v1/hooks/use-jira-golden-journey-v1-agent-chat-demo";
 import { JiraViewTabs } from "@/components/projects/jira/components/jira-header";
 import {
@@ -62,7 +62,7 @@ import { MerchantJourneyCompactControls, MerchantJourneyControls } from "./compo
 import { applyMerchantJourneyToBoard, merchantJourneyAuthoredCard, type MerchantJourneyPhase } from "./data/merchant-journey";
 
 import { renderButterAgentActivityIndicator } from "./data/agent-activity-indicators";
-import { BUTTER_BOARD_AGENTS, BUTTER_SUGGESTION_DEMO_KEY, toButterAgentActivityFromSession } from "@/components/projects/butter/data/presentation-board";
+import { BUTTER_BOARD_AGENTS, BUTTER_SUGGESTION_DEMO_KEY, toButterAgentActivityFromSession } from "@/components/projects/butter-v0/data/presentation-board";
 import {
 	toButterDetachedAgentSession,
 	BUTTER_PAY_BOARD_AGENTS,
@@ -75,11 +75,11 @@ import { useButterAgentSessionSync } from "./hooks/use-butter-agent-session-sync
 import { BUTTER_SEEDED_AGENT_SESSION_OVERRIDES } from "./data/agent-session-sync";
 import { useButterGenerativeActions } from "./hooks/use-butter-generative-actions";
 import { useButterList } from "./hooks/use-butter-list";
-import { useButterAssignmentMove } from "@/components/projects/butter/hooks/use-butter-assignment-move";
-import { useButterJourneyReplay } from "@/components/projects/butter/hooks/use-butter-journey-replay";
+import { useButterAssignmentMove } from "@/components/projects/butter-v0/hooks/use-butter-assignment-move";
+import { useButterJourneyReplay } from "@/components/projects/butter-v0/hooks/use-butter-journey-replay";
 import { useButterContent } from "./hooks/use-butter-content";
-import { BUTTER_WORK_ITEM_PLACEHOLDERS } from "@/components/projects/butter/data/work-item-placeholders";
-import { useButterWorkItem } from "@/components/projects/butter/hooks/use-butter-work-item";
+import { BUTTER_WORK_ITEM_PLACEHOLDERS } from "@/components/projects/butter-v0/data/work-item-placeholders";
+import { useButterWorkItem } from "@/components/projects/butter-v0/hooks/use-butter-work-item";
 import {
 	WAC_BOARD_TITLE,
 	WAC_HEADER_ASSIGNEES,

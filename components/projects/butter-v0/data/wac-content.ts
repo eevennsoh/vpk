@@ -10,10 +10,10 @@ import {
 	BUTTER_SYNC_SESSIONS,
 	BUTTER_SYNC_SESSION_COHORT_BY_ID,
 	type ButterAgentSessionSyncSource,
-} from "@/components/projects/butter/data/agent-session-sync";
-import { BUTTER_PAY_CURRENT_USER } from "@/components/projects/butter/data/current-user";
-import { createButterPayBoardColumns, BUTTER_PRIMARY_BOARD_AGENTS } from "@/components/projects/butter/data/presentation-board";
-import { BUTTER_PAY_SESSION_MEMBERS, PAY_STORY_PEOPLE } from "@/components/projects/butter/data/presentation-people";
+} from "@/components/projects/butter-v0/data/agent-session-sync";
+import { BUTTER_PAY_CURRENT_USER } from "@/components/projects/butter-v0/data/current-user";
+import { createButterPayBoardColumns, BUTTER_PRIMARY_BOARD_AGENTS } from "@/components/projects/butter-v0/data/presentation-board";
+import { BUTTER_PAY_SESSION_MEMBERS, PAY_STORY_PEOPLE } from "@/components/projects/butter-v0/data/presentation-people";
 
 export const WAC_BOARD_TITLE = "Checkout roadmap";
 export const WAC_REVIEW_FINISH_DELAY_MS = 60_000;

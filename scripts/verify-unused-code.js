@@ -225,9 +225,36 @@ function splitInherited(problems, { base, baseFindings }) {
 	};
 }
 
+// Files git sees as moved since the base commit (`git mv`, or a delete plus an add git pairs
+// up), old path → new path.
+function renamesSince(baseRef, { cwd = REPO_ROOT, git = runGit } = {}) {
+	const output = git(["diff", "--find-renames", "--name-status", "-z", baseRef], { cwd });
+	const renames = new Map();
+	const fields = output ? output.split("\0") : [];
+	for (let index = 0; index < fields.length;) {
+		const status = fields[index];
+		if (status.startsWith("R") || status.startsWith("C")) {
+			if (status.startsWith("R")) renames.set(fields[index + 1], fields[index + 2]);
+			index += 3;
+		} else {
+			index += 2;
+		}
+	}
+	return renames;
+}
+
+// A baseline entry follows its file when the file moves, so a rename is not a new entry.
+function renameEntries(findings, renames) {
+	if (renames.size === 0) return findings;
+	return Object.fromEntries(Object.entries(findings).map(([category, entries]) => [category, entries.map((entry) => {
+		const [file, ...rest] = entry.split("#");
+		return renames.has(file) ? [renames.get(file), ...rest].join("#") : entry;
+	}).sort()]));
+}
+
 function readBaselineAt(baseRef, { cwd = REPO_ROOT, git = runGit } = {}) {
 	const source = git(["show", `${baseRef}:${BASELINE_FILE}`], { cwd });
-	return source === null ? null : normalizeBaseline(JSON.parse(source));
+	return source === null ? null : renameEntries(normalizeBaseline(JSON.parse(source)), renamesSince(baseRef, { cwd, git }));
 }
 
 function readWorkingBaseline({ cwd = REPO_ROOT } = {}) {

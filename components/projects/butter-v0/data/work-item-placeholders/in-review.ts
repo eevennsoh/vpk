@@ -1,7 +1,7 @@
 import type {
 	ButterPlaceholderMap,
 	ButterWorkItemPlaceholder,
-} from "@/components/projects/butter/data/work-item-placeholders/types";
+} from "@/components/projects/butter-v0/data/work-item-placeholders/types";
 import { PAY_104, PAY_109, PAY_121, PAY_128 } from "./in-review-cutover.ts";
 
 const PAY_PARENT = { code: "PAY-100", title: "Payments SDK v2 migration" } as const;

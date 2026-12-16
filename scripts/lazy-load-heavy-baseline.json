@@ -7,7 +7,7 @@
 		"app/arts/personal-graph/page.tsx": [
 			"@web-kits/audio"
 		],
-		"app/butter-v0/page.tsx -> components/website/demos/projects/butter-demo.tsx": [
+		"app/butter-v0/page.tsx -> components/website/demos/projects/butter-v0-demo.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",
@@ -194,7 +194,7 @@
 			"./tools.json",
 			"@tiptap/"
 		],
-		"components/projects/butter/page.tsx": [
+		"components/projects/butter-v0/page.tsx": [
 			"./agent-templates.json",
 			"./knowledge.json",
 			"./skills.json",

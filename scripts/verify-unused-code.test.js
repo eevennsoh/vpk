@@ -49,13 +49,14 @@ function scratch(t, baseline) {
 
 const baseRuns = { count: 0 };
 
-function run(cwd, { argv = [], knipReport = TODAY, base = null, baseReport = TODAY } = {}) {
+function run(cwd, { argv = [], knipReport = TODAY, base = null, baseReport = TODAY, diff = null } = {}) {
 	baseRuns.count = 0;
 	const out = [];
 	const err = [];
 	const git = (args) => {
 		if (args[0] === "merge-base") return "base0123456789";
 		if (args[0] === "show") return base === null ? null : JSON.stringify(base);
+		if (args[0] === "diff") return diff;
 		return null;
 	};
 	const baseKnip = () => {
@@ -113,6 +114,22 @@ test("a removed entry with a stale baseline fails with the command to refresh it
 	assert.equal(updated.status, 0, updated.stderr);
 	assert.deepEqual(JSON.parse(readFileSync(path.join(cwd, BASELINE_FILE), "utf8")).files, []);
 	assert.equal(run(cwd, { base: baseline, knipReport }).status, 0);
+});
+
+test("a baselined file moved with git mv keeps its entry under the new path", (t) => {
+	const base = collectFindings(TODAY);
+	const moved = report([
+		{ file: "components/moved/dead.tsx", files: ["components/moved/dead.tsx"] },
+		{ file: "lib/helpers.ts", exports: ["oldHelper"] },
+		{ file: "package.json", dependencies: ["left-pad"] },
+	]);
+	const cwd = scratch(t, collectFindings(moved));
+	const diff = ["R100", "components/dead.tsx", "components/moved/dead.tsx", "M", "lib/helpers.ts", ""].join("\0");
+	assert.equal(run(cwd, { base, diff, knipReport: moved }).status, 0);
+	// Without the rename the same baseline is a hand-added entry.
+	const unrenamed = run(cwd, { base, baseReport: TODAY, knipReport: moved });
+	assert.equal(unrenamed.status, 1);
+	assert.match(unrenamed.stderr, /gained 1 entry/u);
 });
 
 test("a baseline that gained an entry over the merge-base fails, even when Knip agrees", (t) => {

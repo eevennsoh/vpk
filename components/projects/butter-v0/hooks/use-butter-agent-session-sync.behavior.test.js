@@ -4,8 +4,8 @@ const { act } = require("react");
 const { renderComponent } = require(process.cwd() + "/scripts/lib/render-component.js");
 
 const source = `
-	import { useButterAgentSessionSync } from "@/components/projects/butter/hooks/use-butter-agent-session-sync";
-	import { BUTTER_DEFAULT_SYNC_SOURCE as original } from "@/components/projects/butter/data/agent-session-sync";
+	import { useButterAgentSessionSync } from "@/components/projects/butter-v0/hooks/use-butter-agent-session-sync";
+	import { BUTTER_DEFAULT_SYNC_SOURCE as original } from "@/components/projects/butter-v0/data/agent-session-sync";
 	const session = original.sessions[0];
 	const full = { ...original, sessions: [session], seedOverrides: new Map(), cohortById: new Map([[session.id, "full-path"]]) };
 	const empty = { ...original, sessions: [], seedOverrides: new Map(), cohortById: new Map() };

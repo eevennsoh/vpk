@@ -11,7 +11,7 @@ import {
 	type ButterAgentSessionSyncSource,
 	removeReviewedButterAgentSessionIds,
 	takeButterSyncBatch,
-} from "@/components/projects/butter/data/agent-session-sync";
+} from "@/components/projects/butter-v0/data/agent-session-sync";
 
 interface ButterAgentSessionSyncState {
 	lastAction: "arrival" | "state-change";

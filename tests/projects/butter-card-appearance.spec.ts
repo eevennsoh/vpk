@@ -135,7 +135,7 @@ test("Butter starts a second session for an agent already on the card", async ({
 });
 
 test("Butter session menu shows sessions without an assignment footer", async ({ page }) => {
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	await card(page, "PAY-105").locator('[data-jira-issue-agent-row-handle]').click();
 	const menu = page.getByRole("dialog", { name: "Agent assignment" });
 	await expect(menu.getByRole("listitem").first()).toBeVisible();
@@ -143,7 +143,7 @@ test("Butter session menu shows sessions without an assignment footer", async ({
 });
 
 test("a selected Butter card keeps its sessions available without an assignment footer", async ({ page }) => {
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	const issue = card(page, "PAY-105");
 	await issue.locator('[data-slot="jira-issue-project-butter"] p').first().click({ modifiers: ["Shift"] });
 	await issue.locator('[data-jira-issue-agent-row-handle]').click();
@@ -156,7 +156,7 @@ test("a selected Butter card keeps its sessions available without an assignment 
 
 test("Butter bulk assignment uses the same picker and adds the agent to each selected card", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	for (const key of ["PAY-105", "PAY-118"]) {
 		await card(page, key).locator('[data-slot="jira-issue-project-butter"] p').first().click({ modifiers: ["Shift"] });
 	}
@@ -202,7 +202,7 @@ test("Butter list add-agent control uses the shared picker and acknowledges the 
 });
 
 test("Butter work item agent field adds its session to the board card", async ({ page }) => {
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	await card(page, "PAY-105").getByText("Port confirmPaymentIntent and the 3-D Secure challenge flow", { exact: true }).click();
 	const workItem = page.locator('[data-project-butter-work-item]');
 	await expect(workItem).toBeVisible();
@@ -217,7 +217,7 @@ test("Butter work item agent field adds its session to the board card", async ({
 });
 
 test("Butter work item picker opens the agent directory", async ({ page }) => {
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	await card(page, "PAY-105").getByText("Port confirmPaymentIntent and the 3-D Secure challenge flow", { exact: true }).click();
 	await page.getByRole("group", { name: "Agents field" }).getByRole("button", { name: "Cursor", exact: true }).click();
 	await page.getByRole("dialog", { name: "Add agent", exact: true }).getByRole("button", { name: "Browse agents" }).click();
@@ -226,7 +226,7 @@ test("Butter work item picker opens the agent directory", async ({ page }) => {
 });
 
 test("Butter column agent management uses the shared picker and can add and remove an agent", async ({ page }) => {
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	await page.getByRole("button", { name: "Add agent to To do" }).focus();
 	await page.keyboard.press("Enter");
 	await expect(page.getByText("Software agents", { exact: true })).toBeVisible();
@@ -242,7 +242,7 @@ test("Butter column agent management uses the shared picker and can add and remo
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
 	test(`Butter previews a new agent in the existing chin (${reducedMotion})`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion });
-		await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+		await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 		const issue = card(page, "PAY-105");
 		const actual = issue.locator('[data-slot="jira-issue-agent-invocation-actual"]');
 		const chin = issue.locator('[data-slot="jira-issue-agent-invocation-chin"]');
@@ -266,7 +266,7 @@ for (const { issueKey, agent, color } of [
 ]) {
 	test(`Butter gives ${issueKey} an agent-colored glow when assigning ${agent}`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "no-preference" });
-		await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+		await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 		const issue = card(page, issueKey);
 		await issue.getByRole("button", { name: `Add agent to ${issueKey}` }).focus();
 		await page.keyboard.press("Enter");
@@ -300,7 +300,7 @@ for (const { issueKey, agent, color } of [
 
 test("Butter assigns an agent without the glow when reduced motion is enabled", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	const issue = card(page, "PAY-105");
 	await issue.getByRole("button", { name: "Add agent to PAY-105" }).focus();
 	await page.keyboard.press("Enter");
@@ -528,7 +528,7 @@ test("Butter previews an assigned agent from its session avatar", async ({ page 
 });
 
 test("Butter List agent picker keeps directory actions available", async ({ page }) => {
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	await page.getByRole("tab", { name: "List", exact: true }).click();
 	const add = page.getByRole("button", { name: "Add agent to PAY-118", exact: true });
 	await add.click();

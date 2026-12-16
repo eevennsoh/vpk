@@ -68,14 +68,14 @@ export const CATALOG_LIFECYCLE: Readonly<Partial<Record<CatalogKey, ComponentLif
 		basedOn: "jira-golden-journey-v3",
 		note: "Superseded by jira-team-eu26, its 2026-09-09 copy; the jira-kanban block demo still reads its board data.",
 	},
-	"projects/butter": {
+	"projects/butter-v0": {
 		status: "frozen",
 		basedOn: "jira-team-eu26",
 		note: "Project Butter v0; its v1 fork has its own project and work-item code.",
 	},
 	"projects/butter-v1": {
 		status: "live",
-		basedOn: "butter",
+		basedOn: "butter-v0",
 		note: "Project Butter v1, forked from v0 with its own project and work-item code.",
 	},
 	"projects/butter-motion": {
@@ -687,7 +687,7 @@ export const PROJECT_COMPONENTS: ComponentManifestEntry[] = catalogEntries([
 	projectComponent("jira-golden-journey-v3", "Jira Golden Journey v3"),
 	projectComponent("jira-golden-journey-v4", "Jira Golden Journey v4"),
 	projectComponent("jira-queue", "Jira Queue"),
-	projectComponent("butter", "Project Butter v0"),
+	projectComponent("butter-v0", "Project Butter v0"),
 	projectComponent("butter-v1", "Project Butter v1"),
 	projectComponent("butter-v2", "Project Butter v2"),
 	projectComponent("butter-motion", "Project Butter Motion"),

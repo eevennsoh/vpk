@@ -84,9 +84,9 @@ export const PROJECT_DETAILS: Record<string, ComponentDetail> = {
 			previewContentWidth: "full",
 		},
 	},
-	"butter": {
+	"butter-v0": {
 		description: "Project Butter v0 — the Payments SDK board with Project butter issue cards, Board/List views, session filters and drag-to-link agent sessions. Cards use key-first headers, wrapping labels and hover-revealed agent invocation through the board’s assignment flow.",
-		importStatement: `import ButterPage from "@/components/projects/butter";`,
+		importStatement: `import ButterPage from "@/components/projects/butter-v0";`,
 		demoLayout: {
 			previewHeight: "fixed",
 			previewContentWidth: "full",

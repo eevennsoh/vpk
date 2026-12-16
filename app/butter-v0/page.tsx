@@ -4,7 +4,7 @@ import { Suspense, createElement, use } from "react";
 import { loadDemoComponent } from "@/components/website/demo-registry-loader";
 
 function ButterContent() {
-	const Demo = use(loadDemoComponent("butter", "projects"));
+	const Demo = use(loadDemoComponent("butter-v0", "projects"));
 	if (!Demo) return null;
 	return createElement(Demo);
 }

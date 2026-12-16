@@ -2887,13 +2887,13 @@
 				"primaryOwner": {
 					"kind": "catalog",
 					"category": "projects",
-					"slug": "butter",
+					"slug": "butter-v0",
 					"status": "frozen",
 					"basedOn": "jira-team-eu26",
 					"loader": "loadDemoComponent",
-					"source": "components/projects/butter",
-					"entry": "components/projects/butter/page.tsx",
-					"demo": "components/website/demos/projects/butter-demo.tsx"
+					"source": "components/projects/butter-v0",
+					"entry": "components/projects/butter-v0/page.tsx",
+					"demo": "components/website/demos/projects/butter-v0-demo.tsx"
 				},
 				"routePath": "/butter-v0",
 				"shellOwnerCount": 0,
@@ -5351,15 +5351,6 @@
 					},
 					{
 						"category": "projects",
-						"slug": "butter",
-						"name": "Project Butter v0",
-						"importPath": "@/components/projects/butter",
-						"status": "frozen",
-						"basedOn": "jira-team-eu26",
-						"note": "Project Butter v0; its v1 fork has its own project and work-item code."
-					},
-					{
-						"category": "projects",
 						"slug": "butter-motion",
 						"name": "Project Butter Motion",
 						"importPath": "@/components/projects/butter-motion",
@@ -5369,11 +5360,20 @@
 					},
 					{
 						"category": "projects",
+						"slug": "butter-v0",
+						"name": "Project Butter v0",
+						"importPath": "@/components/projects/butter-v0",
+						"status": "frozen",
+						"basedOn": "jira-team-eu26",
+						"note": "Project Butter v0; its v1 fork has its own project and work-item code."
+					},
+					{
+						"category": "projects",
 						"slug": "butter-v1",
 						"name": "Project Butter v1",
 						"importPath": "@/components/projects/butter-v1",
 						"status": "live",
-						"basedOn": "butter",
+						"basedOn": "butter-v0",
 						"note": "Project Butter v1, forked from v0 with its own project and work-item code."
 					},
 					{

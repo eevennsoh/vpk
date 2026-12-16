@@ -262,12 +262,12 @@ test("due dates can be added and cleared with the calendar", async () => {
 });
 
 
-for (const project of ["butter", "butter-v1"]) test(`${project} list uses the card agent picker to start a session by keyboard`, async () => {
+for (const project of ["butter-v0", "butter-v1"]) test(`${project} list uses the card agent picker to start a session by keyboard`, async () => {
 	const assigned = [];
 	const view = await renderComponent({
 		entry: project === "butter-v1"
 			? "components/blocks/jira-list/project-butter-agent-cell.tsx"
-			: "components/projects/butter/components/butter-list-agent-cell.tsx",
+			: "components/projects/butter-v0/components/butter-list-agent-cell.tsx",
 		exportName: "ButterListAgentCell",
 		props: {
 			agentCatalog: [{ id: "claude", name: "Claude", byline: "Coding agent" }],
@@ -301,7 +301,7 @@ test("Butter v1 list hides finished sessions while showing active sessions", asy
 test("Butter list forwards agent directory actions to the picker", async () => {
 	const actions = [];
 	const view = await renderComponent({
-		entry: "components/projects/butter/components/butter-list-agent-cell.tsx",
+		entry: "components/projects/butter-v0/components/butter-list-agent-cell.tsx",
 		exportName: "ButterListAgentCell",
 		props: {
 			agentCatalog: [{ id: "claude", name: "Claude", byline: "Coding agent" }],
@@ -322,7 +322,7 @@ test("Butter list forwards agent directory actions to the picker", async () => {
 test("Butter list adds an agent through its dedicated picker beside existing sessions", async () => {
 	const assigned = [];
 	const view = await renderComponent({
-		entry: "components/projects/butter/components/butter-list-agent-cell.tsx",
+		entry: "components/projects/butter-v0/components/butter-list-agent-cell.tsx",
 		exportName: "ButterListAgentCell",
 		props: {
 			agentCatalog: [{ id: "claude", name: "Claude", byline: "" }, { id: "figma", name: "Figma", byline: "" }],
@@ -359,7 +359,7 @@ test("assigned list sessions show the session without an assignment footer", asy
 test("starting a list session moves focus to its activity", async () => {
 	const view = await renderComponent({ source: `
 		import { useState } from "react";
-		import { ButterListAgentCell } from "@/components/projects/butter/components/butter-list-agent-cell";
+		import { ButterListAgentCell } from "@/components/projects/butter-v0/components/butter-list-agent-cell";
 		export default function Probe() {
 			const [sessions, setSessions] = useState([]);
 			return <ButterListAgentCell

@@ -4,10 +4,10 @@ const { existsSync } = require("node:fs");
 const { join } = require("node:path");
 
 const { renderComponent } = require("../../../../scripts/lib/render-component.js");
-const { BUTTER_DONE_PLACEHOLDERS } = require("../../../../components/projects/butter/data/work-item-placeholders/done.ts");
-const { BUTTER_IN_PROGRESS_PLACEHOLDERS } = require("../../../../components/projects/butter/data/work-item-placeholders/in-progress.ts");
-const { BUTTER_IN_REVIEW_PLACEHOLDERS } = require("../../../../components/projects/butter/data/work-item-placeholders/in-review.ts");
-const { BUTTER_TODO_PLACEHOLDERS } = require("../../../../components/projects/butter/data/work-item-placeholders/todo.ts");
+const { BUTTER_DONE_PLACEHOLDERS } = require("../../../../components/projects/butter-v0/data/work-item-placeholders/done.ts");
+const { BUTTER_IN_PROGRESS_PLACEHOLDERS } = require("../../../../components/projects/butter-v0/data/work-item-placeholders/in-progress.ts");
+const { BUTTER_IN_REVIEW_PLACEHOLDERS } = require("../../../../components/projects/butter-v0/data/work-item-placeholders/in-review.ts");
+const { BUTTER_TODO_PLACEHOLDERS } = require("../../../../components/projects/butter-v0/data/work-item-placeholders/todo.ts");
 
 /** Opens every collapsed "N updates" row so individual changes are reachable. */
 async function expandUpdates(view) {
@@ -22,7 +22,7 @@ const COLUMN_MAPS = [
 ];
 
 const HARNESS = `import React from "react";
-	import { BUTTER_WORK_ITEM_PLACEHOLDERS } from "@/components/projects/butter/data/work-item-placeholders";
+	import { BUTTER_WORK_ITEM_PLACEHOLDERS } from "@/components/projects/butter-v0/data/work-item-placeholders";
 	import { attachmentDisplayName } from "@/components/blocks/jira-work-item/project-butter/attachment-model";
 	import { useProjectButterContent } from "@/components/blocks/jira-work-item/project-butter/use-project-butter-content";
 

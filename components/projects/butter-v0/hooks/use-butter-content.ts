@@ -4,7 +4,7 @@ import type { AgentSessionItem } from "@/components/blocks/agent-session";
 import type { JiraIssueAgentActivity } from "@/components/blocks/jira-issue";
 import type { JiraKanbanColumnData } from "@/components/blocks/jira-kanban";
 import { createButterPayBoardColumns } from "../data/presentation-story";
-import { createButterWacBoardColumns, finishWacReviewAgents, normalizeWacBoardCurrentUser, WAC_REVIEW_FINISH_DELAY_MS } from "@/components/projects/butter/data/wac-content";
+import { createButterWacBoardColumns, finishWacReviewAgents, normalizeWacBoardCurrentUser, WAC_REVIEW_FINISH_DELAY_MS } from "@/components/projects/butter-v0/data/wac-content";
 
 type ContentMode = "default" | "wac";
 type DetachedSessions = Readonly<Record<string, readonly AgentSessionItem[]>>;

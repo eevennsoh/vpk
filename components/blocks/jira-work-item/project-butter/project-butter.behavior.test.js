@@ -61,7 +61,7 @@ test("reply selection stays in the sticky composer until cleared", async () => {
 test("Butter chat keeps the selected session's agent identity", async () => {
 	const view = await renderComponent({
 		source: `import React from "react";
-			import { BUTTER_CHAT_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter/data/chat-agent-profiles";
+			import { BUTTER_CHAT_AGENT_PROFILES, resolveButterChatAgentId } from "@/components/projects/butter-v0/data/chat-agent-profiles";
 			import { PROJECT_BUTTER_SESSIONS } from "@/components/blocks/jira-work-item/project-butter/data";
 			export default function ProfileProbe() {
 				return <>{PROJECT_BUTTER_SESSIONS.filter((session) => session.host === "cloud").map((session) => {
@@ -279,7 +279,7 @@ test("Butter board activation opens the selected item and preserves edits separa
 		source: `import React from "react";
 			import { SidebarProvider } from "@/app/contexts/context-sidebar";
 			import { ThemeWrapper } from "@/components/utils/theme-wrapper";
-			import { useButterWorkItem } from "@/components/projects/butter/hooks/use-butter-work-item";
+			import { useButterWorkItem } from "@/components/projects/butter-v0/hooks/use-butter-work-item";
 			import { ProjectButterJiraWorkItem } from "@/components/blocks/jira-work-item/project-butter/project-butter-jira-work-item";
 			const alpha = { code: "PAY-118", title: "First board item", priority: "major", tags: [], assignee: { id: "owner", name: "Board owner" },
 				agentActivities: [{ id: "coding", name: "Claude", label: "Inspect payment calls", message: "Review the payment inventory", state: "awaiting-input", host: "cloud" }] };

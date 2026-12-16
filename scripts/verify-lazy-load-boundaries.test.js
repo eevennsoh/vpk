@@ -251,7 +251,7 @@ test("default deferred module rules cover the Jira pull request review subtree a
 			targetFile: "components/projects/rovo-floating-chat/components/rovo-floating-chat.tsx",
 		},
 		{
-			entryFile: "components/projects/butter/page.tsx",
+			entryFile: "components/projects/butter-v0/page.tsx",
 			reason: "Butter loads the chat panel on its first open",
 			targetFile: "components/projects/sidebar-chat/page.tsx",
 		},
@@ -325,15 +325,15 @@ test("route entries are every app page, layout and template and every project en
 		"app/rovo/layout.tsx": "export default function Layout() { return null; }\n",
 		"app/rovo/template.tsx": "export default function Template() { return null; }\n",
 		"app/rovo/rovo-shell.tsx": "export default function NotAnEntry() { return null; }\n",
-		"components/projects/butter/page.tsx": "export default function Butter() { return null; }\n",
-		"components/projects/butter/components/page.tsx": "export default function Nested() { return null; }\n",
+		"components/projects/butter-v0/page.tsx": "export default function Butter() { return null; }\n",
+		"components/projects/butter-v0/components/page.tsx": "export default function Nested() { return null; }\n",
 	}, (cwd) => {
 		assert.deepEqual(discoverRouteEntryFiles(cwd), [
 			"app/page.tsx",
 			"app/rovo/[[...id]]/page.tsx",
 			"app/rovo/layout.tsx",
 			"app/rovo/template.tsx",
-			"components/projects/butter/page.tsx",
+			"components/projects/butter-v0/page.tsx",
 		]);
 	});
 });

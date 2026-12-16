@@ -5,7 +5,7 @@ import type { JiraKanbanIssueMoveRequest } from "@/components/blocks/jira-kanban
 import { mergeJiraKanbanAgentCatalog } from "@/components/blocks/jira-kanban/lib/agent-catalog";
 import type { JiraIssueAgentActivity } from "@/components/blocks/jira-issue";
 import { linkJiraKanbanAgentSession } from "@/components/blocks/jira-kanban/state";
-import { applyAssignedAgentIdsToColumns, assignedAgentsFromCard, getButterCardMove, progressButterWorkItemOnStart } from "@/components/projects/butter/lib/list-rows";
+import { applyAssignedAgentIdsToColumns, assignedAgentsFromCard, getButterCardMove, progressButterWorkItemOnStart } from "@/components/projects/butter-v0/lib/list-rows";
 
 interface PendingAssignment {
 	issueKey: string;

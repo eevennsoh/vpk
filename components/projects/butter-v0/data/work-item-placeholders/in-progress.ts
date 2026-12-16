@@ -1,4 +1,4 @@
-import type { ButterPlaceholderMap } from "@/components/projects/butter/data/work-item-placeholders/types";
+import type { ButterPlaceholderMap } from "@/components/projects/butter-v0/data/work-item-placeholders/types";
 
 const PAY_PARENT = { code: "PAY-100", title: "Payments SDK v2 migration" } as const;
 

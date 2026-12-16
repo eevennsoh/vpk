@@ -739,7 +739,7 @@ async function selectCodingAgent(page: Page, key: string, { repeat = false } = {
 
 test("the first selection hands off with only the invoker dot scaling in; repeated selections start a new session with the avatar-colored glow", { tag: "@smoke" }, async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	const { card, result } = await selectCodingAgent(page, "PAY-105");
 	expect(result).toMatchObject({ glow: true, handoff: true, overlap: false, agentScaled: false, dotScaled: true });
 	expect(result.status).toContain("Needs input");
@@ -766,7 +766,7 @@ test("the first selection hands off with only the invoker dot scaling in; repeat
 
 test("the handoff and glow survive a card moving into In progress", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	const { card, result } = await selectCodingAgent(page, "PAY-118");
 	await expect(card).toHaveAttribute("data-board-column-title", "In progress");
 	expect(result.glow).toBe(true);
@@ -778,7 +778,7 @@ test("the handoff and glow survive a card moving into In progress", async ({ pag
 
 test("reduced motion still replaces the preview and shows the new session", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto(appUrl("/preview/projects/butter?embedded=1"));
+	await page.goto(appUrl("/preview/projects/butter-v0?embedded=1"));
 	const card = page.locator('[data-issue-key="PAY-105"][data-board-column-title]');
 	await card.getByRole("button", { name: "Add agent to PAY-105" }).focus();
 	await page.keyboard.press("Enter");

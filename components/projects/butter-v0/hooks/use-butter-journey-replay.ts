@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 
 import type { JiraKanbanColumnData } from "@/components/blocks/jira-kanban";
 import type { ProjectButterSessionItem } from "@/components/blocks/jira-work-item/project-butter/data";
-import { applyMerchantJourneyToBoard, type MerchantJourneyPhase } from "@/components/projects/butter/data/merchant-journey";
-import { BUTTER_SUGGESTION_DEMO_KEY, toButterAgentActivityFromSession } from "@/components/projects/butter/data/presentation-board";
+import { applyMerchantJourneyToBoard, type MerchantJourneyPhase } from "@/components/projects/butter-v0/data/merchant-journey";
+import { BUTTER_SUGGESTION_DEMO_KEY, toButterAgentActivityFromSession } from "@/components/projects/butter-v0/data/presentation-board";
 
 type Replay = Readonly<{ id: number; source: "prepare" | "passed"; target: "working" | "merged" }>;
 type BoardUpdate = (columns: readonly JiraKanbanColumnData[]) => JiraKanbanColumnData[];

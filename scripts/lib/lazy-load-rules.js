@@ -66,7 +66,7 @@ const DEFAULT_DEFERRED_MODULE_RULES = [
 		targetFile: "components/projects/rovo-floating-chat/components/rovo-floating-chat.tsx",
 	},
 	{
-		entryFile: "components/projects/butter/page.tsx",
+		entryFile: "components/projects/butter-v0/page.tsx",
 		reason: "Butter loads the chat panel on its first open",
 		targetFile: "components/projects/sidebar-chat/page.tsx",
 	},
