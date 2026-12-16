@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { dialKitPanel, dialKitSlider, dialKitToggle, fillDialKitSlider } from "@/tests/helpers/dialkit";
 import { appUrl } from "@/tests/helpers/origin";
 
 test("stock Noise randomizes its texture and skips locked controls", async ({ page }) => {
@@ -22,4 +23,24 @@ test("stock Noise randomizes its texture and skips locked controls", async ({ pa
 	await panel.getByRole("button", { name: "Randomize Texture", exact: true }).click();
 	await expect(grain).toHaveAttribute("aria-valuenow", "96");
 	await expect(page.locator('#preview [style*="mix-blend-mode"]')).toHaveCSS("opacity", "0.42");
+});
+
+test("Liquid Glass exposes the pointer radius only when stage tracking is off", async ({ page }) => {
+	await page.goto(appUrl("/components/visual/liquid-glass"));
+	const panel = dialKitPanel(page, "Glass controls");
+	const radius = dialKitSlider(panel, "Pointer radius");
+	const smoothing = dialKitSlider(panel, "Pointer smoothing");
+	const stageOn = dialKitToggle(panel, "Stage tracking", "On");
+
+	await expect(dialKitToggle(panel, "Advanced edge layer", "On")).toBeChecked();
+	await expect(stageOn).toBeChecked();
+	await expect(radius).toHaveCount(0);
+	await expect(smoothing).toHaveAttribute("aria-valuenow", "0.2");
+	await fillDialKitSlider(panel, "Pointer smoothing", "0.35");
+	await expect(smoothing).toHaveAttribute("aria-valuenow", "0.35");
+
+	await dialKitToggle(panel, "Stage tracking", "Off").press("Space");
+	await expect(radius).toHaveAttribute("aria-valuenow", "180");
+	await stageOn.press("Space");
+	await expect(radius).toHaveCount(0);
 });

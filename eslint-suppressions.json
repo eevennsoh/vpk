@@ -4472,7 +4472,7 @@
   },
   "components/website/demos/visual/shaders/liquid-glass.source.test.js": {
     "no-restricted-syntax": {
-      "count": 108
+      "count": 105
     }
   },
   "components/website/demos/visual/shaders/ripple.tsx": {
