@@ -6,6 +6,7 @@
 .compact .shot h1{font-size:32px;line-height:1.1;letter-spacing:-1.4px;margin:8px 0}
 .compact .note{font-size:17px}
 .compact .tag{font-size:13px}
+.compact .tag.pill{padding:2px 10px}
 .compact #guide{left:20px;width:350px;bottom:16px;height:3px}
 .compact #progress{height:3px}
 .compact #board{transform:none;top:172px;left:0;width:390px;height:556px;padding:0;border:0;border-radius:0}
