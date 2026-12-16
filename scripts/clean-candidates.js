@@ -18,7 +18,9 @@
 // "cleanable" covers: the branch's committed work is proven landed on origin/<default>
 // and in the local <default>; no tracked, untracked, skip-worktree or assume-unchanged
 // change; no ignored content outside the regenerable list (REGENERABLE_IGNORED in
-// branch-facts.js; the env files the bootstrap seeds are listed, not judged); no rebase,
+// branch-facts.js), except the env files the bootstrap seeds when each matches the main
+// checkout's copy or holds only per-worktree Butter preview settings, and the dev stack
+// record when its stack has stopped (scripts/lib/worktree-leftovers.js); no rebase,
 // merge, cherry-pick, revert or bisect in progress; no commit that only a reflog or a
 // per-worktree ref reaches (remote-tracking refs count as keeping a commit only after a
 // successful --fetch, and only while their branch still exists on origin); nothing on
@@ -34,6 +36,7 @@ const path = require("node:path");
 const { deriveBranchLanding } = require("./lib/branch-landing");
 const { inspectIndexLocks, removeStaleIndexLocks } = require("./lib/index-locks");
 const { listProcessCwds, processesUnder } = require("./lib/process-holders");
+const { stackRecordBlocker, unmatchedEnvFiles } = require("./lib/worktree-leftovers");
 const {
 	DEFAULT_LOCK_MIN_AGE_MINUTES,
 	DEFAULT_STALE_DAYS,
@@ -154,6 +157,8 @@ function cleanBlockers({ derived, facts = {}, target, defaultBranch, currentPath
 	if (worktree) {
 		if (worktree.ignored === null) blockers.push("ignored files could not be listed");
 		else if (worktree.ignored.blocking.length > 0) blockers.push(`ignored content that is not regenerable: ${listPaths(worktree.ignored.blocking)}`);
+		if (worktree.stackBlocker) blockers.push(worktree.stackBlocker);
+		if (worktree.unmatchedEnvFiles?.length > 0) blockers.push(`env files that differ from the main checkout (show the owner; not opened): ${listPaths(worktree.unmatchedEnvFiles)}`);
 		if (worktree.operation === null) blockers.push("could not tell whether an operation is in progress");
 		else if (worktree.operation) blockers.push(`a ${worktree.operation.name} is in progress`);
 		const localOnly = worktree.localOnlyCommits;
@@ -195,6 +200,7 @@ async function collectCleanCandidates({
 	now = Date.now(),
 	processCwds: readProcessCwds = listProcessCwds,
 	removeStaleLocks = false,
+	readStackStatus,
 	runCommand = createRunner({ timeoutMs: 15_000 }),
 	readPrs = (branches) => readPullRequests(runCommand, cwd, branches),
 	staleDays = DEFAULT_STALE_DAYS,
@@ -251,6 +257,13 @@ async function collectCleanCandidates({
 			keepRefs,
 		});
 		const lastActivityMs = facts.worktree ? await readWorktreeActivity(git, facts.worktree.path, facts.worktree.gitDir) : null;
+		const ignored = facts.worktree?.ignored;
+		if (ignored && facts.worktree.path !== mainCheckoutPath) {
+			facts.worktree.unmatchedEnvFiles = unmatchedEnvFiles({ worktreePath: facts.worktree.path, mainCheckoutPath, envFiles: ignored.env });
+			facts.worktree.stackBlocker = ignored.stack.length > 0
+				? await stackRecordBlocker(facts.worktree.path, readStackStatus ? { readStatus: readStackStatus } : {})
+				: null;
+		}
 		return { target, facts, lastActivityMs };
 	});
 	// A rebase leaves its branch detached in the worktree doing it; that branch stays too.
@@ -284,6 +297,7 @@ async function collectCleanCandidates({
 			evidence: {
 				...derived.evidence,
 				ignoredEnvFiles: facts.worktree?.ignored?.env ?? [],
+				unmatchedEnvFiles: facts.worktree?.unmatchedEnvFiles ?? [],
 				...remoteVerdict({ facts, blockers, fetchState }),
 			},
 			cleanable: blockers.length === 0,
@@ -353,7 +367,7 @@ function formatCleanCandidates(report) {
 		lines.push(`  clean   ${entry.branch ?? "(detached)"}${entry.worktree ? `  ${entry.worktree}` : ""}  [${proof}]`);
 		if (evidence.remoteSafeToDelete === true) lines.push(`          origin/${entry.branch}: safe to delete at ${evidence.remoteTip}`);
 		else if (evidence.remoteTip || evidence.remoteUnknown) lines.push(`          origin/${entry.branch}: ${evidence.remoteUnknown ?? "not safe to delete"}`);
-		if (evidence.ignoredEnvFiles.length > 0) lines.push(`          env files removal deletes (show the owner; not opened): ${evidence.ignoredEnvFiles.join(", ")}`);
+		if (evidence.ignoredEnvFiles.length > 0) lines.push(`          env files removal deletes (each matches the main checkout or holds only Butter preview settings; not opened): ${evidence.ignoredEnvFiles.join(", ")}`);
 	}
 	for (const entry of report.retained) {
 		lines.push(`  keep    ${entry.branch ?? "(detached)"}${entry.worktree ? `  ${entry.worktree}` : ""}  ${entry.blockers.join("; ")}`);

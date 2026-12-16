@@ -25,8 +25,8 @@ const REFLOG_LIMIT = 1000;
 // .claude/worktrees/ hold their own work). Per-checkout Claude Code state is disposable
 // with its checkout: launch.json is rewritten at SessionStart, settings.local.json holds
 // only that checkout's local permission grants, and .cc-writes/ tracks session writes.
-// `.env*` files do not block: the worktree bootstrap seeds them from another checkout,
-// and they are listed, never opened. Empty ignored directory trees carry no file data;
+// `.env*` files are not judged here: the worktree bootstrap seeds them from another
+// checkout, and clean-candidates.js compares them with the main checkout's copies. Empty ignored directory trees carry no file data;
 // artifacts and env-named paths remain protected even when empty.
 const REGENERABLE_IGNORED = [
 	/(^|\/)node_modules\/?$/u,
@@ -49,6 +49,9 @@ const REGENERABLE_IGNORED = [
 // folders. Only those are exempt; a directory such as `.envs/` or `.environment-notes/`,
 // a symlink, or anything else an `.env*` ignore rule matches blocks like other content.
 const ENV_FILE_NAME = /^\.env(\..*)?$/u;
+// The dev stack's record and its lock and temp files (scripts/lib/dev-stack-state.js). They
+// do not block here; clean-candidates.js blocks unless the recorded stack has stopped.
+const STACK_RECORD_FILE = /^\.dev-stack\.json(\.lock|\.[0-9]+\.tmp)?$/u;
 const PROVIDER_WORKTREES = /^\.(claude|rovo|codex|cursor)\/worktrees\//u;
 
 // Files in a worktree's git directory that mean an operation is half done.
@@ -239,16 +242,21 @@ function isSeededEnvFile(entry, isRegularFile) {
 function classifyIgnored(paths, { isRegularFile, isEmptyDirectory = () => false }) {
 	const blocking = [];
 	const env = [];
+	const stack = [];
 	for (const entry of paths) {
 		if (isSeededEnvFile(entry, isRegularFile)) {
 			env.push(entry);
+			continue;
+		}
+		if (STACK_RECORD_FILE.test(entry) && isRegularFile(entry)) {
+			stack.push(entry);
 			continue;
 		}
 		if (REGENERABLE_IGNORED.some((pattern) => pattern.test(entry))) continue;
 		if (!(/^artifacts\//u.test(entry) || /(^|\/)\.env[^/]*\/?$/u.test(entry)) && isEmptyDirectory(entry)) continue;
 		blocking.push(entry);
 	}
-	return { blocking, env };
+	return { blocking, env, stack };
 }
 
 function emptyDirectory(directory) {

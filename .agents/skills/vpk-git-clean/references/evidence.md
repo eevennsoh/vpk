@@ -95,8 +95,8 @@ pnpm run clean-candidates -- --fetch --json
 
 `ship-status` shows where one branch is on its way to main; it does not apply
 the cleanup blockers, so its `main-synced` is not "removable". Use
-`clean-candidates` plus the skill's narrow stopped-stack and backed-up
-superseded tracked-edit exceptions.
+`clean-candidates` plus the skill's narrow backed-up superseded tracked-edit
+exception.
 
 "Proven landed" is defined once, in `scripts/lib/branch-landing.js`
 (`provenLanded`): the head is an ancestor of `origin/<default>` (`ancestry`); or

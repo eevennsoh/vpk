@@ -93,10 +93,11 @@ test("baseline: a landed, clean worktree and its branch are cleanable", async (t
 	assert.equal(found.evidence.remoteSafeToDelete, true);
 });
 
-test("1: ignored content under artifacts/ (or anything not regenerable) retains the worktree; node_modules and .env* do not", async (t) => {
-	const { landed, report, entry, write } = setup(t);
+test("1: ignored content under artifacts/ (or anything not regenerable) retains the worktree; node_modules and seeded .env* do not", async (t) => {
+	const { repo, landed, report, entry, write } = setup(t);
 	const dir = landed("feat");
 	write(dir, "node_modules/pkg/index.js", "x");
+	write(repo, ".env.local", "FIXTURE=1\n");
 	write(dir, ".env.local", "FIXTURE=1\n");
 	write(dir, "artifacts/plans/report.html", "<p>durable</p>");
 	let found = entry(await report(), byWorktree(dir));
@@ -542,8 +543,9 @@ test("D: no merge driver, attribute or merge.default setting makes an unmerged b
 });
 
 test("E: only regular env files the bootstrap seeds are exempt; .env* directories and links block", async (t) => {
-	const { landed, report, entry, write } = setup(t);
+	const { repo, landed, report, entry, write } = setup(t);
 	const dir = landed("feat");
+	write(repo, ".env.local", "FIXTURE=1\n");
 	write(dir, ".env.local", "FIXTURE=1\n");
 	write(dir, ".envs/prod/keys.txt", "x");
 	write(dir, ".environment-notes/plan.md", "x");
@@ -558,7 +560,58 @@ test("E: only regular env files the bootstrap seeds are exempt; .env* directorie
 	const result = await report();
 	found = entry(result, byWorktree(dir));
 	assert.equal(found.cleanable, true, found.blockers.join("; "));
-	assert.match(formatCleanCandidates(result), /env files removal deletes \(show the owner; not opened\): \.env\.local/u);
+	assert.match(formatCleanCandidates(result), /env files removal deletes \(.*not opened\): \.env\.local/u);
+});
+
+test("env files retain the worktree unless they match the main checkout or hold only Butter preview settings", async (t) => {
+	const { repo, landed, report, entry, write } = setup(t);
+	const dir = landed("feat");
+	write(repo, ".env.local", "TOKEN=main\n");
+	write(repo, ".env.development.local", "VPK_BUTTER_V2_LIVE_PORT=5391\n");
+	write(dir, ".env.local", "TOKEN=edited\n");
+	write(dir, ".env.development.local", "VPK_BUTTER_V2_RUNTIME_ORIGIN=http://localhost:5402\nVPK_BUTTER_CLONE_LIVE_PORTS=5410\n");
+	write(dir, ".env.test.local", "ONLY_HERE=1\n");
+	let found = entry(await report(), byWorktree(dir));
+	assert.deepEqual(found.blockers, ["env files that differ from the main checkout (show the owner; not opened): .env.local, .env.test.local"]);
+	assert.deepEqual(found.evidence.unmatchedEnvFiles, [".env.local", ".env.test.local"]);
+	assert.doesNotMatch(found.blockers.join(" "), /TOKEN|ONLY_HERE/u);
+
+	write(dir, ".env.local", "TOKEN=main\n");
+	fs.rmSync(path.join(dir, ".env.test.local"));
+	write(dir, ".env.development.local", "VPK_BUTTER_V2_RUNTIME_ORIGIN=http://localhost:5402\nOTHER=1\n");
+	found = entry(await report(), byWorktree(dir));
+	assert.deepEqual(found.blockers, ["env files that differ from the main checkout (show the owner; not opened): .env.development.local"]);
+
+	write(dir, ".env.development.local", "# per worktree\nVPK_BUTTER_V2_RUNTIME_ORIGIN=http://localhost:5402\n");
+	found = entry(await report(), byWorktree(dir));
+	assert.equal(found.cleanable, true, found.blockers.join("; "));
+});
+
+test("a dev stack record retains the worktree until its stack has stopped", async (t) => {
+	const { repo, landed, report, entry, write } = setup(t);
+	const dir = landed("feat");
+	fs.appendFileSync(path.join(repo, ".git", "info", "exclude"), ".dev-stack.json*\n");
+	write(dir, ".dev-stack.json", "{}");
+	write(dir, ".dev-stack.json.lock", "");
+	const asked = [];
+	const status = (state) => async (worktree) => {
+		asked.push(worktree);
+		return { status: state, reason: `${state} for the test` };
+	};
+	let found = entry(await report(new Map(), { readStackStatus: status("ready") }), byWorktree(dir));
+	assert.deepEqual(found.blockers, ["dev stack is ready: ready for the test"]);
+	assert.deepEqual(asked, [dir]);
+	found = entry(await report(new Map(), { readStackStatus: async () => { throw new Error("tmux gone"); } }), byWorktree(dir));
+	assert.deepEqual(found.blockers, ["dev stack status could not be read"]);
+	found = entry(await report(new Map(), { readStackStatus: status("stopped") }), byWorktree(dir));
+	assert.equal(found.cleanable, true, found.blockers.join("; "));
+});
+
+test("a landed, clean worktree idle for one day is cleanable by default", async (t) => {
+	const { repo, landed, runCommand, entry } = setup(t);
+	const dir = landed("feat");
+	const found = entry(await collectCleanCandidates({ cwd: repo, runCommand, readPrs: async () => new Map(), processCwds: async () => [], now: Date.now() + 25 * 60 * 60 * 1000 }), byWorktree(dir));
+	assert.equal(found.cleanable, true, found.blockers.join("; "));
 });
 
 test("F: a failed read of the current worktree aborts the report", async (t) => {
