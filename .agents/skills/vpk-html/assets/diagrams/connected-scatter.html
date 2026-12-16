@@ -1937,7 +1937,7 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 		const edges = document.createElementNS(SVG_NS, "g");
 		edges.setAttribute("data-vpk-edge-layer", "");
 		edges.setAttribute("aria-hidden", "true");
-		chart.appendChild(edges);
+		chart.insertBefore(edges, chart.querySelector(":scope > [data-vpk-axis]"));
 		let stop = points[0];
 		let tabbable = true;
 		const syncStops = () => points.forEach(point => point.setAttribute("tabindex", tabbable && point === stop ? "0" : "-1"));

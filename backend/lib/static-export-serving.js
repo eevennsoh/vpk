@@ -255,17 +255,22 @@ function createStaticExportFallbackHandler({
 	};
 }
 
-function registerStaticExportServing(app, {
-	expressImpl,
-	fsModule = fs,
-	logger = console,
-	pathModule = path,
-	publicPath,
-} = {}) {
+/**
+ * @param {Pick<import("express").Express, "get" | "use">} app
+ * @param {{
+ *   expressImpl: Pick<typeof import("express"), "static">,
+ *   publicPath: string,
+ *   fsModule?: typeof fs,
+ *   logger?: Partial<Pick<Console, "log" | "warn">>,
+ *   pathModule?: typeof path,
+ * }} options
+ */
+function registerStaticExportServing(app, options) {
 	requireFunction("app.use", app?.use);
 	requireFunction("app.get", app?.get);
-	requireFunction("expressImpl.static", expressImpl?.static);
-	requirePublicPath(publicPath);
+	requireFunction("expressImpl.static", options?.expressImpl?.static);
+	requirePublicPath(options?.publicPath);
+	const { expressImpl, fsModule = fs, logger = console, pathModule = path, publicPath } = options;
 
 	logger.log?.(`[STARTUP] Serving static files from: ${publicPath}`);
 	const preloadLinkHeader = buildPreloadLinkHeader({

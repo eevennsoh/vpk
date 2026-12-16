@@ -86,7 +86,6 @@ If instructions overlap, use this precedence:
 ### Non-negotiable Defaults
 
 - Package manager: `pnpm`; indentation: tabs; imports: use `@/` alias.
-- React 19: `use(Context)`, `<Context value={}>`, and `ref` as a regular prop; not `useContext()`, `<Context.Provider>`, or `forwardRef` (lint + source guardrails).
 - Conditional rendering: use ternary (`cond ? <X /> : null`), not `&&` patterns that can render `0` (lint-enforced for rendered children; boolean props keep `&&`).
 - Prefer semantic token classes; do not introduce `bg-[var(--ds-...)]` / `text-[var(--ds-...)]` in VPK components.
 - Figma links and assets: load `vpk-design` and use the official Figma MCP first. Its tools may be lazy/deferred, so discover the exact `mcp__figma__*` capability and use `whoami` for access diagnostics before declaring Figma unavailable. Do not jump to browser login or `FIGMA_TOKEN` while the configured MCP is callable.

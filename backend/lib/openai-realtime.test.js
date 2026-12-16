@@ -10,42 +10,8 @@ const {
 	SESSION_STATE,
 } = require("./openai-realtime");
 const { getRealtimeConfig } = require("./ai-gateway-helpers");
+const { createReadySession, sendOpenAIEvent } = require("./openai-realtime-test-helpers");
 const SOURCE = fs.readFileSync(path.join(__dirname, "openai-realtime.js"), "utf8");
-
-function createReadySession() {
-	const openaiMessages = [];
-	const logEntries = [];
-	const clientMessages = [];
-	const clientWs = {
-		readyState: WebSocket.OPEN,
-		send(payload) {
-			clientMessages.push(JSON.parse(payload));
-		},
-	};
-	const session = new RealtimeSession(clientWs, {
-		onLog: (scope, message) => {
-			logEntries.push({ scope, message });
-		},
-	});
-
-	session._state = SESSION_STATE.READY;
-	session._openaiWs = {
-		readyState: WebSocket.OPEN,
-		send(payload) {
-			openaiMessages.push(JSON.parse(payload));
-		},
-		close() {},
-		ping() {},
-		terminate() {},
-	};
-
-	return {
-		clientMessages,
-		session,
-		openaiMessages,
-		logEntries,
-	};
-}
 
 function assertSystemMessage(openaiMessage, expectedText) {
 	assert.equal(openaiMessage.type, "conversation.item.create");
@@ -53,10 +19,6 @@ function assertSystemMessage(openaiMessage, expectedText) {
 	assert.equal(openaiMessage.item?.role, "system");
 	assert.equal(openaiMessage.item?.content?.[0]?.type, "input_text");
 	assert.equal(openaiMessage.item?.content?.[0]?.text, expectedText);
-}
-
-function sendOpenAIEvent(session, event) {
-	session._handleOpenAIMessage(Buffer.from(JSON.stringify(event)));
 }
 
 test("realtime config defaults to the current realtime model", () => {

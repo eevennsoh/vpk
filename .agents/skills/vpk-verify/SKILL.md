@@ -84,21 +84,7 @@ export AGENT_BROWSER_RESTORE="$SESSION"
 
 Replace the example route with the requested object route. `open-target` validates an explicit mapped repository path, preserves query/hash, and derives this worktree's origin. It rejects root/category landing pages and unmapped paths before browser launch; pass `--entry-point` (also accepted by `capture`) only when the task verifies that landing page itself. Confirm the resulting URL and route marker before debugging. When a runtime check requires other browser launch flags, use `pnpm control-vpk browser open` with the full target URL and those flags. Raw home/category opens are for explicitly requested catalog or entry-path verification; a direct URL does not prove a catalog title link works.
 
-Prefer ARIA roles, accessible names, and `id` / `href` handles from the feature map. Do not use click coordinates. `find` requires an action (`click`, `fill`, `check`, `hover`, `text`). Presence checks use `find role … text --name`. A bare `find role … --name` fails as `assertion_failure`. Stable handles:
-
-| Handle | What it is |
-| --- | --- |
-| `#home-category-tab-projects`, `#home-category-tab-ui` | Category tabs (do not click by name `UI` — that substring also matches other UI categories) |
-| `a[href='/components/projects/jira-for-you']` | Home project card title |
-| `a[href='/components/ui/accordion']` | Accordion catalog/doc link |
-| `a[aria-label='Go to projects']` | Sidebar rail logo (prefer this over `find role link --name`) |
-| `role=button` name `Close sidebar` / `Open sidebar` | Sidebar rail toggle |
-| `role=searchbox` name `Search components` | Sidebar filter (`#sidebar-search`) |
-| `role=button` name `Clear search` | Clears the sidebar filter |
-| `role=button` name `Light theme` / `Dark theme` / `System theme` | Header theme cycle |
-| `role=navigation` name `Breadcrumb` | Component doc trail |
-| `role=textbox` name `Message` | Studio composer (placeholder `Describe the agent you want to build`) |
-| `role=button` name `Browse all agents` | Studio home |
+Use the matching feature recipe for routes and locators. Prefer ARIA roles, accessible names, and `id` / `href` handles from the feature map. Do not use click coordinates. `find` requires an action (`click`, `fill`, `check`, `hover`, `text`). Presence checks use `find role … text --name`. A bare `find role … --name` fails as `assertion_failure`.
 
 `pnpm exec playwright test <spec>` is fallback only when `agent-browser` is missing or blocked; it is not this skill's proof path.
 

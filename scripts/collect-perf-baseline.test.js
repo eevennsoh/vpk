@@ -1,9 +1,12 @@
 const assert = require("node:assert/strict");
-const { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const { once } = require("node:events");
+const { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
+
+const { spawnInGroup } = require("./lib/test-process.js");
 
 const {
 	collectManifestRoutes,
@@ -112,6 +115,75 @@ test("parseArgs accepts only request timeouts Node can schedule without overflow
 	assert.equal(parseArgs(["--request-timeout-ms", "2147483647"]).requestTimeoutMs, 2_147_483_647);
 	assert.throws(() => parseArgs(["--request-timeout-ms=2147483648"]), /Invalid request timeout: 2147483648/u);
 	assert.throws(() => parseArgs(["--request-timeout-ms", "4294967296"]), /Invalid request timeout: 4294967296/u);
+});
+
+test("performance CLI rejects overflowing timeouts before file or network I/O", { timeout: 30_000 }, async (t) => {
+	const cwd = mkdtempSync(path.join(os.tmpdir(), "vpk-perf-cli-timeout-"));
+	const requests = [];
+	const server = http.createServer((request, response) => {
+		requests.push(request.url);
+		response.writeHead(200, { "content-type": "text/html" });
+		response.end("<html><body>timing control</body></html>");
+	});
+	await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+	t.after(async () => {
+		await new Promise((resolve) => server.close(resolve));
+		rmSync(cwd, { force: true, recursive: true });
+	});
+	const baseUrl = `http://127.0.0.1:${server.address().port}`;
+	writeFileSync(path.join(cwd, "baseline.json"), JSON.stringify({
+		version: 1,
+		summary: { measuredRouteCount: 1, missingRouteCount: 0, parsedRouteCount: 1 },
+		routes: [{ id: "home", path: "/", status: "measured" }],
+	}));
+
+	async function runCli(subtest, inputArgs, timeoutArgs, outputPath) {
+		const args = [path.join(__dirname, "collect-perf-baseline.js"), ...inputArgs, "--base-url", baseUrl, "--output", outputPath, ...timeoutArgs];
+		const child = spawnInGroup(process.execPath, args, { cwd, timeout: 10_000 }, { t: subtest });
+		let stdout = "";
+		let stderr = "";
+		child.stdout.setEncoding("utf8").on("data", (chunk) => { stdout += chunk; });
+		child.stderr.setEncoding("utf8").on("data", (chunk) => { stderr += chunk; });
+		const [exitCode, signal] = await once(child, "close");
+		return { exitCode, signal, stdout, stderr };
+	}
+
+	for (const form of ["equals", "separate"]) {
+		const timeoutArgs = (value) => form === "equals" ? [`--request-timeout-ms=${value}`] : ["--request-timeout-ms", value];
+		for (const [fixture, inputArgs] of [
+			["existing baseline", ["--baseline-input", "baseline.json"]],
+			["missing baseline", ["--baseline-input", "missing-baseline.json"]],
+			["missing build log", ["--input", "missing-build.log"]],
+		]) {
+			await t.test(`${form} flag rejects overflow with ${fixture}`, async (subtest) => {
+				const outputPath = `${form}-${fixture.replaceAll(" ", "-")}.json`;
+				const before = requests.length;
+				const result = await runCli(subtest, inputArgs, timeoutArgs("2147483648"), outputPath);
+				subtest.diagnostic(JSON.stringify({ case: "perf-timeout-overflow", form, fixture, ...result, requests: requests.length - before, outputWritten: existsSync(path.join(cwd, outputPath)) }));
+				assert.equal(result.signal, null);
+				assert.equal(result.exitCode, 1);
+				assert.match(result.stderr, /Invalid request timeout: 2147483648\. Use a whole number from 1 to 2147483647 ms\./u);
+				assert.doesNotMatch(result.stderr, /TimeoutOverflowWarning|ENOENT/u);
+				assert.equal(requests.length - before, 0);
+				assert.equal(existsSync(path.join(cwd, outputPath)), false);
+			});
+		}
+		await t.test(`${form} flag accepts the 2000 ms loopback control`, async (subtest) => {
+			const outputPath = `${form}-valid.json`;
+			const before = requests.length;
+			const result = await runCli(subtest, ["--baseline-input", "baseline.json"], timeoutArgs("2000"), outputPath);
+			subtest.diagnostic(JSON.stringify({ case: "perf-timeout-valid-control", form, ...result, requests: requests.length - before, outputWritten: existsSync(path.join(cwd, outputPath)) }));
+			assert.equal(result.signal, null);
+			assert.equal(result.exitCode, 0);
+			assert.equal(result.stderr, "");
+			assert.deepEqual(requests.slice(before), ["/"]);
+			const baseline = JSON.parse(readFileSync(path.join(cwd, outputPath), "utf8"));
+			assert.equal(baseline.source.requestTimeoutMs, 2000);
+			assert.equal(baseline.summary.loadTimedRouteCount, 1);
+			assert.equal(baseline.summary.loadTimingFailureCount, 0);
+			assert.equal(baseline.routes[0].loadTiming.httpStatus, 200);
+		});
+	}
 });
 
 test("parseSizeToBytes handles Next bundle size units", () => {
