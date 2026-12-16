@@ -420,6 +420,9 @@ test("touch toggles the stamp at mobile size and live reduced motion leaves a st
 	const page = await context.newPage();
 	try {
 		await page.goto(PEEL_URL, { waitUntil: "networkidle" });
+		const dialKit = page.getByRole("region", { name: "DialKit controls" });
+		await dialKit.getByRole("button", { name: "Peel", exact: true }).tap();
+		await expect(dialKit.locator(".dialkit-panel-inner[data-bubble]")).toBeVisible();
 		const stamp = page.getByRole("button", { name: ILLUSTRATION_NAME });
 		await stamp.tap();
 		await expect(stamp).toHaveAttribute("aria-pressed", "true");
