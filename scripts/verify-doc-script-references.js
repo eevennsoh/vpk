@@ -213,6 +213,7 @@ const EXTERNAL_PATH_REFERENCES = [
 	{ doc: ".agents/skills/vpk-build/references/extraction-guide.md", paths: ["types/jsx-namespace.d.ts", "scripts/dev-backend-backed.mjs"], reason: "files the extraction writes into the target app" },
 	{ doc: ".agents/skills/vpk-deploy/references/guide-deployment.md", paths: ["backend/public"], reason: "created inside the image by backend/Dockerfile" },
 	{ doc: ".agents/skills/vpk-deploy/references/guide-manual-deployment.md", paths: ["backend/public", "backend/public/index.html"], reason: "created inside the image by backend/Dockerfile" },
+	{ doc: ".agents/skills/vpk-protobox/references/branch-sync.md", paths: ["scripts/utils/bifrost-preview-version.ts"], reason: "a file in the linked native repo, not VPK" },
 	{ doc: ".agents/skills/vpk-symphony/references/git/push.md", paths: [".github/pull_request_template.md"], reason: "generic git guidance for any repository" },
 	{ doc: ".agents/skills/vpk-symphony/references/playwright-cli/spec-driven-testing.md", paths: ["tests/seed.spec.ts"], reason: "the file the playbook tells the agent to create" },
 	{ doc: ".agents/skills/vpk-tidy/SKILL.md", paths: ["components/blocks/shared", "components/blocks/shared-ui"], reason: "retired buckets the skill checks are gone" },

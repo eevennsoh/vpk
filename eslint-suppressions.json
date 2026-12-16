@@ -3940,24 +3940,6 @@
       "count": 50
     }
   },
-  "components/visual/dropzone-effect/index.tsx": {
-    "vpk-tokens/no-raw-white-black": {
-      "count": 1
-    }
-  },
-  "components/visual/dropzone-effect/registry.source.test.js": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
-  "components/visual/dropzone-effect/scene.tsx": {
-    "react-hooks/immutability": {
-      "count": 4
-    },
-    "react-hooks/refs": {
-      "count": 2
-    }
-  },
   "components/visual/glass-tabs.source.test.js": {
     "no-restricted-syntax": {
       "count": 24
@@ -4385,11 +4367,6 @@
   "components/website/demos/visual/dithering-demo.source.test.js": {
     "no-restricted-syntax": {
       "count": 35
-    }
-  },
-  "components/website/demos/visual/dropzone-effect-demo.tsx": {
-    "vpk-tokens/no-raw-white-black": {
-      "count": 1
     }
   },
   "components/website/demos/visual/glimm-demo.tsx": {

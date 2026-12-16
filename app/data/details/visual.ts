@@ -57,7 +57,6 @@ import { CHROMATIC_ABERRATION_DETAIL } from "./visual/chromatic-aberration";
 import { PATTERN_TILE_DETAIL } from "./visual/pattern-tile";
 import { BORDER_BEAM_DETAIL } from "./visual/border-beam";
 import { VOICE_GLOW_DETAIL } from "./visual/voice-glow";
-import { DROPZONE_EFFECT_DETAIL } from "./visual/dropzone-effect";
 import { HEATMAP_DETAIL } from "./visual/heatmap";
 import { GLIMM_DETAIL } from "./visual/glimm";
 import { INK_WASH_DETAIL } from "./visual/ink-wash";
@@ -212,7 +211,6 @@ export const VISUAL_DETAILS: Record<string, ComponentDetail> = {
 	color: COLOR_DETAIL,
 	shadow: SHADOW_DETAIL,
 	"shadow-overlay": SHADOW_OVERLAY_DETAIL,
-	"dropzone-effect": DROPZONE_EFFECT_DETAIL,
 	"card-glow": CARD_GLOW_DETAIL,
 	melt: MELT_DETAIL,
 	scribbles: SCRIBBLES_DETAIL,
