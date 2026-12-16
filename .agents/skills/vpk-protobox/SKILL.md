@@ -50,7 +50,7 @@ Read [Preview setup and verification](references/setup-preview.md) for onboardin
 
 Use the live personal checkout for local editing. When onboarding a project, [record its link](references/setup-preview.md#record-the-project-link) so `--list` shows it. [Register each component's live VPK routes](references/setup-preview.md#register-harvested-component-previews) in the same record, including their starting views. Register a saved build alongside a live route when it is needed for sharing or offline use.
 
-Save the working connection under ignored `output/protobox/<vpk-slug>/connection.json` when setting up a project or changing its VPK runtime. Record the native remote and project path, both branch/worktree pairs, the runtime mode and selected checkout, the native and VPK entry URLs, and the relay origin if used. Revalidate that information before reuse. Put local runtime settings in the VPK checkout's ignored env files.
+Save the working connection under ignored `output/protobox/<vpk-slug>/connection.json` when setting up a project or changing its VPK runtime. Record the native remote and project path, both branch/worktree pairs, the runtime mode and selected checkout, the native and VPK entry URLs, the relay origin if used, and the hosted preview URL for each branch (`hostedPreviews`). Revalidate that information before reuse. Put local runtime settings in the VPK checkout's ignored env files.
 
 ## Add a component or design preview
 
@@ -97,6 +97,8 @@ Both modes ship all pending changes for the selected project unless the user nar
 | `vpk-protobox --ship pr` or `--ship as pr` | Open or update a ready-for-review PR from the verified personal branch into the team branch. |
 
 Use [Branch sync](references/branch-sync.md#publish-the-personal-branch) for both modes. Mode names are case-insensitive. A request to push as a PR selects PR mode. When the user also requests a merge, [verify and land the PR](references/branch-sync.md#ship-to-the-team-as-a-pr). If the user supplies a bare `--ship`, ask which mode they want before publishing.
+
+Both modes end by [refreshing the hosted previews](references/branch-sync.md#refresh-the-hosted-previews) recorded in the connection file's `hostedPreviews`: the personal and team branches' Bifrost previews. Wait for each pushed branch's **Deploy Bifrost branch preview** step, then check the shipped change on its URL before reporting.
 
 ## Publish the hosted preview
 

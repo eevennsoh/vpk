@@ -60,15 +60,33 @@ After verifying the personal push, confirm that the native repository permits di
 
 Verify that the team tip is an ancestor of the verified personal tip. Prepare one merge commit with the team tip as its first parent and the verified personal tip as its second parent. Verify that the merge commit has the exact tree of the personal tip, then push it by SHA to the full team ref with a regular push. This delivers every reviewed edit and keeps the team branch's history intact.
 
-Verify the team SHA with `git ls-remote`. Fast-forward the clean team checkout to that revision when verifying a live team preview. If the push races with another update, retry through the personal branch. If branch protection rejects the direct push, report the rejection and the verified personal SHA. Use the PR path when the user selects it.
+Verify the team SHA with `git ls-remote`. Fast-forward the clean team checkout to that revision when verifying a live team preview. If the push races with another update, retry through the personal branch. If branch protection rejects the direct push, report the rejection and the verified personal SHA. Use the PR path when the user selects it. Then [refresh the hosted previews](#refresh-the-hosted-previews).
 
 ## Ship to the team as a PR
 
 1. After verifying the personal push, use the native repository's PR workflow with the registered personal branch as source and the resolved team branch as destination. Review the full diff against the current team branch. If the requested changes are already on the team branch, report that verified result. Otherwise, reuse a matching open PR or create one ready for review. Verify the PR URL, branch pair, and source SHA. If creation is uncertain, check that branch pair before retrying.
 2. If the Bitbucket connector is blocked by a workspace IP allowlist, use a supported client with the user's existing access. For Atlassian repositories, use the local authenticated `twg` client when available and confirm command arguments with its help.
 3. For an explicit merge request, refresh the PR state, source SHA, and destination. Revalidate a changed source tip before merging. Follow the native merge requirements and check Bitbucket's mergeability result for required checks and advisories. Preserve the reusable personal branch when merging.
-4. Read back the merged PR, fetch the team branch, and verify that its landing commit is reachable from the fetched tip. Fast-forward the clean team checkout when present. For a hosted preview delivery, [verify the published build](setup-preview.md#verify-a-hosted-preview).
+4. Read back the merged PR, fetch the team branch, and verify that its landing commit is reachable from the fetched tip. Fast-forward the clean team checkout when present. Then [refresh the hosted previews](#refresh-the-hosted-previews).
+
+## Refresh the hosted previews
+
+Every `--ship` ends here, in both modes, once the pushes are verified. A pushed branch's hosted preview keeps serving the previous build until that branch's pipeline finishes **Deploy Bifrost branch preview**, which takes about 20–25 minutes after a push. Do not report the ship as complete until each pushed branch's preview serves its verified SHA.
+
+1. Read `hostedPreviews` from the project's connection file (`output/protobox/<vpk-slug>/connection.json`). There is one entry per checkout role (`personal` and `team`), each with `branch` and `url`. If the field is missing, or a pushed branch has no entry, work out the URL and save it there (see the Butter example below). The repo is public, so these URLs live only in the ignored connection file.
+2. For each branch pushed in this ship, find the branch pipeline for the exact pushed SHA: `twg bitbucket pipeline query --workspace <ws> --repo <repo> --branch <branch>`, then match `target.commit.hash`. Then watch it in a background loop with `twg bitbucket pipeline get --pipeline <build-number> --workspace <ws> --repo <repo>`. Read the `compact:` JSON file it prints and wait until `state.name` is `COMPLETED` and the **Deploy Bifrost branch preview** step succeeded. Poll every 30–60 s and keep the loop going until the build completes.
+3. If the pipeline for that SHA is missing or failed, or its deploy step failed, follow [Publish the latest hosted build](setup-preview.md#publish-the-latest-hosted-build) step 3 for that branch and SHA.
+4. Load each recorded `url` exactly, including query and fragment, in headless Playwright, outside the sandbox. Check the shipped change in the rendered app. The preview mounts every view, so a hidden tab's DOM can be read without switching to it. If the change is missing, check whether the browser cached an older entry before suspecting the deploy.
+
+Connection-file entry shape. For Bifrost, `<version>` is `branch-<slug>-<first 12 hex of sha256(branch name)>-stable` (from the native repo's `scripts/utils/bifrost-preview-version.ts`). Take the origin and route from a shared link or the native repo's Bifrost deploy docs:
+
+```json
+"hostedPreviews": [
+	{ "role": "team", "branch": "<team-branch>", "url": "<bifrost-origin>/?bifrost-override=<version>#/<route>" },
+	{ "role": "personal", "branch": "<personal-branch>", "url": "<bifrost-origin>/?bifrost-override=<version>#/<route>" }
+]
+```
 
 ## Report delivery
 
-Report each published native branch and its verified SHA. For `--ship as pr`, include the PR URL and state. For a merged PR, include the landing SHA and the team checkout sync result. If the team step stops after personal publication, give the completed personal result and the specific team blocker. If the user also requests a branch preview, open and verify the [live native preview](setup-preview.md#open-a-native-branch-preview) for that branch.
+Report each published native branch and its verified SHA, and give each refreshed hosted preview URL with its pipeline number and the check that confirmed the shipped change. For `--ship as pr`, include the PR URL and state. For a merged PR, include the landing SHA and the team checkout sync result. If the team step stops after personal publication, give the completed personal result and the specific team blocker. If the user also requests a branch preview, open and verify the [live native preview](setup-preview.md#open-a-native-branch-preview) for that branch.
