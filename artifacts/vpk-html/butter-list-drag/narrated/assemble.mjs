@@ -19,6 +19,15 @@ const shots=[
 // with the drop beat (film 53 to 69 s, Video 24 to 40 s) after hover; its two voices are the parents line, then the drop
 // line. `--audio-only` remixes it and leaves index.html alone: index.html now carries beats this script does not write
 // (Esc, the carry up and back down (the lift chapter) and drop, and the video timeline).
+// The narration (Kokoro af_heart; v0 and v5 at 1.1 and 1.08 speed, the rest at 1.0), in Video order:
+// v0 "In Project Butter, one drag can move a row up or down, or drop it inside another row. Watch the dragged row."
+// v1 "Pick it up. The other columns fade, so the full title is easy to read, and a hint shows Escape cancels."
+// v2 "Hold it over another row. Before, that row opened and pushed the rows below it down. Now, it stays closed, and a
+//    preview shows where your row will go."
+// v5 "Before, every row you passed opened and closed, so the list kept moving under you. Now, every row stays closed
+//    until you let go."
+// v3 "Let go, and only that row opens, with your row first inside it. A hint shows how to undo."
+// v4 "Made a mistake? Press Command Z to put the row back where it was."
 if(!process.argv.includes('--styles-only')){
 const voices=[["v0",.35],["v1",7],["v2",14],["v5",24.2],["v3",32.3],["v4",40]]
 const tracks=[...voices.map(([file,t])=>["voice-"+file,file+".wav",t,1,1]),["pick","click-soft.mp3",7.28,2,.21],["drop","click-soft.mp3",32.9,2,.24],["key","key-press.mp3",41.95,2,.13]]
