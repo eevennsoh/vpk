@@ -395,9 +395,7 @@ varying float vHeight;
 const float TAU = 6.28318530718;
 
 /**
- * Wavelengths for the three channels, in micrometres. Shared with
- * components/visual/dropzone-effect/sticker-material.ts so that foil in this
- * repo shifts hue the same way wherever it appears.
+ * Wavelengths for the three channels, in micrometres.
  */
 const vec3 LAMBDA = vec3(0.62, 0.55, 0.465);
 

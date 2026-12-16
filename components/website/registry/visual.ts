@@ -58,9 +58,6 @@ export const VISUAL_DEMOS: Record<string, ComponentType> = {
 	dithering: dynamic(() => import("../demos/visual/dithering-demo"), {
 		ssr: false,
 	}),
-	"dropzone-effect": dynamic(() => import("../demos/visual/dropzone-effect-demo"), {
-		ssr: false,
-	}),
 	"edge-detect": dynamic(() => import("../demos/visual/edge-detect-demo"), {
 		ssr: false,
 	}),
