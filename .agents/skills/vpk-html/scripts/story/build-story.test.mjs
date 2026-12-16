@@ -257,7 +257,7 @@ test('suggested steps and decisions render above Sources, each update linked to 
 		steps: [
 			{ ...steps[0], href: 'https://www.loom.com/share/demo?t=41', source: 'Walkthrough',
 				suggestedSteps: ['Draft the before-and-after spec', 'Press ⌘Z to check undo'],
-				updates: [{ text: 'Design asked for a spec or a rollback', author: 'Sam Lee', date: '2026-12-14', href: slack }, { text: 'Spec drafted', source: 'Confluence' }] },
+				updates: [{ text: 'Design asked for a spec or a rollback', author: 'Sam Lee', date: '2026-12-14', href: slack }, { text: 'Spec drafted', source: 'Confluence' }, { text: 'Decision recorded', href: 'https://example.com/decision' }] },
 			steps[1],
 		],
 	});
@@ -265,6 +265,8 @@ test('suggested steps and decisions render above Sources, each update linked to 
 	assert.match(html, /<h3>Suggested steps<\/h3>[\s\S]*?Draft the before-and-after spec[\s\S]*?<kbd[\s\S]*?<h3>Decisions and updates<\/h3>[\s\S]*?<h3>Sources<\/h3>/);
 	assert.match(html, /Sam Lee<\/span><span aria-hidden="true"> · <\/span><time datetime="2026-12-14">14 Dec 2026<\/time><span aria-hidden="true"> · <\/span><a href="https:\/\/atlassian\.slack\.com[^"]*" target="_blank" rel="noopener noreferrer" aria-label="Slack, opens in a new tab">Slack<\/a>/);
 	assert.match(html, /<p class="story-update-meta">Confluence<\/p>/);
+	// An unknown provider still links its evidence, named by its host.
+	assert.match(html, /<a href="https:\/\/example\.com\/decision" target="_blank" rel="noopener noreferrer" aria-label="example\.com, opens in a new tab">example\.com<\/a>/);
 	assert.equal(html.match(/class="story-key-points"/g).length, 3);
 	assert.doesNotMatch(renderStoryShell({ steps, hero }), /story-key-points/);
 });

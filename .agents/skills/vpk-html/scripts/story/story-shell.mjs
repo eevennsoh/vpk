@@ -35,13 +35,14 @@ export function renderStoryQuote({ text, author, href, source }, people = {}) {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const PROVIDERS = [[/(^|\.)slack\.com$/, 'Slack'], [/(^|\.)loom\.com$/, 'Loom'], [/(^|\.)bitbucket\.org$/, 'Bitbucket'], [/(^|\.)github\.com$/, 'GitHub'], [/(^|\.)figma\.com$/, 'Figma']];
 
-// The provider a link points at, for an update whose author named no source.
+// The provider a link points at, for an update whose author named no source; an unknown provider reads as its host, so
+// the evidence link still shows.
 export function linkProvider(href) {
 	const url = URL.parse(href ?? '');
 	if (!url) return '';
 	const host = url.hostname.replace(/^www\./, '');
 	if (/\.atlassian\.net$/.test(host)) return url.pathname.startsWith('/wiki') ? 'Confluence' : 'Jira';
-	return PROVIDERS.find(([pattern]) => pattern.test(host))?.[1] ?? '';
+	return PROVIDERS.find(([pattern]) => pattern.test(host))?.[1] ?? host;
 }
 
 // An ISO day (2026-12-14) reads as 14 Dec 2026 and keeps its machine value.
