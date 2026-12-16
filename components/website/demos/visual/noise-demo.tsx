@@ -1,100 +1,45 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDialKit, type DialConfig } from "dialkit";
 
-import { GUI } from "@/components/utils/gui";
-import { token } from "@/lib/tokens";
+import { parseGUIColorToRgba, rgbaUnitToRgbHex } from "@/lib/color-values";
+import { StockDialKit } from "@/components/utils/stock-dialkit";
+import { useTheme } from "@/components/utils/theme-wrapper";
 
 import { NoisePreviewSurface } from "./noise-preview-surface";
-import { BLEND_MODE_TYPES, type NoiseBlendMode } from "./shaders/noise";
+import { BLEND_MODE_TYPES } from "./shaders/noise";
 
-const DEFAULT_OPACITY = 0.36;
-const DEFAULT_GRAIN_SIZE = 96;
-const DEFAULT_SEED = 7;
 const DEFAULT_COLOR = "#FFFFFF";
-const DEFAULT_BLEND_MODE: NoiseBlendMode = "overlay";
+const DEFAULT_BLEND_MODE = "overlay";
+
+const noiseDials = {
+	texture: {
+		opacity: [0.36, 0, 1, 0.01],
+		grainSize: [96, 24, 320, 1],
+		seed: { type: "seed", default: 7, min: 0, max: 100 },
+		color: { type: "color", default: DEFAULT_COLOR, allowGradient: false },
+		blendMode: { type: "select", default: DEFAULT_BLEND_MODE, options: [...BLEND_MODE_TYPES] },
+	},
+} satisfies DialConfig;
 
 export default function NoiseDemo() {
-	const [opacity, setOpacity] = useState(DEFAULT_OPACITY);
-	const [grainSize, setGrainSize] = useState(DEFAULT_GRAIN_SIZE);
-	const [seed, setSeed] = useState(DEFAULT_SEED);
-	const [color, setColor] = useState(DEFAULT_COLOR);
-	const [blendMode, setBlendMode] =
-		useState<NoiseBlendMode>(DEFAULT_BLEND_MODE);
-
-	const config = useMemo(
-		() => ({ opacity, grainSize, seed, color, blendMode }),
-		[blendMode, color, grainSize, opacity, seed],
-	);
+	const { actualTheme } = useTheme();
+	const { texture: { opacity, grainSize, seed, color, blendMode } } = useDialKit("Noise", noiseDials);
+	const rgb = parseGUIColorToRgba(color);
+	const blend = BLEND_MODE_TYPES.find(({ value }) => value === blendMode)?.value ?? DEFAULT_BLEND_MODE;
 
 	return (
-		<div
-			className="flex w-full max-w-2xl flex-col"
-			style={{ gap: token("space.400") }}
-		>
-			<div
-				className="w-full overflow-hidden rounded-lg border border-border"
-			>
+		<div className="w-full max-w-2xl">
+			<div className="w-full overflow-hidden rounded-lg border border-border">
 				<NoisePreviewSurface
 					opacity={opacity}
 					grainSize={grainSize}
 					seed={seed}
-					color={color}
-					blendMode={blendMode}
+					color={rgb ? rgbaUnitToRgbHex(rgb) : DEFAULT_COLOR}
+					blendMode={blend}
 				/>
 			</div>
-
-			<GUI.Panel title="Noise controls" values={config}>
-				<GUI.Control
-					id="noise-opacity"
-					label="Opacity"
-					description="Overall visibility of the overlay."
-					value={opacity}
-					defaultValue={DEFAULT_OPACITY}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setOpacity}
-				/>
-				<GUI.Control
-					id="noise-grain-size"
-					label="Grain size"
-					description="Size of the repeated texture tile."
-					value={grainSize}
-					defaultValue={DEFAULT_GRAIN_SIZE}
-					min={24}
-					max={320}
-					step={1}
-					unit="px"
-					onChange={setGrainSize}
-				/>
-				<GUI.Control
-					id="noise-seed"
-					label="Seed"
-					description="Changes the generated noise field."
-					value={seed}
-					defaultValue={DEFAULT_SEED}
-					min={0}
-					max={100}
-					step={1}
-					onChange={setSeed}
-				/>
-				<GUI.ColorInput
-					id="noise-color"
-					label="Color"
-					value={color}
-					defaultValue={DEFAULT_COLOR}
-					onChange={setColor}
-				/>
-				<GUI.Select
-					id="noise-blend-mode"
-					label="Blend"
-					description="How the texture composites against the preview surface."
-					value={blendMode}
-					options={BLEND_MODE_TYPES}
-					onChange={(next) => setBlendMode(next as NoiseBlendMode)}
-				/>
-			</GUI.Panel>
+			<StockDialKit theme={actualTheme} />
 		</div>
 	);
 }

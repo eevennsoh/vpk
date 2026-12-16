@@ -1,5 +1,7 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 
@@ -12,7 +14,6 @@ import {
 	type MorphVariant,
 	type TextMorphConfig,
 } from "@/components/visual/text-morphing/data";
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 
 // The morph only fires when the value changes, so the demo advances through the
@@ -107,90 +108,22 @@ export default function TextMorphingDemo() {
 				</span>
 			</div>
 
-			<GUI.Panel title="Text morphing controls" values={{ ...config, values: valuesList }}>
-				<GUI.Section title="Content" borderTop={false}>
-					<GUI.Select
-						id="tm-variant"
-						label="Variant"
-						description="Text morphs per character; number rolls each digit; slots spins digit columns."
-						value={variant}
-						options={VARIANT_OPTIONS}
-						onChange={changeVariant}
-					/>
-					{valuesList.map((value, index) => (
-						<GUI.TextInput
-							key={index}
-							id={`tm-value-${index}`}
-							label={`Value ${index + 1}`}
-							description={
-								index === 0
-									? "The preview cycles through these values. Use numeric strings (e.g. $35.99) for number and slots."
-									: undefined
-							}
-							value={value}
-							onChange={(next) => setValueAt(index, next)}
-						/>
-					))}
-				</GUI.Section>
-
-				<GUI.Section title="Animation">
-					<GUI.Select
-						id="tm-animation"
-						label="Animation"
-						description="Transition preset applied to every glyph."
-						value={animation}
-						options={ANIMATION_OPTIONS}
-						onChange={setAnimation}
-					/>
-					<GUI.Control
-						id="tm-stagger"
-						label="Stagger"
-						description="Delay step between consecutive glyphs."
-						value={stagger}
-						defaultValue={0.02}
-						min={0}
-						max={0.1}
-						step={0.005}
-						unit="s"
-						onChange={setStagger}
-					/>
-					<GUI.Control
-						id="tm-drift"
-						label="Drift"
-						description="Horizontal swirl of entering/leaving characters, scaled by how much changed (text variant)."
-						value={driftX}
-						defaultValue={DEFAULT_DRIFT_X}
-						min={0}
-						max={60}
-						step={1}
-						unit="px"
-						disabled={!isText}
-						onChange={setDriftX}
-					/>
-					<GUI.Select
-						id="tm-trend"
-						label="Trend"
-						description="Directional bias for entering/leaving characters (text variant)."
-						value={trend}
-						options={TREND_OPTIONS}
-						onChange={setTrend}
-					/>
-					<GUI.Toggle
-						id="tm-autosize"
-						label="Auto-size"
-						description="Animate the container width as the value grows or shrinks."
-						checked={autoSize}
-						onChange={setAutoSize}
-					/>
-					<GUI.Toggle
-						id="tm-initial"
-						label="Animate on mount"
-						description="Play the morph the first time the component appears."
-						checked={animateInitial}
-						onChange={setAnimateInitial}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Text morphing controls"} dials={[
+				dial.folder("Content", [
+					dial.select({ label: "Variant", value: variant, options: VARIANT_OPTIONS, onChange: changeVariant }),
+					valuesList.map((value, index) => (
+						dial.text({ label: `Value ${index + 1}`, value: value, onChange: (next) => setValueAt(index, next) })
+					)),
+				]),
+				dial.folder("Animation", [
+					dial.select({ label: "Animation", value: animation, options: ANIMATION_OPTIONS, onChange: setAnimation }),
+					dial.slider({ label: "Stagger", value: stagger, defaultValue: 0.02, min: 0, max: 0.1, step: 0.005, onChange: setStagger }),
+					dial.slider({ label: "Drift", value: driftX, defaultValue: DEFAULT_DRIFT_X, min: 0, max: 60, step: 1, disabled: !isText, onChange: setDriftX }),
+					dial.select({ label: "Trend", value: trend, options: TREND_OPTIONS, onChange: setTrend }),
+					dial.toggle({ label: "Auto-size", checked: autoSize, onChange: setAutoSize }),
+					dial.toggle({ label: "Animate on mount", checked: animateInitial, onChange: setAnimateInitial }),
+				]),
+			]} />
 		</div>
 	);
 }

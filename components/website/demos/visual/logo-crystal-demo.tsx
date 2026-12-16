@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
 
-import { GUI } from "@/components/utils/gui";
+import { useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import LogoCrystal, { LOGO_CRYSTAL_DEFAULT_BACKGROUND } from "./shaders/logo-crystal";
@@ -60,54 +61,6 @@ export default function LogoCrystalDemo() {
 	const [contrast, setContrast] = useState<number>(DEMO_DEFAULTS.contrast);
 	const [saturation, setSaturation] = useState<number>(DEMO_DEFAULTS.saturation);
 
-	const config = useMemo(
-		() => ({
-			colorBack,
-			bgScale,
-			bgOffsetX,
-			bgOffsetY,
-			bgAngle,
-			bgWarp,
-			noiseSeed,
-			bgSpeed,
-			noiseScale,
-			bgSweep,
-			clipBackground,
-			falloff,
-			contour,
-			strength,
-			dispersion,
-			convex,
-			rimStrength,
-			borderStrength,
-			brightness,
-			contrast,
-			saturation,
-		}),
-		[
-			bgAngle,
-			bgOffsetX,
-			bgOffsetY,
-			bgScale,
-			bgSpeed,
-			bgSweep,
-			bgWarp,
-			borderStrength,
-			brightness,
-			clipBackground,
-			colorBack,
-			contour,
-			contrast,
-			convex,
-			dispersion,
-			falloff,
-			noiseScale,
-			noiseSeed,
-			rimStrength,
-			saturation,
-			strength,
-		],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -139,231 +92,37 @@ export default function LogoCrystalDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<GUI.ImageInput
-					id="logo-crystal-logo"
-					label="Logo"
-					description="Uses the Framer Path.svg asset when empty."
-					value={imageSrc}
-					onChange={setImageSrc}
-				/>
-				<GUI.ImageInput
-					id="logo-crystal-image"
-					label="Image"
-					description="Background texture refracted through the logo."
-					value={bgTextureSrc}
-					onChange={setBgTextureSrc}
-				/>
-				<GUI.ColorInput
-					id="logo-crystal-background"
-					label="Background"
-					value={colorBack}
-					defaultValue={DEMO_DEFAULTS.colorBack}
-					onChange={setColorBack}
-				/>
-				<GUI.Toggle
-					id="logo-crystal-clip-background"
-					label="Clip background"
-					checked={clipBackground}
-					onChange={setClipBackground}
-				/>
-				<GUI.Control
-					id="logo-crystal-bg-scale"
-					label="Scale"
-					value={bgScale}
-					defaultValue={DEMO_DEFAULTS.bgScale}
-					min={1}
-					max={5}
-					step={0.01}
-					onChange={setBgScale}
-				/>
-				<GUI.Control
-					id="logo-crystal-bg-offset-x"
-					label="Offset X"
-					value={bgOffsetX}
-					defaultValue={DEMO_DEFAULTS.bgOffsetX}
-					min={-1}
-					max={1}
-					step={0.01}
-					onChange={setBgOffsetX}
-				/>
-				<GUI.Control
-					id="logo-crystal-bg-offset-y"
-					label="Offset Y"
-					value={bgOffsetY}
-					defaultValue={DEMO_DEFAULTS.bgOffsetY}
-					min={-1}
-					max={1}
-					step={0.01}
-					onChange={setBgOffsetY}
-				/>
-				<GUI.Control
-					id="logo-crystal-bg-angle"
-					label="Angle"
-					value={bgAngle}
-					defaultValue={DEMO_DEFAULTS.bgAngle}
-					min={0}
-					max={360}
-					step={1}
-					unit="deg"
-					onChange={setBgAngle}
-				/>
-
-				<GUI.Section title="Distort">
-					<GUI.Control
-						id="logo-crystal-bg-warp"
-						label="Amount"
-						value={bgWarp}
-						defaultValue={DEMO_DEFAULTS.bgWarp}
-						min={0}
-						max={20}
-						step={0.5}
-						onChange={setBgWarp}
-					/>
-					<GUI.Control
-						id="logo-crystal-noise-seed"
-						label="Seed"
-						value={noiseSeed}
-						defaultValue={DEMO_DEFAULTS.noiseSeed}
-						min={0}
-						max={100}
-						step={1}
-						onChange={setNoiseSeed}
-					/>
-					<GUI.Control
-						id="logo-crystal-bg-speed"
-						label="Speed"
-						value={bgSpeed}
-						defaultValue={DEMO_DEFAULTS.bgSpeed}
-						min={0}
-						max={3}
-						step={0.1}
-						onChange={setBgSpeed}
-					/>
-					<GUI.Control
-						id="logo-crystal-noise-scale"
-						label="Scale"
-						value={noiseScale}
-						defaultValue={DEMO_DEFAULTS.noiseScale}
-						min={0.5}
-						max={12}
-						step={0.1}
-						onChange={setNoiseScale}
-					/>
-					<GUI.Control
-						id="logo-crystal-bg-sweep"
-						label="Sweep"
-						value={bgSweep}
-						defaultValue={DEMO_DEFAULTS.bgSweep}
-						min={-1}
-						max={1}
-						step={0.1}
-						onChange={setBgSweep}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Glass">
-					<GUI.Control
-						id="logo-crystal-falloff"
-						label="Bevel"
-						value={falloff}
-						defaultValue={DEMO_DEFAULTS.falloff}
-						min={0}
-						max={20}
-						step={0.1}
-						onChange={setFalloff}
-					/>
-					<GUI.Control
-						id="logo-crystal-contour"
-						label="Contour"
-						value={contour}
-						defaultValue={DEMO_DEFAULTS.contour}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setContour}
-					/>
-					<GUI.Control
-						id="logo-crystal-strength"
-						label="Refraction"
-						value={strength}
-						defaultValue={DEMO_DEFAULTS.strength}
-						min={0}
-						max={8}
-						step={0.01}
-						onChange={setStrength}
-					/>
-					<GUI.Control
-						id="logo-crystal-dispersion"
-						label="Dispersion"
-						value={dispersion}
-						defaultValue={DEMO_DEFAULTS.dispersion}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setDispersion}
-					/>
-					<GUI.Toggle
-						id="logo-crystal-convex"
-						label="Convex"
-						checked={convex}
-						onChange={setConvex}
-					/>
-					<GUI.Control
-						id="logo-crystal-rim"
-						label="Rim"
-						value={rimStrength}
-						defaultValue={DEMO_DEFAULTS.rimStrength}
-						min={0}
-						max={4}
-						step={0.01}
-						onChange={setRimStrength}
-					/>
-					<GUI.Control
-						id="logo-crystal-border"
-						label="Outline"
-						value={borderStrength}
-						defaultValue={DEMO_DEFAULTS.borderStrength}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setBorderStrength}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Filters">
-					<GUI.Control
-						id="logo-crystal-brightness"
-						label="Brightness"
-						value={brightness}
-						defaultValue={DEMO_DEFAULTS.brightness}
-						min={0.5}
-						max={2}
-						step={0.01}
-						onChange={setBrightness}
-					/>
-					<GUI.Control
-						id="logo-crystal-contrast"
-						label="Contrast"
-						value={contrast}
-						defaultValue={DEMO_DEFAULTS.contrast}
-						min={0}
-						max={3}
-						step={0.01}
-						onChange={setContrast}
-					/>
-					<GUI.Control
-						id="logo-crystal-saturation"
-						label="Saturation"
-						value={saturation}
-						defaultValue={DEMO_DEFAULTS.saturation}
-						min={0}
-						max={3}
-						step={0.01}
-						onChange={setSaturation}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Shader controls"} dials={[
+				dial.image({ label: "Logo", value: imageSrc, onChange: setImageSrc }),
+				dial.image({ label: "Image", value: bgTextureSrc, onChange: setBgTextureSrc }),
+				dial.color({ label: "Background", value: colorBack, defaultValue: DEMO_DEFAULTS.colorBack, onChange: setColorBack }),
+				dial.toggle({ label: "Clip background", checked: clipBackground, onChange: setClipBackground }),
+				dial.slider({ label: "Scale", value: bgScale, defaultValue: DEMO_DEFAULTS.bgScale, min: 1, max: 5, step: 0.01, onChange: setBgScale }),
+				dial.slider({ label: "Offset X", value: bgOffsetX, defaultValue: DEMO_DEFAULTS.bgOffsetX, min: -1, max: 1, step: 0.01, onChange: setBgOffsetX }),
+				dial.slider({ label: "Offset Y", value: bgOffsetY, defaultValue: DEMO_DEFAULTS.bgOffsetY, min: -1, max: 1, step: 0.01, onChange: setBgOffsetY }),
+				dial.slider({ label: "Angle", value: bgAngle, defaultValue: DEMO_DEFAULTS.bgAngle, min: 0, max: 360, step: 1, onChange: setBgAngle }),
+				dial.folder("Distort", [
+					dial.slider({ label: "Amount", value: bgWarp, defaultValue: DEMO_DEFAULTS.bgWarp, min: 0, max: 20, step: 0.5, onChange: setBgWarp }),
+					dial.slider({ label: "Seed", value: noiseSeed, defaultValue: DEMO_DEFAULTS.noiseSeed, min: 0, max: 100, step: 1, onChange: setNoiseSeed }),
+					dial.slider({ label: "Speed", value: bgSpeed, defaultValue: DEMO_DEFAULTS.bgSpeed, min: 0, max: 3, step: 0.1, onChange: setBgSpeed }),
+					dial.slider({ label: "Scale", value: noiseScale, defaultValue: DEMO_DEFAULTS.noiseScale, min: 0.5, max: 12, step: 0.1, onChange: setNoiseScale }),
+					dial.slider({ label: "Sweep", value: bgSweep, defaultValue: DEMO_DEFAULTS.bgSweep, min: -1, max: 1, step: 0.1, onChange: setBgSweep }),
+				]),
+				dial.folder("Glass", [
+					dial.slider({ label: "Bevel", value: falloff, defaultValue: DEMO_DEFAULTS.falloff, min: 0, max: 20, step: 0.1, onChange: setFalloff }),
+					dial.slider({ label: "Contour", value: contour, defaultValue: DEMO_DEFAULTS.contour, min: 0, max: 1, step: 0.01, onChange: setContour }),
+					dial.slider({ label: "Refraction", value: strength, defaultValue: DEMO_DEFAULTS.strength, min: 0, max: 8, step: 0.01, onChange: setStrength }),
+					dial.slider({ label: "Dispersion", value: dispersion, defaultValue: DEMO_DEFAULTS.dispersion, min: 0, max: 1, step: 0.01, onChange: setDispersion }),
+					dial.toggle({ label: "Convex", checked: convex, onChange: setConvex }),
+					dial.slider({ label: "Rim", value: rimStrength, defaultValue: DEMO_DEFAULTS.rimStrength, min: 0, max: 4, step: 0.01, onChange: setRimStrength }),
+					dial.slider({ label: "Outline", value: borderStrength, defaultValue: DEMO_DEFAULTS.borderStrength, min: 0, max: 1, step: 0.01, onChange: setBorderStrength }),
+				]),
+				dial.folder("Filters", [
+					dial.slider({ label: "Brightness", value: brightness, defaultValue: DEMO_DEFAULTS.brightness, min: 0.5, max: 2, step: 0.01, onChange: setBrightness }),
+					dial.slider({ label: "Contrast", value: contrast, defaultValue: DEMO_DEFAULTS.contrast, min: 0, max: 3, step: 0.01, onChange: setContrast }),
+					dial.slider({ label: "Saturation", value: saturation, defaultValue: DEMO_DEFAULTS.saturation, min: 0, max: 3, step: 0.01, onChange: setSaturation }),
+				]),
+			]} />
 		</div>
 	);
 }

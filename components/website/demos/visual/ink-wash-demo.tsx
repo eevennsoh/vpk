@@ -1,13 +1,8 @@
 "use client";
 
-import {
-	useMemo,
-	useRef,
-	useState,
-	type Dispatch,
-	type RefObject,
-	type SetStateAction,
-} from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
+import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import DownloadIcon from "@atlaskit/icon/core/download";
 import RefreshIcon from "@atlaskit/icon/core/refresh";
 
@@ -26,7 +21,6 @@ import {
 	getInkWashPreset,
 	mergeInkWashConfig,
 } from "@/components/visual/ink-wash";
-import { GUI } from "@/components/utils/gui";
 
 
 type InkWashConfigKey = keyof InkWashConfig;
@@ -110,7 +104,6 @@ export default function InkWashDemo() {
 	const engineRef = useRef<InkWashHandle | null>(null);
 	const [presetId, setPresetId] = useState<InkWashPresetId>(initialPresetId);
 	const [config, setConfig] = useState<InkWashConfig>(() => presetConfig(initialPresetId));
-	const values = useMemo(() => ({ presetId, ...config }), [config, presetId]);
 
 	const applyPreset = (nextPresetId: InkWashPresetId) => {
 		setPresetId(nextPresetId);
@@ -126,156 +119,39 @@ export default function InkWashDemo() {
 				height="min(62svh, 620px)"
 			/>
 
-			<GUI.Panel title="Ink Wash controls" values={values}>
-				<GUI.Section title="Playback" borderTop={false}>
-					<InkWashActionButtons
-						engineRef={engineRef}
-						playing={config.playing}
-						onPlayingChange={(playing) => setInkWashValue(setConfig, "playing", playing)}
-					/>
-					<GUI.Select
-						id="ink-wash-preset"
-						label="Preset"
-						value={presetId}
-						options={INK_WASH_PRESET_OPTIONS}
-						onChange={applyPreset}
-						valueKeys="presetId"
-					/>
-					<GUI.Select
-						id="ink-wash-quality"
-						label="Quality"
-						value={config.quality}
-						options={INK_WASH_QUALITY_OPTIONS}
-						onChange={(quality) => setInkWashValue(setConfig, "quality", quality)}
-					/>
-					<GUI.Toggle
-						id="ink-wash-interactive"
-						label="Interactive"
-						checked={config.interactive}
-						onChange={(interactive) => setInkWashValue(setConfig, "interactive", interactive)}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Drawing">
-					<GUI.Select
-						id="ink-wash-mode"
-						label="Mode"
-						value={config.mode}
-						options={INK_WASH_MODE_OPTIONS}
-						onChange={(mode) => setInkWashValue(setConfig, "mode", mode)}
-					/>
-					<GUI.ColorInput
-						id="ink-wash-ink-color"
-						label="Ink hue"
-						value={config.inkColor}
-						defaultValue="#16161e"
-						onChange={(inkColor) => setInkWashValue(setConfig, "inkColor", inkColor)}
-					/>
-					<GUI.Control
-						id="ink-wash-size"
-						label="Size"
-						value={config.size}
-						defaultValue={presetConfig(presetId).size}
-						{...INK_WASH_CONTROL_RANGES.size}
-						onChange={(size) => setInkWashValue(setConfig, "size", size)}
-					/>
-					<GUI.Control
-						id="ink-wash-brush-ink"
-						label="Brush ink"
-						value={config.brushInk}
-						defaultValue={presetConfig(presetId).brushInk}
-						{...INK_WASH_CONTROL_RANGES.brushInk}
-						onChange={(brushInk) => setInkWashValue(setConfig, "brushInk", brushInk)}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Simulation">
-					<GUI.Control
-						id="ink-wash-flow"
-						label="Flow"
-						value={config.flow}
-						defaultValue={presetConfig(presetId).flow}
-						{...INK_WASH_CONTROL_RANGES.flow}
-						onChange={(flow) => setInkWashValue(setConfig, "flow", flow)}
-					/>
-					<GUI.Control
-						id="ink-wash-bleed"
-						label="Bleed"
-						value={config.bleed}
-						defaultValue={presetConfig(presetId).bleed}
-						{...INK_WASH_CONTROL_RANGES.bleed}
-						onChange={(bleed) => setInkWashValue(setConfig, "bleed", bleed)}
-					/>
-					<GUI.Control
-						id="ink-wash-dry"
-						label="Dry"
-						value={config.dry}
-						defaultValue={presetConfig(presetId).dry}
-						{...INK_WASH_CONTROL_RANGES.dry}
-						onChange={(dry) => setInkWashValue(setConfig, "dry", dry)}
-					/>
-					<GUI.Control
-						id="ink-wash-color"
-						label="Color split"
-						value={config.color}
-						defaultValue={presetConfig(presetId).color}
-						{...INK_WASH_CONTROL_RANGES.color}
-						onChange={(color) => setInkWashValue(setConfig, "color", color)}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Display">
-					<GUI.Select
-						id="ink-wash-view"
-						label="View"
-						value={config.view}
-						options={INK_WASH_VIEW_OPTIONS}
-						onChange={(view) => setInkWashValue(setConfig, "view", view)}
-					/>
-					<GUI.Control
-						id="ink-wash-ink-strength"
-						label="Ink strength"
-						value={config.inkStrength}
-						defaultValue={presetConfig(presetId).inkStrength}
-						{...INK_WASH_CONTROL_RANGES.inkStrength}
-						onChange={(inkStrength) => setInkWashValue(setConfig, "inkStrength", inkStrength)}
-					/>
-					<GUI.Control
-						id="ink-wash-edge-strength"
-						label="Edges"
-						value={config.edgeStrength}
-						defaultValue={presetConfig(presetId).edgeStrength}
-						{...INK_WASH_CONTROL_RANGES.edgeStrength}
-						onChange={(edgeStrength) => setInkWashValue(setConfig, "edgeStrength", edgeStrength)}
-					/>
-					<GUI.Control
-						id="ink-wash-grain-strength"
-						label="Grain"
-						value={config.grainStrength}
-						defaultValue={presetConfig(presetId).grainStrength}
-						{...INK_WASH_CONTROL_RANGES.grainStrength}
-						onChange={(grainStrength) => setInkWashValue(setConfig, "grainStrength", grainStrength)}
-					/>
-					<GUI.Toggle
-						id="ink-wash-paper"
-						label="Paper"
-						checked={config.paper}
-						onChange={(paper) => setInkWashValue(setConfig, "paper", paper)}
-					/>
-					<GUI.Toggle
-						id="ink-wash-wet-sheen"
-						label="Wet sheen"
-						checked={config.wetSheen}
-						onChange={(wetSheen) => setInkWashValue(setConfig, "wetSheen", wetSheen)}
-					/>
-					<GUI.Toggle
-						id="ink-wash-vignette"
-						label="Vignette"
-						checked={config.vignette}
-						onChange={(vignette) => setInkWashValue(setConfig, "vignette", vignette)}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Ink Wash controls"} dials={[
+				{ label: "Playback", config: {}, children: [
+					dial.action(config.playing ? "Pause" : "Play", () => setInkWashValue(setConfig, "playing", !config.playing)),
+					{ label: "Replay", config: { type: "action" }, action: () => engineRef.current?.replay() },
+					{ label: "Fix", config: { type: "action" }, action: () => engineRef.current?.fix() },
+					{ label: "Clear", config: { type: "action" }, action: () => engineRef.current?.clear() },
+					{ label: "Save", config: { type: "action" }, action: () => engineRef.current?.savePNG() },
+					dial.select({ label: "Preset", value: presetId, options: INK_WASH_PRESET_OPTIONS, onChange: applyPreset }),
+					dial.select({ label: "Quality", value: config.quality, options: INK_WASH_QUALITY_OPTIONS, onChange: (quality) => setInkWashValue(setConfig, "quality", quality) }),
+					dial.toggle({ label: "Interactive", checked: config.interactive, onChange: (interactive) => setInkWashValue(setConfig, "interactive", interactive) }),
+				] },
+				dial.folder("Drawing", [
+					dial.select({ label: "Mode", value: config.mode, options: INK_WASH_MODE_OPTIONS, onChange: (mode) => setInkWashValue(setConfig, "mode", mode) }),
+					dial.color({ label: "Ink hue", value: config.inkColor, defaultValue: "#16161e", onChange: (inkColor) => setInkWashValue(setConfig, "inkColor", inkColor) }),
+					dial.slider({ label: "Size", value: config.size, defaultValue: presetConfig(presetId).size, ...INK_WASH_CONTROL_RANGES.size, onChange: (size) => setInkWashValue(setConfig, "size", size) }),
+					dial.slider({ label: "Brush ink", value: config.brushInk, defaultValue: presetConfig(presetId).brushInk, ...INK_WASH_CONTROL_RANGES.brushInk, onChange: (brushInk) => setInkWashValue(setConfig, "brushInk", brushInk) }),
+				]),
+				dial.folder("Simulation", [
+					dial.slider({ label: "Flow", value: config.flow, defaultValue: presetConfig(presetId).flow, ...INK_WASH_CONTROL_RANGES.flow, onChange: (flow) => setInkWashValue(setConfig, "flow", flow) }),
+					dial.slider({ label: "Bleed", value: config.bleed, defaultValue: presetConfig(presetId).bleed, ...INK_WASH_CONTROL_RANGES.bleed, onChange: (bleed) => setInkWashValue(setConfig, "bleed", bleed) }),
+					dial.slider({ label: "Dry", value: config.dry, defaultValue: presetConfig(presetId).dry, ...INK_WASH_CONTROL_RANGES.dry, onChange: (dry) => setInkWashValue(setConfig, "dry", dry) }),
+					dial.slider({ label: "Color split", value: config.color, defaultValue: presetConfig(presetId).color, ...INK_WASH_CONTROL_RANGES.color, onChange: (color) => setInkWashValue(setConfig, "color", color) }),
+				]),
+				dial.folder("Display", [
+					dial.select({ label: "View", value: config.view, options: INK_WASH_VIEW_OPTIONS, onChange: (view) => setInkWashValue(setConfig, "view", view) }),
+					dial.slider({ label: "Ink strength", value: config.inkStrength, defaultValue: presetConfig(presetId).inkStrength, ...INK_WASH_CONTROL_RANGES.inkStrength, onChange: (inkStrength) => setInkWashValue(setConfig, "inkStrength", inkStrength) }),
+					dial.slider({ label: "Edges", value: config.edgeStrength, defaultValue: presetConfig(presetId).edgeStrength, ...INK_WASH_CONTROL_RANGES.edgeStrength, onChange: (edgeStrength) => setInkWashValue(setConfig, "edgeStrength", edgeStrength) }),
+					dial.slider({ label: "Grain", value: config.grainStrength, defaultValue: presetConfig(presetId).grainStrength, ...INK_WASH_CONTROL_RANGES.grainStrength, onChange: (grainStrength) => setInkWashValue(setConfig, "grainStrength", grainStrength) }),
+					dial.toggle({ label: "Paper", checked: config.paper, onChange: (paper) => setInkWashValue(setConfig, "paper", paper) }),
+					dial.toggle({ label: "Wet sheen", checked: config.wetSheen, onChange: (wetSheen) => setInkWashValue(setConfig, "wetSheen", wetSheen) }),
+					dial.toggle({ label: "Vignette", checked: config.vignette, onChange: (vignette) => setInkWashValue(setConfig, "vignette", vignette) }),
+				]),
+			]} />
 		</div>
 	);
 }

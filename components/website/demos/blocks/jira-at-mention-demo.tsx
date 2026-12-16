@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
+import { useLayoutEffect, useRef, useState } from "react";
 import { DEFAULT_MENTION_FLIGHT_OPTIONS, useSessionMentionFlight, type MentionFlightOptions, type MentionFlightRequest, type MentionFlightSettlement } from "@/components/blocks/jira-at-mention";
 import { AgentAvatarVisual } from "@/components/ui-custom/agent-avatar-visual";
 import { RovoGeneration } from "@/components/ui-custom/rovo-generation";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
-import { GUI } from "@/components/utils/gui";
 import { motionDuration } from "@/lib/motion";
 import "@/components/ui-custom/rich-text-editor/rich-text-editor.css";
 
@@ -18,7 +19,6 @@ function MentionChip() {
 }
 
 export default function JiraAtMentionDemo() {
-	const id = useId();
 	const bodyRef = useRef<HTMLDivElement>(null);
 	const sourceRef = useRef<HTMLSpanElement>(null);
 	const replyRef = useRef<HTMLDivElement>(null);
@@ -82,23 +82,23 @@ export default function JiraAtMentionDemo() {
 					<Button className="mt-4" onClick={replay} type="button">Replay animation</Button>
 				</div>
 			</div>
-			<GUI.Panel title="Animation and effect" values={{ ...options, traceEnabled, traceDuration, traceColor }} onPlay={replay}>
-				<GUI.Section title="Mention flight" borderTop={false}>
-					<GUI.Control id={`${id}-duration`} label="Duration" value={options.durationMs} defaultValue={DEFAULT_MENTION_FLIGHT_OPTIONS.durationMs} min={100} max={2000} step={10} unit="ms" onChange={(value) => updateOption("durationMs", value)} valueKeys="durationMs" />
-					<GUI.Control id={`${id}-arc`} label="Arc" value={options.arc} defaultValue={DEFAULT_MENTION_FLIGHT_OPTIONS.arc} min={0} max={0.5} step={0.01} onChange={(value) => updateOption("arc", value)} valueKeys="arc" />
-					<GUI.Control id={`${id}-lift`} label="Lift scale" value={options.lift} defaultValue={DEFAULT_MENTION_FLIGHT_OPTIONS.lift} min={0} max={0.5} step={0.01} onChange={(value) => updateOption("lift", value)} valueKeys="lift" />
-					<GUI.Control id={`${id}-overshoot`} label="Overshoot" value={options.overshoot} defaultValue={DEFAULT_MENTION_FLIGHT_OPTIONS.overshoot} min={0} max={0.3} step={0.01} onChange={(value) => updateOption("overshoot", value)} valueKeys="overshoot" />
-					<GUI.Toggle id={`${id}-shadow`} label="Flight shadow" checked={options.shadow} onChange={(value) => updateOption("shadow", value)} valueKeys="shadow" />
-				</GUI.Section>
-				<GUI.Section title="Reply highlight">
-					<GUI.Toggle id={`${id}-trace`} label="Highlight" checked={traceEnabled} onChange={setTraceEnabled} valueKeys="traceEnabled" />
-					{traceEnabled ? <>
-						<GUI.Control id={`${id}-trace-start`} label="Start during flight" value={options.traceOffset} defaultValue={DEFAULT_MENTION_FLIGHT_OPTIONS.traceOffset} min={0} max={0.95} step={0.01} onChange={(value) => updateOption("traceOffset", value)} valueKeys="traceOffset" />
-						<GUI.Control id={`${id}-trace-duration`} label="Duration" value={traceDuration} defaultValue={TRACE_DURATION} min={0.1} max={3} step={0.1} unit="s" onChange={setTraceDuration} valueKeys="traceDuration" />
-						<GUI.ColorInput id={`${id}-trace-color`} label="Color" value={traceColor} defaultValue={TRACE_COLOR} onChange={setTraceColor} valueKeys="traceColor" />
-					</> : null}
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Animation and effect"} dials={[
+				dial.folder("Mention flight", [
+					dial.slider({ label: "Duration", value: options.durationMs, defaultValue: DEFAULT_MENTION_FLIGHT_OPTIONS.durationMs, min: 100, max: 2000, step: 10, onChange: (value) => updateOption("durationMs", value) }),
+					dial.slider({ label: "Arc", value: options.arc, defaultValue: DEFAULT_MENTION_FLIGHT_OPTIONS.arc, min: 0, max: 0.5, step: 0.01, onChange: (value) => updateOption("arc", value) }),
+					dial.slider({ label: "Lift scale", value: options.lift, defaultValue: DEFAULT_MENTION_FLIGHT_OPTIONS.lift, min: 0, max: 0.5, step: 0.01, onChange: (value) => updateOption("lift", value) }),
+					dial.slider({ label: "Overshoot", value: options.overshoot, defaultValue: DEFAULT_MENTION_FLIGHT_OPTIONS.overshoot, min: 0, max: 0.3, step: 0.01, onChange: (value) => updateOption("overshoot", value) }),
+					dial.toggle({ label: "Flight shadow", checked: options.shadow, onChange: (value) => updateOption("shadow", value) }),
+				]),
+				dial.folder("Reply highlight", [
+					dial.toggle({ label: "Highlight", checked: traceEnabled, onChange: setTraceEnabled }),
+					traceEnabled ? [
+						dial.slider({ label: "Start during flight", value: options.traceOffset, defaultValue: DEFAULT_MENTION_FLIGHT_OPTIONS.traceOffset, min: 0, max: 0.95, step: 0.01, onChange: (value) => updateOption("traceOffset", value) }),
+						dial.slider({ label: "Duration", value: traceDuration, defaultValue: TRACE_DURATION, min: 0.1, max: 3, step: 0.1, onChange: setTraceDuration }),
+						dial.color({ label: "Color", value: traceColor, defaultValue: TRACE_COLOR, onChange: setTraceColor }),
+					] : null,
+				]),
+			]} replay={replay} />
 		</div>
 	);
 }

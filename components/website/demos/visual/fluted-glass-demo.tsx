@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
 
-import { GUI } from "@/components/utils/gui";
+import { useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import FlutedGlass from "./shaders/fluted-glass";
@@ -19,10 +20,6 @@ export default function FlutedGlassDemo() {
 	const [blurSize, setBlurSize] = useState(0);
 	const [frostAmount, setFrostAmount] = useState(0);
 
-	const config = useMemo(
-		() => ({ lensMode: Number(lensMode), fluteShape: Number(fluteShape), shapeFrequency, fluteCount, flutePower, distortion, dispersion, blurSize, frostAmount }),
-		[lensMode, fluteShape, shapeFrequency, fluteCount, flutePower, distortion, dispersion, blurSize, frostAmount],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -43,110 +40,30 @@ export default function FlutedGlassDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<GUI.ImageInput
-					id="fg-image"
-					label="Image"
-					value={imageSrc}
-					onChange={setImageSrc}
-				/>
-				<GUI.Select
-					id="fg-lens"
-					label="Lens Mode"
-					value={lensMode}
-					options={[
+			<ControlledDialKit title={"Shader controls"} dials={[
+				dial.image({ label: "Image", value: imageSrc, onChange: setImageSrc }),
+				dial.select({ label: "Lens Mode", value: lensMode, options: [
 						{ value: "0", label: "Curved" },
 						{ value: "1", label: "Cosine" },
-					]}
-					onChange={setLensMode}
-				/>
-				<GUI.Select
-					id="fg-shape"
-					label="Flute Shape"
-					value={fluteShape}
-					options={[
+					], onChange: setLensMode }),
+				dial.select({ label: "Flute Shape", value: fluteShape, options: [
 						{ value: "0", label: "Bars" },
 						{ value: "1", label: "Waves" },
 						{ value: "2", label: "Zigzag" },
 						{ value: "3", label: "Seigaiha" },
-					]}
-					onChange={setFluteShape}
-				/>
-				{Number(fluteShape) !== 0 ? (
-					<GUI.Control
-						id="fg-freq"
-						label="Frequency"
-						value={shapeFrequency}
-						defaultValue={1}
-						min={0.5}
-						max={3}
-						step={0.5}
-						onChange={setShapeFrequency}
-					/>
-				) : null}
-				<GUI.Control
-					id="fg-size"
-					label="Size"
-					value={fluteCount}
-					defaultValue={16}
-					min={4}
-					max={60}
-					step={1}
-					onChange={setFluteCount}
-				/>
-				{Number(lensMode) === 0 ? (
-					<GUI.Control
-						id="fg-curvature"
-						label="Curvature"
-						value={flutePower}
-						defaultValue={1.4}
-						min={0.5}
-						max={6}
-						step={0.1}
-						onChange={setFlutePower}
-					/>
-				) : null}
-				<GUI.Control
-					id="fg-distortion"
-					label="Distortion"
-					value={distortion}
-					defaultValue={0.11}
-					min={0}
-					max={0.3}
-					step={0.001}
-					onChange={setDistortion}
-				/>
-				<GUI.Control
-					id="fg-dispersion"
-					label="Dispersion"
-					value={dispersion}
-					defaultValue={1.54}
-					min={0}
-					max={2}
-					step={0.01}
-					onChange={setDispersion}
-				/>
-				<GUI.Control
-					id="fg-blur"
-					label="Blur"
-					value={blurSize}
-					defaultValue={0}
-					min={0}
-					max={100}
-					step={1}
-					onChange={setBlurSize}
-				/>
-				<GUI.Control
-					id="fg-frost"
-					label="Frost"
-					value={frostAmount}
-					defaultValue={0}
-					min={0}
-					max={100}
-					step={1}
-					onChange={setFrostAmount}
-				/>
-			</GUI.Panel>
+					], onChange: setFluteShape }),
+				Number(fluteShape) !== 0 ? (
+					dial.slider({ label: "Frequency", value: shapeFrequency, defaultValue: 1, min: 0.5, max: 3, step: 0.5, onChange: setShapeFrequency })
+				) : null,
+				dial.slider({ label: "Size", value: fluteCount, defaultValue: 16, min: 4, max: 60, step: 1, onChange: setFluteCount }),
+				Number(lensMode) === 0 ? (
+					dial.slider({ label: "Curvature", value: flutePower, defaultValue: 1.4, min: 0.5, max: 6, step: 0.1, onChange: setFlutePower })
+				) : null,
+				dial.slider({ label: "Distortion", value: distortion, defaultValue: 0.11, min: 0, max: 0.3, step: 0.001, onChange: setDistortion }),
+				dial.slider({ label: "Dispersion", value: dispersion, defaultValue: 1.54, min: 0, max: 2, step: 0.01, onChange: setDispersion }),
+				dial.slider({ label: "Blur", value: blurSize, defaultValue: 0, min: 0, max: 100, step: 1, onChange: setBlurSize }),
+				dial.slider({ label: "Frost", value: frostAmount, defaultValue: 0, min: 0, max: 100, step: 1, onChange: setFrostAmount }),
+			]} />
 		</div>
 	);
 }

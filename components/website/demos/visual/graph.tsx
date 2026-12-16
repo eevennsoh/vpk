@@ -1,5 +1,7 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import ChevronRightIcon from "@atlaskit/icon/core/chevron-right";
 import CrossIcon from "@atlaskit/icon/core/cross";
@@ -38,7 +40,6 @@ import type {
 	VaultNodeKind,
 } from "@/components/arts/personal-graph/lib/personal-graph-types";
 import { Button } from "@/components/ui/button";
-import { GUI } from "@/components/utils/gui";
 import {
 	ROVO_GRAPH_COLORS,
 	ROVO_GRAPH_DEFAULT_PARAMS,
@@ -509,51 +510,14 @@ function GraphControls({
 	}
 
 	return (
-		<GUI.Panel
-			title="Graph controls"
-			values={{
-				...params,
-				graphInteractionEnabled: interactionSettings.enabled,
-				graphInteractionFlowBoost: interactionSettings.flowBoost,
-				graphInteractionIntensity: interactionSettings.intensity,
-				graphInteractionNodeSoundCooldownMs: interactionSettings.nodeSoundCooldownMs,
-				graphInteractionNodeSoundEnabled: interactionSettings.nodeSoundEnabled,
-				graphInteractionNodeSoundVolume: interactionSettings.nodeSoundVolume,
-				graphInteractionRayEmphasis: interactionSettings.rayEmphasis,
-				raySoundCooldownMs: raySoundSettings.cooldownMs,
-				raySoundEnabled: raySoundSettings.enabled,
-				raySoundPitchSpread: raySoundSettings.pitchSpread,
-				raySoundVolume: raySoundSettings.volume,
-			}}
-		>
-			<GUI.Section borderTop={false} title="Layout">
-				<GUI.Select
-					id="graph-layout-shape"
-					label="Shape"
-					value={params.layoutShape}
-					options={LAYOUT_SHAPE_OPTIONS}
-					onChange={(nextShape) => updateParam("layoutShape", nextShape)}
-					valueKeys="layoutShape"
-				/>
-			</GUI.Section>
-
-			{NEURAL_GRAPH_PARAM_SECTIONS.map((section) => (
-				<GUI.Section
-					borderTop={true}
-					key={section.id}
-					title={section.label}
-				>
-					{section.params.map((definition) => {
+		<ControlledDialKit title={"Graph controls"} dials={[
+			dial.folder("Layout", [dial.select({ label: "Shape", value: params.layoutShape, options: LAYOUT_SHAPE_OPTIONS, onChange: (nextShape) => updateParam("layoutShape", nextShape) })]),
+			NEURAL_GRAPH_PARAM_SECTIONS.map((section) => (
+				dial.folder(section.label, [section.params.map((definition) => {
 						if (definition.kind === "boolean") {
 							const value = params[definition.key];
 							return (
-								<GUI.Toggle
-									checked={value}
-									id={`graph-${definition.key}`}
-									key={definition.key}
-									label={definition.label}
-									onChange={(nextValue) => updateParam(definition.key, nextValue)}
-								/>
+								dial.toggle({ checked: value, label: definition.label, onChange: (nextValue) => updateParam(definition.key, nextValue) })
 							);
 						}
 
@@ -561,231 +525,42 @@ function GraphControls({
 							const value = params[definition.key];
 							const defaultValue = defaultParams[definition.key];
 							return (
-								<GUI.Select
-									id={`graph-${definition.key}`}
-									key={definition.key}
-									label={definition.label}
-									description={definition.description}
-									value={getGraphColorSelectValue(value, defaultValue)}
-									defaultValue={getGraphColorSelectValue(defaultValue, defaultValue)}
-									options={GRAPH_COLOR_SELECT_OPTIONS}
-									valueKeys={definition.key}
-									onChange={(nextColor) => updateParam(definition.key, nextColor)}
-								/>
+								dial.select({ label: definition.label, value: getGraphColorSelectValue(value, defaultValue), defaultValue: getGraphColorSelectValue(defaultValue, defaultValue), options: GRAPH_COLOR_SELECT_OPTIONS, onChange: (nextColor) => updateParam(definition.key, nextColor) })
 							);
 						}
 
 						const value = params[definition.key];
 						const defaultValue = defaultParams[definition.key];
 						return (
-							<GUI.Control
-								defaultValue={defaultValue}
-								id={`graph-${definition.key}`}
-								key={definition.key}
-								label={definition.label}
-								max={definition.max}
-								min={definition.min}
-								onChange={(nextValue) => updateParam(definition.key, nextValue)}
-								step={definition.step}
-								unit={definition.unit}
-								value={value}
-							/>
+							dial.slider({ defaultValue: defaultValue, label: definition.label, max: definition.max, min: definition.min, onChange: (nextValue) => updateParam(definition.key, nextValue), step: definition.step, value: value })
 						);
-					})}
-				</GUI.Section>
-			))}
-
-			<GUI.Section borderTop title="Interaction">
-				<GUI.Toggle
-					checked={interactionSettings.enabled}
-					id="graph-interaction-enabled"
-					label="Interaction enabled"
-					onChange={(nextEnabled) => updateInteractionSettings({ enabled: nextEnabled })}
-					valueKeys="graphInteractionEnabled"
-				/>
-				<GUI.Control
-					defaultValue={defaultInteractionSettings.intensity}
-					id="graph-interaction-intensity"
-					label="Interaction intensity"
-					max={1.5}
-					min={0}
-					onChange={(nextIntensity) => updateInteractionSettings({ intensity: nextIntensity })}
-					step={0.01}
-					value={interactionSettings.intensity}
-					valueKeys="graphInteractionIntensity"
-				/>
-				<GUI.Control
-					defaultValue={defaultInteractionSettings.flowBoost}
-					id="graph-interaction-flow-boost"
-					label="Flow boost"
-					max={1.5}
-					min={0}
-					onChange={(nextFlowBoost) => updateInteractionSettings({ flowBoost: nextFlowBoost })}
-					step={0.01}
-					value={interactionSettings.flowBoost}
-					valueKeys="graphInteractionFlowBoost"
-				/>
-				<GUI.Control
-					defaultValue={defaultInteractionSettings.rayEmphasis}
-					id="graph-interaction-ray-emphasis"
-					label="Ray emphasis"
-					max={1.5}
-					min={0}
-					onChange={(nextRayEmphasis) => updateInteractionSettings({ rayEmphasis: nextRayEmphasis })}
-					step={0.01}
-					value={interactionSettings.rayEmphasis}
-					valueKeys="graphInteractionRayEmphasis"
-				/>
-				<GUI.Toggle
-					checked={interactionSettings.nodeSoundEnabled}
-					id="graph-node-sound-enabled"
-					label="Node sound enabled"
-					onChange={(nextEnabled) => updateInteractionSettings({ nodeSoundEnabled: nextEnabled })}
-					valueKeys="graphInteractionNodeSoundEnabled"
-				/>
-				<GUI.Control
-					defaultValue={defaultInteractionSettings.nodeSoundVolume}
-					id="graph-node-sound-volume"
-					label="Node volume"
-					max={1}
-					min={0}
-					onChange={(nextVolume) => updateInteractionSettings({ nodeSoundVolume: nextVolume })}
-					step={0.01}
-					value={interactionSettings.nodeSoundVolume}
-					valueKeys="graphInteractionNodeSoundVolume"
-				/>
-				<GUI.Control
-					defaultValue={defaultInteractionSettings.nodeSoundCooldownMs}
-					id="graph-node-sound-cooldown"
-					label="Node cooldown"
-					max={240}
-					min={0}
-					onChange={(nextCooldown) => updateInteractionSettings({ nodeSoundCooldownMs: nextCooldown })}
-					step={5}
-					unit="ms"
-					value={interactionSettings.nodeSoundCooldownMs}
-					valueKeys="graphInteractionNodeSoundCooldownMs"
-				/>
-			</GUI.Section>
-
-			<GUI.Section borderTop title="Ray sound">
-				<GUI.Toggle
-					checked={raySoundSettings.enabled}
-					id="graph-ray-sound-enabled"
-					label="Sound enabled"
-					onChange={(nextEnabled) => updateRaySoundSettings({ enabled: nextEnabled })}
-					valueKeys="raySoundEnabled"
-				/>
-				<GUI.Control
-					defaultValue={defaultRaySoundSettings.volume}
-					id="graph-ray-sound-volume"
-					label="Volume"
-					max={1}
-					min={0}
-					onChange={(nextVolume) => updateRaySoundSettings({ volume: nextVolume })}
-					step={0.01}
-					value={raySoundSettings.volume}
-					valueKeys="raySoundVolume"
-				/>
-				<GUI.Control
-					defaultValue={defaultRaySoundSettings.cooldownMs}
-					id="graph-ray-sound-cooldown"
-					label="Cooldown"
-					max={240}
-					min={0}
-					onChange={(nextCooldown) => updateRaySoundSettings({ cooldownMs: nextCooldown })}
-					step={5}
-					unit="ms"
-					value={raySoundSettings.cooldownMs}
-					valueKeys="raySoundCooldownMs"
-				/>
-				<GUI.Control
-					defaultValue={defaultRaySoundSettings.pitchSpread}
-					id="graph-ray-sound-pitch-spread"
-					label="Pitch spread"
-					max={36}
-					min={0}
-					onChange={(nextPitchSpread) => updateRaySoundSettings({ pitchSpread: nextPitchSpread })}
-					step={1}
-					unit="st"
-					value={raySoundSettings.pitchSpread}
-					valueKeys="raySoundPitchSpread"
-				/>
-			</GUI.Section>
-
-			<GUI.Section borderTop title="Node type colors">
-				<GUI.Select
-					id="graph-color-synthesis"
-					label="Synthesis"
-					description="Distilled outputs (graph, knowledge cards, playbooks)"
-					value={getGraphColorSelectValue(params.colorSynthesis, defaultParams.colorSynthesis)}
-					defaultValue={getGraphColorSelectValue(defaultParams.colorSynthesis, defaultParams.colorSynthesis)}
-					options={GRAPH_COLOR_SELECT_OPTIONS}
-					valueKeys="colorSynthesis"
-					onChange={(nextColor) => updateParam("colorSynthesis", nextColor)}
-				/>
-				<GUI.Select
-					id="graph-color-concept"
-					label="Concept"
-					description="Ideas and abstractions (chat, search, decisions)"
-					value={getGraphColorSelectValue(params.colorConcept, defaultParams.colorConcept)}
-					defaultValue={getGraphColorSelectValue(defaultParams.colorConcept, defaultParams.colorConcept)}
-					options={GRAPH_COLOR_SELECT_OPTIONS}
-					valueKeys="colorConcept"
-					onChange={(nextColor) => updateParam("colorConcept", nextColor)}
-				/>
-				<GUI.Select
-					id="graph-color-source"
-					label="Source"
-					description="External feeders (Jira, Confluence, signals)"
-					value={getGraphColorSelectValue(params.colorSource, defaultParams.colorSource)}
-					defaultValue={getGraphColorSelectValue(defaultParams.colorSource, defaultParams.colorSource)}
-					options={GRAPH_COLOR_SELECT_OPTIONS}
-					valueKeys="colorSource"
-					onChange={(nextColor) => updateParam("colorSource", nextColor)}
-				/>
-				<GUI.Select
-					id="graph-color-entity"
-					label="Entity"
-					description="Owners, goals, and named things"
-					value={getGraphColorSelectValue(params.colorEntity, defaultParams.colorEntity)}
-					defaultValue={getGraphColorSelectValue(defaultParams.colorEntity, defaultParams.colorEntity)}
-					options={GRAPH_COLOR_SELECT_OPTIONS}
-					valueKeys="colorEntity"
-					onChange={(nextColor) => updateParam("colorEntity", nextColor)}
-				/>
-				<GUI.Select
-					id="graph-color-raw"
-					label="Raw"
-					description="Unprocessed material (insights, incidents)"
-					value={getGraphColorSelectValue(params.colorRaw, defaultParams.colorRaw)}
-					defaultValue={getGraphColorSelectValue(defaultParams.colorRaw, defaultParams.colorRaw)}
-					options={GRAPH_COLOR_SELECT_OPTIONS}
-					valueKeys="colorRaw"
-					onChange={(nextColor) => updateParam("colorRaw", nextColor)}
-				/>
-				<GUI.Select
-					id="graph-node-color"
-					label="Idle"
-					description="Default node fill before hover or selection reveals type colors"
-					value={getGraphColorSelectValue(params.nodeColor, defaultParams.nodeColor)}
-					defaultValue={getGraphColorSelectValue(defaultParams.nodeColor, defaultParams.nodeColor)}
-					options={GRAPH_COLOR_SELECT_OPTIONS}
-					valueKeys="nodeColor"
-					onChange={(nextColor) => updateParam("nodeColor", nextColor)}
-				/>
-			</GUI.Section>
-
-			<GUI.Section borderTop title="Node style">
-				<GUI.Select
-					id="graph-node-shape"
-					label="Node shape"
-					value={params.nodeShape}
-					options={NODE_SHAPE_OPTIONS}
-					onChange={(nextShape) => updateParam("nodeShape", nextShape)}
-				/>
-			</GUI.Section>
-		</GUI.Panel>
+					})])
+			)),
+			dial.folder("Interaction", [
+				dial.toggle({ checked: interactionSettings.enabled, label: "Interaction enabled", onChange: (nextEnabled) => updateInteractionSettings({ enabled: nextEnabled }) }),
+				dial.slider({ defaultValue: defaultInteractionSettings.intensity, label: "Interaction intensity", max: 1.5, min: 0, onChange: (nextIntensity) => updateInteractionSettings({ intensity: nextIntensity }), step: 0.01, value: interactionSettings.intensity }),
+				dial.slider({ defaultValue: defaultInteractionSettings.flowBoost, label: "Flow boost", max: 1.5, min: 0, onChange: (nextFlowBoost) => updateInteractionSettings({ flowBoost: nextFlowBoost }), step: 0.01, value: interactionSettings.flowBoost }),
+				dial.slider({ defaultValue: defaultInteractionSettings.rayEmphasis, label: "Ray emphasis", max: 1.5, min: 0, onChange: (nextRayEmphasis) => updateInteractionSettings({ rayEmphasis: nextRayEmphasis }), step: 0.01, value: interactionSettings.rayEmphasis }),
+				dial.toggle({ checked: interactionSettings.nodeSoundEnabled, label: "Node sound enabled", onChange: (nextEnabled) => updateInteractionSettings({ nodeSoundEnabled: nextEnabled }) }),
+				dial.slider({ defaultValue: defaultInteractionSettings.nodeSoundVolume, label: "Node volume", max: 1, min: 0, onChange: (nextVolume) => updateInteractionSettings({ nodeSoundVolume: nextVolume }), step: 0.01, value: interactionSettings.nodeSoundVolume }),
+				dial.slider({ defaultValue: defaultInteractionSettings.nodeSoundCooldownMs, label: "Node cooldown", max: 240, min: 0, onChange: (nextCooldown) => updateInteractionSettings({ nodeSoundCooldownMs: nextCooldown }), step: 5, value: interactionSettings.nodeSoundCooldownMs }),
+			]),
+			dial.folder("Ray sound", [
+				dial.toggle({ checked: raySoundSettings.enabled, label: "Sound enabled", onChange: (nextEnabled) => updateRaySoundSettings({ enabled: nextEnabled }) }),
+				dial.slider({ defaultValue: defaultRaySoundSettings.volume, label: "Volume", max: 1, min: 0, onChange: (nextVolume) => updateRaySoundSettings({ volume: nextVolume }), step: 0.01, value: raySoundSettings.volume }),
+				dial.slider({ defaultValue: defaultRaySoundSettings.cooldownMs, label: "Cooldown", max: 240, min: 0, onChange: (nextCooldown) => updateRaySoundSettings({ cooldownMs: nextCooldown }), step: 5, value: raySoundSettings.cooldownMs }),
+				dial.slider({ defaultValue: defaultRaySoundSettings.pitchSpread, label: "Pitch spread", max: 36, min: 0, onChange: (nextPitchSpread) => updateRaySoundSettings({ pitchSpread: nextPitchSpread }), step: 1, value: raySoundSettings.pitchSpread }),
+			]),
+			dial.folder("Node type colors", [
+				dial.select({ label: "Synthesis", value: getGraphColorSelectValue(params.colorSynthesis, defaultParams.colorSynthesis), defaultValue: getGraphColorSelectValue(defaultParams.colorSynthesis, defaultParams.colorSynthesis), options: GRAPH_COLOR_SELECT_OPTIONS, onChange: (nextColor) => updateParam("colorSynthesis", nextColor) }),
+				dial.select({ label: "Concept", value: getGraphColorSelectValue(params.colorConcept, defaultParams.colorConcept), defaultValue: getGraphColorSelectValue(defaultParams.colorConcept, defaultParams.colorConcept), options: GRAPH_COLOR_SELECT_OPTIONS, onChange: (nextColor) => updateParam("colorConcept", nextColor) }),
+				dial.select({ label: "Source", value: getGraphColorSelectValue(params.colorSource, defaultParams.colorSource), defaultValue: getGraphColorSelectValue(defaultParams.colorSource, defaultParams.colorSource), options: GRAPH_COLOR_SELECT_OPTIONS, onChange: (nextColor) => updateParam("colorSource", nextColor) }),
+				dial.select({ label: "Entity", value: getGraphColorSelectValue(params.colorEntity, defaultParams.colorEntity), defaultValue: getGraphColorSelectValue(defaultParams.colorEntity, defaultParams.colorEntity), options: GRAPH_COLOR_SELECT_OPTIONS, onChange: (nextColor) => updateParam("colorEntity", nextColor) }),
+				dial.select({ label: "Raw", value: getGraphColorSelectValue(params.colorRaw, defaultParams.colorRaw), defaultValue: getGraphColorSelectValue(defaultParams.colorRaw, defaultParams.colorRaw), options: GRAPH_COLOR_SELECT_OPTIONS, onChange: (nextColor) => updateParam("colorRaw", nextColor) }),
+				dial.select({ label: "Idle", value: getGraphColorSelectValue(params.nodeColor, defaultParams.nodeColor), defaultValue: getGraphColorSelectValue(defaultParams.nodeColor, defaultParams.nodeColor), options: GRAPH_COLOR_SELECT_OPTIONS, onChange: (nextColor) => updateParam("nodeColor", nextColor) }),
+			]),
+			dial.folder("Node style", [dial.select({ label: "Node shape", value: params.nodeShape, options: NODE_SHAPE_OPTIONS, onChange: (nextShape) => updateParam("nodeShape", nextShape) })]),
+		]} />
 	);
 }
 

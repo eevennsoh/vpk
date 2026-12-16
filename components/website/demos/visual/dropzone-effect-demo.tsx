@@ -1,5 +1,7 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useState } from "react";
 
 import {
@@ -7,7 +9,6 @@ import {
 	DropzoneEffect,
 	type DropzoneTuning,
 } from "@/components/visual/dropzone-effect";
-import { GUI } from "@/components/utils/gui";
 
 /**
  * Every control is a live uniform or a cheap rebuild, so the panel doubles as
@@ -126,30 +127,12 @@ export default function DropzoneEffectDemo() {
 			</div>
 
 			<div className="w-full max-w-5xl">
-				<GUI.Panel title="Dropzone effect" values={{ ...tuning, paused }}>
-					<GUI.Toggle
-						id="dropzone-paused"
-						label="Paused"
-						description="Freezes the river on its current frame."
-						checked={paused}
-						onChange={setPaused}
-					/>
-					{CONTROLS.map((control) => (
-						<GUI.Control
-							key={control.key}
-							id={`dropzone-${control.key}`}
-							label={control.label}
-							description={control.description}
-							value={tuning[control.key]}
-							defaultValue={DROPZONE_TUNING_DEFAULTS[control.key]}
-							min={control.min}
-							max={control.max}
-							step={control.step}
-							unit={control.unit}
-							onChange={set(control.key)}
-						/>
-					))}
-					</GUI.Panel>
+				<ControlledDialKit title={"Dropzone effect"} dials={[
+					dial.toggle({ label: "Paused", checked: paused, onChange: setPaused }),
+					CONTROLS.map((control) => (
+						dial.slider({ label: control.label, value: tuning[control.key], defaultValue: DROPZONE_TUNING_DEFAULTS[control.key], min: control.min, max: control.max, step: control.step, onChange: set(control.key) })
+					)),
+				]} />
 			</div>
 		</div>
 	);

@@ -4,10 +4,10 @@ const path = require("node:path");
 const test = require("node:test");
 const { readWebsiteRegistrySource } = require(process.cwd() + "/components/website/registry/test-source.cjs");
 const { readDetailCategorySource } = require(process.cwd() + "/app/data/details/test-source.cjs");
+const { renderComponent } = require("../../../../scripts/lib/render-component");
 
 const ROOT = path.join(__dirname, "../../../..");
 const RIPPLE_SOURCE = fs.readFileSync(path.join(__dirname, "shaders/ripple.tsx"), "utf8");
-const DEMO_SOURCE = fs.readFileSync(path.join(__dirname, "ripple-demo.tsx"), "utf8");
 const REGISTRY_SOURCE = readWebsiteRegistrySource();
 const COMPONENTS_SOURCE = fs.readFileSync(path.join(ROOT, "app/data/component-manifest.ts"), "utf8");
 const MANIFEST_SOURCE = fs.readFileSync(path.join(ROOT, "app/data/component-manifest.ts"), "utf8");
@@ -28,43 +28,26 @@ test("Ripple is registered as a visual shader component", () => {
 	assert.match(NAV_UTILS_SOURCE, /"shaders-framer": \[[^\]]*"ripple"/u);
 });
 
-test("Ripple demo exposes every Framer reference control", () => {
-	for (const expected of [
-		"DEFAULT_RADIUS",
-		"DEFAULT_FADE",
-		"DEFAULT_SOFTNESS",
-		"DEFAULT_STRENGTH",
-		"DEFAULT_DECAY",
-		"DEFAULT_DISPLACE",
-		"DEFAULT_DISPERSION",
-		"DEFAULT_CLICK",
-		"DEFAULT_SPEED",
-		"label=\"Image\"",
-		"label=\"Radius\"",
-		"label=\"Fade\"",
-		"label=\"Softness\"",
-		"label=\"Strength\"",
-		"label=\"Decay\"",
-		"label=\"Displace\"",
-		"label=\"Dispersion\"",
-		"label=\"Click\"",
-		"label=\"Speed\"",
-		"<GUI.ImageInput",
-		"<GUI.Toggle",
-		"placeholder=\"Default public image\"",
-	]) {
-		assert.ok(DEMO_SOURCE.includes(expected), expected);
-	}
-
-	for (const oldControl of [
-		"label=\"Size\"",
-		"label=\"Time\"",
-		"label=\"Delay\"",
-		"label=\"Stroke\"",
-		"label=\"Color\"",
-	]) {
-		assert.ok(!DEMO_SOURCE.includes(oldControl), oldControl);
-	}
+test("Ripple exposes the reference controls through the native panel", async () => {
+	const view = await renderComponent({
+		entry: path.join(__dirname, "ripple-demo.tsx"),
+		mocks: {
+			"@/components/utils/theme-wrapper": 'export const useTheme = () => ({ actualTheme: "light" });',
+			"@/components/website/demos/visual/shaders/ripple": 'export default function Ripple(props) { return <output>{JSON.stringify(props)}</output>; }',
+		},
+	});
+	const props = () => JSON.parse(view.container.querySelector("output").textContent);
+	assert.deepEqual(props(), { radius: 0.1, fade: 0.25, softness: 0.5, strength: 0.5, decay: 0.5, displace: 0.03, dispersion: 0, click: true, speed: 1 });
+	assert.deepEqual(view.getAllByRole("slider").map((slider) => slider.getAttribute("aria-label")).sort(), ["Click Speed", "Decay", "Dispersion", "Displace", "Fade", "Radius", "Softness", "Strength"]);
+	assert.ok(view.getByRole("button", { name: /^Choose image/u }));
+	const speed = view.getByRole("slider", { name: "Click Speed" });
+	await view.press(speed, "ArrowRight");
+	await view.click(view.getByRole("radio", { name: "Off" }));
+	assert.equal(props().click, false);
+	assert.equal(props().speed, 1.01);
+	await view.click(view.getByRole("radio", { name: "On" }));
+	assert.equal(props().click, true);
+	assert.equal(props().speed, 1.01);
 });
 
 test("Ripple is an interactive image shader", () => {

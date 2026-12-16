@@ -1,8 +1,9 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { lazy, Suspense, useMemo, useState } from "react";
 
-import { GUI } from "@/components/utils/gui";
 import { cn } from "@/lib/utils";
 import {
 	PEEL_TUNING_DEFAULTS,
@@ -153,38 +154,20 @@ export default function PeelDemo() {
 			</div>
 
 			<div className="w-full">
-				<GUI.Panel title="Peel" values={object === "illustration" ? { ...tuning, finish, object } : { object }}>
-					<GUI.SegmentedControl id="peel-object" label="Object" value={object} options={[{ value: "illustration", label: "Illustration" }, { value: "agent-session", label: "Agent session" }]} onChange={setObject} />
-					{object === "illustration" ? <>
-					<GUI.SegmentedControl
-						id="peel-finish"
-						label="Finish"
-						description="Print coating. Each preset retunes the film, gloss mask and grain."
-						value={finish}
-						options={FINISH_OPTIONS}
-						onChange={(next) => {
+				<ControlledDialKit title={"Peel"} dials={[
+					dial.select({ label: "Object", value: object, options: [{ value: "illustration", label: "Illustration" }, { value: "agent-session", label: "Agent session" }], onChange: setObject }),
+					object === "illustration" ? [
+						dial.select({ label: "Finish", value: finish, options: FINISH_OPTIONS, onChange: (next) => {
 							setFinish(next);
 							// Overrides were dialled against the old preset, so
 							// carrying them over would mask the new one.
 							setOverrides({});
-						}}
-					/>
-					{CONTROLS.map((control) => (
-						<GUI.Control
-							key={control.key}
-							id={`peel-${control.key}`}
-							label={control.label}
-							description={control.description}
-							value={tuning[control.key]}
-							defaultValue={PEEL_TUNING_DEFAULTS[control.key]}
-							min={control.min}
-							max={control.max}
-							step={control.step}
-							onChange={set(control.key)}
-						/>
-					))}
-					</> : null}
-				</GUI.Panel>
+						} }),
+						CONTROLS.map((control) => (
+						dial.slider({ label: control.label, value: tuning[control.key], defaultValue: PEEL_TUNING_DEFAULTS[control.key], min: control.min, max: control.max, step: control.step, onChange: set(control.key) })
+					)),
+					] : null,
+				]} />
 			</div>
 		</div>
 	);

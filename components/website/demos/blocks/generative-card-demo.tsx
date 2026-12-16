@@ -1,5 +1,7 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import CalendarIcon from "@atlaskit/icon/core/calendar";
@@ -17,7 +19,6 @@ import { Button } from "@/components/ui/button";
 import { ConfluenceLogo } from "@/components/ui/logo";
 import { LogoThirdParty } from "@/components/ui/logo-third-party";
 import { Tile } from "@/components/ui/tile";
-import { GUI } from "@/components/utils/gui";
 import { cn } from "@/lib/utils";
 
 const INNER_GLOW_STYLE_ID = "gen-card-inner-glow-keyframes";
@@ -515,292 +516,51 @@ export function GenerativeCardDemoAnimated() {
 					</GenerativeCardInnerGlowShell>
 				</div>
 				<div className="w-full rounded-lg bg-surface p-4 sm:p-5 lg:p-6">
-					<GUI.Panel title="Animation controls" values={animationValues} onPlay={handleRetry}>
-					<GUI.Toggle
-						id="distortion"
-						label="Distortion"
-						description="WebGL bulge + fringe entrance animation."
-						checked={distortion}
-						onChange={setDistortion}
-						valueKeys="distortion"
-					/>
-					{distortion ? (
-						<>
-							<GUI.Toggle
-								id="distortion-tint"
-								label="Distortion tint"
-								description="Apply a color tint inside the moving distortion band."
-								checked={distortionTintEnabled}
-								onChange={setDistortionTintEnabled}
-								valueKeys="distortionTintEnabled"
-							/>
-							{distortionTintEnabled ? (
-								<>
-									<GUI.Toggle
-										id="distortion-tint-gradient"
-										label="Use 4-color gradient"
-										description="Blend all 4 Rovo colors inside the distortion band."
-										checked={distortionTintGradient}
-										onChange={setDistortionTintGradient}
-										valueKeys="distortionTintMode"
-									/>
-									{distortionTintGradient ? null : (
-									<GUI.Control
-										id="distortion-tint-preset"
-										label="Tint color preset"
-										description="0=Blue, 1=Orange, 2=Purple, 3=Green (Rovo colors)."
-										value={clampedTintPresetIndex}
-										defaultValue={DEFAULT_DISTORTION_TINT_PRESET_INDEX}
-										min={0}
-										max={DISTORTION_TINT_PRESETS.length - 1}
-										step={1}
-										onChange={(next) => {
+					<ControlledDialKit title={"Animation controls"} dials={[
+						dial.toggle({ label: "Distortion", checked: distortion, onChange: setDistortion }),
+						distortion ? (
+						[
+							dial.toggle({ label: "Distortion tint", checked: distortionTintEnabled, onChange: setDistortionTintEnabled }),
+							distortionTintEnabled ? (
+								[
+									dial.toggle({ label: "Use 4-color gradient", checked: distortionTintGradient, onChange: setDistortionTintGradient }),
+									distortionTintGradient ? null : (
+									dial.slider({ label: "Tint color preset", value: clampedTintPresetIndex, defaultValue: DEFAULT_DISTORTION_TINT_PRESET_INDEX, min: 0, max: DISTORTION_TINT_PRESETS.length - 1, step: 1, onChange: (next) => {
 											setDistortionTintPreset(Math.round(next));
-										}}
-										valueKeys={["distortionTintPreset", "distortionTintColor"]}
-									/>
-									)}
-									<GUI.Control
-										id="distortion-tint-strength"
-										label="Tint strength"
-										description="Opacity strength of the distortion tint blend."
-										value={distortionTintStrength}
-										defaultValue={DEFAULT_DISTORTION_TINT_STRENGTH}
-										min={0}
-										max={1}
-										step={0.01}
-										onChange={setDistortionTintStrength}
-										valueKeys="distortionTintStrength"
-									/>
-								</>
-							) : null}
-							<GUI.Control
-								id="anim-duration"
-								label="Duration"
-								description="How long the full top-to-bottom pass takes."
-								value={durationMs}
-								defaultValue={2000}
-								min={100}
-								max={3000}
-								step={10}
-								unit="ms"
-								onChange={setDurationMs}
-								valueKeys="animateDuration"
-							/>
-							<GUI.Control
-								id="anim-distortion"
-								label="Distortion scale"
-								description="Maximum displacement strength inside the moving band."
-								value={distortionScale}
-								defaultValue={100}
-								min={-300}
-								max={300}
-								step={1}
-								onChange={setDistortionScale}
-								valueKeys="animateDistortionScale"
-							/>
-							<GUI.Control
-								id="anim-blur"
-								label="Blur"
-								description="Peak blur amount blended into the distortion band."
-								value={blur}
-								defaultValue={8}
-								min={0}
-								max={12}
-								step={0.05}
-								onChange={setBlur}
-								valueKeys="animateBlur"
-							/>
-							<GUI.Control
-								id="anim-radius"
-								label="Radius"
-								description="Band thickness relative to card height."
-								value={radius}
-								defaultValue={0.4}
-								min={0.02}
-								max={0.8}
-								step={0.01}
-								onChange={setRadius}
-								valueKeys="animateRadius"
-							/>
-							<GUI.Control
-								id="anim-edge-safe-x"
-								label="Edge to edge"
-								description="Horizontal side fade. 0 = full edge-to-edge; increase if side artifacts appear."
-								value={edgeSafeX}
-								defaultValue={DEFAULT_DISTORTION_EDGE_SAFE_X}
-								min={0}
-								max={0.08}
-								step={0.001}
-								onChange={setEdgeSafeX}
-								valueKeys="animateEdgeSafeX"
-							/>
-							<GUI.Control
-								id="anim-speed"
-								label="Speed"
-								description="Sweep velocity multiplier from top to bottom."
-								value={speed}
-								defaultValue={1.35}
-								min={-3}
-								max={3}
-								step={0.05}
-								onChange={setSpeed}
-								valueKeys="animateSpeed"
-							/>
-							<GUI.Control
-								id="anim-scale-smoothing"
-								label="Scale smoothing"
-								description="How quickly distortion strength catches up to target values."
-								value={scaleSmoothing}
-								defaultValue={0.5}
-								min={0.01}
-								max={1}
-								step={0.01}
-								onChange={setScaleSmoothing}
-								valueKeys="animateScaleSmoothing"
-							/>
-							<GUI.Control
-								id="anim-sweep-smoothing"
-								label="Sweep smoothing"
-								description="How quickly the band position tracks its target path."
-								value={sweepSmoothing}
-								defaultValue={0.5}
-								min={0.01}
-								max={1}
-								step={0.01}
-								onChange={setSweepSmoothing}
-								valueKeys="animateSweepSmoothing"
-							/>
-						</>
-					) : null}
-					<GUI.Toggle
-						id="border-trace"
-						label="Border trace"
-						description="Gradient comet tracing the card perimeter."
-						checked={borderTrace}
-						onChange={setBorderTrace}
-						valueKeys="borderEffect"
-					/>
-					{borderTrace ? (
-						<>
-							<GUI.Control
-								id="border-duration"
-								label="Trace duration"
-								description="Full cycle duration for the border trace animation."
-								value={borderDuration}
-								defaultValue={2400}
-								min={500}
-								max={5000}
-								step={50}
-								unit="ms"
-								onChange={setBorderDuration}
-								valueKeys="borderEffectDuration"
-							/>
-							<GUI.Control
-								id="border-arc-width"
-								label="Arc width"
-								description="Angular width of the visible trace arc in degrees."
-								value={arcWidth}
-								defaultValue={90}
-								min={30}
-								max={180}
-								step={1}
-								unit="°"
-								onChange={setArcWidth}
-								valueKeys="borderEffectArcWidth"
-							/>
-						</>
-					) : null}
-					<GUI.Toggle
-						id="inner-glow"
-						label="Inner glow"
-						description="Contained rotating conic inner edge glow using Rovo colors."
-						checked={innerGlow}
-						onChange={setInnerGlow}
-						valueKeys="innerGlow"
-					/>
-					{innerGlow ? (
-						<>
-							<GUI.Control
-								id="inner-glow-duration"
-								label="Glow duration"
-								description="One-shot spin + fade duration for the inner glow."
-								value={innerGlowDuration}
-								defaultValue={DEFAULT_INNER_GLOW_DURATION_MS}
-								min={500}
-								max={6000}
-								step={50}
-								unit="ms"
-								onChange={setInnerGlowDuration}
-								valueKeys="innerGlowDuration"
-							/>
-							<GUI.Control
-								id="inner-glow-spread"
-								label="Glow spread"
-								description="How far the blurred ring expands into the card edge."
-								value={innerGlowSpread}
-								defaultValue={DEFAULT_INNER_GLOW_SPREAD}
-								min={2}
-								max={20}
-								step={0.5}
-								unit="px"
-								onChange={setInnerGlowSpread}
-								valueKeys="innerGlowSpread"
-							/>
-							<GUI.Control
-								id="inner-glow-thickness"
-								label="Glow thickness"
-								description="Border-image thickness for the glow ring."
-								value={innerGlowThickness}
-								defaultValue={DEFAULT_INNER_GLOW_THICKNESS}
-								min={2}
-								max={20}
-								step={0.5}
-								unit="px"
-								onChange={setInnerGlowThickness}
-								valueKeys="innerGlowThickness"
-							/>
-							<GUI.Control
-								id="inner-glow-softness"
-								label="Glow softness"
-								description="Blur amount for soft bloom around the inner edge."
-								value={innerGlowSoftness}
-								defaultValue={DEFAULT_INNER_GLOW_SOFTNESS}
-								min={1}
-								max={20}
-								step={0.25}
-								unit="px"
-								onChange={setInnerGlowSoftness}
-								valueKeys="innerGlowSoftness"
-							/>
-							<GUI.Control
-								id="inner-glow-saturation"
-								label="Glow saturation"
-								description="Color saturation for the Rovo conic glow."
-								value={innerGlowSaturation}
-								defaultValue={DEFAULT_INNER_GLOW_SATURATION}
-								min={100}
-								max={320}
-								step={5}
-								unit="%"
-								onChange={setInnerGlowSaturation}
-								valueKeys="innerGlowSaturation"
-							/>
-							<GUI.Control
-								id="inner-glow-intensity"
-								label="Glow intensity"
-								description="Peak opacity of the one-shot glow pulse."
-								value={innerGlowIntensity}
-								defaultValue={DEFAULT_INNER_GLOW_INTENSITY}
-								min={0.1}
-								max={1}
-								step={0.01}
-								onChange={setInnerGlowIntensity}
-								valueKeys="innerGlowIntensity"
-							/>
-						</>
-					) : null}
-					</GUI.Panel>
+										} })
+									),
+									dial.slider({ label: "Tint strength", value: distortionTintStrength, defaultValue: DEFAULT_DISTORTION_TINT_STRENGTH, min: 0, max: 1, step: 0.01, onChange: setDistortionTintStrength }),
+								]
+							) : null,
+							dial.slider({ label: "Duration", value: durationMs, defaultValue: 2000, min: 100, max: 3000, step: 10, onChange: setDurationMs }),
+							dial.slider({ label: "Distortion scale", value: distortionScale, defaultValue: 100, min: -300, max: 300, step: 1, onChange: setDistortionScale }),
+							dial.slider({ label: "Blur", value: blur, defaultValue: 8, min: 0, max: 12, step: 0.05, onChange: setBlur }),
+							dial.slider({ label: "Radius", value: radius, defaultValue: 0.4, min: 0.02, max: 0.8, step: 0.01, onChange: setRadius }),
+							dial.slider({ label: "Edge to edge", value: edgeSafeX, defaultValue: DEFAULT_DISTORTION_EDGE_SAFE_X, min: 0, max: 0.08, step: 0.001, onChange: setEdgeSafeX }),
+							dial.slider({ label: "Speed", value: speed, defaultValue: 1.35, min: -3, max: 3, step: 0.05, onChange: setSpeed }),
+							dial.slider({ label: "Scale smoothing", value: scaleSmoothing, defaultValue: 0.5, min: 0.01, max: 1, step: 0.01, onChange: setScaleSmoothing }),
+							dial.slider({ label: "Sweep smoothing", value: sweepSmoothing, defaultValue: 0.5, min: 0.01, max: 1, step: 0.01, onChange: setSweepSmoothing }),
+						]
+					) : null,
+						dial.toggle({ label: "Border trace", checked: borderTrace, onChange: setBorderTrace }),
+						borderTrace ? (
+						[
+							dial.slider({ label: "Trace duration", value: borderDuration, defaultValue: 2400, min: 500, max: 5000, step: 50, onChange: setBorderDuration }),
+							dial.slider({ label: "Arc width", value: arcWidth, defaultValue: 90, min: 30, max: 180, step: 1, onChange: setArcWidth }),
+						]
+					) : null,
+						dial.toggle({ label: "Inner glow", checked: innerGlow, onChange: setInnerGlow }),
+						innerGlow ? (
+						[
+							dial.slider({ label: "Glow duration", value: innerGlowDuration, defaultValue: DEFAULT_INNER_GLOW_DURATION_MS, min: 500, max: 6000, step: 50, onChange: setInnerGlowDuration }),
+							dial.slider({ label: "Glow spread", value: innerGlowSpread, defaultValue: DEFAULT_INNER_GLOW_SPREAD, min: 2, max: 20, step: 0.5, onChange: setInnerGlowSpread }),
+							dial.slider({ label: "Glow thickness", value: innerGlowThickness, defaultValue: DEFAULT_INNER_GLOW_THICKNESS, min: 2, max: 20, step: 0.5, onChange: setInnerGlowThickness }),
+							dial.slider({ label: "Glow softness", value: innerGlowSoftness, defaultValue: DEFAULT_INNER_GLOW_SOFTNESS, min: 1, max: 20, step: 0.25, onChange: setInnerGlowSoftness }),
+							dial.slider({ label: "Glow saturation", value: innerGlowSaturation, defaultValue: DEFAULT_INNER_GLOW_SATURATION, min: 100, max: 320, step: 5, onChange: setInnerGlowSaturation }),
+							dial.slider({ label: "Glow intensity", value: innerGlowIntensity, defaultValue: DEFAULT_INNER_GLOW_INTENSITY, min: 0.1, max: 1, step: 0.01, onChange: setInnerGlowIntensity }),
+						]
+					) : null,
+					]} replay={handleRetry} />
 				</div>
 			</div>
 		</div>

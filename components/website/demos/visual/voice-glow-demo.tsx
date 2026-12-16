@@ -1,8 +1,9 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { GUI } from "@/components/utils/gui";
 import { useTheme } from "@/components/utils/theme-wrapper";
 import VoiceGlow, { type MicrophoneState, type VoiceBeamProps, type VoiceBeamType } from "@/components/visual/voice-glow";
 import { getVoiceGlowStatus, resolveVoiceGlowNumbers, VOICE_GLOW_DEFAULTS, type VoiceGlowConfig } from "@/components/visual/voice-glow/data";
@@ -71,10 +72,10 @@ export default function VoiceGlowDemo() {
 			<p className="text-sm text-text-subtle" role="status">
 				{getVoiceGlowStatus(mic, simulateVoice)}
 			</p>
-			<GUI.Panel title="Voice Glow controls" values={{ ...defaults, ...config, colors, bandColors }}>
-				<VoiceGlowControls config={config} defaults={defaults} update={update} simulateVoice={simulateVoice} onSimulateVoiceChange={changeSimulation} />
-				{config.look === "dots" || config.look === "lines" ? null : <VoiceGlowColors colors={colors} setColors={setColors} bandColors={bandColors} setBandColors={setBandColors} palette={config.colorVariant} theme={theme} />}
-			</GUI.Panel>
+			<ControlledDialKit title={"Voice Glow controls"} dials={[
+				VoiceGlowControls({ config: config, defaults: defaults, update: update, simulateVoice: simulateVoice, onSimulateVoiceChange: changeSimulation }),
+				config.look === "dots" || config.look === "lines" ? null : VoiceGlowColors({ colors: colors, setColors: setColors, bandColors: bandColors, setBandColors: setBandColors, palette: config.colorVariant, theme: theme }),
+			]} />
 		</div>
 	);
 }

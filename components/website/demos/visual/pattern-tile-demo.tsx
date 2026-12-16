@@ -1,8 +1,9 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useMemo, useState } from "react";
 
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 
 import PatternTile, {
@@ -117,39 +118,6 @@ export default function PatternTileDemo() {
 		],
 	);
 
-	const config = useMemo(
-		() => ({
-			patternType,
-			front,
-			back,
-			scale,
-			stroke: isGrid ? stroke : undefined,
-			opacity,
-			blendMode,
-			fill,
-			position,
-			shouldAnimate,
-			direction,
-			diagonal,
-			duration,
-		}),
-		[
-			patternType,
-			front,
-			back,
-			scale,
-			stroke,
-			isGrid,
-			opacity,
-			blendMode,
-			fill,
-			position,
-			shouldAnimate,
-			direction,
-			diagonal,
-			duration,
-		],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -174,230 +142,49 @@ export default function PatternTileDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Pattern controls" values={config}>
-				<GUI.Select
-					id="pattern-type"
-					label="Type"
-					description="The background pattern style."
-					value={patternType}
-					options={PATTERN_TYPES}
-					onChange={(next) => setPatternType(next as PatternType)}
-				/>
-				<GUI.ColorInput
-					id="pattern-front"
-					label="Front"
-					value={front}
-					defaultValue={DEFAULT_FRONT}
-					onChange={setFront}
-				/>
-				<GUI.ColorInput
-					id="pattern-back"
-					label="Back"
-					value={backColor}
-					defaultValue={DEFAULT_BACK}
-					onChange={setBackColor}
-					disabled={backTransparent}
-				/>
-				<GUI.Toggle
-					id="pattern-back-transparent"
-					label="Transparent back"
-					description="Use a transparent background."
-					checked={backTransparent}
-					onChange={setBackTransparent}
-				/>
-				<GUI.Control
-					id="pattern-scale"
-					label="Scale"
-					description="Size multiplier for the pattern tiles."
-					value={scale}
-					defaultValue={DEFAULT_SCALE}
-					min={1}
-					max={100}
-					step={1}
-					unit="px"
-					onChange={setScale}
-				/>
-				{isGrid ? (
-					<GUI.Section title="Grid stroke">
-						<GUI.Select
-							id="pattern-stroke-style"
-							label="Style"
-							description="Switch between solid and dashed grid strokes."
-							value={strokeStyle}
-							options={STROKE_STYLE_TYPES}
-							onChange={(next) => setStrokeStyle(next as PatternStrokeStyle)}
-						/>
-						<GUI.Control
-							id="pattern-stroke-width"
-							label="Width"
-							description="Stroke width for each grid line."
-							value={strokeWidth}
-							defaultValue={DEFAULT_STROKE_WIDTH}
-							min={0.5}
-							max={12}
-							step={0.5}
-							unit="px"
-							onChange={setStrokeWidth}
-						/>
-						{strokeStyle === "dashed" ? (
-							<>
-								<GUI.Control
-									id="pattern-stroke-dash"
-									label="Dash"
-									description="Dash segment length used when no custom dash array is set."
-									value={strokeDash}
-									defaultValue={DEFAULT_STROKE_DASH}
-									min={1}
-									max={80}
-									step={1}
-									unit="px"
-									onChange={setStrokeDash}
-								/>
-								<GUI.Control
-									id="pattern-stroke-gap"
-									label="Gap"
-									description="Gap length used when no custom dash array is set."
-									value={strokeGap}
-									defaultValue={DEFAULT_STROKE_GAP}
-									min={1}
-									max={80}
-									step={1}
-									unit="px"
-									onChange={setStrokeGap}
-								/>
-								<GUI.TextInput
-									id="pattern-stroke-dash-array"
-									label="Dash array"
-									description="Optional CSS stroke-dasharray value, such as 12 4 2 4."
-									placeholder="dash gap ..."
-									value={strokeDashArray}
-									onChange={setStrokeDashArray}
-								/>
-								<GUI.Control
-									id="pattern-stroke-dash-offset"
-									label="Dash offset"
-									description="CSS stroke-dashoffset for shifting the dash pattern."
-									value={strokeDashOffset}
-									defaultValue={DEFAULT_STROKE_DASH_OFFSET}
-									min={0}
-									max={80}
-									step={1}
-									unit="px"
-									onChange={setStrokeDashOffset}
-								/>
-							</>
-						) : null}
-						<GUI.Select
-							id="pattern-stroke-line-cap"
-							label="Line cap"
-							description="CSS stroke-linecap for dash ends."
-							value={strokeLineCap}
-							options={STROKE_LINE_CAP_TYPES}
-							onChange={(next) => setStrokeLineCap(next as PatternStrokeLineCap)}
-						/>
-						<GUI.Select
-							id="pattern-stroke-line-join"
-							label="Line join"
-							description="CSS stroke-linejoin for grid intersections."
-							value={strokeLineJoin}
-							options={STROKE_LINE_JOIN_TYPES}
-							onChange={(next) => setStrokeLineJoin(next as PatternStrokeLineJoin)}
-						/>
-						<GUI.Control
-							id="pattern-stroke-miter-limit"
-							label="Miter limit"
-							description="CSS stroke-miterlimit used when line join is miter."
-							value={strokeMiterLimit}
-							defaultValue={DEFAULT_STROKE_MITER_LIMIT}
-							min={1}
-							max={20}
-							step={1}
-							onChange={setStrokeMiterLimit}
-						/>
-					</GUI.Section>
-				) : null}
-				<GUI.Control
-					id="pattern-opacity"
-					label="Opacity"
-					description="Pattern opacity."
-					value={opacity}
-					defaultValue={DEFAULT_OPACITY}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setOpacity}
-				/>
-				<GUI.Select
-					id="pattern-blend-mode"
-					label="Blend"
-					description="Background blend mode."
-					value={blendMode}
-					options={BLEND_MODE_TYPES}
-					onChange={(next) => setBlendMode(next as PatternBlendMode)}
-				/>
-				<GUI.Select
-					id="pattern-fill"
-					label="Fill"
-					description="How the pattern image fills the container."
-					value={fill}
-					options={FILL_TYPES}
-					onChange={(next) => setFill(next as PatternFill)}
-				/>
-				<GUI.Select
-					id="pattern-position"
-					label="Position"
-					description="Image position within the container."
-					value={position}
-					options={POSITION_TYPES}
-					onChange={(next) => setPosition(next as PatternPosition)}
-				/>
-				{canAnimate && isTile ? (
-					<>
-						<GUI.Toggle
-							id="pattern-animate"
-							label="Animate"
-							description="Enable looping background animation."
-							checked={shouldAnimate}
-							onChange={setShouldAnimate}
-						/>
-						{shouldAnimate ? (
-							<>
-								{isWiggle ? (
-									<GUI.Select
-										id="pattern-diagonal"
-										label="Direction"
-										description="Diagonal animation direction."
-										value={String(diagonal)}
-										options={DIAGONAL_OPTIONS}
-										onChange={(next) => setDiagonal(next === "true")}
-									/>
+			<ControlledDialKit title={"Pattern controls"} dials={[
+				dial.select({ label: "Type", value: patternType, options: PATTERN_TYPES, onChange: (next) => setPatternType(next as PatternType) }),
+				dial.color({ label: "Front", value: front, defaultValue: DEFAULT_FRONT, onChange: setFront }),
+				dial.color({ label: "Back", value: backColor, defaultValue: DEFAULT_BACK, onChange: setBackColor, disabled: backTransparent }),
+				dial.toggle({ label: "Transparent back", checked: backTransparent, onChange: setBackTransparent }),
+				dial.slider({ label: "Scale", value: scale, defaultValue: DEFAULT_SCALE, min: 1, max: 100, step: 1, onChange: setScale }),
+				isGrid ? (
+					dial.folder("Grid stroke", [
+						dial.select({ label: "Style", value: strokeStyle, options: STROKE_STYLE_TYPES, onChange: (next) => setStrokeStyle(next as PatternStrokeStyle) }),
+						dial.slider({ label: "Width", value: strokeWidth, defaultValue: DEFAULT_STROKE_WIDTH, min: 0.5, max: 12, step: 0.5, onChange: setStrokeWidth }),
+						strokeStyle === "dashed" ? (
+							[
+								dial.slider({ label: "Dash", value: strokeDash, defaultValue: DEFAULT_STROKE_DASH, min: 1, max: 80, step: 1, onChange: setStrokeDash }),
+								dial.slider({ label: "Gap", value: strokeGap, defaultValue: DEFAULT_STROKE_GAP, min: 1, max: 80, step: 1, onChange: setStrokeGap }),
+								dial.text({ label: "Dash array", placeholder: "dash gap ...", value: strokeDashArray, onChange: setStrokeDashArray }),
+								dial.slider({ label: "Dash offset", value: strokeDashOffset, defaultValue: DEFAULT_STROKE_DASH_OFFSET, min: 0, max: 80, step: 1, onChange: setStrokeDashOffset }),
+							]
+						) : null,
+						dial.select({ label: "Line cap", value: strokeLineCap, options: STROKE_LINE_CAP_TYPES, onChange: (next) => setStrokeLineCap(next as PatternStrokeLineCap) }),
+						dial.select({ label: "Line join", value: strokeLineJoin, options: STROKE_LINE_JOIN_TYPES, onChange: (next) => setStrokeLineJoin(next as PatternStrokeLineJoin) }),
+						dial.slider({ label: "Miter limit", value: strokeMiterLimit, defaultValue: DEFAULT_STROKE_MITER_LIMIT, min: 1, max: 20, step: 1, onChange: setStrokeMiterLimit }),
+					])
+				) : null,
+				dial.slider({ label: "Opacity", value: opacity, defaultValue: DEFAULT_OPACITY, min: 0, max: 1, step: 0.01, onChange: setOpacity }),
+				dial.select({ label: "Blend", value: blendMode, options: BLEND_MODE_TYPES, onChange: (next) => setBlendMode(next as PatternBlendMode) }),
+				dial.select({ label: "Fill", value: fill, options: FILL_TYPES, onChange: (next) => setFill(next as PatternFill) }),
+				dial.select({ label: "Position", value: position, options: POSITION_TYPES, onChange: (next) => setPosition(next as PatternPosition) }),
+				canAnimate && isTile ? (
+					[
+						dial.toggle({ label: "Animate", checked: shouldAnimate, onChange: setShouldAnimate }),
+						shouldAnimate ? (
+							[
+								isWiggle ? (
+									dial.select({ label: "Direction", value: String(diagonal), options: DIAGONAL_OPTIONS, onChange: (next) => setDiagonal(next === "true") })
 								) : (
-									<GUI.Select
-										id="pattern-direction"
-										label="Direction"
-										description="Animation scroll direction."
-										value={direction}
-										options={DIRECTION_OPTIONS}
-										onChange={(next) => setDirection(next as PatternDirection)}
-									/>
-								)}
-								<GUI.Control
-									id="pattern-duration"
-									label="Duration"
-									description="Animation loop duration in seconds."
-									value={duration}
-									defaultValue={DEFAULT_DURATION}
-									min={0.1}
-									max={50}
-									step={0.1}
-									unit="s"
-									onChange={setDuration}
-								/>
-							</>
-						) : null}
-					</>
-				) : null}
-			</GUI.Panel>
+									dial.select({ label: "Direction", value: direction, options: DIRECTION_OPTIONS, onChange: (next) => setDirection(next as PatternDirection) })
+								),
+								dial.slider({ label: "Duration", value: duration, defaultValue: DEFAULT_DURATION, min: 0.1, max: 50, step: 0.1, onChange: setDuration }),
+							]
+						) : null,
+					]
+				) : null,
+			]} />
 		</div>
 	);
 }

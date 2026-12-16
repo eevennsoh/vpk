@@ -1,12 +1,13 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useMemo, useState } from "react";
 import RefreshIcon from "@atlaskit/icon/core/refresh";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { AnimatedRovo, type AnimatedRovoPreset, type AnimatedRovoShapeTransition } from "@/components/ui-custom/animated-rovo";
-import { GUI } from "@/components/utils/gui";
 
 const PRESET_OPTIONS = [
 	{
@@ -62,21 +63,6 @@ export default function AnimatedRovoDemo() {
 		[type, duration, ease, bounce],
 	);
 
-	const config = useMemo(
-		() => ({
-			size,
-			preset,
-			...(preset === "full-cycle" ? { cycleDurationS } : {}),
-			...(preset === "custom"
-				? {
-						streaming,
-						...(streaming ? {} : { fullSpinProbability, danceDistancePercent }),
-						transition,
-					}
-				: {}),
-		}),
-		[size, preset, cycleDurationS, streaming, fullSpinProbability, danceDistancePercent, transition],
-	);
 
 	return (
 		<div className="grid h-full w-full gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch">
@@ -103,123 +89,31 @@ export default function AnimatedRovoDemo() {
 				</Button>
 			</div>
 			<div className="pt-6 pr-6">
-				<GUI.Panel title="Animated Rovo controls" values={config}>
-					<GUI.Select
-						id="rovo-preset"
-						label="Preset"
-						description="Choose the baked Rovo color-cycle animation."
-						value={preset}
-						defaultValue="full-cycle"
-						options={PRESET_OPTIONS}
-						onChange={setPreset}
-					/>
-					<GUI.Control
-						id="rovo-size"
-						label="Size"
-						description="Width and height of the logo in pixels."
-						value={size}
-						defaultValue={64}
-						min={16}
-						max={192}
-						step={1}
-						unit="px"
-						onChange={setSize}
-					/>
-					{preset === "full-cycle" ? (
-						<GUI.Control
-							id="rovo-cycle-duration"
-							label="Full cycle duration"
-							description="Optional full-cycle duration override."
-							value={cycleDurationS}
-							defaultValue={2.5}
-							min={0.6}
-							max={5}
-							step={0.1}
-							unit="s"
-							onChange={setCycleDurationS}
-						/>
-					) : null}
-					{preset === "custom" ? (
-						<>
-							<GUI.Toggle
-								id="rovo-streaming"
-								label="Streaming"
-								description="Settles outer pendulum animations while the inner wheel keeps rotating."
-								checked={streaming}
-								onChange={setStreaming}
-							/>
-							{!streaming ? (
-								<>
-									<GUI.Control
-										id="rovo-full-spin-probability"
-										label="Full spin probability"
-										description="Chance that the next sporadic spin is a full 360-degree rotation."
-										value={fullSpinProbability}
-										defaultValue={0.35}
-										min={0}
-										max={1}
-										step={0.01}
-										onChange={setFullSpinProbability}
-									/>
-									<GUI.Control
-										id="rovo-dance-distance-percent"
-										label="Dance distance"
-										description="How far the logo dances vertically from its origin as a percentage of size."
-										value={danceDistancePercent}
-										defaultValue={8}
-										min={0}
-										max={100}
-										step={1}
-										unit="%"
-										onChange={setDanceDistancePercent}
-									/>
-								</>
-							) : null}
-							<GUI.Select
-								id="rovo-type"
-								label="Transition type"
-								description="Animation interpolation method for the original inner color wheel."
-								value={type}
-								options={TYPE_OPTIONS}
-								onChange={setType}
-							/>
-							<GUI.Control
-								id="rovo-duration"
-								label="Duration"
-								description="Visual duration per 360-degree wheel rotation in seconds."
-								value={duration}
-								defaultValue={2}
-								min={0.3}
-								max={6}
-								step={0.1}
-								unit="s"
-								onChange={setDuration}
-							/>
-							{type === "tween" ? (
-								<GUI.Select
-									id="rovo-ease"
-									label="Ease"
-									description="Easing function applied to each wheel rotation step."
-									value={ease}
-									options={EASE_OPTIONS}
-									onChange={setEase}
-								/>
+				<ControlledDialKit title={"Animated Rovo controls"} dials={[
+					dial.select({ label: "Preset", value: preset, defaultValue: "full-cycle", options: PRESET_OPTIONS, onChange: setPreset }),
+					dial.slider({ label: "Size", value: size, defaultValue: 64, min: 16, max: 192, step: 1, onChange: setSize }),
+					preset === "full-cycle" ? (
+						dial.slider({ label: "Full cycle duration", value: cycleDurationS, defaultValue: 2.5, min: 0.6, max: 5, step: 0.1, onChange: setCycleDurationS })
+					) : null,
+					preset === "custom" ? (
+						[
+							dial.toggle({ label: "Streaming", checked: streaming, onChange: setStreaming }),
+							!streaming ? (
+								[
+									dial.slider({ label: "Full spin probability", value: fullSpinProbability, defaultValue: 0.35, min: 0, max: 1, step: 0.01, onChange: setFullSpinProbability }),
+									dial.slider({ label: "Dance distance", value: danceDistancePercent, defaultValue: 8, min: 0, max: 100, step: 1, onChange: setDanceDistancePercent }),
+								]
+							) : null,
+							dial.select({ label: "Transition type", value: type, options: TYPE_OPTIONS, onChange: setType }),
+							dial.slider({ label: "Duration", value: duration, defaultValue: 2, min: 0.3, max: 6, step: 0.1, onChange: setDuration }),
+							type === "tween" ? (
+								dial.select({ label: "Ease", value: ease, options: EASE_OPTIONS, onChange: setEase })
 							) : (
-								<GUI.Control
-									id="rovo-bounce"
-									label="Bounce"
-									description="Spring bounce factor (0 = no bounce, 1 = max bounce)."
-									value={bounce}
-									defaultValue={0.3}
-									min={0}
-									max={1}
-									step={0.01}
-									onChange={setBounce}
-								/>
-							)}
-						</>
-					) : null}
-				</GUI.Panel>
+								dial.slider({ label: "Bounce", value: bounce, defaultValue: 0.3, min: 0, max: 1, step: 0.01, onChange: setBounce })
+							),
+						]
+					) : null,
+				]} />
 			</div>
 		</div>
 	);

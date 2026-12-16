@@ -506,13 +506,6 @@
 			"type": "eslint-disable"
 		},
 		{
-			"filePath": "components/utils/gui-components.tsx",
-			"occurrence": 1,
-			"reason": "existing baseline",
-			"text": "// eslint-disable-next-line react-hooks/exhaustive-deps",
-			"type": "eslint-disable"
-		},
-		{
 			"filePath": "components/visual/ink-wash/index.tsx",
 			"occurrence": 1,
 			"reason": "existing baseline",

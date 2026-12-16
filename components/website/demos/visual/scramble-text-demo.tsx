@@ -1,12 +1,11 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useEffect, useMemo, useState } from "react";
 import { stagger } from "motion/react";
 import { ScrambleText } from "motion-plus/react";
-import RefreshIcon from "@atlaskit/icon/core/refresh";
 
-import { Button } from "@/components/ui/button";
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
@@ -191,17 +190,6 @@ function PlaygroundScene() {
 		setCharsetKey(matched ?? "custom");
 	};
 
-	const config = useMemo(
-		() => ({
-			text,
-			active,
-			duration: perpetual ? "Infinity" : duration,
-			delay: staggerEnabled ? `stagger(${staggerStep}, { from: '${staggerFrom}' })` : delaySec,
-			interval: intervalSec,
-			chars: charsetKey === "custom" ? `"${charsValue}"` : charsetKey,
-		}),
-		[text, active, duration, perpetual, delaySec, staggerEnabled, staggerStep, staggerFrom, intervalSec, charsetKey, charsValue],
-	);
 
 	const replay = () => setReplayKey((k) => k + 1);
 
@@ -221,123 +209,35 @@ function PlaygroundScene() {
 				</ScrambleText>
 			</ScramblePreviewTile>
 
-			<GUI.Panel title="Playground controls" values={config}>
-				<GUI.Section title="Text" borderTop={false}>
-					<GUI.TextInput
-						id="scramble-playground-text"
-						label="children"
-						value={text}
-						onChange={setText}
-						placeholder="Scramble me!"
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Playback">
-					<GUI.Toggle
-						id="scramble-playground-active"
-						label="active"
-						description="When false, snaps to the final text. Drives the hover pattern."
-						checked={active}
-						onChange={setActive}
-					/>
-					<Button onClick={replay} variant="default" className="w-full">
-						<RefreshIcon label="" size="small" />
-						<span>Play again</span>
-					</Button>
-				</GUI.Section>
-
-				<GUI.Section title="Timing">
-					<GUI.Toggle
-						id="scramble-playground-perpetual"
-						label="duration: Infinity"
-						description="Scramble perpetually until active becomes false (the hover pattern)."
-						checked={perpetual}
-						onChange={setPerpetual}
-					/>
-					{!perpetual ? (
-						<GUI.Control
-							id="scramble-playground-duration"
-							label="duration (s)"
-							value={duration}
-							defaultValue={1}
-							min={0.1}
-							max={5}
-							step={0.1}
-							onChange={setDuration}
-						/>
-					) : null}
-					<GUI.Control
-						id="scramble-playground-interval"
-						label="interval (s)"
-						value={intervalSec}
-						defaultValue={0.05}
-						min={0.01}
-						max={0.5}
-						step={0.01}
-						onChange={setIntervalSec}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Delay & stagger">
-					<GUI.Toggle
-						id="scramble-playground-stagger"
-						label="use stagger() for delay"
-						description="When off, delay is a constant; when on, delay = stagger(step, { from }) per character."
-						checked={staggerEnabled}
-						onChange={setStaggerEnabled}
-					/>
-					{staggerEnabled ? (
-						<>
-							<GUI.Control
-								id="scramble-playground-stagger-step"
-								label="stagger step (s)"
-								value={staggerStep}
-								defaultValue={0.1}
-								min={0.01}
-								max={0.5}
-								step={0.01}
-								onChange={setStaggerStep}
-							/>
-							<GUI.Select
-								id="scramble-playground-stagger-from"
-								label="stagger from"
-								value={staggerFrom}
-								options={STAGGER_FROM_OPTIONS}
-								onChange={setStaggerFrom}
-							/>
-						</>
+			<ControlledDialKit title={"Playground controls"} dials={[
+				dial.folder("Text", [dial.text({ label: "children", value: text, onChange: setText, placeholder: "Scramble me!" })]),
+				dial.folder("Playback", [
+					dial.toggle({ label: "active", checked: active, onChange: setActive }),
+					dial.action("Replay", replay),
+				]),
+				dial.folder("Timing", [
+					dial.toggle({ label: "duration: Infinity", checked: perpetual, onChange: setPerpetual }),
+					!perpetual ? (
+						dial.slider({ label: "duration (s)", value: duration, defaultValue: 1, min: 0.1, max: 5, step: 0.1, onChange: setDuration })
+					) : null,
+					dial.slider({ label: "interval (s)", value: intervalSec, defaultValue: 0.05, min: 0.01, max: 0.5, step: 0.01, onChange: setIntervalSec }),
+				]),
+				dial.folder("Delay & stagger", [
+					dial.toggle({ label: "use stagger() for delay", checked: staggerEnabled, onChange: setStaggerEnabled }),
+					staggerEnabled ? (
+						[
+							dial.slider({ label: "stagger step (s)", value: staggerStep, defaultValue: 0.1, min: 0.01, max: 0.5, step: 0.01, onChange: setStaggerStep }),
+							dial.select({ label: "stagger from", value: staggerFrom, options: STAGGER_FROM_OPTIONS, onChange: setStaggerFrom }),
+						]
 					) : (
-						<GUI.Control
-							id="scramble-playground-delay"
-							label="delay (s)"
-							value={delaySec}
-							defaultValue={0}
-							min={0}
-							max={3}
-							step={0.05}
-							onChange={setDelaySec}
-						/>
-					)}
-				</GUI.Section>
-
-				<GUI.Section title="Character set">
-					<GUI.Select
-						id="scramble-playground-charset"
-						label="chars preset"
-						value={charsetKey}
-						options={CHARSET_OPTIONS}
-						onChange={handleCharsetChange}
-					/>
-					<GUI.TextInput
-						id="scramble-playground-chars"
-						label="chars"
-						value={charsValue}
-						onChange={handleCharsValueChange}
-						placeholder={MOTION_SPECIAL_CHARS}
-						description="Each character is sampled at random while scrambling. Editing this auto-switches the preset to Custom."
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+						dial.slider({ label: "delay (s)", value: delaySec, defaultValue: 0, min: 0, max: 3, step: 0.05, onChange: setDelaySec })
+					),
+				]),
+				dial.folder("Character set", [
+					dial.select({ label: "chars preset", value: charsetKey, options: CHARSET_OPTIONS, onChange: handleCharsetChange }),
+					dial.text({ label: "chars", value: charsValue, onChange: handleCharsValueChange, placeholder: MOTION_SPECIAL_CHARS }),
+				]),
+			]} />
 		</div>
 	);
 }

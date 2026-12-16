@@ -1,12 +1,13 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 // oxlint-disable react-doctor/prefer-tag-over-role -- This file uses ARIA roles for custom generated visuals or composite widgets where the suggested native tag would change semantics or behavior.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import VideoPlayIcon from "@atlaskit/icon/core/video-play";
 import VideoStopIcon from "@atlaskit/icon/core/video-stop";
 
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 
 import {
@@ -175,19 +176,10 @@ export default function AsciiDemo() {
 	const [filmDustDensity, setFilmDustDensity] = useState(DEFAULT_FILM_DUST_DENSITY);
 	const [speed, setSpeed] = useState(1);
 	const uploadedImageSrc = uploadedImage?.src;
-	const previousUploadedImageSrcRef = useRef<string | undefined>(undefined);
+	const [selectedImageSrc, setSelectedImageSrc] = useState<string>();
 	const activeCharsetCharacters = charsetCharacters[charset] ?? ASCII_DEFAULT_CHARACTERS;
 	const resolvedCharacterCycleSpeed = animationDurationToCycleSpeed(animationSpeedSeconds, activeCharsetCharacters.length);
 	const previewAspectRatio = getPreviewAspectRatio(uploadedImage);
-
-	useEffect(() => {
-		return () => {
-			const previousSrc = previousUploadedImageSrcRef.current;
-			if (previousSrc) {
-				URL.revokeObjectURL(previousSrc);
-			}
-		};
-	}, []);
 
 	const setActiveCharsetCharacters = useCallback(
 		(next: string) => {
@@ -220,11 +212,6 @@ export default function AsciiDemo() {
 
 	const handleImageChange = useCallback(
 		(next: UploadedImage | undefined) => {
-			const previousSrc = previousUploadedImageSrcRef.current;
-			if (previousSrc && previousSrc !== next?.src) {
-				URL.revokeObjectURL(previousSrc);
-			}
-			previousUploadedImageSrcRef.current = next?.src;
 			setUploadedImage(next);
 			if (next) {
 				setSourceMode("image");
@@ -236,193 +223,20 @@ export default function AsciiDemo() {
 		[applyImageBackgroundDefaults],
 	);
 
-	const handleImageFile = useCallback(
-		async (file: File) => {
-			const src = URL.createObjectURL(file);
-			try {
-				const dimensions = await loadUploadedImageDimensions(src);
-				handleImageChange({ src, ...dimensions });
-			} catch {
-				URL.revokeObjectURL(src);
+	useEffect(() => {
+		if (!selectedImageSrc) return;
+		let active = true;
+		void loadUploadedImageDimensions(selectedImageSrc).then((dimensions) => {
+			if (active) handleImageChange({ src: selectedImageSrc, ...dimensions });
+		}, () => {
+			if (active) {
+				setSelectedImageSrc(undefined);
 				handleImageChange(undefined);
 			}
-		},
-		[handleImageChange],
-	);
+		});
+		return () => { active = false; };
+	}, [handleImageChange, selectedImageSrc]);
 
-	const config = useMemo(
-		() => ({
-			sourceMode,
-			sourceColors,
-			previewAspectRatio,
-			opacity,
-			blendMode,
-			compositeMode,
-			hue,
-			saturation,
-			brightness,
-			contrast,
-			density,
-			charset,
-			characters: activeCharsetCharacters,
-			customChars: charsetCharacters.custom,
-			characterOpacity,
-			randomizeCharacters,
-			randomSeed,
-			animatedCharacters,
-			animationPlaying,
-			animationStyle,
-			animationSpeedSeconds,
-			animationIntensity,
-			animationRandomness,
-			characterCycleSpeed: resolvedCharacterCycleSpeed,
-			dotGridOverlay,
-			fontWeight,
-			colorMode,
-			colorSourceMode,
-			monoColor,
-			backgroundColor,
-			backgroundMode,
-			backgroundOpacity,
-			backgroundBlurRadius,
-			invert,
-			edgeEmphasis,
-			bgOpacity,
-			maskSource,
-			maskMode,
-			maskInvert,
-			toneMapping,
-			glyphSignalMode,
-			colorSignalMode,
-			signalBlackPoint,
-			signalWhitePoint,
-			signalGamma,
-			coverage,
-			presenceSoftness,
-			shimmerAmount,
-			shimmerSpeed,
-			bloomEnabled,
-			bloomIntensity,
-			bloomThreshold: DEFAULT_BLOOM_THRESHOLD,
-			bloomRadius: DEFAULT_BLOOM_RADIUS,
-			bloomSoftness: DEFAULT_BLOOM_SOFTNESS,
-			colorOverlay,
-			colorOverlayColor,
-			colorOverlayOpacity,
-			colorOverlayBlendMode,
-			vignette,
-			vignetteIntensity,
-			scanLines,
-			scanLinesIntensity,
-			crtCurvature,
-			crtCurvatureIntensity,
-			chromatic,
-			chromaticOffset,
-			characterBloom,
-			characterBloomIntensity,
-			characterChromatic,
-			characterChromaticOffset,
-			filmGrain,
-			filmGrainIntensity,
-			glitch,
-			glitchIntensity,
-			rgbSplit,
-			rgbSplitOffset,
-			blur,
-			blurRadius,
-			pixelate,
-			pixelateSize,
-			halftone,
-			halftoneSize,
-			filmDust,
-			filmDustDensity,
-			speed,
-		}),
-		[
-			activeCharsetCharacters,
-			animatedCharacters,
-			animationIntensity,
-			animationPlaying,
-			animationRandomness,
-			animationSpeedSeconds,
-			animationStyle,
-			backgroundBlurRadius,
-			backgroundColor,
-			backgroundMode,
-			backgroundOpacity,
-			bgOpacity,
-			blendMode,
-			blur,
-			blurRadius,
-			bloomEnabled,
-			bloomIntensity,
-			brightness,
-			resolvedCharacterCycleSpeed,
-			characterBloom,
-			characterBloomIntensity,
-			characterChromatic,
-			characterChromaticOffset,
-			characterOpacity,
-			charset,
-			chromatic,
-			chromaticOffset,
-			colorOverlay,
-			colorOverlayBlendMode,
-			colorOverlayColor,
-			colorOverlayOpacity,
-			colorMode,
-			colorSourceMode,
-			colorSignalMode,
-			compositeMode,
-			contrast,
-			crtCurvature,
-			crtCurvatureIntensity,
-			charsetCharacters.custom,
-			coverage,
-			density,
-			dotGridOverlay,
-			edgeEmphasis,
-			filmGrain,
-			filmGrainIntensity,
-			filmDust,
-			filmDustDensity,
-			fontWeight,
-			glitch,
-			glitchIntensity,
-			glyphSignalMode,
-			halftone,
-			halftoneSize,
-			hue,
-			invert,
-			maskInvert,
-			maskMode,
-			maskSource,
-			monoColor,
-			opacity,
-			presenceSoftness,
-			pixelate,
-			pixelateSize,
-			randomizeCharacters,
-			randomSeed,
-			rgbSplit,
-			rgbSplitOffset,
-			saturation,
-			scanLines,
-			scanLinesIntensity,
-			shimmerAmount,
-			shimmerSpeed,
-			signalBlackPoint,
-			signalGamma,
-			signalWhitePoint,
-			sourceColors,
-			sourceMode,
-			previewAspectRatio,
-			speed,
-			toneMapping,
-			vignette,
-			vignetteIntensity,
-		],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -510,770 +324,176 @@ export default function AsciiDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<div className="space-y-4">
-					<GUI.Section title="Input" borderTop={false}>
-						<GUI.Select
-							id="ascii-sourceMode"
-							label="Source"
-							value={sourceMode}
-							options={SOURCE_MODE_OPTIONS}
-							onChange={handleSourceModeChange}
-						/>
-						{sourceMode === "image" ? (
-							<GUI.ImageInput
-								id="ascii-image"
-								label="Image"
-								value={uploadedImage?.src}
-								previewAlt="Source"
-								onFile={handleImageFile}
-								onClear={() => handleImageChange(undefined)}
-							/>
-						) : null}
-						{sourceMode === "field" ? (
-							<GUI.ColorList
-								id="ascii-sourceColors"
-								label="Colors"
-								value={sourceColors}
-								defaultValue={ASCII_DEFAULT_SOURCE_COLORS}
-								onChange={setSourceColors}
-								allowAddRemove
-								maxColors={ASCII_MAX_SOURCE_COLORS}
-							/>
-						) : null}
-					</GUI.Section>
-
-					<GUI.Section title="General">
-						<GUI.Control
-							id="ascii-opacity"
-							label="Opacity"
-							value={opacity}
-							defaultValue={1}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setOpacity}
-						/>
-						<GUI.Select
-							id="ascii-blendMode"
-							label="Blend"
-							value={blendMode}
-							options={BLEND_MODE_OPTIONS}
-							onChange={(next) => setBlendMode(next as AsciiBlendMode)}
-						/>
-						<GUI.Select
-							id="ascii-compositeMode"
-							label="Mode"
-							value={compositeMode}
-							options={COMPOSITE_MODE_OPTIONS}
-							onChange={(next) => setCompositeMode(next as AsciiCompositeMode)}
-						/>
-						{compositeMode === "mask" ? (
-							<>
-								<GUI.Select
-									id="ascii-maskSource"
-									label="Source"
-									value={maskSource}
-									options={MASK_SOURCE_OPTIONS}
-									onChange={(next) => setMaskSource(next as AsciiMaskSource)}
-								/>
-								<GUI.Select
-									id="ascii-maskMode"
-									label="Mask Mode"
-									value={maskMode}
-									options={MASK_MODE_OPTIONS}
-									onChange={(next) => setMaskMode(next as AsciiMaskMode)}
-								/>
-								<GUI.Toggle
-									id="ascii-maskInvert"
-									label="Mask Invert"
-									checked={maskInvert}
-									onChange={setMaskInvert}
-								/>
-							</>
-						) : null}
-						<GUI.Control
-							id="ascii-hue"
-							label="Hue"
-							value={hue}
-							defaultValue={0}
-							min={-180}
-							max={180}
-							step={1}
-							unit="deg"
-							onChange={setHue}
-						/>
-						<GUI.Control
-							id="ascii-saturation"
-							label="Saturation"
-							value={saturation}
-							defaultValue={1}
-							min={0}
-							max={2}
-							step={0.01}
-							onChange={setSaturation}
-						/>
-						<GUI.PercentControl
-							id="ascii-brightness"
-							label="Brightness"
-							value={brightness}
-							defaultValue={0}
-							min={-1}
-							max={1}
-							step={0.01}
-							onChange={setBrightness}
-						/>
-						<GUI.PercentControl
-							id="ascii-contrast"
-							label="Contrast"
-							value={contrast}
-							defaultValue={1}
-							min={0}
-							max={3}
-							step={0.01}
-							onChange={setContrast}
-						/>
-					</GUI.Section>
-
-					<GUI.Section title="Settings">
-						<GUI.PercentControl
-							id="ascii-density"
-							label="Density"
-							value={density}
-							defaultValue={DEFAULT_DENSITY}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setDensity}
-						/>
-						<GUI.Select
-							id="ascii-charset"
-							label="Charset"
-							value={charset}
-							options={CHARSET_OPTIONS}
-							onChange={(next) => setCharset(next as AsciiCharset)}
-						/>
-						<GUI.TextInput
-							id="ascii-characters"
-							label="Characters"
-							value={activeCharsetCharacters}
-							placeholder={ASCII_DEFAULT_CHARACTERS}
-							onChange={setActiveCharsetCharacters}
-						/>
-						<GUI.Select
-							id="ascii-fontWeight"
-							label="Font Weight"
-							value={fontWeight}
-							options={FONT_WEIGHT_OPTIONS}
-							onChange={(next) => setFontWeight(next as AsciiFontWeight)}
-						/>
-						<GUI.Control
-							id="ascii-characterOpacity"
-							label="Character Opacity"
-							value={characterOpacity}
-							defaultValue={1}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setCharacterOpacity}
-						/>
-						<GUI.Control
-							id="ascii-dotGridOverlay"
-							label="Dot Grid Overlay"
-							value={dotGridOverlay}
-							defaultValue={0}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setDotGridOverlay}
-						/>
-						<GUI.Control
-							id="ascii-randomizeCharacters"
-							label="Randomize Characters"
-							value={randomizeCharacters}
-							defaultValue={0}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setRandomizeCharacters}
-						/>
-						{randomizeCharacters > 0 ? (
-							<GUI.Control
-								id="ascii-randomSeed"
-								label="Random Seed"
-								value={randomSeed}
-								defaultValue={0}
-								min={0}
-								max={100}
-								step={1}
-								onChange={setRandomSeed}
-							/>
-						) : null}
-						<GUI.Select
-							id="ascii-colorMode"
-							label="Color Mode"
-							value={colorMode}
-							options={COLOR_MODE_OPTIONS}
-							onChange={(next) => setColorMode(next as AsciiColorMode)}
-						/>
-						{colorMode === "source" ? (
-							<GUI.Select
-								id="ascii-colorSourceMode"
-								label="Source Channel"
-								value={colorSourceMode}
-								options={COLOR_SOURCE_OPTIONS}
-								onChange={(next) => setColorSourceMode(next as AsciiColorSourceMode)}
-							/>
-						) : null}
-						{colorMode === "monochrome" ? (
-							<GUI.ColorInput
-								id="ascii-monoColor"
-								label="Tint"
-								value={monoColor}
-								defaultValue="#F5F5F0"
-								onChange={setMonoColor}
-							/>
-						) : null}
-						<GUI.ColorInput
-							id="ascii-backgroundColor"
-							label="Background Color"
-							value={backgroundColor}
-							defaultValue="#000000"
-							onChange={setBackgroundColor}
-						/>
-						<GUI.Select
-							id="ascii-backgroundMode"
-							label="Background Mode"
-							value={backgroundMode}
-							options={BACKGROUND_MODE_OPTIONS}
-							onChange={(next) => setBackgroundMode(next as AsciiBackgroundMode)}
-						/>
-						{backgroundMode === "blurred-image" || backgroundMode === "original-image" ? (
-							<GUI.Control
-								id="ascii-backgroundOpacity"
-								label="Background Opacity"
-								value={backgroundOpacity}
-								defaultValue={IMAGE_BACKGROUND_OPACITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setBackgroundOpacity}
-							/>
-						) : null}
-						{backgroundMode === "blurred-image" ? (
-							<GUI.Control
-								id="ascii-backgroundBlurRadius"
-								label="Blur Radius"
-								value={backgroundBlurRadius}
-								defaultValue={IMAGE_BACKGROUND_BLUR_RADIUS}
-								min={0}
-								max={100}
-								step={1}
-								onChange={setBackgroundBlurRadius}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-invert"
-							label="Invert"
-							checked={invert}
-							onChange={setInvert}
-						/>
-						<GUI.PercentControl
-							id="ascii-edgeEmphasis"
-							label="Edge Emphasis"
-							value={edgeEmphasis}
-							defaultValue={0}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setEdgeEmphasis}
-						/>
-						{colorMode === "source" ? (
-							<GUI.Control
-								id="ascii-bgOpacity"
-								label="Source Background"
-								value={bgOpacity}
-								defaultValue={0}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setBgOpacity}
-							/>
-						) : null}
-					</GUI.Section>
-
-					<GUI.Section title="Animation">
-						<GUI.Toggle
-							id="ascii-animatedCharacters"
-							label="Animated ASCII"
-							checked={animatedCharacters}
-							onChange={setAnimatedCharacters}
-						/>
-						<GUI.SegmentedControl
-							id="ascii-playback"
-							label="Playback"
-							value={animationPlaying}
-							options={[
+			<ControlledDialKit title={"Shader controls"} dials={[[
+					dial.folder("Input", [
+						dial.select({ label: "Source", value: sourceMode, options: SOURCE_MODE_OPTIONS, onChange: handleSourceModeChange }),
+						sourceMode === "image" ? dial.image({ label: "Image", value: selectedImageSrc, onChange: (src) => {
+							setSelectedImageSrc(src);
+							if (!src) handleImageChange(undefined);
+						} }) : null,
+						sourceMode === "field" ? (
+							dial.palette({ label: "Colors", value: sourceColors, defaultValue: ASCII_DEFAULT_SOURCE_COLORS, onChange: setSourceColors, allowAddRemove: true, maxColors: ASCII_MAX_SOURCE_COLORS })
+						) : null,
+					]),
+					dial.folder("General", [
+						dial.slider({ label: "Opacity", value: opacity, defaultValue: 1, min: 0, max: 1, step: 0.01, onChange: setOpacity }),
+						dial.select({ label: "Blend", value: blendMode, options: BLEND_MODE_OPTIONS, onChange: (next) => setBlendMode(next as AsciiBlendMode) }),
+						dial.select({ label: "Mode", value: compositeMode, options: COMPOSITE_MODE_OPTIONS, onChange: (next) => setCompositeMode(next as AsciiCompositeMode) }),
+						compositeMode === "mask" ? (
+							[
+								dial.select({ label: "Source", value: maskSource, options: MASK_SOURCE_OPTIONS, onChange: (next) => setMaskSource(next as AsciiMaskSource) }),
+								dial.select({ label: "Mask Mode", value: maskMode, options: MASK_MODE_OPTIONS, onChange: (next) => setMaskMode(next as AsciiMaskMode) }),
+								dial.toggle({ label: "Mask Invert", checked: maskInvert, onChange: setMaskInvert }),
+							]
+						) : null,
+						dial.slider({ label: "Hue", value: hue, defaultValue: 0, min: -180, max: 180, step: 1, onChange: setHue }),
+						dial.slider({ label: "Saturation", value: saturation, defaultValue: 1, min: 0, max: 2, step: 0.01, onChange: setSaturation }),
+						dial.percent({ label: "Brightness", value: brightness, defaultValue: 0, min: -1, max: 1, step: 0.01, onChange: setBrightness }),
+						dial.percent({ label: "Contrast", value: contrast, defaultValue: 1, min: 0, max: 3, step: 0.01, onChange: setContrast }),
+					]),
+					dial.folder("Settings", [
+						dial.percent({ label: "Density", value: density, defaultValue: DEFAULT_DENSITY, min: 0, max: 1, step: 0.01, onChange: setDensity }),
+						dial.select({ label: "Charset", value: charset, options: CHARSET_OPTIONS, onChange: (next) => setCharset(next as AsciiCharset) }),
+						dial.text({ label: "Characters", value: activeCharsetCharacters, placeholder: ASCII_DEFAULT_CHARACTERS, onChange: setActiveCharsetCharacters }),
+						dial.select({ label: "Font Weight", value: fontWeight, options: FONT_WEIGHT_OPTIONS, onChange: (next) => setFontWeight(next as AsciiFontWeight) }),
+						dial.slider({ label: "Character Opacity", value: characterOpacity, defaultValue: 1, min: 0, max: 1, step: 0.01, onChange: setCharacterOpacity }),
+						dial.slider({ label: "Dot Grid Overlay", value: dotGridOverlay, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setDotGridOverlay }),
+						dial.slider({ label: "Randomize Characters", value: randomizeCharacters, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setRandomizeCharacters }),
+						randomizeCharacters > 0 ? (
+							dial.slider({ label: "Random Seed", value: randomSeed, defaultValue: 0, min: 0, max: 100, step: 1, onChange: setRandomSeed })
+						) : null,
+						dial.select({ label: "Color Mode", value: colorMode, options: COLOR_MODE_OPTIONS, onChange: (next) => setColorMode(next as AsciiColorMode) }),
+						colorMode === "source" ? (
+							dial.select({ label: "Source Channel", value: colorSourceMode, options: COLOR_SOURCE_OPTIONS, onChange: (next) => setColorSourceMode(next as AsciiColorSourceMode) })
+						) : null,
+						colorMode === "monochrome" ? (
+							dial.color({ label: "Tint", value: monoColor, defaultValue: "#F5F5F0", onChange: setMonoColor })
+						) : null,
+						dial.color({ label: "Background Color", value: backgroundColor, defaultValue: "#000000", onChange: setBackgroundColor }),
+						dial.select({ label: "Background Mode", value: backgroundMode, options: BACKGROUND_MODE_OPTIONS, onChange: (next) => setBackgroundMode(next as AsciiBackgroundMode) }),
+						backgroundMode === "blurred-image" || backgroundMode === "original-image" ? (
+							dial.slider({ label: "Background Opacity", value: backgroundOpacity, defaultValue: IMAGE_BACKGROUND_OPACITY, min: 0, max: 1, step: 0.01, onChange: setBackgroundOpacity })
+						) : null,
+						backgroundMode === "blurred-image" ? (
+							dial.slider({ label: "Blur Radius", value: backgroundBlurRadius, defaultValue: IMAGE_BACKGROUND_BLUR_RADIUS, min: 0, max: 100, step: 1, onChange: setBackgroundBlurRadius })
+						) : null,
+						dial.toggle({ label: "Invert", checked: invert, onChange: setInvert }),
+						dial.percent({ label: "Edge Emphasis", value: edgeEmphasis, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setEdgeEmphasis }),
+						colorMode === "source" ? (
+							dial.slider({ label: "Source Background", value: bgOpacity, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setBgOpacity })
+						) : null,
+					]),
+					dial.folder("Animation", [
+						dial.toggle({ label: "Animated ASCII", checked: animatedCharacters, onChange: setAnimatedCharacters }),
+						dial.select({ label: "Playback", value: animationPlaying, options: [
 								{ value: true, label: "Play", icon: VideoPlayIcon },
 								{ value: false, label: "Stop", icon: VideoStopIcon },
-							]}
-							onChange={setAnimationPlaying}
-						/>
-						<GUI.Select
-							id="ascii-animationStyle"
-							label="Animation Style"
-							value={animationStyle}
-							options={ANIMATION_STYLE_OPTIONS}
-							onChange={(next) => {
+							], onChange: setAnimationPlaying }),
+						dial.select({ label: "Animation Style", value: animationStyle, options: ANIMATION_STYLE_OPTIONS, onChange: (next) => {
 								setAnimationStyle(next as AsciiAnimationStyle);
 								setAnimatedCharacters(true);
-							}}
-						/>
-						<GUI.Control
-							id="ascii-animationSpeedSeconds"
-							label="Speed"
-							value={animationSpeedSeconds}
-							defaultValue={DEFAULT_ANIMATION_SPEED_SECONDS}
-							min={0.5}
-							max={10}
-							step={0.1}
-							unit="s"
-							onChange={(next) => {
+							} }),
+						dial.slider({ label: "Speed", value: animationSpeedSeconds, defaultValue: DEFAULT_ANIMATION_SPEED_SECONDS, min: 0.5, max: 10, step: 0.1, onChange: (next) => {
 								setAnimationSpeedSeconds(next);
 								setAnimatedCharacters(true);
-							}}
-						/>
-						<GUI.PercentControl
-							id="ascii-animationIntensity"
-							label="Intensity"
-							value={animationIntensity}
-							defaultValue={DEFAULT_ANIMATION_INTENSITY}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={(next) => {
+							} }),
+						dial.percent({ label: "Intensity", value: animationIntensity, defaultValue: DEFAULT_ANIMATION_INTENSITY, min: 0, max: 1, step: 0.01, onChange: (next) => {
 								setAnimationIntensity(next);
 								setAnimatedCharacters(true);
-							}}
-						/>
-						<GUI.PercentControl
-							id="ascii-animationRandomness"
-							label="Randomness"
-							value={animationRandomness}
-							defaultValue={DEFAULT_ANIMATION_RANDOMNESS}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={(next) => {
+							} }),
+						dial.percent({ label: "Randomness", value: animationRandomness, defaultValue: DEFAULT_ANIMATION_RANDOMNESS, min: 0, max: 1, step: 0.01, onChange: (next) => {
 								setAnimationRandomness(next);
 								setAnimatedCharacters(true);
-							}}
-						/>
-						{sourceMode === "field" ? (
-							<GUI.Control
-								id="ascii-sourceSpeed"
-								label="Source Speed"
-								value={speed}
-								defaultValue={1}
-								min={0}
-								max={3}
-								step={0.05}
-								onChange={setSpeed}
-							/>
-						) : null}
-						<GUI.Control
-							id="ascii-shimmerAmount"
-							label="Shimmer Amount"
-							value={shimmerAmount}
-							defaultValue={0}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setShimmerAmount}
-						/>
-						{shimmerAmount > 0 ? (
-							<GUI.Control
-								id="ascii-shimmerSpeed"
-								label="Shimmer Speed"
-								value={shimmerSpeed}
-								defaultValue={1}
-								min={0}
-								max={10}
-								step={0.1}
-								onChange={setShimmerSpeed}
-							/>
-						) : null}
-					</GUI.Section>
-
-					<GUI.Section title="Signal">
-						<GUI.Select
-							id="ascii-toneMapping"
-							label="Tone Mapping"
-							value={toneMapping}
-							options={TONE_MAPPING_OPTIONS}
-							onChange={(next) => setToneMapping(next as AsciiToneMappingMode)}
-						/>
-						<GUI.Select
-							id="ascii-glyphSignalMode"
-							label="Glyph Signal"
-							value={glyphSignalMode}
-							options={SIGNAL_MODE_OPTIONS}
-							onChange={(next) => setGlyphSignalMode(next as AsciiSignalMode)}
-						/>
-						{colorMode === "source" ? null : (
-							<GUI.Select
-								id="ascii-colorSignalMode"
-								label="Color Signal"
-								value={colorSignalMode}
-								options={SIGNAL_MODE_OPTIONS}
-								onChange={(next) => setColorSignalMode(next as AsciiSignalMode)}
-							/>
-						)}
-						<GUI.Control
-							id="ascii-blackPoint"
-							label="Black Point"
-							value={signalBlackPoint}
-							defaultValue={0}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setSignalBlackPoint}
-						/>
-						<GUI.Control
-							id="ascii-whitePoint"
-							label="White Point"
-							value={signalWhitePoint}
-							defaultValue={1}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setSignalWhitePoint}
-						/>
-						<GUI.Control
-							id="ascii-gamma"
-							label="Gamma"
-							value={signalGamma}
-							defaultValue={1}
-							min={0.1}
-							max={5}
-							step={0.01}
-							onChange={setSignalGamma}
-						/>
-					</GUI.Section>
-
-					<GUI.Section title="Presence">
-						<GUI.PercentControl
-							id="ascii-coverage"
-							label="Coverage"
-							value={coverage}
-							defaultValue={1}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setCoverage}
-						/>
-						<GUI.Control
-							id="ascii-presenceSoftness"
-							label="Softness"
-							value={presenceSoftness}
-							defaultValue={0}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setPresenceSoftness}
-						/>
-					</GUI.Section>
-
-					<GUI.Section title="Post-Processing">
-						<GUI.Toggle
-							id="ascii-colorOverlay"
-							label="Color Overlay"
-							checked={colorOverlay}
-							onChange={setColorOverlay}
-						/>
-						{colorOverlay ? (
-							<>
-								<GUI.ColorInput
-									id="ascii-colorOverlayColor"
-									label="Color"
-									value={colorOverlayColor}
-									defaultValue="#F5F5F0"
-									onChange={setColorOverlayColor}
-								/>
-								<GUI.PercentControl
-									id="ascii-colorOverlayOpacity"
-									label="Opacity"
-									value={colorOverlayOpacity}
-									defaultValue={DEFAULT_COLOR_OVERLAY_OPACITY}
-									min={0}
-									max={1}
-									step={0.01}
-									onChange={setColorOverlayOpacity}
-								/>
-								<GUI.Select
-									id="ascii-colorOverlayBlendMode"
-									label="Blend"
-									value={colorOverlayBlendMode}
-									options={COLOR_OVERLAY_BLEND_OPTIONS}
-									onChange={(next) => setColorOverlayBlendMode(next as AsciiBlendMode)}
-								/>
-							</>
-						) : null}
-						<GUI.Toggle
-							id="ascii-vignette"
-							label="Vignette"
-							checked={vignette}
-							onChange={setVignette}
-						/>
-						{vignette ? (
-							<GUI.PercentControl
-								id="ascii-vignetteIntensity"
-								label="Intensity"
-								value={vignetteIntensity}
-								defaultValue={DEFAULT_VIGNETTE_INTENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setVignetteIntensity}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-scanLines"
-							label="Scan Lines"
-							checked={scanLines}
-							onChange={setScanLines}
-						/>
-						{scanLines ? (
-							<GUI.PercentControl
-								id="ascii-scanLinesIntensity"
-								label="Intensity"
-								value={scanLinesIntensity}
-								defaultValue={DEFAULT_SCAN_LINES_INTENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setScanLinesIntensity}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-crtCurvature"
-							label="CRT Curvature"
-							checked={crtCurvature}
-							onChange={setCrtCurvature}
-						/>
-						{crtCurvature ? (
-							<GUI.PercentControl
-								id="ascii-crtCurvatureIntensity"
-								label="Intensity"
-								value={crtCurvatureIntensity}
-								defaultValue={DEFAULT_CRT_CURVATURE_INTENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setCrtCurvatureIntensity}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-chromatic"
-							label="Chromatic"
-							checked={chromatic}
-							onChange={setChromatic}
-						/>
-						{chromatic ? (
-							<GUI.Control
-								id="ascii-chromaticOffset"
-								label="RGB Offset"
-								value={chromaticOffset}
-								defaultValue={DEFAULT_CHROMATIC_OFFSET}
-								min={1}
-								max={20}
-								step={1}
-								onChange={setChromaticOffset}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-bloomEnabled"
-							label="Bloom"
-							checked={bloomEnabled}
-							onChange={setBloomEnabled}
-						/>
-						{bloomEnabled ? (
-							<GUI.PercentControl
-								id="ascii-bloomIntensity"
-								label="Intensity"
-								value={bloomIntensity}
-								defaultValue={DEFAULT_BLOOM_INTENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setBloomIntensity}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-characterBloom"
-							label="Character Bloom"
-							checked={characterBloom}
-							onChange={setCharacterBloom}
-						/>
-						{characterBloom ? (
-							<GUI.PercentControl
-								id="ascii-characterBloomIntensity"
-								label="Intensity"
-								value={characterBloomIntensity}
-								defaultValue={DEFAULT_CHARACTER_BLOOM_INTENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setCharacterBloomIntensity}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-characterChromatic"
-							label="Character Chromatic"
-							checked={characterChromatic}
-							onChange={setCharacterChromatic}
-						/>
-						{characterChromatic ? (
-							<GUI.Control
-								id="ascii-characterChromaticOffset"
-								label="RGB Offset"
-								value={characterChromaticOffset}
-								defaultValue={DEFAULT_CHARACTER_CHROMATIC_OFFSET}
-								min={1}
-								max={20}
-								step={1}
-								onChange={setCharacterChromaticOffset}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-filmGrain"
-							label="Film Grain"
-							checked={filmGrain}
-							onChange={setFilmGrain}
-						/>
-						{filmGrain ? (
-							<GUI.PercentControl
-								id="ascii-filmGrainIntensity"
-								label="Intensity"
-								value={filmGrainIntensity}
-								defaultValue={DEFAULT_FILM_GRAIN_INTENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setFilmGrainIntensity}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-glitch"
-							label="Glitch"
-							checked={glitch}
-							onChange={setGlitch}
-						/>
-						{glitch ? (
-							<GUI.PercentControl
-								id="ascii-glitchIntensity"
-								label="Intensity"
-								value={glitchIntensity}
-								defaultValue={DEFAULT_GLITCH_INTENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setGlitchIntensity}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-rgbSplit"
-							label="RGB Split"
-							checked={rgbSplit}
-							onChange={setRgbSplit}
-						/>
-						{rgbSplit ? (
-							<GUI.Control
-								id="ascii-rgbSplitOffset"
-								label="RGB Offset"
-								value={rgbSplitOffset}
-								defaultValue={DEFAULT_RGB_SPLIT_OFFSET}
-								min={1}
-								max={20}
-								step={1}
-								onChange={setRgbSplitOffset}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-blur"
-							label="Blur"
-							checked={blur}
-							onChange={setBlur}
-						/>
-						{blur ? (
-							<GUI.Control
-								id="ascii-blurRadius"
-								label="Radius"
-								value={blurRadius}
-								defaultValue={DEFAULT_BLUR_RADIUS}
-								min={1}
-								max={20}
-								step={1}
-								onChange={setBlurRadius}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-pixelate"
-							label="Pixelate"
-							checked={pixelate}
-							onChange={setPixelate}
-						/>
-						{pixelate ? (
-							<GUI.Control
-								id="ascii-pixelateSize"
-								label="Size"
-								value={pixelateSize}
-								defaultValue={DEFAULT_PIXELATE_SIZE}
-								min={2}
-								max={30}
-								step={1}
-								onChange={setPixelateSize}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-halftone"
-							label="Halftone"
-							checked={halftone}
-							onChange={setHalftone}
-						/>
-						{halftone ? (
-							<GUI.Control
-								id="ascii-halftoneSize"
-								label="Size"
-								value={halftoneSize}
-								defaultValue={DEFAULT_HALFTONE_SIZE}
-								min={2}
-								max={20}
-								step={1}
-								onChange={setHalftoneSize}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="ascii-filmDust"
-							label="Film Dust"
-							checked={filmDust}
-							onChange={setFilmDust}
-						/>
-						{filmDust ? (
-							<GUI.PercentControl
-								id="ascii-filmDustDensity"
-								label="Density"
-								value={filmDustDensity}
-								defaultValue={DEFAULT_FILM_DUST_DENSITY}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setFilmDustDensity}
-							/>
-						) : null}
-					</GUI.Section>
-				</div>
-			</GUI.Panel>
+							} }),
+						sourceMode === "field" ? (
+							dial.slider({ label: "Source Speed", value: speed, defaultValue: 1, min: 0, max: 3, step: 0.05, onChange: setSpeed })
+						) : null,
+						dial.slider({ label: "Shimmer Amount", value: shimmerAmount, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setShimmerAmount }),
+						shimmerAmount > 0 ? (
+							dial.slider({ label: "Shimmer Speed", value: shimmerSpeed, defaultValue: 1, min: 0, max: 10, step: 0.1, onChange: setShimmerSpeed })
+						) : null,
+					]),
+					dial.folder("Signal", [
+						dial.select({ label: "Tone Mapping", value: toneMapping, options: TONE_MAPPING_OPTIONS, onChange: (next) => setToneMapping(next as AsciiToneMappingMode) }),
+						dial.select({ label: "Glyph Signal", value: glyphSignalMode, options: SIGNAL_MODE_OPTIONS, onChange: (next) => setGlyphSignalMode(next as AsciiSignalMode) }),
+						colorMode === "source" ? null : (
+							dial.select({ label: "Color Signal", value: colorSignalMode, options: SIGNAL_MODE_OPTIONS, onChange: (next) => setColorSignalMode(next as AsciiSignalMode) })
+						),
+						dial.slider({ label: "Black Point", value: signalBlackPoint, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setSignalBlackPoint }),
+						dial.slider({ label: "White Point", value: signalWhitePoint, defaultValue: 1, min: 0, max: 1, step: 0.01, onChange: setSignalWhitePoint }),
+						dial.slider({ label: "Gamma", value: signalGamma, defaultValue: 1, min: 0.1, max: 5, step: 0.01, onChange: setSignalGamma }),
+					]),
+					dial.folder("Presence", [
+						dial.percent({ label: "Coverage", value: coverage, defaultValue: 1, min: 0, max: 1, step: 0.01, onChange: setCoverage }),
+						dial.slider({ label: "Softness", value: presenceSoftness, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setPresenceSoftness }),
+					]),
+					dial.folder("Post-Processing", [
+						dial.toggle({ label: "Color Overlay", checked: colorOverlay, onChange: setColorOverlay }),
+						colorOverlay ? (
+							[
+								dial.color({ label: "Color", value: colorOverlayColor, defaultValue: "#F5F5F0", onChange: setColorOverlayColor }),
+								dial.percent({ label: "Opacity", value: colorOverlayOpacity, defaultValue: DEFAULT_COLOR_OVERLAY_OPACITY, min: 0, max: 1, step: 0.01, onChange: setColorOverlayOpacity }),
+								dial.select({ label: "Blend", value: colorOverlayBlendMode, options: COLOR_OVERLAY_BLEND_OPTIONS, onChange: (next) => setColorOverlayBlendMode(next as AsciiBlendMode) }),
+							]
+						) : null,
+						dial.toggle({ label: "Vignette", checked: vignette, onChange: setVignette }),
+						vignette ? (
+							dial.percent({ label: "Intensity", value: vignetteIntensity, defaultValue: DEFAULT_VIGNETTE_INTENSITY, min: 0, max: 1, step: 0.01, onChange: setVignetteIntensity })
+						) : null,
+						dial.toggle({ label: "Scan Lines", checked: scanLines, onChange: setScanLines }),
+						scanLines ? (
+							dial.percent({ label: "Intensity", value: scanLinesIntensity, defaultValue: DEFAULT_SCAN_LINES_INTENSITY, min: 0, max: 1, step: 0.01, onChange: setScanLinesIntensity })
+						) : null,
+						dial.toggle({ label: "CRT Curvature", checked: crtCurvature, onChange: setCrtCurvature }),
+						crtCurvature ? (
+							dial.percent({ label: "Intensity", value: crtCurvatureIntensity, defaultValue: DEFAULT_CRT_CURVATURE_INTENSITY, min: 0, max: 1, step: 0.01, onChange: setCrtCurvatureIntensity })
+						) : null,
+						dial.toggle({ label: "Chromatic", checked: chromatic, onChange: setChromatic }),
+						chromatic ? (
+							dial.slider({ label: "RGB Offset", value: chromaticOffset, defaultValue: DEFAULT_CHROMATIC_OFFSET, min: 1, max: 20, step: 1, onChange: setChromaticOffset })
+						) : null,
+						dial.toggle({ label: "Bloom", checked: bloomEnabled, onChange: setBloomEnabled }),
+						bloomEnabled ? (
+							dial.percent({ label: "Intensity", value: bloomIntensity, defaultValue: DEFAULT_BLOOM_INTENSITY, min: 0, max: 1, step: 0.01, onChange: setBloomIntensity })
+						) : null,
+						dial.toggle({ label: "Character Bloom", checked: characterBloom, onChange: setCharacterBloom }),
+						characterBloom ? (
+							dial.percent({ label: "Intensity", value: characterBloomIntensity, defaultValue: DEFAULT_CHARACTER_BLOOM_INTENSITY, min: 0, max: 1, step: 0.01, onChange: setCharacterBloomIntensity })
+						) : null,
+						dial.toggle({ label: "Character Chromatic", checked: characterChromatic, onChange: setCharacterChromatic }),
+						characterChromatic ? (
+							dial.slider({ label: "RGB Offset", value: characterChromaticOffset, defaultValue: DEFAULT_CHARACTER_CHROMATIC_OFFSET, min: 1, max: 20, step: 1, onChange: setCharacterChromaticOffset })
+						) : null,
+						dial.toggle({ label: "Film Grain", checked: filmGrain, onChange: setFilmGrain }),
+						filmGrain ? (
+							dial.percent({ label: "Intensity", value: filmGrainIntensity, defaultValue: DEFAULT_FILM_GRAIN_INTENSITY, min: 0, max: 1, step: 0.01, onChange: setFilmGrainIntensity })
+						) : null,
+						dial.toggle({ label: "Glitch", checked: glitch, onChange: setGlitch }),
+						glitch ? (
+							dial.percent({ label: "Intensity", value: glitchIntensity, defaultValue: DEFAULT_GLITCH_INTENSITY, min: 0, max: 1, step: 0.01, onChange: setGlitchIntensity })
+						) : null,
+						dial.toggle({ label: "RGB Split", checked: rgbSplit, onChange: setRgbSplit }),
+						rgbSplit ? (
+							dial.slider({ label: "RGB Offset", value: rgbSplitOffset, defaultValue: DEFAULT_RGB_SPLIT_OFFSET, min: 1, max: 20, step: 1, onChange: setRgbSplitOffset })
+						) : null,
+						dial.toggle({ label: "Blur", checked: blur, onChange: setBlur }),
+						blur ? (
+							dial.slider({ label: "Radius", value: blurRadius, defaultValue: DEFAULT_BLUR_RADIUS, min: 1, max: 20, step: 1, onChange: setBlurRadius })
+						) : null,
+						dial.toggle({ label: "Pixelate", checked: pixelate, onChange: setPixelate }),
+						pixelate ? (
+							dial.slider({ label: "Size", value: pixelateSize, defaultValue: DEFAULT_PIXELATE_SIZE, min: 2, max: 30, step: 1, onChange: setPixelateSize })
+						) : null,
+						dial.toggle({ label: "Halftone", checked: halftone, onChange: setHalftone }),
+						halftone ? (
+							dial.slider({ label: "Size", value: halftoneSize, defaultValue: DEFAULT_HALFTONE_SIZE, min: 2, max: 20, step: 1, onChange: setHalftoneSize })
+						) : null,
+						dial.toggle({ label: "Film Dust", checked: filmDust, onChange: setFilmDust }),
+						filmDust ? (
+							dial.percent({ label: "Density", value: filmDustDensity, defaultValue: DEFAULT_FILM_DUST_DENSITY, min: 0, max: 1, step: 0.01, onChange: setFilmDustDensity })
+						) : null,
+					]),
+				]]} />
 		</div>
 	);
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { useMemo, useState } from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
 
-import { GUI } from "@/components/utils/gui";
+import Image from "next/image";
+import { useState } from "react";
+
 import { cn } from "@/lib/utils";
 import { token } from "@/lib/tokens";
 
@@ -118,44 +119,6 @@ export default function MeltDemo() {
 	const [imageScale, setImageScale] = useState(DEFAULT_IMAGE_SCALE);
 	const [textScale, setTextScale] = useState(DEFAULT_TEXT_SCALE);
 
-	const config = useMemo(
-		() => ({
-			scale: scaleOnly,
-			frequency: {
-				scale: frequencyScale,
-				x: frequencyX,
-				y: frequencyY,
-			},
-			animation: {
-				scaleFrom: animationScaleFrom,
-				scaleTo: animationScaleTo,
-				frequencyXFrom: animationFrequencyXFrom,
-				frequencyXTo: animationFrequencyXTo,
-				frequencyYFrom: animationFrequencyYFrom,
-				frequencyYTo: animationFrequencyYTo,
-			},
-			image: {
-				scale: imageScale,
-			},
-			text: {
-				scale: textScale,
-			},
-		}),
-		[
-			animationFrequencyXFrom,
-			animationFrequencyXTo,
-			animationFrequencyYFrom,
-			animationFrequencyYTo,
-			animationScaleFrom,
-			animationScaleTo,
-			frequencyScale,
-			frequencyX,
-			frequencyY,
-			imageScale,
-			scaleOnly,
-			textScale,
-		],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -238,138 +201,24 @@ export default function MeltDemo() {
 				</MeltPreviewTile>
 			</div>
 
-			<GUI.Panel title="Melt controls" values={config}>
-				<GUI.Section title="Scale" borderTop={false}>
-					<GUI.Control
-						id="melt-scale-only"
-						label="scale"
-						value={scaleOnly}
-						defaultValue={DEFAULT_SCALE_ONLY}
-						min={0}
-						max={80}
-						step={1}
-						onChange={setScaleOnly}
-					/>
-				</GUI.Section>
-				<GUI.Section title="Frequencies">
-					<GUI.Control
-						id="melt-frequency-scale"
-						label="scale"
-						value={frequencyScale}
-						defaultValue={DEFAULT_FREQUENCY_SCALE}
-						min={0}
-						max={80}
-						step={1}
-						onChange={setFrequencyScale}
-					/>
-					<GUI.Control
-						id="melt-frequency-x"
-						label="frequency X"
-						value={frequencyX}
-						defaultValue={DEFAULT_FREQUENCY_X}
-						min={0.001}
-						max={0.1}
-						step={0.001}
-						onChange={setFrequencyX}
-					/>
-					<GUI.Control
-						id="melt-frequency-y"
-						label="frequency Y"
-						value={frequencyY}
-						defaultValue={DEFAULT_FREQUENCY_Y}
-						min={0.001}
-						max={0.1}
-						step={0.001}
-						onChange={setFrequencyY}
-					/>
-				</GUI.Section>
-				<GUI.Section title="Animation">
-					<GUI.Control
-						id="melt-animation-scale-from"
-						label="scale from"
-						value={animationScaleFrom}
-						defaultValue={DEFAULT_ANIMATION_SCALE_FROM}
-						min={0}
-						max={80}
-						step={1}
-						onChange={setAnimationScaleFrom}
-					/>
-					<GUI.Control
-						id="melt-animation-scale-to"
-						label="scale to"
-						value={animationScaleTo}
-						defaultValue={DEFAULT_ANIMATION_SCALE_TO}
-						min={0}
-						max={80}
-						step={1}
-						onChange={setAnimationScaleTo}
-					/>
-					<GUI.Control
-						id="melt-animation-frequency-x-from"
-						label="frequency X from"
-						value={animationFrequencyXFrom}
-						defaultValue={DEFAULT_ANIMATION_FREQUENCY_X_FROM}
-						min={0.001}
-						max={0.1}
-						step={0.001}
-						onChange={setAnimationFrequencyXFrom}
-					/>
-					<GUI.Control
-						id="melt-animation-frequency-x-to"
-						label="frequency X to"
-						value={animationFrequencyXTo}
-						defaultValue={DEFAULT_ANIMATION_FREQUENCY_X_TO}
-						min={0.001}
-						max={0.1}
-						step={0.001}
-						onChange={setAnimationFrequencyXTo}
-					/>
-					<GUI.Control
-						id="melt-animation-frequency-y-from"
-						label="frequency Y from"
-						value={animationFrequencyYFrom}
-						defaultValue={DEFAULT_ANIMATION_FREQUENCY_Y_FROM}
-						min={0.001}
-						max={0.1}
-						step={0.001}
-						onChange={setAnimationFrequencyYFrom}
-					/>
-					<GUI.Control
-						id="melt-animation-frequency-y-to"
-						label="frequency Y to"
-						value={animationFrequencyYTo}
-						defaultValue={DEFAULT_ANIMATION_FREQUENCY_Y_TO}
-						min={0.001}
-						max={0.1}
-						step={0.001}
-						onChange={setAnimationFrequencyYTo}
-					/>
-				</GUI.Section>
-				<GUI.Section title="Image">
-					<GUI.Control
-						id="melt-image-scale"
-						label="scale"
-						value={imageScale}
-						defaultValue={DEFAULT_IMAGE_SCALE}
-						min={0}
-						max={60}
-						step={1}
-						onChange={setImageScale}
-					/>
-				</GUI.Section>
-				<GUI.Section title="Text">
-					<GUI.Control
-						id="melt-text-scale"
-						label="scale"
-						value={textScale}
-						defaultValue={DEFAULT_TEXT_SCALE}
-						min={0}
-						max={20}
-						step={0.5}
-						onChange={setTextScale}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Melt controls"} dials={[
+				dial.folder("Scale", [dial.slider({ label: "scale", value: scaleOnly, defaultValue: DEFAULT_SCALE_ONLY, min: 0, max: 80, step: 1, onChange: setScaleOnly })]),
+				dial.folder("Frequencies", [
+					dial.slider({ label: "scale", value: frequencyScale, defaultValue: DEFAULT_FREQUENCY_SCALE, min: 0, max: 80, step: 1, onChange: setFrequencyScale }),
+					dial.slider({ label: "frequency X", value: frequencyX, defaultValue: DEFAULT_FREQUENCY_X, min: 0.001, max: 0.1, step: 0.001, onChange: setFrequencyX }),
+					dial.slider({ label: "frequency Y", value: frequencyY, defaultValue: DEFAULT_FREQUENCY_Y, min: 0.001, max: 0.1, step: 0.001, onChange: setFrequencyY }),
+				]),
+				dial.folder("Animation", [
+					dial.slider({ label: "scale from", value: animationScaleFrom, defaultValue: DEFAULT_ANIMATION_SCALE_FROM, min: 0, max: 80, step: 1, onChange: setAnimationScaleFrom }),
+					dial.slider({ label: "scale to", value: animationScaleTo, defaultValue: DEFAULT_ANIMATION_SCALE_TO, min: 0, max: 80, step: 1, onChange: setAnimationScaleTo }),
+					dial.slider({ label: "frequency X from", value: animationFrequencyXFrom, defaultValue: DEFAULT_ANIMATION_FREQUENCY_X_FROM, min: 0.001, max: 0.1, step: 0.001, onChange: setAnimationFrequencyXFrom }),
+					dial.slider({ label: "frequency X to", value: animationFrequencyXTo, defaultValue: DEFAULT_ANIMATION_FREQUENCY_X_TO, min: 0.001, max: 0.1, step: 0.001, onChange: setAnimationFrequencyXTo }),
+					dial.slider({ label: "frequency Y from", value: animationFrequencyYFrom, defaultValue: DEFAULT_ANIMATION_FREQUENCY_Y_FROM, min: 0.001, max: 0.1, step: 0.001, onChange: setAnimationFrequencyYFrom }),
+					dial.slider({ label: "frequency Y to", value: animationFrequencyYTo, defaultValue: DEFAULT_ANIMATION_FREQUENCY_Y_TO, min: 0.001, max: 0.1, step: 0.001, onChange: setAnimationFrequencyYTo }),
+				]),
+				dial.folder("Image", [dial.slider({ label: "scale", value: imageScale, defaultValue: DEFAULT_IMAGE_SCALE, min: 0, max: 60, step: 1, onChange: setImageScale })]),
+				dial.folder("Text", [dial.slider({ label: "scale", value: textScale, defaultValue: DEFAULT_TEXT_SCALE, min: 0, max: 20, step: 0.5, onChange: setTextScale })]),
+			]} />
 		</div>
 	);
 }

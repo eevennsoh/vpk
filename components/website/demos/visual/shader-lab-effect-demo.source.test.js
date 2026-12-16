@@ -84,9 +84,9 @@ test("Shader Lab effects composite over a replaceable default source image", () 
 	assert.ok(fs.existsSync(path.join(ROOT, "public/ambient/atlassian/pictorial/clouds/primary/blue.png")));
 	assert.match(DEMO_SOURCE, /src: "\/ambient\/atlassian\/pictorial\/clouds\/primary\/blue\.png"/);
 	assert.match(DEMO_SOURCE, /return \[activeLayer, createShaderLabSourceImageLayer\(sourceImage\)\]/);
-	assert.match(DEMO_SOURCE, /<GUI\.ImageInput/);
-	assert.match(DEMO_SOURCE, /accept="image\/\*"/);
-	assert.match(DEMO_SOURCE, /clearLabel="Reset to default source image"/);
+	assert.match(DEMO_SOURCE, /dial\.image/);
+
+	assert.match(DEMO_SOURCE, /defaultValue: DEFAULT_SHADER_LAB_SOURCE_IMAGE.src/);
 });
 
 test("original VPK visual shaders keep the base routes", () => {
@@ -113,7 +113,7 @@ test("Chromatic Aberration accepts image and video texture media", () => {
 	assert.match(CHROMATIC_ABERRATION_SHADER_SOURCE, /mediaSrc\?: string;/);
 	assert.match(CHROMATIC_ABERRATION_SHADER_SOURCE, /mediaType\?: "image" \| "video";/);
 	assert.match(CHROMATIC_ABERRATION_SHADER_SOURCE, /media\.HAVE_CURRENT_DATA/);
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /accept="image\/\*,video\/\*"/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /dial\.text\(\{ label: "Video URL"/);
 	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /mediaType=\{mediaType\}/);
 });
 
@@ -133,33 +133,33 @@ test("Chromatic Aberration exposes the complete Framer control contract", () => 
 		assert.ok(CHROMATIC_ABERRATION_DEMO_SOURCE.includes(option), option);
 	}
 
-	for (const [id, defaultValue, min, max, step] of [
-		["ca-zoom", 0.5, 0.25, 1.5, 0.01],
-		["ca-focus-x", 0.5, 0, 1, 0.01],
-		["ca-focus-y", 0.5, 0, 1, 0.01],
-		["ca-radius", 60, 0, 180, 0.5],
-		["ca-angle", 90, 0, 360, 1],
-		["ca-edge-amount", 100, 0, 200, 1],
-		["ca-edges", 1, 0, 2, 0.01],
-		["ca-falloff", 3, 0, 6, 0.1],
-		["ca-swirl", 0, -10, 10, 0.1],
-		["ca-dispersion", 0.5, 0, 1, 0.01],
-		["ca-speed", 1, 0.1, 5, 0.01],
+	for (const [label, defaultValue, min, max, step] of [
+		["Zoom", 0.5, 0.25, 1.5, 0.01],
+		["Focus X", 0.5, 0, 1, 0.01],
+		["Focus Y", 0.5, 0, 1, 0.01],
+		["Radius", 60, 0, 180, 0.5],
+		["Angle", 90, 0, 360, 1],
+		["Amount", 100, 0, 200, 1],
+		["Edges", 1, 0, 2, 0.01],
+		["Falloff", 3, 0, 6, 0.1],
+		["Swirl", 0, -10, 10, 0.1],
+		["Dispersion", 0.5, 0, 1, 0.01],
+		["Speed", 1, 0.1, 5, 0.01],
 	]) {
 		const controlSource = CHROMATIC_ABERRATION_DEMO_SOURCE.slice(
-			CHROMATIC_ABERRATION_DEMO_SOURCE.indexOf(`id="${id}"`),
+			CHROMATIC_ABERRATION_DEMO_SOURCE.indexOf(`label: "${label}"`),
 		);
-		assert.ok(controlSource.startsWith(`id="${id}"`), id);
-		assert.match(controlSource, new RegExp(`defaultValue=\\{${defaultValue}\\}[\\s\\S]*?min=\\{${min}\\}[\\s\\S]*?max=\\{${max}\\}[\\s\\S]*?step=\\{${step.toString().replace(".", "\\.")}\\}`), id);
+		assert.ok(controlSource.startsWith(`label: "${label}"`), label);
+		assert.match(controlSource, new RegExp(`defaultValue: ${defaultValue}, min: ${min}, max: ${max}, step: ${step.toString().replace(".", "\\.")}`), label);
 	}
 
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /id="ca-symmetry"[\s\S]*?\{ value: "point", label: "Point" \}[\s\S]*?\{ value: "mirror", label: "Mirror" \}/);
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /id="ca-animate"[\s\S]*?\{ value: "off", label: "Off" \}[\s\S]*?\{ value: "pulse", label: "Pulse" \}/);
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /id="ca-animation-amount"[\s\S]*?defaultValue=\{0\.5\}[\s\S]*?min=\{0\}[\s\S]*?max=\{1\}[\s\S]*?step=\{0\.01\}/);
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /\{mode === "radial" \? \(/);
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /\{mode === "uniform" \? \(/);
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /\{mode === "edges" \? \(/);
-	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /\{animate === "pulse" \? \(/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /label: "Symmetry"[\s\S]*?\{ value: "point", label: "Point" \}[\s\S]*?\{ value: "mirror", label: "Mirror" \}/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /label: "Animate"[\s\S]*?\{ value: "off", label: "Off" \}[\s\S]*?\{ value: "pulse", label: "Pulse" \}/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /dial\.percent\(\{ label: "Amount", value: animationAmount, defaultValue: 0\.5, min: 0, max: 1, step: 0\.01/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /mode === "radial" \? \(/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /mode === "uniform" \? \(/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /mode === "edges" \? \(/);
+	assert.match(CHROMATIC_ABERRATION_DEMO_SOURCE, /animate === "pulse" \? \(/);
 });
 
 test("Pattern Tile uses a non-shader route and source module", () => {

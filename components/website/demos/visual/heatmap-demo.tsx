@@ -1,9 +1,10 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { useRef, useState } from "react";
 import { useInView } from "motion/react";
 
-import { GUI } from "@/components/utils/gui";
 import Heatmap, {
 	DEFAULT_HEATMAP_CONFIG,
 	DEFAULT_HEATMAP_SHAPE_ID,
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Declared as a type alias rather than `HeatmapConfig & { shape }`: only aliases
- * of object types get an implicit index signature, which is what `GUI.Panel`
+ * of object types get an implicit index signature, which is what `DialKitPanel`
  * needs to accept this as its `values` record.
  */
 type HeatmapDemoConfig = {
@@ -109,115 +110,24 @@ export default function HeatmapDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Heatmap controls" values={config}>
-				<GUI.Section borderTop={false} title="Colors">
-					<GUI.ColorInput
-						defaultValue={DEFAULT_HEATMAP_CONFIG.colorBack}
-						id="heatmap-background"
-						label="Background"
-						onChange={(colorBack) => updateConfig("colorBack", colorBack)}
-						value={config.colorBack}
-						valueKeys="colorBack"
-					/>
-					{config.heatColors.map((color, index) => (
-						<GUI.ColorInput
-							defaultValue={HEATMAP_DEFAULT_HEAT_COLORS[index]}
-							disabled={index >= config.colorCount}
-							id={`heatmap-heat-${index + 1}`}
-							key={HEATMAP_HEAT_COLOR_LABELS[index]}
-							label={HEATMAP_HEAT_COLOR_LABELS[index] ?? `Heat ${index + 1}`}
-							onChange={(next) => updateHeatColor(index, next)}
-							value={color}
-						/>
-					))}
-					<GUI.Control
-						defaultValue={DEFAULT_HEATMAP_CONFIG.colorCount}
-						id="heatmap-colors"
-						label="Colors"
-						onChange={(colorCount) => updateConfig("colorCount", colorCount)}
-						value={config.colorCount}
-						valueKeys="colorCount"
-						{...HEATMAP_CONTROL_RANGES.colorCount}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Heat">
-					<GUI.Control
-						defaultValue={DEFAULT_HEATMAP_CONFIG.contour}
-						description="Heat intensity at the shape's edges."
-						id="heatmap-contour"
-						label="Contour"
-						onChange={(contour) => updateConfig("contour", contour)}
-						value={config.contour}
-						valueKeys="contour"
-						{...HEATMAP_CONTROL_RANGES.contour}
-					/>
-					<GUI.Control
-						defaultValue={DEFAULT_HEATMAP_CONFIG.innerGlow}
-						description="Size of the heated area inside the shape."
-						id="heatmap-inner-glow"
-						label="Inner glow"
-						onChange={(innerGlow) => updateConfig("innerGlow", innerGlow)}
-						value={config.innerGlow}
-						valueKeys="innerGlow"
-						{...HEATMAP_CONTROL_RANGES.innerGlow}
-					/>
-					<GUI.Control
-						defaultValue={DEFAULT_HEATMAP_CONFIG.outerGlow}
-						description="Size of the heated area outside the shape."
-						id="heatmap-outer-glow"
-						label="Outer glow"
-						onChange={(outerGlow) => updateConfig("outerGlow", outerGlow)}
-						value={config.outerGlow}
-						valueKeys="outerGlow"
-						{...HEATMAP_CONTROL_RANGES.outerGlow}
-					/>
-					<GUI.Control
-						defaultValue={DEFAULT_HEATMAP_CONFIG.angle}
-						description="Heat wave direction."
-						id="heatmap-angle"
-						label="Angle"
-						onChange={(angle) => updateConfig("angle", angle)}
-						unit="°"
-						value={config.angle}
-						valueKeys="angle"
-						{...HEATMAP_CONTROL_RANGES.angle}
-					/>
-					<GUI.Control
-						defaultValue={DEFAULT_HEATMAP_CONFIG.noise}
-						description="Grain overlay across the whole graphic."
-						id="heatmap-noise"
-						label="Noise"
-						onChange={(noise) => updateConfig("noise", noise)}
-						value={config.noise}
-						valueKeys="noise"
-						{...HEATMAP_CONTROL_RANGES.noise}
-					/>
-					<GUI.Control
-						defaultValue={DEFAULT_HEATMAP_CONFIG.speed}
-						description="Animation speed multiplier. 0 freezes a single frame."
-						id="heatmap-speed"
-						label="Speed"
-						onChange={(speed) => updateConfig("speed", speed)}
-						value={config.speed}
-						valueKeys="speed"
-						{...HEATMAP_CONTROL_RANGES.speed}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Shape">
-					<GUI.Select
-						defaultValue={DEFAULT_HEATMAP_SHAPE_ID}
-						description="The silhouette heat flows through."
-						id="heatmap-shape"
-						label="Shape"
-						onChange={(shape) => updateConfig("shape", shape)}
-						options={HEATMAP_SHAPE_OPTIONS}
-						value={config.shape}
-						valueKeys="shape"
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Heatmap controls"} dials={[
+				dial.folder("Colors", [
+					dial.color({ defaultValue: DEFAULT_HEATMAP_CONFIG.colorBack, label: "Background", onChange: (colorBack) => updateConfig("colorBack", colorBack), value: config.colorBack }),
+					config.heatColors.map((color, index) => (
+						dial.color({ defaultValue: HEATMAP_DEFAULT_HEAT_COLORS[index], disabled: index >= config.colorCount, label: HEATMAP_HEAT_COLOR_LABELS[index] ?? `Heat ${index + 1}`, onChange: (next) => updateHeatColor(index, next), value: color })
+					)),
+					dial.slider({ defaultValue: DEFAULT_HEATMAP_CONFIG.colorCount, label: "Colors", onChange: (colorCount) => updateConfig("colorCount", colorCount), value: config.colorCount, ...HEATMAP_CONTROL_RANGES.colorCount }),
+				]),
+				dial.folder("Heat", [
+					dial.slider({ defaultValue: DEFAULT_HEATMAP_CONFIG.contour, label: "Contour", onChange: (contour) => updateConfig("contour", contour), value: config.contour, ...HEATMAP_CONTROL_RANGES.contour }),
+					dial.slider({ defaultValue: DEFAULT_HEATMAP_CONFIG.innerGlow, label: "Inner glow", onChange: (innerGlow) => updateConfig("innerGlow", innerGlow), value: config.innerGlow, ...HEATMAP_CONTROL_RANGES.innerGlow }),
+					dial.slider({ defaultValue: DEFAULT_HEATMAP_CONFIG.outerGlow, label: "Outer glow", onChange: (outerGlow) => updateConfig("outerGlow", outerGlow), value: config.outerGlow, ...HEATMAP_CONTROL_RANGES.outerGlow }),
+					dial.slider({ defaultValue: DEFAULT_HEATMAP_CONFIG.angle, label: "Angle", onChange: (angle) => updateConfig("angle", angle), value: config.angle, ...HEATMAP_CONTROL_RANGES.angle }),
+					dial.slider({ defaultValue: DEFAULT_HEATMAP_CONFIG.noise, label: "Noise", onChange: (noise) => updateConfig("noise", noise), value: config.noise, ...HEATMAP_CONTROL_RANGES.noise }),
+					dial.slider({ defaultValue: DEFAULT_HEATMAP_CONFIG.speed, label: "Speed", onChange: (speed) => updateConfig("speed", speed), value: config.speed, ...HEATMAP_CONTROL_RANGES.speed }),
+				]),
+				dial.folder("Shape", [dial.select({ defaultValue: DEFAULT_HEATMAP_SHAPE_ID, label: "Shape", onChange: (shape) => updateConfig("shape", shape), options: HEATMAP_SHAPE_OPTIONS, value: config.shape })]),
+			]} />
 		</div>
 	);
 }

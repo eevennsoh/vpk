@@ -572,7 +572,7 @@ test("motion controls update the real timeline, orbit, and reusable JSON", async
 		.getByRole("textbox", { name: "Size swap", exact: true })
 		.fill("80");
 	await playground
-		.getByRole("button", { name: "Counter-clockwise", exact: true })
+		.getByRole("radio", { name: "Counter-clockwise", exact: true })
 		.click();
 	await avatar.scrollIntoViewIfNeeded();
 	await waitForOrbit(avatar);
@@ -645,32 +645,34 @@ test("controls preserve edits across collapse and repeat modes, then reset and r
 	await between.press("Tab");
 	await expect(between).toHaveValue("0");
 	await playground
-		.getByRole("button", { name: "Collapse controls", exact: true })
+		.getByRole("button", { name: "Motion properties", exact: true })
 		.click();
 	await expect(between).toHaveCount(0);
 	await playground
-		.getByRole("button", { name: "Expand controls", exact: true })
+		.getByRole("button", { name: "Motion properties", exact: true })
 		.click();
 	await expect(between).toHaveValue("0");
-	const loop = playground.getByRole("switch", {
+	const loop = playground.getByRole("radiogroup", {
 		name: "Loop continuously",
 		exact: true,
 	});
-	await loop.click();
+	const loopOn = loop.getByRole("radio", { name: "On", exact: true });
+	const loopOff = loop.getByRole("radio", { name: "Off", exact: true });
+	await loopOff.click();
 	const repeat = playground.getByRole("textbox", {
 		name: "Repeat count",
 		exact: true,
 	});
 	await repeat.fill("3");
-	await loop.click();
+	await loopOn.click();
 	await expect(repeat).toHaveCount(0);
-	await loop.click();
+	await loopOff.click();
 	await expect(repeat).toHaveValue("3");
 	await playground
 		.getByRole("button", { name: "Reset motion", exact: true })
 		.click();
 	await expect(between).toHaveValue("50");
-	await expect(loop).toBeChecked();
+	await expect(loopOn).toBeChecked();
 	await expect(
 		playground.getByRole("button", { name: "Animate avatar", exact: true }),
 	).toHaveCount(1);
@@ -777,7 +779,7 @@ test("the original playground can select the horizontal-group variation", async 
 	);
 	const playground = page.locator("[data-human-agent-avatar-playground]");
 	await playground
-		.getByRole("button", { name: "Horizontal group", exact: true })
+		.getByRole("radio", { name: "Horizontal group", exact: true })
 		.click();
 	const frame = playground.locator('[data-slot="human-agent-avatar"]');
 	await expect(frame).toHaveAttribute(
@@ -787,7 +789,7 @@ test("the original playground can select the horizontal-group variation", async 
 	await expect(
 		playground.getByRole("textbox", { name: "Orbit curvature", exact: true }),
 	).toHaveCount(0);
-	await playground.getByRole("button", { name: "Orbit", exact: true }).click();
+	await playground.getByRole("radio", { name: "Orbit", exact: true }).click();
 	await expect(
 		playground.getByRole("textbox", { name: "Orbit curvature", exact: true }),
 	).toHaveValue("2");

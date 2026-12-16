@@ -17,9 +17,9 @@ test("Glimm centers its preview and exposes the origin and palette controls", as
 	expect(section.width - demo.width).toBeGreaterThan(100);
 	expect(Math.abs((demo.x + demo.width / 2) - (section.x + section.width / 2))).toBeLessThan(1);
 
-	const grid = preview.locator('[data-slot="gui-point-grid"]');
+	const grid = preview.getByRole("group", { name: /^Origin: X/ });
 	await grid.scrollIntoViewIfNeeded();
-	const bounds = await grid.boundingBox();
+	const bounds = await grid.locator(".dialkit-pad-plane").boundingBox();
 	expect(bounds).toBeTruthy();
 	if (!bounds) return;
 	const horizontal = preview.getByRole("textbox", { name: "Horizontal origin" });
@@ -32,20 +32,20 @@ test("Glimm centers its preview and exposes the origin and palette controls", as
 	await expect(vertical).toHaveValue("25");
 	await preview.getByRole("slider", { name: "Horizontal origin" }).press("ArrowRight");
 	await expect(horizontal).toHaveValue("76");
-	const useTrigger = preview.getByRole("switch", { name: "Use trigger position" });
-	await useTrigger.click();
+	const useTrigger = preview.getByRole("radiogroup", { name: "Use trigger position", exact: true });
+	await useTrigger.getByRole("radio", { name: "On", exact: true }).click();
 	await expect(grid).toBeHidden();
-	await useTrigger.click();
+	await useTrigger.getByRole("radio", { name: "Off", exact: true }).click();
 	await expect(horizontal).toHaveValue("76");
 	await expect(preview.getByRole("slider", { name: "Vertical offset" })).toBeVisible();
-	await preview.getByRole("switch", { name: "Distort content" }).click();
-	await preview.getByRole("switch", { name: "Fade during sweep" }).click();
+	await preview.getByRole("radiogroup", { name: "Distort content", exact: true }).getByRole("radio", { name: "Off", exact: true }).click();
+	await preview.getByRole("radiogroup", { name: "Fade during sweep", exact: true }).getByRole("radio", { name: "On", exact: true }).click();
 	const fadeStart = preview.getByRole("textbox", { name: "Fade start" });
 	await fadeStart.fill("99");
 	await fadeStart.press("Tab");
 	await expect(fadeStart).toHaveValue("63");
 
-	await preview.getByRole("combobox", { name: "Palette" }).click();
+	await preview.locator('#glimm-palette button[aria-haspopup="listbox"]').click();
 	await page.getByRole("option", { name: "custom" }).click();
 	const firstColor = preview.getByRole("textbox", { name: "Palette colors value 1" });
 	await expect(firstColor).toHaveValue("var(--ds-text-brand)");
@@ -60,9 +60,9 @@ test("Glimm origin grid clamps captured pointer input to its bounds", { tag: "@s
 	await page.goto(appUrl("/components/visual/glimm"));
 
 	const preview = page.locator("#preview");
-	const grid = preview.locator('[data-slot="gui-point-grid"]');
+	const grid = preview.getByRole("group", { name: /^Origin: X/ });
 	await grid.scrollIntoViewIfNeeded();
-	const bounds = await grid.boundingBox();
+	const bounds = await grid.locator(".dialkit-pad-plane").boundingBox();
 	expect(bounds).toBeTruthy();
 	if (!bounds) return;
 

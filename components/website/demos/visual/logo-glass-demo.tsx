@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
 
-import { GUI } from "@/components/utils/gui";
+import { useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import LogoGlass, { DEFAULT_LOGO_GLASS_IMAGE_SRC } from "./shaders/logo-glass";
@@ -74,72 +75,6 @@ export default function LogoGlassDemo() {
 	const [contrast, setContrast] = useState(DEFAULT_CONTRAST);
 	const [saturation, setSaturation] = useState(DEFAULT_SATURATION);
 
-	const config = useMemo(
-		() => ({
-			imageSrc,
-			colorBack,
-			colorA,
-			colorB,
-			colorHighlight,
-			colorShadow,
-			seed,
-			speed,
-			scale,
-			motionMode,
-			direction,
-			octaves,
-			persistence,
-			lacunarity,
-			warpDepth,
-			warp,
-			ior,
-			dispersion,
-			contour,
-			falloff,
-			shapeContour,
-			bend,
-			noise,
-			bumpStrength,
-			bumpDist,
-			lightAngle,
-			ambient,
-			brightness,
-			contrast,
-			saturation,
-		}),
-		[
-			ambient,
-			bend,
-			brightness,
-			bumpDist,
-			bumpStrength,
-			colorA,
-			colorB,
-			colorBack,
-			colorHighlight,
-			colorShadow,
-			contrast,
-			contour,
-			direction,
-			dispersion,
-			falloff,
-			imageSrc,
-			ior,
-			lacunarity,
-			lightAngle,
-			motionMode,
-			noise,
-			octaves,
-			persistence,
-			saturation,
-			scale,
-			seed,
-			shapeContour,
-			speed,
-			warp,
-			warpDepth,
-		],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -181,305 +116,47 @@ export default function LogoGlassDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<GUI.ImageInput
-					id="lg-logo-image"
-					label="Image"
-					description="Uses the Framer Path.svg asset when empty."
-					value={imageSrc}
-					previewAlt="Logo source"
-					objectFit="contain"
-					previewClassName="bg-[#04070d] p-1"
-					onChange={setImageSrc}
-				/>
-				<GUI.ColorInput
-					id="lg-logo-background"
-					label="Background"
-					value={colorBack}
-					defaultValue={DEFAULT_BACKGROUND}
-					onChange={setColorBack}
-				/>
-				<GUI.ColorInput
-					id="lg-logo-low"
-					label="Color Low"
-					value={colorA}
-					defaultValue={DEFAULT_COLOR_LOW}
-					onChange={setColorA}
-				/>
-				<GUI.ColorInput
-					id="lg-logo-tint"
-					label="Tint"
-					value={colorB}
-					defaultValue={DEFAULT_TINT}
-					onChange={setColorB}
-				/>
-				<GUI.ColorInput
-					id="lg-logo-highlight"
-					label="Highlight"
-					value={colorHighlight}
-					defaultValue={DEFAULT_HIGHLIGHT}
-					onChange={setColorHighlight}
-				/>
-				<GUI.ColorInput
-					id="lg-logo-shadow"
-					label="Shadow"
-					value={colorShadow}
-					defaultValue={DEFAULT_SHADOW}
-					onChange={setColorShadow}
-				/>
-				<GUI.Control
-					id="lg-logo-seed"
-					label="Seed"
-					value={seed}
-					defaultValue={DEFAULT_SEED}
-					min={0}
-					max={100}
-					step={1}
-					onChange={setSeed}
-				/>
-				<GUI.Control
-					id="lg-logo-speed"
-					label="Speed"
-					value={speed}
-					defaultValue={DEFAULT_SPEED}
-					min={0}
-					max={2}
-					step={0.01}
-					onChange={setSpeed}
-				/>
-				<GUI.Control
-					id="lg-logo-scale"
-					label="Scale"
-					value={scale}
-					defaultValue={DEFAULT_SCALE}
-					min={0.1}
-					max={1}
-					step={0.01}
-					onChange={setScale}
-				/>
-				<GUI.Select
-					id="lg-logo-motion"
-					label="Motion"
-					value={motionMode}
-					options={[
+			<ControlledDialKit title={"Shader controls"} dials={[
+				dial.image({ label: "Image", value: imageSrc, onChange: setImageSrc }),
+				dial.color({ label: "Background", value: colorBack, defaultValue: DEFAULT_BACKGROUND, onChange: setColorBack }),
+				dial.color({ label: "Color Low", value: colorA, defaultValue: DEFAULT_COLOR_LOW, onChange: setColorA }),
+				dial.color({ label: "Tint", value: colorB, defaultValue: DEFAULT_TINT, onChange: setColorB }),
+				dial.color({ label: "Highlight", value: colorHighlight, defaultValue: DEFAULT_HIGHLIGHT, onChange: setColorHighlight }),
+				dial.color({ label: "Shadow", value: colorShadow, defaultValue: DEFAULT_SHADOW, onChange: setColorShadow }),
+				dial.slider({ label: "Seed", value: seed, defaultValue: DEFAULT_SEED, min: 0, max: 100, step: 1, onChange: setSeed }),
+				dial.slider({ label: "Speed", value: speed, defaultValue: DEFAULT_SPEED, min: 0, max: 2, step: 0.01, onChange: setSpeed }),
+				dial.slider({ label: "Scale", value: scale, defaultValue: DEFAULT_SCALE, min: 0.1, max: 1, step: 0.01, onChange: setScale }),
+				dial.select({ label: "Motion", value: motionMode, options: [
 						{ value: "free", label: "Free" },
 						{ value: "melt", label: "Melt" },
-					]}
-					onChange={setMotionMode}
-				/>
-				<GUI.Control
-					id="lg-logo-direction"
-					label="Direction"
-					description="Directional drift used by Melt motion."
-					value={direction}
-					defaultValue={DEFAULT_DIRECTION}
-					min={0}
-					max={360}
-					step={1}
-					unit="deg"
-					onChange={setDirection}
-				/>
-				<GUI.Control
-					id="lg-logo-octaves"
-					label="Octaves"
-					value={octaves}
-					defaultValue={DEFAULT_OCTAVES}
-					min={1}
-					max={6}
-					step={1}
-					onChange={setOctaves}
-				/>
-				<GUI.Control
-					id="lg-logo-persistence"
-					label="Persistence"
-					value={persistence}
-					defaultValue={DEFAULT_PERSISTENCE}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setPersistence}
-				/>
-				<GUI.Control
-					id="lg-logo-lacunarity"
-					label="Lacunarity"
-					value={lacunarity}
-					defaultValue={DEFAULT_LACUNARITY}
-					min={1.2}
-					max={3}
-					step={0.1}
-					onChange={setLacunarity}
-				/>
-				<GUI.Control
-					id="lg-logo-warp-depth"
-					label="Warp Depth"
-					value={warpDepth}
-					defaultValue={DEFAULT_WARP_DEPTH}
-					min={1}
-					max={2}
-					step={1}
-					onChange={setWarpDepth}
-				/>
-
-				<GUI.Section title="Glass">
-					<GUI.Control
-						id="lg-logo-warp"
-						label="Lens Warp"
-						value={warp}
-						defaultValue={DEFAULT_WARP}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setWarp}
-					/>
-					<GUI.Control
-						id="lg-logo-ior"
-						label="IOR"
-						value={ior}
-						defaultValue={DEFAULT_IOR}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setIor}
-					/>
-					<GUI.Control
-						id="lg-logo-dispersion"
-						label="Dispersion"
-						value={dispersion}
-						defaultValue={DEFAULT_DISPERSION}
-						min={0}
-						max={2}
-						step={0.01}
-						onChange={setDispersion}
-					/>
-					<GUI.Control
-						id="lg-logo-contour"
-						label="Contour"
-						value={contour}
-						defaultValue={DEFAULT_CONTOUR}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setContour}
-					/>
-					<GUI.Control
-						id="lg-logo-bevel"
-						label="Bevel"
-						value={falloff}
-						defaultValue={DEFAULT_BEVEL}
-						min={0}
-						max={20}
-						step={0.01}
-						onChange={setFalloff}
-					/>
-					<GUI.Control
-						id="lg-logo-shape-contour"
-						label="Shape Contour"
-						value={shapeContour}
-						defaultValue={DEFAULT_SHAPE_CONTOUR}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setShapeContour}
-					/>
-					<GUI.Control
-						id="lg-logo-bend"
-						label="Bend"
-						value={bend}
-						defaultValue={DEFAULT_BEND}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setBend}
-					/>
-					<GUI.Control
-						id="lg-logo-noise"
-						label="Noise"
-						value={noise}
-						defaultValue={DEFAULT_NOISE}
-						min={0}
-						max={0.5}
-						step={0.01}
-						onChange={setNoise}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Lighting">
-					<GUI.Control
-						id="lg-logo-lights"
-						label="Lights"
-						value={bumpStrength}
-						defaultValue={DEFAULT_LIGHTS}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setBumpStrength}
-					/>
-					<GUI.Control
-						id="lg-logo-details"
-						label="Details"
-						value={bumpDist}
-						defaultValue={DEFAULT_DETAILS}
-						min={0.5}
-						max={20}
-						step={0.1}
-						onChange={setBumpDist}
-					/>
-					<GUI.Control
-						id="lg-logo-angle"
-						label="Angle"
-						value={lightAngle}
-						defaultValue={DEFAULT_ANGLE}
-						min={0}
-						max={360}
-						step={1}
-						unit="deg"
-						onChange={setLightAngle}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Filters">
-					<GUI.Control
-						id="lg-logo-ambient"
-						label="Ambient"
-						value={ambient}
-						defaultValue={DEFAULT_AMBIENT}
-						min={0}
-						max={0.2}
-						step={0.01}
-						onChange={setAmbient}
-					/>
-					<GUI.Control
-						id="lg-logo-brightness"
-						label="Brightness"
-						value={brightness}
-						defaultValue={DEFAULT_BRIGHTNESS}
-						min={0.1}
-						max={2}
-						step={0.01}
-						onChange={setBrightness}
-					/>
-					<GUI.Control
-						id="lg-logo-contrast"
-						label="Contrast"
-						value={contrast}
-						defaultValue={DEFAULT_CONTRAST}
-						min={0.5}
-						max={4}
-						step={0.01}
-						onChange={setContrast}
-					/>
-					<GUI.Control
-						id="lg-logo-saturation"
-						label="Saturation"
-						value={saturation}
-						defaultValue={DEFAULT_SATURATION}
-						min={0}
-						max={4}
-						step={0.01}
-						onChange={setSaturation}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+					], onChange: setMotionMode }),
+				dial.slider({ label: "Direction", value: direction, defaultValue: DEFAULT_DIRECTION, min: 0, max: 360, step: 1, onChange: setDirection }),
+				dial.slider({ label: "Octaves", value: octaves, defaultValue: DEFAULT_OCTAVES, min: 1, max: 6, step: 1, onChange: setOctaves }),
+				dial.slider({ label: "Persistence", value: persistence, defaultValue: DEFAULT_PERSISTENCE, min: 0, max: 1, step: 0.01, onChange: setPersistence }),
+				dial.slider({ label: "Lacunarity", value: lacunarity, defaultValue: DEFAULT_LACUNARITY, min: 1.2, max: 3, step: 0.1, onChange: setLacunarity }),
+				dial.slider({ label: "Warp Depth", value: warpDepth, defaultValue: DEFAULT_WARP_DEPTH, min: 1, max: 2, step: 1, onChange: setWarpDepth }),
+				dial.folder("Glass", [
+					dial.slider({ label: "Lens Warp", value: warp, defaultValue: DEFAULT_WARP, min: 0, max: 1, step: 0.01, onChange: setWarp }),
+					dial.slider({ label: "IOR", value: ior, defaultValue: DEFAULT_IOR, min: 0, max: 1, step: 0.01, onChange: setIor }),
+					dial.slider({ label: "Dispersion", value: dispersion, defaultValue: DEFAULT_DISPERSION, min: 0, max: 2, step: 0.01, onChange: setDispersion }),
+					dial.slider({ label: "Contour", value: contour, defaultValue: DEFAULT_CONTOUR, min: 0, max: 1, step: 0.01, onChange: setContour }),
+					dial.slider({ label: "Bevel", value: falloff, defaultValue: DEFAULT_BEVEL, min: 0, max: 20, step: 0.01, onChange: setFalloff }),
+					dial.slider({ label: "Shape Contour", value: shapeContour, defaultValue: DEFAULT_SHAPE_CONTOUR, min: 0, max: 1, step: 0.01, onChange: setShapeContour }),
+					dial.slider({ label: "Bend", value: bend, defaultValue: DEFAULT_BEND, min: 0, max: 1, step: 0.01, onChange: setBend }),
+					dial.slider({ label: "Noise", value: noise, defaultValue: DEFAULT_NOISE, min: 0, max: 0.5, step: 0.01, onChange: setNoise }),
+				]),
+				dial.folder("Lighting", [
+					dial.slider({ label: "Lights", value: bumpStrength, defaultValue: DEFAULT_LIGHTS, min: 0, max: 1, step: 0.01, onChange: setBumpStrength }),
+					dial.slider({ label: "Details", value: bumpDist, defaultValue: DEFAULT_DETAILS, min: 0.5, max: 20, step: 0.1, onChange: setBumpDist }),
+					dial.slider({ label: "Angle", value: lightAngle, defaultValue: DEFAULT_ANGLE, min: 0, max: 360, step: 1, onChange: setLightAngle }),
+				]),
+				dial.folder("Filters", [
+					dial.slider({ label: "Ambient", value: ambient, defaultValue: DEFAULT_AMBIENT, min: 0, max: 0.2, step: 0.01, onChange: setAmbient }),
+					dial.slider({ label: "Brightness", value: brightness, defaultValue: DEFAULT_BRIGHTNESS, min: 0.1, max: 2, step: 0.01, onChange: setBrightness }),
+					dial.slider({ label: "Contrast", value: contrast, defaultValue: DEFAULT_CONTRAST, min: 0.5, max: 4, step: 0.01, onChange: setContrast }),
+					dial.slider({ label: "Saturation", value: saturation, defaultValue: DEFAULT_SATURATION, min: 0, max: 4, step: 0.01, onChange: setSaturation }),
+				]),
+			]} />
 		</div>
 	);
 }

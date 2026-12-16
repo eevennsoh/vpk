@@ -1,5 +1,7 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import { createElement, useCallback, useEffect, useMemo, useState, type ElementType } from "react";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "motion/react";
@@ -66,7 +68,6 @@ import {
 	wavesPresets,
 } from "@paper-design/shaders-react";
 
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 import { LENS_DISTORTION_NUMBER_CONTROLS, PAPER_TEXTURE_NUMBER_CONTROLS, type NumberControlMeta } from "@/components/website/demos/visual/shaders-paper-control-meta";
 
@@ -734,67 +735,30 @@ function renderPaperShaderControl({
 	defaultValue: PaperShaderParamValue;
 	onChange: (key: string, value: PaperShaderParamValue) => void;
 }>) {
-	const id = `${slug}-${controlKey}`;
 	const label = formatPaperControlLabel(controlKey);
 
 	if (controlKey === "image") {
 		return (
-			<GUI.ImageInput
-				key={controlKey}
-				id={id}
-				label={label}
-				value={typeof value === "string" ? value : undefined}
-				objectFit="contain"
-				showClear={slug === "paper-paper-texture"}
-				valueKeys={controlKey}
-				onChange={(nextValue) => onChange(controlKey, nextValue)}
-			/>
+			dial.image({ label: label, value: typeof value === "string" ? value : undefined, onChange: (nextValue) => onChange(controlKey, nextValue) })
 		);
 	}
 
 	if (Array.isArray(value)) {
 		const defaultList = Array.isArray(defaultValue) ? defaultValue : undefined;
 		return (
-			<GUI.ColorList
-				key={controlKey}
-				id={id}
-				label={label}
-				value={value}
-				defaultValue={defaultList}
-				allowAddRemove
-				addColor={value.at(-1) ?? "#ffffff"}
-				maxColors={PAPER_SHADER_COLOR_LIMITS[slug] ?? 10}
-				valueKeys={controlKey}
-				onChange={(nextValue) => onChange(controlKey, nextValue)}
-			/>
+			dial.palette({ label: label, value: value, defaultValue: defaultList, allowAddRemove: true, addColor: value.at(-1) ?? "#ffffff", maxColors: PAPER_SHADER_COLOR_LIMITS[slug] ?? 10, onChange: (nextValue) => onChange(controlKey, nextValue) })
 		);
 	}
 
 	if (typeof value === "boolean") {
 		return (
-			<GUI.Toggle
-				key={controlKey}
-				id={id}
-				label={label}
-				checked={value}
-				valueKeys={controlKey}
-				onChange={(nextValue) => onChange(controlKey, nextValue)}
-			/>
+			dial.toggle({ label: label, checked: value, onChange: (nextValue) => onChange(controlKey, nextValue) })
 		);
 	}
 
 	if (typeof value === "string" && isColorControlKey(controlKey)) {
 		return (
-			<GUI.ColorInput
-				key={controlKey}
-				id={id}
-				label={label}
-				value={value}
-				defaultValue={typeof defaultValue === "string" ? defaultValue : undefined}
-				format="css"
-				valueKeys={controlKey}
-				onChange={(nextValue) => onChange(controlKey, nextValue)}
-			/>
+			dial.color({ label: label, value: value, defaultValue: typeof defaultValue === "string" ? defaultValue : undefined, onChange: (nextValue) => onChange(controlKey, nextValue) })
 		);
 	}
 
@@ -803,47 +767,19 @@ function renderPaperShaderControl({
 
 		if (options) {
 			return (
-				<GUI.Select
-					key={controlKey}
-					id={id}
-					label={label}
-					value={value}
-					defaultValue={typeof defaultValue === "string" ? defaultValue : undefined}
-					options={options}
-					valueKeys={controlKey}
-					onChange={(nextValue) => onChange(controlKey, nextValue)}
-				/>
+				dial.select({ label: label, value: value, defaultValue: typeof defaultValue === "string" ? defaultValue : undefined, options: options, onChange: (nextValue) => onChange(controlKey, nextValue) })
 			);
 		}
 
 		return (
-			<GUI.TextInput
-				key={controlKey}
-				id={id}
-				label={label}
-				value={value}
-				valueKeys={controlKey}
-				onChange={(nextValue) => onChange(controlKey, nextValue)}
-			/>
+			dial.text({ label: label, value: value, onChange: (nextValue) => onChange(controlKey, nextValue) })
 		);
 	}
 
 	if (typeof value === "number") {
 		const meta = getNumberControlMeta(slug, controlKey, value);
 		return (
-			<GUI.Control
-				key={controlKey}
-				id={id}
-				label={label}
-				value={value}
-				defaultValue={typeof defaultValue === "number" ? defaultValue : undefined}
-				min={meta.min}
-				max={meta.max}
-				step={meta.step}
-				unit={meta.unit}
-				valueKeys={controlKey}
-				onChange={(nextValue) => onChange(controlKey, nextValue)}
-			/>
+			dial.slider({ label: label, value: value, defaultValue: typeof defaultValue === "number" ? defaultValue : undefined, min: meta.min, max: meta.max, step: meta.step, onChange: (nextValue) => onChange(controlKey, nextValue) })
 		);
 	}
 
@@ -870,10 +806,6 @@ export default function PaperShadersDemo({ slug: previewSlug }: Readonly<PaperSh
 		[params, shouldReduceMotion],
 	);
 	const controlGroups = useMemo(() => getPaperShaderControlGroups(slug, params), [params, slug]);
-	const values = useMemo(
-		() => ({ preset: selectedPresetName, ...params }),
-		[params, selectedPresetName],
-	);
 
 	useEffect(() => {
 		setSelectedPresetName(definition.presets[0].name);
@@ -919,50 +851,27 @@ export default function PaperShadersDemo({ slug: previewSlug }: Readonly<PaperSh
 					height: "100%",
 				})}
 			</div>
-			<GUI.Panel title="Shader controls" values={values}>
-				<GUI.Select
-					id={`${slug}-preset`}
-					label="Preset"
-					value={selectedPresetName}
-					defaultValue={definition.presets[0].name}
-					options={definition.presets.map((preset) => ({
+			<ControlledDialKit title={"Shader controls"} dials={[
+				dial.select({ label: "Preset", value: selectedPresetName, defaultValue: definition.presets[0].name, options: definition.presets.map((preset) => ({
 						value: preset.name,
 						label: preset.name,
-					}))}
-					valueKeys="preset"
-					onChange={updatePreset}
-				/>
-
-				{controlGroups.images.length > 0 ? (
-					<GUI.Section title="Image">
-						{renderControls(controlGroups.images)}
-					</GUI.Section>
-				) : null}
-
-				{controlGroups.colors.length > 0 ? (
-					<GUI.Section title="Colors">
-						{renderControls(controlGroups.colors)}
-					</GUI.Section>
-				) : null}
-
-				{controlGroups.shader.length > 0 ? (
-					<GUI.Section title={definition.name}>
-						{renderControls(controlGroups.shader)}
-					</GUI.Section>
-				) : null}
-
-				{controlGroups.timing.length > 0 ? (
-					<GUI.Section title="Timing">
-						{renderControls(controlGroups.timing)}
-					</GUI.Section>
-				) : null}
-
-				{controlGroups.transform.length > 0 ? (
-					<GUI.Section title="Transform">
-						{renderControls(controlGroups.transform)}
-					</GUI.Section>
-				) : null}
-			</GUI.Panel>
+					})), onChange: updatePreset }),
+				controlGroups.images.length > 0 ? (
+					dial.folder("Image", [renderControls(controlGroups.images)])
+				) : null,
+				controlGroups.colors.length > 0 ? (
+					dial.folder("Colors", [renderControls(controlGroups.colors)])
+				) : null,
+				controlGroups.shader.length > 0 ? (
+					dial.folder(definition.name, [renderControls(controlGroups.shader)])
+				) : null,
+				controlGroups.timing.length > 0 ? (
+					dial.folder("Timing", [renderControls(controlGroups.timing)])
+				) : null,
+				controlGroups.transform.length > 0 ? (
+					dial.folder("Transform", [renderControls(controlGroups.transform)])
+				) : null,
+			]} />
 		</div>
 	);
 }

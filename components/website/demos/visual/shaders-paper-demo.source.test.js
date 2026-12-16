@@ -109,17 +109,15 @@ test("Paper image-backed runtime demos use a stable local image", () => {
 });
 
 test("Paper shader demos expose generated GUI controls", () => {
-	assert.match(DEMO_SOURCE, /import \{ GUI \} from "@\/components\/utils\/gui";/u);
-	assert.match(DEMO_SOURCE, /<GUI\.Panel title="Shader controls" values=\{values\}>/u);
-	assert.match(DEMO_SOURCE, /label="Preset"/u);
-	assert.match(DEMO_SOURCE, /<GUI\.ImageInput/u);
-	assert.match(DEMO_SOURCE, /<GUI\.ColorList/u);
-	assert.match(DEMO_SOURCE, /<GUI\.ColorInput/u);
-	assert.match(DEMO_SOURCE, /<GUI\.Toggle/u);
-	assert.match(DEMO_SOURCE, /<GUI\.Select/u);
-	assert.match(DEMO_SOURCE, /<GUI\.Control/u);
-	assert.match(DEMO_SOURCE, /valueKeys=\{controlKey\}/u);
-	assert.match(DEMO_SOURCE, /valueKeys="preset"/u);
+	assert.match(DEMO_SOURCE, /import \{ ControlledDialKit, dial \} from "@\/components\/utils\/controlled-dialkit";/u);
+	assert.match(DEMO_SOURCE, /<ControlledDialKit title=\{"Shader controls"\} dials=/u);
+	assert.match(DEMO_SOURCE, /label: "Preset"/u);
+	assert.match(DEMO_SOURCE, /dial\.image/u);
+	assert.match(DEMO_SOURCE, /dial\.palette/u);
+	assert.match(DEMO_SOURCE, /dial\.color/u);
+	assert.match(DEMO_SOURCE, /dial\.toggle/u);
+	assert.match(DEMO_SOURCE, /dial\.select/u);
+	assert.match(DEMO_SOURCE, /dial\.slider/u);
 	assert.match(DEMO_SOURCE, /PAPER_SHADER_NUMBER_CONTROL_META/u);
 	assert.match(DEMO_SOURCE, /PAPER_SHADER_SELECT_OPTIONS/u);
 	assert.match(DEMO_SOURCE, /PAPER_SHADER_COLOR_LIMITS/u);
@@ -181,23 +179,28 @@ function renderedShaderProps(view) {
 	return JSON.parse(view.container.querySelector("output[data-shader]").getAttribute("data-props"));
 }
 
-test("Paper Texture exposes the rebuilt controls, signed distortion, and standalone mode", async () => {
+test("Paper Texture exposes the rebuilt controls, signed distortion, and standalone mode", async (context) => {
 	const view = await renderShaderDemo("paper-paper-texture");
 	const props = renderedShaderProps(view);
 	for (const key of ["colorPaper", "colorShadow", "blending", "clip", "angle", "roughnessSize", "roughnessRows", "foldSizeX", "foldSizeY", "foldOffsetX", "foldOffsetY", "wrinkles", "wrinkleSize", "crumpleCount"]) {
 		assert.ok(Object.hasOwn(props, key), `missing rebuilt prop ${key}`);
-		assert.ok(view.container.querySelector(`[id^="paper-paper-texture-${key}"]`) !== null, `missing control ${key}`);
 	}
 	for (const key of ["colorFront", "contrast", "fade", "foldCount", "crumpleSize"]) {
 		assert.equal(Object.hasOwn(props, key), false, `retired prop ${key}`);
 	}
 	assert.deepEqual(PAPER_TEXTURE_NUMBER_CONTROLS.distortion, { min: -1, max: 1, step: 0.01 });
 	assert.deepEqual(PAPER_TEXTURE_NUMBER_CONTROLS.crumpleCount, { min: 2, max: 15, step: 1 });
-	await view.fill(view.getByRole("textbox", { name: "Distortion" }), "-1");
+	await view.press(view.getByRole("slider", { name: "Distortion" }), "Home");
 	assert.equal(renderedShaderProps(view).distortion, -1);
-	await view.click(view.getByRole("button", { name: "Clear" }));
+	const image = view.getByRole("button", { name: /^Choose image/u });
+	context.mock.method(image, "getClientRects", () => [{ width: 160, height: 32 }]);
+	await view.click(image);
+	await view.click(view.getByRole("button", { name: "Remove image", exact: true }));
 	assert.equal(renderedShaderProps(view).image, undefined);
-	await view.click(view.getByRole("button", { name: "Creased" }));
+	const preset = view.getByRole("button", { name: /^Preset/u });
+	context.mock.method(preset, "getClientRects", () => [{ width: 160, height: 32 }]);
+	await view.click(preset);
+	await view.click(view.getByRole("option", { name: "Creased" }));
 	assert.equal(renderedShaderProps(view).distortion, -0.5);
 	assert.equal(renderedShaderProps(view).crumpleCount, 4);
 	assert.equal(renderedShaderProps(view).image, undefined);
@@ -209,12 +212,14 @@ test("Lens Distortion exposes normalized noise offset and the full layer count r
 	assert.equal(view.container.querySelector("output").getAttribute("data-shader"), "LensDistortion");
 	assert.equal(renderedShaderProps(view).image, "/ambient/ado/combo/primary/blue.svg");
 	assert.deepEqual(LENS_DISTORTION_NUMBER_CONTROLS.count, { min: 2, max: 50, step: 1 });
-	await view.fill(view.getByRole("textbox", { name: "Count" }), "50");
+	await view.press(view.getByRole("slider", { name: "Count" }), "End");
 	assert.equal(renderedShaderProps(view).count, 50);
 	assert.deepEqual(LENS_DISTORTION_NUMBER_CONTROLS.noiseOffset, { min: 0, max: 1, step: 0.01 });
-	await view.fill(view.getByRole("textbox", { name: "Noise Offset" }), "0.01");
+	const noiseOffset = view.getByRole("slider", { name: /^Noise offset$/iu });
+	await view.press(noiseOffset, "Home");
+	await view.press(noiseOffset, "ArrowRight");
 	assert.equal(renderedShaderProps(view).noiseOffset, 0.01);
-	await view.fill(view.getByRole("textbox", { name: "Swirl" }), "-1");
+	await view.press(view.getByRole("slider", { name: "Swirl" }), "Home");
 	assert.equal(renderedShaderProps(view).swirl, -1);
-	assert.equal(view.queryByRole("button", { name: "Clear" }) === null, true);
+	assert.ok(view.getByRole("button", { name: /^Choose image/u }));
 });

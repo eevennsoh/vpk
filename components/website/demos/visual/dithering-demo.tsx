@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
 
-import { GUI } from "@/components/utils/gui";
+import { useCallback, useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import Dithering, {
@@ -104,52 +105,6 @@ export default function DitheringDemo() {
 		if (defaults.highlightColor) setHighlightColor(defaults.highlightColor);
 	}, []);
 
-	const config = useMemo(
-		() => ({
-			sourceMode,
-			opacity,
-			blendMode,
-			compositeMode,
-			hue,
-			saturation,
-			preset,
-			algorithm,
-			levels,
-			pixelSize,
-			spread,
-			dotScale,
-			animateDither,
-			ditherSpeed,
-			chromaticSplit,
-			colorMode,
-			monoColor,
-			shadowColor,
-			highlightColor,
-			speed,
-		}),
-		[
-			algorithm,
-			animateDither,
-			blendMode,
-			chromaticSplit,
-			colorMode,
-			compositeMode,
-			ditherSpeed,
-			dotScale,
-			highlightColor,
-			hue,
-			levels,
-			monoColor,
-			opacity,
-			pixelSize,
-			preset,
-			saturation,
-			shadowColor,
-			sourceMode,
-			speed,
-			spread,
-		],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -181,207 +136,50 @@ export default function DitheringDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<div className="space-y-4">
-					<GUI.Section title="Source" borderTop={false}>
-						<GUI.Select
-							id="dithering-sourceMode"
-							label="Source"
-							value={sourceMode}
-							options={SOURCE_MODE_OPTIONS}
-							onChange={setSourceMode}
-						/>
-						{sourceMode === "image" ? (
-							<GUI.ImageInput
-								id="dithering-image"
-								label="Image"
-								value={imageSrc}
-								onChange={setImageSrc}
-							/>
+			<ControlledDialKit title={"Shader controls"} dials={[[
+					dial.folder("Source", [
+						dial.select({ label: "Source", value: sourceMode, options: SOURCE_MODE_OPTIONS, onChange: setSourceMode }),
+						sourceMode === "image" ? (
+							dial.image({ label: "Image", value: imageSrc, onChange: setImageSrc })
 						) : (
-							<GUI.Control
-								id="dithering-speed"
-								label="Source Speed"
-								value={speed}
-								defaultValue={1}
-								min={0}
-								max={3}
-								step={0.05}
-								onChange={setSpeed}
-							/>
-						)}
-					</GUI.Section>
-
-					<GUI.Section title="General">
-						<GUI.Control
-							id="dithering-opacity"
-							label="Opacity"
-							value={opacity}
-							defaultValue={1}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setOpacity}
-						/>
-						<GUI.Select
-							id="dithering-blendMode"
-							label="Blend"
-							value={blendMode}
-							options={BLEND_MODE_OPTIONS}
-							onChange={(next) => setBlendMode(next as DitheringBlendMode)}
-						/>
-						<GUI.Select
-							id="dithering-compositeMode"
-							label="Mode"
-							value={compositeMode}
-							options={COMPOSITE_MODE_OPTIONS}
-							onChange={(next) => setCompositeMode(next as DitheringCompositeMode)}
-						/>
-						<GUI.Control
-							id="dithering-hue"
-							label="Hue"
-							value={hue}
-							defaultValue={0}
-							min={-180}
-							max={180}
-							step={1}
-							unit="deg"
-							onChange={setHue}
-						/>
-						<GUI.Control
-							id="dithering-saturation"
-							label="Saturation"
-							value={saturation}
-							defaultValue={1}
-							min={0}
-							max={2}
-							step={0.01}
-							onChange={setSaturation}
-						/>
-					</GUI.Section>
-
-					<GUI.Section title="Pattern">
-						<GUI.Select
-							id="dithering-preset"
-							label="Preset"
-							value={preset}
-							options={PRESET_OPTIONS}
-							onChange={(next) => handlePresetChange(next as DitheringPreset)}
-						/>
-						<GUI.Select
-							id="dithering-algorithm"
-							label="Algorithm"
-							value={algorithm}
-							options={ALGORITHM_OPTIONS}
-							onChange={(next) => setAlgorithm(next as DitheringAlgorithm)}
-						/>
-						<GUI.Control
-							id="dithering-pixelSize"
-							label="Pixel Size"
-							value={pixelSize}
-							defaultValue={1}
-							min={1}
-							max={24}
-							step={1}
-							onChange={setPixelSize}
-						/>
-						<GUI.Control
-							id="dithering-spread"
-							label="Strength"
-							value={spread}
-							defaultValue={0.5}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setSpread}
-						/>
-					</GUI.Section>
-
-					<GUI.Section title="Color">
-						<GUI.Select
-							id="dithering-colorMode"
-							label="Color Mode"
-							value={colorMode}
-							options={COLOR_MODE_OPTIONS}
-							onChange={(next) => setColorMode(next as DitheringColorMode)}
-						/>
-						<GUI.Control
-							id="dithering-levels"
-							label="Levels"
-							value={levels}
-							defaultValue={4}
-							min={2}
-							max={16}
-							step={1}
-							onChange={setLevels}
-						/>
-						{colorMode === "monochrome" ? (
-							<GUI.ColorInput
-								id="dithering-monoColor"
-								label="Color"
-								value={monoColor}
-								defaultValue="#f5f5f0"
-								onChange={setMonoColor}
-							/>
-						) : null}
-						{colorMode === "duo-tone" ? (
-							<>
-								<GUI.ColorInput
-									id="dithering-shadowColor"
-									label="Shadow"
-									value={shadowColor}
-									defaultValue="#101010"
-									onChange={setShadowColor}
-								/>
-								<GUI.ColorInput
-									id="dithering-highlightColor"
-									label="Highlight"
-									value={highlightColor}
-									defaultValue="#f5f2e8"
-									onChange={setHighlightColor}
-								/>
-							</>
-						) : null}
-					</GUI.Section>
-
-					<GUI.Section title="Effects">
-						<GUI.Control
-							id="dithering-dotScale"
-							label="Dot Scale"
-							value={dotScale}
-							defaultValue={1}
-							min={0.1}
-							max={1}
-							step={0.1}
-							onChange={setDotScale}
-						/>
-						<GUI.Toggle
-							id="dithering-animateDither"
-							label="Animate Dither"
-							checked={animateDither}
-							onChange={setAnimateDither}
-						/>
-						{animateDither ? (
-							<GUI.Control
-								id="dithering-ditherSpeed"
-								label="Dither Speed"
-								value={ditherSpeed}
-								defaultValue={1}
-								min={0}
-								max={3}
-								step={0.5}
-								onChange={setDitherSpeed}
-							/>
-						) : null}
-						<GUI.Toggle
-							id="dithering-chromaticSplit"
-							label="Chromatic Split"
-							checked={chromaticSplit}
-							onChange={setChromaticSplit}
-						/>
-					</GUI.Section>
-				</div>
-			</GUI.Panel>
+							dial.slider({ label: "Source Speed", value: speed, defaultValue: 1, min: 0, max: 3, step: 0.05, onChange: setSpeed })
+						),
+					]),
+					dial.folder("General", [
+						dial.slider({ label: "Opacity", value: opacity, defaultValue: 1, min: 0, max: 1, step: 0.01, onChange: setOpacity }),
+						dial.select({ label: "Blend", value: blendMode, options: BLEND_MODE_OPTIONS, onChange: (next) => setBlendMode(next as DitheringBlendMode) }),
+						dial.select({ label: "Mode", value: compositeMode, options: COMPOSITE_MODE_OPTIONS, onChange: (next) => setCompositeMode(next as DitheringCompositeMode) }),
+						dial.slider({ label: "Hue", value: hue, defaultValue: 0, min: -180, max: 180, step: 1, onChange: setHue }),
+						dial.slider({ label: "Saturation", value: saturation, defaultValue: 1, min: 0, max: 2, step: 0.01, onChange: setSaturation }),
+					]),
+					dial.folder("Pattern", [
+						dial.select({ label: "Preset", value: preset, options: PRESET_OPTIONS, onChange: (next) => handlePresetChange(next as DitheringPreset) }),
+						dial.select({ label: "Algorithm", value: algorithm, options: ALGORITHM_OPTIONS, onChange: (next) => setAlgorithm(next as DitheringAlgorithm) }),
+						dial.slider({ label: "Pixel Size", value: pixelSize, defaultValue: 1, min: 1, max: 24, step: 1, onChange: setPixelSize }),
+						dial.slider({ label: "Strength", value: spread, defaultValue: 0.5, min: 0, max: 1, step: 0.01, onChange: setSpread }),
+					]),
+					dial.folder("Color", [
+						dial.select({ label: "Color Mode", value: colorMode, options: COLOR_MODE_OPTIONS, onChange: (next) => setColorMode(next as DitheringColorMode) }),
+						dial.slider({ label: "Levels", value: levels, defaultValue: 4, min: 2, max: 16, step: 1, onChange: setLevels }),
+						colorMode === "monochrome" ? (
+							dial.color({ label: "Color", value: monoColor, defaultValue: "#f5f5f0", onChange: setMonoColor })
+						) : null,
+						colorMode === "duo-tone" ? (
+							[
+								dial.color({ label: "Shadow", value: shadowColor, defaultValue: "#101010", onChange: setShadowColor }),
+								dial.color({ label: "Highlight", value: highlightColor, defaultValue: "#f5f2e8", onChange: setHighlightColor }),
+							]
+						) : null,
+					]),
+					dial.folder("Effects", [
+						dial.slider({ label: "Dot Scale", value: dotScale, defaultValue: 1, min: 0.1, max: 1, step: 0.1, onChange: setDotScale }),
+						dial.toggle({ label: "Animate Dither", checked: animateDither, onChange: setAnimateDither }),
+						animateDither ? (
+							dial.slider({ label: "Dither Speed", value: ditherSpeed, defaultValue: 1, min: 0, max: 3, step: 0.5, onChange: setDitherSpeed })
+						) : null,
+						dial.toggle({ label: "Chromatic Split", checked: chromaticSplit, onChange: setChromaticSplit }),
+					]),
+				]]} />
 		</div>
 	);
 }

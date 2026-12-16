@@ -4420,10 +4420,10 @@
 	},
 	"components": {
 		"summary": {
-			"manifestEntryCount": 457,
+			"manifestEntryCount": 458,
 			"categoryCount": 8,
 			"statusCounts": {
-				"live": 451,
+				"live": 452,
 				"frozen": 5,
 				"superseded": 1
 			}
@@ -6829,7 +6829,7 @@
 			},
 			{
 				"category": "utility",
-				"entryCount": 10,
+				"entryCount": 11,
 				"entries": [
 					{
 						"category": "utility",
@@ -6843,6 +6843,13 @@
 						"slug": "cone-safezone",
 						"name": "Cone safezone",
 						"importPath": "@/components/utils/cone-safezone",
+						"status": "live"
+					},
+					{
+						"category": "utility",
+						"slug": "dialkit-timeline",
+						"name": "DialKit Timeline",
+						"importPath": "@/components/website/demos/utils/dialkit-timeline-demo",
 						"status": "live"
 					},
 					{

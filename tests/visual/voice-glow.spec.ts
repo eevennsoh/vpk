@@ -23,7 +23,7 @@ test("reset and switching to simulation clear stale microphone denial messages",
 	await demo.getByRole("button", { name: "Use microphone", exact: true }).click();
 	await rejectPermission();
 	await expect(demo.getByRole("status")).toHaveText("Permission denied");
-	await demo.getByRole("switch", { name: "Simulated voice", exact: true }).click();
+	await demo.getByRole("radiogroup", { name: "Simulated voice", exact: true }).getByRole("radio", { name: "On", exact: true }).click();
 	await expect(demo.getByRole("status")).toContainText("Simulated voice input");
 });
 
@@ -33,7 +33,8 @@ test("simulated voice rises and settles by default without requesting microphone
 	});
 	await page.goto(`${BASE_URL}/preview/visual/voice-glow`);
 	const demo = page.locator("[data-voice-glow-demo]");
-	await expect(demo.getByRole("switch", { name: "Simulated voice", exact: true })).toBeChecked();
+	const simulate = demo.getByRole("radiogroup", { name: "Simulated voice", exact: true });
+	await expect(simulate.getByRole("radio", { name: "On", exact: true })).toBeChecked();
 	await expect(demo.getByRole("textbox", { name: "Manual intensity", exact: true })).toBeDisabled();
 	const beam = demo.locator("[data-voice-beam]");
 	await expect(beam).toBeVisible();
@@ -49,10 +50,10 @@ test("simulated voice rises and settles by default without requesting microphone
 	});
 	expect(Math.max(...levels) - Math.min(...levels)).toBeGreaterThan(0.25);
 	await expect(demo.getByRole("status")).toContainText("Simulated voice input");
-	await demo.getByRole("switch", { name: "Simulated voice", exact: true }).click();
+	await simulate.getByRole("radio", { name: "Off", exact: true }).click();
 	await expect(demo.getByRole("textbox", { name: "Manual intensity", exact: true })).toBeEnabled();
 	await demo.getByRole("button", { name: "Reset", exact: true }).click();
-	await expect(demo.getByRole("switch", { name: "Simulated voice", exact: true })).toBeChecked();
+	await expect(simulate.getByRole("radio", { name: "On", exact: true })).toBeChecked();
 });
 
 test("all shapes align the effect boundary with the visible surface, including narrow screens", async ({ page }) => {
@@ -63,7 +64,7 @@ test("all shapes align the effect boundary with the visible surface, including n
 		await page.setViewportSize({ width, height: 900 });
 		if (width < 768) await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
 		for (const name of ["Chat input", "Recording pill", "Mobile screen"]) {
-			await demo.getByRole("button", { name, exact: true }).click();
+			await demo.getByRole("radio", { name, exact: true }).click();
 			const geometry = await beam.evaluate((element) => {
 				const host = element.getBoundingClientRect();
 				const child = element.firstElementChild!.getBoundingClientRect();
@@ -87,7 +88,7 @@ test("pause freezes the painted frame and reset restores the chat preset", async
 	await page.waitForTimeout(300);
 	expect(await beam.getAttribute("style")).toBe(frozen);
 	await demo.getByRole("button", { name: "Resume glow", exact: true }).click();
-	await demo.getByRole("button", { name: "Recording pill", exact: true }).click();
+	await demo.getByRole("radio", { name: "Recording pill", exact: true }).click();
 	await expect(beam).toHaveAttribute("data-voice-type", "pill");
 	await demo.getByRole("button", { name: "Reset", exact: true }).click();
 	await expect(beam).toHaveAttribute("data-voice-type", "default");
@@ -99,7 +100,7 @@ test("the look picker renders the four canvas styles and resets to Glow", async 
 	await page.goto(`${BASE_URL}/preview/visual/voice-glow`);
 	const demo = page.locator("[data-voice-glow-demo]");
 	const beam = demo.locator("[data-voice-beam]");
-	const picker = demo.getByRole("combobox", { name: "Look", exact: true });
+	const picker = demo.locator('#voice-glow-look button[aria-haspopup="listbox"]');
 	await expect(beam).toHaveAttribute("data-voice-look", "glow");
 
 	const paintedCounts = new Set<number>();
@@ -123,9 +124,9 @@ test("the look picker renders the four canvas styles and resets to Glow", async 
 		paintedCounts.add(await paintedPixelCount());
 	}
 	expect(paintedCounts.size).toBe(4);
-	await expect(demo.getByRole("button", { name: "Grid", exact: true })).toBeVisible();
-	await expect(demo.getByRole("combobox", { name: "Palette", exact: true })).toHaveCount(0);
-	await demo.getByRole("button", { name: "Recording pill", exact: true }).click();
+	await expect(demo.getByRole("radio", { name: "Grid", exact: true })).toBeVisible();
+	await expect(demo.locator("#voice-glow-palette")).toHaveCount(0);
+	await demo.getByRole("radio", { name: "Recording pill", exact: true }).click();
 	await expect(beam).toHaveAttribute("data-voice-type", "pill");
 	await expect(beam).toHaveAttribute("data-voice-look", "lines");
 	await demo.getByRole("button", { name: "Reset", exact: true }).click();

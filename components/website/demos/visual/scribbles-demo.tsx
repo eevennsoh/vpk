@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
 
-import { GUI } from "@/components/utils/gui";
+import Image from "next/image";
+import { useState } from "react";
+
 import { cn } from "@/lib/utils";
 import { token } from "@/lib/tokens";
 
@@ -15,11 +16,7 @@ import Scribbles, {
 	SCRIBBLES_DEFAULT_SCALE,
 	SCRIBBLES_DEFAULT_SEED,
 } from "./scribbles";
-import {
-	DEFAULT_SCRIBBLES_SVG_SOURCE,
-	isScribblesSvgFile,
-	type ScribblesSvgSource,
-} from "./scribbles-source";
+import { DEFAULT_SCRIBBLES_SVG_SOURCE, type ScribblesSvgSource } from "./scribbles-source";
 
 function formatFrequency(value: number): string {
 	return value.toFixed(3);
@@ -77,53 +74,7 @@ export default function ScribblesDemo() {
 	const [intervalMs, setIntervalMs] = useState(SCRIBBLES_DEFAULT_INTERVAL_MS);
 	const [animationPlaying, setAnimationPlaying] = useState(true);
 	const [svgSource, setSvgSource] = useState<ScribblesSvgSource>(DEFAULT_SCRIBBLES_SVG_SOURCE);
-	const uploadedSvgUrlRef = useRef<string | null>(null);
 
-	const resetSvgSource = useCallback(() => {
-		if (uploadedSvgUrlRef.current) {
-			URL.revokeObjectURL(uploadedSvgUrlRef.current);
-			uploadedSvgUrlRef.current = null;
-		}
-		setSvgSource(DEFAULT_SCRIBBLES_SVG_SOURCE);
-	}, []);
-
-	const uploadSvgSource = useCallback((file: File) => {
-		if (!isScribblesSvgFile(file)) return;
-		const url = URL.createObjectURL(file);
-		if (uploadedSvgUrlRef.current) {
-			URL.revokeObjectURL(uploadedSvgUrlRef.current);
-		}
-		uploadedSvgUrlRef.current = url;
-		setSvgSource({
-			src: url,
-			name: file.name || "uploaded.svg",
-			uploaded: true,
-		});
-	}, []);
-
-	useEffect(() => {
-		return () => {
-			if (uploadedSvgUrlRef.current) {
-				URL.revokeObjectURL(uploadedSvgUrlRef.current);
-			}
-		};
-	}, []);
-
-	const config = useMemo(
-		() => ({
-			source: svgSource.name,
-			scale,
-			baseFrequency,
-			numOctaves,
-			seed,
-			animation: {
-				enabled: animationPlaying,
-				intervalMs,
-				amount,
-			},
-		}),
-		[amount, animationPlaying, baseFrequency, intervalMs, numOctaves, scale, seed, svgSource.name],
-	);
 
 	return (
 		<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -147,95 +98,22 @@ export default function ScribblesDemo() {
 				</Scribbles>
 			</ScribblesPreviewTile>
 
-			<GUI.Panel title="Scribbles controls" values={config}>
-				<GUI.Section title="Source" borderTop={false}>
-					<GUI.ImageInput
-						id="scribbles-svg"
-						label="SVG"
-						value={svgSource.src}
-						accept="image/svg+xml,.svg"
-						objectFit="contain"
-						previewAlt="Scribbles source"
-						uploadLabel="Upload SVG"
-						changeLabel={svgSource.uploaded ? "Change" : "Upload SVG"}
-						clearLabel="Reset to default SVG"
-						showClear={svgSource.uploaded}
-						onFile={uploadSvgSource}
-						onClear={resetSvgSource}
-					/>
-				</GUI.Section>
-				<GUI.Section title="Filter">
-					<GUI.Control
-						id="scribbles-scale"
-						label="scale"
-						value={scale}
-						defaultValue={SCRIBBLES_DEFAULT_SCALE}
-						min={0}
-						max={48}
-						step={1}
-						onChange={setScale}
-					/>
-					<GUI.Control
-						id="scribbles-base-frequency"
-						label="base frequency"
-						value={baseFrequency}
-						defaultValue={SCRIBBLES_DEFAULT_BASE_FREQUENCY}
-						min={0.001}
-						max={0.08}
-						step={0.001}
-						onChange={setBaseFrequency}
-					/>
-					<GUI.Control
-						id="scribbles-num-octaves"
-						label="octaves"
-						value={numOctaves}
-						defaultValue={SCRIBBLES_DEFAULT_NUM_OCTAVES}
-						min={1}
-						max={5}
-						step={1}
-						onChange={setNumOctaves}
-					/>
-					<GUI.Control
-						id="scribbles-seed"
-						label="seed"
-						value={seed}
-						defaultValue={SCRIBBLES_DEFAULT_SEED}
-						min={1}
-						max={24}
-						step={1}
-						onChange={setSeed}
-					/>
-				</GUI.Section>
-				<GUI.Section title="Animation">
-					<GUI.Toggle
-						id="scribbles-animation-playing"
-						label="play"
-						checked={animationPlaying}
-						onChange={setAnimationPlaying}
-					/>
-					<GUI.Control
-						id="scribbles-animation-amount"
-						label="amount"
-						value={amount}
-						defaultValue={SCRIBBLES_DEFAULT_AMOUNT}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setAmount}
-					/>
-					<GUI.Control
-						id="scribbles-animation-interval"
-						label="frame interval"
-						value={intervalMs}
-						defaultValue={SCRIBBLES_DEFAULT_INTERVAL_MS}
-						min={50}
-						max={500}
-						step={10}
-						unit="ms"
-						onChange={setIntervalMs}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Scribbles controls"} dials={[
+				dial.folder("Source", [dial.image({ label: "SVG image", value: svgSource.src, defaultValue: DEFAULT_SCRIBBLES_SVG_SOURCE.src, onChange: (src) => {
+					setSvgSource(src && src !== DEFAULT_SCRIBBLES_SVG_SOURCE.src ? { src, name: "Uploaded image", uploaded: true } : DEFAULT_SCRIBBLES_SVG_SOURCE);
+				} })]),
+				dial.folder("Filter", [
+					dial.slider({ label: "scale", value: scale, defaultValue: SCRIBBLES_DEFAULT_SCALE, min: 0, max: 48, step: 1, onChange: setScale }),
+					dial.slider({ label: "base frequency", value: baseFrequency, defaultValue: SCRIBBLES_DEFAULT_BASE_FREQUENCY, min: 0.001, max: 0.08, step: 0.001, onChange: setBaseFrequency }),
+					dial.slider({ label: "octaves", value: numOctaves, defaultValue: SCRIBBLES_DEFAULT_NUM_OCTAVES, min: 1, max: 5, step: 1, onChange: setNumOctaves }),
+					dial.slider({ label: "seed", value: seed, defaultValue: SCRIBBLES_DEFAULT_SEED, min: 1, max: 24, step: 1, onChange: setSeed }),
+				]),
+				dial.folder("Animation", [
+					dial.toggle({ label: "play", checked: animationPlaying, onChange: setAnimationPlaying }),
+					dial.slider({ label: "amount", value: amount, defaultValue: SCRIBBLES_DEFAULT_AMOUNT, min: 0, max: 1, step: 0.01, onChange: setAmount }),
+					dial.slider({ label: "frame interval", value: intervalMs, defaultValue: SCRIBBLES_DEFAULT_INTERVAL_MS, min: 50, max: 500, step: 10, onChange: setIntervalMs }),
+				]),
+			]} />
 		</div>
 	);
 }

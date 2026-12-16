@@ -1,5 +1,7 @@
 "use client";
 
+import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -7,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import { Shimmer } from "@/components/ui/shimmer";
 import { Spinner } from "@/components/ui/spinner";
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 
 function ShimmerCaption({ children }: Readonly<{ children: string }>) {
@@ -220,31 +221,10 @@ export function ShimmerDemoPlayground() {
 					Thinking
 				</Shimmer>
 			</div>
-			<GUI.Panel title="Neutral shimmer" values={shimmerConfig}>
-				<GUI.Control
-					id="shimmer-duration"
-					label="Duration"
-					description="How long one full shimmer sweep takes."
-					value={duration}
-					defaultValue={2}
-					min={0.5}
-					max={6}
-					step={0.1}
-					unit="s"
-					onChange={setDuration}
-				/>
-				<GUI.Control
-					id="shimmer-spread"
-					label="Spread"
-					description="Width of the highlight band across the text."
-					value={spread}
-					defaultValue={2}
-					min={0.1}
-					max={10}
-					step={0.1}
-					onChange={setSpread}
-				/>
-			</GUI.Panel>
+			<ControlledDialKit title={"Neutral shimmer"} dials={[
+				dial.slider({ label: "Duration", value: duration, defaultValue: 2, min: 0.5, max: 6, step: 0.1, onChange: setDuration }),
+				dial.slider({ label: "Spread", value: spread, defaultValue: 2, min: 0.1, max: 10, step: 0.1, onChange: setSpread }),
+			]} />
 		</div>
 	);
 }
