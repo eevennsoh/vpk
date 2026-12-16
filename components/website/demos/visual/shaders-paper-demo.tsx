@@ -1,6 +1,7 @@
 "use client";
 
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 import { createElement, useCallback, useEffect, useMemo, useState, type ElementType } from "react";
 import { usePathname } from "next/navigation";

@@ -1,6 +1,7 @@
 "use client";
 
-import { ControlledDialKit, dial, type Dials } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial, type Dials } from "@/components/utils/dialkit-controls";
 
 import {
 	ShaderLabComposition,

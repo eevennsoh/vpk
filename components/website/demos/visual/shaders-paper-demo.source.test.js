@@ -109,7 +109,7 @@ test("Paper image-backed runtime demos use a stable local image", () => {
 });
 
 test("Paper shader demos expose generated GUI controls", () => {
-	assert.match(DEMO_SOURCE, /import \{ ControlledDialKit, dial \} from "@\/components\/utils\/controlled-dialkit";/u);
+	assert.match(DEMO_SOURCE, /import \{ ControlledDialKit \} from "@\/components\/utils\/controlled-dialkit";/u);
 	assert.match(DEMO_SOURCE, /<ControlledDialKit title=\{"Shader controls"\} dials=/u);
 	assert.match(DEMO_SOURCE, /label: "Preset"/u);
 	assert.match(DEMO_SOURCE, /dial\.image/u);

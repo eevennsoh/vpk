@@ -1,6 +1,7 @@
 "use client";
 
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 // oxlint-disable react-doctor/prefer-tag-over-role -- This file uses ARIA roles for custom generated visuals or composite widgets where the suggested native tag would change semantics or behavior.
 

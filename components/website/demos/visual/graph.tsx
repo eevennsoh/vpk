@@ -1,6 +1,7 @@
 "use client";
 
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import ChevronRightIcon from "@atlaskit/icon/core/chevron-right";

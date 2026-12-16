@@ -1,6 +1,7 @@
 "use client";
 
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 import { useRef, useState, type MouseEvent } from "react";
 import Glimm, { EASINGS, GlimmSweep, PALETTES, type Direction, type EasingName, type GlimmHandle, type GlimmSweepHandle, type GlimmRenderer, type GlimmScopeProps, type PaletteName, type SweepOptions } from "@/components/visual/glimm";

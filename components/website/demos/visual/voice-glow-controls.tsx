@@ -1,6 +1,6 @@
 "use client";
 
-import { dial } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 import {
 	VOICE_GLOW_CONTROLS, VOICE_GLOW_LOOKS, VOICE_GLOW_PALETTES, VOICE_GLOW_THEMES, VOICE_GLOW_TYPES,

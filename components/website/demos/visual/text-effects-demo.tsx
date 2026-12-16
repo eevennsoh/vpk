@@ -3,7 +3,8 @@
 import { DialTimeline, useDialTimeline, type TimelineConfig } from "dialkit";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 import TextEffects from "@/components/visual/text-effects";
 import {
 	configForEffect,

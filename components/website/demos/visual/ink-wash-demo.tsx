@@ -1,6 +1,7 @@
 "use client";
 
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import DownloadIcon from "@atlaskit/icon/core/download";

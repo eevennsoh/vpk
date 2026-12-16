@@ -49,7 +49,8 @@ export default function Example() {
 test("a stock registration reflects edits, replay, and owner updates", async () => {
 	const view = await renderComponent({ source: `
 import { useState } from "react";
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 export default function Example() {
 	const [strength, setStrength] = useState(4);

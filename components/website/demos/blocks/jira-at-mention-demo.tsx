@@ -1,6 +1,7 @@
 "use client";
 
-import { ControlledDialKit, dial } from "@/components/utils/controlled-dialkit";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { DEFAULT_MENTION_FLIGHT_OPTIONS, useSessionMentionFlight, type MentionFlightOptions, type MentionFlightRequest, type MentionFlightSettlement } from "@/components/blocks/jira-at-mention";
