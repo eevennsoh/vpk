@@ -1,160 +1,49 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDialKit, type DialConfig } from "dialkit";
+import { useId } from "react";
 
-import { GUI } from "@/components/utils/gui";
-import { token } from "@/lib/tokens";
+import { parseGUIColorToRgbHex } from "@/lib/color-values";
+import { StockDialKit } from "@/components/utils/stock-dialkit";
+import { useTheme } from "@/components/utils/theme-wrapper";
 
 import Mesh from "./shaders/mesh";
 
 const DEFAULT_BACKGROUND_COLOR = "#000000";
 const DEFAULT_LINE_COLOR = "#FFFFFF";
 
-export default function MeshDemo() {
-	const [backgroundColor, setBackgroundColor] = useState(DEFAULT_BACKGROUND_COLOR);
-	const [lineColor, setLineColor] = useState(DEFAULT_LINE_COLOR);
-	const [lineWidth, setLineWidth] = useState(0.1);
-	const [lineBlur, setLineBlur] = useState(2);
-	const [seed, setSeed] = useState(200);
-	const [speed, setSpeed] = useState(0.5);
-	const [amplitude, setAmplitude] = useState(0.2);
-	const [tilt, setTilt] = useState(-32);
-	const [zoom, setZoom] = useState(0.35);
-	const [cameraHeight, setCameraHeight] = useState(2);
-	const [lightIntensity, setLightIntensity] = useState(3);
+const meshDials = {
+	fill: { type: "color", default: DEFAULT_BACKGROUND_COLOR, allowGradient: false },
+	lineColor: { type: "color", default: DEFAULT_LINE_COLOR, allowGradient: false },
+	lineWidth: [0.1, 0.1, 4, 0.1],
+	lineBlur: [2, 1, 4, 0.1],
+	seed: { type: "seed", default: 200, min: 0, max: 1000, step: 1 },
+	speed: [0.5, 0, 5, 0.1],
+	amplitude: [0.2, 0, 1, 0.01],
+	tilt: { type: "stepper", default: -32, min: -180, max: 180, step: 1, unit: "°" },
+	zoom: [0.35, 0.1, 1, 0.01],
+	height: [2, 0, 3.5, 0.1],
+	brightness: [3, 0.1, 10, 0.1],
+} satisfies DialConfig;
 
-	const config = useMemo(
-		() => ({ backgroundColor, lineColor, lineWidth, lineBlur, seed, speed, amplitude, tilt, zoom, cameraHeight, lightIntensity }),
-		[backgroundColor, lineColor, lineWidth, lineBlur, seed, speed, amplitude, tilt, zoom, cameraHeight, lightIntensity],
-	);
+export default function MeshDemo() {
+	const panelId = useId();
+	const { actualTheme } = useTheme();
+	const { settings: { fill, lineColor, height, brightness, ...values } } = useDialKit("Mesh", { settings: meshDials }, { id: panelId });
+	const shaderValues = {
+		...values,
+		backgroundColor: parseGUIColorToRgbHex(fill) ?? DEFAULT_BACKGROUND_COLOR,
+		lineColor: parseGUIColorToRgbHex(lineColor) ?? DEFAULT_LINE_COLOR,
+		cameraHeight: height,
+		lightIntensity: brightness,
+	};
 
 	return (
-		<div className="flex flex-col w-full max-w-2xl" style={{ gap: token("space.400") }}>
-			<div
-				className="w-full aspect-video rounded-lg overflow-hidden border border-border"
-			>
-				<Mesh
-					backgroundColor={backgroundColor}
-					lineColor={lineColor}
-					lineWidth={lineWidth}
-					lineBlur={lineBlur}
-					seed={seed}
-					speed={speed}
-					amplitude={amplitude}
-					tilt={tilt}
-					zoom={zoom}
-					cameraHeight={cameraHeight}
-					lightIntensity={lightIntensity}
-				/>
+		<div className="flex w-full max-w-2xl flex-col gap-4">
+			<div className="aspect-video w-full overflow-hidden rounded-lg border border-border">
+				<Mesh {...shaderValues} />
 			</div>
-
-			<GUI.Panel title="Shader controls" values={config}>
-				<GUI.ColorInput
-					id="m2-fill"
-					label="Fill"
-					value={backgroundColor}
-					defaultValue={DEFAULT_BACKGROUND_COLOR}
-					onChange={setBackgroundColor}
-				/>
-				<GUI.ColorInput
-					id="m2-lineColor"
-					label="Line Color"
-					value={lineColor}
-					defaultValue={DEFAULT_LINE_COLOR}
-					onChange={setLineColor}
-				/>
-				<GUI.Control
-					id="m2-lineWidth"
-					label="Line Width"
-					value={lineWidth}
-					defaultValue={0.1}
-					min={0.1}
-					max={4}
-					step={0.1}
-					onChange={setLineWidth}
-				/>
-				<GUI.Control
-					id="m2-lineBlur"
-					label="Line Blur"
-					value={lineBlur}
-					defaultValue={2}
-					min={1}
-					max={4}
-					step={0.1}
-					onChange={setLineBlur}
-				/>
-				<GUI.Control
-					id="m2-seed"
-					label="Seed"
-					value={seed}
-					defaultValue={200}
-					min={0}
-					max={1000}
-					step={1}
-					onChange={setSeed}
-				/>
-				<GUI.Control
-					id="m2-speed"
-					label="Speed"
-					value={speed}
-					defaultValue={0.5}
-					min={0}
-					max={5}
-					step={0.1}
-					onChange={setSpeed}
-				/>
-				<GUI.Control
-					id="m2-amplitude"
-					label="Amplitude"
-					value={amplitude}
-					defaultValue={0.2}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setAmplitude}
-				/>
-				<GUI.Control
-					id="m2-tilt"
-					label="Tilt"
-					value={tilt}
-					defaultValue={-32}
-					min={-180}
-					max={180}
-					step={1}
-					unit="deg"
-					onChange={setTilt}
-				/>
-				<GUI.Control
-					id="m2-zoom"
-					label="Zoom"
-					value={zoom}
-					defaultValue={0.35}
-					min={0.1}
-					max={1}
-					step={0.01}
-					onChange={setZoom}
-				/>
-				<GUI.Control
-					id="m2-height"
-					label="Height"
-					value={cameraHeight}
-					defaultValue={2}
-					min={0}
-					max={3.5}
-					step={0.1}
-					onChange={setCameraHeight}
-				/>
-				<GUI.Control
-					id="m2-brightness"
-					label="Brightness"
-					value={lightIntensity}
-					defaultValue={3}
-					min={0.1}
-					max={10}
-					step={0.1}
-					onChange={setLightIntensity}
-				/>
-			</GUI.Panel>
+			<StockDialKit theme={actualTheme} />
 		</div>
 	);
 }

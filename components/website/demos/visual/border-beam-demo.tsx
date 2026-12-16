@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { DialStore, useDialKitController, type DialConfig } from "dialkit";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import BorderBeam, {
 	BORDER_BEAM_COLOR_VARIANT_OPTIONS,
 	BORDER_BEAM_CONTROL_RANGES,
 	BORDER_BEAM_DEFAULTS,
-	BORDER_BEAM_FAMILY_OPTIONS,
+	BORDER_BEAM_SIZE_OPTIONS,
 	BORDER_BEAM_THEME_OPTIONS,
 	getBorderBeamDefaultsForSize,
-	getBorderBeamSizeOptions,
 	type BorderBeamDemoConfig,
-	type BorderBeamFamily,
 	type BorderBeamSize,
 } from "@/components/visual/border-beam";
 import { Button } from "@/components/ui/button";
-import { GUI } from "@/components/utils/gui";
+import { StockDialKit } from "@/components/utils/stock-dialkit";
 import { useTheme } from "@/components/utils/theme-wrapper";
 import { cn } from "@/lib/utils";
 
@@ -127,203 +126,85 @@ function BorderBeamMiniDemo({
 	);
 }
 
-function getNextSizeForFamily(family: BorderBeamFamily): BorderBeamSize {
-	return family === "pulse" ? "pulse-inner" : "md";
+function dialRange(value: number, { min, max, step }: Readonly<{ min: number; max: number; step: number }>): [number, number, number, number] {
+	return [value, min, max, step];
 }
 
-export default function BorderBeamDemo() {
-	const [config, setConfig] = useState<BorderBeamDemoConfig>(BORDER_BEAM_DEFAULTS);
-	const { actualTheme, setTheme } = useTheme();
-	const resolvedTheme = resolveDemoTheme(config.theme, actualTheme);
+const borderBeamDials = {
+	shape: { type: "select", default: BORDER_BEAM_DEFAULTS.size, options: [...BORDER_BEAM_SIZE_OPTIONS] },
+	theme: { type: "select", default: BORDER_BEAM_DEFAULTS.theme, options: [...BORDER_BEAM_THEME_OPTIONS] },
+	playback: {
+		active: BORDER_BEAM_DEFAULTS.active,
+		duration: dialRange(BORDER_BEAM_DEFAULTS.duration, BORDER_BEAM_CONTROL_RANGES.duration),
+	},
+	color: {
+		variant: { type: "select", default: BORDER_BEAM_DEFAULTS.colorVariant, options: [...BORDER_BEAM_COLOR_VARIANT_OPTIONS] },
+		staticColors: BORDER_BEAM_DEFAULTS.staticColors,
+		brightness: dialRange(BORDER_BEAM_DEFAULTS.brightness, BORDER_BEAM_CONTROL_RANGES.brightness),
+		saturation: dialRange(BORDER_BEAM_DEFAULTS.saturation, BORDER_BEAM_CONTROL_RANGES.saturation),
+		hueRange: dialRange(BORDER_BEAM_DEFAULTS.hueRange, BORDER_BEAM_CONTROL_RANGES.hueRange),
+	},
+	geometry: {
+		autoRadius: BORDER_BEAM_DEFAULTS.autoBorderRadius,
+		manualRadius: dialRange(BORDER_BEAM_DEFAULTS.borderRadius, BORDER_BEAM_CONTROL_RANGES.borderRadius),
+		strength: dialRange(BORDER_BEAM_DEFAULTS.strength, BORDER_BEAM_CONTROL_RANGES.strength),
+	},
+} satisfies DialConfig;
 
-	// Border Beam reads best on a dark surface, so switch the app to dark once on
-	// landing (persisted). Runs a single time so it never fights a manual toggle
-	// back to light for previewing.
+export default function BorderBeamDemo() {
+	const id = useId();
+	const { values, setValues } = useDialKitController("Border Beam", borderBeamDials, { id });
+	const subscribe = useCallback((listener: () => void) => DialStore.subscribe(id, listener), [id]);
+	const version = useSyncExternalStore(subscribe, () => DialStore.getActivePresetId(id), () => null);
+	const size = BORDER_BEAM_SIZE_OPTIONS.find(({ value }) => value === values.shape)?.value ?? BORDER_BEAM_DEFAULTS.size;
+	const previous = useRef({ size, version });
+
+	useLayoutEffect(() => {
+		const last = previous.current;
+		previous.current = { size, version };
+		if (last.size === size || last.version !== version) return;
+
+		const { duration, borderRadius, brightness, saturation } = getBorderBeamDefaultsForSize(size);
+		setValues({
+			playback: { duration },
+			color: { brightness, saturation },
+			geometry: { manualRadius: borderRadius },
+		});
+	}, [setValues, size, version]);
+
+	const { actualTheme, setTheme } = useTheme();
+	const theme = BORDER_BEAM_THEME_OPTIONS.find(({ value }) => value === values.theme)?.value ?? BORDER_BEAM_DEFAULTS.theme;
+	const resolvedTheme = resolveDemoTheme(theme, actualTheme);
+	const { variant, ...color } = values.color;
+	const config: BorderBeamDemoConfig = {
+		...getBorderBeamDefaultsForSize(size),
+		...values.playback,
+		...color,
+		theme,
+		colorVariant: BORDER_BEAM_COLOR_VARIANT_OPTIONS.find(({ value }) => value === variant)?.value ?? BORDER_BEAM_DEFAULTS.colorVariant,
+		autoBorderRadius: values.geometry.autoRadius,
+		borderRadius: values.geometry.manualRadius,
+		strength: values.geometry.strength,
+	};
+
 	const didForceDarkRef = useRef(false);
 	useEffect(() => {
 		if (didForceDarkRef.current) return;
 		didForceDarkRef.current = true;
 		setTheme("dark");
 	}, [setTheme]);
-	const sizeOptions = useMemo(() => getBorderBeamSizeOptions(config.family), [config.family]);
-	const values = useMemo(() => ({
-		...config,
-		borderRadius: config.autoBorderRadius ? "auto" : config.borderRadius,
-	}), [config]);
-
-	const updateConfig = <K extends keyof BorderBeamDemoConfig>(
-		key: K,
-		value: BorderBeamDemoConfig[K],
-	) => {
-		setConfig((current) => ({ ...current, [key]: value }));
-	};
-
-	const applyFamily = (family: BorderBeamFamily) => {
-		const nextSize = getNextSizeForFamily(family);
-		setConfig((current) => ({
-			...current,
-			...getBorderBeamDefaultsForSize(nextSize),
-			family,
-			size: nextSize,
-		}));
-	};
-
-	const applySize = (size: BorderBeamSize) => {
-		setConfig((current) => ({
-			...current,
-			...getBorderBeamDefaultsForSize(size),
-			colorVariant: current.colorVariant,
-			theme: current.theme,
-			staticColors: current.staticColors,
-			active: current.active,
-			autoBorderRadius: current.autoBorderRadius,
-			hueRange: current.hueRange,
-			strength: current.strength,
-			size,
-		}));
-	};
 
 	return (
-		<div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
-			<div
-				className={cn(
-					"overflow-hidden rounded-lg border border-border transition-colors duration-medium motion-reduce:transition-none",
-					PREVIEW_SURFACE[resolvedTheme],
-				)}
-			>
+		<div className="mx-auto w-full max-w-5xl p-4 sm:p-6">
+			<div className={cn(
+				"overflow-hidden rounded-lg border border-border transition-colors duration-medium motion-reduce:transition-none",
+				PREVIEW_SURFACE[resolvedTheme],
+			)}>
 				<BorderBeamPreview config={config} resolvedTheme={resolvedTheme} className="mx-auto max-w-2xl">
-					<BeamShape theme={resolvedTheme} className={SHAPE_BY_SIZE[config.size]} />
+					<BeamShape theme={resolvedTheme} className={SHAPE_BY_SIZE[size]} />
 				</BorderBeamPreview>
 			</div>
-
-			<GUI.Panel title="Border Beam controls" values={values}>
-				<GUI.Section title="Playback" borderTop={false}>
-					<div className="flex flex-wrap items-center gap-2">
-						<Button
-							type="button"
-							variant="secondary"
-							aria-pressed={config.active}
-							onClick={() => updateConfig("active", !config.active)}
-						>
-							{config.active ? "Pause" : "Play"}
-						</Button>
-					</div>
-					<GUI.Select
-						id="border-beam-family"
-						label="Family"
-						value={config.family}
-						options={BORDER_BEAM_FAMILY_OPTIONS}
-						onChange={applyFamily}
-						valueKeys="family"
-					/>
-					<GUI.Select
-						id="border-beam-size"
-						label="Size"
-						value={config.size}
-						options={sizeOptions}
-						onChange={applySize}
-						valueKeys="size"
-					/>
-					<GUI.Select
-						id="border-beam-theme"
-						label="Theme"
-						value={config.theme}
-						options={BORDER_BEAM_THEME_OPTIONS}
-						onChange={(theme) => updateConfig("theme", theme)}
-						valueKeys="theme"
-					/>
-					<GUI.Control
-						id="border-beam-duration"
-						label="Duration"
-						value={config.duration}
-						defaultValue={getBorderBeamDefaultsForSize(config.size).duration}
-						{...BORDER_BEAM_CONTROL_RANGES.duration}
-						onChange={(duration) => updateConfig("duration", duration)}
-						valueKeys="duration"
-					/>
-					<GUI.Toggle
-						id="border-beam-active"
-						label="Active"
-						checked={config.active}
-						onChange={(active) => updateConfig("active", active)}
-						valueKeys="active"
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Color">
-					<GUI.Select
-						id="border-beam-color-variant"
-						label="Variant"
-						value={config.colorVariant}
-						options={BORDER_BEAM_COLOR_VARIANT_OPTIONS}
-						onChange={(colorVariant) => updateConfig("colorVariant", colorVariant)}
-						valueKeys="colorVariant"
-					/>
-					<GUI.Toggle
-						id="border-beam-static-colors"
-						label="Static colors"
-						checked={config.staticColors}
-						onChange={(staticColors) => updateConfig("staticColors", staticColors)}
-						valueKeys="staticColors"
-					/>
-					<GUI.Control
-						id="border-beam-brightness"
-						label="Brightness"
-						value={config.brightness}
-						defaultValue={getBorderBeamDefaultsForSize(config.size).brightness}
-						{...BORDER_BEAM_CONTROL_RANGES.brightness}
-						onChange={(brightness) => updateConfig("brightness", brightness)}
-						valueKeys="brightness"
-					/>
-					<GUI.Control
-						id="border-beam-saturation"
-						label="Saturation"
-						value={config.saturation}
-						defaultValue={getBorderBeamDefaultsForSize(config.size).saturation}
-						{...BORDER_BEAM_CONTROL_RANGES.saturation}
-						onChange={(saturation) => updateConfig("saturation", saturation)}
-						valueKeys="saturation"
-					/>
-					<GUI.Control
-						id="border-beam-hue-range"
-						label="Hue range"
-						value={config.hueRange}
-						defaultValue={30}
-						{...BORDER_BEAM_CONTROL_RANGES.hueRange}
-						onChange={(hueRange) => updateConfig("hueRange", hueRange)}
-						valueKeys="hueRange"
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Geometry">
-					<GUI.Toggle
-						id="border-beam-auto-radius"
-						label="Auto radius"
-						checked={config.autoBorderRadius}
-						onChange={(autoBorderRadius) => updateConfig("autoBorderRadius", autoBorderRadius)}
-						valueKeys="autoBorderRadius"
-					/>
-					<GUI.Control
-						id="border-beam-border-radius"
-						label="Border radius"
-						value={config.borderRadius}
-						defaultValue={getBorderBeamDefaultsForSize(config.size).borderRadius}
-						disabled={config.autoBorderRadius}
-						{...BORDER_BEAM_CONTROL_RANGES.borderRadius}
-						onChange={(borderRadius) => updateConfig("borderRadius", borderRadius)}
-						valueKeys="borderRadius"
-					/>
-					<GUI.Control
-						id="border-beam-strength"
-						label="Strength"
-						value={config.strength}
-						defaultValue={BORDER_BEAM_DEFAULTS.strength}
-						{...BORDER_BEAM_CONTROL_RANGES.strength}
-						onChange={(strength) => updateConfig("strength", strength)}
-						valueKeys="strength"
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<StockDialKit theme={actualTheme} />
 		</div>
 	);
 }

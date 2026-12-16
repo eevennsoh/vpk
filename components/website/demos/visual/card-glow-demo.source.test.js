@@ -41,17 +41,17 @@ test("Card Glow exposes CodePen-equivalent defaults and GUI controls", () => {
 	});
 	for (const expected of [
 		'export { CARD_GLOW_DEFAULT_CONFIG, type CardGlowConfig } from "./card-glow-config"',
-		"label=\"blur\"",
-		"label=\"saturate\"",
-		"label=\"brightness\"",
-		"label=\"contrast\"",
-		"label=\"scale\"",
-		"label=\"opacity\"",
-		"label=\"spread\"",
-		"label=\"width\"",
-		"label=\"exclude\"",
-		"label=\"css\"",
-		"label=\"theme\"",
+		"label: \"blur\"",
+		"label: \"saturate\"",
+		"label: \"brightness\"",
+		"label: \"contrast\"",
+		"label: \"scale\"",
+		"label: \"opacity\"",
+		"label: \"spread\"",
+		"label: \"width\"",
+		"label: \"exclude\"",
+		"label: \"css\"",
+		"label: \"theme\"",
 	]) {
 		assert.ok(DEMO_SOURCE.includes(expected), expected);
 	}

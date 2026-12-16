@@ -1,5 +1,8 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { BoardColumnAddButton } from "@/components/blocks/jira-kanban/experimental/components/create-work-item-drop-zone";
@@ -10,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { GUI } from "@/components/utils/gui";
 
 import { JiraDropzoneDemoArcPanel } from "./jira-dropzone-demo-arc-panel";
 import {
@@ -161,15 +163,7 @@ function JiraDropzoneDemoStage({
 				</Button>
 			</div>
 			<div className="flex flex-wrap items-center justify-center gap-6">
-				<GUI.SegmentedControl
-					description="Direct is the Team EU26 board drop: a straight tween into the well. Arc is the Motion path override."
-					id="jira-dropzone-travel"
-					label="Drop path"
-					onChange={onTravelChange}
-					options={JIRA_DROPZONE_DEMO_TRAVEL_OPTIONS}
-					value={travel}
-					valueKeys="travel"
-				/>
+				<ControlledDialKit title="Drop behavior" dials={dial.select({ label: "Drop path", onChange: onTravelChange, options: JIRA_DROPZONE_DEMO_TRAVEL_OPTIONS, value: travel })} />
 				<DemoFlagSwitch
 					checked={staggeredDrop}
 					id="jira-dropzone-staggered-drop"

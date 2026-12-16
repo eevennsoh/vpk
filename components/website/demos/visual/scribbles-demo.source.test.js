@@ -56,20 +56,15 @@ test("Scribbles demo exposes the expected GUI controls", () => {
 	}
 
 	assert.match(SOURCE_SOURCE, /DEFAULT_SCRIBBLES_SVG_SRC = "\/illustration-ai\/chat\/light\.svg"/);
-	assert.match(DEMO_SOURCE, /title="Source"/);
-	assert.match(DEMO_SOURCE, /<GUI\.ImageInput/);
-	assert.match(DEMO_SOURCE, /accept="image\/svg\+xml,\.svg"/);
-	assert.match(DEMO_SOURCE, /clearLabel="Reset to default SVG"/);
-	assert.match(DEMO_SOURCE, /URL\.createObjectURL/);
-	assert.match(DEMO_SOURCE, /URL\.revokeObjectURL/);
-	assert.match(DEMO_SOURCE, /label="scale"/);
-	assert.match(DEMO_SOURCE, /label="base frequency"/);
-	assert.match(DEMO_SOURCE, /label="octaves"/);
-	assert.match(DEMO_SOURCE, /label="seed"/);
-	assert.match(DEMO_SOURCE, /label="play"/);
-	assert.match(DEMO_SOURCE, /label="amount"/);
-	assert.match(DEMO_SOURCE, /label="frame interval"/);
-	assert.match(DEMO_SOURCE, /unit="ms"/);
+	assert.match(DEMO_SOURCE, /dial\.folder\("Source"/);
+	assert.match(DEMO_SOURCE, /dial\.image/);
+	assert.match(DEMO_SOURCE, /label: "scale"/);
+	assert.match(DEMO_SOURCE, /label: "base frequency"/);
+	assert.match(DEMO_SOURCE, /label: "octaves"/);
+	assert.match(DEMO_SOURCE, /label: "seed"/);
+	assert.match(DEMO_SOURCE, /label: "play"/);
+	assert.match(DEMO_SOURCE, /label: "amount"/);
+	assert.match(DEMO_SOURCE, /label: "frame interval"/);
 });
 
 test("Scribbles SVG source defaults to the catalog asset", () => {

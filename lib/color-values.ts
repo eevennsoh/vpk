@@ -1,5 +1,3 @@
-"use client";
-
 export type GUIRGBAColor = [number, number, number, number];
 export type GUIHSLAColor = [number, number, number, number];
 
@@ -123,26 +121,20 @@ export function parseGUIColorToRgbHex(value: string): string | null {
 	return null;
 }
 
-export function resolveGUIColorPickerValue(value: string, fallback?: string): string {
-	const parsed = parseGUIColorToRgbHex(value);
-	if (parsed) {
-		return parsed;
-	}
-
-	const parsedFallback = fallback ? parseGUIColorToRgbHex(fallback) : null;
-	if (parsedFallback) {
-		return parsedFallback;
-	}
-
-	return "#000000";
-}
-
 export function areGUIColorListsEqual(
 	a: readonly string[],
 	b: readonly string[],
 ): boolean {
 	return a.length === b.length
 		&& a.every((value, index) => normalizeGUIColorValue(value) === normalizeGUIColorValue(b[index] ?? ""));
+}
+
+export function resolveGUIColorPickerValue(value: string, fallback?: string): string {
+	return parseGUIColorToRgbHex(value) ?? (fallback ? parseGUIColorToRgbHex(fallback) : null) ?? "#000000";
+}
+
+export function rgbaColorsEqual(a: GUIRGBAColor, b: GUIRGBAColor): boolean {
+	return a.every((value, index) => value === b[index]);
 }
 
 export function rgbaUnitToRgb255(color: GUIRGBAColor): [number, number, number] {
@@ -280,6 +272,40 @@ export function hexToRgbaUnit(hex: string, fallbackAlpha = 1): GUIRGBAColor | nu
 	];
 }
 
-export function rgbaColorsEqual(a: GUIRGBAColor, b: GUIRGBAColor): boolean {
-	return a.every((value, index) => value === b[index]);
+let colorCanvas: CanvasRenderingContext2D | null | undefined;
+
+export function parseGUIColorToRgba(value: string, fallbackAlpha = 1): GUIRGBAColor | null {
+	const hex = hexToRgbaUnit(value, fallbackAlpha);
+	if (hex) {
+		const implicitAlpha = /^#?(?:[\da-f]{3}|[\da-f]{6})$/iu.test(value.trim());
+		return [hex[0], hex[1], hex[2], implicitAlpha ? clampUnit(fallbackAlpha) : hex[3]];
+	}
+
+	const rgb = parseGUIColorToRgbHex(value);
+	if (rgb) {
+		const alpha = /\/\s*([+-]?[\d.]+%?)\s*\)$/u.exec(value)?.[1]
+			?? /^(?:rgba?|hsla?)\((?:[^,]+,){3}\s*([+-]?[\d.]+%?)\s*\)$/iu.exec(value)?.[1];
+		const opacity = alpha === undefined ? 1 : Number.parseFloat(alpha) / (alpha.endsWith("%") ? 100 : 1);
+		if (!Number.isFinite(opacity) || (value.includes("/") && alpha === undefined)) return null;
+		const channels = hexToRgbaUnit(rgb);
+		return channels ? [channels[0], channels[1], channels[2], clampUnit(opacity)] : null;
+	}
+
+	const opaque = `color(from ${value} srgb r g b / 1)`;
+	if (/var\(|currentColor/iu.test(value) || !globalThis.CSS?.supports("color", opaque)) return null;
+	if (colorCanvas === undefined) {
+		const canvas = document.createElement("canvas");
+		canvas.width = 2;
+		canvas.height = 1;
+		colorCanvas = canvas.getContext("2d", { willReadFrequently: true });
+	}
+	if (!colorCanvas) return null;
+
+	colorCanvas.clearRect(0, 0, 2, 1);
+	colorCanvas.fillStyle = value;
+	colorCanvas.fillRect(0, 0, 1, 1);
+	colorCanvas.fillStyle = opaque;
+	colorCanvas.fillRect(1, 0, 1, 1);
+	const { data } = colorCanvas.getImageData(0, 0, 2, 1);
+	return [data[4] / 255, data[5] / 255, data[6] / 255, data[3] / 255];
 }

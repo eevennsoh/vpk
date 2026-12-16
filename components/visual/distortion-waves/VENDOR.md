@@ -13,7 +13,7 @@ in `packages/distortion-waves` at the pinned commit. It was built with Vite
 and TypeScript 5.9.3. Remove the patch when updating to an npm release that
 includes `appearance`.
 
-The VPK GUI offers Auto, Light, and Dark in its Wave section. Auto reads the
+The DialKit panel offers Auto, Light, and Dark in its Wave section. Auto reads the
 card's background, which follows the active VPK theme. Each view also has an
 opaque background so the fallback crossfades whole views. Light uses deeper
 palettes, softer colour and blur, and near-black sparks and edge lines. Dark

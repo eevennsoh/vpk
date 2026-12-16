@@ -249,7 +249,7 @@ test("pointer dragging bypasses transition inertia while preserving configured t
 
 test("playground exposes the complete root, item, transition, morph, evolve, move, bend, and dissolve surface", () => {
 	for (const section of ["Root", "Item", "Transition", "Morph", "Evolve", "Move", "Bend", "Dissolve"]) {
-		assert.ok(DEMO.includes(`title="${section}"`), section);
+		assert.ok(DEMO.includes(`dial.folder("${section}"`), section);
 	}
 	for (const control of [
 		"Blur", "Contrast", "Fill", "Shadow", "Filter padding", "Waviness", "Wave frequency", "Effect", "X", "Y", "Scale", "Delay", "Observe",
@@ -260,9 +260,9 @@ test("playground exposes the complete root, item, transition, morph, evolve, mov
 		"Vertical bow", "Horizontal caps",
 		"Dissolve", "Dissolve blur", "Warp", "Pull", "Range", "Zone", "Mix", "Gravity", "Taper", "Warp frequency", "Flow speed", "Warp style", "Detail", "Active", "Release", "Fade", "Strength", "Sink",
 	]) {
-		assert.ok(DEMO.includes(`label: "${control}"`) || DEMO.includes(`label="${control}"`), control);
+		assert.ok(DEMO.includes(`label: "${control}"`) || DEMO.includes(`label: "${control}"`), control);
 	}
-	assert.match(DEMO, /<GUI\.Panel title="Gooey controls" values=\{copiedValues\}>/u);
+	assert.match(DEMO, /<ControlledDialKit title=\{"Gooey controls"\} dials=/u);
 });
 
 test("interactive example content remains real DOM above the liquid layers", () => {

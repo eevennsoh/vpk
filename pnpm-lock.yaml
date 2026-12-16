@@ -344,8 +344,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       dialkit:
-        specifier: ~2.0.2
-        version: 2.0.2(motion@15.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ~3.0.1
+        version: 3.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       distortion-waves:
         specifier: 0.1.0
         version: 0.1.0(patch_hash=47751ef6aeadc4769e3a358df79c45b051902d8e4ec35951b742c6b60c788cb6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -5002,20 +5002,19 @@ packages:
   dfa@1.2.0:
     resolution: {integrity: sha512-ED3jP8saaweFTjeGX8HQPjeC1YYyZs98jGNZx6IiBvxW7JG5v492kamAQB3m2wop07CvU/RQmzcKr6bgcC5D/Q==}
 
-  dialkit@2.0.2:
-    resolution: {integrity: sha512-D5ZFLBhcB8WVxI6Q8e7HuPPA4SKQBPfLHpvgZQ5V0ZrqohHjYjTR5JoLfXSCeN8tKvUdemyGnVHy/3EtsaliUw==}
+  dialkit@3.0.1:
+    resolution: {integrity: sha512-8SI/3C00eBHDQ6n6xLBGB56+BU45bB2Cr1qIY3tqvLpHqVt/y5Ra7AgPegJozRmunMDoRb0/6DhhKptZQZgl1A==}
+    hasBin: true
     peerDependencies:
-      motion: '>=11.0.0'
-      motion-v: '>=2.0.0'
+      lit: '>=3.0.0'
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
       solid-js: '>=1.6.0'
       svelte: '>=5.8.0'
+      vite: ^5.4.12 || >=6.0.9
       vue: '>=3.3.0'
     peerDependenciesMeta:
-      motion:
-        optional: true
-      motion-v:
+      lit:
         optional: true
       react:
         optional: true
@@ -5024,6 +5023,8 @@ packages:
       solid-js:
         optional: true
       svelte:
+        optional: true
+      vite:
         optional: true
       vue:
         optional: true
@@ -13114,9 +13115,8 @@ snapshots:
 
   dfa@1.2.0: {}
 
-  dialkit@2.0.2(motion@15.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  dialkit@3.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     optionalDependencies:
-      motion: 15.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 

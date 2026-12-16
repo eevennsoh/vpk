@@ -40,27 +40,27 @@ test("Dithering is registered as a visual shader component", () => {
 test("Dithering demo exposes Shader Lab dithering controls", () => {
 	assert.match(DEMO_SOURCE, /type DitheringPreset/);
 	assert.match(DEMO_SOURCE, /type DitheringAlgorithm/);
-	assert.match(DEMO_SOURCE, /label="Opacity"/);
-	assert.match(DEMO_SOURCE, /label="Blend"/);
-	assert.match(DEMO_SOURCE, /label="Mode"/);
-	assert.match(DEMO_SOURCE, /label="Hue"/);
-	assert.match(DEMO_SOURCE, /label="Saturation"/);
-	assert.match(DEMO_SOURCE, /label="Preset"/);
-	assert.match(DEMO_SOURCE, /label="Algorithm"/);
+	assert.match(DEMO_SOURCE, /label: "Opacity"/);
+	assert.match(DEMO_SOURCE, /label: "Blend"/);
+	assert.match(DEMO_SOURCE, /label: "Mode"/);
+	assert.match(DEMO_SOURCE, /label: "Hue"/);
+	assert.match(DEMO_SOURCE, /label: "Saturation"/);
+	assert.match(DEMO_SOURCE, /label: "Preset"/);
+	assert.match(DEMO_SOURCE, /label: "Algorithm"/);
 	assert.match(DEMO_SOURCE, /Bayer 2x2/);
 	assert.match(DEMO_SOURCE, /Bayer 4x4/);
 	assert.match(DEMO_SOURCE, /Bayer 8x8/);
 	assert.match(DEMO_SOURCE, /Game Boy/);
 	assert.match(DEMO_SOURCE, /Source Color/);
-	assert.match(DEMO_SOURCE, /label="Levels"/);
-	assert.match(DEMO_SOURCE, /label="Pixel Size"/);
-	assert.match(DEMO_SOURCE, /label="Strength"/);
-	assert.match(DEMO_SOURCE, /label="Dot Scale"/);
-	assert.match(DEMO_SOURCE, /label="Animate Dither"/);
-	assert.match(DEMO_SOURCE, /label="Dither Speed"/);
-	assert.match(DEMO_SOURCE, /label="Chromatic Split"/);
-	assert.match(DEMO_SOURCE, /label="Color Mode"/);
-	assert.match(DEMO_SOURCE, /GUI\.ColorInput/);
+	assert.match(DEMO_SOURCE, /label: "Levels"/);
+	assert.match(DEMO_SOURCE, /label: "Pixel Size"/);
+	assert.match(DEMO_SOURCE, /label: "Strength"/);
+	assert.match(DEMO_SOURCE, /label: "Dot Scale"/);
+	assert.match(DEMO_SOURCE, /label: "Animate Dither"/);
+	assert.match(DEMO_SOURCE, /label: "Dither Speed"/);
+	assert.match(DEMO_SOURCE, /label: "Chromatic Split"/);
+	assert.match(DEMO_SOURCE, /label: "Color Mode"/);
+	assert.match(DEMO_SOURCE, /dial\.color/);
 });
 
 test("Dithering shader ports Shader Lab algorithms and color modes", () => {

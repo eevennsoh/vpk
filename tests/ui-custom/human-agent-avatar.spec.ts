@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { Resvg } from "@resvg/resvg-js";
 
+import { chooseDialKitOption, dialKitPanel, dialKitSlider, dialKitToggle, fillDialKitSlider } from "@/tests/helpers/dialkit";
 import { resolveAppOrigin } from "@/tests/helpers/origin";
 
 const BASE_URL = resolveAppOrigin();
@@ -40,18 +41,19 @@ test("target size controls change the swapped pose and preserve resting sizes", 
 	await page.goto(`${BASE_URL}/components/ui-custom/human-agent-avatar#animated`);
 	const playground = page.locator('[data-human-agent-avatar-playground]');
 	const avatar = playground.locator('[data-slot="human-agent-avatar"]');
-	const agentTarget = playground.getByRole('textbox', { name: 'Agent target size', exact: true });
-	const humanTarget = playground.getByRole('textbox', { name: 'Human target size', exact: true });
+	const panel = dialKitPanel(page, "Motion properties");
+	const agentTarget = dialKitSlider(panel, "Agent target size");
+	const humanTarget = dialKitSlider(panel, "Human target size");
 	for (const variant of [
 		{ frame: 32, agent: 30, human: 16, defaultAgentTarget: 24, agentTarget: 18, humanTarget: 22 },
 		{ frame: 24, agent: 24, human: 12, defaultAgentTarget: 24, agentTarget: 14, humanTarget: 18 },
 	]) {
 		await playground.getByRole('button', { name: `${variant.frame}×${variant.frame}`, exact: true }).click();
 		await playground.getByRole('button', { name: 'Reset motion', exact: true }).click();
-		await expect(agentTarget).toHaveValue(String(variant.defaultAgentTarget));
-		await expect(humanTarget).toHaveValue('20');
-		await agentTarget.fill(String(variant.agentTarget));
-		await humanTarget.fill(String(variant.humanTarget));
+		await expect(agentTarget).toHaveAttribute("aria-valuenow", String(variant.defaultAgentTarget));
+		await expect(humanTarget).toHaveAttribute("aria-valuenow", "20");
+		await fillDialKitSlider(panel, "Agent target size", String(variant.agentTarget));
+		await fillDialKitSlider(panel, "Human target size", String(variant.humanTarget));
 		await avatar.scrollIntoViewIfNeeded();
 		await waitForOrbit(avatar);
 		for (const time of [0, 300, 650]) {
@@ -64,8 +66,8 @@ test("target size controls change the swapped pose and preserve resting sizes", 
 			expect(pose.human.size).toBeCloseTo(time === 300 ? variant.humanTarget : variant.human, 1);
 		}
 		await playground.getByRole('button', { name: 'Reset motion', exact: true }).click();
-		await expect(agentTarget).toHaveValue(String(variant.defaultAgentTarget));
-		await expect(humanTarget).toHaveValue('20');
+		await expect(agentTarget).toHaveAttribute("aria-valuenow", String(variant.defaultAgentTarget));
+		await expect(humanTarget).toHaveAttribute("aria-valuenow", "20");
 	}
 });
 
@@ -172,9 +174,10 @@ for (const variant of [
 test("24px horizontal group uses two 12px avatars and restores the compact footprint", async ({ page }) => {
 	await page.goto(`${BASE_URL}/components/ui-custom/human-agent-avatar#horizontal-group`);
 	const playground = page.locator('[data-human-agent-avatar-group-playground]');
+	const panel = dialKitPanel(page, "Horizontal group motion");
 	await playground.getByRole('button', { name: '24×24', exact: true }).click();
-	await playground.getByRole('textbox', { name: 'Pause between turns', exact: true }).fill('1200');
-	await playground.getByRole('button', { name: 'Replay avatar animation', exact: true }).click();
+	await fillDialKitSlider(panel, "Pause between turns", "1200");
+	await panel.getByRole("button", { name: "Replay avatar animation", exact: true }).click();
 	const group = playground.getByRole('group', { name: 'Cursor, used by Jordan Okafor', exact: true });
 	await expect(async () => {
 		expect(await geometry(group)).toEqual({ size: 20, agent: { x: 0, y: 0, size: 12 }, human: { x: 8, y: 0, size: 12 } });
@@ -532,7 +535,7 @@ test("pause and live reduced motion restore the static layout before restarting"
 	expect((await geometry(animated)).human.size).toBeLessThanOrEqual(20);
 });
 
-test("motion controls update the real timeline, orbit, and reusable JSON", async ({
+test("motion controls update the real timeline, orbit, and DialKit export", async ({
 	page,
 }) => {
 	await page.goto(
@@ -540,19 +543,12 @@ test("motion controls update the real timeline, orbit, and reusable JSON", async
 	);
 	const playground = page.locator("[data-human-agent-avatar-playground]");
 	const avatar = playground.locator('[data-slot="human-agent-avatar"]');
-	const duration = playground.getByRole("textbox", {
-		name: "Turn duration",
-		exact: true,
-	});
-	await duration.fill("500");
-	await expect(duration).toBeFocused();
-	await duration.press("Tab");
-	await playground
-		.getByRole("textbox", { name: "Initial delay", exact: true })
-		.fill("0");
-	await playground
-		.getByRole("textbox", { name: "Pause between turns", exact: true })
-		.fill("50");
+	const panel = dialKitPanel(page, "Motion properties");
+	await fillDialKitSlider(panel, "Turn duration", "500");
+	await expect(dialKitSlider(panel, "Turn duration")).toHaveAttribute("aria-valuenow", "500");
+	await fillDialKitSlider(panel, "Initial delay", "0");
+	await fillDialKitSlider(panel, "Pause between turns", "50");
+	await avatar.scrollIntoViewIfNeeded();
 	await waitForOrbit(avatar);
 	await expect.poll(() => avatar.evaluate((element) => {
 		const tracks = element.getAnimations({ subtree: true });
@@ -562,18 +558,11 @@ test("motion controls update the real timeline, orbit, and reusable JSON", async
 		});
 	})).toBe(true);
 
-	await playground
-		.getByRole("textbox", { name: "Bezier X1", exact: true })
-		.fill("0.2");
-	await playground
-		.getByRole("textbox", { name: "Bezier X2", exact: true })
-		.fill("0");
-	await playground
-		.getByRole("textbox", { name: "Size swap", exact: true })
-		.fill("80");
-	await playground
-		.getByRole("button", { name: "Counter-clockwise", exact: true })
-		.click();
+	const easing = panel.getByRole("textbox", { name: "Bézier coordinates", exact: true });
+	await easing.fill("0.2, 0, 0, 1");
+	await easing.press("Tab");
+	await fillDialKitSlider(panel, "Size swap", "80");
+	await chooseDialKitOption(panel, "Rotation direction", "Counter-clockwise");
 	await avatar.scrollIntoViewIfNeeded();
 	await waitForOrbit(avatar);
 	await avatar.evaluate(async (el) => {
@@ -610,18 +599,16 @@ test("motion controls update the real timeline, orbit, and reusable JSON", async
 				Reflect.get(window, "captureHumanAvatarMotionValues")(text),
 		}),
 	);
-	await playground
-		.getByRole("button", { name: "Copy values as JSON", exact: true })
-		.click();
+	await panel.getByRole("button", { name: "Copy prompt", exact: true }).click();
 	await expect.poll(() => copied).not.toBe("");
-	expect(JSON.parse(copied)).toMatchObject({
-		durationMs: 500,
-		initialDelayMs: 0,
-		betweenTurnsMs: 50,
-		ease: [0.2, 0, 0, 1],
-		direction: "counter-clockwise",
-		scaleAmount: 0.8,
-		repeat: "infinite",
+	expect(JSON.parse(copied.split("```json\n")[1].split("\n```")[0])).toMatchObject({
+		"controls.timing.turn duration": 500,
+		"controls.timing.initial delay": 0,
+		"controls.timing.pause between turns": 50,
+		"controls.easing.easing curve": { type: "easing", ease: [0.2, 0, 0, 1] },
+		"controls.orbit.rotation direction": "counter-clockwise",
+		"controls.orbit.size swap": 80,
+		"controls.playback.loop continuously": true,
 	});
 });
 
@@ -637,46 +624,33 @@ test("controls preserve edits across collapse and repeat modes, then reset and r
 		exact: true,
 	});
 	await pause.click();
-	const between = playground.getByRole("textbox", {
-		name: "Pause between turns",
-		exact: true,
-	});
-	await between.fill("-100");
-	await between.press("Tab");
-	await expect(between).toHaveValue("0");
-	await playground
-		.getByRole("button", { name: "Collapse controls", exact: true })
-		.click();
-	await expect(between).toHaveCount(0);
-	await playground
-		.getByRole("button", { name: "Expand controls", exact: true })
-		.click();
-	await expect(between).toHaveValue("0");
-	const loop = playground.getByRole("switch", {
-		name: "Loop continuously",
-		exact: true,
-	});
-	await loop.click();
-	const repeat = playground.getByRole("textbox", {
-		name: "Repeat count",
-		exact: true,
-	});
-	await repeat.fill("3");
-	await loop.click();
+	const panel = dialKitPanel(page, "Motion properties");
+	const between = dialKitSlider(panel, "Pause between turns");
+	await fillDialKitSlider(panel, "Pause between turns", "-100");
+	await expect(between).toHaveAttribute("aria-valuenow", "0");
+	const collapse = panel.getByRole("button", { name: "Motion properties", exact: true });
+	await collapse.click();
+	await expect(between).toBeHidden();
+	await collapse.click();
+	await expect(between).toHaveAttribute("aria-valuenow", "0");
+	const loopOn = dialKitToggle(panel, "Loop continuously", "On");
+	const loopOff = dialKitToggle(panel, "Loop continuously", "Off");
+	await loopOff.click();
+	const repeat = dialKitSlider(panel, "Repeat count");
+	await fillDialKitSlider(panel, "Repeat count", "3");
+	await loopOn.click();
 	await expect(repeat).toHaveCount(0);
-	await loop.click();
-	await expect(repeat).toHaveValue("3");
+	await loopOff.click();
+	await expect(repeat).toHaveAttribute("aria-valuenow", "3");
 	await playground
 		.getByRole("button", { name: "Reset motion", exact: true })
 		.click();
-	await expect(between).toHaveValue("50");
-	await expect(loop).toBeChecked();
+	await expect(between).toHaveAttribute("aria-valuenow", "50");
+	await expect(loopOn).toBeChecked();
 	await expect(
 		playground.getByRole("button", { name: "Animate avatar", exact: true }),
 	).toHaveCount(1);
-	await playground
-		.getByRole("button", { name: "Replay avatar animation", exact: true })
-		.click();
+	await panel.getByRole("button", { name: "Replay avatar animation", exact: true }).click();
 	await expect(playground.locator('[data-animated="true"]')).toHaveCount(1);
 });
 
@@ -687,14 +661,11 @@ test("horizontal-group variation morphs into the shared agent-first 16px group",
 		`${BASE_URL}/components/ui-custom/human-agent-avatar#horizontal-group`,
 	);
 	const playground = page.locator("[data-human-agent-avatar-group-playground]");
-	await playground
-		.getByRole("textbox", { name: "Pause between turns", exact: true })
-		.fill("1200");
+	const panel = dialKitPanel(page, "Horizontal group motion");
+	await fillDialKitSlider(panel, "Pause between turns", "1200");
 	const frame = playground.locator('[data-slot="human-agent-avatar"]');
 	await frame.scrollIntoViewIfNeeded();
-	await playground
-		.getByRole("button", { name: "Replay avatar animation", exact: true })
-		.click();
+	await panel.getByRole("button", { name: "Replay avatar animation", exact: true }).click();
 	const widths = await frame.evaluate(async (el) => {
 		const widths: number[] = [];
 		const start = performance.now();
@@ -776,30 +747,26 @@ test("the original playground can select the horizontal-group variation", async 
 		`${BASE_URL}/components/ui-custom/human-agent-avatar#animated`,
 	);
 	const playground = page.locator("[data-human-agent-avatar-playground]");
-	await playground
-		.getByRole("button", { name: "Horizontal group", exact: true })
-		.click();
+	const panel = dialKitPanel(page, "Motion properties");
+	await chooseDialKitOption(panel, "Animation variation", "Horizontal group");
 	const frame = playground.locator('[data-slot="human-agent-avatar"]');
 	await expect(frame).toHaveAttribute(
 		"data-animation-variant",
 		"horizontal-group",
 	);
-	await expect(
-		playground.getByRole("textbox", { name: "Orbit curvature", exact: true }),
-	).toHaveCount(0);
-	await playground.getByRole("button", { name: "Orbit", exact: true }).click();
-	await expect(
-		playground.getByRole("textbox", { name: "Orbit curvature", exact: true }),
-	).toHaveValue("2");
+	await expect(dialKitSlider(panel, "Orbit curvature")).toHaveCount(0);
+	await chooseDialKitOption(panel, "Animation variation", "Orbit");
+	await expect(dialKitSlider(panel, "Orbit curvature")).toHaveAttribute("aria-valuenow", "2");
 });
 
 test("horizontal-group morph keeps one copy of each avatar and survives a busy main thread", async ({ page }) => {
 	await page.goto(`${BASE_URL}/components/ui-custom/human-agent-avatar#horizontal-group`);
 	const playground = page.locator("[data-human-agent-avatar-group-playground]");
-	await playground.getByRole("textbox", { name: "Pause between turns", exact: true }).fill("1200");
+	const panel = dialKitPanel(page, "Horizontal group motion");
+	await fillDialKitSlider(panel, "Pause between turns", "1200");
 	const frame = playground.locator('[data-slot="human-agent-avatar"]');
 	await frame.scrollIntoViewIfNeeded();
-	await playground.getByRole("button", { name: "Replay avatar animation", exact: true }).click();
+	await panel.getByRole("button", { name: "Replay avatar animation", exact: true }).click();
 	const samples = await frame.evaluate(async (root) => {
 		const out: { t: number; humans: number; width: number }[] = [];
 		const start = performance.now();

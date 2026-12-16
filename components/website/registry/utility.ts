@@ -8,6 +8,7 @@ export const UTILITY_DEMOS: Record<string, ComponentType> = {
 	// entry and the demo, then run pnpm run fix:generated --only catalog-registry. Entries that differ
 	// go below the region, by hand, each with its reason.
 	"cone-safezone": dynamic(() => import("../demos/utils/cone-safezone-demo"), { ssr: false }),
+	"dialkit-timeline": dynamic(() => import("../demos/utils/dialkit-timeline-demo"), { ssr: false }),
 	gui: dynamic(() => import("../demos/utils/gui-demo"), { ssr: false }),
 	"image-generation": dynamic(() => import("../demos/utils/image-generation-demo"), { ssr: false }),
 	multiport: dynamic(() => import("../demos/utils/multiport-demo"), { ssr: false }),
@@ -24,14 +25,7 @@ export const UTILITY_DEMOS: Record<string, ComponentType> = {
 };
 
 export const UTILITY_VARIANT_DEMOS: Record<string, ComponentType> = {
-	"gui-demo-timeline": dynamic(() => import("../demos/utils/gui-timeline-demo"), { ssr: false }),
 	"cone-safezone-placement": dynamic(() => import("../demos/utils/cone-safezone-demo").then((mod) => mod.ConeSafezoneDemoPlacement), { ssr: false }),
 	"cone-safezone-controlled": dynamic(() => import("../demos/utils/cone-safezone-demo").then((mod) => mod.ConeSafezoneDemoControlled), { ssr: false }),
-	"gui-demo-full-config": dynamic(
-		() =>
-			import("../demos/utils/gui-demo").then((mod) => ({
-				default: mod.GUIFullConfigDemo,
-			})),
-		{ ssr: false },
-	),
+
 };

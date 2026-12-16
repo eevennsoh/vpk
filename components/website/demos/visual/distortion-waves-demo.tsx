@@ -1,8 +1,10 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 
-import { GUI } from "@/components/utils/gui";
 import {
 	DEFAULT_DISTORTION_WAVE_CONFIG,
 	DISTORTION_WAVE_APPEARANCE_OPTIONS,
@@ -63,113 +65,31 @@ function DistortionWaveControls({
 	const typeDefaults = getDistortionWaveStyleDefaults(config.type);
 
 	return (
-		<GUI.Panel
-			title="Distortion Wave controls"
-			values={{ ...config, ...config.style }}
-			onPlay={onPlay}
-			playLabel="Run wave"
-		>
-			<GUI.Section title="Wave" borderTop={false}>
-				<GUI.Select
-					id="distortion-wave-type"
-					label="Type"
-					value={config.type}
-					options={DISTORTION_WAVE_TYPE_OPTIONS}
-					onChange={(type: WaveType) => setConfig((current) => ({
+		<ControlledDialKit title={"Distortion Wave controls"} dials={[
+			dial.folder("Wave", [
+				dial.select({ label: "Type", value: config.type, options: DISTORTION_WAVE_TYPE_OPTIONS, onChange: (type: WaveType) => setConfig((current) => ({
 						...current,
 						type,
 						style: getDistortionWaveStyleDefaults(type),
-					}))}
-					valueKeys="type"
-				/>
-				<GUI.Select
-					id="distortion-wave-appearance"
-					label="Appearance"
-					value={config.appearance}
-					defaultValue={DEFAULT_DISTORTION_WAVE_CONFIG.appearance}
-					options={DISTORTION_WAVE_APPEARANCE_OPTIONS}
-					onChange={(appearance) => setConfig((current) => ({ ...current, appearance }))}
-					valueKeys="appearance"
-				/>
-				<GUI.Select
-					id="distortion-wave-palette"
-					label="Palette"
-					value={config.palette}
-					options={DISTORTION_WAVE_PALETTE_OPTIONS}
-					onChange={(palette) => setConfig((current) => ({ ...current, palette }))}
-					valueKeys="palette"
-				/>
-				{config.palette === "custom" ? (
-					<GUI.ColorInput
-						id="distortion-wave-custom-color"
-						label="Colour"
-						value={config.customColor}
-						defaultValue={DEFAULT_DISTORTION_WAVE_CONFIG.customColor}
-						format="hex"
-						onChange={(customColor) => setConfig((current) => ({ ...current, customColor }))}
-						valueKeys="customColor"
-					/>
-				) : null}
-			</GUI.Section>
-
-			<GUI.Section title="Playback">
-				<GUI.Toggle
-					id="distortion-wave-scrub-enabled"
-					label="Hold at progress"
-					checked={config.scrubEnabled}
-					onChange={(scrubEnabled) => setConfig((current) => ({ ...current, scrubEnabled }))}
-					valueKeys="scrubEnabled"
-				/>
-				<GUI.Control
-					id="distortion-wave-scrub"
-					label="Progress"
-					description="Dragging holds the wave at this point."
-					value={config.scrub}
-					defaultValue={DEFAULT_DISTORTION_WAVE_CONFIG.scrub}
-					min={0}
-					max={1}
-					step={0.005}
-					onChange={(scrub) => setConfig((current) => ({ ...current, scrub, scrubEnabled: true }))}
-					valueKeys="scrub"
-				/>
-				<GUI.Select
-					id="distortion-wave-live"
-					label="Live picture"
-					value={config.live}
-					options={DISTORTION_WAVE_LIVE_OPTIONS}
-					onChange={(live) => setConfig((current) => ({ ...current, live }))}
-					valueKeys="live"
-				/>
-				<GUI.Select
-					id="distortion-wave-reduced-motion"
-					label="Reduced motion"
-					value={config.reducedMotion}
-					options={DISTORTION_WAVE_REDUCED_MOTION_OPTIONS}
-					onChange={(reducedMotion) => setConfig((current) => ({ ...current, reducedMotion }))}
-					valueKeys="reducedMotion"
-				/>
-			</GUI.Section>
-
-			{DISTORTION_WAVE_STYLE_GROUPS.map((group) => (
-				<GUI.Section key={group.title} title={group.title} defaultOpen={group.title === "Wave"}>
-					{group.controls.map((control) => (
-						<GUI.Control
-							key={control.key}
-							id={`distortion-wave-${control.key}`}
-							label={control.label}
-							value={config.style[control.key]}
-							defaultValue={typeDefaults[control.key]}
-							min={control.min}
-							max={control.max}
-							step={control.step}
-							unit={control.unit}
-							onChange={(value) => setStyleValue(setConfig, control.key, value)}
-							valueKeys={control.key}
-						/>
-					))}
-				</GUI.Section>
-			))}
-		</GUI.Panel>
+					})) }),
+				dial.select({ label: "Appearance", value: config.appearance, defaultValue: DEFAULT_DISTORTION_WAVE_CONFIG.appearance, options: DISTORTION_WAVE_APPEARANCE_OPTIONS, onChange: (appearance) => setConfig((current) => ({ ...current, appearance })) }),
+				dial.select({ label: "Palette", value: config.palette, options: DISTORTION_WAVE_PALETTE_OPTIONS, onChange: (palette) => setConfig((current) => ({ ...current, palette })) }),
+				config.palette === "custom" ? (
+					dial.color({ label: "Colour", value: config.customColor, defaultValue: DEFAULT_DISTORTION_WAVE_CONFIG.customColor, onChange: (customColor) => setConfig((current) => ({ ...current, customColor })) })
+				) : null,
+			]),
+			dial.folder("Playback", [
+				dial.toggle({ label: "Hold at progress", checked: config.scrubEnabled, onChange: (scrubEnabled) => setConfig((current) => ({ ...current, scrubEnabled })) }),
+				dial.slider({ label: "Progress", value: config.scrub, defaultValue: DEFAULT_DISTORTION_WAVE_CONFIG.scrub, min: 0, max: 1, step: 0.005, onChange: (scrub) => setConfig((current) => ({ ...current, scrub, scrubEnabled: true })) }),
+				dial.select({ label: "Live picture", value: config.live, options: DISTORTION_WAVE_LIVE_OPTIONS, onChange: (live) => setConfig((current) => ({ ...current, live })) }),
+				dial.select({ label: "Reduced motion", value: config.reducedMotion, options: DISTORTION_WAVE_REDUCED_MOTION_OPTIONS, onChange: (reducedMotion) => setConfig((current) => ({ ...current, reducedMotion })) }),
+			]),
+			DISTORTION_WAVE_STYLE_GROUPS.map((group) => (
+				dial.folder(group.title, [group.controls.map((control) => (
+						dial.slider({ label: control.label, value: config.style[control.key], defaultValue: typeDefaults[control.key], min: control.min, max: control.max, step: control.step, onChange: (value) => setStyleValue(setConfig, control.key, value) })
+					))], group.title === "Wave")
+			)),
+		]} replay={onPlay} replayLabel={"Run wave"} />
 	);
 }
 

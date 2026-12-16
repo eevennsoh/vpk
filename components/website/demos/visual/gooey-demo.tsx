@@ -1,9 +1,11 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
-import { GUI } from "@/components/utils/gui";
 import {
 	DISSOLVE_DEFAULTS,
 	EVOLVE_DEFAULTS,
@@ -300,11 +302,10 @@ export default function GooeyDemo() {
 		advanced: { stiffness: config.moveStiffness, damping: config.moveDamping, stretch: config.rawMoveStretch, tail: config.moveTail },
 	};
 	const bend = { vertical: config.bendVertical, horizontal: config.bendHorizontal };
-	const copiedValues = { root: { blur: config.blur, contrast: config.contrast, fill: config.fill, shadow: config.shadow, filterPadding: config.filterPadding, waviness: config.waviness, wavinessFreq: config.wavinessFreq }, item: { effect: config.effect, morph, move, bend, dissolve, x: config.x, y: config.y, scale: config.scale, transition, delay: config.delay, observe: config.observe, radius, className: config.itemClassName, style: itemStyle, children: config.childrenText } };
 	const activeTransition: Transition = heroDrag.dragging ? { duration: 0, ease: "linear" } : transition;
 
 	function renderNumberControls(definitions: readonly NumberControlDefinition[]) {
-		return definitions.map((control) => <GUI.Control key={control.key} id={`gooey-${control.key}`} label={control.label} value={config[control.key]} defaultValue={DEFAULT_CONFIG[control.key]} min={control.min} max={control.max} step={control.step} unit={control.unit} onChange={setNumber(control.key)} />);
+		return definitions.map((control) => dial.slider({ label: control.label, value: config[control.key], defaultValue: DEFAULT_CONFIG[control.key], min: control.min, max: control.max, step: control.step, onChange: setNumber(control.key) }));
 	}
 
 	return (
@@ -368,48 +369,51 @@ export default function GooeyDemo() {
 						</Gooey.Item>
 				</Gooey>
 
-				<GUI.Panel title="Gooey controls" values={copiedValues}>
-					<GUI.Section title="Root" borderTop={false}>
-						<GUI.Control id="gooey-blur" label="Blur" value={config.blur} defaultValue={DEFAULT_CONFIG.blur} min={0} max={32} step={0.5} unit="px" onChange={setNumber("blur")} />
-						<GUI.Control id="gooey-contrast" label="Contrast" value={config.contrast} defaultValue={DEFAULT_CONFIG.contrast} min={1} max={40} step={0.5} onChange={setNumber("contrast")} />
-						<GUI.ColorInput id="gooey-fill" label="Fill" value={config.fill} defaultValue={DEFAULT_CONFIG.fill} format="css" onChange={setString("fill")} />
-						<GUI.TextInput id="gooey-shadow" label="Shadow" value={config.shadow} onChange={setString("shadow")} />
-						<GUI.Control id="gooey-filter-padding" label="Filter padding" value={config.filterPadding} defaultValue={DEFAULT_CONFIG.filterPadding} min={0} max={160} step={1} unit="px" onChange={setNumber("filterPadding")} />
-						<GUI.Control id="gooey-waviness" label="Waviness" value={config.waviness} defaultValue={DEFAULT_CONFIG.waviness} min={0} max={24} step={0.5} unit="px" onChange={setNumber("waviness")} />
-						<GUI.Control id="gooey-waviness-frequency" label="Wave frequency" value={config.wavinessFreq} defaultValue={DEFAULT_CONFIG.wavinessFreq} min={0.002} max={0.08} step={0.001} onChange={setNumber("wavinessFreq")} />
-					</GUI.Section>
-					<GUI.Section title="Item">
-						<GUI.Select id="gooey-effect" label="Effect" value={config.effect} defaultValue="morph" options={[{ label: "Morph", value: "morph" }, { label: "Move", value: "move" }, { label: "Bend", value: "bend" }]} onChange={setString("effect")} />
-						{renderNumberControls([{ key: "x", label: "X", min: heroBounds.minX, max: heroBounds.maxX, step: 1, unit: "px" }, { key: "y", label: "Y", min: heroBounds.minY, max: heroBounds.maxY, step: 1, unit: "px" }, { key: "scale", label: "Scale", min: 0.1, max: 2, step: 0.01 }, { key: "delay", label: "Delay", min: 0, max: 2000, step: 10, unit: "ms" }])}
-						<GUI.Toggle id="gooey-observe" label="Observe" checked={config.observe} onChange={setBoolean("observe")} />
-						<GUI.Select id="gooey-radius-mode" label="Radius mode" value={config.radiusMode} defaultValue="uniform" options={[{ label: "Uniform", value: "uniform" }, { label: "Corners", value: "corners" }]} onChange={setString("radiusMode")} />
-						{config.radiusMode === "uniform" ? renderNumberControls([{ key: "radius", label: "Radius", min: 0, max: 100, step: 1, unit: "px" }]) : renderNumberControls([{ key: "radiusTL", label: "Top left radius", min: 0, max: 100, step: 1 }, { key: "radiusTR", label: "Top right radius", min: 0, max: 100, step: 1 }, { key: "radiusBR", label: "Bottom right radius", min: 0, max: 100, step: 1 }, { key: "radiusBL", label: "Bottom left radius", min: 0, max: 100, step: 1 }])}
-						<GUI.TextInput id="gooey-item-class" label="Item className" value={config.itemClassName} onChange={setString("itemClassName")} />
-						<GUI.TextInput id="gooey-item-style" label="Item style JSON" value={config.itemStyle} onChange={setString("itemStyle")} />
-						<GUI.TextInput id="gooey-item-children" label="Children text" value={config.childrenText} onChange={setString("childrenText")} />
-					</GUI.Section>
-					<GUI.Section title="Transition" defaultOpen={false}>
-						<GUI.Select id="gooey-transition" label="Transition" value={config.transitionMode} defaultValue="smooth" options={[{ label: "Snappy", value: "snappy" }, { label: "Smooth", value: "smooth" }, { label: "Bouncy", value: "bouncy" }, { label: "Custom spring", value: "custom-spring" }, { label: "Duration", value: "duration" }]} onChange={setString("transitionMode")} />
-						{config.transitionMode === "custom-spring" ? renderNumberControls([{ key: "transitionStiffness", label: "Spring stiffness", min: 1, max: 1600, step: 1 }, { key: "transitionDamping", label: "Spring damping", min: 0, max: 160, step: 0.5 }, { key: "transitionMass", label: "Spring mass", min: 0.1, max: 10, step: 0.1 }]) : null}
-						{config.transitionMode === "duration" ? <>{renderNumberControls([{ key: "transitionDuration", label: "Duration", min: 0, max: 4000, step: 10, unit: "ms" }])}<GUI.TextInput id="gooey-transition-ease" label="Easing" value={config.transitionEase} onChange={setString("transitionEase")} /></> : null}
-					</GUI.Section>
-					<GUI.Section title="Morph" defaultOpen={false}>
-						<GUI.Toggle id="gooey-morph-shape" label="Shape" checked={config.morphShape} onChange={setBoolean("morphShape")} />
-						{renderNumberControls([{ key: "morphSpeed", label: "Speed", min: 0.25, max: 4, step: 0.05 }, { key: "morphBounce", label: "Bounce", min: 0, max: 1, step: 0.01 }, { key: "morphContentBlur", label: "Content blur", min: 0, max: 24, step: 0.5, unit: "px" }, { key: "blobInset", label: "Blob inset", min: 0, max: 32, step: 0.5, unit: "px" }, { key: "bridgeGrow", label: "Bridge grow", min: 0, max: 32, step: 0.5, unit: "px" }])}
-					</GUI.Section>
-					<GUI.Section title="Evolve" defaultOpen={false}>
-						{renderNumberControls(EVOLVE_CONTROLS)}
-						<GUI.TextInput id="gooey-corner-ease" label="Corner ease" value={config.cornerEase} onChange={setString("cornerEase")} />
-					</GUI.Section>
-					<GUI.Section title="Move" defaultOpen={false}>{renderNumberControls(MOVE_CONTROLS)}</GUI.Section>
-					<GUI.Section title="Bend" defaultOpen={false}>{renderNumberControls([{ key: "bendVertical", label: "Vertical bow", min: 0, max: 1, step: 0.01 }, { key: "bendHorizontal", label: "Horizontal caps", min: 0, max: 1, step: 0.01 }])}</GUI.Section>
-					<GUI.Section title="Dissolve" defaultOpen={false}>
-						<GUI.Toggle id="gooey-dissolve-enabled" label="Dissolve" checked={config.dissolveEnabled} onChange={setBoolean("dissolveEnabled")} />
-						<GUI.Toggle id="gooey-dissolve-active" label="Active" checked={config.dissolveActive} onChange={setBoolean("dissolveActive")} />
-						<GUI.Select id="gooey-warp-style" label="Warp style" value={config.warpStyle} defaultValue="fractalNoise" options={[{ label: "Fractal noise", value: "fractalNoise" }, { label: "Turbulence", value: "turbulence" }]} onChange={setString("warpStyle")} />
-						{renderNumberControls(DISSOLVE_CONTROLS)}
-					</GUI.Section>
-				</GUI.Panel>
+				<ControlledDialKit title={"Gooey controls"} dials={[
+					dial.folder("Root", [
+						dial.slider({ label: "Blur", value: config.blur, defaultValue: DEFAULT_CONFIG.blur, min: 0, max: 32, step: 0.5, onChange: setNumber("blur") }),
+						dial.slider({ label: "Contrast", value: config.contrast, defaultValue: DEFAULT_CONFIG.contrast, min: 1, max: 40, step: 0.5, onChange: setNumber("contrast") }),
+						dial.color({ label: "Fill", value: config.fill, defaultValue: DEFAULT_CONFIG.fill, onChange: setString("fill") }),
+						dial.text({ label: "Shadow", value: config.shadow, onChange: setString("shadow") }),
+						dial.slider({ label: "Filter padding", value: config.filterPadding, defaultValue: DEFAULT_CONFIG.filterPadding, min: 0, max: 160, step: 1, onChange: setNumber("filterPadding") }),
+						dial.slider({ label: "Waviness", value: config.waviness, defaultValue: DEFAULT_CONFIG.waviness, min: 0, max: 24, step: 0.5, onChange: setNumber("waviness") }),
+						dial.slider({ label: "Wave frequency", value: config.wavinessFreq, defaultValue: DEFAULT_CONFIG.wavinessFreq, min: 0.002, max: 0.08, step: 0.001, onChange: setNumber("wavinessFreq") }),
+					]),
+					dial.folder("Item", [
+						dial.select({ label: "Effect", value: config.effect, defaultValue: "morph", options: [{ label: "Morph", value: "morph" }, { label: "Move", value: "move" }, { label: "Bend", value: "bend" }], onChange: setString("effect") }),
+						renderNumberControls([{ key: "x", label: "X", min: heroBounds.minX, max: heroBounds.maxX, step: 1, unit: "px" }, { key: "y", label: "Y", min: heroBounds.minY, max: heroBounds.maxY, step: 1, unit: "px" }, { key: "scale", label: "Scale", min: 0.1, max: 2, step: 0.01 }, { key: "delay", label: "Delay", min: 0, max: 2000, step: 10, unit: "ms" }]),
+						dial.toggle({ label: "Observe", checked: config.observe, onChange: setBoolean("observe") }),
+						dial.select({ label: "Radius mode", value: config.radiusMode, defaultValue: "uniform", options: [{ label: "Uniform", value: "uniform" }, { label: "Corners", value: "corners" }], onChange: setString("radiusMode") }),
+						config.radiusMode === "uniform" ? renderNumberControls([{ key: "radius", label: "Radius", min: 0, max: 100, step: 1, unit: "px" }]) : renderNumberControls([{ key: "radiusTL", label: "Top left radius", min: 0, max: 100, step: 1 }, { key: "radiusTR", label: "Top right radius", min: 0, max: 100, step: 1 }, { key: "radiusBR", label: "Bottom right radius", min: 0, max: 100, step: 1 }, { key: "radiusBL", label: "Bottom left radius", min: 0, max: 100, step: 1 }]),
+						dial.text({ label: "Item className", value: config.itemClassName, onChange: setString("itemClassName") }),
+						dial.text({ label: "Item style JSON", value: config.itemStyle, onChange: setString("itemStyle") }),
+						dial.text({ label: "Children text", value: config.childrenText, onChange: setString("childrenText") }),
+					]),
+					dial.folder("Transition", [
+						dial.select({ label: "Transition", value: config.transitionMode, defaultValue: "smooth", options: [{ label: "Snappy", value: "snappy" }, { label: "Smooth", value: "smooth" }, { label: "Bouncy", value: "bouncy" }, { label: "Custom spring", value: "custom-spring" }, { label: "Duration", value: "duration" }], onChange: setString("transitionMode") }),
+						config.transitionMode === "custom-spring" ? renderNumberControls([{ key: "transitionStiffness", label: "Spring stiffness", min: 1, max: 1600, step: 1 }, { key: "transitionDamping", label: "Spring damping", min: 0, max: 160, step: 0.5 }, { key: "transitionMass", label: "Spring mass", min: 0.1, max: 10, step: 0.1 }]) : null,
+						config.transitionMode === "duration" ? [
+							renderNumberControls([{ key: "transitionDuration", label: "Duration", min: 0, max: 4000, step: 10, unit: "ms" }]),
+							dial.text({ label: "Easing", value: config.transitionEase, onChange: setString("transitionEase") }),
+						] : null,
+					], false),
+					dial.folder("Morph", [
+						dial.toggle({ label: "Shape", checked: config.morphShape, onChange: setBoolean("morphShape") }),
+						renderNumberControls([{ key: "morphSpeed", label: "Speed", min: 0.25, max: 4, step: 0.05 }, { key: "morphBounce", label: "Bounce", min: 0, max: 1, step: 0.01 }, { key: "morphContentBlur", label: "Content blur", min: 0, max: 24, step: 0.5, unit: "px" }, { key: "blobInset", label: "Blob inset", min: 0, max: 32, step: 0.5, unit: "px" }, { key: "bridgeGrow", label: "Bridge grow", min: 0, max: 32, step: 0.5, unit: "px" }]),
+					], false),
+					dial.folder("Evolve", [
+						renderNumberControls(EVOLVE_CONTROLS),
+						dial.text({ label: "Corner ease", value: config.cornerEase, onChange: setString("cornerEase") }),
+					], false),
+					dial.folder("Move", [renderNumberControls(MOVE_CONTROLS)], false),
+					dial.folder("Bend", [renderNumberControls([{ key: "bendVertical", label: "Vertical bow", min: 0, max: 1, step: 0.01 }, { key: "bendHorizontal", label: "Horizontal caps", min: 0, max: 1, step: 0.01 }])], false),
+					dial.folder("Dissolve", [
+						dial.toggle({ label: "Dissolve", checked: config.dissolveEnabled, onChange: setBoolean("dissolveEnabled") }),
+						dial.toggle({ label: "Active", checked: config.dissolveActive, onChange: setBoolean("dissolveActive") }),
+						dial.select({ label: "Warp style", value: config.warpStyle, defaultValue: "fractalNoise", options: [{ label: "Fractal noise", value: "fractalNoise" }, { label: "Turbulence", value: "turbulence" }], onChange: setString("warpStyle") }),
+						renderNumberControls(DISSOLVE_CONTROLS),
+					], false),
+				]} />
 			</div>
 		</div>
 	);

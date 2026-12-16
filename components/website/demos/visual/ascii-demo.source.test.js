@@ -53,48 +53,48 @@ test("ASCII demo exposes the shader-lab style ASCII controls", () => {
 	assert.match(CONTROL_MODEL_SOURCE, /ASCII_TONE_MAPPING_MODES/);
 	assert.match(CONTROL_MODEL_SOURCE, /ASCII_MASK_SOURCES/);
 	assert.match(CONTROL_MODEL_SOURCE, /ASCII_MASK_MODES/);
-	assert.match(DEMO_SOURCE, /label="Blend"/);
-	assert.match(DEMO_SOURCE, /label="Mode"/);
-	assert.match(DEMO_SOURCE, /label="Mask Mode"/);
-	assert.match(DEMO_SOURCE, /label="Mask Invert"/);
-	assert.match(DEMO_SOURCE, /label="Density"/);
-	assert.match(DEMO_SOURCE, /label="Charset"/);
+	assert.match(DEMO_SOURCE, /label: "Blend"/);
+	assert.match(DEMO_SOURCE, /label: "Mode"/);
+	assert.match(DEMO_SOURCE, /label: "Mask Mode"/);
+	assert.match(DEMO_SOURCE, /label: "Mask Invert"/);
+	assert.match(DEMO_SOURCE, /label: "Density"/);
+	assert.match(DEMO_SOURCE, /label: "Charset"/);
 	assert.match(DEMO_SOURCE, /DEFAULT_CHARSET_VALUES/);
 	assert.match(DEMO_SOURCE, /charsetCharacters/);
 	assert.match(DEMO_SOURCE, /activeCharsetCharacters/);
-	assert.match(DEMO_SOURCE, /label="Characters"/);
+	assert.match(DEMO_SOURCE, /label: "Characters"/);
 	assert.match(DEMO_SOURCE, /characters=\{activeCharsetCharacters\}/);
-	assert.match(DEMO_SOURCE, /label="Font Weight"/);
-	assert.match(DEMO_SOURCE, /label="Brightness"/);
-	assert.match(DEMO_SOURCE, /label="Contrast"/);
-	assert.match(DEMO_SOURCE, /label="Character Opacity"/);
-	assert.match(DEMO_SOURCE, /label="Dot Grid Overlay"/);
-	assert.match(DEMO_SOURCE, /label="Randomize Characters"/);
-	assert.match(DEMO_SOURCE, /label="Animated ASCII"/);
-	assert.match(DEMO_SOURCE, /label="Playback"/);
-	assert.match(DEMO_SOURCE, /label="Animation Style"/);
+	assert.match(DEMO_SOURCE, /label: "Font Weight"/);
+	assert.match(DEMO_SOURCE, /label: "Brightness"/);
+	assert.match(DEMO_SOURCE, /label: "Contrast"/);
+	assert.match(DEMO_SOURCE, /label: "Character Opacity"/);
+	assert.match(DEMO_SOURCE, /label: "Dot Grid Overlay"/);
+	assert.match(DEMO_SOURCE, /label: "Randomize Characters"/);
+	assert.match(DEMO_SOURCE, /label: "Animated ASCII"/);
+	assert.match(DEMO_SOURCE, /label: "Playback"/);
+	assert.match(DEMO_SOURCE, /label: "Animation Style"/);
 	assert.match(DEMO_SOURCE, /handleSourceModeChange/);
 	assert.match(DEMO_SOURCE, /applyImageBackgroundDefaults/);
-	assert.match(DEMO_SOURCE, /label="Background Color"/);
-	assert.match(DEMO_SOURCE, /label="Background Mode"/);
-	assert.match(DEMO_SOURCE, /label="Blur Radius"/);
-	assert.match(DEMO_SOURCE, /label="Source Background"/);
-	assert.match(DEMO_SOURCE, /label="Edge Emphasis"/);
-	assert.match(DEMO_SOURCE, /label="Tone Mapping"/);
-	assert.match(DEMO_SOURCE, /label="Glyph Signal"/);
-	assert.match(DEMO_SOURCE, /label="Color Signal"/);
-	assert.match(DEMO_SOURCE, /label="Source Channel"/);
-	assert.match(DEMO_SOURCE, /label="Colors"/);
+	assert.match(DEMO_SOURCE, /label: "Background Color"/);
+	assert.match(DEMO_SOURCE, /label: "Background Mode"/);
+	assert.match(DEMO_SOURCE, /label: "Blur Radius"/);
+	assert.match(DEMO_SOURCE, /label: "Source Background"/);
+	assert.match(DEMO_SOURCE, /label: "Edge Emphasis"/);
+	assert.match(DEMO_SOURCE, /label: "Tone Mapping"/);
+	assert.match(DEMO_SOURCE, /label: "Glyph Signal"/);
+	assert.match(DEMO_SOURCE, /label: "Color Signal"/);
+	assert.match(DEMO_SOURCE, /label: "Source Channel"/);
+	assert.match(DEMO_SOURCE, /label: "Colors"/);
 	assert.match(DEMO_SOURCE, /allowAddRemove/);
 	assert.match(DEMO_SOURCE, /colorMode === "source"/);
-	assert.match(DEMO_SOURCE, /label="Black Point"/);
-	assert.match(DEMO_SOURCE, /label="White Point"/);
-	assert.match(DEMO_SOURCE, /label="Coverage"/);
-	assert.match(DEMO_SOURCE, /label="Invert"/);
-	assert.match(DEMO_SOURCE, /label="Bloom"/);
-	assert.match(DEMO_SOURCE, /label="RGB Split"/);
-	assert.match(DEMO_SOURCE, /GUI\.PercentControl/);
-	assert.match(DEMO_SOURCE, /GUI\.ColorInput/);
+	assert.match(DEMO_SOURCE, /label: "Black Point"/);
+	assert.match(DEMO_SOURCE, /label: "White Point"/);
+	assert.match(DEMO_SOURCE, /label: "Coverage"/);
+	assert.match(DEMO_SOURCE, /label: "Invert"/);
+	assert.match(DEMO_SOURCE, /label: "Bloom"/);
+	assert.match(DEMO_SOURCE, /label: "RGB Split"/);
+	assert.match(DEMO_SOURCE, /dial\.percent/);
+	assert.match(DEMO_SOURCE, /dial\.color/);
 });
 
 test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-processing controls", () => {
@@ -103,7 +103,7 @@ test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-
 	}
 
 	for (const label of ["Coverage", "Edge Emphasis", "Density", "Brightness", "Contrast"]) {
-		assert.match(DEMO_SOURCE, new RegExp(`label="${escapeRegExp(label)}"`));
+		assert.match(DEMO_SOURCE, new RegExp(`label: "${escapeRegExp(label)}"`));
 	}
 
 	for (const label of [
@@ -117,7 +117,7 @@ test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-
 		"Shimmer Amount",
 		"Shimmer Speed",
 	]) {
-		assert.match(DEMO_SOURCE, new RegExp(`label="${escapeRegExp(label)}"`));
+		assert.match(DEMO_SOURCE, new RegExp(`label: "${escapeRegExp(label)}"`));
 	}
 
 	for (const label of [
@@ -148,7 +148,7 @@ test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-
 		"Halftone",
 		"Film Dust",
 	]) {
-		assert.match(DEMO_SOURCE, new RegExp(`label="${escapeRegExp(label)}"`));
+		assert.match(DEMO_SOURCE, new RegExp(`label: "${escapeRegExp(label)}"`));
 	}
 
 	for (const id of [
@@ -172,16 +172,14 @@ test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-
 		"ascii-animationSpeedSeconds",
 		"ascii-animationIntensity",
 		"ascii-animationRandomness",
-		"ascii-sourceSpeed",
+		"ascii-speed",
 		"ascii-shimmerAmount",
 		"ascii-shimmerSpeed",
 	]) {
-		assert.match(DEMO_SOURCE, new RegExp(`id="${escapeRegExp(id)}"`));
+		assert.match(DEMO_SOURCE, new RegExp(`value: ${escapeRegExp(id.slice("ascii-".length))}\\b`));
 	}
 
-	assert.match(DEMO_SOURCE, /GUI\.SegmentedControl/);
-	assert.match(DEMO_SOURCE, /VideoPlayIcon/);
-	assert.match(DEMO_SOURCE, /VideoStopIcon/);
+	assert.match(DEMO_SOURCE, /dial\.select\(\{ label: "Playback"/);
 	assert.match(DEMO_SOURCE, /animationDurationToCycleSpeed/);
 	assert.match(CONTROL_MODEL_SOURCE, /DEFAULT_ANIMATION_SPEED_SECONDS = 4\.3/);
 	assert.match(CONTROL_MODEL_SOURCE, /DEFAULT_ANIMATION_INTENSITY = 0\.83/);
@@ -192,11 +190,11 @@ test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-
 	assert.match(DEMO_SOURCE, /animationStyle=\{animationStyle\}/);
 	assert.match(DEMO_SOURCE, /animationIntensity=\{animationIntensity\}/);
 	assert.match(DEMO_SOURCE, /animationRandomness=\{animationRandomness\}/);
-	assert.doesNotMatch(DEMO_SOURCE, /animatedCharacters \? \([\s\S]*id="ascii-animationStyle"/);
-	assert.match(DEMO_SOURCE, /id="ascii-animationStyle"[\s\S]*setAnimationStyle\(next as AsciiAnimationStyle\);[\s\S]*setAnimatedCharacters\(true\);/);
-	assert.match(DEMO_SOURCE, /id="ascii-animationSpeedSeconds"[\s\S]*setAnimationSpeedSeconds\(next\);[\s\S]*setAnimatedCharacters\(true\);/);
-	assert.match(DEMO_SOURCE, /id="ascii-animationIntensity"[\s\S]*setAnimationIntensity\(next\);[\s\S]*setAnimatedCharacters\(true\);/);
-	assert.match(DEMO_SOURCE, /id="ascii-animationRandomness"[\s\S]*setAnimationRandomness\(next\);[\s\S]*setAnimatedCharacters\(true\);/);
+	assert.doesNotMatch(DEMO_SOURCE, /animatedCharacters \? \([\s\S]*label: "Animation Style"/);
+	assert.match(DEMO_SOURCE, /label: "Animation Style"[\s\S]*setAnimationStyle\(next as AsciiAnimationStyle\);[\s\S]*setAnimatedCharacters\(true\);/);
+	assert.match(DEMO_SOURCE, /value: animationSpeedSeconds[\s\S]*setAnimationSpeedSeconds\(next\);[\s\S]*setAnimatedCharacters\(true\);/);
+	assert.match(DEMO_SOURCE, /value: animationIntensity[\s\S]*setAnimationIntensity\(next\);[\s\S]*setAnimatedCharacters\(true\);/);
+	assert.match(DEMO_SOURCE, /value: animationRandomness[\s\S]*setAnimationRandomness\(next\);[\s\S]*setAnimatedCharacters\(true\);/);
 	assert.match(DEMO_SOURCE, /COLOR_OVERLAY_BLEND_OPTIONS/);
 	assert.match(CONTROL_MODEL_SOURCE, /value: "multiply", label: "Multiply"/);
 	assert.match(CONTROL_MODEL_SOURCE, /value: "color-dodge", label: "Color Dodge"/);
@@ -215,7 +213,7 @@ test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-
 	assert.match(CONTROL_MODEL_SOURCE, /DEFAULT_PIXELATE_SIZE = 4/);
 	assert.match(CONTROL_MODEL_SOURCE, /DEFAULT_HALFTONE_SIZE = 4/);
 	assert.match(CONTROL_MODEL_SOURCE, /DEFAULT_FILM_DUST_DENSITY = 0\.2/);
-	assert.match(DEMO_SOURCE, /label="RGB Offset"/);
+	assert.match(DEMO_SOURCE, /label: "RGB Offset"/);
 	assert.match(DEMO_SOURCE, /colorOverlay=\{colorOverlay \? colorOverlayOpacity : 0\}/);
 	assert.match(DEMO_SOURCE, /vignette=\{vignette \? vignetteIntensity : 0\}/);
 	assert.match(DEMO_SOURCE, /scanLines=\{scanLines \? scanLinesIntensity : 0\}/);
@@ -223,9 +221,9 @@ test("ASCII demo exposes ASCII Magic background, intensity, animation, and post-
 	assert.match(DEMO_SOURCE, /characterBloom=\{characterBloom \? characterBloomIntensity : 0\}/);
 	assert.match(DEMO_SOURCE, /filmDust=\{filmDust \? filmDustDensity : 0\}/);
 	assert.match(DEMO_SOURCE, /const \[animatedCharacters, setAnimatedCharacters\] = useState\(false\)/);
-	assert.match(DEMO_SOURCE, /label="Animated ASCII"[\s\S]*checked=\{animatedCharacters\}/);
-	assert.doesNotMatch(DEMO_SOURCE, /sourceMode === "field"[\s\S]{0,1200}label="Animated ASCII"/);
-	assert.doesNotMatch(DEMO_SOURCE, /<GUI.Section title="Shimmer">/);
+	assert.match(DEMO_SOURCE, /label: "Animated ASCII"[\s\S]*checked: animatedCharacters/);
+	assert.doesNotMatch(DEMO_SOURCE, /sourceMode === "field"[\s\S]{0,1200}label: "Animated ASCII"/);
+	assert.doesNotMatch(DEMO_SOURCE, /dial\.folder\("Shimmer"/);
 	assert.match(CONTROL_MODEL_SOURCE, /IMAGE_BACKGROUND_OPACITY = 0\.61/);
 	assert.match(CONTROL_MODEL_SOURCE, /IMAGE_BACKGROUND_BLUR_RADIUS = 60/);
 	assert.match(DEMO_SOURCE, /resolveImageBackgroundDefaults/);

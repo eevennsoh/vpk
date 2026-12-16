@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
-import { GUI } from "@/components/utils/gui";
+import { useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import Particles from "./shaders/particles";
@@ -30,50 +32,6 @@ export default function ParticlesDemo() {
 	const [colorG, setColorG] = useState(2);
 	const [colorB, setColorB] = useState(3);
 
-	const config = useMemo(
-		() => ({
-			bgColor,
-			warp,
-			warpDirection,
-			tunnelRadius,
-			fadeRadius,
-			randomize,
-			speed,
-			scale,
-			layers,
-			brightness,
-			glow,
-			blur,
-			starSize,
-			direction,
-			blink,
-			customColor,
-			colorR,
-			colorG,
-			colorB,
-		}),
-		[
-			bgColor,
-			warp,
-			warpDirection,
-			tunnelRadius,
-			fadeRadius,
-			randomize,
-			speed,
-			scale,
-			layers,
-			brightness,
-			glow,
-			blur,
-			starSize,
-			direction,
-			blink,
-			customColor,
-			colorR,
-			colorG,
-			colorB,
-		],
-	);
 
 	return (
 		<div className="flex flex-col w-full max-w-2xl" style={{ gap: token("space.400") }}>
@@ -103,187 +61,38 @@ export default function ParticlesDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<GUI.ColorInput
-					id="p-background"
-					label="Background"
-					value={bgColor}
-					defaultValue={DEFAULT_BACKGROUND_COLOR}
-					onChange={setBgColor}
-				/>
-				<GUI.Toggle
-					id="p-custom-color"
-					label="Custom color"
-					checked={customColor}
-					onChange={setCustomColor}
-				/>
-				{customColor ? (
-					<>
-						<GUI.Control
-							id="p-color-r"
-							label="Red phase"
-							value={colorR}
-							defaultValue={1}
-							min={0}
-							max={6}
-							step={0.1}
-							onChange={setColorR}
-						/>
-						<GUI.Control
-							id="p-color-g"
-							label="Green phase"
-							value={colorG}
-							defaultValue={2}
-							min={0}
-							max={6}
-							step={0.1}
-							onChange={setColorG}
-						/>
-						<GUI.Control
-							id="p-color-b"
-							label="Blue phase"
-							value={colorB}
-							defaultValue={3}
-							min={0}
-							max={6}
-							step={0.1}
-							onChange={setColorB}
-						/>
-					</>
-				) : null}
-				<GUI.Control
-					id="p-speed"
-					label="Speed"
-					value={speed}
-					defaultValue={0.6}
-					min={0}
-					max={5}
-					step={0.1}
-					onChange={setSpeed}
-				/>
-				<GUI.Control
-					id="p-scale"
-					label="Scale"
-					value={scale}
-					defaultValue={1}
-					min={0.3}
-					max={2}
-					step={0.1}
-					onChange={setScale}
-				/>
-				<GUI.Control
-					id="p-layers"
-					label="Layers"
-					value={layers}
-					defaultValue={30}
-					min={0}
-					max={60}
-					step={1}
-					onChange={setLayers}
-				/>
-				<GUI.Control
-					id="p-brightness"
-					label="Brightness"
-					value={brightness}
-					defaultValue={0.8}
-					min={0.01}
-					max={3}
-					step={0.01}
-					onChange={setBrightness}
-				/>
-				<GUI.Control
-					id="p-glow"
-					label="Glow"
-					value={glow}
-					defaultValue={0.5}
-					min={0}
-					max={2}
-					step={0.01}
-					onChange={setGlow}
-				/>
-				<GUI.Control
-					id="p-blur"
-					label="Blur"
-					value={blur}
-					defaultValue={0}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setBlur}
-				/>
-				<GUI.Control
-					id="p-star-size"
-					label="Star size"
-					value={starSize}
-					defaultValue={0.01}
-					min={0}
-					max={0.05}
-					step={0.001}
-					onChange={setStarSize}
-				/>
-				<GUI.Control
-					id="p-direction"
-					label="Direction"
-					value={direction}
-					defaultValue={90}
-					min={0}
-					max={360}
-					step={1}
-					onChange={setDirection}
-				/>
-				<GUI.Toggle
-					id="p-randomize"
-					label="Randomize"
-					checked={randomize}
-					onChange={setRandomize}
-				/>
-				<GUI.Toggle
-					id="p-blink"
-					label="Blink"
-					checked={blink}
-					onChange={setBlink}
-				/>
-				<GUI.Toggle
-					id="p-warp"
-					label="Warp"
-					checked={warp}
-					onChange={setWarp}
-				/>
-				{warp ? (
-					<>
-						<GUI.Select
-							id="p-warp-direction"
-							label="Warp direction"
-							value={warpDirection === 0 ? "out" : "in"}
-							options={[
+			<ControlledDialKit title={"Shader controls"} dials={[
+				dial.color({ label: "Background", value: bgColor, defaultValue: DEFAULT_BACKGROUND_COLOR, onChange: setBgColor }),
+				dial.toggle({ label: "Custom color", checked: customColor, onChange: setCustomColor }),
+				customColor ? (
+					[
+						dial.slider({ label: "Red phase", value: colorR, defaultValue: 1, min: 0, max: 6, step: 0.1, onChange: setColorR }),
+						dial.slider({ label: "Green phase", value: colorG, defaultValue: 2, min: 0, max: 6, step: 0.1, onChange: setColorG }),
+						dial.slider({ label: "Blue phase", value: colorB, defaultValue: 3, min: 0, max: 6, step: 0.1, onChange: setColorB }),
+					]
+				) : null,
+				dial.slider({ label: "Speed", value: speed, defaultValue: 0.6, min: 0, max: 5, step: 0.1, onChange: setSpeed }),
+				dial.slider({ label: "Scale", value: scale, defaultValue: 1, min: 0.3, max: 2, step: 0.1, onChange: setScale }),
+				dial.slider({ label: "Layers", value: layers, defaultValue: 30, min: 0, max: 60, step: 1, onChange: setLayers }),
+				dial.slider({ label: "Brightness", value: brightness, defaultValue: 0.8, min: 0.01, max: 3, step: 0.01, onChange: setBrightness }),
+				dial.slider({ label: "Glow", value: glow, defaultValue: 0.5, min: 0, max: 2, step: 0.01, onChange: setGlow }),
+				dial.slider({ label: "Blur", value: blur, defaultValue: 0, min: 0, max: 1, step: 0.01, onChange: setBlur }),
+				dial.slider({ label: "Star size", value: starSize, defaultValue: 0.01, min: 0, max: 0.05, step: 0.001, onChange: setStarSize }),
+				dial.slider({ label: "Direction", value: direction, defaultValue: 90, min: 0, max: 360, step: 1, onChange: setDirection }),
+				dial.toggle({ label: "Randomize", checked: randomize, onChange: setRandomize }),
+				dial.toggle({ label: "Blink", checked: blink, onChange: setBlink }),
+				dial.toggle({ label: "Warp", checked: warp, onChange: setWarp }),
+				warp ? (
+					[
+						dial.select({ label: "Warp direction", value: warpDirection === 0 ? "out" : "in", options: [
 								{ value: "out", label: "Outward" },
 								{ value: "in", label: "Inward" },
-							]}
-							onChange={(v) => setWarpDirection(v === "in" ? 1 : 0)}
-						/>
-						<GUI.Control
-							id="p-tunnel-radius"
-							label="Tunnel radius"
-							value={tunnelRadius}
-							defaultValue={2}
-							min={0.2}
-							max={6}
-							step={0.1}
-							onChange={setTunnelRadius}
-						/>
-						<GUI.Control
-							id="p-fade-radius"
-							label="Fade radius"
-							value={fadeRadius}
-							defaultValue={1.2}
-							min={0}
-							max={3}
-							step={0.05}
-							onChange={setFadeRadius}
-						/>
-					</>
-				) : null}
-			</GUI.Panel>
+							], onChange: (v) => setWarpDirection(v === "in" ? 1 : 0) }),
+						dial.slider({ label: "Tunnel radius", value: tunnelRadius, defaultValue: 2, min: 0.2, max: 6, step: 0.1, onChange: setTunnelRadius }),
+						dial.slider({ label: "Fade radius", value: fadeRadius, defaultValue: 1.2, min: 0, max: 3, step: 0.05, onChange: setFadeRadius }),
+					]
+				) : null,
+			]} />
 		</div>
 	);
 }

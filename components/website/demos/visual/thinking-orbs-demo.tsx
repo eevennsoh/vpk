@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
+import { useState } from "react";
 
 import {
 	ThinkingOrb,
@@ -8,7 +11,6 @@ import {
 	type OrbState,
 	type OrbTheme,
 } from "@/components/visual/thinking-orbs";
-import { GUI } from "@/components/utils/gui";
 import { useTheme } from "@/components/utils/theme-wrapper";
 import { cn } from "@/lib/utils";
 
@@ -130,32 +132,6 @@ export default function ThinkingOrbsDemo() {
 	const [cursorGravity, setCursorGravity] = useState(true);
 	const [ariaLabel, setAriaLabel] = useState("");
 	const resolvedTheme = theme === "auto" ? actualTheme : theme;
-	const values = useMemo(
-		() => ({
-			state,
-			size,
-			theme,
-			speed,
-			paused,
-			gravity,
-			gravityReach,
-			gravityPull,
-			cursorGravity,
-			ariaLabel,
-		}),
-		[
-			state,
-			size,
-			theme,
-			speed,
-			paused,
-			gravity,
-			gravityReach,
-			gravityPull,
-			cursorGravity,
-			ariaLabel,
-		],
-	);
 
 	return (
 		<div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
@@ -191,111 +167,24 @@ export default function ThinkingOrbsDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Thinking Orbs controls" values={values}>
-				<GUI.Section title="Variant" borderTop={false}>
-					<GUI.Select
-						id="thinking-orbs-state"
-						label="State"
-						value={state}
-						defaultValue="listening"
-						options={STATE_OPTIONS}
-						onChange={setState}
-					/>
-					<GUI.SegmentedControl
-						id="thinking-orbs-size"
-						label="Size"
-						value={String(size)}
-						options={SIZE_OPTIONS}
-						onChange={(next) => setSize(Number(next) as OrbSize)}
-						valueKeys="size"
-					/>
-					<GUI.SegmentedControl
-						id="thinking-orbs-theme"
-						label="Theme"
-						description="Auto follows the active VPK light or dark theme."
-						value={theme}
-						options={THEME_OPTIONS}
-						onChange={setTheme}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Animation">
-					<GUI.Control
-						id="thinking-orbs-speed"
-						label="Speed"
-						description="Multiplier applied to the selected state's tuned base speed."
-						value={speed}
-						defaultValue={1}
-						min={0.25}
-						max={3}
-						step={0.05}
-						unit="×"
-						onChange={setSpeed}
-					/>
-					<GUI.Toggle
-						id="thinking-orbs-paused"
-						label="Paused"
-						description="Freezes every orb on its current representative frame."
-						checked={paused}
-						onChange={setPaused}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Dot gravity">
-					<GUI.Toggle
-						id="thinking-orbs-gravity"
-						label="Dots bend to cursor"
-						description="Dots bend toward the pointer with an inverse-square falloff and ease back when it leaves. Ignored under reduced motion and while paused."
-						checked={gravity}
-						onChange={setGravity}
-					/>
-					<GUI.Control
-						id="thinking-orbs-gravity-reach"
-						label="Reach"
-						description="Influence radius from the orb's centre, as a multiple of its size."
-						value={gravityReach}
-						defaultValue={2.5}
-						min={1}
-						max={6}
-						step={0.1}
-						unit="×"
-						onChange={setGravityReach}
-					/>
-					<GUI.Control
-						id="thinking-orbs-gravity-pull"
-						label="Pull"
-						description="Peak displacement at the pointer, as a fraction of the orb's size."
-						value={gravityPull}
-						defaultValue={0.12}
-						min={0}
-						max={0.4}
-						step={0.01}
-						unit="×"
-						onChange={setGravityPull}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Cursor gravity">
-					<GUI.Toggle
-						id="thinking-orbs-cursor-gravity"
-						label="Pointer bends to orb"
-						description="The inverse effect: the native cursor is swapped for a drawn replica whose tip stays pinned while its body leans and trails toward the nearest orb. Needs a fine pointer; off under reduced motion."
-						checked={cursorGravity}
-						onChange={setCursorGravity}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Accessibility">
-					<GUI.TextInput
-						id="thinking-orbs-label"
-						label="Accessible label"
-						description="Leave empty to use the component's state-specific default."
-						value={ariaLabel}
-						placeholder={`${formatState(state)}…`}
-						onChange={setAriaLabel}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Thinking Orbs controls"} dials={[
+				dial.folder("Variant", [
+					dial.select({ label: "State", value: state, defaultValue: "listening", options: STATE_OPTIONS, onChange: setState }),
+					dial.select({ label: "Size", value: String(size), options: SIZE_OPTIONS, onChange: (next) => setSize(Number(next) as OrbSize) }),
+					dial.select({ label: "Theme", value: theme, options: THEME_OPTIONS, onChange: setTheme }),
+				]),
+				dial.folder("Animation", [
+					dial.slider({ label: "Speed", value: speed, defaultValue: 1, min: 0.25, max: 3, step: 0.05, onChange: setSpeed }),
+					dial.toggle({ label: "Paused", checked: paused, onChange: setPaused }),
+				]),
+				dial.folder("Dot gravity", [
+					dial.toggle({ label: "Dots bend to cursor", checked: gravity, onChange: setGravity }),
+					dial.slider({ label: "Reach", value: gravityReach, defaultValue: 2.5, min: 1, max: 6, step: 0.1, onChange: setGravityReach }),
+					dial.slider({ label: "Pull", value: gravityPull, defaultValue: 0.12, min: 0, max: 0.4, step: 0.01, onChange: setGravityPull }),
+				]),
+				dial.folder("Cursor gravity", [dial.toggle({ label: "Pointer bends to orb", checked: cursorGravity, onChange: setCursorGravity })]),
+				dial.folder("Accessibility", [dial.text({ label: "Accessible label", value: ariaLabel, placeholder: `${formatState(state)}…`, onChange: setAriaLabel })]),
+			]} />
 		</div>
 	);
 }

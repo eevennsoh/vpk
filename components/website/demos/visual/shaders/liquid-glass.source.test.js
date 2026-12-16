@@ -95,7 +95,6 @@ test("LiquidGlass demo enables advanced layer and stage tracking by default", ()
 	);
 	assert.match(LIQUID_GLASS_DEMO_SOURCE, /useState\(DEFAULT_POINTER_SMOOTHING\)/);
 	assert.match(LIQUID_GLASS_DEMO_SOURCE, /pointerSmoothing=\{pointerSmoothing\}/);
-	assert.match(LIQUID_GLASS_DEMO_SOURCE, /id="lg-pointer-smoothing"/);
 });
 
 test("LiquidGlass demo applies shared visual settings and stage tracking to both glass surfaces", () => {
@@ -211,14 +210,6 @@ test("LiquidGlass demo stage tracking uses viewport input without pointer-radius
 	assert.match(
 		LIQUID_GLASS_DEMO_SOURCE,
 		/if \(pointerContainerTracking\) \{[\s\S]*const viewportWidth = window\.innerWidth;[\s\S]*const viewportHeight = window\.innerHeight;[\s\S]*active:[\s\S]*clientX >= 0 &&[\s\S]*clientX <= viewportWidth &&[\s\S]*clientY >= 0 &&[\s\S]*clientY <= viewportHeight,/,
-	);
-	assert.match(
-		LIQUID_GLASS_DEMO_SOURCE,
-		/Tracks pointer movement across the whole browser viewport instead of only the glass card\./,
-	);
-	assert.match(
-		LIQUID_GLASS_DEMO_SOURCE,
-		/id="lg-pointer-activation-radius"[\s\S]*Disabled while Stage tracking reads the whole browser viewport\.[\s\S]*disabled=\{pointerContainerTracking\}/,
 	);
 });
 

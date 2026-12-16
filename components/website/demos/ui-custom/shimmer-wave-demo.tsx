@@ -1,9 +1,11 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ShimmerWave } from "@/components/ui-custom/shimmer-wave";
-import { GUI } from "@/components/utils/gui";
 
 function ShimmerWaveDemoPreview() {
 	const [key, setKey] = useState(0);
@@ -83,115 +85,17 @@ function ShimmerWaveDemoPreview() {
 					Wave shimmer
 				</ShimmerWave>
 			</div>
-			<GUI.Panel title="Gradient wave" values={waveConfig}>
-				<GUI.Control
-					id="wave-duration"
-					label="Duration"
-					description="How long one full wave cycle takes."
-					value={duration}
-					defaultValue={1.4}
-					min={0.4}
-					max={3}
-					step={0.05}
-					unit="s"
-					onChange={setDuration}
-				/>
-				<GUI.Control
-					id="wave-spread"
-					label="Spread"
-					description="How staggered the characters are across the wave."
-					value={spread}
-					defaultValue={2}
-					min={0.5}
-					max={4}
-					step={0.1}
-					onChange={setSpread}
-				/>
-				<GUI.Control
-					id="wave-x-distance"
-					label="X distance"
-					description="How far each character moves left/right."
-					value={xDistance}
-					defaultValue={3}
-					min={-6}
-					max={6}
-					step={0.1}
-					unit="px"
-					onChange={setXDistance}
-				/>
-				<GUI.Control
-					id="wave-y-distance"
-					label="Y distance"
-					description="How far each character moves up/down."
-					value={yDistance}
-					defaultValue={-2}
-					min={-6}
-					max={6}
-					step={0.1}
-					unit="px"
-					onChange={setYDistance}
-				/>
-				<GUI.Control
-					id="wave-z-distance"
-					label="Z distance"
-					description="How much depth push/pull is applied toward the viewer."
-					value={zDistance}
-					defaultValue={12}
-					min={-30}
-					max={30}
-					step={0.5}
-					unit="px"
-					onChange={setZDistance}
-				/>
-				<GUI.Control
-					id="wave-scale-distance"
-					label="Scale distance"
-					description="How much each character grows at the wave peak."
-					value={scaleDistance}
-					defaultValue={1.12}
-					min={0.5}
-					max={2}
-					step={0.01}
-					unit="x"
-					onChange={setScaleDistance}
-				/>
-				<GUI.Control
-					id="wave-rotate-y-distance"
-					label="Rotate Y distance"
-					description="How much each character tilts around the vertical axis."
-					value={rotateYDistance}
-					defaultValue={14}
-					min={-30}
-					max={30}
-					step={0.5}
-					unit="deg"
-					onChange={setRotateYDistance}
-				/>
-				<GUI.Control
-					id="wave-blur-distance"
-					label="Blur"
-					description="How much each character blurs as the wave passes, before coming back into focus."
-					value={blurDistance}
-					defaultValue={1.5}
-					min={0}
-					max={8}
-					step={0.1}
-					unit="px"
-					onChange={setBlurDistance}
-				/>
-				<GUI.Control
-					id="wave-repeat-delay"
-					label="Repeat delay"
-					description="Pause time before the next wave cycle starts."
-					value={repeatDelay}
-					defaultValue={0.1}
-					min={0}
-					max={2}
-					step={0.01}
-					unit="s"
-					onChange={setRepeatDelay}
-				/>
-			</GUI.Panel>
+			<ControlledDialKit title={"Gradient wave"} dials={[
+				dial.slider({ label: "Duration", value: duration, defaultValue: 1.4, min: 0.4, max: 3, step: 0.05, onChange: setDuration }),
+				dial.slider({ label: "Spread", value: spread, defaultValue: 2, min: 0.5, max: 4, step: 0.1, onChange: setSpread }),
+				dial.slider({ label: "X distance", value: xDistance, defaultValue: 3, min: -6, max: 6, step: 0.1, onChange: setXDistance }),
+				dial.slider({ label: "Y distance", value: yDistance, defaultValue: -2, min: -6, max: 6, step: 0.1, onChange: setYDistance }),
+				dial.slider({ label: "Z distance", value: zDistance, defaultValue: 12, min: -30, max: 30, step: 0.5, onChange: setZDistance }),
+				dial.slider({ label: "Scale distance", value: scaleDistance, defaultValue: 1.12, min: 0.5, max: 2, step: 0.01, onChange: setScaleDistance }),
+				dial.slider({ label: "Rotate Y distance", value: rotateYDistance, defaultValue: 14, min: -30, max: 30, step: 0.5, onChange: setRotateYDistance }),
+				dial.slider({ label: "Blur", value: blurDistance, defaultValue: 1.5, min: 0, max: 8, step: 0.1, onChange: setBlurDistance }),
+				dial.slider({ label: "Repeat delay", value: repeatDelay, defaultValue: 0.1, min: 0, max: 2, step: 0.01, onChange: setRepeatDelay }),
+			]} />
 		</div>
 	);
 }

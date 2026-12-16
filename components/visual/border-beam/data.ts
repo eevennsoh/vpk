@@ -117,7 +117,7 @@ export const BORDER_BEAM_SIZE_DEFAULTS: Record<BorderBeamSize, Pick<BorderBeamDe
 };
 
 export const BORDER_BEAM_CONTROL_RANGES = {
-	duration: { min: 0.5, max: 8, step: 0.05, unit: "s" },
+	duration: { min: 0.5, max: 8, step: 0.01, unit: "s" },
 	borderRadius: { min: 0, max: 48, step: 1, unit: "px" },
 	brightness: { min: 0.2, max: 3, step: 0.05 },
 	saturation: { min: 0, max: 3, step: 0.05 },

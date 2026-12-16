@@ -48,132 +48,88 @@ import { Button } from "@/components/ui/button";
 			"An AI-assisted browser workspace for VPK. Binds chat actions to a dedicated embedded browser workspace with real tabs, live preview streaming, accessibility snapshots, and an explicit fullscreen preview route.",
 		demoLayout: { previewContentWidth: "full" },
 	},
-	gui: {
-		description:
-			"A reusable compound component for building dense animation and visual parameter panels. It owns controlled easing and spring editors, an inline timeline editor with sampled playback, numeric sliders, normalized percentages, toggles, selects, text, color inputs, editable color lists, RGBA tuple editors, local image/SVG uploads, swatch groups, segmented playback controls, sections, panel actions, and mounted value-key copy filtering.",
-		demoLayout: {
-			previewContentWidth: "full",
-			examplesContentWidth: "full",
-		},
-		usage: `import { GUI, useGUITimeline, type GUITimelineConfig } from "@/components/utils/gui";
-import { Button } from "@/components/ui/button";
-import { motionDuration, motionEase } from "@/lib/motion";
+	"dialkit-timeline": {
+		apiName: "DialTimeline",
+		description: "DialKit’s floating timeline dock editing a card entrance across three tracks. Scrub the playhead, move or resize a clip, and use the timeline button in the floating panel to show or hide the dock.",
+		importStatement: 'import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";',
+		demoLayout: { previewContentWidth: "full" },
+		usage: `"use client";
 
-<GUI.Panel title="Controls" values={config} onPlay={replay}>
-  <GUI.Control
-    id="my-param"
-    label="Duration"
-    description="How long the animation takes."
-    value={duration}
-    min={0.1}
-    max={3}
-    step={0.05}
-    unit="s"
-    onChange={setDuration}
-    valueKeys="duration"
-  />
-  <GUI.ColorInput
-    id="accent"
-    label="Accent"
-    value={accent}
-    defaultValue="#357DE8"
-    onChange={setAccent}
-    valueKeys="accent"
-  />
-  <GUI.Easing
-    id="motion-easing"
-    label="Easing curve"
-    value={easing}
-    defaultValue={motionEase.inOut}
-    onChange={setEasing}
-    valueKeys="easing"
-  />
-  <GUI.Spring
-    id="motion-spring"
-    label="Spring physics"
-    value={spring}
-    onChange={setSpring}
-    valueKeys="spring"
-  />
-</GUI.Panel>
+import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
+import "dialkit/styles.css";
 
-const timelineEase: [...typeof motionEase.inOut] = [...motionEase.inOut];
-const timelineConfig = {
-  Card: {
-    at: 0,
-    duration: motionDuration.slowest,
-    from: { opacity: 0, y: 24 },
-    to: { opacity: 1, y: 0 },
-    transition: { type: "easing", duration: motionDuration.slowest, ease: timelineEase },
-  },
-} satisfies GUITimelineConfig;
-
-function TimelineExample() {
-  const timeline = useGUITimeline("Card entrance", timelineConfig);
-  const card = timeline?.Card.current ?? timelineConfig.Card.from;
+export default function CardEntrance() {
+  const { scale } = useDialKit("Card preview", { scale: [1, 0.75, 1.25, 0.01] });
+  const timeline = useDialTimeline("Card entrance", {
+    enter: {
+      at: 0,
+      duration: 0.7,
+      from: { y: 24, opacity: 0.35 },
+      to: { y: 0, opacity: 1 },
+      transition: { type: "spring", bounce: 0.2 },
+    },
+  });
+  const { y, opacity } = timeline.enter.current;
 
   return (
     <>
-      <div style={{ opacity: card.opacity, transform: \`translateY(\${card.y}px)\` }}>
-        Card preview
-      </div>
-      <Button disabled={!timeline} onClick={() => timeline?.play()}>Play</Button>
-      <Button disabled={!timeline} onClick={() => timeline?.pause()}>Pause</Button>
-      <Button disabled={!timeline} onClick={() => timeline?.replay()}>Replay</Button>
-      <Button disabled={!timeline} onClick={() => timeline?.reset()}>Reset</Button>
-      <GUI.Timeline label="Card entrance timeline" defaultOpen />
+      <div style={{ opacity, transform: \`translateY(\${y}px) scale(\${scale})\` }}>Card</div>
+      <DialRoot position="bottom-right" theme="system" productionEnabled />
+      <DialTimeline theme="system" productionEnabled />
     </>
   );
 }`,
-		examples: [
-			{
-				title: "Timeline",
-				description: "A Card entrance sequence with Card, Title, and Details tracks. Play, replay, scrub, retime or resize clips, edit their curves, reset defaults, save versions, and copy parameters. Numeric controls also edit the playhead and Title start time. Mount the aggregate GUI.Timeline once per page.",
-				demoSlug: "gui-demo-timeline",
-			},
-			{
-				title: "Full config",
-				description: "Kitchen-sink panel with a replayable motion preview driven by controlled easing or spring values, plus descriptions, resets, disabled states, sticky selects, image labels, swatch shapes, mounted value keys, section defaults, and panel actions.",
-				demoSlug: "gui-demo-full-config",
-			},
-		],
+	},
+	gui: {
+		description: "VPK’s standalone panel for editing React state. Try the controls on a live card preview and copy the settings as JSON.",
+		importStatement: 'import { GUI } from "@/components/utils/gui";',
+		demoLayout: { previewContentWidth: "full" },
+		usage: `"use client";
+
+import { useState } from "react";
+import { GUI } from "@/components/utils/gui";
+
+export default function Example() {
+  const [radius, setRadius] = useState(16);
+
+  return (
+    <GUI.Panel title="Card settings" values={{ radius }}>
+      <GUI.Control
+        id="card-radius"
+        label="Corner radius"
+        value={radius}
+        defaultValue={16}
+        min={0}
+        max={32}
+        step={1}
+        unit="px"
+        onChange={setRadius}
+        valueKeys="radius"
+      />
+    </GUI.Panel>
+  );
+}`,
 		props: [
-			{ name: "id", type: "string", description: "Unique control identifier used to generate input, select, and upload element IDs." },
-			{ name: "label", type: "string", description: "Compact label shown with the control." },
-			{ name: "description", type: "string", description: "Optional helper text for controls that need extra context." },
-			{ name: "value / checked", type: "number | string | boolean | string[] | [r,g,b,a] | GUIEasingValue | GUISpringValue", description: "Current controlled value for the specific editor. Consumers own all committed values." },
-			{ name: "defaultValue", type: "number | string | string[] | [r,g,b,a] | GUIEasingValue | GUISpringValue", description: "Optional reset target. Controls with defaults show a reset action." },
-			{ name: "onChange", type: "(next) => void", description: "Callback fired when the control commits a value change." },
-			{ name: "disabled", type: "boolean", description: "Disables supported editors, including motion graph interaction, numeric inputs, presets, and reset actions." },
-			{ name: "GUIEasingValue", type: "readonly [number, number, number, number]", description: "Exported cubic Bézier tuple type: x1, y1, x2, y2. Pass the tuple as a Motion transition's ease alongside duration." },
-			{ name: "GUISpringValue", type: "Readonly<{ stiffness: number; damping: number; mass: number }>", description: "Exported physical spring value type. Combine with type: 'spring' at the Motion transition boundary." },
-			{ name: "useGUITimeline", type: "<T extends GUITimelineConfig>(name, config, options?) => GUITimelineValues<T> | null", description: "Registers a timeline after mount and returns typed clip.current samples, time, duration, play, pause, replay, seek, reset, and numeric setValue(path, value). Autoplay defaults to false. Playback settles at the completed state when reduced motion is enabled." },
-			{ name: "GUITimelineConfig", type: "TimelineConfig", description: "Exported upstream timeline schema for clip start times, durations, transitions, groups, property tracks, and sequences. Define source configs with satisfies GUITimelineConfig." },
-			{ name: "valueKeys", type: "string | readonly string[]", description: "Registers mounted controls with GUI.Panel so copy-values includes only visible keys when any keys are registered." },
-			{ name: "useGUIValueKeys", type: "(valueKeys?: string | readonly string[]) => void", description: "Hook for custom GUI-adjacent controls that need to participate in mounted value-key copy filtering." },
+			{ name: "value / checked", type: "Control-specific", description: "The value held by the parent component." },
+			{ name: "onChange", type: "(value) => void", description: "Receives the next value when an editor changes." },
+			{ name: "defaultValue", type: "Control-specific", description: "Enables a reset action on editors that support it." },
+			{ name: "valueKeys", type: "string | readonly string[]", description: "Registers keys for the panel’s JSON copy action while an editor is mounted." },
 		],
 		subComponents: [
-			{ name: "GUI.Panel", description: "Collapsible wrapper with title, copy-values action, optional play/refresh action, chevron toggle, capped scroll area, and mounted value-key filtering." },
-			{ name: "GUI.Section", description: "Collapsible section used to group related controls inside a panel." },
-			{ name: "GUI.Easing", description: "Controlled cubic Bézier editor with graph handles, shared easing presets, numeric coordinates, disabled state, default reset, and value-key registration." },
-			{ name: "GUI.Spring", description: "Controlled physical spring editor with response graph, stiffness, damping, mass, disabled state, default reset, and value-key registration." },
-			{ name: "GUI.Timeline", description: "Inline aggregate timeline editor. Mount once per page; it shows registered timelines with play/replay, scrubbing, draggable timing bars, clip value and curve editors, saved versions, copy parameters, and collapse controls. Bind clip.current directly to preview styles for frame-accurate scrubbing; hiding the editor alone does not stop a registered timeline.", props: [
-				{ name: "label", type: "string", description: "Accessible label for the inline timeline editor." },
-				{ name: "defaultOpen", type: "boolean", description: "Whether registered timelines start expanded." },
-				{ name: "visible / onVisibilityChange", type: "boolean / (visible: boolean) => void", description: "Optional controlled visibility for the aggregate editor." },
-			] },
-			{ name: "GUI.Control", description: "Numeric slider/input row with label, optional reset, min/max labels, step precision, disabled state, and unit suffix." },
-			{ name: "GUI.PercentControl", description: "Normalized 0..1 numeric control displayed and edited as a percentage." },
-			{ name: "GUI.PointControl", description: "Two-axis point picker with a draggable grid and editable horizontal and vertical percentages." },
-			{ name: "GUI.Toggle", description: "Boolean switch row with optional helper text and value-key registration." },
-			{ name: "GUI.Select", description: "Compact segmented select for short option sets or dropdown select for larger/enriched options. Options support swatch, description, meta text, sticky option, and default reset." },
-			{ name: "GUI.SegmentedControl", description: "Compact option group for string or boolean values with optional Atlaskit icons." },
-			{ name: "GUI.TextInput", description: "Small labeled text input for strings and shader text fields." },
-			{ name: "GUI.ColorInput", description: "String color input for hex or CSS colors with color picker, draft buffering for partial hex input, disabled state, default reset, and value-key registration." },
-			{ name: "GUI.ColorList", description: "Editable string[] color stop list with picker rows, add/remove controls, max color support, disabled state, and default reset." },
-			{ name: "GUI.RgbaColorInput", description: "RGBA unit tuple editor with alpha-aware swatch, alpha slider, HEX/RGB/HSL editing, and default reset." },
-			{ name: "GUI.ImageInput", description: "Local image/SVG upload control with preview, accept filtering, clear/reset hooks, object-fit options, and file adapter callback." },
-			{ name: "GUI.SwatchGroup", description: "Ordered multi-select swatches with minSelected support and canonical option-order output." },
+			{ name: "GUI.Panel", description: "Collapsible container with JSON copy and an optional action." },
+			{ name: "GUI.Section", description: "Collapsible group with an optional top divider and initial open state." },
+			{ name: "GUI.Control", description: "Number input and slider with a range, step, unit, reset, and disabled state." },
+			{ name: "GUI.PercentControl", description: "Edits a normalized value as a percentage." },
+			{ name: "GUI.PointControl", description: "Edits a normalized two-axis point by dragging a marker or editing its coordinates." },
+			{ name: "GUI.Toggle", description: "Boolean switch with optional helper text." },
+			{ name: "GUI.Select", description: "Segmented choices or a dropdown with optional swatches, descriptions, and a pinned choice." },
+			{ name: "GUI.SegmentedControl", description: "Selects one string or boolean value from a row of options." },
+			{ name: "GUI.TextInput", description: "Controlled single-line text field." },
+			{ name: "GUI.ColorInput", description: "Color picker and text input for hex or CSS colors." },
+			{ name: "GUI.ColorList", description: "Editable palette with optional add, remove, and reset actions." },
+			{ name: "GUI.RgbaColorInput", description: "Color editor with RGB, HSL, hex, and alpha controls for an RGBA tuple." },
+			{ name: "GUI.ImageInput", description: "Local file picker with a thumbnail, custom upload and clear callbacks, and configurable labels." },
+			{ name: "GUI.SwatchGroup", description: "Multi-select swatches with a configurable shape and minimum selection count." },
 		],
 	},
 	"streamdown": {

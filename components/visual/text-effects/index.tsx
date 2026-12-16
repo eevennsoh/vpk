@@ -9,7 +9,7 @@ import { resolveWaveHighlightColor } from "@/components/ui-custom/lib/shimmer-co
 import { cn } from "@/lib/utils";
 
 import { SAMPLE_TEXT, TEXT_EFFECTS, type ColorStops, type TextEffectConfig } from "./data";
-import { buildPlan, frameToProps, gradientTextStyle, willChangeFor } from "./lib";
+import { buildPlan, createFrameSampler, effectDurationMs, frameToProps, gradientTextStyle, willChangeFor } from "./lib";
 
 type TextEffectsProps = Readonly<{
 	className?: string;
@@ -23,6 +23,7 @@ type TextEffectsProps = Readonly<{
 	 * tint of the neutral text.
 	 */
 	colorStops?: ColorStops;
+	playhead?: Readonly<{ timeMs: number; replay: () => void }>;
 	presentation?: "showcase" | "inline";
 	text?: string;
 }>;
@@ -31,6 +32,7 @@ export default function TextEffects({
 	className,
 	config,
 	colorStops,
+	playhead,
 	presentation = "showcase",
 	text = SAMPLE_TEXT,
 }: TextEffectsProps) {
@@ -60,6 +62,8 @@ export default function TextEffects({
 	const fromProps = useMemo(() => frameToProps(spec.from), [spec]);
 	const toProps = useMemo(() => frameToProps(spec.to), [spec]);
 	const willChange = useMemo(() => willChangeFor(spec.from, spec.to), [spec]);
+	const sampleFrame = useMemo(() => createFrameSampler(spec), [spec]);
+	const externallyTimed = playhead !== undefined;
 
 	// `steps(1, end)` reveal: opacity holds, then snaps at the very end of the unit.
 	const animateTo = useMemo(() => {
@@ -70,7 +74,7 @@ export default function TextEffects({
 	}, [spec, toProps]);
 
 	const unitCount = isWhole ? 1 : (plan?.count ?? 1);
-	const totalMs = config.durationMs + Math.max(0, unitCount - 1) * config.staggerMs;
+	const totalMs = effectDurationMs(config, unitCount);
 
 	// Remounting the animated subtree replays initial -> animate. `cycle` covers
 	// the Replay button and auto-loop; folding in the config makes any control
@@ -78,10 +82,10 @@ export default function TextEffects({
 	const animationKey = `${cycle}:${config.effect}:${config.splitBy}:${config.durationMs}:${config.staggerMs}:${config.autoLoop}:${config.loopDelay}`;
 
 	useEffect(() => {
-		if (reduced || !config.autoLoop) return;
+		if (externallyTimed || reduced || !config.autoLoop) return;
 		const timer = setTimeout(replay, totalMs + config.loopDelay * 1000);
 		return () => clearTimeout(timer);
-	}, [cycle, reduced, config.autoLoop, config.loopDelay, totalMs, replay]);
+	}, [cycle, externallyTimed, reduced, config.autoLoop, config.loopDelay, totalMs, replay]);
 
 	const transitionFor = (slot: number): Transition => {
 		const delay = Math.max(0, slot) * (config.staggerMs / 1000);
@@ -92,23 +96,27 @@ export default function TextEffects({
 		return { duration, delay, ease: [...spec.easing] as [number, number, number, number] };
 	};
 
+	const unitMotion = (slot: number) => playhead
+		? { initial: false as const, style: frameToProps(sampleFrame(playhead.timeMs, config.durationMs, slot * config.staggerMs)) }
+		: { initial: fromProps, animate: animateTo, transition: transitionFor(slot), style: undefined };
+
 	// The animated glyph tree, rendered for one of two stacked layers. `base` is
 	// the neutral text; `overlay` is an identical, in-sync copy that carries the
 	// gradient (continuous for `whole`, per-unit for split) and paints fully
 	// opaque on top of the base, completely covering it.
 	const renderUnits = (variant: "base" | "overlay") => {
 		if (isWhole) {
+			const { style, ...animation } = unitMotion(0);
 			return (
 				<motion.span
+					{...animation}
 					style={{
 						display: "inline-block",
 						whiteSpace: "pre-line",
 						willChange,
 						...(variant === "overlay" ? wholeGradientStyle : null),
+						...style,
 					}}
-					initial={fromProps}
-					animate={animateTo}
-					transition={transitionFor(0)}
 				>
 					{text}
 				</motion.span>
@@ -116,10 +124,14 @@ export default function TextEffects({
 		}
 		return plan?.lines.map((tokens, lineIndex) => (
 			<span key={lineIndex} className="block">
-				{tokens.map((token, tokenIndex) =>
-					token.animate ? (
+				{tokens.map((token, tokenIndex) => {
+					if (!token.animate) return <span key={tokenIndex} style={{ whiteSpace: "pre" }}>{token.text}</span>;
+
+					const { style, ...animation } = unitMotion(token.slot);
+					return (
 						<motion.span
 							key={tokenIndex}
+							{...animation}
 							style={{
 								display: "inline-block",
 								whiteSpace: "pre",
@@ -130,19 +142,13 @@ export default function TextEffects({
 								...(variant === "overlay" && colorStops
 									? { color: resolveWaveHighlightColor(colorStops, token.colorIndex, plan?.count ?? 1) }
 									: null),
+								...style,
 							}}
-							initial={fromProps}
-							animate={animateTo}
-							transition={transitionFor(token.slot)}
 						>
 							{token.text}
 						</motion.span>
-					) : (
-						<span key={tokenIndex} style={{ whiteSpace: "pre" }}>
-							{token.text}
-						</span>
-					),
-				)}
+					);
+				})}
 			</span>
 		));
 	};
@@ -209,7 +215,7 @@ export default function TextEffects({
 			>
 				{renderedText}
 			</div>
-			<Button variant="secondary" onClick={replay} disabled={Boolean(reduced)}>
+			<Button variant="secondary" onClick={playhead?.replay ?? replay} disabled={Boolean(reduced)}>
 				<RefreshIcon label="" size="small" />
 				Replay
 			</Button>

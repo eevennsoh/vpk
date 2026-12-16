@@ -172,8 +172,8 @@ test("the canvas tears down its p5 instance and resize observer", () => {
 	assert.match(CANVAS_SOURCE, /if \(disposed\) return;/);
 });
 
-test("every parameter is exposed through the shared GUI panel", () => {
-	assert.match(CONTROLS_SOURCE, /from "@\/components\/utils\/gui"/);
+test("every parameter is exposed through the stock DialKit panel", () => {
+	assert.match(CONTROLS_SOURCE, /from "@\/components\/utils\/controlled-dialkit"/);
 
 	const declared = [...PARAMS_SOURCE.matchAll(/^\t(\w+): (?:number|boolean);$/gm)].map(
 		(match) => match[1],

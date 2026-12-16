@@ -352,19 +352,10 @@ test("Thinking Orbs demo exposes the complete supported control and variant surf
 		);
 		assert.match(REGISTRY_SOURCE, new RegExp(`"thinking-orbs-demo-${state}"`));
 	}
-	for (const id of [
-		"thinking-orbs-state",
-		"thinking-orbs-size",
-		"thinking-orbs-theme",
-		"thinking-orbs-speed",
-		"thinking-orbs-paused",
-		"thinking-orbs-label",
-		"thinking-orbs-gravity",
-		"thinking-orbs-gravity-reach",
-		"thinking-orbs-gravity-pull",
-		"thinking-orbs-cursor-gravity",
+	for (const label of [
+		"State", "Size", "Theme", "Speed", "Paused", "Accessible label", "Dots bend to cursor", "Reach", "Pull", "Pointer bends to orb",
 	]) {
-		assert.match(DEMO_SOURCE, new RegExp(`id="${id}"`));
+		assert.match(DEMO_SOURCE, new RegExp(`label: "${label}"`, "i"));
 	}
 	assert.match(DEMO_SOURCE, /ORB_STATES\.map/u);
 	assert.match(DEMO_SOURCE, /ORB_SIZES\.map/u);

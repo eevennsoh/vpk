@@ -17,7 +17,7 @@ export const GRAPH_DETAIL: ComponentDetail = {
 			{ name: "raySoundSettings", type: "Partial<NeuralRaySoundSettings>", description: "Optional ray pluck sound settings for embeds that hide the demo controls but still want hover audio." },
 			{ name: "selectedNodeId", type: "string | null", description: "Controlled selected node id for embed surfaces." },
 			{ name: "onSelectedNodeIdChange", type: "(nodeId: string | null) => void", description: "Receives selection updates from canvas pointer and detail panel interactions." },
-			{ name: "showControls", type: "boolean", default: "true", description: "Whether to render the VPK GUI controls under the canvas." },
+			{ name: "showControls", type: "boolean", default: "true", description: "Whether to show the floating DialKit controls." },
 			{ name: "showSelectionOverlay", type: "boolean", default: "false", description: "Whether the canvas renders its embedded selection overlay instead of the demo detail panel." },
 			{ name: "themeMode", type: 'NeuralGraphThemeMode', description: "Optional renderer theme override for embedded backgrounds." },
 			{ name: "variant", type: '"demo" | "fill"', default: '"demo"', description: "Demo constrains the component for the registry page; fill stretches it for live Personal Graph embeds." },

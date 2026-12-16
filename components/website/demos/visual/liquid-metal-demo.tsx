@@ -1,5 +1,8 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 import {
 	useMemo,
 	useRef,
@@ -13,7 +16,6 @@ import SendIcon from "@atlaskit/icon/core/send";
 import { motion, useReducedMotion } from "motion/react";
 
 import { Icon } from "@/components/ui/icon";
-import { GUI } from "@/components/utils/gui";
 import {
 	DEFAULT_LIQUID_METAL_CONFIG,
 	LIQUID_METAL_CONTROL_RANGES,
@@ -262,129 +264,28 @@ function LiquidMetalControls({
 	onConfigChange: Dispatch<SetStateAction<LiquidMetalDemoConfig>>;
 }>) {
 	return (
-		<GUI.Panel title="Liquid Metal controls" values={{ ...config }}>
-			<GUI.Section title="Material" borderTop={false}>
-				<GUI.Select
-					id="liquid-metal-variant"
-					label="Variant"
-					value={config.variant}
-					options={LIQUID_METAL_VARIANT_OPTIONS}
-					onChange={(variant) => setConfigValue(onConfigChange, "variant", variant)}
-					valueKeys="variant"
-				/>
-				<GUI.Select
-					id="liquid-metal-preset"
-					label="Preset"
-					value={config.preset}
-					options={LIQUID_METAL_PRESET_OPTIONS}
-					onChange={(preset) => setConfigValue(onConfigChange, "preset", preset)}
-					valueKeys="preset"
-				/>
-				<GUI.Select
-					id="liquid-metal-theme"
-					label="Theme"
-					value={config.theme}
-					options={LIQUID_METAL_THEME_OPTIONS}
-					onChange={(theme) => setConfigValue(onConfigChange, "theme", theme)}
-					valueKeys="theme"
-				/>
-				<GUI.Control
-					id="liquid-metal-strength"
-					label="Strength"
-					value={config.strength}
-					defaultValue={DEFAULT_CONFIG.strength}
-					min={LIQUID_METAL_CONTROL_RANGES.strength.min}
-					max={LIQUID_METAL_CONTROL_RANGES.strength.max}
-					step={LIQUID_METAL_CONTROL_RANGES.strength.step}
-					onChange={(strength) => setConfigValue(onConfigChange, "strength", strength)}
-					valueKeys="strength"
-				/>
-			</GUI.Section>
-
-			<GUI.Section title="Playback">
-				<GUI.Toggle
-					id="liquid-metal-paused"
-					label="Paused"
-					checked={config.paused}
-					onChange={(paused) => setConfigValue(onConfigChange, "paused", paused)}
-					valueKeys="paused"
-				/>
-				<GUI.Toggle
-					id="liquid-metal-disable-glow"
-					label="Disable glow"
-					checked={config.disableGlow}
-					onChange={(disableGlow) => setConfigValue(onConfigChange, "disableGlow", disableGlow)}
-					valueKeys="disableGlow"
-				/>
-			</GUI.Section>
-
-			<GUI.Section title="Host">
-				<GUI.Control
-					id="liquid-metal-border-radius"
-					label="Radius"
-					value={config.borderRadius}
-					defaultValue={DEFAULT_CONFIG.borderRadius}
-					min={LIQUID_METAL_CONTROL_RANGES.borderRadius.min}
-					max={LIQUID_METAL_CONTROL_RANGES.borderRadius.max}
-					step={LIQUID_METAL_CONTROL_RANGES.borderRadius.step}
-					unit="px"
-					onChange={(borderRadius) => setConfigValue(onConfigChange, "borderRadius", borderRadius)}
-					valueKeys="borderRadius"
-				/>
-				<GUI.Control
-					id="liquid-metal-scale"
-					label="Scale"
-					value={config.scale}
-					defaultValue={DEFAULT_CONFIG.scale}
-					min={LIQUID_METAL_CONTROL_RANGES.scale.min}
-					max={LIQUID_METAL_CONTROL_RANGES.scale.max}
-					step={LIQUID_METAL_CONTROL_RANGES.scale.step}
-					onChange={(scale) => setConfigValue(onConfigChange, "scale", scale)}
-					valueKeys="scale"
-				/>
-				<GUI.Toggle
-					id="liquid-metal-normalize-host-styles"
-					label="Normalize host"
-					checked={config.normalizeHostStyles}
-					onChange={(normalizeHostStyles) => setConfigValue(onConfigChange, "normalizeHostStyles", normalizeHostStyles)}
-					valueKeys="normalizeHostStyles"
-				/>
-			</GUI.Section>
-
-			<GUI.Section title="Reflection and shader">
-				<GUI.Select
-					id="liquid-metal-reflection-targets"
-					label="Reflection targets"
-					value={config.reflectionTargetsMode}
-					options={LIQUID_METAL_REFLECTION_TARGET_MODE_OPTIONS}
-					onChange={(reflectionTargetsMode: LiquidMetalReflectionTargetsMode) => setConfigValue(onConfigChange, "reflectionTargetsMode", reflectionTargetsMode)}
-					valueKeys="reflectionTargetsMode"
-				/>
-				<GUI.Control
-					id="liquid-metal-shader-scale"
-					label="Shader scale"
-					value={config.shaderScale}
-					defaultValue={DEFAULT_CONFIG.shaderScale}
-					min={LIQUID_METAL_CONTROL_RANGES.shaderScale.min}
-					max={LIQUID_METAL_CONTROL_RANGES.shaderScale.max}
-					step={LIQUID_METAL_CONTROL_RANGES.shaderScale.step}
-					onChange={(shaderScale) => setConfigValue(onConfigChange, "shaderScale", shaderScale)}
-					valueKeys="shaderScale"
-				/>
-				<GUI.Control
-					id="liquid-metal-ring-css-px"
-					label="Ring"
-					value={config.ringCssPx}
-					defaultValue={DEFAULT_CONFIG.ringCssPx}
-					min={LIQUID_METAL_CONTROL_RANGES.ringCssPx.min}
-					max={LIQUID_METAL_CONTROL_RANGES.ringCssPx.max}
-					step={LIQUID_METAL_CONTROL_RANGES.ringCssPx.step}
-					unit="px"
-					onChange={(ringCssPx) => setConfigValue(onConfigChange, "ringCssPx", ringCssPx)}
-					valueKeys="ringCssPx"
-				/>
-			</GUI.Section>
-		</GUI.Panel>
+		<ControlledDialKit title={"Liquid Metal controls"} dials={[
+			dial.folder("Material", [
+				dial.select({ label: "Variant", value: config.variant, options: LIQUID_METAL_VARIANT_OPTIONS, onChange: (variant) => setConfigValue(onConfigChange, "variant", variant) }),
+				dial.select({ label: "Preset", value: config.preset, options: LIQUID_METAL_PRESET_OPTIONS, onChange: (preset) => setConfigValue(onConfigChange, "preset", preset) }),
+				dial.select({ label: "Theme", value: config.theme, options: LIQUID_METAL_THEME_OPTIONS, onChange: (theme) => setConfigValue(onConfigChange, "theme", theme) }),
+				dial.slider({ label: "Strength", value: config.strength, defaultValue: DEFAULT_CONFIG.strength, min: LIQUID_METAL_CONTROL_RANGES.strength.min, max: LIQUID_METAL_CONTROL_RANGES.strength.max, step: LIQUID_METAL_CONTROL_RANGES.strength.step, onChange: (strength) => setConfigValue(onConfigChange, "strength", strength) }),
+			]),
+			dial.folder("Playback", [
+				dial.toggle({ label: "Paused", checked: config.paused, onChange: (paused) => setConfigValue(onConfigChange, "paused", paused) }),
+				dial.toggle({ label: "Disable glow", checked: config.disableGlow, onChange: (disableGlow) => setConfigValue(onConfigChange, "disableGlow", disableGlow) }),
+			]),
+			dial.folder("Host", [
+				dial.slider({ label: "Radius", value: config.borderRadius, defaultValue: DEFAULT_CONFIG.borderRadius, min: LIQUID_METAL_CONTROL_RANGES.borderRadius.min, max: LIQUID_METAL_CONTROL_RANGES.borderRadius.max, step: LIQUID_METAL_CONTROL_RANGES.borderRadius.step, onChange: (borderRadius) => setConfigValue(onConfigChange, "borderRadius", borderRadius) }),
+				dial.slider({ label: "Scale", value: config.scale, defaultValue: DEFAULT_CONFIG.scale, min: LIQUID_METAL_CONTROL_RANGES.scale.min, max: LIQUID_METAL_CONTROL_RANGES.scale.max, step: LIQUID_METAL_CONTROL_RANGES.scale.step, onChange: (scale) => setConfigValue(onConfigChange, "scale", scale) }),
+				dial.toggle({ label: "Normalize host", checked: config.normalizeHostStyles, onChange: (normalizeHostStyles) => setConfigValue(onConfigChange, "normalizeHostStyles", normalizeHostStyles) }),
+			]),
+			dial.folder("Reflection and shader", [
+				dial.select({ label: "Reflection targets", value: config.reflectionTargetsMode, options: LIQUID_METAL_REFLECTION_TARGET_MODE_OPTIONS, onChange: (reflectionTargetsMode: LiquidMetalReflectionTargetsMode) => setConfigValue(onConfigChange, "reflectionTargetsMode", reflectionTargetsMode) }),
+				dial.slider({ label: "Shader scale", value: config.shaderScale, defaultValue: DEFAULT_CONFIG.shaderScale, min: LIQUID_METAL_CONTROL_RANGES.shaderScale.min, max: LIQUID_METAL_CONTROL_RANGES.shaderScale.max, step: LIQUID_METAL_CONTROL_RANGES.shaderScale.step, onChange: (shaderScale) => setConfigValue(onConfigChange, "shaderScale", shaderScale) }),
+				dial.slider({ label: "Ring", value: config.ringCssPx, defaultValue: DEFAULT_CONFIG.ringCssPx, min: LIQUID_METAL_CONTROL_RANGES.ringCssPx.min, max: LIQUID_METAL_CONTROL_RANGES.ringCssPx.max, step: LIQUID_METAL_CONTROL_RANGES.ringCssPx.step, onChange: (ringCssPx) => setConfigValue(onConfigChange, "ringCssPx", ringCssPx) }),
+			]),
+		]} />
 	);
 }
 

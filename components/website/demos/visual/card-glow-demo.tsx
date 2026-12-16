@@ -1,11 +1,13 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 import Image from "next/image";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 import {
@@ -313,7 +315,6 @@ export function CardGlowBento({ config }: Readonly<{ config: CardGlowConfig }>) 
 
 export default function CardGlowDemo() {
 	const [config, setConfig] = useState<CardGlowConfig>(CARD_GLOW_DEFAULT_CONFIG);
-	const guiValues = useMemo<Record<string, unknown>>(() => ({ ...config }), [config]);
 
 	const updateConfig = useCallback(<K extends keyof CardGlowConfig,>(
 		key: K,
@@ -326,155 +327,29 @@ export default function CardGlowDemo() {
 		<div className="flex w-full max-w-5xl flex-col" style={{ gap: token("space.400") }}>
 			<CardGlowBento config={config} />
 
-			<GUI.Panel title="Card glow controls" values={guiValues}>
-				<GUI.Section title="Icon" borderTop={false}>
-					<GUI.Control
-						id="card-glow-icon-blur"
-						label="blur"
-						value={config.iconBlur}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.iconBlur}
-						min={0}
-						max={100}
-						step={1}
-						onChange={(next) => updateConfig("iconBlur", next)}
-					/>
-					<GUI.Control
-						id="card-glow-icon-saturate"
-						label="saturate"
-						value={config.iconSaturate}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.iconSaturate}
-						min={0}
-						max={10}
-						step={0.1}
-						onChange={(next) => updateConfig("iconSaturate", next)}
-					/>
-					<GUI.Control
-						id="card-glow-icon-brightness"
-						label="brightness"
-						value={config.iconBrightness}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.iconBrightness}
-						min={0}
-						max={4}
-						step={0.1}
-						onChange={(next) => updateConfig("iconBrightness", next)}
-					/>
-					<GUI.Control
-						id="card-glow-icon-contrast"
-						label="contrast"
-						value={config.iconContrast}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.iconContrast}
-						min={0}
-						max={3}
-						step={0.1}
-						onChange={(next) => updateConfig("iconContrast", next)}
-					/>
-					<GUI.Control
-						id="card-glow-icon-scale"
-						label="scale"
-						value={config.iconScale}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.iconScale}
-						min={0}
-						max={6}
-						step={0.1}
-						onChange={(next) => updateConfig("iconScale", next)}
-					/>
-					<GUI.Control
-						id="card-glow-icon-opacity"
-						label="opacity"
-						value={config.iconOpacity}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.iconOpacity}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={(next) => updateConfig("iconOpacity", next)}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Border">
-					<GUI.Control
-						id="card-glow-border-spread"
-						label="spread"
-						value={config.borderSpread}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.borderSpread}
-						min={24}
-						max={240}
-						step={1}
-						onChange={(next) => updateConfig("borderSpread", next)}
-					/>
-					<GUI.Control
-						id="card-glow-border-width"
-						label="width"
-						value={config.borderWidth}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.borderWidth}
-						min={1}
-						max={6}
-						step={1}
-						onChange={(next) => updateConfig("borderWidth", next)}
-					/>
-					<GUI.Control
-						id="card-glow-border-blur"
-						label="blur"
-						value={config.borderBlur}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.borderBlur}
-						min={0}
-						max={100}
-						step={1}
-						onChange={(next) => updateConfig("borderBlur", next)}
-					/>
-					<GUI.Control
-						id="card-glow-border-saturate"
-						label="saturate"
-						value={config.borderSaturate}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.borderSaturate}
-						min={0}
-						max={10}
-						step={0.1}
-						onChange={(next) => updateConfig("borderSaturate", next)}
-					/>
-					<GUI.Control
-						id="card-glow-border-brightness"
-						label="brightness"
-						value={config.borderBrightness}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.borderBrightness}
-						min={0}
-						max={4}
-						step={0.1}
-						onChange={(next) => updateConfig("borderBrightness", next)}
-					/>
-					<GUI.Control
-						id="card-glow-border-contrast"
-						label="contrast"
-						value={config.borderContrast}
-						defaultValue={CARD_GLOW_DEFAULT_CONFIG.borderContrast}
-						min={0}
-						max={3}
-						step={0.1}
-						onChange={(next) => updateConfig("borderContrast", next)}
-					/>
-				</GUI.Section>
-
-				<GUI.Section title="Render">
-					<GUI.Toggle
-						id="card-glow-exclude"
-						label="exclude"
-						checked={config.exclude}
-						onChange={(next) => updateConfig("exclude", next)}
-					/>
-					<GUI.Toggle
-						id="card-glow-css"
-						label="css"
-						checked={config.css}
-						onChange={(next) => updateConfig("css", next)}
-					/>
-					<GUI.Select
-						id="card-glow-theme"
-						label="theme"
-						value={config.theme}
-						options={THEME_OPTIONS}
-						onChange={(next) => updateConfig("theme", next)}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Card glow controls"} dials={[
+				dial.folder("Icon", [
+					dial.slider({ label: "blur", value: config.iconBlur, defaultValue: CARD_GLOW_DEFAULT_CONFIG.iconBlur, min: 0, max: 100, step: 1, onChange: (next) => updateConfig("iconBlur", next) }),
+					dial.slider({ label: "saturate", value: config.iconSaturate, defaultValue: CARD_GLOW_DEFAULT_CONFIG.iconSaturate, min: 0, max: 10, step: 0.1, onChange: (next) => updateConfig("iconSaturate", next) }),
+					dial.slider({ label: "brightness", value: config.iconBrightness, defaultValue: CARD_GLOW_DEFAULT_CONFIG.iconBrightness, min: 0, max: 4, step: 0.1, onChange: (next) => updateConfig("iconBrightness", next) }),
+					dial.slider({ label: "contrast", value: config.iconContrast, defaultValue: CARD_GLOW_DEFAULT_CONFIG.iconContrast, min: 0, max: 3, step: 0.1, onChange: (next) => updateConfig("iconContrast", next) }),
+					dial.slider({ label: "scale", value: config.iconScale, defaultValue: CARD_GLOW_DEFAULT_CONFIG.iconScale, min: 0, max: 6, step: 0.1, onChange: (next) => updateConfig("iconScale", next) }),
+					dial.slider({ label: "opacity", value: config.iconOpacity, defaultValue: CARD_GLOW_DEFAULT_CONFIG.iconOpacity, min: 0, max: 1, step: 0.01, onChange: (next) => updateConfig("iconOpacity", next) }),
+				]),
+				dial.folder("Border", [
+					dial.slider({ label: "spread", value: config.borderSpread, defaultValue: CARD_GLOW_DEFAULT_CONFIG.borderSpread, min: 24, max: 240, step: 1, onChange: (next) => updateConfig("borderSpread", next) }),
+					dial.slider({ label: "width", value: config.borderWidth, defaultValue: CARD_GLOW_DEFAULT_CONFIG.borderWidth, min: 1, max: 6, step: 1, onChange: (next) => updateConfig("borderWidth", next) }),
+					dial.slider({ label: "blur", value: config.borderBlur, defaultValue: CARD_GLOW_DEFAULT_CONFIG.borderBlur, min: 0, max: 100, step: 1, onChange: (next) => updateConfig("borderBlur", next) }),
+					dial.slider({ label: "saturate", value: config.borderSaturate, defaultValue: CARD_GLOW_DEFAULT_CONFIG.borderSaturate, min: 0, max: 10, step: 0.1, onChange: (next) => updateConfig("borderSaturate", next) }),
+					dial.slider({ label: "brightness", value: config.borderBrightness, defaultValue: CARD_GLOW_DEFAULT_CONFIG.borderBrightness, min: 0, max: 4, step: 0.1, onChange: (next) => updateConfig("borderBrightness", next) }),
+					dial.slider({ label: "contrast", value: config.borderContrast, defaultValue: CARD_GLOW_DEFAULT_CONFIG.borderContrast, min: 0, max: 3, step: 0.1, onChange: (next) => updateConfig("borderContrast", next) }),
+				]),
+				dial.folder("Render", [
+					dial.toggle({ label: "exclude", checked: config.exclude, onChange: (next) => updateConfig("exclude", next) }),
+					dial.toggle({ label: "css", checked: config.css, onChange: (next) => updateConfig("css", next) }),
+					dial.select({ label: "theme", value: config.theme, options: THEME_OPTIONS, onChange: (next) => updateConfig("theme", next) }),
+				]),
+			]} />
 		</div>
 	);
 }

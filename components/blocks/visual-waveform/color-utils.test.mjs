@@ -6,7 +6,7 @@ import {
 	hslaToRgbaUnit,
 	rgbaUnitToHex,
 	rgbaUnitToHsla,
-} from "../../utils/gui-color.ts";
+} from "../../../lib/color-values.ts";
 
 function assertClose(actual, expected, epsilon = 0.005) {
 	assert.ok(

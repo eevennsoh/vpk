@@ -20,6 +20,8 @@ minimumReleaseAgeExclude:
   - glimm@0.5.0
   # First stable release of the requested Glassen visual. Remove after it matures.
   - glassen@0.1.0
+  # DialKit 3 migration. Remove this exception after the December 15 release matures.
+  - dialkit@3.0.1
   # Requested Motion 15 upgrade. Remove once these December 4 releases mature.
   - motion@15.0.1
   - framer-motion@15.0.1

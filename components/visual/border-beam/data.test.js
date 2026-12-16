@@ -49,6 +49,16 @@ test("Border Beam size defaults preserve upstream duration and geometry defaults
 	assert.equal(BORDER_BEAM_DEFAULTS.size, "md");
 });
 
+test("Border Beam duration edits can represent every authored preset", () => {
+	const { min, max, step } = BORDER_BEAM_CONTROL_RANGES.duration;
+	for (const { value: size } of BORDER_BEAM_SIZE_OPTIONS) {
+		const { duration } = getBorderBeamDefaultsForSize(size);
+		const increments = (duration - min) / step;
+		assert.ok(duration >= min && duration <= max, `${size} is inside the duration range`);
+		assert.ok(Math.abs(increments - Math.round(increments)) < 1e-8, `${size} preserves ${duration}s when snapped`);
+	}
+});
+
 test("Border Beam GUI ranges cover all numeric render controls", () => {
 	for (const key of [
 		"duration",
