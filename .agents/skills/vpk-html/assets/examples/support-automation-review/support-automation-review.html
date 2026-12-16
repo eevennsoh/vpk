@@ -3234,6 +3234,15 @@ body[data-vpk-layout="story"] [data-tip]:is(:focus-visible, :has(:focus-visible)
 	body[data-vpk-layout="story"] [data-tip]:hover::after { opacity: 1; translate: 0 -50%; transition: opacity var(--vpk-dur-pop) var(--vpk-ui-out), translate var(--vpk-dur-pop) var(--vpk-ui-out); }
 	body[data-vpk-layout="story"] [data-tip][data-tip-immediate="true"]:hover::after { transition: none; }
 }
+/* A horizontal dock (Video) is a row of controls beside the timeline: its tips open above (side top slides in from
+   8px below), so they never cover the neighbouring controls or the timeline. The transport's tips start at their
+   button and the trailing actions' tips end at theirs, so neither runs off the screen edge the dock can sit against. */
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]::after { inset-inline-start: 0; inset-inline-end: auto; inset-block-start: auto; inset-block-end: calc(100% + 6px); translate: 0 8px; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] .story-dock-actions [data-tip]::after { inset-inline-start: auto; inset-inline-end: 0; }
+body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]:is(:focus-visible, :has(:focus-visible))::after { translate: 0 0; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-timeline-dock[data-orientation="horizontal"] [data-tip]:hover::after { translate: 0 0; }
+}
 @media (max-width: 760px) {
 	/* The controls are a top row on small screens: the tooltip opens below (side bottom slides in from 8px above). */
 	body[data-vpk-layout="story"] .story-bar [data-tip]::after { inset-inline-end: auto; inset-inline-start: 50%; inset-block-start: calc(100% + 4px); translate: -50% -8px; }
