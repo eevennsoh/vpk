@@ -55,6 +55,10 @@ test('sources list each cited place after the main link, naming Slack threads', 
 	assert.match(html, /<h2>Sources<\/h2>\s*<ul role="list"><li><a [^>]*aria-label="Slack, Team discussion, 14 Dec 2026, opens in a new tab"/);
 	assert.match(html, /<h3>Sources<\/h3>\s*<ul role="list"><li>[^]*?Lifting<\/span>[^]*?<\/li><li><a [^>]*href="https:\/\/team\.enterprise\.slack\.com\/archives\/C1\/p1"/);
 	assert.equal(html.match(/class="story-reference"/g)?.length, 2);
+	// A Slack source carries the Slack logo, as VPK Smart Links do, not the generic link icon.
+	const slack = html.match(/aria-label="Slack, Team discussion[^"]*">(<img [^>]*src="data:image\/svg\+xml;base64,([^"]+)")/);
+	assert.ok(slack, 'the Slack source starts with a logo image');
+	assert.match(Buffer.from(slack[2], 'base64').toString(), /fill="#e01e5a"[^]*fill="#36c5f0"[^]*fill="#2eb67d"[^]*fill="#ecb22e"/);
 });
 
 function buildTiny(options = {}) {

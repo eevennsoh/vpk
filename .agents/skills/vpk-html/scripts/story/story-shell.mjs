@@ -1,5 +1,5 @@
 import { shortcutHints } from './story-keycaps.mjs';
-import { inlineIcon, inlineProductIcon } from '../icons.mjs';
+import { inlineIcon, inlineProductIcon, inlineThirdPartyIcon } from '../icons.mjs';
 
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const jsonIsland = value => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -100,7 +100,7 @@ function citationRenderer(fallbackIcon) {
 		const url = URL.parse(href);
 		const host = url?.hostname.replace(/^www\./, '');
 		const provider = host === 'loom.com' ? 'Loom' : host === 'bitbucket.org' ? 'Bitbucket' : /(^|\.)slack\.com$/.test(host) ? 'Slack' : host;
-		const logo = provider === 'Loom' || provider === 'Bitbucket' ? inlineProductIcon(provider.toLowerCase()) : '';
+		const logo = provider === 'Loom' || provider === 'Bitbucket' ? inlineProductIcon(provider.toLowerCase()) : provider === 'Slack' ? inlineThirdPartyIcon('slack') : '';
 		const timestamp = loomTimestamp(url);
 		const revision = provider === 'Bitbucket' ? url.pathname.match(/\/src\/([a-f0-9]{7,40})(?:\/|$)/i)?.[1].slice(0, 7) : '';
 		const metadata = detail || timestamp || revision;

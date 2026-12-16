@@ -26,6 +26,18 @@ export function inlineProductIcon(product) {
 	return `<img width="14" height="14" alt="" src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`;
 }
 
+// Third-party products (Slack) come from @atlassian/logo-third-party, the package VPK's Smart Links use. VPK draws that
+// artwork on a white, bordered ADS tile, so the embedded logo carries the same tile.
+export function inlineThirdPartyIcon(product) {
+	const root = path.dirname(require.resolve("@atlassian/logo-third-party/package.json"));
+	const source = fs.readFileSync(path.join(root, "dist/cjs/entry-points", `${product}.js`), "utf8");
+	const markup = source.match(/^var markup = ('.*');$/m)?.[1];
+	if (!markup) return '';
+	const art = markup.slice(1, -1).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 48 48"><rect x="1.5" y="1.5" width="45" height="45" rx="10.5" fill="#fff" stroke="#0b120e" stroke-opacity=".14" stroke-width="3"/>${art}</svg>`;
+	return `<img width="14" height="14" alt="" src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`;
+}
+
 function readGlyph(name) {
 	const cached = glyphCache.get(name);
 	if (cached !== undefined) {
