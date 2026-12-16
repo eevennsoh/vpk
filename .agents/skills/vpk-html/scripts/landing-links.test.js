@@ -51,14 +51,22 @@ test("gallery rows link only to examples, figure assets and iso-kit collections"
 	}
 });
 
-test("the gallery lists foundations, examples and asset groups in sidebar order", async () => {
+test("the gallery cover indexes foundations, examples and asset groups in section order", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 	const sections = [...html.matchAll(/<section class="module-index-section gallery-section" id="([a-z-]+)"/g)].map(match => match[1]);
-	assert.match(html, /href="foundations\.html"><span>1\.<\/span>Foundations/);
 	assert.deepEqual(sections, ["examples", "illustrations", "diagrams", "charts-distribution", "charts-comparison", "charts-time-series", "charts-parts-intensity", "charts-relationships"]);
-	const navigation = [...html.matchAll(/<a href="#([a-z-]+)"><span>\d+\.<\/span>/g)].map(match => match[1]);
-	assert.deepEqual(navigation, sections);
+	assert.doesNotMatch(html, /id="site-sidebar-right"/, "the cover index replaces the landing sidebar");
+	assert.equal((html.match(/<h1\b/g) || []).length, 1);
+	assert.match(html, /<h1 class="cover-title" id="gallery-title">Stories and assets<\/h1>/);
+	const cover = html.slice(html.indexOf('<nav class="cover-index"'), html.indexOf("</nav>", html.indexOf('<nav class="cover-index"')));
+	const links = [...cover.matchAll(/<a class="cover-index-link" href="([^"]+)"[^>]*>[\s\S]*?class="cover-folio">([^<]+)</g)].map(match => [match[1], match[2]]);
+	assert.deepEqual(links[0], ["foundations.html", "1"]);
+	const exampleRows = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^(?:assets\/examples|local)\//.test(href));
+	assert.deepEqual(links.slice(1, 1 + exampleRows.length).map(([href]) => href), exampleRows, "the cover lists every example");
+	assert.deepEqual(links.slice(1 + exampleRows.length).map(([href]) => href.slice(1)), sections.slice(1), "the cover lists every asset group");
+	assert.deepEqual(links.slice(1 + exampleRows.length).map(([, folio]) => folio), sections.slice(1).map((_, i) => String(i + 3)));
+	assert.match(cover, /data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</, "local examples stay hidden on the cover too");
 	const illustrations = html.slice(html.indexOf('id="illustrations"'), html.indexOf('id="diagrams"'));
 	assert.match(illustrations, /id="illustrations-title">Illustrations<\/h2>/);
 	const allIllustrations = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^assets\/(illustrations\/|demos\/demo-illustration-gallery)/.test(href));
@@ -103,8 +111,7 @@ test("the gallery and Foundations link both ways without stacking their content"
 		const contents = page.getByRole("button", { name: "Contents", exact: true });
 		await page.goto(index);
 		assert.equal(await page.getByRole("tab").count(), 0);
-		await contents.click();
-		await page.locator('a[href="foundations.html"]').click();
+		await page.locator('.cover-index a[href="foundations.html"]').click();
 		await page.waitForURL("**/foundations.html");
 		assert.equal(await page.getByRole("tab").count(), 8);
 		assert.equal(await page.getByRole("tab", { name: "States" }).count(), 1);
@@ -289,12 +296,12 @@ test("landing removes decorative section separators", async () => {
 	const { ROOT } = await loadModules();
 	const landing = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
-	for (const selector of [".hero-intro", ".gallery-part", ".gallery-row__uses", ".module-index-post"]) {
+	for (const selector of [".gallery-part", ".gallery-row__uses", ".module-index-post"]) {
 		assert.doesNotMatch(readCssBlock(landing, selector), /border-(?:top|bottom)\s*:/);
 	}
 
-	const titleBlocks = readCssBlocks(landing, ".module-index__title");
-	assert.ok(titleBlocks.length > 0, "missing module index title CSS");
+	const titleBlocks = readCssBlocks(landing, ".cover-title");
+	assert.ok(titleBlocks.length > 0, "missing cover title CSS");
 	for (const block of titleBlocks) {
 		assert.doesNotMatch(block, /(?:border-top|padding-top)\s*:/);
 	}

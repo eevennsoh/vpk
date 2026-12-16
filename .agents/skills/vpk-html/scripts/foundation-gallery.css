@@ -190,7 +190,6 @@
 	#site-sidebar-right .sidebar {padding:var(--space-8) var(--space-20)}
 	.site-container main.site-column-main {margin:0 auto;max-width:calc(100% - 40px);padding-top:var(--space-28)}
 	.module-index .module-index__title {margin-bottom:var(--space-14);font-size:var(--size-display)}
-	.module-index .hero-intro {margin-bottom:var(--space-24)}
 }
 @media(prefers-reduced-motion:reduce) {
 	.fd *, .fd *::before, .fd *::after, .fd-contents::after {transition:none!important}

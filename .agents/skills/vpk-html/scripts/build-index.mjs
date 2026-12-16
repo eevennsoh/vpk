@@ -18,6 +18,7 @@ import { mountTemplateGallery } from "./foundation-specimens.mjs";
 import { CODE_BLOCK_CSS } from "./code/highlight.mjs";
 import { buildChartInteractionScriptBlock } from "./chart-runtime.mjs";
 import { ISO_CSS } from "./iso/runtime-css.mjs";
+import { renderGalleryCover } from "./gallery-cover.mjs";
 
 // Asset groups as the catalog grouped them. Paths are relative to assets/; diagrams/ and illustrations/ files are the
 // ones a story step can name as its figure ({ asset: "<path>" }). The iso kit's collection pages live in demos/.
@@ -284,7 +285,7 @@ const LOCAL_ROWS_SCRIPT = `<script data-gallery-local-rows>
 	window.addEventListener("hashchange", openFoundationsBookmark);
 	if (openFoundationsBookmark() || !/^https?:$/.test(location.protocol)) return;
 	for (const row of document.querySelectorAll("[data-gallery-local]")) {
-		const link = row.querySelector("a[href]");
+		const link = row.matches("a[href]") ? row : row.querySelector("a[href]");
 		fetch(link.href, { method: "HEAD", cache: "no-store" }).then(response => { if (response.ok) row.hidden = false; }).catch(() => {});
 	}
 })();
@@ -295,12 +296,21 @@ export function buildIndexHtml({ foundations = false } = {}) {
 	const description = foundations
 		? "Explore the colors, typography, spacing, effects, motion, components and templates used in vpk-html stories."
 		: "Read example stories and find illustrations, diagrams and charts for your own work.";
-	const content = foundations
-		? renderFoundations()
-		: `<p class="hero-intro">${description}</p>
-				<div class="gallery-contents" role="group" aria-label="Gallery groups">
+	// The landing opens on a cover whose index replaces the sidebar; Foundations keeps the sidebar layout.
+	const body = foundations
+		? `${renderSidebar(foundations)}
+		<main class="site-column-main" aria-labelledby="gallery-title">
+			<div class="module-index" id="foundations">
+				<h1 class="module-index__title" id="gallery-title">${title}</h1>
+				${renderFoundations()}
+			</div>
+		</main>`
+		: `<main class="gallery-landing" aria-labelledby="gallery-title">
+			${renderGalleryCover({ title, description, examples: EXAMPLES, groups: ASSET_GROUPS })}
+			<div class="module-index gallery-contents" role="group" aria-label="Gallery groups">
 				${renderSections()}
-				</div>`;
+			</div>
+		</main>`;
 	const scripts = foundations
 		? `${buildChartInteractionScriptBlock()}
 <script data-state-gallery>(${mountStates.toString()})();</script>
@@ -318,6 +328,7 @@ ${buildFaviconLinkBlock()}
 <style>
 ${buildSharedCssBlock()}
 ${fs.readFileSync(new URL("./foundation-gallery.css", import.meta.url), "utf8")}
+${foundations ? "" : fs.readFileSync(new URL("./gallery-cover.css", import.meta.url), "utf8")}
 ${foundations ? [buildQuotationCssBlock(), CODE_BLOCK_CSS, ISO_CSS, paletteStyles(), fs.readFileSync(new URL("./foundation-specimens.css", import.meta.url), "utf8")].join("\n") : ""}
 
 *,
@@ -471,11 +482,16 @@ main {
 	padding: var(--space-54) 0 var(--space-70);
 }
 
-.hero-intro {
-	color: var(--muted-text);
-	font: var(--type-gallery-description);
-	margin: 0 0 var(--space-50);
-	max-width: 540px;
+main.gallery-landing {
+	flex: 1;
+	min-width: 0;
+	padding: 0 0 var(--space-70);
+}
+
+.gallery-landing .gallery-contents {
+	margin: 0 auto;
+	max-width: 800px;
+	padding-inline: var(--space-24);
 }
 
 .gallery-part {
@@ -652,10 +668,6 @@ main {
 	main {
 		padding-top: var(--space-20);
 	}
-
-	.hero-intro {
-		margin-left: 0;
-	}
 }
 
 @media (max-width: 640px) {
@@ -679,17 +691,10 @@ main {
 <body data-vpk-motion="document" data-vpk-chrome="catalog"${foundations ? ' data-vpk-docnav="off"' : ""}>
 <div class="container">
 	<div class="site-container">
-		${renderSidebar(foundations)}
-		<main class="site-column-main" aria-labelledby="gallery-title">
-			<div class="module-index"${foundations ? ' id="foundations"' : ""}>
-				<h1 class="module-index__title" id="gallery-title">${title}</h1>
-				${content}
-			</div>
-		</main>
+		${body}
 	</div>
 </div>
-<script data-gallery-runtime>(${mountGallery.toString()})(${foundations ? mountFoundations.toString() : ""});</script>
-${scripts}
+${foundations ? `<script data-gallery-runtime>(${mountGallery.toString()})(${mountFoundations.toString()});</script>\n` : ""}${scripts}
 </body>
 </html>
 `);
