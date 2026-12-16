@@ -233,7 +233,7 @@ test("the silhouette is the measured die-cut, and no leftovers from the shapes i
  *
  * Two house conventions collide here: heavy prose comments that backtick their
  * identifiers, and shaders written inline as template literals. This is the
- * cheap guard, copied from dropzone-effect where it has earned its keep.
+ * cheap guard.
  */
 test("no shader source contains a backtick, which would close its template literal", () => {
 	const shaderFiles = [

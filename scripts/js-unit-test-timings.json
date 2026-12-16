@@ -225,7 +225,6 @@
 		"components/visual": [1, 0.15],
 		"components/visual/border-beam": [3, 0.15],
 		"components/visual/card-glow": [1, 0.16],
-		"components/visual/dropzone-effect": [2, 0.24],
 		"components/visual/gooey": [1, 0.13],
 		"components/visual/heatmap": [2, 0.15],
 		"components/visual/ink-wash": [2, 0.14],
