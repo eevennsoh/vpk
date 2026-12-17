@@ -17,7 +17,7 @@ export function stateSpecimens() {
 				<td><code data-orange="--${surface}" data-neutral="--${neutralRoles[surface]}">--${surface}</code></td><td>${usage}</td></tr>`
 		).join('');
 		const id = 'fd-state-' + title.toLowerCase();
-		return `<section class="fd-state-group" aria-labelledby="${id}"><h2 id="${id}">${title}</h2><table aria-labelledby="${id}"><thead><tr><th scope="col">State</th><th scope="col">Surface</th><th scope="col">Behavior</th></tr></thead><tbody>${body}</tbody></table></section>`;
+		return `<section class="fd-state-group" aria-labelledby="${id}"><h2 id="${id}">${title}</h2><table aria-labelledby="${id}"><colgroup><col class="fd-state-col-state"><col class="fd-state-col-token"><col></colgroup><thead><tr><th scope="col">State</th><th scope="col">Background token</th><th scope="col">Behavior</th></tr></thead><tbody>${body}</tbody></table></section>`;
 	}).join('');
 	return `<div class="fd-palette-switch" role="group" aria-label="State palette">
 		<button type="button" data-palette-choice="orange" aria-pressed="true">Orange accent</button>

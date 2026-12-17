@@ -20,6 +20,7 @@
 	height: auto;
 }
 .fd :is(button,summary,select,input):focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-2); box-shadow: none; }
+.fd :is(code,th,td,.fd-name) {font-feature-settings:"liga" 0}
 .fd-modes {display: flex;gap: var(--space-4);flex-wrap: wrap}
 .fd-section {scroll-margin-block-start:var(--space-24)}
 .fd-section + .fd-section {margin-top:var(--space-48)}

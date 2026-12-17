@@ -402,6 +402,20 @@ test('the States reference supports a mixed selection, validation and reset in e
 			const panel = page.locator('#fd-states');
 			await panel.waitFor();
 			assert.equal(await panel.locator('[data-sample]').count(), stateGroups.flatMap(group => group[1]).length);
+			if (width > 520) {
+				const columns = await panel.locator('.fd-state-group').first().evaluate(group => {
+					const lefts = row => [...row.children].map(cell => Math.round(cell.getBoundingClientRect().left)).join();
+					const code = group.querySelector('tbody code');
+					const probe = Object.assign(code.cloneNode(), { textContent: 'x'.repeat(code.textContent.length) });
+					code.after(probe);
+					const drift = Math.abs(code.getBoundingClientRect().width - probe.getBoundingClientRect().width);
+					probe.remove();
+					return { head: lefts(group.querySelector('thead tr')), rows: [...new Set([...group.querySelectorAll('tbody tr')].map(lefts))], drift, label: group.querySelector('thead th:nth-child(2)').textContent };
+				});
+				assert.deepEqual(columns.rows, [columns.head], 'every row shares the header column edges');
+				assert.ok(columns.drift < 0.5, 'token names keep one advance per character, so the -- ligature cannot pull them left of the column');
+				assert.equal(columns.label, 'Background token');
+			}
 			const all = panel.locator('[data-mixed]');
 			assert.ok(await all.evaluate(el => el.indeterminate));
 			await all.check();
