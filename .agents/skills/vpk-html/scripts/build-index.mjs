@@ -200,33 +200,6 @@ export const INDEX_GROUPS = [
 	})),
 ].map((group, index) => ({ ...group, number: index + 1 }));
 
-function renderSidebar(foundations) {
-	const gallery = foundations ? "index.html" : "";
-	const [foundationTabs, ...rest] = INDEX_GROUPS;
-	const link = group => `<a href="${gallery}#${group.id}"><span>${group.number}.</span>${escapeHtml(group.title)}</a>`;
-	return `<aside id="site-sidebar-right" aria-label="Gallery navigation">
-	<div class="sidebar">
-		<div class="sidebar__brand">
-			<div>
-				<div class="sidebar__title"><a href="index.html" aria-label="vpk-html gallery">vpk-html</a></div>
-				<p>Story design library</p>
-			</div>
-		</div>
-		<nav class="sidebar__section" aria-label="Gallery sections">
-			<div class="sidebar-list" id="gallery-sections">
-				<a href="${foundations ? "#foundations" : "foundations.html"}"${foundations ? ' aria-current="page"' : ""}><span>${foundationTabs.number}.</span>${escapeHtml(foundationTabs.title)}</a>
-				${rest.map(link).join("\n\t\t\t\t")}
-			</div>
-		</nav>
-		<nav class="sidebar__bottom-links" id="gallery-references" aria-label="Reference links">
-			<a href="SKILL.md">Skill</a>
-			<a href="README.md">Readme</a>
-			<a href="CHEATSHEET.md">Cheatsheet</a>
-		</nav>
-	</div>
-</aside>`;
-}
-
 // Every group is a ruled index group (gallery-cover.mjs); the groups flow in two balanced columns (.gallery-contents).
 function renderIndex() {
 	return INDEX_GROUPS.map(group => indexGroup({
@@ -291,11 +264,11 @@ export async function buildIndexHtml({ foundations = false } = {}) {
 	const description = foundations
 		? "Explore the colors, typography, spacing, effects, motion, components and templates used in vpk-html stories."
 		: "Read example stories and find illustrations, diagrams and charts for your own work.";
-	// The landing opens on a cover whose index replaces the sidebar; Foundations keeps the sidebar layout.
+	// The landing opens on the cover and the library's index; Foundations is one column whose kicker links back to it.
 	const body = foundations
-		? `${renderSidebar(foundations)}
-		<main class="site-column-main" aria-labelledby="gallery-title">
+		? `<main class="site-column-main" aria-labelledby="gallery-title">
 			<div class="module-index" id="foundations">
+				<p class="cover-kicker"><a href="index.html">vpk-html</a></p>
 				<h1 class="module-index__title" id="gallery-title">${title}</h1>
 				${renderFoundations()}
 			</div>
@@ -326,7 +299,7 @@ ${buildFaviconLinkBlock()}
 <style>
 ${buildSharedCssBlock()}
 ${fs.readFileSync(new URL("./foundation-gallery.css", import.meta.url), "utf8")}
-${foundations ? "" : ["./story/story-timeline.css", "./gallery-cover.css"].map(file => fs.readFileSync(new URL(file, import.meta.url), "utf8")).join("\n")}
+${(foundations ? ["./gallery-cover.css"] : ["./story/story-timeline.css", "./gallery-cover.css"]).map(file => fs.readFileSync(new URL(file, import.meta.url), "utf8")).join("\n")}
 ${foundations ? [buildQuotationCssBlock(), CODE_BLOCK_CSS, ISO_CSS, paletteStyles(), fs.readFileSync(new URL("./foundation-specimens.css", import.meta.url), "utf8")].join("\n") : ""}
 
 *,
@@ -370,111 +343,49 @@ a {
 	min-height: 100vh;
 }
 
-#site-sidebar-right {
-	flex: 0 0 330px;
-	left: 0;
-	max-width: 330px;
-	position: fixed;
-	top: 0;
-	width: 330px;
-	z-index: 10000;
+/* Foundations: one centred column under the ruled kicker that links back to the index. The theme button keeps the
+   story dock's place, the page's bottom right corner. */
+.site-column-main {
+	flex: 1;
+	max-width: 960px;
+	min-width: 0;
+	margin: 0 auto;
+	padding-inline: var(--space-24);
+	position: relative;
 }
 
-.sidebar {
-	background: var(--paper-background);
-	border-right: var(--stroke-rule) solid var(--rule);
-	display: flex;
-	flex-direction: column;
-	height: 100vh;
-	max-height: 100vh;
-	overflow-y: auto;
-	padding: var(--space-40);
-}
-
-.sidebar__brand {
-	align-items: center;
-	display: flex;
-	gap: var(--space-14);
+.module-index .cover-kicker {
 	margin-bottom: var(--space-40);
 }
 
-.sidebar__title {
-	color: var(--ink);
-	font-size: var(--size-control);
-	font-weight: var(--weight-semibold);
-	margin-bottom: var(--space-2);
+.module-index .cover-kicker a {
+	color: inherit;
+	text-decoration: none;
 }
 
-.sidebar__brand p {
+.module-index .cover-kicker a:focus-visible {
+	border-radius: var(--radius-edge);
+	outline: var(--stroke-focus) solid var(--neutral-focus);
+	outline-offset: var(--space-4);
+}
+
+body:not([data-vpk-layout]) > .vpk-theme-toggle {
+	inset: auto calc(var(--space-16) + var(--space-4)) calc(var(--space-16) + var(--space-4)) auto !important;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-circle);
+	background: transparent;
+	box-shadow: none;
+	backdrop-filter: none;
 	color: var(--muted-text);
-	font-size: var(--size-label);
-	line-height: var(--leading-control);
-	margin: 0;
 }
 
-.sidebar__section {
-	border-bottom: var(--stroke-rule) solid var(--rule);
-	margin-bottom: var(--space-18);
-	padding-bottom: var(--space-20);
-}
-
-.sidebar-list {
-	font-size: var(--size-control);
-}
-
-.sidebar-list a {
-	align-items: center;
-	color: var(--ink);
-	display: flex;
-	font-weight: var(--weight-semibold);
-	padding: var(--space-8) 0;
-	text-decoration-line: none;
-}
-
-@media (hover: hover) and (pointer: fine) { .sidebar-list a:hover {
+@media (hover: hover) and (pointer: fine) { body:not([data-vpk-layout]) > .vpk-theme-toggle:hover {
+	background: var(--neutral-hover);
 	color: var(--neutral-ink);
-	text-decoration: underline;
-	text-underline-offset: var(--space-4);
 } }
-
-.sidebar-list a[aria-current="page"] {
-	color: var(--neutral-ink);
-	text-decoration: underline var(--ill-accent);
-	text-underline-offset: 4px;
-}
-
-.sidebar-list span {
-	color: var(--muted-text);
-	display: inline-block;
-	font-family: var(--font-mono);
-	font-size: var(--size-label);
-	margin-right: var(--space-10);
-	min-width: 32px;
-}
-
-.sidebar__bottom-links {
-	color: var(--subtlest-text);
-	font-size: var(--size-body);
-	margin-top: auto;
-}
-
-.sidebar__bottom-links a {
-	color: var(--subtlest-text);
-	display: block;
-	margin-bottom: var(--space-10);
-	text-decoration-line: none;
-}
-
-@media (hover: hover) and (pointer: fine) { .sidebar__bottom-links a:hover {
-	color: var(--meta-text);
-} }
-
-.site-column-main {
-	flex-basis: 800px;
-	margin-left: auto;
-	margin-right: 0;
-	position: relative;
-}
 
 main {
 	padding: var(--space-54) 0 var(--space-70);
@@ -492,41 +403,10 @@ main.gallery-landing {
 	margin: 0 0 var(--space-30);
 }
 
-.sidebar a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-4); }
-
 @media (max-width: 1130px) {
 	.container {
 		max-width: 100%;
 		width: 100%;
-	}
-
-	.site-container {
-		display: block;
-	}
-
-	#site-sidebar-right {
-		max-width: none;
-		position: static;
-		width: 100%;
-	}
-
-	.sidebar {
-		border-bottom: var(--stroke-rule) solid var(--rule);
-		border-right: 0;
-		height: auto;
-		padding: var(--space-24);
-	}
-
-	.sidebar-list {
-		display: grid;
-		gap: var(--space-2) var(--space-18);
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.site-column-main {
-		margin: var(--space-10);
-		max-width: calc(100% - 20px);
-		width: calc(100% - 20px);
 	}
 
 	main {
@@ -535,8 +415,8 @@ main.gallery-landing {
 }
 
 @media (max-width: 640px) {
-	.sidebar-list {
-		grid-template-columns: 1fr;
+	.site-column-main {
+		padding-inline: var(--space-16);
 	}
 }
 </style>

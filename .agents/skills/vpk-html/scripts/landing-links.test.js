@@ -109,7 +109,6 @@ test("the gallery and Foundations link both ways without stacking their content"
 	try {
 		const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 		const index = pathToFileURL(path.join(ROOT, "index.html")).href;
-		const contents = page.getByRole("button", { name: "Contents", exact: true });
 		await page.goto(index);
 		assert.equal(await page.getByRole("tab").count(), 0);
 		await page.locator('#foundation-tabs a[href="foundations.html#fd-states"]').click();
@@ -118,9 +117,9 @@ test("the gallery and Foundations link both ways without stacking their content"
 		assert.equal(await page.getByRole("tab").count(), 8);
 		assert.equal(await page.getByRole("tab", { name: "States" }).count(), 1);
 		assert.equal(await page.locator("[data-gallery-row], .docnav-controls").count(), 0);
-		await contents.click();
-		await page.locator('a[href="index.html#illustrations"]').click();
-		await page.waitForURL(index + "#illustrations");
+		assert.equal(await page.locator("#site-sidebar-right, .sidebar").count(), 0, "a page opened from the index has no sidebar");
+		await page.locator('.cover-kicker a[href="index.html"]').click();
+		await page.waitForURL(index);
 		assert.equal(await page.getByRole("tab").count(), 0);
 		await page.goto(index + "#fd-motion");
 		await page.waitForURL("**/foundations.html#fd-motion");
@@ -183,8 +182,6 @@ test("Foundations supports theme changes, keyboard navigation and a filtered mob
 		await theme.click();
 		assert.notEqual(await swatch.innerText(), light);
 		await page.setViewportSize({ width: 320, height: 740 });
-		await page.getByRole("button", { name: "Contents", exact: true }).click();
-		await page.locator('a[href="#foundations"]').click();
 		const tabs = page.getByRole("tab");
 		await tabs.first().press("End");
 		assert.equal(await tabs.last().getAttribute("aria-selected"), "true");
@@ -276,10 +273,6 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 			await settled();
 			if (evidence) await page.screenshot({ path: path.join(evidence, width + '-motion-light.png') });
 		}
-		await page.getByRole('button', { name: 'Contents', exact: true }).press('Enter');
-		assert.equal(await page.getByRole('button', { name: 'Contents', exact: true }).getAttribute('aria-expanded'), 'true');
-		await page.getByRole('button', { name: 'Contents', exact: true }).press('Escape');
-		assert.equal(await page.locator('#gallery-navigation').isVisible(), false);
 		await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
 		await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
 		await setProgress(35);
@@ -301,7 +294,7 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 				await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
 				for (const tab of ['colors', 'type', 'geometry', 'effects', 'motion', 'components', 'templates']) {
 					await page.locator('#fd-' + tab).click();
-					const result = await page.evaluate(() => window.axe.run({ include: [['[data-foundations]'], ['.sidebar']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
+					const result = await page.evaluate(() => window.axe.run({ include: [['[data-foundations]'], ['.cover-kicker']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
 					audits.push({ colorScheme, tab, violations: result.violations });
 				}
 			}
@@ -312,8 +305,6 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 		const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 		const phone = await touch.newPage();
 		await phone.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-motion');
-		await phone.getByRole('button', { name: 'Contents', exact: true }).tap();
-		await phone.getByRole('button', { name: 'Contents', exact: true }).tap();
 		await phone.locator('#fd-components').tap();
 		await phone.getByRole('button', { name: 'Video', exact: true }).tap();
 		assert.equal(await phone.locator('.fd-model').getAttribute('data-mode'), '2');

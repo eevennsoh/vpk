@@ -1,6 +1,5 @@
 export function mountGallery(mountPage) {
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-	const compact = matchMedia('(max-width:1130px)');
 	const style = getComputedStyle(document.documentElement);
 	const value = name => style.getPropertyValue(name).trim();
 	const ms = name => parseFloat(value(name));
@@ -19,55 +18,6 @@ export function mountGallery(mountPage) {
 		return animation;
 	}
 
-	const sidebar = document.querySelector('.sidebar');
-	const brand = sidebar.querySelector('.sidebar__brand');
-	const contents = document.createElement('button');
-	contents.type = 'button';
-	contents.textContent = 'Contents';
-	contents.className = 'fd-contents';
-	contents.setAttribute('aria-controls', 'gallery-navigation');
-	contents.setAttribute('aria-expanded', 'false');
-	const navigation = document.createElement('div');
-	navigation.id = 'gallery-navigation';
-	navigation.className = 'fd-navigation';
-	navigation.append(sidebar.querySelector('.sidebar__section'), sidebar.querySelector('.sidebar__bottom-links'));
-	sidebar.append(navigation);
-	brand.append(contents);
-	function placeTheme() {
-		const theme = document.querySelector('[data-vpk-theme-toggle]');
-		if (theme) brand.append(theme);
-	}
-	window.addEventListener('load', placeTheme, { once: true });
-	placeTheme();
-	function setContents(open, event) {
-		const from = navigation.getBoundingClientRect().height;
-		cancel(navigation);
-		contents.setAttribute('aria-expanded', String(open));
-		navigation.hidden = false;
-		navigation.inert = compact.matches && !open;
-		if (!compact.matches) return;
-		if (canMove(event)) {
-			const to = open ? navigation.scrollHeight : 0;
-			const animation = animate(navigation, [{ height: from + 'px', overflow: 'clip' }, { height: to + 'px', overflow: 'clip' }], ms(open ? '--vpk-dur-menu' : '--vpk-dur-slide-out'), value('--vpk-ui-out'), 'fd-contents');
-			animation.finished.then(() => { if (contents.getAttribute('aria-expanded') === 'false') navigation.hidden = true; }, () => {});
-		} else navigation.hidden = !open;
-	}
-	contents.addEventListener('click', event => setContents(contents.getAttribute('aria-expanded') !== 'true', event));
-	contents.addEventListener('pointerdown', () => { contents.dataset.input = 'pointer'; });
-	contents.addEventListener('keydown', () => { contents.dataset.input = 'keyboard'; });
-	navigation.addEventListener('click', event => { if (event.target.closest('a')) setContents(false, event); });
-	sidebar.addEventListener('keydown', event => {
-		if (event.key === 'Escape' && contents.getAttribute('aria-expanded') === 'true') {
-			setContents(false);
-			contents.focus();
-		}
-	});
-	compact.addEventListener('change', () => { setContents(false); navigation.hidden = compact.matches; navigation.inert = compact.matches; });
-	navigation.hidden = compact.matches;
-	navigation.inert = compact.matches;
-	const syncContents = () => setContents(contents.getAttribute('aria-expanded') === 'true');
-	window.addEventListener('resize', syncContents);
-	reduced.addEventListener('change', syncContents);
 	mountPage?.({ reduced, value, ms, canMove, animations, cancel, animate });
 }
 

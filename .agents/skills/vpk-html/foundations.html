@@ -1605,32 +1605,269 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	.fd-sampler-head {gap:var(--space-8)}
 	.fd-speeds {margin-left:auto}
 }
-.fd-contents {display:none}
-.sidebar__brand .vpk-theme-toggle {position:static;flex:none;margin-inline-start:auto}
 @media(max-width:1130px) {
-	.sidebar .sidebar__brand .vpk-theme-toggle {margin:0}
-	.sidebar .fd-contents {margin-inline-start:auto}
-	.sidebar:has(.fd-contents) .sidebar__brand {justify-content:space-between;margin:0;gap:var(--space-8)}
-	.sidebar:has(.fd-contents) .sidebar__brand p {display:none}
-	.sidebar:has(.fd-contents) .sidebar__section {margin-top:var(--space-16)}
-	.fd-navigation[hidden] {display:none}
-	.sidebar .fd-contents {display:inline-flex;gap:var(--space-10);min-height:44px;border:none;padding-inline:var(--space-8);color:var(--ink)}
-	.fd-contents::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;rotate:45deg}
-	.fd-contents[data-input="pointer"]::after {transition:rotate var(--vpk-dur-fast) var(--vpk-ui-out)}
-	.fd-contents[aria-expanded="true"]::after {rotate:225deg}
-	#site-sidebar-right .sidebar {padding:var(--space-8) var(--space-20)}
-	.site-container main.site-column-main {margin:0 auto;max-width:calc(100% - 40px);padding-top:var(--space-28)}
 	.module-index .module-index__title {margin-bottom:var(--space-14);font-size:var(--size-display)}
 }
 @media(prefers-reduced-motion:reduce) {
-	.fd *, .fd *::before, .fd *::after, .fd-contents::after {transition:none!important}
+	.fd *, .fd *::before, .fd *::after {transition:none!important}
 }
 @media print {
-	.fd-tabs,.fd-sampler,.fd-contents {display:none}
+	.fd-tabs,.fd-sampler {display:none}
 	.fd [role="tabpanel"][hidden] {display:block!important}
 	.fd-details::details-content {content-visibility:visible}
 }
 
+/* The gallery landing's cover (gallery-cover.mjs), set to the Butter story cover's measures in design.md. */
+.gallery-cover {
+	--cover-width: 720px;
+	--cover-gap: round(nearest, clamp(28px, 8svh - 44px, 56px), var(--space-2));
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--cover-gap);
+	inline-size: 100%;
+	max-inline-size: 960px;
+	margin-inline: auto;
+	padding-block-start: round(nearest, clamp(var(--space-40), 6svh, var(--space-80)), var(--space-2));
+}
+.cover-intro {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	inline-size: 100%;
+	max-inline-size: var(--cover-width);
+	margin: 0 auto;
+	text-align: center;
+}
+.cover-kicker {
+	display: flex;
+	align-items: center;
+	gap: var(--space-24);
+	inline-size: 100%;
+	margin: 0 0 var(--space-32);
+	color: var(--ink);
+	font: var(--type-index-heading);
+}
+.cover-kicker::before,
+.cover-kicker::after,
+.cover-index-group h2::after {
+	content: "";
+	display: block;
+	block-size: var(--stroke-rule);
+}
+.cover-kicker::before,
+.cover-kicker::after {
+	flex: 1;
+	background: var(--rule);
+}
+.cover-index-group h2::after {
+	margin-block-start: var(--space-8);
+	background: repeating-linear-gradient(to right, var(--subtlest-text) 0 var(--stroke-rule), transparent var(--stroke-rule) var(--space-6));
+}
+.cover-label {
+	margin: 0 0 var(--space-12);
+	padding: var(--space-4) var(--space-12);
+	border-radius: var(--radius-round);
+	background: var(--accent-soft);
+	color: var(--ui-strong);
+	font: var(--weight-medium) var(--size-control)/var(--line-20) var(--font-body);
+}
+.cover-title {
+	margin: 0;
+	color: var(--headline);
+	font: var(--type-cover-title);
+	letter-spacing: var(--tracking-cover);
+	text-wrap: balance;
+}
+.cover-deck {
+	margin: 0 auto;
+	max-inline-size: 520px;
+	color: var(--body-text);
+	font: var(--type-cover-prose);
+	text-align: center;
+	text-wrap: balance;
+}
+.cover-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
+	gap: var(--space-16);
+	inline-size: 100%;
+	max-inline-size: var(--cover-width);
+	margin-inline: auto;
+}
+.cover-tile {
+	display: grid;
+	place-items: center;
+	min-inline-size: 0;
+	padding: var(--space-12);
+	border-radius: var(--radius-card);
+	background: var(--story-preview-surface);
+}
+.cover-picture {
+	--face: var(--surface-raised);
+	--side: var(--ill-tone3);
+	--pen: var(--ill-line);
+	--rim: var(--ill-edge);
+	--mid-face: var(--ill-mid-face);
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+}
+[data-theme="dark"] .cover-picture {
+	--face: var(--ill-tone2);
+	--side: var(--ill-tone1);
+}
+.cover-picture svg {
+	display: block;
+	width: 100%;
+	height: clamp(110px, 50svh - 310px, 164px);
+	overflow: visible;
+}
+.cover-accent {
+	--face: var(--ill-accent);
+	--side: var(--ill-accent-side);
+	--pen: var(--ill-accent-ink);
+	--rim: var(--ill-accent-edge);
+	--mid-face: var(--ill-mid-accent);
+}
+.cover-side,
+.cover-shade-0,
+.cover-shade-1 { fill: var(--side); }
+.cover-shade-2,
+.cover-shade-3 { fill: var(--mid-face); }
+.cover-face { fill: var(--face); }
+.cover-picture :is(path, rect) {
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.cover-edge,
+.cover-branch,
+.cover-stroke {
+	fill: none;
+	stroke: var(--rim);
+	stroke-width: var(--stroke-fine);
+}
+.cover-stroke {
+	stroke: var(--pen);
+	stroke-width: var(--stroke-emphasis);
+}
+.cover-connect {
+	fill: none;
+	stroke: var(--ill-accent);
+	stroke-width: var(--stroke-emphasis);
+}
+.cover-rule {
+	fill: var(--pen);
+	fill-opacity: .36;
+}
+.cover-mark-fill { fill: var(--face); stroke: var(--rim); stroke-width: var(--stroke-fine); }
+.cover-index-group {
+	display: block;
+	min-inline-size: 0;
+}
+.cover-index-group h2 {
+	margin: 0 var(--cover-index-inset) var(--space-4);
+	color: var(--muted-text);
+	font: var(--type-preview-title);
+}
+.cover-index-link {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-12);
+	min-width: 0;
+	min-block-size: 32px;
+	padding: var(--space-6) var(--cover-index-inset);
+	border-radius: var(--radius-tag);
+	color: var(--index-ink);
+	font: var(--type-index-link);
+	text-decoration: none;
+}
+.cover-index-link[hidden] { display: none; }
+.cover-index-title { min-width: 0; }
+.cover-folio {
+	color: inherit;
+	font: var(--type-folio);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+	.cover-index-link:hover {
+		color: var(--index-ink);
+		background: var(--neutral-hover);
+	}
+}
+.cover-index-link:active { background: var(--neutral-pressed); }
+.cover-index-link:focus-visible {
+	outline: var(--stroke-focus) solid var(--neutral-focus);
+	outline-offset: var(--space-4);
+}
+@media (max-width: 760px) {
+	.cover-kicker { gap: var(--space-16); font-size: var(--size-control); }
+	.cover-title { font-size: var(--size-cover); line-height: var(--line-48); }
+}
+@media (max-width: 480px) {
+	.cover-grid { gap: var(--space-8); }
+	.cover-picture svg { height: 96px; }
+}
+
+/* The one index of the library: every group a ruled index group, flowing in two balanced columns at the cover's width. */
+.gallery-contents {
+	--cover-index-inset: var(--space-10);
+	column-count: 2;
+	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
+	max-inline-size: 960px;
+	margin: round(nearest, clamp(var(--space-40), 6svh, var(--space-64)), var(--space-2)) auto 0;
+	padding-block-end: var(--space-70);
+	font-family: var(--font-body);
+}
+.gallery-contents .gallery-section {
+	break-inside: avoid;
+	margin-block-end: var(--space-32);
+	scroll-margin-block-start: var(--space-40);
+}
+@media (max-width: 760px) {
+	.gallery-contents { column-count: 1; }
+}
+
+/* The story page's reading dock (story-timeline.css) on the landing: the rail and its tools sit in the right lane, which
+   the page keeps clear on both sides so the cover stays centred. The rules story-layout.css gives the dock's tools come
+   with it; the rest of that sheet styles story markup the landing does not have. */
+body[data-vpk-layout="story"] { --story-gutter: round(nearest, clamp(20px, 3.5vw, 56px), var(--space-2)); }
+body[data-vpk-layout="story"] #content.gallery-landing {
+	display: block;
+	padding-inline: calc(var(--story-gutter) + var(--story-dock-reserve));
+}
+body[data-vpk-layout="story"] .gallery-landing .story-bar { display: contents; }
+body[data-vpk-layout="story"] .story-tools { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle {
+	position: static !important;
+	inset: auto !important;
+	z-index: auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--muted-text);
+	box-shadow: none;
+	backdrop-filter: none;
+	cursor: pointer;
+}
+body[data-vpk-layout="story"] .story-tools :is(.vpk-theme-toggle__label, .vpk-theme-toggle__state) { display: none; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle:hover { background: var(--neutral-hover); color: var(--neutral-ink); }
+}
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] #content.gallery-landing { padding-inline: var(--space-16); }
+	body[data-vpk-layout="story"] .gallery-landing #story-player-controls { display: none; }
+}
+@media print {
+	body[data-vpk-layout="story"] .gallery-landing :is(#story-player-controls, .story-chapter-picker, .story-rail-tools) { display: none !important; }
+}
 
 /* The key point pattern (story-key-points.css): a 12px icon column, an 8px gap, then the quote and its attribution. */
 figure.story-quote {
@@ -2016,111 +2253,49 @@ a {
 	min-height: 100vh;
 }
 
-#site-sidebar-right {
-	flex: 0 0 330px;
-	left: 0;
-	max-width: 330px;
-	position: fixed;
-	top: 0;
-	width: 330px;
-	z-index: 10000;
+/* Foundations: one centred column under the ruled kicker that links back to the index. The theme button keeps the
+   story dock's place, the page's bottom right corner. */
+.site-column-main {
+	flex: 1;
+	max-width: 960px;
+	min-width: 0;
+	margin: 0 auto;
+	padding-inline: var(--space-24);
+	position: relative;
 }
 
-.sidebar {
-	background: var(--paper-background);
-	border-right: var(--stroke-rule) solid var(--rule);
-	display: flex;
-	flex-direction: column;
-	height: 100vh;
-	max-height: 100vh;
-	overflow-y: auto;
-	padding: var(--space-40);
-}
-
-.sidebar__brand {
-	align-items: center;
-	display: flex;
-	gap: var(--space-14);
+.module-index .cover-kicker {
 	margin-bottom: var(--space-40);
 }
 
-.sidebar__title {
-	color: var(--ink);
-	font-size: var(--size-control);
-	font-weight: var(--weight-semibold);
-	margin-bottom: var(--space-2);
+.module-index .cover-kicker a {
+	color: inherit;
+	text-decoration: none;
 }
 
-.sidebar__brand p {
+.module-index .cover-kicker a:focus-visible {
+	border-radius: var(--radius-edge);
+	outline: var(--stroke-focus) solid var(--neutral-focus);
+	outline-offset: var(--space-4);
+}
+
+body:not([data-vpk-layout]) > .vpk-theme-toggle {
+	inset: auto calc(var(--space-16) + var(--space-4)) calc(var(--space-16) + var(--space-4)) auto !important;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-circle);
+	background: transparent;
+	box-shadow: none;
+	backdrop-filter: none;
 	color: var(--muted-text);
-	font-size: var(--size-label);
-	line-height: var(--leading-control);
-	margin: 0;
 }
 
-.sidebar__section {
-	border-bottom: var(--stroke-rule) solid var(--rule);
-	margin-bottom: var(--space-18);
-	padding-bottom: var(--space-20);
-}
-
-.sidebar-list {
-	font-size: var(--size-control);
-}
-
-.sidebar-list a {
-	align-items: center;
-	color: var(--ink);
-	display: flex;
-	font-weight: var(--weight-semibold);
-	padding: var(--space-8) 0;
-	text-decoration-line: none;
-}
-
-@media (hover: hover) and (pointer: fine) { .sidebar-list a:hover {
+@media (hover: hover) and (pointer: fine) { body:not([data-vpk-layout]) > .vpk-theme-toggle:hover {
+	background: var(--neutral-hover);
 	color: var(--neutral-ink);
-	text-decoration: underline;
-	text-underline-offset: var(--space-4);
 } }
-
-.sidebar-list a[aria-current="page"] {
-	color: var(--neutral-ink);
-	text-decoration: underline var(--ill-accent);
-	text-underline-offset: 4px;
-}
-
-.sidebar-list span {
-	color: var(--muted-text);
-	display: inline-block;
-	font-family: var(--font-mono);
-	font-size: var(--size-label);
-	margin-right: var(--space-10);
-	min-width: 32px;
-}
-
-.sidebar__bottom-links {
-	color: var(--subtlest-text);
-	font-size: var(--size-body);
-	margin-top: auto;
-}
-
-.sidebar__bottom-links a {
-	color: var(--subtlest-text);
-	display: block;
-	margin-bottom: var(--space-10);
-	text-decoration-line: none;
-}
-
-@media (hover: hover) and (pointer: fine) { .sidebar__bottom-links a:hover {
-	color: var(--meta-text);
-} }
-
-.site-column-main {
-	flex-basis: 800px;
-	margin-left: auto;
-	margin-right: 0;
-	position: relative;
-}
 
 main {
 	padding: var(--space-54) 0 var(--space-70);
@@ -2138,41 +2313,10 @@ main.gallery-landing {
 	margin: 0 0 var(--space-30);
 }
 
-.sidebar a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-4); }
-
 @media (max-width: 1130px) {
 	.container {
 		max-width: 100%;
 		width: 100%;
-	}
-
-	.site-container {
-		display: block;
-	}
-
-	#site-sidebar-right {
-		max-width: none;
-		position: static;
-		width: 100%;
-	}
-
-	.sidebar {
-		border-bottom: var(--stroke-rule) solid var(--rule);
-		border-right: 0;
-		height: auto;
-		padding: var(--space-24);
-	}
-
-	.sidebar-list {
-		display: grid;
-		gap: var(--space-2) var(--space-18);
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.site-column-main {
-		margin: var(--space-10);
-		max-width: calc(100% - 20px);
-		width: calc(100% - 20px);
 	}
 
 	main {
@@ -2181,8 +2325,8 @@ main.gallery-landing {
 }
 
 @media (max-width: 640px) {
-	.sidebar-list {
-		grid-template-columns: 1fr;
+	.site-column-main {
+		padding-inline: var(--space-16);
 	}
 }
 </style>
@@ -2190,36 +2334,9 @@ main.gallery-landing {
 <body data-vpk-motion="document" data-vpk-chrome="catalog" data-vpk-docnav="off">
 <div class="container">
 	<div class="site-container">
-		<aside id="site-sidebar-right" aria-label="Gallery navigation">
-	<div class="sidebar">
-		<div class="sidebar__brand">
-			<div>
-				<div class="sidebar__title"><a href="index.html" aria-label="vpk-html gallery">vpk-html</a></div>
-				<p>Story design library</p>
-			</div>
-		</div>
-		<nav class="sidebar__section" aria-label="Gallery sections">
-			<div class="sidebar-list" id="gallery-sections">
-				<a href="#foundations" aria-current="page"><span>1.</span>Foundations</a>
-				<a href="index.html#examples"><span>2.</span>Examples</a>
-				<a href="index.html#illustrations"><span>3.</span>Illustrations</a>
-				<a href="index.html#diagrams"><span>4.</span>Diagrams</a>
-				<a href="index.html#charts-distribution"><span>5.</span>Charts: distributions</a>
-				<a href="index.html#charts-comparison"><span>6.</span>Charts: comparison</a>
-				<a href="index.html#charts-time-series"><span>7.</span>Charts: time series</a>
-				<a href="index.html#charts-parts-intensity"><span>8.</span>Charts: parts and intensity</a>
-				<a href="index.html#charts-relationships"><span>9.</span>Charts: relationships</a>
-			</div>
-		</nav>
-		<nav class="sidebar__bottom-links" id="gallery-references" aria-label="Reference links">
-			<a href="SKILL.md">Skill</a>
-			<a href="README.md">Readme</a>
-			<a href="CHEATSHEET.md">Cheatsheet</a>
-		</nav>
-	</div>
-</aside>
 		<main class="site-column-main" aria-labelledby="gallery-title">
 			<div class="module-index" id="foundations">
+				<p class="cover-kicker"><a href="index.html">vpk-html</a></p>
 				<h1 class="module-index__title" id="gallery-title">Foundations</h1>
 				<div class="fd" data-foundations>
 		<div class="fd-tabs" role="tablist" aria-label="Design foundations"><button type="button" role="tab" id="fd-colors" aria-controls="fd-colors-panel" aria-selected="true" tabindex="0">Color</button><button type="button" role="tab" id="fd-states" aria-controls="fd-states-panel" aria-selected="false" tabindex="-1">States</button><button type="button" role="tab" id="fd-type" aria-controls="fd-type-panel" aria-selected="false" tabindex="-1">Typography</button><button type="button" role="tab" id="fd-geometry" aria-controls="fd-geometry-panel" aria-selected="false" tabindex="-1">Shape and space</button><button type="button" role="tab" id="fd-effects" aria-controls="fd-effects-panel" aria-selected="false" tabindex="-1">Effects</button><button type="button" role="tab" id="fd-motion" aria-controls="fd-motion-panel" aria-selected="false" tabindex="-1">Motion</button><button type="button" role="tab" id="fd-components" aria-controls="fd-components-panel" aria-selected="false" tabindex="-1">Components</button><button type="button" role="tab" id="fd-templates" aria-controls="fd-templates-panel" aria-selected="false" tabindex="-1">Templates</button><span class="fd-tab-indicator" aria-hidden="true"></span></div>
@@ -2388,10 +2505,10 @@ main.gallery-landing {
 		<script type="application/json" data-motion-recipes>[{"id":"menu","name":"Share menu entrance","kind":"menu","duration":"--vpk-dur-menu","curve":"--vpk-ui-out","from":"scale(.97)","to":"scale(1)","detail":"Watch the menu settle from scale .97 to 1 in 180ms. Compare the quick start with linear motion.","compare":"Same menu · linear","compareCurve":"linear"},{"id":"move","name":"In-place movement","kind":"move","duration":"--vpk-dur-switch","curve":"--vpk-ui-move","detail":"Both shapes travel the same distance in 200ms. Compare a balanced move with an entrance curve.","compare":"Same path · UI out","compareCurve":"--vpk-ui-out"},{"id":"press","name":"Press and release","kind":"press","duration":"--vpk-dur-press","curve":"--vpk-ui-out","from":"scale(1)","to":"scale(.97)","detail":"Press takes 100ms to scale to .97. Release returns to 1 in 140ms.","compare":"Release","compareDuration":"--vpk-dur-release"},{"id":"draw","name":"Chart line draw","kind":"draw","duration":"--vpk-chart-draw-duration","curve":"--ease-out","detail":"Trace a line in 640ms beside a bar growing in 520ms. These are illustrative timings.","compare":"Chart bar grow","compareDuration":"--vpk-chart-grow-duration"},{"id":"chapter","name":"Continuous chapter playhead","kind":"chapter","duration":"--vpk-dur-chapter","curve":"--vpk-ui-move","detail":"Continuous model seek versus step figure opacity crossfade","compare":"Step figure crossfade","compareDuration":"--vpk-dur-switch","compareCurve":"--vpk-ui-out"}]</script>
 	</div><details class="fd-details"><summary>Motion tokens<span>21</span></summary>
 		<table aria-label="Motion tokens"><thead><tr><th scope="col">CSS variable</th><th scope="col">Value</th><th scope="col">Purpose</th></tr></thead>
-		<tbody><tr><th scope="row" data-column="CSS variable">--vpk-ui-out</th><td data-column="Value">cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Purpose">UI entrance and exit curve</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-ui-move</th><td data-column="Value">cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Purpose">In-place movement curve</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-fast</th><td data-column="Value">140ms</td><td data-column="Purpose">Small feedback and docnav arc</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-slide-out</th><td data-column="Value">120ms</td><td data-column="Purpose">Surface exit</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-pop</th><td data-column="Value">150ms</td><td data-column="Purpose">Tooltip, preview and incoming panel</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-menu</th><td data-column="Value">180ms</td><td data-column="Purpose">Menu and compact Contents entrance</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-switch</th><td data-column="Value">200ms</td><td data-column="Purpose">Step figure crossfade and tab underline</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-chapter</th><td data-column="Value">240ms</td><td data-column="Purpose">Continuous chapter seek</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-press</th><td data-column="Value">100ms</td><td data-column="Purpose">Press acknowledgement</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-release</th><td data-column="Value">140ms</td><td data-column="Purpose">Press release</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-hover</th><td data-column="Value">100ms</td><td data-column="Purpose">Hover color and opacity, with ease</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-panel</th><td data-column="Value">200ms</td><td data-column="Purpose">Lightbox entrance</td></tr><tr><th scope="row" data-column="CSS variable">--ease-out</th><td data-column="Value">cubic-bezier(0.16,1,0.3,1)</td><td data-column="Purpose">Authored artwork entrance curve</td></tr><tr><th scope="row" data-column="CSS variable">--ease-in-out</th><td data-column="Value">cubic-bezier(0.65,0,0.35,1)</td><td data-column="Purpose">Authored artwork movement curve</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-enter</th><td data-column="Value">140ms</td><td data-column="Purpose">Illustrative text and chart reveal</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-stagger</th><td data-column="Value">20ms</td><td data-column="Purpose">Illustrative stagger per item, capped at five for document text</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-chart-draw-duration</th><td data-column="Value">640ms</td><td data-column="Purpose">Chart line draw</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-chart-grow-duration</th><td data-column="Value">520ms</td><td data-column="Purpose">Chart bar growth</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-chart-pulse-duration</th><td data-column="Value">900ms</td><td data-column="Purpose">Single focal pulse</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-enter-y</th><td data-column="Value">8px</td><td data-column="Purpose">Illustrative text entrance distance</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-enter-blur</th><td data-column="Value">2px</td><td data-column="Purpose">Optional text focus entrance, never on figures</td></tr></tbody></table>
-	</details><details class="fd-details"><summary>Component motion recipes<span>19</span></summary>
+		<tbody><tr><th scope="row" data-column="CSS variable">--vpk-ui-out</th><td data-column="Value">cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Purpose">UI entrance and exit curve</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-ui-move</th><td data-column="Value">cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Purpose">In-place movement curve</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-fast</th><td data-column="Value">140ms</td><td data-column="Purpose">Small feedback and docnav arc</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-slide-out</th><td data-column="Value">120ms</td><td data-column="Purpose">Surface exit</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-pop</th><td data-column="Value">150ms</td><td data-column="Purpose">Tooltip, preview and incoming panel</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-menu</th><td data-column="Value">180ms</td><td data-column="Purpose">Menu and chapter list entrance</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-switch</th><td data-column="Value">200ms</td><td data-column="Purpose">Step figure crossfade and tab underline</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-chapter</th><td data-column="Value">240ms</td><td data-column="Purpose">Continuous chapter seek</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-press</th><td data-column="Value">100ms</td><td data-column="Purpose">Press acknowledgement</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-release</th><td data-column="Value">140ms</td><td data-column="Purpose">Press release</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-hover</th><td data-column="Value">100ms</td><td data-column="Purpose">Hover color and opacity, with ease</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-panel</th><td data-column="Value">200ms</td><td data-column="Purpose">Lightbox entrance</td></tr><tr><th scope="row" data-column="CSS variable">--ease-out</th><td data-column="Value">cubic-bezier(0.16,1,0.3,1)</td><td data-column="Purpose">Authored artwork entrance curve</td></tr><tr><th scope="row" data-column="CSS variable">--ease-in-out</th><td data-column="Value">cubic-bezier(0.65,0,0.35,1)</td><td data-column="Purpose">Authored artwork movement curve</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-dur-enter</th><td data-column="Value">140ms</td><td data-column="Purpose">Illustrative text and chart reveal</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-stagger</th><td data-column="Value">20ms</td><td data-column="Purpose">Illustrative stagger per item, capped at five for document text</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-chart-draw-duration</th><td data-column="Value">640ms</td><td data-column="Purpose">Chart line draw</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-chart-grow-duration</th><td data-column="Value">520ms</td><td data-column="Purpose">Chart bar growth</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-chart-pulse-duration</th><td data-column="Value">900ms</td><td data-column="Purpose">Single focal pulse</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-enter-y</th><td data-column="Value">8px</td><td data-column="Purpose">Illustrative text entrance distance</td></tr><tr><th scope="row" data-column="CSS variable">--vpk-enter-blur</th><td data-column="Value">2px</td><td data-column="Purpose">Optional text focus entrance, never on figures</td></tr></tbody></table>
+	</details><details class="fd-details"><summary>Component motion recipes<span>18</span></summary>
 		<table aria-label="Component motion recipes"><thead><tr><th scope="col">Component</th><th scope="col">Duration / delay</th><th scope="col">Curve</th><th scope="col">Properties / distance</th><th scope="col">Owner / input</th><th scope="col">Keyboard / reduced motion</th></tr></thead>
-		<tbody><tr><th scope="row" data-column="Component">Press / release</th><td data-column="Duration / delay">--vpk-dur-press · 100ms / --vpk-dur-release · 140ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Scale 1 → .97 → 1, glyph or decorative child only</td><td data-column="Owner / input">shared.mjs, pointer press</td><td data-column="Keyboard / reduced motion">Keyboard immediate, reduced motion keeps color</td></tr><tr><th scope="row" data-column="Component">Hover / search</th><td data-column="Duration / delay">--vpk-dur-hover · 100ms</td><td data-column="Curve">ease</td><td data-column="Properties / distance">Color / opacity only, search filtering is immediate</td><td data-column="Owner / input">shared.mjs, chart-css.mjs, gallery, fine pointer</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Tooltip</th><td data-column="Duration / delay">--vpk-dur-pop · 150ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity + 8px from trigger, zero opening delay</td><td data-column="Owner / input">story-timeline.css, pointer hover</td><td data-column="Keyboard / reduced motion">Focus immediate, next tooltip skips animation within 120ms</td></tr><tr><th scope="row" data-column="Component">Share menu</th><td data-column="Duration / delay">--vpk-dur-menu · 180ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity + scale .97 → 1, bottom right origin wide and top right compact</td><td data-column="Owner / input">story-actions.css, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys immediate, reduced motion opacity only over 120ms, click or tap to toggle</td></tr><tr><th scope="row" data-column="Component">Chapter preview</th><td data-column="Duration / delay">--vpk-dur-pop · 150ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Page translateX 4px + scale .97 from right center, Video ±4px Y from center bottom / top</td><td data-column="Owner / input">story-timeline.css, hover</td><td data-column="Keyboard / reduced motion">Focus, scrubbing and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Chapter picker</th><td data-column="Duration / delay">--vpk-dur-menu · 180ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Keep the right edge beside the grid button. Fade and scale together from 94% to full size, then reverse on close.</td><td data-column="Owner / input">story-timeline.css &#35;story-chapters, grid button beneath the vertical ruler</td><td data-column="Keyboard / reduced motion">Keyboard and reduced motion settle immediately. Escape returns focus to the grid button.</td></tr><tr><th scope="row" data-column="Component">Butter index links</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms</td><td data-column="Curve">ease-in</td><td data-column="Properties / distance">Underline the title on hover. Keep the number and text stationary.</td><td data-column="Owner / input">Butter opening.css, fine pointer</td><td data-column="Keyboard / reduced motion">Focus and reduced motion are immediate.</td></tr><tr><th scope="row" data-column="Component">Step figure switch</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity crossfade, no positional travel</td><td data-column="Owner / input">story-player.js, story-figures.js, pointer chapter jump</td><td data-column="Keyboard / reduced motion">Keys, filtering and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Continuous chapter seek</th><td data-column="Duration / delay">--vpk-dur-chapter · 240ms</td><td data-column="Curve">--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Properties / distance">Interpolate the model playhead from its displayed pose</td><td data-column="Owner / input">story-player.js, pointer chapter jump</td><td data-column="Keyboard / reduced motion">Keys and reduced motion seek directly</td></tr><tr><th scope="row" data-column="Component">Reading mode bridge</th><td data-column="Duration / delay">--vpk-dur-pop · 150ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Incoming preview opacity + translateY 4px → 0</td><td data-column="Owner / input">story-layout.js, pointer mode change</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Lightbox</th><td data-column="Duration / delay">--vpk-dur-panel · 200ms in / --vpk-dur-fast · 140ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity + scale .97 → 1</td><td data-column="Owner / input">inject-enhancements.mjs, pointer open / close</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Docnav arc</th><td data-column="Duration / delay">--vpk-dur-fast · 140ms</td><td data-column="Curve">--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Properties / distance">Stroke dash offset to selected section, scroll jump is immediate</td><td data-column="Owner / input">docnav.mjs, pointer navigation</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Foundation tab</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms underline / --vpk-dur-pop · 150ms panel</td><td data-column="Curve">--vpk-ui-move underline / --vpk-ui-out panel</td><td data-column="Properties / distance">Underline retargets within one row, incoming panel opacity + 4px</td><td data-column="Owner / input">foundation-gallery.mjs, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys, fragment links, resize and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Compact Contents</th><td data-column="Duration / delay">--vpk-dur-menu · 180ms open / --vpk-dur-slide-out · 120ms close</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">One measured height, retarget from current height</td><td data-column="Owner / input">foundation-gallery.mjs, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys, resize and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Disclosure / search</th><td data-column="Duration / delay">--vpk-dur-fast · 140ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Chevron only, tables and filter results stay still</td><td data-column="Owner / input">foundation-gallery.css, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Mode schematic</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms</td><td data-column="Curve">--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Properties / distance">Transform + opacity on internal shapes, fixed 158px frame</td><td data-column="Owner / input">foundation-gallery.css, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate, reverse from current pose</td></tr><tr><th scope="row" data-column="Component">Swatch copy</th><td data-column="Duration / delay">--vpk-dur-hover · 100ms</td><td data-column="Curve">ease</td><td data-column="Properties / distance">Color confirmation, status includes copied variable</td><td data-column="Owner / input">foundation-gallery.mjs, click / tap / keys</td><td data-column="Keyboard / reduced motion">Keyboard and reduced motion immediate, clipboard fallback remains selectable</td></tr><tr><th scope="row" data-column="Component">Chart draw / grow / pulse</th><td data-column="Duration / delay">--vpk-chart-draw-duration · 640ms / --vpk-chart-grow-duration · 520ms / --vpk-chart-pulse-duration · 900ms</td><td data-column="Curve">--ease-out draw/grow, --ease-in-out pulse</td><td data-column="Properties / distance">Stroke dash / scaleY 0 → 1 / opacity pulse, 20ms stagger</td><td data-column="Owner / input">chart-css.mjs, authored entrance</td><td data-column="Keyboard / reduced motion">Reduced motion shows settled values, keyboard state changes immediate</td></tr><tr><th scope="row" data-column="Component">Illustrative text entrance</th><td data-column="Duration / delay">--vpk-dur-enter · 140ms + --vpk-stagger · 20ms</td><td data-column="Curve">--ease-out · cubic-bezier(0.16,1,0.3,1)</td><td data-column="Properties / distance">--vpk-enter-y · 8px → 0, opacity, optional --vpk-enter-blur · 2px → 0 separately</td><td data-column="Owner / input">shared.mjs, document/view entry 0% → 40%</td><td data-column="Keyboard / reduced motion">Reduced motion fades at 140ms without travel, blur or stagger</td></tr></tbody></table>
+		<tbody><tr><th scope="row" data-column="Component">Press / release</th><td data-column="Duration / delay">--vpk-dur-press · 100ms / --vpk-dur-release · 140ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Scale 1 → .97 → 1, glyph or decorative child only</td><td data-column="Owner / input">shared.mjs, pointer press</td><td data-column="Keyboard / reduced motion">Keyboard immediate, reduced motion keeps color</td></tr><tr><th scope="row" data-column="Component">Hover / search</th><td data-column="Duration / delay">--vpk-dur-hover · 100ms</td><td data-column="Curve">ease</td><td data-column="Properties / distance">Color / opacity only, search filtering is immediate</td><td data-column="Owner / input">shared.mjs, chart-css.mjs, gallery, fine pointer</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Tooltip</th><td data-column="Duration / delay">--vpk-dur-pop · 150ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity + 8px from trigger, zero opening delay</td><td data-column="Owner / input">story-timeline.css, pointer hover</td><td data-column="Keyboard / reduced motion">Focus immediate, next tooltip skips animation within 120ms</td></tr><tr><th scope="row" data-column="Component">Share menu</th><td data-column="Duration / delay">--vpk-dur-menu · 180ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity + scale .97 → 1, bottom right origin wide and top right compact</td><td data-column="Owner / input">story-actions.css, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys immediate, reduced motion opacity only over 120ms, click or tap to toggle</td></tr><tr><th scope="row" data-column="Component">Chapter preview</th><td data-column="Duration / delay">--vpk-dur-pop · 150ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Page translateX 4px + scale .97 from right center, Video ±4px Y from center bottom / top</td><td data-column="Owner / input">story-timeline.css, hover</td><td data-column="Keyboard / reduced motion">Focus, scrubbing and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Chapter picker</th><td data-column="Duration / delay">--vpk-dur-menu · 180ms in / --vpk-dur-slide-out · 120ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Keep the right edge beside the grid button. Fade and scale together from 94% to full size, then reverse on close.</td><td data-column="Owner / input">story-timeline.css &#35;story-chapters, grid button beneath the vertical ruler</td><td data-column="Keyboard / reduced motion">Keyboard and reduced motion settle immediately. Escape returns focus to the grid button.</td></tr><tr><th scope="row" data-column="Component">Butter index links</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms</td><td data-column="Curve">ease-in</td><td data-column="Properties / distance">Underline the title on hover. Keep the number and text stationary.</td><td data-column="Owner / input">Butter opening.css, fine pointer</td><td data-column="Keyboard / reduced motion">Focus and reduced motion are immediate.</td></tr><tr><th scope="row" data-column="Component">Step figure switch</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity crossfade, no positional travel</td><td data-column="Owner / input">story-player.js, story-figures.js, pointer chapter jump</td><td data-column="Keyboard / reduced motion">Keys, filtering and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Continuous chapter seek</th><td data-column="Duration / delay">--vpk-dur-chapter · 240ms</td><td data-column="Curve">--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Properties / distance">Interpolate the model playhead from its displayed pose</td><td data-column="Owner / input">story-player.js, pointer chapter jump</td><td data-column="Keyboard / reduced motion">Keys and reduced motion seek directly</td></tr><tr><th scope="row" data-column="Component">Reading mode bridge</th><td data-column="Duration / delay">--vpk-dur-pop · 150ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Incoming preview opacity + translateY 4px → 0</td><td data-column="Owner / input">story-layout.js, pointer mode change</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Lightbox</th><td data-column="Duration / delay">--vpk-dur-panel · 200ms in / --vpk-dur-fast · 140ms out</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Opacity + scale .97 → 1</td><td data-column="Owner / input">inject-enhancements.mjs, pointer open / close</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Docnav arc</th><td data-column="Duration / delay">--vpk-dur-fast · 140ms</td><td data-column="Curve">--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Properties / distance">Stroke dash offset to selected section, scroll jump is immediate</td><td data-column="Owner / input">docnav.mjs, pointer navigation</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Foundation tab</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms underline / --vpk-dur-pop · 150ms panel</td><td data-column="Curve">--vpk-ui-move underline / --vpk-ui-out panel</td><td data-column="Properties / distance">Underline retargets within one row, incoming panel opacity + 4px</td><td data-column="Owner / input">foundation-gallery.mjs, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys, fragment links, resize and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Disclosure / search</th><td data-column="Duration / delay">--vpk-dur-fast · 140ms</td><td data-column="Curve">--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)</td><td data-column="Properties / distance">Chevron only, tables and filter results stay still</td><td data-column="Owner / input">foundation-gallery.css, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate</td></tr><tr><th scope="row" data-column="Component">Mode schematic</th><td data-column="Duration / delay">--vpk-dur-switch · 200ms</td><td data-column="Curve">--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)</td><td data-column="Properties / distance">Transform + opacity on internal shapes, fixed 158px frame</td><td data-column="Owner / input">foundation-gallery.css, pointer / touch</td><td data-column="Keyboard / reduced motion">Keys and reduced motion immediate, reverse from current pose</td></tr><tr><th scope="row" data-column="Component">Swatch copy</th><td data-column="Duration / delay">--vpk-dur-hover · 100ms</td><td data-column="Curve">ease</td><td data-column="Properties / distance">Color confirmation, status includes copied variable</td><td data-column="Owner / input">foundation-gallery.mjs, click / tap / keys</td><td data-column="Keyboard / reduced motion">Keyboard and reduced motion immediate, clipboard fallback remains selectable</td></tr><tr><th scope="row" data-column="Component">Chart draw / grow / pulse</th><td data-column="Duration / delay">--vpk-chart-draw-duration · 640ms / --vpk-chart-grow-duration · 520ms / --vpk-chart-pulse-duration · 900ms</td><td data-column="Curve">--ease-out draw/grow, --ease-in-out pulse</td><td data-column="Properties / distance">Stroke dash / scaleY 0 → 1 / opacity pulse, 20ms stagger</td><td data-column="Owner / input">chart-css.mjs, authored entrance</td><td data-column="Keyboard / reduced motion">Reduced motion shows settled values, keyboard state changes immediate</td></tr><tr><th scope="row" data-column="Component">Illustrative text entrance</th><td data-column="Duration / delay">--vpk-dur-enter · 140ms + --vpk-stagger · 20ms</td><td data-column="Curve">--ease-out · cubic-bezier(0.16,1,0.3,1)</td><td data-column="Properties / distance">--vpk-enter-y · 8px → 0, opacity, optional --vpk-enter-blur · 2px → 0 separately</td><td data-column="Owner / input">shared.mjs, document/view entry 0% → 40%</td><td data-column="Keyboard / reduced motion">Reduced motion fades at 140ms without travel, blur or stagger</td></tr></tbody></table>
 	</details><details class="fd-details"><summary>Dynamic chapter rail<span>4</span></summary>
 		<table aria-label="Dynamic chapter rail"><thead><tr><th scope="col">Recipe</th><th scope="col">Parameters</th><th scope="col">Behavior</th><th scope="col">Owner / input</th><th scope="col">Accessibility / rest</th></tr></thead>
 		<tbody><tr><th scope="row" data-column="Recipe">Rail spring</th><td data-column="Parameters">stiffness 260 · damping 22 · mass .55</td><td data-column="Behavior">Dynamic, velocity-preserving spring, no fixed duration</td><td data-column="Owner / input">story/timeline-motion.mjs advance(), fine pointer</td><td data-column="Accessibility / rest">Reduced motion and keyboard skip proximity</td></tr><tr><th scope="row" data-column="Recipe">Spring integration</th><td data-column="Parameters">.05s frame cap · 1/240s slices</td><td data-column="Behavior">Rest at position error ≤.001 and velocity ≤.01</td><td data-column="Owner / input">story/timeline-motion.mjs advance()</td><td data-column="Accessibility / rest">No idle frame loop after settling</td></tr><tr><th scope="row" data-column="Recipe">Proximity field</th><td data-column="Parameters">20px engagement + 26px approach, 8px right inset</td><td data-column="Behavior">Smoothstep amount, magnetic axis normalization strength 3</td><td data-column="Owner / input">story/timeline-motion.mjs target()</td><td data-column="Accessibility / rest">Pointer only, hit regions remain still</td></tr><tr><th scope="row" data-column="Recipe">Tick response</th><td data-column="Parameters">32px peak · 14px default base · 16px spread</td><td data-column="Behavior">Radius clamp(height × .14, 56, 100), falloff power 1.5, Gaussian divisor .65, 4px halo</td><td data-column="Owner / input">story/timeline-motion.mjs pose()</td><td data-column="Accessibility / rest">Active opacity 1, idle .46 + .4 × engagement × glow</td></tr></tbody></table>
@@ -2547,7 +2664,7 @@ main.gallery-landing {
 	</figure>
 		</details><details class="fd-details"><summary>Components and variants<span>34</span></summary>
 		<table aria-label="Components and variants"><thead><tr><th scope="col">Component</th><th scope="col">Variants</th><th scope="col">Behavior</th></tr></thead>
-		<tbody><tr><th scope="row" data-column="Component">Reading modes</th><td data-column="Variants">Page · Slides · Video</td><td data-column="Behavior">Scroll with a pinned figure, present a chapter at a time or scrub a timeline. Only --twitter adds X Threads.</td></tr><tr><th scope="row" data-column="Component">Opening</th><td data-column="Variants">Title · summary · overview</td><td data-column="Behavior">Lead with the question. Equal-sized bento tiles can preview each chapter.</td></tr><tr><th scope="row" data-column="Component">Chapter</th><td data-column="Variants">Count · title · summary · body</td><td data-column="Behavior">Show the two-digit index and total. Keep playback time off the heading.</td></tr><tr><th scope="row" data-column="Component">Mode button</th><td data-column="Variants">Idle · hover · current · focus</td><td data-column="Behavior">Use --neutral-muted at rest and --neutral-ink on --neutral-hover under the pointer. Mark the current mode with aria-pressed and --neutral-on-solid on --neutral-solid. Keep the icon color on --neutral-selected-hover and --neutral-selected-pressed.</td></tr><tr><th scope="row" data-column="Component">Theme</th><td data-column="Variants">System · light · dark</td><td data-column="Behavior">Keep one switch across modes. On wide screens it sits at bottom right, and on compact screens it joins the toolbar.</td></tr><tr><th scope="row" data-column="Component">Share</th><td data-column="Variants">Download HTML · Generate MP4</td><td data-column="Behavior">Click, tap or use the keyboard. HTML requires HTTP(S). MP4 requires a rendered film or a Video exporter.</td></tr><tr><th scope="row" data-column="Component">Sources</th><td data-column="Variants">Opening · per chapter</td><td data-column="Behavior">List Smart Links below Sources. Preserve provider icons, timestamps and revisions.</td></tr><tr><th scope="row" data-column="Component">Link metadata</th><td data-column="Variants">Loom · Bitbucket · other</td><td data-column="Behavior">Use a timestamp for a video moment, a short revision for a source file and a link glyph for an unknown provider.</td></tr><tr><th scope="row" data-column="Component">Smart Link</th><td data-column="Variants">Rest · hover · keyboard</td><td data-column="Behavior">Keep provider colors. Use --neutral-rest and --neutral-border at rest, --neutral-hover and an ink edge on hover, --neutral-pressed on press and --neutral-focus on keyboard focus.</td></tr><tr><th scope="row" data-column="Component">Chapter preview</th><td data-column="Variants">Hover · focus · scrub</td><td data-column="Behavior">Show a numbered title and one still. Allow up to 272px in Page and Video.</td></tr><tr><th scope="row" data-column="Component">Chapter index</th><td data-column="Variants">Closed · open · current</td><td data-column="Behavior">Centre the index beside the grid button below the vertical ticks. Fit the content up to 380px wide. Scroll long lists inside the panel. Use --selected for the current chapter, --ui-hover on hover and --ui-pressed on press.</td></tr><tr><th scope="row" data-column="Component">Butter cover</th><td data-column="Variants">Page · Slides</td><td data-column="Behavior">Follow the question with a 2×2 illustration grid, the description and two ruled chapter groups. Use 32px rows with right-aligned decimal numbers. The index ends the cover.</td></tr><tr><th scope="row" data-column="Component">Status badges</th><td data-column="Variants">Butter List</td><td data-column="Behavior">Use --neutral-rest with --neutral-muted for Backlog and To do. Use --neutral-pressed with --neutral-ink for Planning and In review. Reserve the warm tint for the drop target and selected row.</td></tr><tr><th scope="row" data-column="Component">Butter List rows</th><td data-column="Variants">Before · After</td><td data-column="Behavior">Use --ill-tone1 for resting rows and restore it after Undo. Use --ui-hover on hover and --ui-lift while dragging. Keep badges and icons grey. The dragged task icon turns orange from pickup to release, including the destination preview.</td></tr><tr><th scope="row" data-column="Component">Inset quotation</th><td data-column="Variants">Quotation · testimonial</td><td data-column="Behavior">Set the quote in upright Geist Mono beside an orange rule. End the rule before the attribution. Align the author, source and timestamp with the surrounding paragraph in 12/16 Geist Sans Medium. Link to the exact moment when available. Underline the full attribution only on hover and keep its text color unchanged.</td></tr><tr><th scope="row" data-column="Component">Slides</th><td data-column="Variants">Idle · preview · current</td><td data-column="Behavior">Use 120px items or 96px on compact screens. Leave 6px around each caption, including the gap below the image. Use --neutral-hover on hover and --neutral-preview for a pending choice. Use --ui-strong on --selected and keep the 2px orange ring on the current slide.</td></tr><tr><th scope="row" data-column="Component">Timeline</th><td data-column="Variants">Vertical · horizontal</td><td data-column="Behavior">Page has one tick per chapter. Video uses five-second stamps and a moving playhead.</td></tr><tr><th scope="row" data-column="Component">Playback</th><td data-column="Variants">Play · pause · replay · fullscreen</td><td data-column="Behavior">Keep one shared clock for continuous scenes. Give independent demonstrations their own progress. Use --neutral-solid with --neutral-on-solid on play and pause. Keep the progress fill neutral and the thumb and playhead orange.</td></tr><tr><th scope="row" data-column="Component">Artwork</th><td data-column="Variants">Static · live · time-driven</td><td data-column="Behavior">Use still illustrations, inspectable charts and diagrams, or a hero driven by the playhead.</td></tr><tr><th scope="row" data-column="Component">Data marks</th><td data-column="Variants">Rest · pointed · muted</td><td data-column="Behavior">Pair color with labels, geometry or markers. Expose values on focus as well as hover.</td></tr><tr><th scope="row" data-column="Component">Code</th><td data-column="Variants">Source · highlighted · diff</td><td data-column="Behavior">Keep identifiers legible. Pair addition and deletion tints with explicit signs.</td></tr><tr><th scope="row" data-column="Component">Gallery</th><td data-column="Variants">Examples · illustrations · diagrams · charts</td><td data-column="Behavior">Use one link per asset. Group illustrations by purpose regardless of drawing engine.</td></tr><tr><th scope="row" data-column="Component">Foundation tabs</th><td data-column="Variants">Rest · selected · keyboard focus</td><td data-column="Behavior">Select a category with a click, Left or Right. Home and End move to the first and last tabs.</td></tr><tr><th scope="row" data-column="Component">Color swatch</th><td data-column="Variants">Light · dark · copied</td><td data-column="Behavior">Show the active theme value and copy the CSS variable on activation. Keep the variable readable if clipboard access is unavailable.</td></tr><tr><th scope="row" data-column="Component">Reference table</th><td data-column="Variants">Collapsed · expanded · filtered</td><td data-column="Behavior">Expand the table to compare values. On small screens show field labels alongside each value.</td></tr><tr><th scope="row" data-column="Component">Open chapter detail</th><td data-column="Variants">Expanded · collapsed</td><td data-column="Behavior">Keep the explanation with its heading. Expose How it works when a compact view folds the body.</td></tr><tr><th scope="row" data-column="Component">Tooltip</th><td data-column="Variants">Pointer · keyboard · dismissed</td><td data-column="Behavior">Use the accessible button label as the hint. Close on Escape without moving the target.</td></tr><tr><th scope="row" data-column="Component">Figure options</th><td data-column="Variants">Current · available</td><td data-column="Behavior">Offer variants only when the source has multiple views of the same scene. Keep the current time on selection.</td></tr><tr><th scope="row" data-column="Component">Chart viewport</th><td data-column="Variants">Fits · start · middle · end</td><td data-column="Behavior">Keep the text legible. A narrow chart scrolls within its own named region and indicates which way to move.</td></tr><tr><th scope="row" data-column="Component">Gallery navigation</th><td data-column="Variants">Sidebar · compact Contents</td><td data-column="Behavior">Group the asset links by purpose. Close compact Contents after a choice or Escape.</td></tr><tr><th scope="row" data-column="Component">Motion sampler</th><td data-column="Variants">Ready · playing · paused · replay</td><td data-column="Behavior">Choose a recipe, compare both specimens and scrub to inspect a shared frame.</td></tr><tr><th scope="row" data-column="Component">Template chooser</th><td data-column="Variants">Selected · available</td><td data-column="Behavior">Match the input fields to the evidence. Show a live example and a complete JSON starter for every choice.</td></tr><tr><th scope="row" data-column="Component">Copy template</th><td data-column="Variants">Whole story · chapter · manual copy</td><td data-column="Behavior">Copy a complete input or append a chapter to steps. If clipboard access fails, select the same JSON for manual copying.</td></tr><tr><th scope="row" data-column="Component">Print</th><td data-column="Variants">Chapter stills</td><td data-column="Behavior">Pair each chapter with its settled image. Omit interactive controls.</td></tr></tbody></table>
+		<tbody><tr><th scope="row" data-column="Component">Reading modes</th><td data-column="Variants">Page · Slides · Video</td><td data-column="Behavior">Scroll with a pinned figure, present a chapter at a time or scrub a timeline. Only --twitter adds X Threads.</td></tr><tr><th scope="row" data-column="Component">Opening</th><td data-column="Variants">Title · summary · overview</td><td data-column="Behavior">Lead with the question. Equal-sized bento tiles can preview each chapter.</td></tr><tr><th scope="row" data-column="Component">Chapter</th><td data-column="Variants">Count · title · summary · body</td><td data-column="Behavior">Show the two-digit index and total. Keep playback time off the heading.</td></tr><tr><th scope="row" data-column="Component">Mode button</th><td data-column="Variants">Idle · hover · current · focus</td><td data-column="Behavior">Use --neutral-muted at rest and --neutral-ink on --neutral-hover under the pointer. Mark the current mode with aria-pressed and --neutral-on-solid on --neutral-solid. Keep the icon color on --neutral-selected-hover and --neutral-selected-pressed.</td></tr><tr><th scope="row" data-column="Component">Theme</th><td data-column="Variants">System · light · dark</td><td data-column="Behavior">Keep one switch across modes. On wide screens it sits at bottom right, and on compact screens it joins the toolbar.</td></tr><tr><th scope="row" data-column="Component">Share</th><td data-column="Variants">Download HTML · Generate MP4</td><td data-column="Behavior">Click, tap or use the keyboard. HTML requires HTTP(S). MP4 requires a rendered film or a Video exporter.</td></tr><tr><th scope="row" data-column="Component">Sources</th><td data-column="Variants">Opening · per chapter</td><td data-column="Behavior">List Smart Links below Sources. Preserve provider icons, timestamps and revisions.</td></tr><tr><th scope="row" data-column="Component">Link metadata</th><td data-column="Variants">Loom · Bitbucket · other</td><td data-column="Behavior">Use a timestamp for a video moment, a short revision for a source file and a link glyph for an unknown provider.</td></tr><tr><th scope="row" data-column="Component">Smart Link</th><td data-column="Variants">Rest · hover · keyboard</td><td data-column="Behavior">Keep provider colors. Use --neutral-rest and --neutral-border at rest, --neutral-hover and an ink edge on hover, --neutral-pressed on press and --neutral-focus on keyboard focus.</td></tr><tr><th scope="row" data-column="Component">Chapter preview</th><td data-column="Variants">Hover · focus · scrub</td><td data-column="Behavior">Show a numbered title and one still. Allow up to 272px in Page and Video.</td></tr><tr><th scope="row" data-column="Component">Chapter index</th><td data-column="Variants">Closed · open · current</td><td data-column="Behavior">Centre the index beside the grid button below the vertical ticks. Fit the content up to 380px wide. Scroll long lists inside the panel. Use --selected for the current chapter, --ui-hover on hover and --ui-pressed on press.</td></tr><tr><th scope="row" data-column="Component">Butter cover</th><td data-column="Variants">Page · Slides</td><td data-column="Behavior">Follow the question with a 2×2 illustration grid, the description and two ruled chapter groups. Use 32px rows with right-aligned decimal numbers. The index ends the cover.</td></tr><tr><th scope="row" data-column="Component">Status badges</th><td data-column="Variants">Butter List</td><td data-column="Behavior">Use --neutral-rest with --neutral-muted for Backlog and To do. Use --neutral-pressed with --neutral-ink for Planning and In review. Reserve the warm tint for the drop target and selected row.</td></tr><tr><th scope="row" data-column="Component">Butter List rows</th><td data-column="Variants">Before · After</td><td data-column="Behavior">Use --ill-tone1 for resting rows and restore it after Undo. Use --ui-hover on hover and --ui-lift while dragging. Keep badges and icons grey. The dragged task icon turns orange from pickup to release, including the destination preview.</td></tr><tr><th scope="row" data-column="Component">Inset quotation</th><td data-column="Variants">Quotation · testimonial</td><td data-column="Behavior">Set the quote in upright Geist Mono beside an orange rule. End the rule before the attribution. Align the author, source and timestamp with the surrounding paragraph in 12/16 Geist Sans Medium. Link to the exact moment when available. Underline the full attribution only on hover and keep its text color unchanged.</td></tr><tr><th scope="row" data-column="Component">Slides</th><td data-column="Variants">Idle · preview · current</td><td data-column="Behavior">Use 120px items or 96px on compact screens. Leave 6px around each caption, including the gap below the image. Use --neutral-hover on hover and --neutral-preview for a pending choice. Use --ui-strong on --selected and keep the 2px orange ring on the current slide.</td></tr><tr><th scope="row" data-column="Component">Timeline</th><td data-column="Variants">Vertical · horizontal</td><td data-column="Behavior">Page has one tick per chapter. Video uses five-second stamps and a moving playhead.</td></tr><tr><th scope="row" data-column="Component">Playback</th><td data-column="Variants">Play · pause · replay · fullscreen</td><td data-column="Behavior">Keep one shared clock for continuous scenes. Give independent demonstrations their own progress. Use --neutral-solid with --neutral-on-solid on play and pause. Keep the progress fill neutral and the thumb and playhead orange.</td></tr><tr><th scope="row" data-column="Component">Artwork</th><td data-column="Variants">Static · live · time-driven</td><td data-column="Behavior">Use still illustrations, inspectable charts and diagrams, or a hero driven by the playhead.</td></tr><tr><th scope="row" data-column="Component">Data marks</th><td data-column="Variants">Rest · pointed · muted</td><td data-column="Behavior">Pair color with labels, geometry or markers. Expose values on focus as well as hover.</td></tr><tr><th scope="row" data-column="Component">Code</th><td data-column="Variants">Source · highlighted · diff</td><td data-column="Behavior">Keep identifiers legible. Pair addition and deletion tints with explicit signs.</td></tr><tr><th scope="row" data-column="Component">Gallery</th><td data-column="Variants">Examples · illustrations · diagrams · charts</td><td data-column="Behavior">Use one link per asset. Group illustrations by purpose regardless of drawing engine.</td></tr><tr><th scope="row" data-column="Component">Foundation tabs</th><td data-column="Variants">Rest · selected · keyboard focus</td><td data-column="Behavior">Select a category with a click, Left or Right. Home and End move to the first and last tabs.</td></tr><tr><th scope="row" data-column="Component">Color swatch</th><td data-column="Variants">Light · dark · copied</td><td data-column="Behavior">Show the active theme value and copy the CSS variable on activation. Keep the variable readable if clipboard access is unavailable.</td></tr><tr><th scope="row" data-column="Component">Reference table</th><td data-column="Variants">Collapsed · expanded · filtered</td><td data-column="Behavior">Expand the table to compare values. On small screens show field labels alongside each value.</td></tr><tr><th scope="row" data-column="Component">Open chapter detail</th><td data-column="Variants">Expanded · collapsed</td><td data-column="Behavior">Keep the explanation with its heading. Expose How it works when a compact view folds the body.</td></tr><tr><th scope="row" data-column="Component">Tooltip</th><td data-column="Variants">Pointer · keyboard · dismissed</td><td data-column="Behavior">Use the accessible button label as the hint. Close on Escape without moving the target.</td></tr><tr><th scope="row" data-column="Component">Figure options</th><td data-column="Variants">Current · available</td><td data-column="Behavior">Offer variants only when the source has multiple views of the same scene. Keep the current time on selection.</td></tr><tr><th scope="row" data-column="Component">Chart viewport</th><td data-column="Variants">Fits · start · middle · end</td><td data-column="Behavior">Keep the text legible. A narrow chart scrolls within its own named region and indicates which way to move.</td></tr><tr><th scope="row" data-column="Component">Gallery index</th><td data-column="Variants">Rest · hover · current group</td><td data-column="Behavior">One ruled index of the library. The reading rail follows the scroll; a tick, preview or chapter choice moves to its group. Foundations links back to it from its kicker.</td></tr><tr><th scope="row" data-column="Component">Motion sampler</th><td data-column="Variants">Ready · playing · paused · replay</td><td data-column="Behavior">Choose a recipe, compare both specimens and scrub to inspect a shared frame.</td></tr><tr><th scope="row" data-column="Component">Template chooser</th><td data-column="Variants">Selected · available</td><td data-column="Behavior">Match the input fields to the evidence. Show a live example and a complete JSON starter for every choice.</td></tr><tr><th scope="row" data-column="Component">Copy template</th><td data-column="Variants">Whole story · chapter · manual copy</td><td data-column="Behavior">Copy a complete input or append a chapter to steps. If clipboard access fails, select the same JSON for manual copying.</td></tr><tr><th scope="row" data-column="Component">Print</th><td data-column="Variants">Chapter stills</td><td data-column="Behavior">Pair each chapter with its settled image. Omit interactive controls.</td></tr></tbody></table>
 	</details><details class="fd-details"><summary>Reader icons<span>16</span></summary>
 		<table aria-label="Reader icons"><thead><tr><th scope="col">Action</th><th scope="col">Glyph</th><th scope="col">Where it appears</th></tr></thead>
 		<tbody><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M1 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5zM12 6H4V4.5h8zm-2 3.5H4V8h6z" clip-rule="evenodd"/></svg>Page</span></th><td data-column="Glyph">page</td><td data-column="Where it appears">View mode</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M1 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8.75v1.5H12V15H4v-1.5h3.25V12H3a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5z" clip-rule="evenodd"/></svg>Slides</span></th><td data-column="Glyph">screen</td><td data-column="Where it appears">View mode</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M2 4a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-7A.5.5 0 0 0 10 4zm-2 .5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.218l2.137-1.203A1.25 1.25 0 0 1 16 4.605v6.79a1.25 1.25 0 0 1-1.863 1.09L12 11.282v.218a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm12 5.061 2.5 1.407V5.032L12 6.44z" clip-rule="evenodd"/></svg>Video</span></th><td data-column="Glyph">video</td><td data-column="Where it appears">View mode</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.25-5H8a5 5 0 0 1 0 10h-.75z" clip-rule="evenodd"/></svg>Theme</span></th><td data-column="Glyph">theme</td><td data-column="Where it appears">Reading tools</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M12 2.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2.5 1a2.5 2.5 0 1 1 .73 1.765L6.212 7.567a2.5 2.5 0 0 1 0 .866l4.016 2.302a2.5 2.5 0 1 1-.692 1.332L5.521 9.766a2.5 2.5 0 1 1 0-3.53l4.016-2.302A2.5 2.5 0 0 1 9.5 3.5M3.75 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 11.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2" clip-rule="evenodd"/></svg>Share</span></th><td data-column="Glyph">share</td><td data-column="Where it appears">Reading tools</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M1 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v4.25h4.75V2.5zm5.75 0v4.75h4.75V3a.5.5 0 0 0-.5-.5zm4.75 6.25H8.75v4.75H13a.5.5 0 0 0 .5-.5zM7.25 13.5V8.75H2.5V13a.5.5 0 0 0 .5.5z" clip-rule="evenodd"/></svg>Chapters</span></th><td data-column="Glyph">grid</td><td data-column="Where it appears">Below the vertical chapter ticks</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M8.75 1v7.44l2.72-2.72 1.06 1.06-4 4a.75.75 0 0 1-1.06 0l-4-4 1.06-1.06 2.72 2.72V1zM1 13V9h1.5v4a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5V9H15v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2" clip-rule="evenodd"/></svg>Download HTML</span></th><td data-column="Glyph">download</td><td data-column="Where it appears">Share menu</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M2 4a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-7A.5.5 0 0 0 10 4zm-2 .5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.218l2.137-1.203A1.25 1.25 0 0 1 16 4.605v6.79a1.25 1.25 0 0 1-1.863 1.09L12 11.282v.218a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm12 5.061 2.5 1.407V5.032L12 6.44z" clip-rule="evenodd"/></svg>Generate MP4</span></th><td data-column="Glyph">video</td><td data-column="Where it appears">Share menu when a video is available</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M3 2.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5v-3H15v3a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h3v1.5zM10 1h4.25a.75.75 0 0 1 .75.75V6h-1.5V3.56L7.53 9.53 6.47 8.47l5.97-5.97H10z" clip-rule="evenodd"/></svg>Source</span></th><td data-column="Glyph">link-external</td><td data-column="Where it appears">Smart Link without a provider logo</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M8.75 15V3.56l3.72 3.72 1.06-1.06-5-5a.75.75 0 0 0-1.06 0l-5 5 1.06 1.06 3.72-3.72V15z" clip-rule="evenodd"/></svg>Previous</span></th><td data-column="Glyph">arrow-up</td><td data-column="Where it appears">Player</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M8.75 1v11.44l3.72-3.72 1.06 1.06-5 5a.75.75 0 0 1-1.06 0l-5-5 1.06-1.06 3.72 3.72V1z" clip-rule="evenodd"/></svg>Next</span></th><td data-column="Glyph">arrow-down</td><td data-column="Where it appears">Player</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M2 3.112C2 1.592 3.63.627 4.963 1.36l8.902 4.888c1.383.76 1.383 2.747 0 3.506l-8.902 4.888C3.63 15.373 2 14.408 2 12.888zm2.24-.438a.5.5 0 0 0-.74.438v9.776a.5.5 0 0 0 .74.438l8.903-4.888a.5.5 0 0 0 0-.876z" clip-rule="evenodd"/></svg>Play</span></th><td data-column="Glyph">video-play</td><td data-column="Where it appears">Player</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M2 3a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5zM9 3a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2zm2-.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5z" clip-rule="evenodd"/></svg>Pause</span></th><td data-column="Glyph">video-pause</td><td data-column="Where it appears">Player</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M1 8a7 7 0 0 1 12.5-4.33V1H15v5a.75.75 0 0 1-.75.75H9.5v-1.5h3.264a5.5 5.5 0 1 0 .665 3.63l1.482.24A7.002 7.002 0 0 1 1 8" clip-rule="evenodd"/></svg>Replay</span></th><td data-column="Glyph">retry</td><td data-column="Where it appears">Player</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M13 2.5h-3V1h3a2 2 0 0 1 2 2v3h-1.5V3a.5.5 0 0 0-.5-.5m-10 0a.5.5 0 0 0-.5.5v3H1V3a2 2 0 0 1 2-2h3v1.5zM2.5 10v3a.5.5 0 0 0 .5.5h3V15H3a2 2 0 0 1-2-2v-3zm11 3v-3H15v3a2 2 0 0 1-2 2h-3v-1.5h3a.5.5 0 0 0 .5-.5" clip-rule="evenodd"/></svg>Fullscreen</span></th><td data-column="Glyph">fullscreen-enter</td><td data-column="Where it appears">Player</td></tr><tr><th scope="row" data-column="Action"><span class="fd-icon-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false"><path fill="currentcolor" fill-rule="evenodd" d="M11.5 12v3H10v-3a2 2 0 0 1 2-2h3v1.5h-3a.5.5 0 0 0-.5.5m-7 3v-3a.5.5 0 0 0-.5-.5H1V10h3a2 2 0 0 1 2 2v3zM12 4.5h3V6h-3a2 2 0 0 1-2-2V1h1.5v3a.5.5 0 0 0 .5.5m-8 0a.5.5 0 0 0 .5-.5V1H6v3a2 2 0 0 1-2 2H1V4.5z" clip-rule="evenodd"/></svg>Exit fullscreen</span></th><td data-column="Glyph">fullscreen-exit</td><td data-column="Where it appears">Player</td></tr></tbody></table>
@@ -3065,7 +3182,6 @@ main.gallery-landing {
 </div>
 <script data-gallery-runtime>(function mountGallery(mountPage) {
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-	const compact = matchMedia('(max-width:1130px)');
 	const style = getComputedStyle(document.documentElement);
 	const value = name => style.getPropertyValue(name).trim();
 	const ms = name => parseFloat(value(name));
@@ -3084,55 +3200,6 @@ main.gallery-landing {
 		return animation;
 	}
 
-	const sidebar = document.querySelector('.sidebar');
-	const brand = sidebar.querySelector('.sidebar__brand');
-	const contents = document.createElement('button');
-	contents.type = 'button';
-	contents.textContent = 'Contents';
-	contents.className = 'fd-contents';
-	contents.setAttribute('aria-controls', 'gallery-navigation');
-	contents.setAttribute('aria-expanded', 'false');
-	const navigation = document.createElement('div');
-	navigation.id = 'gallery-navigation';
-	navigation.className = 'fd-navigation';
-	navigation.append(sidebar.querySelector('.sidebar__section'), sidebar.querySelector('.sidebar__bottom-links'));
-	sidebar.append(navigation);
-	brand.append(contents);
-	function placeTheme() {
-		const theme = document.querySelector('[data-vpk-theme-toggle]');
-		if (theme) brand.append(theme);
-	}
-	window.addEventListener('load', placeTheme, { once: true });
-	placeTheme();
-	function setContents(open, event) {
-		const from = navigation.getBoundingClientRect().height;
-		cancel(navigation);
-		contents.setAttribute('aria-expanded', String(open));
-		navigation.hidden = false;
-		navigation.inert = compact.matches && !open;
-		if (!compact.matches) return;
-		if (canMove(event)) {
-			const to = open ? navigation.scrollHeight : 0;
-			const animation = animate(navigation, [{ height: from + 'px', overflow: 'clip' }, { height: to + 'px', overflow: 'clip' }], ms(open ? '--vpk-dur-menu' : '--vpk-dur-slide-out'), value('--vpk-ui-out'), 'fd-contents');
-			animation.finished.then(() => { if (contents.getAttribute('aria-expanded') === 'false') navigation.hidden = true; }, () => {});
-		} else navigation.hidden = !open;
-	}
-	contents.addEventListener('click', event => setContents(contents.getAttribute('aria-expanded') !== 'true', event));
-	contents.addEventListener('pointerdown', () => { contents.dataset.input = 'pointer'; });
-	contents.addEventListener('keydown', () => { contents.dataset.input = 'keyboard'; });
-	navigation.addEventListener('click', event => { if (event.target.closest('a')) setContents(false, event); });
-	sidebar.addEventListener('keydown', event => {
-		if (event.key === 'Escape' && contents.getAttribute('aria-expanded') === 'true') {
-			setContents(false);
-			contents.focus();
-		}
-	});
-	compact.addEventListener('change', () => { setContents(false); navigation.hidden = compact.matches; navigation.inert = compact.matches; });
-	navigation.hidden = compact.matches;
-	navigation.inert = compact.matches;
-	const syncContents = () => setContents(contents.getAttribute('aria-expanded') === 'true');
-	window.addEventListener('resize', syncContents);
-	reduced.addEventListener('change', syncContents);
 	mountPage?.({ reduced, value, ms, canMove, animations, cancel, animate });
 })(function mountFoundations({ reduced, value, ms, canMove, animations, cancel, animate }) {
 	const root = document.querySelector('[data-foundations]');

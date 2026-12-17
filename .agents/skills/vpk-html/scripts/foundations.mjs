@@ -126,7 +126,7 @@ export const components = [
 	['Tooltip', 'Pointer · keyboard · dismissed', 'Use the accessible button label as the hint. Close on Escape without moving the target.'],
 	['Figure options', 'Current · available', 'Offer variants only when the source has multiple views of the same scene. Keep the current time on selection.'],
 	['Chart viewport', 'Fits · start · middle · end', 'Keep the text legible. A narrow chart scrolls within its own named region and indicates which way to move.'],
-	['Gallery navigation', 'Sidebar · compact Contents', 'Group the asset links by purpose. Close compact Contents after a choice or Escape.'],
+	['Gallery index', 'Rest · hover · current group', 'One ruled index of the library. The reading rail follows the scroll; a tick, preview or chapter choice moves to its group. Foundations links back to it from its kicker.'],
 	['Motion sampler', 'Ready · playing · paused · replay', 'Choose a recipe, compare both specimens and scrub to inspect a shared frame.'],
 	['Template chooser', 'Selected · available', 'Match the input fields to the evidence. Show a live example and a complete JSON starter for every choice.'],
 	['Copy template', 'Whole story · chapter · manual copy', 'Copy a complete input or append a chapter to steps. If clipboard access fails, select the same JSON for manual copying.'],
