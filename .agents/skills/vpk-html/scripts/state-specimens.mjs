@@ -1,11 +1,5 @@
 import { neutralRoles, stateGroups } from './interaction-states.mjs';
 
-const marks = {
-	Checked: '✓', Mixed: '−', Selected: '✓', Current: '●', Expanded: '⌄',
-	Valid: '✓', Invalid: '!', Loading: '…', Empty: '∅', Info: 'ⓘ',
-	Success: '✓', Warning: '⚠', Error: '!', Preview: '◌', Dragging: '↕', Required: '*',
-};
-
 // Bind only the specimen roles. Switching palettes preserves the form's
 // live state and leaves all document tokens and the surrounding UI intact.
 export function paletteStyles() {
@@ -19,8 +13,7 @@ export function paletteStyles() {
 export function stateSpecimens() {
 	const samples = stateGroups.map(([title, rows]) => {
 		const list = rows.map(([name, , surface, ink, usage]) => {
-			const mark = marks[name] ? '<b aria-hidden="true">' + marks[name] + '</b>' : '';
-			return `<li><span data-sample="${name}" style="background:var(--sample-${surface});color:var(--sample-${ink})">${mark}${name}</span>
+			return `<li><span data-sample="${name}" style="background:var(--sample-${surface});color:var(--sample-${ink})">${name}</span>
 				<code data-orange="--${surface}" data-neutral="--${neutralRoles[surface]}">--${surface}</code><small>${usage}</small></li>`;
 		}).join('');
 		return '<section class="fd-state-group"><h2>' + title + '</h2><ul>' + list + '</ul></section>';
