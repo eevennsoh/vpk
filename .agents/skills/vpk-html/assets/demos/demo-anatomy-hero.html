@@ -1744,9 +1744,22 @@ svg[data-vpk-illustration] {
 @media print{:where([data-vpk-engine="anatomy-hero"]) .iso-plate-corner[data-corner="hint"]{display:none}:where([data-vpk-engine="anatomy-hero"]) .iso-face-text{display:none}:where([data-vpk-engine="anatomy-hero"]) .iso-figure{break-inside:avoid}}
 </style>
 <!-- vpk-anatomy-css:end -->
+<!-- vpk-gallery-header-css:start --><style data-vpk-gallery-header>
+.cover-kicker {display:flex;align-items:center;gap:var(--space-24);inline-size:100%;margin:0 0 var(--space-40);color:var(--ink);font:var(--type-index-heading);letter-spacing:0;text-transform:none}
+.cover-kicker::before,.cover-kicker::after {content:"";display:block;flex:1;block-size:var(--stroke-rule);background:var(--rule)}
+.cover-kicker a,.cover-kicker a:visited {color:inherit;text-decoration:none}
+.cover-kicker a:hover {color:var(--ui-strong)}
+.cover-kicker a:focus-visible {border-radius:var(--radius-edge);outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+body .cover-kicker + p.eyebrow {margin:0 0 var(--space-12);color:var(--muted-text);font:var(--type-preview-title);letter-spacing:normal;text-transform:none}
+/* In a grid page (main > kicker, eyebrow, h1 with its 24px row gap) the header keeps the same 40px and 12px steps. */
+main > .cover-kicker {margin-block-end:calc(var(--space-40) - var(--space-24))}
+body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - var(--space-24))}
+@media (max-width:760px) {.cover-kicker {gap:var(--space-16);font-size:var(--size-control)}}
+</style><!-- vpk-gallery-header-css:end -->
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main>
+	<!-- vpk-gallery-header:start --><p class="cover-kicker"><a href="../../index.html">vpk-html</a></p><!-- vpk-gallery-header:end -->
 	<p class="eyebrow">figure engines · anatomy hero</p>
 	<h1>An anatomy hero: the dial indicator</h1>
 	<p class="summary">Choose an anatomy hero when one physical mechanism carries the story and the reader should be able to work it: here the carriage slides three gauge blocks under the plunger, and the needle reads the height of whichever block is beneath it. One hero per document, Figure tier by default.</p>

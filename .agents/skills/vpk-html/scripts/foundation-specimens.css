@@ -121,11 +121,13 @@
 #fd-states ::selection {background:var(--sample-ui-selection);color:var(--ink)}
 .fd-state-group {margin:var(--space-28) 0}
 .fd-state-group h2 {font:var(--type-gallery-section);margin:0 0 var(--space-8)}
-.fd-state-group ul {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr));gap:var(--space-20) var(--space-14);padding:0;margin:0}
-.fd-state-group li {display:flex;flex-direction:column;min-width:0;align-items:flex-start;gap:var(--space-4)}
-.fd-state-group [data-sample] {display:inline-flex;align-items:center;justify-content:center;gap:var(--space-6);font:var(--weight-medium) var(--size-label)/var(--line-18) var(--font-body);min-height:40px;width:100%;border-radius:var(--radius-tooltip);box-shadow:inset 0 0 0 var(--stroke-rule) var(--sample-ui-border)}
-.fd-state-group code {font:var(--type-code-header);margin-top:var(--space-4);overflow-wrap:anywhere;color:var(--sample-ui-strong)}
-.fd-state-group small {font:var(--size-label)/var(--leading-body) var(--font-body);color:var(--muted-text)}
+.fd-state-group table {width:100%;table-layout:fixed;border-collapse:collapse}
+.fd-state-group thead th {font:var(--size-small)/var(--line-18) var(--font-mono);color:var(--muted-text);text-align:left;padding:0 var(--space-12) var(--space-8) 0;border-bottom:var(--stroke-rule) solid var(--rule)}
+.fd-state-group thead th:first-child {width:168px}
+.fd-state-group thead th:nth-child(2) {width:34%}
+.fd-state-group :is(tbody th,td) {text-align:left;vertical-align:middle;padding:var(--space-8) var(--space-12) var(--space-8) 0;border-bottom:var(--stroke-rule) solid var(--rule);font:var(--size-label)/var(--leading-body) var(--font-body);color:var(--muted-text);min-width:0}
+.fd-state-group [data-sample] {display:flex;align-items:center;justify-content:center;font:var(--weight-medium) var(--size-label)/var(--line-18) var(--font-body);min-height:36px;border-radius:var(--radius-tooltip);box-shadow:inset 0 0 0 var(--stroke-rule) var(--sample-ui-border)}
+.fd-state-group code {font:var(--type-code-header);overflow-wrap:anywhere;color:var(--sample-ui-strong)}
 .fd-state-group [data-sample=Focused] {outline:var(--stroke-focus) solid var(--sample-focus-ring);outline-offset:var(--space-2)}
 .fd-state-group [data-sample="Focus within"] {box-shadow:inset 0 0 0 var(--stroke-rule) var(--sample-focus-ring)}
 .fd-state-group [data-sample="Drop target"] {border:var(--stroke-rule) dashed var(--sample-drop-target)}
@@ -144,5 +146,8 @@
 	.fd-state-demo .fd-state-buttons {gap:var(--space-8) var(--space-12)}
 	.fd-state-demo form div {flex-direction:column;align-items:stretch}
 	.fd-state-demo form input {width:100%}
-	.fd-state-group ul {grid-template-columns:repeat(2,minmax(0,1fr))}
+	.fd-state-group thead {display:none}
+	.fd-state-group tr {display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;column-gap:var(--space-12);border-bottom:var(--stroke-rule) solid var(--rule);padding:var(--space-8) 0}
+	.fd-state-group :is(tbody th,td) {border-bottom:0;padding:0}
+	.fd-state-group td:nth-child(3) {grid-column:1 / -1;padding-top:var(--space-6)}
 }

@@ -12,11 +12,12 @@ export function paletteStyles() {
 
 export function stateSpecimens() {
 	const samples = stateGroups.map(([title, rows]) => {
-		const list = rows.map(([name, , surface, ink, usage]) => {
-			return `<li><span data-sample="${name}" style="background:var(--sample-${surface});color:var(--sample-${ink})">${name}</span>
-				<code data-orange="--${surface}" data-neutral="--${neutralRoles[surface]}">--${surface}</code><small>${usage}</small></li>`;
-		}).join('');
-		return '<section class="fd-state-group"><h2>' + title + '</h2><ul>' + list + '</ul></section>';
+		const body = rows.map(([name, , surface, ink, usage]) =>
+			`<tr><th scope="row"><span data-sample="${name}" style="background:var(--sample-${surface});color:var(--sample-${ink})">${name}</span></th>
+				<td><code data-orange="--${surface}" data-neutral="--${neutralRoles[surface]}">--${surface}</code></td><td>${usage}</td></tr>`
+		).join('');
+		const id = 'fd-state-' + title.toLowerCase();
+		return `<section class="fd-state-group" aria-labelledby="${id}"><h2 id="${id}">${title}</h2><table aria-labelledby="${id}"><thead><tr><th scope="col">State</th><th scope="col">Surface</th><th scope="col">Behavior</th></tr></thead><tbody>${body}</tbody></table></section>`;
 	}).join('');
 	return `<div class="fd-palette-switch" role="group" aria-label="State palette">
 		<button type="button" data-palette-choice="orange" aria-pressed="true">Orange accent</button>

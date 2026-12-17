@@ -1695,9 +1695,22 @@ svg[data-vpk-illustration] {
 [data-theme="dark"] [data-vpk-engine="hairline"] [data-vpk-hairline] > svg :is(.hi, .hi + [data-hl-faces] > *):is([data-hl-side="r"], [data-hl-tone="r"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
 :where([data-hairline]){display:block;position:relative;aspect-ratio:5/4;touch-action:pan-y;user-select:none;-webkit-user-select:none;--hl-sw:var(--hairline-stroke);--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where(.dark,[data-theme="dark"]) :where([data-hairline]){--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where([data-hairline][data-hairline-theme="light"]){--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where([data-hairline][data-hairline-theme="dark"]){--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where([data-hairline]:focus-visible){outline:var(--stroke-connector) solid var(--hl-hi);outline-offset:2px}:where([data-hairline]>svg){position:absolute;inset:0;width:100%;height:100%;display:block}:where([data-hairline]>[data-hairline-live]){position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}:where([data-hairline]>svg) :where(path,polygon,ellipse,line){fill:var(--hl-plate);stroke:var(--hl-mid);stroke-width:var(--hl-sw);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;transition:stroke var(--hairline-transition)}:where([data-hairline]>svg) :where(.nf){fill:none}:where([data-hairline]>svg) :where(.fo){stroke:none}:where([data-hairline]>svg) :where(.sil){stroke:var(--hl-edge)}:where([data-hairline]>svg) :where(.hi){stroke:var(--hl-hi)}:where([data-hairline]>svg) :where(.lo){stroke:var(--hl-lo)}:where([data-hairline]>svg) :where(.dash){stroke-dasharray:1 3}:where([data-hairline]>svg) :where(.dot){stroke:none;fill:var(--hl-hi);transition:fill var(--hairline-transition)}:where([data-hairline]>svg) :where(.dot.m){fill:var(--hl-edge)}:where([data-hairline]>svg) :where(.dot.off){fill:var(--hl-lo)}:where([data-hairline]>svg) :where(.ghost path){fill:none;stroke:var(--hl-mid)}
 </style>
+<!-- vpk-gallery-header-css:start --><style data-vpk-gallery-header>
+.cover-kicker {display:flex;align-items:center;gap:var(--space-24);inline-size:100%;margin:0 0 var(--space-40);color:var(--ink);font:var(--type-index-heading);letter-spacing:0;text-transform:none}
+.cover-kicker::before,.cover-kicker::after {content:"";display:block;flex:1;block-size:var(--stroke-rule);background:var(--rule)}
+.cover-kicker a,.cover-kicker a:visited {color:inherit;text-decoration:none}
+.cover-kicker a:hover {color:var(--ui-strong)}
+.cover-kicker a:focus-visible {border-radius:var(--radius-edge);outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+body .cover-kicker + p.eyebrow {margin:0 0 var(--space-12);color:var(--muted-text);font:var(--type-preview-title);letter-spacing:normal;text-transform:none}
+/* In a grid page (main > kicker, eyebrow, h1 with its 24px row gap) the header keeps the same 40px and 12px steps. */
+main > .cover-kicker {margin-block-end:calc(var(--space-40) - var(--space-24))}
+body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - var(--space-24))}
+@media (max-width:760px) {.cover-kicker {gap:var(--space-16);font-size:var(--size-control)}}
+</style><!-- vpk-gallery-header-css:end -->
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main>
+	<!-- vpk-gallery-header:start --><p class="cover-kicker"><a href="../../index.html">vpk-html</a></p><!-- vpk-gallery-header:end -->
 	<p class="eyebrow">technical illustration · hairline gallery</p>
 	<h1>Hairline: Machines</h1>
 	<p class="summary">Lucas Marques's hairline figures, drawn by the vendored hairline engine (scripts/hairline) in the page's theme: the machines shelf. Each answers the pointer; the line under it reads out what it is doing.</p>

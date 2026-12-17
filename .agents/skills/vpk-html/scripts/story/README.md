@@ -17,6 +17,7 @@ The one vpk-html layout: an anchored story the reader reads as Page, Slides or V
 | `video-view.js` | coded Video preview; only Generate video calls a local exporter (`window.__vpkVideoPreview`) |
 | `story-actions.css`, `story-actions.js` | Download and browser print support |
 | `story-figures.mjs`, `story-figures.js`, `story-figures.css` | step figures: one drawing per step, read from inline SVG or a library asset file, shown for the player’s time |
+| `story-cover.mjs`, `story-cover.css`, `story-cover.js` | the optional story cover (`buildStory({ cover })`): ruled kicker, chip, two-line title, four chapter stills, deck and grouped chapter index |
 | `story-figure-points.js` | live step figures: mounts the shared chart runtime (`../chart-runtime.mjs`) on each flat drawing and keeps only the shown one live |
 
 ## Build a story

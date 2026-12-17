@@ -1635,26 +1635,11 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	margin: 0 auto;
 	text-align: center;
 }
-.cover-kicker {
-	display: flex;
-	align-items: center;
-	gap: var(--space-24);
-	inline-size: 100%;
-	margin: 0 0 var(--space-32);
-	color: var(--ink);
-	font: var(--type-index-heading);
-}
-.cover-kicker::before,
-.cover-kicker::after,
+.cover-intro .cover-kicker { margin-block-end: var(--space-32); }
 .cover-index-group h2::after {
 	content: "";
 	display: block;
 	block-size: var(--stroke-rule);
-}
-.cover-kicker::before,
-.cover-kicker::after {
-	flex: 1;
-	background: var(--rule);
 }
 .cover-index-group h2::after {
 	margin-block-start: var(--space-8);
@@ -1800,7 +1785,6 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	outline-offset: var(--space-4);
 }
 @media (max-width: 760px) {
-	.cover-kicker { gap: var(--space-16); font-size: var(--size-control); }
 	.cover-title { font-size: var(--size-cover); line-height: var(--line-48); }
 }
 @media (max-width: 480px) {
@@ -1866,6 +1850,16 @@ body[data-vpk-layout="story"] .story-tools :is(.vpk-theme-toggle__label, .vpk-th
 	body[data-vpk-layout="story"] .gallery-landing :is(#story-player-controls, .story-chapter-picker, .story-rail-tools) { display: none !important; }
 }
 
+.cover-kicker {display:flex;align-items:center;gap:var(--space-24);inline-size:100%;margin:0 0 var(--space-40);color:var(--ink);font:var(--type-index-heading);letter-spacing:0;text-transform:none}
+.cover-kicker::before,.cover-kicker::after {content:"";display:block;flex:1;block-size:var(--stroke-rule);background:var(--rule)}
+.cover-kicker a,.cover-kicker a:visited {color:inherit;text-decoration:none}
+.cover-kicker a:hover {color:var(--ui-strong)}
+.cover-kicker a:focus-visible {border-radius:var(--radius-edge);outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+body .cover-kicker + p.eyebrow {margin:0 0 var(--space-12);color:var(--muted-text);font:var(--type-preview-title);letter-spacing:normal;text-transform:none}
+/* In a grid page (main > kicker, eyebrow, h1 with its 24px row gap) the header keeps the same 40px and 12px steps. */
+main > .cover-kicker {margin-block-end:calc(var(--space-40) - var(--space-24))}
+body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - var(--space-24))}
+@media (max-width:760px) {.cover-kicker {gap:var(--space-16);font-size:var(--size-control)}}
 /* The key point pattern (story-key-points.css): a 12px icon column, an 8px gap, then the quote and its attribution. */
 figure.story-quote {
 	display: grid;
@@ -2159,10 +2153,13 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 .fd-state-demo :is(.fd-state-buttons,label,form div) {display:flex;align-items:center;gap:var(--space-8)}
 .fd-state-demo .fd-state-buttons {flex-wrap:wrap;gap:var(--space-8) var(--space-20)}
 .fd-state-buttons label {cursor:pointer;min-height:var(--target-theme)}
-.fd-state-buttons input {outline:var(--stroke-rule) solid var(--sample-ui-stroke);outline-offset:0;border-radius:var(--radius-mark);width:16px;height:16px;margin:0;cursor:pointer}
+.fd-state-buttons input {appearance:none;display:grid;place-content:center;flex:none;width:16px;height:16px;margin:0;border:var(--stroke-rule) solid var(--sample-ui-stroke);border-radius:var(--radius-mark);background:var(--paper);cursor:pointer}
+.fd-state-buttons input:is(:checked,:indeterminate) {background:var(--sample-ill-accent);border-color:var(--sample-ill-accent)}
+.fd-state-buttons input:checked::before {content:"";width:10px;height:10px;background:var(--sample-ill-accent-ink);clip-path:polygon(14% 44%,0 65%,40% 100%,100% 22%,84% 6%,40% 70%)}
+.fd-state-buttons input:indeterminate::before {content:"";width:8px;height:2px;border-radius:var(--radius-hairline);background:var(--sample-ill-accent-ink)}
 .fd-state-demo button {min-height:var(--target-theme);border-radius:var(--radius-tooltip);padding:0 var(--space-12);background:var(--paper);color:var(--sample-ui-ink);border:var(--stroke-rule) solid var(--sample-ui-border)}
 .fd-state-demo [data-pin] {min-width:112px}
-.fd-state-buttons input:focus-visible {outline:var(--stroke-focus) solid var(--sample-focus-ring);outline-offset:var(--space-4)}
+.fd .fd-state-buttons input:focus-visible {outline:none;box-shadow:0 0 0 var(--stroke-rule) var(--paper),0 0 0 calc(var(--stroke-rule) + var(--stroke-focus)) var(--sample-focus-ring)}
 .fd-state-demo [data-clear] {margin-inline-start:auto}
 .fd-state-demo form {margin-top:var(--space-12);padding-top:var(--space-12);border-top:var(--stroke-rule) solid var(--sample-ui-border)}
 .fd-state-demo form label {font:var(--type-preview-title);margin-bottom:var(--space-6)}
@@ -2182,11 +2179,13 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 #fd-states ::selection {background:var(--sample-ui-selection);color:var(--ink)}
 .fd-state-group {margin:var(--space-28) 0}
 .fd-state-group h2 {font:var(--type-gallery-section);margin:0 0 var(--space-8)}
-.fd-state-group ul {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr));gap:var(--space-20) var(--space-14);padding:0;margin:0}
-.fd-state-group li {display:flex;flex-direction:column;min-width:0;align-items:flex-start;gap:var(--space-4)}
-.fd-state-group [data-sample] {display:inline-flex;align-items:center;justify-content:center;gap:var(--space-6);font:var(--weight-medium) var(--size-label)/var(--line-18) var(--font-body);min-height:40px;width:100%;border-radius:var(--radius-tooltip);box-shadow:inset 0 0 0 var(--stroke-rule) var(--sample-ui-border)}
-.fd-state-group code {font:var(--type-code-header);margin-top:var(--space-4);overflow-wrap:anywhere;color:var(--sample-ui-strong)}
-.fd-state-group small {font:var(--size-label)/var(--leading-body) var(--font-body);color:var(--muted-text)}
+.fd-state-group table {width:100%;table-layout:fixed;border-collapse:collapse}
+.fd-state-group thead th {font:var(--size-small)/var(--line-18) var(--font-mono);color:var(--muted-text);text-align:left;padding:0 var(--space-12) var(--space-8) 0;border-bottom:var(--stroke-rule) solid var(--rule)}
+.fd-state-group thead th:first-child {width:168px}
+.fd-state-group thead th:nth-child(2) {width:34%}
+.fd-state-group :is(tbody th,td) {text-align:left;vertical-align:middle;padding:var(--space-8) var(--space-12) var(--space-8) 0;border-bottom:var(--stroke-rule) solid var(--rule);font:var(--size-label)/var(--leading-body) var(--font-body);color:var(--muted-text);min-width:0}
+.fd-state-group [data-sample] {display:flex;align-items:center;justify-content:center;font:var(--weight-medium) var(--size-label)/var(--line-18) var(--font-body);min-height:36px;border-radius:var(--radius-tooltip);box-shadow:inset 0 0 0 var(--stroke-rule) var(--sample-ui-border)}
+.fd-state-group code {font:var(--type-code-header);overflow-wrap:anywhere;color:var(--sample-ui-strong)}
 .fd-state-group [data-sample=Focused] {outline:var(--stroke-focus) solid var(--sample-focus-ring);outline-offset:var(--space-2)}
 .fd-state-group [data-sample="Focus within"] {box-shadow:inset 0 0 0 var(--stroke-rule) var(--sample-focus-ring)}
 .fd-state-group [data-sample="Drop target"] {border:var(--stroke-rule) dashed var(--sample-drop-target)}
@@ -2205,7 +2204,10 @@ svg[data-vpk-iso].vpk-iso-assembling :is([data-vpk-iso-label-for], [data-vpk-iso
 	.fd-state-demo .fd-state-buttons {gap:var(--space-8) var(--space-12)}
 	.fd-state-demo form div {flex-direction:column;align-items:stretch}
 	.fd-state-demo form input {width:100%}
-	.fd-state-group ul {grid-template-columns:repeat(2,minmax(0,1fr))}
+	.fd-state-group thead {display:none}
+	.fd-state-group tr {display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;column-gap:var(--space-12);border-bottom:var(--stroke-rule) solid var(--rule);padding:var(--space-8) 0}
+	.fd-state-group :is(tbody th,td) {border-bottom:0;padding:0}
+	.fd-state-group td:nth-child(3) {grid-column:1 / -1;padding-top:var(--space-6)}
 }
 
 
@@ -2259,21 +2261,6 @@ a {
 	margin: 0 auto;
 	padding-inline: var(--space-24);
 	position: relative;
-}
-
-.module-index .cover-kicker {
-	margin-bottom: var(--space-40);
-}
-
-.module-index .cover-kicker a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.module-index .cover-kicker a:focus-visible {
-	border-radius: var(--radius-edge);
-	outline: var(--stroke-focus) solid var(--neutral-focus);
-	outline-offset: var(--space-4);
 }
 
 body:not([data-vpk-layout]) > .vpk-theme-toggle {
@@ -2390,39 +2377,39 @@ main.gallery-landing {
 				<button type="submit">Check title</button></div>
 			<output id="fd-result" for="fd-title" aria-live="polite">Try a short title, then correct it.</output>
 		</form>
-	</div><section class="fd-state-group"><h2>Interaction</h2><ul><li><span data-sample="Default" style="background:var(--sample-ui-rest);color:var(--sample-ui-ink)">Default</span>
-				<code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code><small>A quiet surface keeps the label prominent.</small></li><li><span data-sample="Hover" style="background:var(--sample-ui-hover);color:var(--sample-ui-strong)">Hover</span>
-				<code data-orange="--ui-hover" data-neutral="--neutral-hover">--ui-hover</code><small>Use on precise pointers. Keep the target still.</small></li><li><span data-sample="Pressed" style="background:var(--sample-ui-pressed);color:var(--sample-ui-strong)">Pressed</span>
-				<code data-orange="--ui-pressed" data-neutral="--neutral-pressed">--ui-pressed</code><small>Hold only while the pointer or key is down.</small></li><li><span data-sample="Focused" style="background:var(--sample-paper);color:var(--sample-ui-ink)">Focused</span>
-				<code data-orange="--paper" data-neutral="--paper">--paper</code><small>Draw a two-pixel focus ring with a clear gap.</small></li><li><span data-sample="Focus within" style="background:var(--sample-ui-rest);color:var(--sample-ui-ink)">Focus within</span>
-				<code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code><small>Highlight the group while a child has focus.</small></li><li><span data-sample="Visited" style="background:var(--sample-paper);color:var(--sample-ui-visited)">Visited</span>
-				<code data-orange="--paper" data-neutral="--paper">--paper</code><small>Change link text only. Keep the underline.</small></li><li><span data-sample="Disabled" style="background:var(--sample-ui-disabled);color:var(--sample-ui-disabled-ink)">Disabled</span>
-				<code data-orange="--ui-disabled" data-neutral="--neutral-disabled">--ui-disabled</code><small>Block activation and suppress hover and press.</small></li></ul></section><section class="fd-state-group"><h2>Selection</h2><ul><li><span data-sample="Preview" style="background:var(--sample-ui-preview);color:var(--sample-ui-strong)"><b aria-hidden="true">◌</b>Preview</span>
-				<code data-orange="--ui-preview" data-neutral="--neutral-preview">--ui-preview</code><small>Temporary selection, sometimes called pseudo-select. Keep the current choice until confirmed.</small></li><li><span data-sample="Selected" style="background:var(--sample-ill-accent);color:var(--sample-ill-accent-ink)"><b aria-hidden="true">✓</b>Selected</span>
-				<code data-orange="--ill-accent" data-neutral="--neutral-solid">--ill-accent</code><small>Keep the fill and check mark after release.</small></li><li><span data-sample="Selected hover" style="background:var(--sample-ui-selected-hover);color:var(--sample-ill-accent-ink)">Selected hover</span>
-				<code data-orange="--ui-selected-hover" data-neutral="--neutral-selected-hover">--ui-selected-hover</code><small>Keep selection visible while pointing.</small></li><li><span data-sample="Selected press" style="background:var(--sample-ui-selected-pressed);color:var(--sample-ill-accent-ink)">Selected press</span>
-				<code data-orange="--ui-selected-pressed" data-neutral="--neutral-selected-pressed">--ui-selected-pressed</code><small>Shift the selected surface while pressing.</small></li><li><span data-sample="Current" style="background:var(--sample-selected);color:var(--sample-ui-strong)"><b aria-hidden="true">●</b>Current</span>
-				<code data-orange="--selected" data-neutral="--neutral-selected">--selected</code><small>Mark the current page or chapter with a persistent indicator.</small></li><li><span data-sample="Expanded" style="background:var(--sample-selected);color:var(--sample-ui-strong)"><b aria-hidden="true">⌄</b>Expanded</span>
-				<code data-orange="--selected" data-neutral="--neutral-selected">--selected</code><small>Pair the open state with the visible panel.</small></li><li><span data-sample="Checked" style="background:var(--sample-ill-accent);color:var(--sample-ill-accent-ink)"><b aria-hidden="true">✓</b>Checked</span>
-				<code data-orange="--ill-accent" data-neutral="--neutral-solid">--ill-accent</code><small>Show a tick or a radio dot.</small></li><li><span data-sample="Mixed" style="background:var(--sample-ill-accent);color:var(--sample-ill-accent-ink)"><b aria-hidden="true">−</b>Mixed</span>
-				<code data-orange="--ill-accent" data-neutral="--neutral-solid">--ill-accent</code><small>Use a dash when only some items are checked.</small></li><li><span data-sample="Initial choice" style="background:var(--sample-selected);color:var(--sample-ui-strong)">Initial choice</span>
-				<code data-orange="--selected" data-neutral="--neutral-selected">--selected</code><small>Identify the initial form option independently of its current value.</small></li><li><span data-sample="Text selection" style="background:var(--sample-ui-selection);color:var(--sample-ink)">Text selection</span>
-				<code data-orange="--ui-selection" data-neutral="--neutral-selection">--ui-selection</code><small>Keep selected text legible, including in code.</small></li><li><span data-sample="Dragging" style="background:var(--sample-ui-lift);color:var(--sample-ui-ink)"><b aria-hidden="true">↕</b>Dragging</span>
-				<code data-orange="--ui-lift" data-neutral="--neutral-lift">--ui-lift</code><small>Lift the carried row above its siblings.</small></li><li><span data-sample="Drop target" style="background:var(--sample-ui-preview);color:var(--sample-ui-strong)">Drop target</span>
-				<code data-orange="--ui-preview" data-neutral="--neutral-preview">--ui-preview</code><small>Outline the destination with a dashed edge.</small></li></ul></section><section class="fd-state-group"><h2>Fields</h2><ul><li><span data-sample="Editable" style="background:var(--sample-paper);color:var(--sample-ui-ink)">Editable</span>
-				<code data-orange="--paper" data-neutral="--paper">--paper</code><small>Use a distinct border and a visible caret.</small></li><li><span data-sample="Read-only" style="background:var(--sample-ui-rest);color:var(--sample-ui-muted)">Read-only</span>
-				<code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code><small>Allow reading and copying. Prevent edits.</small></li><li><span data-sample="Required" style="background:var(--sample-paper);color:var(--sample-ui-strong)"><b aria-hidden="true">*</b>Required</span>
-				<code data-orange="--paper" data-neutral="--paper">--paper</code><small>Include the word required in the label.</small></li><li><span data-sample="Optional" style="background:var(--sample-paper);color:var(--sample-ui-muted)">Optional</span>
-				<code data-orange="--paper" data-neutral="--paper">--paper</code><small>Keep optional fields unmarked or label them optional.</small></li><li><span data-sample="Placeholder" style="background:var(--sample-paper);color:var(--sample-ui-muted)">Placeholder</span>
-				<code data-orange="--paper" data-neutral="--paper">--paper</code><small>Show a hint below a persistent label.</small></li><li><span data-sample="Valid" style="background:var(--sample-success-tint);color:var(--sample-success)"><b aria-hidden="true">✓</b>Valid</span>
-				<code data-orange="--success-tint" data-neutral="--neutral-success-tint">--success-tint</code><small>Show a tick and a confirmation after input.</small></li><li><span data-sample="Invalid" style="background:var(--sample-danger-tint);color:var(--sample-danger)"><b aria-hidden="true">!</b>Invalid</span>
-				<code data-orange="--danger-tint" data-neutral="--neutral-danger-tint">--danger-tint</code><small>Name the issue and explain how to fix it.</small></li></ul></section><section class="fd-state-group"><h2>System</h2><ul><li><span data-sample="Loading" style="background:var(--sample-ui-rest);color:var(--sample-ui-strong)"><b aria-hidden="true">…</b>Loading</span>
-				<code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code><small>Keep the label and announce progress.</small></li><li><span data-sample="Empty" style="background:var(--sample-ui-rest);color:var(--sample-ui-muted)"><b aria-hidden="true">∅</b>Empty</span>
-				<code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code><small>Explain what is missing and offer a next step.</small></li><li><span data-sample="Info" style="background:var(--sample-info-tint);color:var(--sample-info)"><b aria-hidden="true">ⓘ</b>Info</span>
-				<code data-orange="--info-tint" data-neutral="--neutral-info-tint">--info-tint</code><small>Pair an information icon with context.</small></li><li><span data-sample="Success" style="background:var(--sample-success-tint);color:var(--sample-success)"><b aria-hidden="true">✓</b>Success</span>
-				<code data-orange="--success-tint" data-neutral="--neutral-success-tint">--success-tint</code><small>Confirm the completed action with a tick.</small></li><li><span data-sample="Warning" style="background:var(--sample-warning-tint);color:var(--sample-warning)"><b aria-hidden="true">⚠</b>Warning</span>
-				<code data-orange="--warning-tint" data-neutral="--neutral-warning-tint">--warning-tint</code><small>Explain the consequence before continuing.</small></li><li><span data-sample="Error" style="background:var(--sample-danger-tint);color:var(--sample-danger)"><b aria-hidden="true">!</b>Error</span>
-				<code data-orange="--danger-tint" data-neutral="--neutral-danger-tint">--danger-tint</code><small>Use an alert icon, a reason and a recovery action.</small></li></ul></section><details class="fd-details" data-palette-table="orange"><summary>Orange accent states<span>32</span></summary>
+	</div><section class="fd-state-group" aria-labelledby="fd-state-interaction"><h2 id="fd-state-interaction">Interaction</h2><table aria-labelledby="fd-state-interaction"><thead><tr><th scope="col">State</th><th scope="col">Surface</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><span data-sample="Default" style="background:var(--sample-ui-rest);color:var(--sample-ui-ink)">Default</span></th>
+				<td><code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code></td><td>A quiet surface keeps the label prominent.</td></tr><tr><th scope="row"><span data-sample="Hover" style="background:var(--sample-ui-hover);color:var(--sample-ui-strong)">Hover</span></th>
+				<td><code data-orange="--ui-hover" data-neutral="--neutral-hover">--ui-hover</code></td><td>Use on precise pointers. Keep the target still.</td></tr><tr><th scope="row"><span data-sample="Pressed" style="background:var(--sample-ui-pressed);color:var(--sample-ui-strong)">Pressed</span></th>
+				<td><code data-orange="--ui-pressed" data-neutral="--neutral-pressed">--ui-pressed</code></td><td>Hold only while the pointer or key is down.</td></tr><tr><th scope="row"><span data-sample="Focused" style="background:var(--sample-paper);color:var(--sample-ui-ink)">Focused</span></th>
+				<td><code data-orange="--paper" data-neutral="--paper">--paper</code></td><td>Draw a two-pixel focus ring with a clear gap.</td></tr><tr><th scope="row"><span data-sample="Focus within" style="background:var(--sample-ui-rest);color:var(--sample-ui-ink)">Focus within</span></th>
+				<td><code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code></td><td>Highlight the group while a child has focus.</td></tr><tr><th scope="row"><span data-sample="Visited" style="background:var(--sample-paper);color:var(--sample-ui-visited)">Visited</span></th>
+				<td><code data-orange="--paper" data-neutral="--paper">--paper</code></td><td>Change link text only. Keep the underline.</td></tr><tr><th scope="row"><span data-sample="Disabled" style="background:var(--sample-ui-disabled);color:var(--sample-ui-disabled-ink)">Disabled</span></th>
+				<td><code data-orange="--ui-disabled" data-neutral="--neutral-disabled">--ui-disabled</code></td><td>Block activation and suppress hover and press.</td></tr></tbody></table></section><section class="fd-state-group" aria-labelledby="fd-state-selection"><h2 id="fd-state-selection">Selection</h2><table aria-labelledby="fd-state-selection"><thead><tr><th scope="col">State</th><th scope="col">Surface</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><span data-sample="Preview" style="background:var(--sample-ui-preview);color:var(--sample-ui-strong)">Preview</span></th>
+				<td><code data-orange="--ui-preview" data-neutral="--neutral-preview">--ui-preview</code></td><td>Temporary selection, sometimes called pseudo-select. Keep the current choice until confirmed.</td></tr><tr><th scope="row"><span data-sample="Selected" style="background:var(--sample-ill-accent);color:var(--sample-ill-accent-ink)">Selected</span></th>
+				<td><code data-orange="--ill-accent" data-neutral="--neutral-solid">--ill-accent</code></td><td>Keep the fill and check mark after release.</td></tr><tr><th scope="row"><span data-sample="Selected hover" style="background:var(--sample-ui-selected-hover);color:var(--sample-ill-accent-ink)">Selected hover</span></th>
+				<td><code data-orange="--ui-selected-hover" data-neutral="--neutral-selected-hover">--ui-selected-hover</code></td><td>Keep selection visible while pointing.</td></tr><tr><th scope="row"><span data-sample="Selected press" style="background:var(--sample-ui-selected-pressed);color:var(--sample-ill-accent-ink)">Selected press</span></th>
+				<td><code data-orange="--ui-selected-pressed" data-neutral="--neutral-selected-pressed">--ui-selected-pressed</code></td><td>Shift the selected surface while pressing.</td></tr><tr><th scope="row"><span data-sample="Current" style="background:var(--sample-selected);color:var(--sample-ui-strong)">Current</span></th>
+				<td><code data-orange="--selected" data-neutral="--neutral-selected">--selected</code></td><td>Mark the current page or chapter with a persistent indicator.</td></tr><tr><th scope="row"><span data-sample="Expanded" style="background:var(--sample-selected);color:var(--sample-ui-strong)">Expanded</span></th>
+				<td><code data-orange="--selected" data-neutral="--neutral-selected">--selected</code></td><td>Pair the open state with the visible panel.</td></tr><tr><th scope="row"><span data-sample="Checked" style="background:var(--sample-ill-accent);color:var(--sample-ill-accent-ink)">Checked</span></th>
+				<td><code data-orange="--ill-accent" data-neutral="--neutral-solid">--ill-accent</code></td><td>Show a tick or a radio dot.</td></tr><tr><th scope="row"><span data-sample="Mixed" style="background:var(--sample-ill-accent);color:var(--sample-ill-accent-ink)">Mixed</span></th>
+				<td><code data-orange="--ill-accent" data-neutral="--neutral-solid">--ill-accent</code></td><td>Use a dash when only some items are checked.</td></tr><tr><th scope="row"><span data-sample="Initial choice" style="background:var(--sample-selected);color:var(--sample-ui-strong)">Initial choice</span></th>
+				<td><code data-orange="--selected" data-neutral="--neutral-selected">--selected</code></td><td>Identify the initial form option independently of its current value.</td></tr><tr><th scope="row"><span data-sample="Text selection" style="background:var(--sample-ui-selection);color:var(--sample-ink)">Text selection</span></th>
+				<td><code data-orange="--ui-selection" data-neutral="--neutral-selection">--ui-selection</code></td><td>Keep selected text legible, including in code.</td></tr><tr><th scope="row"><span data-sample="Dragging" style="background:var(--sample-ui-lift);color:var(--sample-ui-ink)">Dragging</span></th>
+				<td><code data-orange="--ui-lift" data-neutral="--neutral-lift">--ui-lift</code></td><td>Lift the carried row above its siblings.</td></tr><tr><th scope="row"><span data-sample="Drop target" style="background:var(--sample-ui-preview);color:var(--sample-ui-strong)">Drop target</span></th>
+				<td><code data-orange="--ui-preview" data-neutral="--neutral-preview">--ui-preview</code></td><td>Outline the destination with a dashed edge.</td></tr></tbody></table></section><section class="fd-state-group" aria-labelledby="fd-state-fields"><h2 id="fd-state-fields">Fields</h2><table aria-labelledby="fd-state-fields"><thead><tr><th scope="col">State</th><th scope="col">Surface</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><span data-sample="Editable" style="background:var(--sample-paper);color:var(--sample-ui-ink)">Editable</span></th>
+				<td><code data-orange="--paper" data-neutral="--paper">--paper</code></td><td>Use a distinct border and a visible caret.</td></tr><tr><th scope="row"><span data-sample="Read-only" style="background:var(--sample-ui-rest);color:var(--sample-ui-muted)">Read-only</span></th>
+				<td><code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code></td><td>Allow reading and copying. Prevent edits.</td></tr><tr><th scope="row"><span data-sample="Required" style="background:var(--sample-paper);color:var(--sample-ui-strong)">Required</span></th>
+				<td><code data-orange="--paper" data-neutral="--paper">--paper</code></td><td>Include the word required in the label.</td></tr><tr><th scope="row"><span data-sample="Optional" style="background:var(--sample-paper);color:var(--sample-ui-muted)">Optional</span></th>
+				<td><code data-orange="--paper" data-neutral="--paper">--paper</code></td><td>Keep optional fields unmarked or label them optional.</td></tr><tr><th scope="row"><span data-sample="Placeholder" style="background:var(--sample-paper);color:var(--sample-ui-muted)">Placeholder</span></th>
+				<td><code data-orange="--paper" data-neutral="--paper">--paper</code></td><td>Show a hint below a persistent label.</td></tr><tr><th scope="row"><span data-sample="Valid" style="background:var(--sample-success-tint);color:var(--sample-success)">Valid</span></th>
+				<td><code data-orange="--success-tint" data-neutral="--neutral-success-tint">--success-tint</code></td><td>Show a tick and a confirmation after input.</td></tr><tr><th scope="row"><span data-sample="Invalid" style="background:var(--sample-danger-tint);color:var(--sample-danger)">Invalid</span></th>
+				<td><code data-orange="--danger-tint" data-neutral="--neutral-danger-tint">--danger-tint</code></td><td>Name the issue and explain how to fix it.</td></tr></tbody></table></section><section class="fd-state-group" aria-labelledby="fd-state-system"><h2 id="fd-state-system">System</h2><table aria-labelledby="fd-state-system"><thead><tr><th scope="col">State</th><th scope="col">Surface</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><span data-sample="Loading" style="background:var(--sample-ui-rest);color:var(--sample-ui-strong)">Loading</span></th>
+				<td><code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code></td><td>Keep the label and announce progress.</td></tr><tr><th scope="row"><span data-sample="Empty" style="background:var(--sample-ui-rest);color:var(--sample-ui-muted)">Empty</span></th>
+				<td><code data-orange="--ui-rest" data-neutral="--neutral-rest">--ui-rest</code></td><td>Explain what is missing and offer a next step.</td></tr><tr><th scope="row"><span data-sample="Info" style="background:var(--sample-info-tint);color:var(--sample-info)">Info</span></th>
+				<td><code data-orange="--info-tint" data-neutral="--neutral-info-tint">--info-tint</code></td><td>Pair an information icon with context.</td></tr><tr><th scope="row"><span data-sample="Success" style="background:var(--sample-success-tint);color:var(--sample-success)">Success</span></th>
+				<td><code data-orange="--success-tint" data-neutral="--neutral-success-tint">--success-tint</code></td><td>Confirm the completed action with a tick.</td></tr><tr><th scope="row"><span data-sample="Warning" style="background:var(--sample-warning-tint);color:var(--sample-warning)">Warning</span></th>
+				<td><code data-orange="--warning-tint" data-neutral="--neutral-warning-tint">--warning-tint</code></td><td>Explain the consequence before continuing.</td></tr><tr><th scope="row"><span data-sample="Error" style="background:var(--sample-danger-tint);color:var(--sample-danger)">Error</span></th>
+				<td><code data-orange="--danger-tint" data-neutral="--neutral-danger-tint">--danger-tint</code></td><td>Use an alert icon, a reason and a recovery action.</td></tr></tbody></table></section><details class="fd-details" data-palette-table="orange"><summary>Orange accent states<span>32</span></summary>
 		<table aria-label="Orange accent states"><thead><tr><th scope="col">State</th><th scope="col">Selector</th><th scope="col">Surface</th><th scope="col">Foreground</th><th scope="col">Behavior</th></tr></thead>
 		<tbody><tr><th scope="row" data-column="State">Default</th><td data-column="Selector">:enabled</td><td data-column="Surface">--ui-rest</td><td data-column="Foreground">--ui-ink</td><td data-column="Behavior">A quiet surface keeps the label prominent.</td></tr><tr><th scope="row" data-column="State">Hover</th><td data-column="Selector">:hover</td><td data-column="Surface">--ui-hover</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Use on precise pointers. Keep the target still.</td></tr><tr><th scope="row" data-column="State">Pressed</th><td data-column="Selector">:active</td><td data-column="Surface">--ui-pressed</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Hold only while the pointer or key is down.</td></tr><tr><th scope="row" data-column="State">Focused</th><td data-column="Selector">:focus-visible</td><td data-column="Surface">--paper</td><td data-column="Foreground">--ui-ink</td><td data-column="Behavior">Draw a two-pixel focus ring with a clear gap.</td></tr><tr><th scope="row" data-column="State">Focus within</th><td data-column="Selector">:focus-within</td><td data-column="Surface">--ui-rest</td><td data-column="Foreground">--ui-ink</td><td data-column="Behavior">Highlight the group while a child has focus.</td></tr><tr><th scope="row" data-column="State">Visited</th><td data-column="Selector">:visited</td><td data-column="Surface">--paper</td><td data-column="Foreground">--ui-visited</td><td data-column="Behavior">Change link text only. Keep the underline.</td></tr><tr><th scope="row" data-column="State">Disabled</th><td data-column="Selector">:disabled, [aria-disabled="true"]</td><td data-column="Surface">--ui-disabled</td><td data-column="Foreground">--ui-disabled-ink</td><td data-column="Behavior">Block activation and suppress hover and press.</td></tr><tr><th scope="row" data-column="State">Preview</th><td data-column="Selector">[data-preview]</td><td data-column="Surface">--ui-preview</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Temporary selection, sometimes called pseudo-select. Keep the current choice until confirmed.</td></tr><tr><th scope="row" data-column="State">Selected</th><td data-column="Selector">[aria-selected="true"], [aria-pressed="true"]</td><td data-column="Surface">--ill-accent</td><td data-column="Foreground">--ill-accent-ink</td><td data-column="Behavior">Keep the fill and check mark after release.</td></tr><tr><th scope="row" data-column="State">Selected hover</th><td data-column="Selector">[aria-pressed="true"]:hover</td><td data-column="Surface">--ui-selected-hover</td><td data-column="Foreground">--ill-accent-ink</td><td data-column="Behavior">Keep selection visible while pointing.</td></tr><tr><th scope="row" data-column="State">Selected press</th><td data-column="Selector">[aria-pressed="true"]:active</td><td data-column="Surface">--ui-selected-pressed</td><td data-column="Foreground">--ill-accent-ink</td><td data-column="Behavior">Shift the selected surface while pressing.</td></tr><tr><th scope="row" data-column="State">Current</th><td data-column="Selector">[aria-current]</td><td data-column="Surface">--selected</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Mark the current page or chapter with a persistent indicator.</td></tr><tr><th scope="row" data-column="State">Expanded</th><td data-column="Selector">[aria-expanded="true"]</td><td data-column="Surface">--selected</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Pair the open state with the visible panel.</td></tr><tr><th scope="row" data-column="State">Checked</th><td data-column="Selector">:checked</td><td data-column="Surface">--ill-accent</td><td data-column="Foreground">--ill-accent-ink</td><td data-column="Behavior">Show a tick or a radio dot.</td></tr><tr><th scope="row" data-column="State">Mixed</th><td data-column="Selector">:indeterminate, [aria-checked="mixed"]</td><td data-column="Surface">--ill-accent</td><td data-column="Foreground">--ill-accent-ink</td><td data-column="Behavior">Use a dash when only some items are checked.</td></tr><tr><th scope="row" data-column="State">Initial choice</th><td data-column="Selector">:default</td><td data-column="Surface">--selected</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Identify the initial form option independently of its current value.</td></tr><tr><th scope="row" data-column="State">Text selection</th><td data-column="Selector">::selection</td><td data-column="Surface">--ui-selection</td><td data-column="Foreground">--ink</td><td data-column="Behavior">Keep selected text legible, including in code.</td></tr><tr><th scope="row" data-column="State">Dragging</th><td data-column="Selector">[data-dragging]</td><td data-column="Surface">--ui-lift</td><td data-column="Foreground">--ui-ink</td><td data-column="Behavior">Lift the carried row above its siblings.</td></tr><tr><th scope="row" data-column="State">Drop target</th><td data-column="Selector">[data-drop-target]</td><td data-column="Surface">--ui-preview</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Outline the destination with a dashed edge.</td></tr><tr><th scope="row" data-column="State">Editable</th><td data-column="Selector">:read-write</td><td data-column="Surface">--paper</td><td data-column="Foreground">--ui-ink</td><td data-column="Behavior">Use a distinct border and a visible caret.</td></tr><tr><th scope="row" data-column="State">Read-only</th><td data-column="Selector">:read-only</td><td data-column="Surface">--ui-rest</td><td data-column="Foreground">--ui-muted</td><td data-column="Behavior">Allow reading and copying. Prevent edits.</td></tr><tr><th scope="row" data-column="State">Required</th><td data-column="Selector">:required</td><td data-column="Surface">--paper</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Include the word required in the label.</td></tr><tr><th scope="row" data-column="State">Optional</th><td data-column="Selector">:optional</td><td data-column="Surface">--paper</td><td data-column="Foreground">--ui-muted</td><td data-column="Behavior">Keep optional fields unmarked or label them optional.</td></tr><tr><th scope="row" data-column="State">Placeholder</th><td data-column="Selector">:placeholder-shown</td><td data-column="Surface">--paper</td><td data-column="Foreground">--ui-muted</td><td data-column="Behavior">Show a hint below a persistent label.</td></tr><tr><th scope="row" data-column="State">Valid</th><td data-column="Selector">:user-valid</td><td data-column="Surface">--success-tint</td><td data-column="Foreground">--success</td><td data-column="Behavior">Show a tick and a confirmation after input.</td></tr><tr><th scope="row" data-column="State">Invalid</th><td data-column="Selector">:user-invalid, [aria-invalid="true"]</td><td data-column="Surface">--danger-tint</td><td data-column="Foreground">--danger</td><td data-column="Behavior">Name the issue and explain how to fix it.</td></tr><tr><th scope="row" data-column="State">Loading</th><td data-column="Selector">[aria-busy="true"]</td><td data-column="Surface">--ui-rest</td><td data-column="Foreground">--ui-strong</td><td data-column="Behavior">Keep the label and announce progress.</td></tr><tr><th scope="row" data-column="State">Empty</th><td data-column="Selector">[data-state="empty"]</td><td data-column="Surface">--ui-rest</td><td data-column="Foreground">--ui-muted</td><td data-column="Behavior">Explain what is missing and offer a next step.</td></tr><tr><th scope="row" data-column="State">Info</th><td data-column="Selector">[data-state="info"]</td><td data-column="Surface">--info-tint</td><td data-column="Foreground">--info</td><td data-column="Behavior">Pair an information icon with context.</td></tr><tr><th scope="row" data-column="State">Success</th><td data-column="Selector">[data-state="success"]</td><td data-column="Surface">--success-tint</td><td data-column="Foreground">--success</td><td data-column="Behavior">Confirm the completed action with a tick.</td></tr><tr><th scope="row" data-column="State">Warning</th><td data-column="Selector">[data-state="warning"]</td><td data-column="Surface">--warning-tint</td><td data-column="Foreground">--warning</td><td data-column="Behavior">Explain the consequence before continuing.</td></tr><tr><th scope="row" data-column="State">Error</th><td data-column="Selector">[data-state="error"]</td><td data-column="Surface">--danger-tint</td><td data-column="Foreground">--danger</td><td data-column="Behavior">Use an alert icon, a reason and a recovery action.</td></tr></tbody></table>
 	</details><details class="fd-details" data-palette-table="neutral" hidden><summary>Neutral grey states<span>32</span></summary>

@@ -5,6 +5,7 @@
  */
 
 import fs from "node:fs";
+import { KICKER_CSS } from "./gallery-kicker.mjs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { story as pageReadPath } from "../assets/examples/page-read-path/content.mjs";
@@ -300,6 +301,7 @@ ${buildFaviconLinkBlock()}
 ${buildSharedCssBlock()}
 ${fs.readFileSync(new URL("./foundation-gallery.css", import.meta.url), "utf8")}
 ${(foundations ? ["./gallery-cover.css"] : ["./story/story-timeline.css", "./gallery-cover.css"]).map(file => fs.readFileSync(new URL(file, import.meta.url), "utf8")).join("\n")}
+${KICKER_CSS}
 ${foundations ? [buildQuotationCssBlock(), CODE_BLOCK_CSS, ISO_CSS, paletteStyles(), fs.readFileSync(new URL("./foundation-specimens.css", import.meta.url), "utf8")].join("\n") : ""}
 
 *,
@@ -352,21 +354,6 @@ a {
 	margin: 0 auto;
 	padding-inline: var(--space-24);
 	position: relative;
-}
-
-.module-index .cover-kicker {
-	margin-bottom: var(--space-40);
-}
-
-.module-index .cover-kicker a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.module-index .cover-kicker a:focus-visible {
-	border-radius: var(--radius-edge);
-	outline: var(--stroke-focus) solid var(--neutral-focus);
-	outline-offset: var(--space-4);
 }
 
 body:not([data-vpk-layout]) > .vpk-theme-toggle {

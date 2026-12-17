@@ -423,6 +423,8 @@ for (const slug of EXAMPLES) {
 				try {
 					await touch.goto(exampleUrl(slug));
 					await touch.waitForFunction(() => window.__vpkStory && window.__vpkStoryPlayer && document.querySelector('#story-player-controls')?.dataset.mounted);
+					// Past the opening cover to the first chapter, where the figure is on screen.
+					await selectAndSettle(touch, 0);
 					await settleLive(touch);
 					// The largest mark: at 390 px the stage draws the chart small, and a finger lands on the biggest target surely.
 					const aim = (await reachablePoints(touch)).filter(point => !point.focal).sort((a, b) => b.area - a.area)[0];
