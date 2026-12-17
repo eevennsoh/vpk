@@ -839,6 +839,12 @@ body[data-vpk-layout="diagram"] .chart-figure > svg {
 	width: 100%;
 }
 
+/* The caption reads as body copy under the chart: start-aligned at the chart's left edge, never centred with the cover header. */
+body[data-vpk-layout="diagram"] .chart-figure > figcaption {
+	align-self: flex-start;
+	text-align: start;
+}
+
 body[data-vpk-layout="diagram"] .source-label {
 	font: var(--type-diagram-source);
 	color: var(--muted-text);
@@ -1695,10 +1701,32 @@ svg[data-vpk-illustration] {
 [data-theme="dark"] [data-vpk-engine="hairline"] [data-vpk-hairline] > svg :is(.hi, .hi + [data-hl-faces] > *):is([data-hl-side="r"], [data-hl-tone="r"]) { fill: color-mix(in srgb, var(--ill-accent) 70%, var(--surface-raised)); }
 :where([data-hairline]){display:block;position:relative;aspect-ratio:5/4;touch-action:pan-y;user-select:none;-webkit-user-select:none;--hl-sw:var(--hairline-stroke);--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where(.dark,[data-theme="dark"]) :where([data-hairline]){--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where([data-hairline][data-hairline-theme="light"]){--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where([data-hairline][data-hairline-theme="dark"]){--hl-plate:var(--hairline-plate);--hl-hi:var(--hairline-hi);--hl-edge:var(--hairline-edge);--hl-mid:var(--hairline-mid);--hl-lo:var(--hairline-lo);}:where([data-hairline]:focus-visible){outline:var(--stroke-connector) solid var(--hl-hi);outline-offset:2px}:where([data-hairline]>svg){position:absolute;inset:0;width:100%;height:100%;display:block}:where([data-hairline]>[data-hairline-live]){position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}:where([data-hairline]>svg) :where(path,polygon,ellipse,line){fill:var(--hl-plate);stroke:var(--hl-mid);stroke-width:var(--hl-sw);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;transition:stroke var(--hairline-transition)}:where([data-hairline]>svg) :where(.nf){fill:none}:where([data-hairline]>svg) :where(.fo){stroke:none}:where([data-hairline]>svg) :where(.sil){stroke:var(--hl-edge)}:where([data-hairline]>svg) :where(.hi){stroke:var(--hl-hi)}:where([data-hairline]>svg) :where(.lo){stroke:var(--hl-lo)}:where([data-hairline]>svg) :where(.dash){stroke-dasharray:1 3}:where([data-hairline]>svg) :where(.dot){stroke:none;fill:var(--hl-hi);transition:fill var(--hairline-transition)}:where([data-hairline]>svg) :where(.dot.m){fill:var(--hl-edge)}:where([data-hairline]>svg) :where(.dot.off){fill:var(--hl-lo)}:where([data-hairline]>svg) :where(.ghost path){fill:none;stroke:var(--hl-mid)}
 </style>
+<!-- vpk-gallery-header-css:start --><style data-vpk-gallery-header>
+.cover-kicker {display:flex;align-items:center;gap:var(--space-24);inline-size:100%;margin:0 0 var(--space-40);color:var(--ink);font:var(--type-index-heading);letter-spacing:0;text-transform:none}
+.cover-kicker::before,.cover-kicker::after {content:"";display:block;flex:1;block-size:var(--stroke-rule);background:var(--rule)}
+.cover-kicker a,.cover-kicker a:visited {color:inherit;text-decoration:none}
+.cover-kicker a:hover {color:var(--ui-strong)}
+.cover-kicker a:focus-visible {border-radius:var(--radius-edge);outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+/* Under the kicker the page opens like the story cover: the eyebrow as the accent pill, then the title and summary, all centred. */
+body .cover-kicker + p.eyebrow {display:block;inline-size:fit-content;max-inline-size:100%;margin:0 0 var(--space-12);padding:var(--space-4) var(--space-12);border-radius:var(--radius-round);background:var(--accent-soft);color:var(--ui-strong);font:var(--weight-medium) var(--size-control)/var(--line-20) var(--font-body);letter-spacing:normal;text-align:center;text-transform:none}
+body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 {max-inline-size:720px;color:var(--headline);font:var(--type-cover-title);letter-spacing:var(--tracking-cover);text-align:center;text-wrap:balance}
+body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 + p.summary {max-inline-size:560px;text-align:center;text-wrap:pretty}
+body :is(.cover-kicker + p.eyebrow,.cover-kicker + h1,.cover-kicker + p.eyebrow + h1,.cover-kicker + p.eyebrow + h1 + p.summary,.cover-kicker + h1 + p.summary) {margin-inline:auto;justify-self:center}
+/* In a grid page (main > kicker, eyebrow, h1 with its 24px row gap) the header keeps the same 40px and 12px steps. */
+main > .cover-kicker {margin-block-end:calc(var(--space-40) - var(--space-24))}
+body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - var(--space-24))}
+@media (max-width:760px) {.cover-kicker {gap:var(--space-16);font-size:var(--size-control)} body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 {font-size:var(--size-cover);line-height:var(--line-48)}}
+:is(p.eyebrow,.story-cover-label):has(> .gallery-back) {position:relative;max-inline-size:calc(100% - 2 * (var(--line-20) + 2 * var(--space-4) + var(--space-8)))}
+.gallery-back {position:absolute;inset-inline-end:calc(100% + var(--space-8));inset-block-start:50%;translate:0 -50%;display:grid;place-items:center;inline-size:calc(var(--line-20) + 2 * var(--space-4));aspect-ratio:1;border-radius:var(--radius-round);box-shadow:inset 0 0 0 var(--stroke-rule) var(--rule);color:var(--ink);text-decoration:none}
+.gallery-back::before {content:"";inline-size:var(--space-8);aspect-ratio:1;border-inline-start:var(--stroke-connector) solid currentColor;border-block-end:var(--stroke-connector) solid currentColor;rotate:45deg;translate:calc(var(--stroke-connector)) 0}
+.gallery-back:hover {background:var(--ui-hover)}
+.gallery-back:focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
+</style><!-- vpk-gallery-header-css:end -->
 </head>
 <body data-vpk-motion="document" data-vpk-docnav="true">
 <main>
-	<p class="eyebrow">technical illustration · hairline gallery</p>
+	<!-- vpk-gallery-header:start --><p class="cover-kicker"><a href="../../index.html">vpk-html</a></p><!-- vpk-gallery-header:end -->
+	<p class="eyebrow"><!-- vpk-gallery-back:start --><a class="gallery-back" href="../../index.html" aria-label="Back to the vpk-html gallery"></a><!-- vpk-gallery-back:end -->technical illustration · hairline gallery</p>
 	<h1>Hairline: Connectivity</h1>
 	<p class="summary">Lucas Marques's hairline figures, drawn by the vendored hairline engine (scripts/hairline) in the page's theme: the connectivity shelf. Each answers the pointer; the line under it reads out what it is doing.</p>
 	<section class="gallery-figure" aria-labelledby="gallery-hl-patch">

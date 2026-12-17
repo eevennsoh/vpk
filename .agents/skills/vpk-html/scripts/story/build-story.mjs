@@ -14,6 +14,8 @@ import { runRuntimePipeline } from '../runtime/pipeline.mjs';
 import { buildChartInteractionScriptBlock } from '../chart-runtime.mjs';
 import { assertFoundations, buildFaviconLinkBlock, buildQuotationCssBlock, buildSharedCssBlock } from '../shared.mjs';
 import { KEYCAP_CSS } from './story-keycaps.mjs';
+import { storyCoverModel } from './story-cover.mjs';
+import { BACK_CSS } from '../gallery-kicker.mjs';
 import { buildStepFigures, stepFiguresPlayer } from './story-figures.mjs';
 import { DOCUMENT_ICONS, MODE_ICONS, TIMELINE_ICONS, jsonIsland, renderStoryShell } from './story-shell.mjs';
 import { checkKeyPoints, checkPeople, prepareStep } from './templates.mjs';
@@ -87,6 +89,10 @@ ${CSS_MARKERS.end}
  * @param {string} [story.sourcesDetail] Optional metadata such as the recording duration.
  * @param {Array<{href: string, label?: string, detail?: string}>} [story.sources] More links under Sources, after the
  *        main one: each place the key points cite, such as a Slack thread. A step takes the same `sources` list.
+ * @param {true|{label?: string, back?: string, groups?: Array<{title: string, from: string}>}} [story.cover] The story cover
+ *        (story-cover.mjs): the kicker over a rule, the eyebrow's text after " / " (or `label`) as a chip, the title,
+ *        a still of each of the first four chapters' figures and a ruled chapter index, one group per `groups` entry
+ *        starting at the step whose id is `from`. Needs a player for the stills.
  * @param {string} [story.css]         Document CSS, after the kit’s tokens and before the layout CSS.
  * @param {Array<string|{attributes: string, code: string}>} [story.scripts] Extra runtime, after the kit’s.
  * @param {boolean} [story.audit]      Audit anatomy heroes; a failed audit throws and writes nothing.
@@ -122,14 +128,14 @@ async function writeStory({
 	output, title, description, eyebrow, steps, hero, heroLabel, player = null, videoFile,
 	controls = player ? PLAYER_CONTROLS : '', appearance = player ? VARIANT_CONTROLS : '',
 	sourcesHref = '', sourcesLabel, sourcesDetail, sources, suggestedSteps, updates, people, readingHint, skipLabel = 'Skip to the story', keywords = '', lang = 'en',
-	css = '', scripts = [], audit = true, prelude = [],
+	css = '', scripts = [], audit = true, prelude = [], cover,
 }) {
 	if (typeof hero !== 'string' || !hero.trim()) throw new Error('buildStory: hero markup is required');
 	const twitter = process.argv.slice(2).includes('--twitter');
 	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, sources, suggestedSteps, updates, people, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
 	const styles = `${CODE_BLOCK_CSS}${shell.includes('<kbd data-slot="kbd') ? '\n' + KEYCAP_CSS : ''}
 ${kitFile('story-player.css')}
-${css}
+${cover ? kitFile('story-cover.css') + '\n' : ''}${cover?.back ? BACK_CSS + '\n' : ''}${css}
 ${kitFile('story-layout.css')}
 ${kitFile('story-timeline.css')}
 ${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQuotationCssBlock() : ''}${/class="story-(?:key-points|mention)"/.test(shell) ? '\n' + kitFile('story-key-points.css') : ''}`;
@@ -147,6 +153,7 @@ ${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQu
 			script('data-vpk-video-view', kitFile('video-view.js')),
 		].join('')}<!-- story-player-runtime:end -->`);
 	}
+	if (cover) runtime.push(script('type="application/json" data-story-cover-model', jsonIsland(storyCoverModel(steps, cover))), script('data-story-cover', kitFile('story-cover.js')));
 	for (const extra of scripts) runtime.push(typeof extra === 'string' ? extra : script(extra.attributes, extra.code));
 
 	const staging = path.join(path.dirname(output), `.${path.basename(output, '.html')}.build.html`);

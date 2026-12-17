@@ -837,6 +837,12 @@ body[data-vpk-layout="diagram"] .chart-figure > svg {
 	width: 100%;
 }
 
+/* The caption reads as body copy under the chart: start-aligned at the chart's left edge, never centred with the cover header. */
+body[data-vpk-layout="diagram"] .chart-figure > figcaption {
+	align-self: flex-start;
+	text-align: start;
+}
+
 body[data-vpk-layout="diagram"] .source-label {
 	font: var(--type-diagram-source);
 	color: var(--muted-text);
@@ -1573,6 +1579,165 @@ figure.vpk-code > figcaption { margin: var(--space-10) 0 0; padding: 0; text-ali
 }
 @media print { #story-variant-controls { display: none !important; } }
 
+/* The story cover (story-cover.mjs): the Butter story's opening, as a kit option. */
+.story-cover {display:none;--story-cover-width:720px;--story-cover-gap:round(nearest, clamp(28px,8svh - 44px,56px), var(--space-2))}
+[data-vpk-story][data-story-mode="page"] .story-cover {
+	display:grid;
+	align-content:center;
+	min-height:calc(100svh - var(--story-top));
+	padding-block:round(nearest, clamp(var(--space-40),6svh,var(--space-80)), var(--space-2));
+}
+@media screen and (min-width:761px) {
+	.story-cover {
+		--story-cover-lane:calc(var(--story-dock-right) + var(--story-dock-width));
+		margin-inline-start:calc(var(--story-cover-lane) - var(--story-gutter));
+		margin-inline-end:calc(var(--story-cover-lane) - var(--story-dock-lane,calc(var(--story-gutter) + var(--story-dock-reserve))));
+	}
+}
+body[data-vpk-layout="story"] .story-cover .story-intro {
+	display:flex;
+	flex-direction:column;
+	align-items:center;
+	min-block-size:0;
+	max-inline-size:var(--story-cover-width);
+	inline-size:100%;
+	margin:0 auto;
+	padding:0;
+	text-align:center;
+}
+body[data-vpk-layout="story"] .story-cover .story-kicker {
+	display:flex;
+	align-items:center;
+	gap:var(--space-24);
+	inline-size:100%;
+	margin:0 0 var(--space-32);
+	color:var(--ink);
+	font:var(--type-index-heading);
+	letter-spacing:0;
+	text-transform:none;
+}
+.story-cover .story-kicker::before,.story-cover .story-kicker::after,.story-cover-group h2::after {content:"";display:block;block-size:var(--stroke-rule)}
+.story-cover .story-kicker::before,.story-cover .story-kicker::after {flex:1;background:var(--rule)}
+.story-cover-group h2::after {margin-block-start:var(--space-8);background:repeating-linear-gradient(to right,var(--subtlest-text) 0 var(--stroke-rule),transparent var(--stroke-rule) var(--space-6))}
+body[data-vpk-layout="story"] .story-cover .story-intro h1 {
+	margin:0;
+	font:var(--type-cover-title);
+	letter-spacing:var(--tracking-cover);
+	text-align:center;
+	text-wrap:balance;
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-cover .story-cover-label {
+	margin:0 0 var(--space-12);
+	padding:var(--space-4) var(--space-12);
+	border-radius:var(--radius-round);
+	background:var(--accent-soft);
+	color:var(--ui-strong);
+	font:var(--weight-medium) var(--size-control)/var(--line-20) var(--font-body);
+	text-align:center!important;
+}
+body[data-vpk-layout="story"] .story-cover .story-deck {
+	margin:0 auto;
+	max-inline-size:520px;
+	color:var(--body-text);
+	font:var(--type-cover-prose);
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-cover .story-deck {text-align:center!important;text-wrap:balance}
+.story-cover-overview {
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	gap:var(--story-cover-gap);
+	inline-size:100%;
+	max-inline-size:960px;
+	margin-inline:auto;
+}
+.story-cover-grid {
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	grid-auto-rows:1fr;
+	gap:var(--space-16);
+	inline-size:100%;
+	max-inline-size:var(--story-cover-width);
+	margin-inline:auto;
+}
+.story-cover-tile {display:grid;place-items:center;min-inline-size:0;border-radius:var(--radius-card);background:var(--story-preview-surface);padding:var(--space-12)}
+body[data-vpk-layout="story"] .story-cover-picture {display:block;inline-size:100%;block-size:clamp(110px,50svh - 310px,164px);padding:0;background:none;box-shadow:none;overflow:visible}
+.story-cover-index {
+	--story-cover-inset:var(--space-10);
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	column-gap:round(nearest, clamp(var(--space-32),60% - 416px,160px), var(--space-2));
+	min-inline-size:0;
+	font-family:var(--font-body);
+}
+[data-story-mode="page"] .story-cover-index {margin-block-start:round(nearest, clamp(var(--space-20),4svh - var(--space-12),var(--space-48)), var(--space-2))}
+.story-cover-group {display:block;min-inline-size:0}
+body[data-vpk-layout="story"] .story-cover-group h2 {
+	margin:0 var(--story-cover-inset) var(--space-4);
+	padding:0;
+	color:var(--muted-text);
+	font:var(--type-preview-title);
+	letter-spacing:normal;
+}
+body[data-vpk-layout="story"] .story-cover-link {
+	display:flex;
+	justify-content:space-between;
+	align-items:center;
+	gap:var(--space-12);
+	min-width:0;
+	min-block-size:32px;
+	padding:var(--space-6) var(--story-cover-inset);
+	border-radius:var(--radius-tag);
+	color:var(--index-ink);
+	font:var(--type-index-link);
+	letter-spacing:0;
+	text-align:start;
+	text-decoration:none;
+}
+@media(hover:hover) and (pointer:fine) {
+	.story-cover-link:hover {background:var(--neutral-hover)}
+}
+.story-cover-link:active {background:var(--neutral-pressed)}
+.story-cover-folio {font:var(--type-folio);color:inherit;white-space:nowrap;font-variant-numeric:tabular-nums}
+.story-cover-link:focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+@media(prefers-reduced-motion:reduce) {
+	.story-cover-index * {transition:none}
+}
+@media(min-width:1024px){
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="page"] .story-cover ~ .story-layout .story-step:first-of-type {padding-block-start:round(nearest, calc(40svh - var(--space-24)), var(--space-2));min-block-size:100svh}
+}
+@media screen and (min-width:761px) and (max-height:880px) {
+	[data-vpk-story][data-story-mode="page"] .story-cover {--story-cover-gap:24px;padding-block-start:var(--space-24)}
+	body[data-vpk-layout="story"] [data-story-mode="page"] .story-cover .story-kicker {margin-block-end:var(--space-20)}
+	body[data-vpk-layout="story"] [data-story-mode="page"] .story-cover .story-cover-label {margin-block-end:var(--space-8)}
+}
+@media(max-width:760px) {
+	.story-cover {--story-cover-gap:24px}
+	[data-vpk-story][data-story-mode="page"] .story-cover {padding:var(--space-32) 0 var(--space-40)}
+	body[data-vpk-layout="story"] .story-cover .story-kicker {gap:var(--space-16);margin-block-end:var(--space-32);font-size:var(--size-control)}
+	body[data-vpk-layout="story"] .story-cover .story-intro h1 {font-size:var(--size-cover);line-height:var(--line-48)}
+	body[data-vpk-layout="story"] .story-cover .story-deck {font-size:var(--size-base);line-height:var(--line-24);max-inline-size:400px}
+	.story-cover-grid {gap:var(--space-12)}
+	body[data-vpk-layout="story"] .story-cover-picture {block-size:clamp(108px,17svh,152px)}
+}
+@media(max-width:640px) {
+	.story-cover-index {grid-template-columns:minmax(0,1fr);gap:var(--space-24)}
+}
+@media(max-width:380px) {
+	.story-cover-grid {gap:var(--space-8)}
+}
+@media print {
+	body[data-vpk-layout="story"] .story-cover {display:block!important}
+	body[data-vpk-layout="story"] .story-cover .story-intro h1 {font-size:var(--size-title);line-height:var(--leading-hero)}
+	.story-cover-grid {display:none}
+	.story-cover-overview {display:block}
+	.story-cover-group {margin-block-end:var(--space-24)}
+}
+
+:is(p.eyebrow,.story-cover-label):has(> .gallery-back) {position:relative;max-inline-size:calc(100% - 2 * (var(--line-20) + 2 * var(--space-4) + var(--space-8)))}
+.gallery-back {position:absolute;inset-inline-end:calc(100% + var(--space-8));inset-block-start:50%;translate:0 -50%;display:grid;place-items:center;inline-size:calc(var(--line-20) + 2 * var(--space-4));aspect-ratio:1;border-radius:var(--radius-round);box-shadow:inset 0 0 0 var(--stroke-rule) var(--rule);color:var(--ink);text-decoration:none}
+.gallery-back::before {content:"";inline-size:var(--space-8);aspect-ratio:1;border-inline-start:var(--stroke-connector) solid currentColor;border-block-end:var(--stroke-connector) solid currentColor;rotate:45deg;translate:calc(var(--stroke-connector)) 0}
+.gallery-back:hover {background:var(--ui-hover)}
+.gallery-back:focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
 /* Step figures (story-figures.mjs): the 8:5 stage SVG fills the figure page like the anatomy hero’s stage; the drawings
    inside it are stills, and only the player’s blend changes their opacity. The one exception is the shown flat chart or
    diagram in the live stage (story-figure-points.js marks its layer data-story-live): it takes the pointer, and its marks
@@ -6654,5 +6819,97 @@ getFrameLoop(self);
 	if (document.readyState === 'complete') mountPreview();
 	else window.addEventListener('load', mountPreview, { once: true });
 })();
-</script><!-- story-player-runtime:end --></body>
+</script><!-- story-player-runtime:end -->
+<script type="application/json" data-story-cover-model>{"markup":"\u003cdiv class=\"story-cover-overview\">\n\u003cdiv class=\"story-cover-grid\" aria-hidden=\"true\">\u003cdiv class=\"story-cover-tile\">\u003cspan class=\"story-state-thumb story-cover-picture\" data-cover-tile=\"0\">\u003c/span>\u003c/div>\u003cdiv class=\"story-cover-tile\">\u003cspan class=\"story-state-thumb story-cover-picture\" data-cover-tile=\"1\">\u003c/span>\u003c/div>\u003cdiv class=\"story-cover-tile\">\u003cspan class=\"story-state-thumb story-cover-picture\" data-cover-tile=\"2\">\u003c/span>\u003c/div>\u003cdiv class=\"story-cover-tile\">\u003cspan class=\"story-state-thumb story-cover-picture\" data-cover-tile=\"3\">\u003c/span>\u003c/div>\u003c/div>\n\u003cnav class=\"story-cover-index\" aria-label=\"Chapters\">\u003csection class=\"story-cover-group\" aria-labelledby=\"story-cover-group-0\">\u003ch2 id=\"story-cover-group-0\">1. \u003cspan class=\"story-cover-group-label\">What automation does\u003c/span>\u003c/h2>\u003ca class=\"story-cover-link\" href=\"#resolution\" data-cover-index=\"0\">\u003cspan class=\"story-cover-title\">The assistant now resolves 82% of the contacts it handles\u003c/span>\u003cspan class=\"story-cover-folio\">1.1\u003c/span>\u003c/a>\u003ca class=\"story-cover-link\" href=\"#adoption\" data-cover-index=\"1\">\u003cspan class=\"story-cover-title\">Assistant use grew faster than every other support channel\u003c/span>\u003cspan class=\"story-cover-folio\">1.2\u003c/span>\u003c/a>\u003ca class=\"story-cover-link\" href=\"#volume\" data-cover-index=\"2\">\u003cspan class=\"story-cover-title\">Automations grew more than any other layer of assisted work\u003c/span>\u003cspan class=\"story-cover-folio\">1.3\u003c/span>\u003c/a>\u003ca class=\"story-cover-link\" href=\"#alerts\" data-cover-index=\"3\">\u003cspan class=\"story-cover-title\">Automated remediation closes 62 of every 100 alerts\u003c/span>\u003cspan class=\"story-cover-folio\">1.4\u003c/span>\u003c/a>\u003c/section>\u003csection class=\"story-cover-group\" aria-labelledby=\"story-cover-group-1\">\u003ch2 id=\"story-cover-group-1\">2. \u003cspan class=\"story-cover-group-label\">What people still own\u003c/span>\u003c/h2>\u003ca class=\"story-cover-link\" href=\"#handoffs\" data-cover-index=\"4\">\u003cspan class=\"story-cover-title\">What remains concentrates in support-to-engineering handoffs\u003c/span>\u003cspan class=\"story-cover-folio\">2.1\u003c/span>\u003c/a>\u003c/section>\u003c/nav>\u003c/div>","back":"\u003ca class=\"gallery-back\" href=\"../../../index.html\" aria-label=\"Back to the vpk-html gallery\">\u003c/a>"}</script>
+<script data-story-cover>(() => {
+	const model = JSON.parse(document.querySelector('script[data-story-cover-model]').textContent);
+	const root = document.querySelector('[data-vpk-story]');
+	const layout = document.querySelector('.story-layout');
+	const intro = document.querySelector('.story-intro');
+	if (!root || !layout || !intro) return;
+	intro.querySelector('.story-reading-hint')?.remove();
+	intro.querySelector('.story-start')?.remove();
+	const cover = document.createElement('div');
+	cover.className = 'story-cover';
+	cover.insertAdjacentHTML('beforeend', model.markup);
+	layout.before(cover);
+	cover.querySelector('.story-cover-overview').prepend(intro);
+	// "Project / Label": the project reads as the ruled kicker, the rest as the chip over the title.
+	const kicker = intro.querySelector('.story-kicker');
+	const [project, ...rest] = (kicker?.textContent ?? '').split(' / ');
+	if (kicker) {
+		const span = document.createElement('span');
+		span.textContent = project;
+		kicker.replaceChildren(span);
+	}
+	const title = intro.querySelector('h1');
+	const labelText = model.label ?? rest.join(' / ');
+	if (labelText || model.back) {
+		const label = document.createElement('p');
+		label.className = 'story-cover-label';
+		label.textContent = labelText;
+		if (model.back) label.insertAdjacentHTML('afterbegin', model.back);
+		title.before(label);
+	}
+	// The cover sets the title on two lines, breaking after its first sentence or comma.
+	const lines = /^(.+?[.,])\s+(\S.*)$/.exec(title.textContent);
+	if (lines) title.replaceChildren(document.createTextNode(lines[1] + ' '), document.createElement('br'), document.createTextNode(lines[2]));
+	const reference = intro.querySelector('.story-reference');
+	if (reference) {
+		const first = layout.querySelector('[data-story-step]');
+		const sources = first?.querySelector('.story-reference ul');
+		if (sources) {
+			sources.append(...reference.querySelectorAll('li'));
+			reference.remove();
+		} else first?.append(reference);
+	}
+	const deck = intro.querySelector('.story-deck');
+	if (deck) cover.querySelector('.story-cover-index').before(deck);
+	// The chapter grid takes the cover's groups as headings and its folios as numbers.
+	const picker = root.querySelector('#story-chapters .story-chapter-list');
+	if (picker) {
+		const chapters = picker.querySelectorAll('[data-story-jump]');
+		picker.querySelector('strong')?.remove();
+		for (const group of cover.querySelectorAll('.story-cover-group')) {
+			const heading = document.createElement('strong');
+			heading.textContent = group.querySelector('.story-cover-group-label').textContent;
+			const links = group.querySelectorAll('[data-cover-index]');
+			chapters[links[0].dataset.coverIndex]?.before(heading);
+			for (const link of links) {
+				const number = chapters[link.dataset.coverIndex]?.firstElementChild;
+				if (number) number.textContent = link.querySelector('.story-cover-folio').textContent;
+			}
+		}
+	}
+	cover.addEventListener('click', event => {
+		const link = event.target.closest('[data-cover-index]');
+		if (!link || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !window.__vpkStory) return;
+		event.preventDefault();
+		const index = Number(link.dataset.coverIndex);
+		const keyboard = event.detail === 0;
+		window.__vpkStory.select(index, { animate: !keyboard });
+		if (keyboard || root.dataset.storyMode === 'carousel') {
+			const heading = root.querySelectorAll('[data-story-step]')[index]?.querySelector('h2');
+			heading?.setAttribute('tabindex', '-1');
+			heading?.focus({ preventScroll: true });
+		}
+	});
+	// Each tile is a still of its chapter's figure, taken by the player once it runs.
+	const fill = () => {
+		const images = window.__vpkStoryPlayer?.snapshots?.('cover');
+		if (!images) return false;
+		for (const picture of cover.querySelectorAll('[data-cover-tile]')) {
+			const image = images[Number(picture.dataset.coverTile)];
+			// A still, not the stage: it gives up the live figure's hooks so only #story-hero answers to them.
+			if (image) {
+				image.removeAttribute('data-story-figures');
+				for (const point of image.querySelectorAll('[data-vpk-point]')) point.removeAttribute('data-vpk-point');
+				picture.replaceChildren(image);
+			}
+		}
+		return true;
+	};
+	if (!fill()) window.addEventListener('load', fill, { once: true });
+})();
+</script></body>
 </html>

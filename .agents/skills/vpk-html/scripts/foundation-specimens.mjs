@@ -144,7 +144,6 @@ export function paletteProfile() {
 
 export function mountTemplateGallery() {
 	const root = document.querySelector('.fd-templates');
-	const panel = root.closest('[role="tabpanel"]');
 	const view = root.querySelector('#fd-starter');
 	const choices = Array.from(root.querySelectorAll('[data-starter]'));
 	const loaded = new Map();
@@ -180,11 +179,12 @@ export function mountTemplateGallery() {
 		active.host.hidden = false;
 		active.handle?.scroll(true);
 	}
-	const sync = () => {
-		if (panel.hidden) hide();
-		else show(choices.find(item => item.getAttribute('aria-pressed') === 'true'));
-	};
-	new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+	const reveal = new IntersectionObserver(entries => {
+		if (!entries.some(entry => entry.isIntersecting)) return;
+		reveal.disconnect();
+		if (!active) show(choices.find(item => item.getAttribute('aria-pressed') === 'true'));
+	}, { rootMargin: '400px 0px' });
+	reveal.observe(root);
 	choices.forEach(button => button.addEventListener('click', () => show(button)));
 	view.addEventListener('click', async event => {
 		const button = event.target.closest('[data-starter-copy]');
@@ -215,5 +215,4 @@ export function mountTemplateGallery() {
 			status.textContent = 'Selected for manual copy';
 		}
 	});
-	sync();
 }

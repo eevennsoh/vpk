@@ -175,7 +175,7 @@ export async function refreshLibrary({ write = true, root = ROOT, steps = RUNTIM
 		const filePath = path.join(root, file);
 		const before = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
 		if (before === null) total++;
-		const html = buildIndexHtml({ foundations: file === "foundations.html" });
+		const html = await buildIndexHtml({ foundations: file === "foundations.html" });
 		const output = applyRuntimePipeline(html, { filePath, kind: "index", root, steps });
 		if (root === ROOT) assertFoundations(output, filePath);
 		if (output === before) continue;

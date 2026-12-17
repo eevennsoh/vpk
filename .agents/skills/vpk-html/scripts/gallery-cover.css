@@ -1,0 +1,226 @@
+/* The gallery landing's cover (gallery-cover.mjs), set to the Butter story cover's measures in design.md. */
+.gallery-cover {
+	--cover-width: 720px;
+	--cover-gap: round(nearest, clamp(28px, 8svh - 44px, 56px), var(--space-2));
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--cover-gap);
+	inline-size: 100%;
+	max-inline-size: 960px;
+	margin-inline: auto;
+	padding-block-start: round(nearest, clamp(var(--space-40), 6svh, var(--space-80)), var(--space-2));
+}
+.cover-intro {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	inline-size: 100%;
+	max-inline-size: var(--cover-width);
+	margin: 0 auto;
+	text-align: center;
+}
+.cover-intro .cover-kicker { margin-block-end: var(--space-32); }
+.cover-label {
+	margin: 0 0 var(--space-12);
+	padding: var(--space-4) var(--space-12);
+	border-radius: var(--radius-round);
+	background: var(--accent-soft);
+	color: var(--ui-strong);
+	font: var(--weight-medium) var(--size-control)/var(--line-20) var(--font-body);
+}
+.cover-title {
+	margin: 0;
+	color: var(--headline);
+	font: var(--type-cover-title);
+	letter-spacing: var(--tracking-cover);
+	text-wrap: balance;
+}
+.cover-deck {
+	margin: 0 auto;
+	max-inline-size: 520px;
+	color: var(--body-text);
+	font: var(--type-cover-prose);
+	text-align: center;
+	text-wrap: balance;
+}
+.cover-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
+	gap: var(--space-16);
+	inline-size: 100%;
+	max-inline-size: var(--cover-width);
+	margin-inline: auto;
+}
+.cover-tile {
+	display: grid;
+	place-items: center;
+	min-inline-size: 0;
+	padding: var(--space-12);
+	border-radius: var(--radius-card);
+	background: var(--story-preview-surface);
+}
+.cover-picture {
+	--face: var(--surface-raised);
+	--side: var(--ill-tone3);
+	--pen: var(--ill-line);
+	--rim: var(--ill-edge);
+	--mid-face: var(--ill-mid-face);
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+}
+[data-theme="dark"] .cover-picture {
+	--face: var(--ill-tone2);
+	--side: var(--ill-tone1);
+}
+.cover-picture svg {
+	display: block;
+	width: 100%;
+	height: clamp(110px, 50svh - 310px, 164px);
+	overflow: visible;
+}
+.cover-accent {
+	--face: var(--ill-accent);
+	--side: var(--ill-accent-side);
+	--pen: var(--ill-accent-ink);
+	--rim: var(--ill-accent-edge);
+	--mid-face: var(--ill-mid-accent);
+}
+.cover-side,
+.cover-shade-0,
+.cover-shade-1 { fill: var(--side); }
+.cover-shade-2,
+.cover-shade-3 { fill: var(--mid-face); }
+.cover-face { fill: var(--face); }
+.cover-picture :is(path, rect) {
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.cover-edge,
+.cover-branch,
+.cover-stroke {
+	fill: none;
+	stroke: var(--rim);
+	stroke-width: var(--stroke-fine);
+}
+.cover-stroke {
+	stroke: var(--pen);
+	stroke-width: var(--stroke-emphasis);
+}
+.cover-connect {
+	fill: none;
+	stroke: var(--ill-accent);
+	stroke-width: var(--stroke-emphasis);
+}
+.cover-rule {
+	fill: var(--pen);
+	fill-opacity: .36;
+}
+.cover-mark-fill { fill: var(--face); stroke: var(--rim); stroke-width: var(--stroke-fine); }
+.cover-index-group {
+	display: block;
+	min-inline-size: 0;
+}
+.cover-index-group h2 {
+	margin: 0 var(--cover-index-inset) var(--space-4);
+	color: var(--muted-text);
+	font: var(--type-preview-title);
+}
+.cover-index-link {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-12);
+	min-width: 0;
+	min-block-size: 32px;
+	padding: var(--space-6) var(--cover-index-inset);
+	border-radius: var(--radius-tag);
+	color: var(--index-ink);
+	font: var(--type-index-link);
+	text-decoration: none;
+}
+.cover-index-link[hidden] { display: none; }
+.cover-index-title { min-width: 0; }
+.cover-folio {
+	color: inherit;
+	font: var(--type-folio);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+	.cover-index-link:hover {
+		color: var(--index-ink);
+		background: var(--neutral-hover);
+	}
+}
+.cover-index-link:active { background: var(--neutral-pressed); }
+.cover-index-link:focus-visible {
+	outline: var(--stroke-focus) solid var(--neutral-focus);
+	outline-offset: var(--space-4);
+}
+@media (max-width: 760px) {
+	.cover-title { font-size: var(--size-cover); line-height: var(--line-48); }
+}
+@media (max-width: 480px) {
+	.cover-grid { gap: var(--space-8); }
+	.cover-picture svg { height: 96px; }
+}
+
+/* The one index of the library: every group a heading over its rows, flowing in two balanced columns at the cover's width. */
+.gallery-contents {
+	--cover-index-inset: var(--space-10);
+	column-count: 2;
+	column-gap: round(nearest, clamp(var(--space-32), 60% - 416px, 160px), var(--space-2));
+	max-inline-size: 960px;
+	margin: round(nearest, clamp(var(--space-40), 6svh, var(--space-64)), var(--space-2)) auto 0;
+	padding-block-end: var(--space-70);
+	font-family: var(--font-body);
+}
+.gallery-contents .gallery-section {
+	break-inside: avoid;
+	margin-block-end: var(--space-32);
+	scroll-margin-block-start: var(--space-40);
+}
+@media (max-width: 760px) {
+	.gallery-contents { column-count: 1; }
+}
+
+/* The story page's reading dock (story-timeline.css) on the landing: the rail and its tools sit in the right lane, which
+   the page keeps clear on both sides so the cover stays centred. The rules story-layout.css gives the dock's tools come
+   with it; the rest of that sheet styles story markup the landing does not have. */
+body[data-vpk-layout="story"] { --story-gutter: round(nearest, clamp(20px, 3.5vw, 56px), var(--space-2)); }
+body[data-vpk-layout="story"] #content.gallery-landing {
+	display: block;
+	padding-inline: calc(var(--story-gutter) + var(--story-dock-reserve));
+}
+body[data-vpk-layout="story"] .gallery-landing .story-bar { display: contents; }
+body[data-vpk-layout="story"] .story-tools { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle {
+	position: static !important;
+	inset: auto !important;
+	z-index: auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--muted-text);
+	box-shadow: none;
+	backdrop-filter: none;
+	cursor: pointer;
+}
+body[data-vpk-layout="story"] .story-tools :is(.vpk-theme-toggle__label, .vpk-theme-toggle__state) { display: none; }
+@media (hover: hover) and (pointer: fine) {
+	body[data-vpk-layout="story"] .story-tools .vpk-theme-toggle:hover { background: var(--neutral-hover); color: var(--neutral-ink); }
+}
+@media (max-width: 760px) {
+	body[data-vpk-layout="story"] #content.gallery-landing { padding-inline: var(--space-16); }
+	body[data-vpk-layout="story"] .gallery-landing #story-player-controls { display: none; }
+}
+@media print {
+	body[data-vpk-layout="story"] .gallery-landing :is(#story-player-controls, .story-chapter-picker, .story-rail-tools) { display: none !important; }
+}

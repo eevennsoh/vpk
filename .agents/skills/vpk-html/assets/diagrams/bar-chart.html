@@ -813,6 +813,12 @@ body[data-vpk-layout="diagram"] .chart-figure > svg {
 	width: 100%;
 }
 
+/* The caption reads as body copy under the chart: start-aligned at the chart's left edge, never centred with the cover header. */
+body[data-vpk-layout="diagram"] .chart-figure > figcaption {
+	align-self: flex-start;
+	text-align: start;
+}
+
 body[data-vpk-layout="diagram"] .source-label {
 	font: var(--type-diagram-source);
 	color: var(--muted-text);
@@ -1407,11 +1413,33 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 }
 /* vpk-shared:end */
 </style>
+<!-- vpk-gallery-header-css:start --><style data-vpk-gallery-header>
+.cover-kicker {display:flex;align-items:center;gap:var(--space-24);inline-size:100%;margin:0 0 var(--space-40);color:var(--ink);font:var(--type-index-heading);letter-spacing:0;text-transform:none}
+.cover-kicker::before,.cover-kicker::after {content:"";display:block;flex:1;block-size:var(--stroke-rule);background:var(--rule)}
+.cover-kicker a,.cover-kicker a:visited {color:inherit;text-decoration:none}
+.cover-kicker a:hover {color:var(--ui-strong)}
+.cover-kicker a:focus-visible {border-radius:var(--radius-edge);outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+/* Under the kicker the page opens like the story cover: the eyebrow as the accent pill, then the title and summary, all centred. */
+body .cover-kicker + p.eyebrow {display:block;inline-size:fit-content;max-inline-size:100%;margin:0 0 var(--space-12);padding:var(--space-4) var(--space-12);border-radius:var(--radius-round);background:var(--accent-soft);color:var(--ui-strong);font:var(--weight-medium) var(--size-control)/var(--line-20) var(--font-body);letter-spacing:normal;text-align:center;text-transform:none}
+body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 {max-inline-size:720px;color:var(--headline);font:var(--type-cover-title);letter-spacing:var(--tracking-cover);text-align:center;text-wrap:balance}
+body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 + p.summary {max-inline-size:560px;text-align:center;text-wrap:pretty}
+body :is(.cover-kicker + p.eyebrow,.cover-kicker + h1,.cover-kicker + p.eyebrow + h1,.cover-kicker + p.eyebrow + h1 + p.summary,.cover-kicker + h1 + p.summary) {margin-inline:auto;justify-self:center}
+/* In a grid page (main > kicker, eyebrow, h1 with its 24px row gap) the header keeps the same 40px and 12px steps. */
+main > .cover-kicker {margin-block-end:calc(var(--space-40) - var(--space-24))}
+body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - var(--space-24))}
+@media (max-width:760px) {.cover-kicker {gap:var(--space-16);font-size:var(--size-control)} body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 {font-size:var(--size-cover);line-height:var(--line-48)}}
+:is(p.eyebrow,.story-cover-label):has(> .gallery-back) {position:relative;max-inline-size:calc(100% - 2 * (var(--line-20) + 2 * var(--space-4) + var(--space-8)))}
+.gallery-back {position:absolute;inset-inline-end:calc(100% + var(--space-8));inset-block-start:50%;translate:0 -50%;display:grid;place-items:center;inline-size:calc(var(--line-20) + 2 * var(--space-4));aspect-ratio:1;border-radius:var(--radius-round);box-shadow:inset 0 0 0 var(--stroke-rule) var(--rule);color:var(--ink);text-decoration:none}
+.gallery-back::before {content:"";inline-size:var(--space-8);aspect-ratio:1;border-inline-start:var(--stroke-connector) solid currentColor;border-block-end:var(--stroke-connector) solid currentColor;rotate:45deg;translate:calc(var(--stroke-connector)) 0}
+.gallery-back:hover {background:var(--ui-hover)}
+.gallery-back:focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
+</style><!-- vpk-gallery-header-css:end -->
 </head>
 <body data-vpk-layout="diagram" data-vpk-motion="document">
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
-    <p class="eyebrow">bar chart · vpk-html diagram</p>
+    <!-- vpk-gallery-header:start --><p class="cover-kicker"><a href="../../index.html">vpk-html</a></p><!-- vpk-gallery-header:end -->
+    <p class="eyebrow"><!-- vpk-gallery-back:start --><a class="gallery-back" href="../../index.html" aria-label="Back to the vpk-html gallery"></a><!-- vpk-gallery-back:end -->bar chart · vpk-html diagram</p>
     <h1>{{Chart Title}}</h1>
 
     <!-- ============================================================
@@ -1438,14 +1466,14 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
           <text x="533" y="336" fill="var(--ill-line)" font-size="var(--size-caption)" font-family="var(--font-mono)" text-anchor="middle" font-weight="var(--weight-medium)">2024</text>
         </g>
         <g data-series="values" aria-label="Values by year">
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="{{Series A label}}, 2021: 44" data-tooltip="{{Series A label}} · 2021 · 44" x="92" y="206" width="36" height="110" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="{{Series B label}}, 2021: 32" data-tooltip="{{Series B label}} · 2021 · 32" x="134" y="236" width="36" height="80" rx="3" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="{{Series A label}}, 2022: 60" data-tooltip="{{Series A label}} · 2022 · 60" x="226" y="166" width="36" height="150" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="{{Series B label}}, 2022: 48" data-tooltip="{{Series B label}} · 2022 · 48" x="268" y="196" width="36" height="120" rx="3" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="{{Series A label}}, 2023: 72" data-tooltip="{{Series A label}} · 2023 · 72" x="360" y="136" width="36" height="180" rx="3" fill="var(--ill-tone2)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="{{Series B label}}, 2023: 64" data-tooltip="{{Series B label}} · 2023 · 64" x="402" y="156" width="36" height="160" rx="3" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="{{Series A label}}, 2024: 88" data-tooltip="{{Series A label}} · 2024 · 88" x="494" y="96" width="36" height="220" rx="3" fill="var(--ill-accent)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)" data-vpk-focal="latest"/>
-          <rect class="vpk-chart-grow" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="{{Series B label}}, 2024: 76" data-tooltip="{{Series B label}} · 2024 · 76" x="536" y="126" width="36" height="190" rx="3" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 1;" data-vpk-point aria-label="{{Series A label}}, 2021: 44" data-tooltip="{{Series A label}} · 2021 · 44" d="M92 316V209A3 3 0 0 1 95 206H125A3 3 0 0 1 128 209V316" fill="var(--ill-tone2)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 2;" data-vpk-point aria-label="{{Series B label}}, 2021: 32" data-tooltip="{{Series B label}} · 2021 · 32" d="M134 316V239A3 3 0 0 1 137 236H167A3 3 0 0 1 170 239V316" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 3;" data-vpk-point aria-label="{{Series A label}}, 2022: 60" data-tooltip="{{Series A label}} · 2022 · 60" d="M226 316V169A3 3 0 0 1 229 166H259A3 3 0 0 1 262 169V316" fill="var(--ill-tone2)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 4;" data-vpk-point aria-label="{{Series B label}}, 2022: 48" data-tooltip="{{Series B label}} · 2022 · 48" d="M268 316V199A3 3 0 0 1 271 196H301A3 3 0 0 1 304 199V316" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 5;" data-vpk-point aria-label="{{Series A label}}, 2023: 72" data-tooltip="{{Series A label}} · 2023 · 72" d="M360 316V139A3 3 0 0 1 363 136H393A3 3 0 0 1 396 139V316" fill="var(--ill-tone2)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 6;" data-vpk-point aria-label="{{Series B label}}, 2023: 64" data-tooltip="{{Series B label}} · 2023 · 64" d="M402 316V159A3 3 0 0 1 405 156H435A3 3 0 0 1 438 159V316" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 7;" data-vpk-point aria-label="{{Series A label}}, 2024: 88" data-tooltip="{{Series A label}} · 2024 · 88" d="M494 316V99A3 3 0 0 1 497 96H527A3 3 0 0 1 530 99V316" fill="var(--ill-accent)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)" data-vpk-focal="latest"/>
+          <path class="vpk-chart-grow" style="--vpk-stagger-index: 8;" data-vpk-point aria-label="{{Series B label}}, 2024: 76" data-tooltip="{{Series B label}} · 2024 · 76" d="M536 316V129A3 3 0 0 1 539 126H569A3 3 0 0 1 572 129V316" fill="var(--paper)" stroke="var(--ill-edge)" stroke-width="var(--stroke-rule)"/>
         </g>
         <g class="vpk-chart-reveal" style="--vpk-stagger-index: 9;" aria-hidden="true">
           <text x="512" y="88" fill="var(--ill-line)" font-size="var(--size-caption)" font-family="var(--font-mono)" text-anchor="middle" font-weight="var(--weight-medium)">88</text>

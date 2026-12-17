@@ -5,6 +5,7 @@
  */
 
 import fs from "node:fs";
+import { BACK_CSS, KICKER_CSS, galleryBack } from "./gallery-kicker.mjs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { story as pageReadPath } from "../assets/examples/page-read-path/content.mjs";
@@ -12,12 +13,16 @@ import { story as supportAutomationReview } from "../assets/examples/support-aut
 import { mountStates, paletteStyles } from "./state-specimens.mjs";
 import { buildFaviconLinkBlock, buildQuotationCssBlock, buildSharedCssBlock } from "./shared.mjs";
 import { retrofitThemeRuntime } from "./theme.mjs";
-import { renderFoundations } from "./foundation-gallery.mjs";
+import { FOUNDATION_TABS, renderFoundations } from "./foundation-gallery.mjs";
 import { mountGallery, mountFoundations } from "./foundation-interactions.mjs";
 import { mountTemplateGallery } from "./foundation-specimens.mjs";
 import { CODE_BLOCK_CSS } from "./code/highlight.mjs";
 import { buildChartInteractionScriptBlock } from "./chart-runtime.mjs";
 import { ISO_CSS } from "./iso/runtime-css.mjs";
+import { TILE_FOR, indexGroup, renderGalleryCover } from "./gallery-cover.mjs";
+import { frameLoopSource } from "./anatomy/runtime.mjs";
+import { inlineIcon } from "./icons.mjs";
+import { createTimelineMotion } from "./story/timeline-motion.mjs";
 
 // Asset groups as the catalog grouped them. Paths are relative to assets/; diagrams/ and illustrations/ files are the
 // ones a story step can name as its figure ({ asset: "<path>" }). The iso kit's collection pages live in demos/.
@@ -155,30 +160,7 @@ export const ASSET_GROUPS = [
 	},
 ];
 
-const ASSET_NAMES = new Map(ASSET_GROUPS.flatMap(group => group.items));
-const KIND_OF_GROUP = new Map(ASSET_GROUPS.flatMap(group => group.items.map(([asset]) => [asset, group.id.startsWith("charts") ? "Charts" : group.id === "diagrams" ? "Diagrams" : "Illustrations"])));
-
-// "a, b and c"
-const listOf = words => (words.length < 3 ? words.join(" and ") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
-
-// The line under an example: the library assets its steps name, read from the example's own content and grouped by
-// kind, e.g. "Diagrams: architecture and swimlane. Illustrations: isometric pipeline."
-export function assetsLine(steps) {
-	const byKind = new Map();
-	for (const asset of new Set(steps.map(step => step.figure?.asset).filter(Boolean))) {
-		if (!ASSET_NAMES.has(asset)) throw new Error(`build-index: ${asset} is not in ASSET_GROUPS`);
-		const kind = KIND_OF_GROUP.get(asset);
-		byKind.set(kind, [...(byKind.get(kind) ?? []), ASSET_NAMES.get(asset).toLowerCase()]);
-	}
-	return ["Charts", "Diagrams", "Illustrations"].filter(kind => byKind.has(kind)).map(kind => `${kind}: ${listOf(byKind.get(kind))}.`).join(" ");
-}
-
-const example = (slug, story) => ({
-	href: `assets/examples/${slug}/${slug}.html`,
-	title: story.title,
-	line: assetsLine(story.steps),
-	meta: `${story.steps.length} steps`,
-});
+const example = (slug, story) => ({ href: `assets/examples/${slug}/${slug}.html`, title: story.title });
 
 // Finished documents built with the story kit. EU26 and the Butter List comparison live under artifacts/, which only a
 // development host serves (backend/routes/vpk-html.js local/ pages), so their rows stay hidden until the host answers.
@@ -188,15 +170,11 @@ export const EXAMPLES = [
 	{
 		href: "local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html",
 		title: "From Done to an endless wall.",
-		line: "Figure: one anatomy-hero drawing that the story player scrubs through twelve states. Shown when a VPK development host serves local artifacts.",
-		meta: "12 steps",
 		local: true,
 	},
 	{
 		href: "local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html",
 		title: "Dragging rows, before and after",
-		line: "Figure: one animated Before and After comparison per step, with an Actual UI recording beside it and a narrated Video. Shown when a VPK development host serves local artifacts.",
-		meta: "5 steps",
 		local: true,
 	},
 ];
@@ -209,67 +187,59 @@ function escapeHtml(value) {
 		.replace(/"/g, "&quot;");
 }
 
-const SECTIONS = [{ id: "examples", title: "Examples" }, ...ASSET_GROUPS];
+// The library's one index, numbered like a story cover: each group a number, and each row its group's number and
+// position (1. Foundations → 1.1 Color, 1.2 States; 2. Examples → 2.1). Foundations lists its tabs, each a deep link
+// into foundations.html. Its group id is not "foundations": index.html#foundations forwards old bookmarks there.
+export const INDEX_GROUPS = [
+	{ id: "foundation-tabs", title: "Foundations", tile: TILE_FOR.read, items: FOUNDATION_TABS.map(([key, label]) => ({ href: `foundations.html#fd-${key}`, title: label })) },
+	{ id: "examples", title: "Examples", tile: TILE_FOR.read, items: EXAMPLES.map(example => ({ ...example, row: true })) },
+	...ASSET_GROUPS.map(group => ({
+		id: group.id,
+		title: group.title,
+		tile: TILE_FOR[group.id.startsWith("charts") ? "charts" : group.id],
+		items: group.items.map(([asset, title]) => ({ href: `assets/${asset}`, title, row: true })),
+	})),
+].map((group, index) => ({ ...group, number: index + 1 }));
 
-function renderSidebar(foundations) {
-	const gallery = foundations ? "index.html" : "";
-	const nav = SECTIONS.map((section, index) => `<a href="${gallery}#${section.id}"><span>${index + 2}.</span>${escapeHtml(section.title)}</a>`).join("\n\t\t\t\t");
-	return `<aside id="site-sidebar-right" aria-label="Gallery navigation">
-	<div class="sidebar">
-		<div class="sidebar__brand">
-			<div>
-				<div class="sidebar__title"><a href="index.html" aria-label="vpk-html gallery">vpk-html</a></div>
-				<p>Story design library</p>
+// Every group is an index group (gallery-cover.mjs); the groups flow in two balanced columns (.gallery-contents).
+function renderIndex() {
+	return INDEX_GROUPS.map(group => indexGroup({
+		id: group.id,
+		className: "gallery-section",
+		tile: group.tile,
+		heading: `${group.number}. ${group.title}`,
+		headingId: `${group.id}-title`,
+		links: group.items.map((item, row) => ({ ...item, folio: `${group.number}.${row + 1}` })),
+	})).join("\n");
+}
+
+// The story page's reading rail and tools (story-timeline.js), mounted by gallery-dock.js: one tick per index group,
+// the chapter grid at its top and the theme at its foot. The markup mirrors the story shell's (story-shell.mjs).
+function renderDock() {
+	return `<nav class="story-bar" aria-label="Reading controls">
+		<div class="story-tools"><div data-story-theme data-tip="Theme"></div></div>
+	</nav>
+	<div class="story-chapter-picker" data-vpkh-no-lightbox>
+		<button type="button" class="story-chapter-trigger" popovertarget="story-chapters" aria-label="Contents" aria-controls="story-chapters" aria-expanded="false" data-tip="Contents">${inlineIcon("grid")}</button>
+		<nav id="story-chapters" popover="auto" aria-label="Gallery index">
+			<div class="story-chapter-list" inert>
+				<strong>Stories and assets</strong>
+				${INDEX_GROUPS.map((group, index) => `<button type="button" data-story-jump="${index}"><span>${group.number}.</span><span>${escapeHtml(group.title)}</span></button>`).join("\n\t\t\t\t")}
 			</div>
-		</div>
-		<nav class="sidebar__section" aria-label="Gallery sections">
-			<div class="sidebar-list" id="gallery-sections">
-				<a href="${foundations ? "#foundations" : "foundations.html"}"${foundations ? ' aria-current="page"' : ""}><span>1.</span>Foundations</a>
-				${nav}
-			</div>
-		</nav>
-		<nav class="sidebar__bottom-links" id="gallery-references" aria-label="Reference links">
-			<a href="SKILL.md">Skill</a>
-			<a href="README.md">Readme</a>
-			<a href="CHEATSHEET.md">Cheatsheet</a>
 		</nav>
 	</div>
-</aside>`;
+	<div id="story-player-controls"></div>`;
 }
 
-function renderRow({ number, href, title, line = "", meta, local = false }) {
-	return `<div class="module-index-post"${local ? " data-gallery-local hidden" : ""}>
-					<span class="module-index-number module-index-post__number">${number}</span>
-					<div class="module-index-post__title"><a class="gallery-row" href="${escapeHtml(href)}">${escapeHtml(title)}</a>${line ? `<p class="gallery-row__uses">${escapeHtml(line)}</p>` : ""}</div>
-					<div class="in-review-item__count"><span class="gallery-row__meta">${escapeHtml(meta)}</span></div>
-				</div>`;
-}
-
-function renderSection(section, number, rows) {
-	return `<section class="module-index-section gallery-section" id="${section.id}" aria-labelledby="${section.id}-title">
-			<div class="module-index-section-header">
-				<div class="module-index-heading">
-					<span class="module-index-number">${number}.</span>
-					<h2 class="module-index-heading__title" id="${section.id}-title">${escapeHtml(section.title)}</h2>
-				</div>
-			</div>
-			<div class="module-index-posts">
-				${rows.join("\n")}
-			</div>
-		</section>`;
-}
-
-function renderSections() {
-	return SECTIONS.map((group, index) => {
-		const number = index + 2;
-		const items = group.id === "examples" ? EXAMPLES : group.items.map(([asset, title]) => ({
-			href: `assets/${asset}`, title, meta: asset.startsWith("demos/") ? "collection" : asset,
-		}));
-		const rows = items.map((item, row) => renderRow({ ...item, number: `${number}.${row + 1}` }));
-		const label = group === ASSET_GROUPS[0] ? '<p class="gallery-part">Assets</p>' : '';
-		return label + renderSection(group, number, rows);
-	}).join("\n");
-}
+// The rail's magnetic response comes from VPK app code (as in build-story.mjs). It is a .ts module, so it loads only when
+// the landing is built: importing it eagerly would make every importer of the pipeline print Node's module-type notice.
+const MAGNETIC_MODEL = new URL("../../../../components/ui-custom/hooks/magnetic-proximity-model.ts", import.meta.url);
+const DOCK_SCRIPTS = ({ resolveMagneticAxisOffset }) => [
+	`<script data-story-frame-loop>(() => {\n${frameLoopSource()}\ngetFrameLoop(self);\n})();</script>`,
+	`<script data-story-timeline-motion>window.vpkTimelineMotion=(${createTimelineMotion.toString()})(${resolveMagneticAxisOffset.toString()});</script>`,
+	`<script data-story-timeline-runtime>${fs.readFileSync(new URL("./story/story-timeline.js", import.meta.url), "utf8")}</script>`,
+	`<script data-gallery-dock>${fs.readFileSync(new URL("./gallery-dock.js", import.meta.url), "utf8")}</script>`,
+].join("\n");
 
 // A local example row appears only when the host serves its file (a VPK development host); file:// and production
 // hosts never answer, so the row stays hidden there.
@@ -284,28 +254,42 @@ const LOCAL_ROWS_SCRIPT = `<script data-gallery-local-rows>
 	window.addEventListener("hashchange", openFoundationsBookmark);
 	if (openFoundationsBookmark() || !/^https?:$/.test(location.protocol)) return;
 	for (const row of document.querySelectorAll("[data-gallery-local]")) {
-		const link = row.querySelector("a[href]");
+		const link = row.matches("a[href]") ? row : row.querySelector("a[href]");
 		fetch(link.href, { method: "HEAD", cache: "no-store" }).then(response => { if (response.ok) row.hidden = false; }).catch(() => {});
 	}
 })();
 </script>`;
 
-export function buildIndexHtml({ foundations = false } = {}) {
+export async function buildIndexHtml({ foundations = false } = {}) {
 	const title = foundations ? "Foundations" : "Stories and assets";
 	const description = foundations
 		? "Explore the colors, typography, spacing, effects, motion, components and templates used in vpk-html stories."
 		: "Read example stories and find illustrations, diagrams and charts for your own work.";
-	const content = foundations
-		? renderFoundations()
-		: `<p class="hero-intro">${description}</p>
-				<div class="gallery-contents" role="group" aria-label="Gallery groups">
-				${renderSections()}
-				</div>`;
+	// The landing opens on the cover and the library's index; Foundations is one column whose kicker links back to it.
+	const body = foundations
+		? `<main class="site-column-main" aria-labelledby="gallery-title">
+			<div class="module-index" id="foundations">
+				<p class="cover-kicker"><a href="index.html">vpk-html</a></p>
+				<p class="eyebrow">${galleryBack("index.html")}Story design library</p>
+				<h1 class="module-index__title" id="gallery-title">${title}</h1>
+				<p class="summary">${description}</p>
+				${renderFoundations()}
+			</div>
+		</main>`
+		: `<main id="content" class="gallery-landing" tabindex="-1" data-vpk-story data-story-mode="page" aria-labelledby="gallery-title">
+			${renderDock()}
+			<div class="story-layout">
+				${renderGalleryCover({ title, description })}
+				<nav class="gallery-contents" aria-label="Gallery index">
+					${renderIndex()}
+				</nav>
+			</div>
+		</main>`;
 	const scripts = foundations
 		? `${buildChartInteractionScriptBlock()}
 <script data-state-gallery>(${mountStates.toString()})();</script>
 <script data-template-gallery>(${mountTemplateGallery.toString()})();</script>`
-		: LOCAL_ROWS_SCRIPT;
+		: `${LOCAL_ROWS_SCRIPT}\n${DOCK_SCRIPTS(await import(MAGNETIC_MODEL.href))}`;
 	return retrofitThemeRuntime(`<!doctype html>
 <html lang="en">
 <head>
@@ -318,6 +302,9 @@ ${buildFaviconLinkBlock()}
 <style>
 ${buildSharedCssBlock()}
 ${fs.readFileSync(new URL("./foundation-gallery.css", import.meta.url), "utf8")}
+${(foundations ? ["./gallery-cover.css"] : ["./story/story-timeline.css", "./gallery-cover.css"]).map(file => fs.readFileSync(new URL(file, import.meta.url), "utf8")).join("\n")}
+${KICKER_CSS}
+${foundations ? BACK_CSS : ""}
 ${foundations ? [buildQuotationCssBlock(), CODE_BLOCK_CSS, ISO_CSS, paletteStyles(), fs.readFileSync(new URL("./foundation-specimens.css", import.meta.url), "utf8")].join("\n") : ""}
 
 *,
@@ -361,132 +348,43 @@ a {
 	min-height: 100vh;
 }
 
-#site-sidebar-right {
-	flex: 0 0 330px;
-	left: 0;
-	max-width: 330px;
-	position: fixed;
-	top: 0;
-	width: 330px;
-	z-index: 10000;
-}
-
-.sidebar {
-	background: var(--paper-background);
-	border-right: var(--stroke-rule) solid var(--rule);
-	display: flex;
-	flex-direction: column;
-	height: 100vh;
-	max-height: 100vh;
-	overflow-y: auto;
-	padding: var(--space-40);
-}
-
-.sidebar__brand {
-	align-items: center;
-	display: flex;
-	gap: var(--space-14);
-	margin-bottom: var(--space-40);
-}
-
-.sidebar__title {
-	color: var(--ink);
-	font-size: var(--size-control);
-	font-weight: var(--weight-semibold);
-	margin-bottom: var(--space-2);
-}
-
-.sidebar__brand p {
-	color: var(--muted-text);
-	font-size: var(--size-label);
-	line-height: var(--leading-control);
-	margin: 0;
-}
-
-.sidebar__section {
-	border-bottom: var(--stroke-rule) solid var(--rule);
-	margin-bottom: var(--space-18);
-	padding-bottom: var(--space-20);
-}
-
-.sidebar-list {
-	font-size: var(--size-control);
-}
-
-.sidebar-list a {
-	align-items: center;
-	color: var(--ink);
-	display: flex;
-	font-weight: var(--weight-semibold);
-	padding: var(--space-8) 0;
-	text-decoration-line: none;
-}
-
-@media (hover: hover) and (pointer: fine) { .sidebar-list a:hover {
-	color: var(--neutral-ink);
-	text-decoration: underline;
-	text-underline-offset: var(--space-4);
-} }
-
-.sidebar-list a[aria-current="page"] {
-	color: var(--neutral-ink);
-	text-decoration: underline var(--ill-accent);
-	text-underline-offset: 4px;
-}
-
-.sidebar-list span {
-	color: var(--muted-text);
-	display: inline-block;
-	font-family: var(--font-mono);
-	font-size: var(--size-label);
-	margin-right: var(--space-10);
-	min-width: 32px;
-}
-
-.sidebar__bottom-links {
-	color: var(--subtlest-text);
-	font-size: var(--size-body);
-	margin-top: auto;
-}
-
-.sidebar__bottom-links a {
-	color: var(--subtlest-text);
-	display: block;
-	margin-bottom: var(--space-10);
-	text-decoration-line: none;
-}
-
-@media (hover: hover) and (pointer: fine) { .sidebar__bottom-links a:hover {
-	color: var(--meta-text);
-} }
-
+/* Foundations: one centred column under the ruled kicker that links back to the index. The theme button keeps the
+   story dock's place, the page's bottom right corner. */
 .site-column-main {
-	flex-basis: 800px;
-	margin-left: auto;
-	margin-right: 0;
+	flex: 1;
+	max-width: 960px;
+	min-width: 0;
+	margin: 0 auto;
+	padding-inline: var(--space-24);
 	position: relative;
 }
+
+body:not([data-vpk-layout]) > .vpk-theme-toggle {
+	inset: auto calc(var(--space-16) + var(--space-4)) calc(var(--space-16) + var(--space-4)) auto !important;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-circle);
+	background: transparent;
+	box-shadow: none;
+	backdrop-filter: none;
+	color: var(--muted-text);
+}
+
+@media (hover: hover) and (pointer: fine) { body:not([data-vpk-layout]) > .vpk-theme-toggle:hover {
+	background: var(--neutral-hover);
+	color: var(--neutral-ink);
+} }
 
 main {
 	padding: var(--space-54) 0 var(--space-70);
 }
 
-.hero-intro {
-	color: var(--muted-text);
-	font: var(--type-gallery-description);
-	margin: 0 0 var(--space-50);
-	max-width: 540px;
-}
-
-.gallery-part {
-	color: var(--muted-text);
-	font-family: var(--font-mono);
-	font-size: var(--size-caption);
-	font-weight: var(--weight-medium);
-	letter-spacing: var(--tracking-count);
-	line-height: var(--line-32);
-	margin: var(--space-48) 0 0;
-	text-transform: uppercase;
+main.gallery-landing {
+	flex: 1;
+	min-width: 0;
+	padding: 0 0 var(--space-70);
 }
 
 .module-index__title {
@@ -495,123 +393,9 @@ main {
 	margin: 0 0 var(--space-30);
 }
 
-.module-index-section {
-	margin-bottom: var(--space-50);
-}
-
-.module-index-section:last-child {
-	margin-bottom: 0;
-}
-
-.module-index-section-header {
-	height: 32px;
-	line-height: var(--line-32);
-}
-
-.module-index-heading {
-	align-items: baseline;
-	display: flex;
-	font: var(--type-gallery-section);
-	gap: var(--space-6);
-	padding-bottom: var(--space-6);
-}
-
-.module-index-number {
-	color: var(--muted-text);
-	flex: 0 0 52px;
-	font-variant-numeric: tabular-nums;
-	width: 52px;
-}
-
-.module-index-posts {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-6);
-}
-
-.module-index-post {
-	align-items: center;
-	display: flex;
-	font-size: var(--size-control);
-	gap: var(--space-6);
-	min-height: 32px;
-}
-
-.module-index-post__number {
-	font-size: var(--size-label);
-}
-
-.module-index-post__title {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.in-review-item__count {
-	align-items: center;
-	color: var(--meta-text);
-	display: flex;
-	flex: 0 0 auto;
-	font-size: var(--size-label);
-	gap: var(--space-20);
-	line-height: var(--leading-control);
-	white-space: nowrap;
-}
-
-.module-index-heading__title {
-	color: var(--ink);
-	font: inherit;
-	margin: 0;
-}
-
-.module-index-post + .module-index-post {
-	border-top: var(--stroke-rule) solid var(--rule);
-}
-
-.module-index-post[hidden] {
-	display: none;
-}
-
-.module-index-post:has(.gallery-row__uses) {
-	align-items: baseline;
-	padding-top: var(--space-6);
-}
-
-.gallery-row__uses {
-	color: var(--muted-text);
-	font-size: var(--size-label);
-	line-height: var(--leading-description);
-	margin: var(--space-2) 0 var(--space-10);
-	max-width: 56ch;
-}
-
-.gallery-row__meta {
-	color: var(--subtlest-text);
-	font: var(--type-gallery-meta);
-	white-space: nowrap;
-}
-
-.gallery-row {
-	color: var(--ink);
-	display: inline;
-	text-decoration-line: underline;
-	text-decoration-color: transparent;
-	text-decoration-thickness: var(--stroke-rule);
-	text-underline-offset: 4px;
-}
-
-.gallery-row:focus-visible {
-	text-decoration-color: currentColor;
-}
-.gallery-row:visited { color: var(--neutral-muted); }
-@media (hover: hover) and (pointer: fine) { .gallery-row:hover { color: var(--neutral-ink); text-decoration-color: currentColor; } }
-.gallery-row:active { color: var(--neutral-ink); background: var(--neutral-pressed); }
-
-.sidebar a:focus-visible { outline: var(--stroke-focus) solid var(--neutral-focus); outline-offset: var(--space-4); }
-
-.gallery-row:focus-visible {
-	border-radius: var(--radius-edge);
-	box-shadow: 0 0 0 var(--stroke-focus) var(--neutral-focus);
-	outline: 0;
+.module-index > p.summary {
+	margin-block: var(--space-16) var(--space-56);
+	color: var(--body-text);
 }
 
 @media (max-width: 1130px) {
@@ -620,76 +404,25 @@ main {
 		width: 100%;
 	}
 
-	.site-container {
-		display: block;
-	}
-
-	#site-sidebar-right {
-		max-width: none;
-		position: static;
-		width: 100%;
-	}
-
-	.sidebar {
-		border-bottom: var(--stroke-rule) solid var(--rule);
-		border-right: 0;
-		height: auto;
-		padding: var(--space-24);
-	}
-
-	.sidebar-list {
-		display: grid;
-		gap: var(--space-2) var(--space-18);
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.site-column-main {
-		margin: var(--space-10);
-		max-width: calc(100% - 20px);
-		width: calc(100% - 20px);
-	}
-
 	main {
 		padding-top: var(--space-20);
-	}
-
-	.hero-intro {
-		margin-left: 0;
 	}
 }
 
 @media (max-width: 640px) {
-	.sidebar-list {
-		grid-template-columns: 1fr;
+	.site-column-main {
+		padding-inline: var(--space-16);
 	}
-
-	.module-index-post {
-		align-items: flex-start;
-		display: grid;
-		grid-template-columns: 40px minmax(0, 1fr);
-		padding-block: var(--space-8);
-	}
-
-	.in-review-item__count { grid-column: 2; }
-	.gallery-row__meta { white-space: normal; overflow-wrap: anywhere; }
-	.module-index-number { width: 40px; flex-basis: 40px; }
 }
 </style>
 </head>
-<body data-vpk-motion="document" data-vpk-chrome="catalog"${foundations ? ' data-vpk-docnav="off"' : ""}>
+<body data-vpk-motion="document" data-vpk-chrome="catalog" data-vpk-docnav="off"${foundations ? "" : ' data-vpk-layout="story"'}>
 <div class="container">
 	<div class="site-container">
-		${renderSidebar(foundations)}
-		<main class="site-column-main" aria-labelledby="gallery-title">
-			<div class="module-index"${foundations ? ' id="foundations"' : ""}>
-				<h1 class="module-index__title" id="gallery-title">${title}</h1>
-				${content}
-			</div>
-		</main>
+		${body}
 	</div>
 </div>
-<script data-gallery-runtime>(${mountGallery.toString()})(${foundations ? mountFoundations.toString() : ""});</script>
-${scripts}
+${foundations ? `<script data-gallery-runtime>(${mountGallery.toString()})(${mountFoundations.toString()});</script>\n` : ""}${scripts}
 </body>
 </html>
 `);

@@ -212,14 +212,13 @@ test("shared control chrome uses ink text and 34px theme toggle", async () => {
 	assert.equal(cssDeclaration(themeToggle, "height"), "var(--target-theme)");
 });
 
-test("module index heading and rows keep matching gap", async () => {
+test("the gallery sections reuse the cover index's ruled groups and rows", async () => {
 	const { buildIndexHtml } = await import("./build-index.mjs");
-	const source = buildIndexHtml();
-	const heading = cssRuleBlock(source, ".module-index-heading");
-	const post = cssRuleBlock(source, ".module-index-post");
-
-	assert.equal(cssDeclaration(heading, "gap"), "var(--space-6)");
-	assert.equal(cssDeclaration(post, "gap"), "var(--space-6)");
+	const source = await buildIndexHtml();
+	const sections = [...source.matchAll(/<section class="cover-index-group gallery-section" id="([a-z-]+)"/g)];
+	assert.equal(sections.length, 9);
+	assert.doesNotMatch(source, /module-index-post|gallery-row__meta|gallery-row__uses/, "the old row layout is gone");
+	assert.equal(cssDeclaration(cssRuleBlock(source, ".cover-index-link"), "min-block-size"), "32px");
 });
 
 // Every `property: value` declaration in `css` with the stack of enclosing at-rule preludes

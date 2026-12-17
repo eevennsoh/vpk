@@ -7,6 +7,7 @@ export const story = {
 	keywords: 'vpk-html, story kit, charts, connected scatter, index chart, stacked area, waffle, chord diagram',
 	skipLabel: 'Skip to the review',
 	heroLabel: 'Chart for the current step',
+	cover: { back: '../../../index.html', groups: [{ title: 'What automation does', from: 'resolution' }, { title: 'What people still own', from: 'handoffs' }] },
 	steps: [
 		{
 			id: 'resolution',

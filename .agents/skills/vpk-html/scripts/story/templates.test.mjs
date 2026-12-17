@@ -211,7 +211,6 @@ test('Templates opens by fragment, shows live marks, copies both formats and rem
 	};
 	const selected = page.locator('#fd-starter > div:visible');
 	await selected.waitFor();
-	assert.equal(await page.locator('#fd-templates').getAttribute('aria-selected'), 'true');
 	const initial = selected.locator('[data-vpk-point]').first();
 	await initial.focus();
 	await page.keyboard.press('ArrowRight');

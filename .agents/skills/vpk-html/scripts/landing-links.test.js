@@ -24,7 +24,7 @@ async function loadModules() {
 
 function readLandingRows(indexPath) {
 	const html = fs.readFileSync(indexPath, "utf8");
-	return [...html.matchAll(/<a\s+class="gallery-row"\s+href="([^"]+)"/g)].map(match => match[1]);
+	return [...html.matchAll(/<a class="cover-index-link" href="([^"]+)" data-gallery-row/g)].map(match => match[1]);
 }
 
 function readCssBlock(html, selector) {
@@ -51,27 +51,36 @@ test("gallery rows link only to examples, figure assets and iso-kit collections"
 	}
 });
 
-test("the gallery lists foundations, examples and asset groups in sidebar order", async () => {
+test("the gallery has one index, numbered like a story cover", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-	const sections = [...html.matchAll(/<section class="module-index-section gallery-section" id="([a-z-]+)"/g)].map(match => match[1]);
-	assert.match(html, /href="foundations\.html"><span>1\.<\/span>Foundations/);
-	assert.deepEqual(sections, ["examples", "illustrations", "diagrams", "charts-distribution", "charts-comparison", "charts-time-series", "charts-parts-intensity", "charts-relationships"]);
-	const navigation = [...html.matchAll(/<a href="#([a-z-]+)"><span>\d+\.<\/span>/g)].map(match => match[1]);
-	assert.deepEqual(navigation, sections);
+	const sections = [...html.matchAll(/<section class="cover-index-group gallery-section" id="([a-z-]+)"/g)].map(match => match[1]);
+	assert.deepEqual(sections, ["foundation-tabs", "examples", "illustrations", "diagrams", "charts-distribution", "charts-comparison", "charts-time-series", "charts-parts-intensity", "charts-relationships"]);
+	assert.doesNotMatch(html, /id="site-sidebar-right"|class="cover-index"/, "one index: no sidebar and no separate summary");
+	assert.equal((html.match(/<h1\b/g) || []).length, 1);
+	assert.match(html, /<h1 class="cover-title" id="gallery-title">Stories and assets<\/h1>/);
+	const headings = [...html.matchAll(/<h2 id="[a-z-]+-title">([^<]+)<\/h2>/g)].map(match => match[1]);
+	assert.deepEqual(headings.map(heading => heading.split(". ")[0]), ["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+	assert.deepEqual(headings.slice(0, 2), ["1. Foundations", "2. Examples"]);
+	for (const [index, id] of sections.entries()) {
+		const group = html.slice(html.indexOf(`id="${id}"`), sections[index + 1] ? html.indexOf(`id="${sections[index + 1]}"`) : undefined);
+		const folios = [...group.matchAll(/class="cover-folio">([^<]+)</g)].map(match => match[1]);
+		assert.deepEqual(folios, folios.map((_, row) => `${index + 1}.${row + 1}`), `${id} rows count within the group`);
+	}
+	const { FOUNDATION_TABS } = await import("./foundation-gallery.mjs");
+	const tabs = html.slice(html.indexOf('id="foundation-tabs"'), html.indexOf('id="examples"'));
+	assert.deepEqual([...tabs.matchAll(/href="([^"]+)"><span class="cover-index-title">([^<]+)</g)].map(match => [match[1], match[2]]), FOUNDATION_TABS.map(([key, label]) => [`foundations.html#fd-${key}`, label]), "Foundations lists each tab as a deep link");
 	const illustrations = html.slice(html.indexOf('id="illustrations"'), html.indexOf('id="diagrams"'));
-	assert.match(illustrations, /id="illustrations-title">Illustrations<\/h2>/);
+	assert.match(illustrations, /id="illustrations-title">3\. Illustrations<\/h2>/);
 	const allIllustrations = readLandingRows(path.join(ROOT, "index.html")).filter(href => /^assets\/(illustrations\/|demos\/demo-illustration-gallery)/.test(href));
-	assert.deepEqual([...illustrations.matchAll(/class="gallery-row" href="([^"]+)"/g)].map(match => match[1]), allIllustrations);
+	assert.deepEqual([...illustrations.matchAll(/href="([^"]+)" data-gallery-row/g)].map(match => match[1]), allIllustrations);
 	for (const retired of ["Document types", "Exploration and planning", "Code review and understanding", "Prototyping", "Decks", "Research and learning", "Reports", "Custom editing interfaces"]) {
 		assert.doesNotMatch(html, new RegExp(`>${retired}<`), `template section ${retired} is gone`);
 	}
 	const examples = html.slice(html.indexOf('id="examples"'), html.indexOf('id="illustrations"'));
-	assert.equal((examples.match(/class="gallery-row__uses"/g) || []).length, 4, "every example says which assets it uses");
-	assert.match(examples, /Charts: connected scatter, index chart, stacked area, waffle and chord diagram\./);
-	assert.match(examples, /Diagrams: architecture, swimlane, layer stack and state machine\. Illustrations: card anatomy and content pipeline\./);
+	assert.equal((examples.match(/data-gallery-row/g) || []).length, 4, "every example has a row");
 	// The Butter List comparison is a local row: hidden until a development host serves its artifact.
-	assert.match(examples, /data-gallery-local hidden>[\s\S]*?href="local\/artifacts\/vpk-html\/butter-list-drag\/butter-list-drag\.html">Dragging rows, before and after</);
+	assert.match(examples, /href="local\/artifacts\/vpk-html\/butter-list-drag\/butter-list-drag\.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</);
 });
 
 test("the dedicated page and design guide contain the full foundations reference", async () => {
@@ -95,27 +104,63 @@ test("the gallery and Foundations link both ways without stacking their content"
 	timeout: 30000,
 }, async () => {
 	const { ROOT } = await loadModules();
+	const { FOUNDATION_TABS } = await import("./foundation-gallery.mjs");
 	const { chromium } = await import("@playwright/test");
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 		const index = pathToFileURL(path.join(ROOT, "index.html")).href;
-		const contents = page.getByRole("button", { name: "Contents", exact: true });
 		await page.goto(index);
-		assert.equal(await page.getByRole("tab").count(), 0);
-		await contents.click();
-		await page.locator('a[href="foundations.html"]').click();
-		await page.waitForURL("**/foundations.html");
-		assert.equal(await page.getByRole("tab").count(), 8);
-		assert.equal(await page.getByRole("tab", { name: "States" }).count(), 1);
-		assert.equal(await page.locator(".gallery-row, .docnav-controls").count(), 0);
-		await contents.click();
-		await page.locator('a[href="index.html#illustrations"]').click();
-		await page.waitForURL(index + "#illustrations");
-		assert.equal(await page.getByRole("tab").count(), 0);
+		await page.locator('#foundation-tabs a[href="foundations.html#fd-states"]').click();
+		await page.waitForURL("**/foundations.html#fd-states");
+		await page.waitForFunction(() => Math.abs(document.getElementById("fd-states").getBoundingClientRect().top) < 40);
+		assert.equal(await page.getByRole("tab").count(), 0, "Foundations has no tab bar");
+		assert.deepEqual(await page.locator(".fd-section-title").allInnerTexts(), FOUNDATION_TABS.map(([, label]) => label), "every section reads as one page");
+		assert.equal(await page.locator("[data-gallery-row], .docnav-controls").count(), 0);
+		assert.equal(await page.locator("#site-sidebar-right, .sidebar").count(), 0, "a page opened from the index has no sidebar");
+		await page.locator('.cover-kicker a[href="index.html"]').click();
+		await page.waitForURL(index);
 		await page.goto(index + "#fd-motion");
 		await page.waitForURL("**/foundations.html#fd-motion");
-		assert.equal(await page.locator("#fd-motion").getAttribute("aria-selected"), "true");
+		await page.waitForFunction(() => Math.abs(document.getElementById("fd-motion").getBoundingClientRect().top) < 40);
+	} finally { await browser.close(); }
+});
+
+test("the gallery reads like a story page: the reading rail, chapter grid and theme replace docnav", {
+	skip: process.env.VPK_HTML_BROWSER !== "1",
+	timeout: 30000,
+}, async () => {
+	const { ROOT } = await loadModules();
+	const { chromium } = await import("@playwright/test");
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+		await page.goto(pathToFileURL(path.join(ROOT, "index.html")).href);
+		await page.waitForFunction(() => document.querySelector(".story-rail-tools [data-vpk-theme-toggle]"));
+		assert.equal(await page.locator(".docnav-controls").count(), 0, "no docnav stepper");
+		assert.equal(await page.locator("body > [data-vpk-theme-toggle]").count(), 0, "the theme sits in the dock, not a corner");
+		const ticks = page.locator(".story-timeline-tick");
+		assert.equal(await ticks.count(), 9, "one tick per index group");
+		const active = () => page.evaluate(() => [...document.querySelectorAll(".story-timeline-tick")].findIndex(tick => tick.classList.contains("story-timeline-playhead")));
+		assert.equal(await active(), 0);
+		await page.mouse.wheel(0, 100000);
+		await page.waitForFunction(() => document.querySelectorAll(".story-timeline-tick")[8].classList.contains("story-timeline-playhead"));
+		await page.mouse.wheel(0, -100000);
+		await page.waitForFunction(() => document.querySelectorAll(".story-timeline-tick")[0].classList.contains("story-timeline-playhead"));
+		const ruler = await page.locator(".story-timeline-ruler").boundingBox();
+		await page.mouse.move(ruler.x + ruler.width / 2, ruler.y + ruler.height / 2);
+		await page.waitForFunction(() => document.querySelector("#story-player-controls").dataset.contextVisible === "true");
+		assert.match(await page.locator(".story-context-title").textContent(), /Charts: distributions/);
+		assert.equal(await page.locator(".story-context-thumb svg").count(), 1, "the preview shows the group's cover tile");
+		await page.mouse.move(700, 500);
+		await page.locator(".story-chapter-trigger").click();
+		await page.locator('#story-chapters [data-story-jump="7"]').click();
+		await page.waitForFunction(() => Math.abs(document.getElementById("charts-parts-intensity").getBoundingClientRect().top) < 80);
+		assert.equal(await active(), 7);
+		assert.equal(await page.locator('#story-chapters [data-story-jump="7"]').getAttribute("aria-current"), "step");
+		await page.locator("[data-vpk-theme-toggle]").click();
+		await page.locator("[data-vpk-theme-toggle]").click();
+		assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
 	} finally { await browser.close(); }
 });
 
@@ -136,16 +181,9 @@ test("Foundations supports theme changes, keyboard navigation and a filtered mob
 		await theme.click();
 		assert.notEqual(await swatch.innerText(), light);
 		await page.setViewportSize({ width: 320, height: 740 });
-		await page.getByRole("button", { name: "Contents", exact: true }).click();
-		await page.locator('a[href="#foundations"]').click();
-		const tabs = page.getByRole("tab");
-		await tabs.first().press("End");
-		assert.equal(await tabs.last().getAttribute("aria-selected"), "true");
-		await tabs.last().press("ArrowRight");
-		assert.equal(await tabs.first().getAttribute("aria-selected"), "true");
-		await page.locator("#fd-colors-panel summary").first().click();
+		await page.locator("#fd-colors summary").first().click();
 		await page.getByRole("searchbox").fill("--paper-background");
-		const matches = page.locator("#fd-colors-panel details[open] tbody tr:visible");
+		const matches = page.locator("#fd-colors details[open] tbody tr:visible");
 		assert.equal(await matches.count(), 1);
 		assert.equal(await matches.locator("th").innerText(), "--paper-background");
 		assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
@@ -190,19 +228,16 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 		page.on('pageerror', error => errors.push(error.message));
 		await page.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-motion');
 		await page.evaluate(() => document.fonts.ready);
-		await page.waitForFunction(() => document.querySelector('.fd-tabs').getBoundingClientRect().top >= 0);
-		assert.equal(await page.locator('#fd-motion').getAttribute('aria-selected'), 'true');
+		await page.waitForFunction(() => Math.abs(document.getElementById('fd-motion').getBoundingClientRect().top) < 40);
 		assert.equal(await page.getByRole('button', { name: 'Replay', exact: true }).count(), 1);
 		assert.equal(await page.evaluate(() => document.getAnimations().filter(item => item.id === 'fd-sampler' && item.playState === 'running').length), 0);
-		await page.locator('#fd-motion').press('ArrowRight');
-		assert.equal(await page.locator('#fd-components').getAttribute('aria-selected'), 'true');
-		assert.equal(await page.evaluate(() => document.getAnimations().filter(item => item.id.startsWith('fd-') && item.playState === 'running').length), 0);
+		await page.locator('#fd-components').scrollIntoViewIfNeeded();
 		const frameHeight = await page.locator('.fd-model').evaluate(element => element.offsetHeight);
 		await page.getByRole('button', { name: 'Video', exact: true }).click();
 		await page.getByRole('button', { name: 'Slides', exact: true }).click();
 		await page.getByRole('button', { name: 'Page', exact: true }).click();
 		assert.equal(await page.locator('.fd-model').evaluate(element => element.offsetHeight), frameHeight);
-		await page.locator('#fd-motion').click();
+		await page.locator('#fd-motion').scrollIntoViewIfNeeded();
 		await page.getByRole('button', { name: '0.1×', exact: true }).click();
 		await page.getByRole('button', { name: 'Replay', exact: true }).click();
 		await page.waitForFunction(() => Number(document.querySelector('.fd-sampler input').value) > 2);
@@ -219,20 +254,12 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 		for (const width of [1440, 1110, 390, 320]) {
 			await page.setViewportSize({ width, height: 900 });
 			await page.evaluate(() => new Promise(requestAnimationFrame));
-			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion-panel details')) details.open = true; });
+			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion details')) details.open = true; });
 			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width}px opened tables: ${JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(element => element.getBoundingClientRect().right > innerWidth + 1).map(element => [element.tagName, element.className, element.getBoundingClientRect().right]).slice(0, 12)))}`);
-			for (const tab of ['colors', 'type', 'geometry', 'effects', 'components', 'templates', 'motion']) {
-				await page.locator('#fd-' + tab).click();
-				assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width}px ${tab}`);
-			}
-			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion-panel details')) details.open = false; document.getElementById('foundations').scrollIntoView({ block: 'start', behavior: 'instant' }); });
+			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion details')) details.open = false; document.getElementById('foundations').scrollIntoView({ block: 'start', behavior: 'instant' }); });
 			await settled();
 			if (evidence) await page.screenshot({ path: path.join(evidence, width + '-motion-light.png') });
 		}
-		await page.getByRole('button', { name: 'Contents', exact: true }).press('Enter');
-		assert.equal(await page.getByRole('button', { name: 'Contents', exact: true }).getAttribute('aria-expanded'), 'true');
-		await page.getByRole('button', { name: 'Contents', exact: true }).press('Escape');
-		assert.equal(await page.locator('#gallery-navigation').isVisible(), false);
 		await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
 		await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
 		await setProgress(35);
@@ -252,22 +279,17 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 			const audits = [];
 			for (const colorScheme of ['light', 'dark']) {
 				await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-				for (const tab of ['colors', 'type', 'geometry', 'effects', 'motion', 'components', 'templates']) {
-					await page.locator('#fd-' + tab).click();
-					const result = await page.evaluate(() => window.axe.run({ include: [['[data-foundations]'], ['.sidebar']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
-					audits.push({ colorScheme, tab, violations: result.violations });
-				}
+				const result = await page.evaluate(() => window.axe.run({ include: [['[data-foundations]'], ['.cover-kicker']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
+				audits.push({ colorScheme, violations: result.violations });
 			}
 			if (evidence) fs.writeFileSync(path.join(evidence, 'accessibility.json'), JSON.stringify(audits, null, 2));
-			assert.deepEqual(audits.flatMap(audit => audit.violations.map(violation => [audit.colorScheme, audit.tab, violation.id, violation.nodes.map(node => node.target)])), []);
+			assert.deepEqual(audits.flatMap(audit => audit.violations.map(violation => [audit.colorScheme, violation.id, violation.nodes.map(node => node.target)])), []);
 		}
 		assert.deepEqual(errors, []);
 		const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 		const phone = await touch.newPage();
 		await phone.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-motion');
-		await phone.getByRole('button', { name: 'Contents', exact: true }).tap();
-		await phone.getByRole('button', { name: 'Contents', exact: true }).tap();
-		await phone.locator('#fd-components').tap();
+		await phone.locator('#fd-components').scrollIntoViewIfNeeded();
 		await phone.getByRole('button', { name: 'Video', exact: true }).tap();
 		assert.equal(await phone.locator('.fd-model').getAttribute('data-mode'), '2');
 		assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 390);
@@ -275,11 +297,25 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 	} finally { await context.close(); await browser.close(); }
 });
 
+test("every page the index opens carries one back button to the index", async () => {
+	const { ROOT } = await loadModules();
+	const index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+	const pages = [...new Set([...index.matchAll(/class="cover-index-link" href="([^"#]+)/g)].map(match => match[1]))].filter(href => !href.startsWith("local/"));
+	assert.ok(pages.length > 80, "the index lists the library");
+	const missing = pages.filter(href => {
+		const html = fs.readFileSync(path.join(ROOT, href), "utf8");
+		// Asset pages and Foundations carry the link in markup; an example's cover adds it from its JSON model.
+		const backs = [...html.replace(/\\"/g, '"').matchAll(/class="gallery-back" href="([^"]+)"/g)].map(match => match[1]);
+		return backs.length !== 1 || path.resolve(path.dirname(path.join(ROOT, href)), backs[0]) !== path.join(ROOT, "index.html");
+	});
+	assert.deepEqual(missing, [], "pages without exactly one back button to index.html");
+});
+
 test("the EU26 example row stays hidden until a host serves local artifacts", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-	assert.match(html, /<div class="module-index-post" data-gallery-local hidden>[\s\S]*?href="local\/artifacts\/vpk-html\/eu26-animation-explained\/eu26-animation-explained\.html"/);
-	assert.match(html, /\.module-index-post\[hidden\] \{\n\tdisplay: none;\n\}/, "hidden beats the row's flex display");
+	assert.match(html, /href="local\/artifacts\/vpk-html\/eu26-animation-explained\/eu26-animation-explained\.html" data-gallery-row data-gallery-local hidden>/);
+	assert.match(html, /\.cover-index-link\[hidden\] \{ display: none; \}/, "hidden beats the row's flex display");
 	const script = html.match(/<script data-gallery-local-rows>([\s\S]*?)<\/script>/)[1];
 	assert.match(script, /location\.protocol/, "file:// never probes");
 	assert.match(script, /method: "HEAD"/);
@@ -289,12 +325,12 @@ test("landing removes decorative section separators", async () => {
 	const { ROOT } = await loadModules();
 	const landing = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
-	for (const selector of [".hero-intro", ".gallery-part", ".gallery-row__uses", ".module-index-post"]) {
+	for (const selector of [".cover-index-link", ".cover-index-group"]) {
 		assert.doesNotMatch(readCssBlock(landing, selector), /border-(?:top|bottom)\s*:/);
 	}
 
-	const titleBlocks = readCssBlocks(landing, ".module-index__title");
-	assert.ok(titleBlocks.length > 0, "missing module index title CSS");
+	const titleBlocks = readCssBlocks(landing, ".cover-title");
+	assert.ok(titleBlocks.length > 0, "missing cover title CSS");
 	for (const block of titleBlocks) {
 		assert.doesNotMatch(block, /(?:border-top|padding-top)\s*:/);
 	}
@@ -377,9 +413,23 @@ test('the States reference supports a mixed selection, validation and reset in e
 		for (const [width, colorScheme] of [[1440, 'light'], [320, 'dark']]) {
 			const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce' });
 			await page.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-states');
-			const panel = page.locator('#fd-states-panel');
+			const panel = page.locator('#fd-states');
 			await panel.waitFor();
 			assert.equal(await panel.locator('[data-sample]').count(), stateGroups.flatMap(group => group[1]).length);
+			if (width > 520) {
+				const columns = await panel.locator('.fd-state-group').first().evaluate(group => {
+					const lefts = row => [...row.children].map(cell => Math.round(cell.getBoundingClientRect().left)).join();
+					const code = group.querySelector('tbody code');
+					const probe = Object.assign(code.cloneNode(), { textContent: 'x'.repeat(code.textContent.length) });
+					code.after(probe);
+					const drift = Math.abs(code.getBoundingClientRect().width - probe.getBoundingClientRect().width);
+					probe.remove();
+					return { head: lefts(group.querySelector('thead tr')), rows: [...new Set([...group.querySelectorAll('tbody tr')].map(lefts))], drift, label: group.querySelector('thead th:nth-child(2)').textContent };
+				});
+				assert.deepEqual(columns.rows, [columns.head], 'every row shares the header column edges');
+				assert.ok(columns.drift < 0.5, 'token names keep one advance per character, so the -- ligature cannot pull them left of the column');
+				assert.equal(columns.label, 'Background token');
+			}
 			const all = panel.locator('[data-mixed]');
 			assert.ok(await all.evaluate(el => el.indeterminate));
 			await all.check();

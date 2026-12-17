@@ -1,0 +1,153 @@
+/* The story cover (story-cover.mjs): the Butter story's opening, as a kit option. */
+.story-cover {display:none;--story-cover-width:720px;--story-cover-gap:round(nearest, clamp(28px,8svh - 44px,56px), var(--space-2))}
+[data-vpk-story][data-story-mode="page"] .story-cover {
+	display:grid;
+	align-content:center;
+	min-height:calc(100svh - var(--story-top));
+	padding-block:round(nearest, clamp(var(--space-40),6svh,var(--space-80)), var(--space-2));
+}
+@media screen and (min-width:761px) {
+	.story-cover {
+		--story-cover-lane:calc(var(--story-dock-right) + var(--story-dock-width));
+		margin-inline-start:calc(var(--story-cover-lane) - var(--story-gutter));
+		margin-inline-end:calc(var(--story-cover-lane) - var(--story-dock-lane,calc(var(--story-gutter) + var(--story-dock-reserve))));
+	}
+}
+body[data-vpk-layout="story"] .story-cover .story-intro {
+	display:flex;
+	flex-direction:column;
+	align-items:center;
+	min-block-size:0;
+	max-inline-size:var(--story-cover-width);
+	inline-size:100%;
+	margin:0 auto;
+	padding:0;
+	text-align:center;
+}
+body[data-vpk-layout="story"] .story-cover .story-kicker {
+	display:flex;
+	align-items:center;
+	gap:var(--space-24);
+	inline-size:100%;
+	margin:0 0 var(--space-32);
+	color:var(--ink);
+	font:var(--type-index-heading);
+	letter-spacing:0;
+	text-transform:none;
+}
+.story-cover .story-kicker::before,.story-cover .story-kicker::after,.story-cover-group h2::after {content:"";display:block;block-size:var(--stroke-rule)}
+.story-cover .story-kicker::before,.story-cover .story-kicker::after {flex:1;background:var(--rule)}
+.story-cover-group h2::after {margin-block-start:var(--space-8);background:repeating-linear-gradient(to right,var(--subtlest-text) 0 var(--stroke-rule),transparent var(--stroke-rule) var(--space-6))}
+body[data-vpk-layout="story"] .story-cover .story-intro h1 {
+	margin:0;
+	font:var(--type-cover-title);
+	letter-spacing:var(--tracking-cover);
+	text-align:center;
+	text-wrap:balance;
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-cover .story-cover-label {
+	margin:0 0 var(--space-12);
+	padding:var(--space-4) var(--space-12);
+	border-radius:var(--radius-round);
+	background:var(--accent-soft);
+	color:var(--ui-strong);
+	font:var(--weight-medium) var(--size-control)/var(--line-20) var(--font-body);
+	text-align:center!important;
+}
+body[data-vpk-layout="story"] .story-cover .story-deck {
+	margin:0 auto;
+	max-inline-size:520px;
+	color:var(--body-text);
+	font:var(--type-cover-prose);
+}
+body[data-vpk-layout="story"] [data-vpk-story] .story-cover .story-deck {text-align:center!important;text-wrap:balance}
+.story-cover-overview {
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	gap:var(--story-cover-gap);
+	inline-size:100%;
+	max-inline-size:960px;
+	margin-inline:auto;
+}
+.story-cover-grid {
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	grid-auto-rows:1fr;
+	gap:var(--space-16);
+	inline-size:100%;
+	max-inline-size:var(--story-cover-width);
+	margin-inline:auto;
+}
+.story-cover-tile {display:grid;place-items:center;min-inline-size:0;border-radius:var(--radius-card);background:var(--story-preview-surface);padding:var(--space-12)}
+body[data-vpk-layout="story"] .story-cover-picture {display:block;inline-size:100%;block-size:clamp(110px,50svh - 310px,164px);padding:0;background:none;box-shadow:none;overflow:visible}
+.story-cover-index {
+	--story-cover-inset:var(--space-10);
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	column-gap:round(nearest, clamp(var(--space-32),60% - 416px,160px), var(--space-2));
+	min-inline-size:0;
+	font-family:var(--font-body);
+}
+[data-story-mode="page"] .story-cover-index {margin-block-start:round(nearest, clamp(var(--space-20),4svh - var(--space-12),var(--space-48)), var(--space-2))}
+.story-cover-group {display:block;min-inline-size:0}
+body[data-vpk-layout="story"] .story-cover-group h2 {
+	margin:0 var(--story-cover-inset) var(--space-4);
+	padding:0;
+	color:var(--muted-text);
+	font:var(--type-preview-title);
+	letter-spacing:normal;
+}
+body[data-vpk-layout="story"] .story-cover-link {
+	display:flex;
+	justify-content:space-between;
+	align-items:center;
+	gap:var(--space-12);
+	min-width:0;
+	min-block-size:32px;
+	padding:var(--space-6) var(--story-cover-inset);
+	border-radius:var(--radius-tag);
+	color:var(--index-ink);
+	font:var(--type-index-link);
+	letter-spacing:0;
+	text-align:start;
+	text-decoration:none;
+}
+@media(hover:hover) and (pointer:fine) {
+	.story-cover-link:hover {background:var(--neutral-hover)}
+}
+.story-cover-link:active {background:var(--neutral-pressed)}
+.story-cover-folio {font:var(--type-folio);color:inherit;white-space:nowrap;font-variant-numeric:tabular-nums}
+.story-cover-link:focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+@media(prefers-reduced-motion:reduce) {
+	.story-cover-index * {transition:none}
+}
+@media(min-width:1024px){
+	body[data-vpk-layout="story"] [data-vpk-story][data-story-mode="page"] .story-cover ~ .story-layout .story-step:first-of-type {padding-block-start:round(nearest, calc(40svh - var(--space-24)), var(--space-2));min-block-size:100svh}
+}
+@media screen and (min-width:761px) and (max-height:880px) {
+	[data-vpk-story][data-story-mode="page"] .story-cover {--story-cover-gap:24px;padding-block-start:var(--space-24)}
+	body[data-vpk-layout="story"] [data-story-mode="page"] .story-cover .story-kicker {margin-block-end:var(--space-20)}
+	body[data-vpk-layout="story"] [data-story-mode="page"] .story-cover .story-cover-label {margin-block-end:var(--space-8)}
+}
+@media(max-width:760px) {
+	.story-cover {--story-cover-gap:24px}
+	[data-vpk-story][data-story-mode="page"] .story-cover {padding:var(--space-32) 0 var(--space-40)}
+	body[data-vpk-layout="story"] .story-cover .story-kicker {gap:var(--space-16);margin-block-end:var(--space-32);font-size:var(--size-control)}
+	body[data-vpk-layout="story"] .story-cover .story-intro h1 {font-size:var(--size-cover);line-height:var(--line-48)}
+	body[data-vpk-layout="story"] .story-cover .story-deck {font-size:var(--size-base);line-height:var(--line-24);max-inline-size:400px}
+	.story-cover-grid {gap:var(--space-12)}
+	body[data-vpk-layout="story"] .story-cover-picture {block-size:clamp(108px,17svh,152px)}
+}
+@media(max-width:640px) {
+	.story-cover-index {grid-template-columns:minmax(0,1fr);gap:var(--space-24)}
+}
+@media(max-width:380px) {
+	.story-cover-grid {gap:var(--space-8)}
+}
+@media print {
+	body[data-vpk-layout="story"] .story-cover {display:block!important}
+	body[data-vpk-layout="story"] .story-cover .story-intro h1 {font-size:var(--size-title);line-height:var(--leading-hero)}
+	.story-cover-grid {display:none}
+	.story-cover-overview {display:block}
+	.story-cover-group {margin-block-end:var(--space-24)}
+}

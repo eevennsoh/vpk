@@ -844,6 +844,12 @@ body[data-vpk-layout="diagram"] .chart-figure > svg {
 	width: 100%;
 }
 
+/* The caption reads as body copy under the chart: start-aligned at the chart's left edge, never centred with the cover header. */
+body[data-vpk-layout="diagram"] .chart-figure > figcaption {
+	align-self: flex-start;
+	text-align: start;
+}
+
 body[data-vpk-layout="diagram"] .source-label {
 	font: var(--type-diagram-source);
 	color: var(--muted-text);
@@ -1559,11 +1565,33 @@ input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate) { accent-colo
 	}
 }
 </style>
+<!-- vpk-gallery-header-css:start --><style data-vpk-gallery-header>
+.cover-kicker {display:flex;align-items:center;gap:var(--space-24);inline-size:100%;margin:0 0 var(--space-40);color:var(--ink);font:var(--type-index-heading);letter-spacing:0;text-transform:none}
+.cover-kicker::before,.cover-kicker::after {content:"";display:block;flex:1;block-size:var(--stroke-rule);background:var(--rule)}
+.cover-kicker a,.cover-kicker a:visited {color:inherit;text-decoration:none}
+.cover-kicker a:hover {color:var(--ui-strong)}
+.cover-kicker a:focus-visible {border-radius:var(--radius-edge);outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-4)}
+/* Under the kicker the page opens like the story cover: the eyebrow as the accent pill, then the title and summary, all centred. */
+body .cover-kicker + p.eyebrow {display:block;inline-size:fit-content;max-inline-size:100%;margin:0 0 var(--space-12);padding:var(--space-4) var(--space-12);border-radius:var(--radius-round);background:var(--accent-soft);color:var(--ui-strong);font:var(--weight-medium) var(--size-control)/var(--line-20) var(--font-body);letter-spacing:normal;text-align:center;text-transform:none}
+body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 {max-inline-size:720px;color:var(--headline);font:var(--type-cover-title);letter-spacing:var(--tracking-cover);text-align:center;text-wrap:balance}
+body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 + p.summary {max-inline-size:560px;text-align:center;text-wrap:pretty}
+body :is(.cover-kicker + p.eyebrow,.cover-kicker + h1,.cover-kicker + p.eyebrow + h1,.cover-kicker + p.eyebrow + h1 + p.summary,.cover-kicker + h1 + p.summary) {margin-inline:auto;justify-self:center}
+/* In a grid page (main > kicker, eyebrow, h1 with its 24px row gap) the header keeps the same 40px and 12px steps. */
+main > .cover-kicker {margin-block-end:calc(var(--space-40) - var(--space-24))}
+body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - var(--space-24))}
+@media (max-width:760px) {.cover-kicker {gap:var(--space-16);font-size:var(--size-control)} body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 {font-size:var(--size-cover);line-height:var(--line-48)}}
+:is(p.eyebrow,.story-cover-label):has(> .gallery-back) {position:relative;max-inline-size:calc(100% - 2 * (var(--line-20) + 2 * var(--space-4) + var(--space-8)))}
+.gallery-back {position:absolute;inset-inline-end:calc(100% + var(--space-8));inset-block-start:50%;translate:0 -50%;display:grid;place-items:center;inline-size:calc(var(--line-20) + 2 * var(--space-4));aspect-ratio:1;border-radius:var(--radius-round);box-shadow:inset 0 0 0 var(--stroke-rule) var(--rule);color:var(--ink);text-decoration:none}
+.gallery-back::before {content:"";inline-size:var(--space-8);aspect-ratio:1;border-inline-start:var(--stroke-connector) solid currentColor;border-block-end:var(--stroke-connector) solid currentColor;rotate:45deg;translate:calc(var(--stroke-connector)) 0}
+.gallery-back:hover {background:var(--ui-hover)}
+.gallery-back:focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}
+</style><!-- vpk-gallery-header-css:end -->
 </head>
 <body data-vpk-layout="diagram" data-vpk-motion="document" data-vpk-docnav="true">
 <main aria-label="vpk-html diagram primitive">
   <div class="frame">
-    <p class="eyebrow">isotype · vpk-html diagram</p>
+    <!-- vpk-gallery-header:start --><p class="cover-kicker"><a href="../../index.html">vpk-html</a></p><!-- vpk-gallery-header:end -->
+    <p class="eyebrow"><!-- vpk-gallery-back:start --><a class="gallery-back" href="../../index.html" aria-label="Back to the vpk-html gallery"></a><!-- vpk-gallery-back:end -->isotype · vpk-html diagram</p>
     <h1>Engineering is as large as Support and Research combined.</h1>
 
     <!-- ============================================================

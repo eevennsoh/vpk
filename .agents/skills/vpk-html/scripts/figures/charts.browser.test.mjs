@@ -390,13 +390,15 @@ for (const name of FLAT_CHARTS) {
 					assert.ok(state.hintShown, `${name} ${width} px: a hint says there is more to the side`);
 					assert.ok(state.focalInView, `${name} ${width} px: the focal mark is in view on load`);
 					await frame.locator("[data-vpk-chart]").evaluate(chart => chart.closest(".chart-figure").scrollLeft = 0);
-					await page.keyboard.press("Tab");
+					// The gallery header's links (the vpk-html kicker and the back button) come first; the figure is the first stop after them.
+					do await page.keyboard.press("Tab");
+					while (await frame.evaluate(() => !!document.activeElement.closest(".cover-kicker, .gallery-back")));
 					const ring = await frame.evaluate(() => {
 						const figure = document.activeElement;
 						const s = getComputedStyle(figure);
 						return { isFigure: figure.classList.contains("chart-figure"), style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
 					});
-					assert.deepEqual(ring, { isFigure: true, style: "solid", width: 2 }, `${name} ${width} px: Tab reaches the region first and shows a 2 px ring`);
+					assert.deepEqual(ring, { isFigure: true, style: "solid", width: 2 }, `${name} ${width} px: Tab reaches the region right after the gallery header and shows a 2 px ring`);
 					await page.keyboard.press("ArrowRight");
 					await frame.waitForFunction(() => document.activeElement.scrollLeft > 0, null, { timeout: 2000 }).catch(() => {});
 					assert.ok(await frame.evaluate(() => document.activeElement.scrollLeft > 0), `${name} ${width} px: arrow keys scroll the focused region`);
