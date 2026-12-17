@@ -53,7 +53,7 @@
 	.fd-scale>div,.fd-template-caption {grid-template-columns:1fr;gap:var(--space-8)}
 	.fd-template-choices {display:grid;grid-template-columns:1fr 1fr}
 	.fd-template-choices button {padding:var(--space-4);text-align:center}
-	.fd-template-stage {min-height:224px;padding:var(--space-12)}
+	.fd-template-stage {min-height:224px;padding:var(--space-12) var(--space-4)}
 	.fd-template-tools {margin-inline-start:0}
 	.fd-template-tools button {padding-inline:var(--space-6)}
 	.fd-template-tools [role=status] {margin-inline-start:var(--space-6)}
