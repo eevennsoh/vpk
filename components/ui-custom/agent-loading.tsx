@@ -69,6 +69,8 @@ export interface AgentLoadingProps {
 	renderVerticalAvatar?: (agent: AgentLoadingAgent, sizePx: 16 | 20 | 24) => ReactNode;
 	/** Continue cycling when every session has finished. */
 	cycleWhenFinished?: boolean;
+	/** Hold the front avatar while its host prepares the active identity. */
+	pauseCycle?: boolean;
 	/** Present a newly added front agent at its original size before it joins the group. */
 	intro?: { agentId: string; avatarSize: 20 | 24 };
 }
@@ -173,6 +175,7 @@ export function AgentLoading({
 	verticalAvatarSize = 24,
 	renderVerticalAvatar,
 	cycleWhenFinished = false,
+	pauseCycle = false,
 	intro,
 }: Readonly<AgentLoadingProps>) {
 	const [frontAgentId, setFrontAgentId] = useState<string | null>(
@@ -186,7 +189,7 @@ export function AgentLoading({
 	);
 	const shouldReduceMotion = useAgentLoadingReducedMotion(agentStateKey);
 	const finished = areAllAgentLoadingAgentsFinished(agents);
-	const canCycle = (shouldCycleAgentLoading(agents) || (cycleWhenFinished && agents.length > 1)) && !shouldReduceMotion;
+	const canCycle = (shouldCycleAgentLoading(agents) || (cycleWhenFinished && agents.length > 1)) && !shouldReduceMotion && !pauseCycle;
 	const resolvedFrontIndex = Math.max(
 		0,
 		agents.findIndex((agent) => agent.id === frontAgentId),

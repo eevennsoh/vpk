@@ -2,7 +2,7 @@
 
 // oxlint-disable react-doctor/no-layout-property-animation -- Vohmann's 40px slot and -4px inset must reserve real space for adjacent cards; browser tests measure the reveal and handoff geometry.
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import AiAgentIcon from "@atlaskit/icon/core/ai-agent";
 import { AgentAvatarVisual } from "@/components/ui-custom/agent-avatar-visual";
@@ -11,7 +11,7 @@ import { motionDuration } from "@/lib/motion";
 import { getJiraIssueAgentRowInset } from "./agent-activity-avatar";
 import type { JiraIssueIconScale } from "./types";
 import { BUTTER_INVOCATION_CYCLE, BUTTER_INVOCATION_HANDOFF, BUTTER_INVOCATION_PUZZLE_DURATION, BUTTER_INVOCATION_REVEAL } from "./project-butter-invocation-motion";
-import { matchesInvocationAgent } from "./project-butter-invocation-model";
+import { findInvocationActivity } from "./project-butter-invocation-model";
 import {
 	useProjectButterInvocationActions,
 	useProjectButterInvocationPhase,
@@ -20,6 +20,15 @@ import {
 
 /** Chin avatar sizes. A host passes the same size its attached rows render, so browsing, handoff, and the added row never change size. */
 export type InvocationAvatarSize = 16 | 20 | 24;
+
+const GroupedInvocationBadgeContext = createContext<{
+	pending: boolean;
+	onReadyChange: (ready: boolean) => void;
+} | null>(null);
+
+export function useGroupedInvocationBadge() {
+	return use(GroupedInvocationBadgeContext);
+}
 
 function InvocationPreviewAvatar({ agent, defaultIcon, sizePx }: Readonly<{ agent: ReturnType<typeof useProjectButterInvocationPreview>["agent"]; defaultIcon?: ReactNode; sizePx: InvocationAvatarSize }>) {
 	if (!agent && defaultIcon) return defaultIcon;
@@ -135,9 +144,10 @@ export function ProjectButterInvocationChin<TActivity extends Readonly<{ id: str
 	const previewing = phase === "choosing" || phase === "handoff";
 	const actualHidden = phase === "choosing" || (!hasChin && !retainCompletedContent);
 	const selectedAgent = preview.agent;
-	const selectedActivity = selectedAgent ? activities?.find((activity) => matchesInvocationAgent(activity, selectedAgent)) : undefined;
+	const selectedActivity = findInvocationActivity(activities, selectedAgent);
 	const selectedAttached = selectedAgent && activities ? selectedActivity !== undefined : hasChin;
 	const intoPuzzle = Boolean(phase === "handoff" && allowPuzzle && selectedAttached && activities && activities.length > 1);
+	const groupedBadge = useMemo(() => intoPuzzle ? { pending: badgePending, onReadyChange: onBadgeReadyChange } : null, [intoPuzzle, badgePending, onBadgeReadyChange]);
 	useEffect(() => {
 		if (!badgePending) return;
 		const timer = setTimeout(() => setBadgePending(false), 3000);
@@ -168,7 +178,7 @@ export function ProjectButterInvocationChin<TActivity extends Readonly<{ id: str
 				animate={{ opacity: (hasChin || retainCompletedContent) && phase !== "choosing" ? 1 : 0, transform: flushPreview || hasChin || retainCompletedContent ? "translateY(0px)" : "translateY(20px)" }}
 				transition={reduce || phase === "handoff" ? { duration: 0 } : BUTTER_INVOCATION_HANDOFF}
 			>
-				{children}
+				<GroupedInvocationBadgeContext value={groupedBadge}>{children}</GroupedInvocationBadgeContext>
 			</motion.div>
 			{previewing && !intoPuzzle ? <div className={cn("pointer-events-none absolute inset-x-0 top-0", !flushPreview && "p-1")}>
 				{phase === "choosing" ? <ProjectButterInvocationPreview avatarSizePx={avatarSizePx} iconScale={iconScale} flush={flushPreview} /> : <InvocationHandoff avatarSizePx={avatarSizePx} identity={selectedActivity && renderIdentity ? renderIdentity(selectedActivity, avatarSizePx, true, onBadgeReadyChange) : undefined} iconScale={iconScale} className={flushPreview ? "px-0" : undefined} showStatus={!activities?.length} />}
