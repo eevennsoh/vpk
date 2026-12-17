@@ -95,10 +95,13 @@
 .fd-state-demo :is(.fd-state-buttons,label,form div) {display:flex;align-items:center;gap:var(--space-8)}
 .fd-state-demo .fd-state-buttons {flex-wrap:wrap;gap:var(--space-8) var(--space-20)}
 .fd-state-buttons label {cursor:pointer;min-height:var(--target-theme)}
-.fd-state-buttons input {outline:var(--stroke-rule) solid var(--sample-ui-stroke);outline-offset:0;border-radius:var(--radius-mark);width:16px;height:16px;margin:0;cursor:pointer}
+.fd-state-buttons input {appearance:none;display:grid;place-content:center;flex:none;width:16px;height:16px;margin:0;border:var(--stroke-rule) solid var(--sample-ui-stroke);border-radius:var(--radius-mark);background:var(--paper);cursor:pointer}
+.fd-state-buttons input:is(:checked,:indeterminate) {background:var(--sample-ill-accent);border-color:var(--sample-ill-accent)}
+.fd-state-buttons input:checked::before {content:"";width:10px;height:10px;background:var(--sample-ill-accent-ink);clip-path:polygon(14% 44%,0 65%,40% 100%,100% 22%,84% 6%,40% 70%)}
+.fd-state-buttons input:indeterminate::before {content:"";width:8px;height:2px;border-radius:var(--radius-hairline);background:var(--sample-ill-accent-ink)}
 .fd-state-demo button {min-height:var(--target-theme);border-radius:var(--radius-tooltip);padding:0 var(--space-12);background:var(--paper);color:var(--sample-ui-ink);border:var(--stroke-rule) solid var(--sample-ui-border)}
 .fd-state-demo [data-pin] {min-width:112px}
-.fd-state-buttons input:focus-visible {outline:var(--stroke-focus) solid var(--sample-focus-ring);outline-offset:var(--space-4)}
+.fd .fd-state-buttons input:focus-visible {outline:none;box-shadow:0 0 0 var(--stroke-rule) var(--paper),0 0 0 calc(var(--stroke-rule) + var(--stroke-focus)) var(--sample-focus-ring)}
 .fd-state-demo [data-clear] {margin-inline-start:auto}
 .fd-state-demo form {margin-top:var(--space-12);padding-top:var(--space-12);border-top:var(--stroke-rule) solid var(--sample-ui-border)}
 .fd-state-demo form label {font:var(--type-preview-title);margin-bottom:var(--space-6)}
