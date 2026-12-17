@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
-import { GUI } from "@/components/utils/gui";
+import { useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import Blockify from "./shaders/blockify";
@@ -18,10 +20,6 @@ export default function BlockifyDemo() {
 	const [colorLevels, setColorLevels] = useState(4);
 	const [hueShift, setHueShift] = useState(0);
 
-	const config = useMemo(
-		() => ({ gridMode: Number(gridMode), quantize, studFactor, lightIntensity, lightAngle, enableQuantization, colorLevels, hueShift }),
-		[gridMode, quantize, studFactor, lightIntensity, lightAngle, enableQuantization, colorLevels, hueShift],
-	);
 
 	return (
 		<div className="flex flex-col w-full max-w-2xl" style={{ gap: token("space.400") }}>
@@ -41,96 +39,24 @@ export default function BlockifyDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<GUI.ImageInput
-					id="bf-image"
-					label="Image"
-					value={imageSrc}
-					onChange={setImageSrc}
-				/>
-				<GUI.Select
-					id="bf-grid"
-					label="Grid"
-					value={gridMode}
-					options={[
+			<ControlledDialKit title={"Shader controls"} dials={[
+				dial.image({ label: "Image", value: imageSrc, onChange: setImageSrc }),
+				dial.select({ label: "Grid", value: gridMode, options: [
 						{ value: "0", label: "Square" },
 						{ value: "1", label: "Hex" },
-					]}
-					onChange={setGridMode}
-				/>
-				<GUI.Control
-					id="bf-tiles"
-					label="Tiles"
-					value={quantize}
-					defaultValue={16}
-					min={8}
-					max={64}
-					step={1}
-					onChange={setQuantize}
-				/>
-				<GUI.Control
-					id="bf-rounding"
-					label="Rounding"
-					value={studFactor}
-					defaultValue={3}
-					min={0}
-					max={4}
-					step={0.01}
-					onChange={setStudFactor}
-				/>
-				<GUI.Control
-					id="bf-light"
-					label="Light"
-					value={lightIntensity}
-					defaultValue={1.4}
-					min={0.5}
-					max={2}
-					step={0.1}
-					onChange={setLightIntensity}
-				/>
-				<GUI.Control
-					id="bf-lightAngle"
-					label="Light Angle"
-					value={lightAngle}
-					defaultValue={90}
-					min={0}
-					max={360}
-					step={15}
-					unit="deg"
-					onChange={setLightAngle}
-				/>
-
-				<GUI.Section title="Filters">
-					<GUI.Toggle
-						id="bf-posterize"
-						label="Posterize"
-						checked={enableQuantization}
-						onChange={setEnableQuantization}
-					/>
-					{enableQuantization ? (
-						<GUI.Control
-							id="bf-colors"
-							label="Colors"
-							value={colorLevels}
-							defaultValue={4}
-							min={2}
-							max={16}
-							step={1}
-							onChange={setColorLevels}
-						/>
-					) : null}
-					<GUI.Control
-						id="bf-hueShift"
-						label="Hue Shift"
-						value={hueShift}
-						defaultValue={0}
-						min={0}
-						max={0.1}
-						step={0.005}
-						onChange={setHueShift}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+					], onChange: setGridMode }),
+				dial.slider({ label: "Tiles", value: quantize, defaultValue: 16, min: 8, max: 64, step: 1, onChange: setQuantize }),
+				dial.slider({ label: "Rounding", value: studFactor, defaultValue: 3, min: 0, max: 4, step: 0.01, onChange: setStudFactor }),
+				dial.slider({ label: "Light", value: lightIntensity, defaultValue: 1.4, min: 0.5, max: 2, step: 0.1, onChange: setLightIntensity }),
+				dial.slider({ label: "Light Angle", value: lightAngle, defaultValue: 90, min: 0, max: 360, step: 15, onChange: setLightAngle }),
+				dial.folder("Filters", [
+					dial.toggle({ label: "Posterize", checked: enableQuantization, onChange: setEnableQuantization }),
+					enableQuantization ? (
+						dial.slider({ label: "Colors", value: colorLevels, defaultValue: 4, min: 2, max: 16, step: 1, onChange: setColorLevels })
+					) : null,
+					dial.slider({ label: "Hue Shift", value: hueShift, defaultValue: 0, min: 0, max: 0.1, step: 0.005, onChange: setHueShift }),
+				]),
+			]} />
 		</div>
 	);
 }

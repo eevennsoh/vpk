@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildPlan, frameToProps, gradientTextStyle, staggerSlots, willChangeFor } from "./lib.ts";
+import { buildPlan, createFrameSampler, effectDurationMs, frameToProps, gradientTextStyle, staggerSlots, willChangeFor } from "./lib.ts";
 
 test("staggerSlots: normal mode is identity order", () => {
 	assert.deepEqual(staggerSlots(4, "normal"), [0, 1, 2, 3]);
@@ -55,6 +55,25 @@ test("frameToProps: maps blur to a filter string and passes transforms through",
 		filter: "blur(12px)",
 	});
 	assert.deepEqual(frameToProps({ opacity: 1, x: 0, scale: 1 }), { opacity: 1, x: 0, scale: 1 });
+});
+
+test("the playhead samples each unit at its own stagger offset", () => {
+	const sample = createFrameSampler({
+		from: { opacity: 0, y: 20, blur: 10 },
+		to: { opacity: 1, y: 0, blur: 0 },
+		easing: [0, 0, 1, 1],
+	});
+	assert.equal(effectDurationMs({ durationMs: 200, staggerMs: 80 }, 3), 360);
+	assert.deepEqual(sample(100, 200, 0), { opacity: 0.5, y: 10, blur: 5 });
+	assert.deepEqual(sample(100, 200, 160), { opacity: 0, y: 20, blur: 10 });
+	assert.deepEqual(sample(360, 200, 160), { opacity: 1, y: 0, blur: 0 });
+});
+
+test("the typewriter reveal holds opacity until the end of each unit", () => {
+	const sample = createFrameSampler({ from: { opacity: 0 }, to: { opacity: 1 }, easing: [0, 0, 1, 1], stepped: true });
+	assert.equal(sample(278, 200, 80).opacity, 0);
+	assert.ok(Math.abs((sample(279, 200, 80).opacity ?? 0) - 0.5) < 1e-8);
+	assert.equal(sample(280, 200, 80).opacity, 1);
 });
 
 test("willChangeFor: lists only animated GPU-friendly properties", () => {

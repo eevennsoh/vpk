@@ -63,7 +63,7 @@ import {
 	rgbaUnitToHsla,
 	rgbaUnitToRgb255,
 	type GUIRGBAColor,
-} from "@/components/utils/gui-color";
+} from "@/lib/color-values";
 import { selectMountedGUIValues } from "@/components/utils/gui-values";
 import { cn } from "@/lib/utils";
 
@@ -77,14 +77,14 @@ const GUIPanelContext = createContext<GUIPanelContextValue | null>(null);
 /** Register value keys so GUI.Panel only copies values for mounted controls. */
 export function useGUIValueKeys(valueKeys?: string | readonly string[]) {
 	const ctx = use(GUIPanelContext);
-	const normalized = valueKeys == null ? [] : Array.isArray(valueKeys) ? valueKeys : [valueKeys];
-	const serialized = normalized.join("\0");
+	const serialized = JSON.stringify(typeof valueKeys === "string" ? [valueKeys] : valueKeys ?? []);
 
 	useEffect(() => {
-		if (!ctx || normalized.length === 0) return;
-		ctx.registerKeys(normalized);
-		return () => ctx.unregisterKeys(normalized);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		if (!ctx) return;
+		const keys = JSON.parse(serialized) as string[];
+		if (keys.length === 0) return;
+		ctx.registerKeys(keys);
+		return () => ctx.unregisterKeys(keys);
 	}, [ctx, serialized]);
 }
 
@@ -174,8 +174,8 @@ export function GUIControl({
 	const isDefault = defaultValue !== undefined && value === defaultValue;
 
 	return (
-		<div className="space-y-2">
-			<div className="flex items-center gap-2">
+		<div className="@container/gui-control space-y-2">
+			<div className="flex flex-col items-start gap-2 @xs/gui-control:flex-row @xs/gui-control:items-center">
 				<Label
 					htmlFor={`${id}-input`}
 					className={cn(
@@ -185,17 +185,7 @@ export function GUIControl({
 				>
 					{label}
 				</Label>
-				<div className="ml-auto flex shrink-0 items-center gap-1">
-					{defaultValue !== undefined ? (
-						<GUIResetButton
-							ariaLabel={`Reset ${label} to ${defaultValue}`}
-							disabled={disabled || isDefault}
-							onClick={() => {
-								onChange(defaultValue);
-								setLocalInput(null);
-							}}
-						/>
-					) : null}
+				<div className="flex max-w-full items-center gap-1 @xs/gui-control:ml-auto @xs/gui-control:shrink-0">
 					<Input
 						ref={inputRef}
 						id={`${id}-input`}
@@ -240,6 +230,16 @@ export function GUIControl({
 						>
 							{unit}
 						</span>
+					) : null}
+					{defaultValue !== undefined ? (
+						<GUIResetButton
+							ariaLabel={`Reset ${label} to ${defaultValue}`}
+							disabled={disabled || isDefault}
+							onClick={() => {
+								onChange(defaultValue);
+								setLocalInput(null);
+							}}
+						/>
 					) : null}
 				</div>
 			</div>
@@ -1028,17 +1028,14 @@ export function GUIRgbaColorInput({
 	useGUIValueKeys(valueKeys);
 	const [format, setFormat] = useState<"hex" | "rgb" | "hsl">("hex");
 	const [open, setOpen] = useState(false);
-	const [hexDraft, setHexDraft] = useState(rgbaUnitToHex(value));
+	const hex = rgbaUnitToHex(value);
+	const [hexDraft, setHexDraft] = useState<{ value: string; text: string } | null>(null);
 
 	const rgb = useMemo(() => rgbaUnitToRgb255(value), [value]);
 	const hsl = useMemo(() => rgbaUnitToHsla(value), [value]);
 	const alphaPercent = Math.round(value[3] * 100);
 	const swatchStyle = useMemo(() => createCheckerboardStyle(value), [value]);
 	const isDefault = defaultValue ? rgbaColorsEqual(value, defaultValue) : true;
-
-	useEffect(() => {
-		setHexDraft(rgbaUnitToHex(value));
-	}, [value]);
 
 	const updateRgb = (index: 0 | 1 | 2, nextValue: number) => {
 		const nextColor = cloneColor(value);
@@ -1152,10 +1149,10 @@ export function GUIRgbaColorInput({
 									autoCapitalize="characters"
 									autoCorrect="off"
 									spellCheck={false}
-									value={hexDraft}
+									value={hexDraft?.value === hex ? hexDraft.text : hex}
 									onChange={(event) => {
 										const nextDraft = event.currentTarget.value.toUpperCase();
-										setHexDraft(nextDraft);
+										setHexDraft({ value: hex, text: nextDraft });
 
 										const parsed = hexToRgbaUnit(nextDraft, value[3]);
 										if (parsed) {
@@ -1163,7 +1160,7 @@ export function GUIRgbaColorInput({
 										}
 									}}
 									onBlur={() => {
-										setHexDraft(rgbaUnitToHex(value));
+										setHexDraft(null);
 									}}
 									className="h-8 font-mono text-xs"
 								/>

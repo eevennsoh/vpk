@@ -1,8 +1,10 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 
 import LiquidGlass, {
@@ -252,35 +254,6 @@ export default function LiquidGlassDemo() {
 		);
 	}, [getGlassPointerInput, pointerLayers]);
 
-	const config = useMemo(
-		() => ({
-			width,
-			height,
-			borderRadius,
-			borderWidth,
-			brightness,
-			opacity,
-			blur,
-			displace,
-			backgroundOpacity,
-			saturation,
-			distortionScale,
-			dispersion,
-			redOffset,
-			greenOffset,
-			blueOffset,
-			borderOpacity,
-			pointerLayers,
-			pointerContainerTracking,
-			pointerActivationRadius,
-			pointerSmoothing,
-			buttonElasticity,
-			buttonMagnetDistance,
-			buttonHoverArea,
-			buttonPressScale,
-		}),
-		[backgroundOpacity, blueOffset, blur, borderOpacity, borderRadius, borderWidth, brightness, buttonElasticity, buttonHoverArea, buttonMagnetDistance, buttonPressScale, displace, dispersion, distortionScale, greenOffset, height, opacity, pointerActivationRadius, pointerContainerTracking, pointerLayers, pointerSmoothing, redOffset, saturation, width],
-	);
 	const sharedGlassVisualProps = useMemo<Partial<LiquidGlassProps>>(
 		() => ({
 			borderWidth,
@@ -388,265 +361,36 @@ export default function LiquidGlassDemo() {
 				</div>
 			</div>
 
-			<GUI.Panel title="Glass controls" values={config}>
-				<GUI.Control
-					id="lg-width"
-					label="Width"
-					value={width}
-					defaultValue={DEFAULT_WIDTH}
-					min={80}
-					max={400}
-					step={1}
-					unit="px"
-					onChange={setWidth}
-				/>
-				<GUI.Control
-					id="lg-height"
-					label="Height"
-					value={height}
-					defaultValue={DEFAULT_HEIGHT}
-					min={80}
-					max={600}
-					step={1}
-					unit="px"
-					onChange={setHeight}
-				/>
-				<GUI.Control
-					id="lg-border-radius"
-					label="Radius"
-					value={borderRadius}
-					defaultValue={DEFAULT_BORDER_RADIUS}
-					min={0}
-					max={9999}
-					step={1}
-					unit="px"
-					onChange={setBorderRadius}
-				/>
-				<GUI.Control
-					id="lg-distortion-scale"
-					label="Distortion scale"
-					value={distortionScale}
-					defaultValue={DEFAULT_DISTORTION_SCALE}
-					min={-360}
-					max={360}
-					step={1}
-					onChange={setDistortionScale}
-				/>
-				<GUI.Control
-					id="lg-dispersion"
-					label="Dispersion"
-					value={dispersion}
-					defaultValue={DEFAULT_DISPERSION}
-					min={0}
-					max={100}
-					step={1}
-					onChange={setDispersion}
-				/>
-				<GUI.Control
-					id="lg-chromatic-offset-r"
-					label="Red offset"
-					value={redOffset}
-					defaultValue={DEFAULT_RED_OFFSET}
-					min={-50}
-					max={50}
-					step={1}
-					onChange={setRedOffset}
-				/>
-				<GUI.Control
-					id="lg-chromatic-offset-g"
-					label="Green offset"
-					value={greenOffset}
-					defaultValue={DEFAULT_GREEN_OFFSET}
-					min={-50}
-					max={50}
-					step={1}
-					onChange={setGreenOffset}
-				/>
-				<GUI.Control
-					id="lg-chromatic-offset-b"
-					label="Blue offset"
-					value={blueOffset}
-					defaultValue={DEFAULT_BLUE_OFFSET}
-					min={-50}
-					max={50}
-					step={1}
-					onChange={setBlueOffset}
-				/>
-				<GUI.Control
-					id="lg-border-width"
-					label="Border width"
-					value={borderWidth}
-					defaultValue={DEFAULT_BORDER_WIDTH}
-					min={0}
-					max={0.5}
-					step={0.01}
-					onChange={setBorderWidth}
-				/>
-				<GUI.Control
-					id="lg-brightness"
-					label="Brightness"
-					value={brightness}
-					defaultValue={DEFAULT_BRIGHTNESS}
-					min={0}
-					max={100}
-					step={1}
-					onChange={setBrightness}
-				/>
-				<GUI.Control
-					id="lg-opacity"
-					label="Opacity"
-					value={opacity}
-					defaultValue={DEFAULT_OPACITY}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setOpacity}
-				/>
-				<GUI.Control
-					id="lg-blur"
-					label="Blur"
-					value={blur}
-					defaultValue={DEFAULT_BLUR}
-					min={0}
-					max={30}
-					step={0.1}
-					unit="px"
-					onChange={setBlur}
-				/>
-				<GUI.Control
-					id="lg-displace"
-					label="Displace"
-					value={displace}
-					defaultValue={DEFAULT_DISPLACE}
-					min={0}
-					max={100}
-					step={0.1}
-					onChange={setDisplace}
-				/>
-				<GUI.Control
-					id="lg-bg-opacity"
-					label="Frost"
-					value={backgroundOpacity}
-					defaultValue={DEFAULT_BG_OPACITY}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setBackgroundOpacity}
-				/>
-				<GUI.Control
-					id="lg-saturation"
-					label="Saturation"
-					value={saturation}
-					defaultValue={DEFAULT_SATURATION}
-					min={0}
-					max={3}
-					step={0.1}
-					onChange={setSaturation}
-				/>
-				<GUI.Control
-					id="lg-border-opacity"
-					label="Border opacity"
-					value={borderOpacity}
-					defaultValue={DEFAULT_BORDER_OPACITY}
-					min={0}
-					max={1}
-					step={0.01}
-					onChange={setBorderOpacity}
-				/>
-				<GUI.Section title="Pointer layers">
-					<GUI.Toggle
-						id="lg-pointer-layers"
-						label="Advanced edge layer"
-						description="Adds an opt-in token-colored edge sheen without moving the glass surface."
-						checked={pointerLayers}
-						onChange={handlePointerLayersChange}
-					/>
-					<GUI.Toggle
-						id="lg-pointer-container-tracking"
-						label="Stage tracking"
-						description={
-							pointerLayers
-								? "Tracks pointer movement across the whole browser viewport instead of only the glass card."
-								: "Requires Advanced edge layer because it only changes where the edge sheen reads pointer input."
-						}
-						checked={pointerLayers && pointerContainerTracking}
-						disabled={!pointerLayers}
-						onChange={setPointerContainerTracking}
-					/>
-					<GUI.Control
-						id="lg-pointer-activation-radius"
-						label="Pointer radius"
-						description={
-							pointerContainerTracking
-								? "Disabled while Stage tracking reads the whole browser viewport."
-								: undefined
-						}
-						value={pointerActivationRadius}
-						defaultValue={DEFAULT_POINTER_ACTIVATION_RADIUS}
-						min={0}
-						max={360}
-						step={1}
-						disabled={pointerContainerTracking}
-						unit="px"
-						onChange={setPointerActivationRadius}
-					/>
-					<GUI.Control
-						id="lg-pointer-smoothing"
-						label="Pointer smoothing"
-						description="Higher values follow the pointer faster; 1 is instant."
-						value={pointerSmoothing}
-						defaultValue={DEFAULT_POINTER_SMOOTHING}
-						min={0.01}
-						max={1}
-						step={0.01}
-						onChange={setPointerSmoothing}
-					/>
-				</GUI.Section>
-				<GUI.Section title="Button controls">
-					<GUI.Control
-						id="lg-button-elasticity"
-						label="Elasticity"
-						value={buttonElasticity}
-						defaultValue={DEFAULT_BUTTON_ELASTICITY}
-						min={0}
-						max={1}
-						step={0.01}
-						onChange={setButtonElasticity}
-					/>
-					<GUI.Control
-						id="lg-button-magnet-distance"
-						label="Magnet distance"
-						value={buttonMagnetDistance}
-						defaultValue={DEFAULT_BUTTON_MAGNET_DISTANCE}
-						min={0}
-						max={40}
-						step={1}
-						unit="px"
-						onChange={setButtonMagnetDistance}
-					/>
-					<GUI.Control
-						id="lg-button-hover-area"
-						label="Hover area"
-						value={buttonHoverArea}
-						defaultValue={DEFAULT_BUTTON_HOVER_AREA}
-						min={0}
-						max={96}
-						step={1}
-						unit="px"
-						onChange={setButtonHoverArea}
-					/>
-					<GUI.Control
-						id="lg-button-press-scale"
-						label="Press scale"
-						value={buttonPressScale}
-						defaultValue={DEFAULT_BUTTON_PRESS_SCALE}
-						min={0.75}
-						max={1}
-						step={0.01}
-						onChange={setButtonPressScale}
-					/>
-				</GUI.Section>
-			</GUI.Panel>
+			<ControlledDialKit title={"Glass controls"} dials={[
+				dial.slider({ label: "Width", value: width, defaultValue: DEFAULT_WIDTH, min: 80, max: 400, step: 1, onChange: setWidth }),
+				dial.slider({ label: "Height", value: height, defaultValue: DEFAULT_HEIGHT, min: 80, max: 600, step: 1, onChange: setHeight }),
+				dial.slider({ label: "Radius", value: borderRadius, defaultValue: DEFAULT_BORDER_RADIUS, min: 0, max: 9999, step: 1, onChange: setBorderRadius }),
+				dial.slider({ label: "Distortion scale", value: distortionScale, defaultValue: DEFAULT_DISTORTION_SCALE, min: -360, max: 360, step: 1, onChange: setDistortionScale }),
+				dial.slider({ label: "Dispersion", value: dispersion, defaultValue: DEFAULT_DISPERSION, min: 0, max: 100, step: 1, onChange: setDispersion }),
+				dial.slider({ label: "Red offset", value: redOffset, defaultValue: DEFAULT_RED_OFFSET, min: -50, max: 50, step: 1, onChange: setRedOffset }),
+				dial.slider({ label: "Green offset", value: greenOffset, defaultValue: DEFAULT_GREEN_OFFSET, min: -50, max: 50, step: 1, onChange: setGreenOffset }),
+				dial.slider({ label: "Blue offset", value: blueOffset, defaultValue: DEFAULT_BLUE_OFFSET, min: -50, max: 50, step: 1, onChange: setBlueOffset }),
+				dial.slider({ label: "Border width", value: borderWidth, defaultValue: DEFAULT_BORDER_WIDTH, min: 0, max: 0.5, step: 0.01, onChange: setBorderWidth }),
+				dial.slider({ label: "Brightness", value: brightness, defaultValue: DEFAULT_BRIGHTNESS, min: 0, max: 100, step: 1, onChange: setBrightness }),
+				dial.slider({ label: "Opacity", value: opacity, defaultValue: DEFAULT_OPACITY, min: 0, max: 1, step: 0.01, onChange: setOpacity }),
+				dial.slider({ label: "Blur", value: blur, defaultValue: DEFAULT_BLUR, min: 0, max: 30, step: 0.1, onChange: setBlur }),
+				dial.slider({ label: "Displace", value: displace, defaultValue: DEFAULT_DISPLACE, min: 0, max: 100, step: 0.1, onChange: setDisplace }),
+				dial.slider({ label: "Frost", value: backgroundOpacity, defaultValue: DEFAULT_BG_OPACITY, min: 0, max: 1, step: 0.01, onChange: setBackgroundOpacity }),
+				dial.slider({ label: "Saturation", value: saturation, defaultValue: DEFAULT_SATURATION, min: 0, max: 3, step: 0.1, onChange: setSaturation }),
+				dial.slider({ label: "Border opacity", value: borderOpacity, defaultValue: DEFAULT_BORDER_OPACITY, min: 0, max: 1, step: 0.01, onChange: setBorderOpacity }),
+				dial.folder("Pointer layers", [
+					dial.toggle({ label: "Advanced edge layer", checked: pointerLayers, onChange: handlePointerLayersChange }),
+					dial.toggle({ label: "Stage tracking", checked: pointerLayers && pointerContainerTracking, disabled: !pointerLayers, onChange: setPointerContainerTracking }),
+					dial.slider({ label: "Pointer radius", value: pointerActivationRadius, defaultValue: DEFAULT_POINTER_ACTIVATION_RADIUS, min: 0, max: 360, step: 1, disabled: pointerContainerTracking, onChange: setPointerActivationRadius }),
+					dial.slider({ label: "Pointer smoothing", value: pointerSmoothing, defaultValue: DEFAULT_POINTER_SMOOTHING, min: 0.01, max: 1, step: 0.01, onChange: setPointerSmoothing }),
+				]),
+				dial.folder("Button controls", [
+					dial.slider({ label: "Elasticity", value: buttonElasticity, defaultValue: DEFAULT_BUTTON_ELASTICITY, min: 0, max: 1, step: 0.01, onChange: setButtonElasticity }),
+					dial.slider({ label: "Magnet distance", value: buttonMagnetDistance, defaultValue: DEFAULT_BUTTON_MAGNET_DISTANCE, min: 0, max: 40, step: 1, onChange: setButtonMagnetDistance }),
+					dial.slider({ label: "Hover area", value: buttonHoverArea, defaultValue: DEFAULT_BUTTON_HOVER_AREA, min: 0, max: 96, step: 1, onChange: setButtonHoverArea }),
+					dial.slider({ label: "Press scale", value: buttonPressScale, defaultValue: DEFAULT_BUTTON_PRESS_SCALE, min: 0.75, max: 1, step: 0.01, onChange: setButtonPressScale }),
+				]),
+			]} />
 		</div>
 	);
 }

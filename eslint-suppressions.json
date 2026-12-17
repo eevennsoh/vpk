@@ -3930,26 +3930,6 @@
       "count": 2
     }
   },
-  "components/utils/gui-components.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "components/utils/gui-motion.tsx": {
-    "shadcn/no-unknown-classes": {
-      "count": 2
-    }
-  },
-  "components/utils/gui-timeline.tsx": {
-    "shadcn/no-unknown-classes": {
-      "count": 1
-    }
-  },
-  "components/utils/gui.test.js": {
-    "no-restricted-syntax": {
-      "count": 44
-    }
-  },
   "components/visual/border-beam/source.source.test.js": {
     "no-restricted-syntax": {
       "count": 17
@@ -4328,11 +4308,6 @@
       "count": 1
     }
   },
-  "components/website/demos/utils/gui-demo.test.js": {
-    "no-restricted-syntax": {
-      "count": 11
-    }
-  },
   "components/website/demos/utils/hooks/use-browser-preview-session.ts": {
     "react-hooks/immutability": {
       "count": 1
@@ -4368,7 +4343,7 @@
   },
   "components/website/demos/visual/ascii-demo.source.test.js": {
     "no-restricted-syntax": {
-      "count": 250
+      "count": 248
     }
   },
   "components/website/demos/visual/border-beam-demo.tsx": {
@@ -4441,9 +4416,6 @@
     }
   },
   "components/website/demos/visual/logo-glass-demo.tsx": {
-    "shadcn/no-arbitrary-values": {
-      "count": 1
-    },
     "vpk-tokens/no-raw-white-black": {
       "count": 1
     }
@@ -4475,7 +4447,7 @@
   },
   "components/website/demos/visual/scribbles-demo.source.test.js": {
     "no-restricted-syntax": {
-      "count": 30
+      "count": 25
     }
   },
   "components/website/demos/visual/scribbles.tsx": {
@@ -4485,12 +4457,12 @@
   },
   "components/website/demos/visual/shader-lab-effect-demo.source.test.js": {
     "no-restricted-syntax": {
-      "count": 36
+      "count": 35
     }
   },
   "components/website/demos/visual/shaders-paper-demo.source.test.js": {
     "no-restricted-syntax": {
-      "count": 35
+      "count": 33
     }
   },
   "components/website/demos/visual/shaders-paper-demo.tsx": {
@@ -4500,7 +4472,7 @@
   },
   "components/website/demos/visual/shaders/liquid-glass.source.test.js": {
     "no-restricted-syntax": {
-      "count": 108
+      "count": 105
     }
   },
   "components/website/demos/visual/shaders/ripple.tsx": {
@@ -4510,11 +4482,6 @@
   },
   "components/website/demos/visual/shaders/squircle.tsx": {
     "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "components/website/demos/visual/svg-tracing-demo.tsx": {
-    "no-restricted-syntax": {
       "count": 1
     }
   },

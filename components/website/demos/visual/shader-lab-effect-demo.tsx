@@ -1,5 +1,8 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial, type Dials } from "@/components/utils/dialkit-controls";
+
 import {
 	ShaderLabComposition,
 	type ShaderLabBlendMode,
@@ -8,9 +11,8 @@ import {
 	type ShaderLabLayerConfig,
 	type ShaderLabParameterValue,
 } from "@basementstudio/shader-lab";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 
-import { GUI } from "@/components/utils/gui";
 import { token } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
@@ -145,10 +147,6 @@ function shaderLabLayerUsesSourceImage(layerKind: ShaderLabLayerConfig["kind"], 
 	return layerKind === "effect" || layerType === "pixel-trail" || layerType === "magnify-lens";
 }
 
-function sanitizeSourceFileName(fileName: string): string {
-	const normalized = fileName.trim().replace(/[^a-zA-Z0-9._-]+/g, "-");
-	return normalized.length > 0 ? normalized : "uploaded-source-image.png";
-}
 
 function createShaderLabSourceImageLayer(sourceImage: ShaderLabSourceImage): ShaderLabLayerConfig {
 	return {
@@ -230,38 +228,13 @@ export function ShaderLabLayer({ definition, className, style }: ShaderLabLayerP
 	const [hue, setHue] = useState(0);
 	const [saturation, setSaturation] = useState(1);
 	const [sourceImage, setSourceImage] = useState<ShaderLabSourceImage>(DEFAULT_SHADER_LAB_SOURCE_IMAGE);
-	const uploadedSourceUrlRef = useRef<string | null>(null);
 	const [params, setParams] = useState<Record<string, ShaderLabParameterValue>>(() => (
 		getShaderLabDefaultParams(definition)
 	));
 
 	const usesSourceImage = shaderLabLayerUsesSourceImage(layerKind, layerType);
 
-	useEffect(() => () => {
-		if (uploadedSourceUrlRef.current) {
-			URL.revokeObjectURL(uploadedSourceUrlRef.current);
-		}
-	}, []);
 
-	const resetSourceImage = useCallback(() => {
-		if (uploadedSourceUrlRef.current) {
-			URL.revokeObjectURL(uploadedSourceUrlRef.current);
-			uploadedSourceUrlRef.current = null;
-		}
-		setSourceImage(DEFAULT_SHADER_LAB_SOURCE_IMAGE);
-	}, []);
-
-	const uploadSourceImage = useCallback((file: File) => {
-		const nextUrl = URL.createObjectURL(file);
-		if (uploadedSourceUrlRef.current) {
-			URL.revokeObjectURL(uploadedSourceUrlRef.current);
-		}
-		uploadedSourceUrlRef.current = nextUrl;
-		setSourceImage({
-			fileName: sanitizeSourceFileName(file.name),
-			src: nextUrl,
-		});
-	}, []);
 
 	const updateParam = useCallback((key: string, value: ShaderLabParameterValue) => {
 		setParams((current) => {
@@ -319,161 +292,46 @@ export function ShaderLabLayer({ definition, className, style }: ShaderLabLayerP
 		visible,
 	]);
 
-	const values = useMemo(() => ({
-		layerType,
-		visible,
-		opacity,
-		blendMode,
-		compositeMode,
-		maskSource,
-		maskMode,
-		maskInvert,
-		hue,
-		saturation,
-		...(usesSourceImage ? { sourceImage: sourceImage.fileName } : {}),
-		...params,
-	}), [
-		blendMode,
-		compositeMode,
-		hue,
-		layerType,
-		maskInvert,
-		maskMode,
-		maskSource,
-		opacity,
-		params,
-		saturation,
-		sourceImage.fileName,
-		usesSourceImage,
-		visible,
-	]);
 
-	const renderParamControl = useCallback((param: ShaderLabEffectParamDefinition): ReactNode => {
+	const renderParamControl = useCallback((param: ShaderLabEffectParamDefinition): Dials => {
 		const value = params[param.key];
-		const id = `${layerType}-${param.key}`;
 
 		switch (param.type) {
 			case "number":
 				return (
-					<GUI.Control
-						key={param.key}
-						id={id}
-						label={param.label}
-						value={numericValue(value, param.defaultValue)}
-						defaultValue={numericValue(param.defaultValue, 0)}
-						min={param.min ?? 0}
-						max={param.max ?? 1}
-						step={param.step ?? 0.01}
-						onChange={(next) => updateParam(param.key, next)}
-					/>
+					dial.slider({ label: param.label, value: numericValue(value, param.defaultValue), defaultValue: numericValue(param.defaultValue, 0), min: param.min ?? 0, max: param.max ?? 1, step: param.step ?? 0.01, onChange: (next) => updateParam(param.key, next) })
 				);
 			case "boolean":
 				return (
-					<GUI.Toggle
-						key={param.key}
-						id={id}
-						label={param.label}
-						checked={booleanValue(value, param.defaultValue)}
-						onChange={(next) => updateParam(param.key, next)}
-					/>
+					dial.toggle({ label: param.label, checked: booleanValue(value, param.defaultValue), onChange: (next) => updateParam(param.key, next) })
 				);
 			case "color":
 				return (
-					<GUI.ColorInput
-						key={param.key}
-						id={id}
-						label={param.label}
-						value={stringValue(value, param.defaultValue)}
-						defaultValue={stringValue(param.defaultValue, "#000000")}
-						onChange={(next) => updateParam(param.key, next)}
-					/>
+					dial.color({ label: param.label, value: stringValue(value, param.defaultValue), defaultValue: stringValue(param.defaultValue, "#000000"), onChange: (next) => updateParam(param.key, next) })
 				);
 			case "select":
 				return (
-					<GUI.Select
-						key={param.key}
-						id={id}
-						label={param.label}
-						value={stringValue(value, param.defaultValue)}
-						options={(param.options ?? []).map((option) => ({
+					dial.select({ label: param.label, value: stringValue(value, param.defaultValue), options: (param.options ?? []).map((option) => ({
 							value: option.value,
 							label: option.label,
-						}))}
-						onChange={(next) => updateParam(param.key, next)}
-					/>
+						})), onChange: (next) => updateParam(param.key, next) })
 				);
 			case "vec2": {
 				const current = vectorValue(value, param.defaultValue, 2) as [number, number];
 				const initial = vectorValue(param.defaultValue, [0, 0], 2) as [number, number];
-				return (
-					<div key={param.key} className="space-y-3">
-						<GUI.Control
-							id={`${id}-x`}
-							label={`${param.label} X`}
-							value={current[0]}
-							defaultValue={initial[0]}
-							min={param.min ?? 0}
-							max={param.max ?? 1}
-							step={param.step ?? 0.01}
-							onChange={(next) => updateParam(param.key, [next, current[1]])}
-						/>
-						<GUI.Control
-							id={`${id}-y`}
-							label={`${param.label} Y`}
-							value={current[1]}
-							defaultValue={initial[1]}
-							min={param.min ?? 0}
-							max={param.max ?? 1}
-							step={param.step ?? 0.01}
-							onChange={(next) => updateParam(param.key, [current[0], next])}
-						/>
-					</div>
-				);
+				return dial.vector({ label: param.label, value: current, defaultValue: initial, min: param.min ?? 0, max: param.max ?? 1, step: param.step ?? 0.01, onChange: (next) => updateParam(param.key, next) });
 			}
 			case "vec3": {
 				const current = vectorValue(value, param.defaultValue, 3) as [number, number, number];
 				const initial = vectorValue(param.defaultValue, [0, 0, 0], 3) as [number, number, number];
-				return (
-					<div key={param.key} className="space-y-3">
-						{(["X", "Y", "Z"] as const).map((axis, index) => (
-							<GUI.Control
-								key={axis}
-								id={`${id}-${axis.toLowerCase()}`}
-								label={`${param.label} ${axis}`}
-								value={current[index]}
-								defaultValue={initial[index]}
-								min={param.min ?? 0}
-								max={param.max ?? 1}
-								step={param.step ?? 0.01}
-								onChange={(next) => {
-									const updated: [number, number, number] = [...current];
-									updated[index] = next;
-									updateParam(param.key, updated);
-								}}
-							/>
-						))}
-					</div>
-				);
+				return dial.vector({ label: param.label, value: current, defaultValue: initial, min: param.min ?? 0, max: param.max ?? 1, step: param.step ?? 0.01, onChange: (next) => updateParam(param.key, next) });
 			}
 			case "text":
-				return (
-					<div key={param.key} className="space-y-2">
-						<label htmlFor={id} className="block text-xs font-medium text-text">
-							{param.label}
-						</label>
-						<textarea
-							id={id}
-							value={stringValue(value, param.defaultValue)}
-							onChange={(event) => updateParam(param.key, event.target.value)}
-							className="min-h-32 w-full rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs text-text shadow-sm outline-none transition-colors focus:border-border-focused"
-							spellCheck={false}
-						/>
-					</div>
-				);
+				return dial.text({ label: param.label, value: stringValue(value, param.defaultValue), onChange: (next) => updateParam(param.key, next) });
 			default:
 				return null;
 		}
-	}, [layerType, params, updateParam]);
+	}, [params, updateParam]);
 
 	const paramGroups = useMemo(() => (
 		getParamGroups(definition.params.filter((param) => isShaderLabParamVisible(param, params)))
@@ -494,107 +352,30 @@ export function ShaderLabLayer({ definition, className, style }: ShaderLabLayerP
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={values}>
-				<div className="space-y-4">
-					{usesSourceImage ? (
-						<GUI.ImageInput
-							id={`${layerType}-source-image`}
-							label="Source image"
-							value={sourceImage.src}
-							accept="image/*"
-							previewAlt="Shader source"
-							changeLabel="Change"
-							clearLabel="Reset to default source image"
-							showClear={sourceImage.src !== DEFAULT_SHADER_LAB_SOURCE_IMAGE.src}
-							onFile={uploadSourceImage}
-							onClear={resetSourceImage}
-						/>
-					) : null}
-					<GUI.Section title="Layer" borderTop={false}>
-						<GUI.Toggle
-							id={`${layerType}-visible`}
-							label="Visible"
-							checked={visible}
-							onChange={setVisible}
-						/>
-						<GUI.Control
-							id={`${layerType}-opacity`}
-							label="Opacity"
-							value={opacity}
-							defaultValue={1}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setOpacity}
-						/>
-						<GUI.Select
-							id={`${layerType}-blendMode`}
-							label="Blend"
-							value={blendMode}
-							options={BLEND_MODE_OPTIONS}
-							onChange={setBlendMode}
-						/>
-						<GUI.Select
-							id={`${layerType}-compositeMode`}
-							label="Mode"
-							value={compositeMode}
-							options={COMPOSITE_MODE_OPTIONS}
-							onChange={setCompositeMode}
-						/>
-						{compositeMode === "mask" ? (
-							<>
-								<GUI.Select
-									id={`${layerType}-maskSource`}
-									label="Mask Source"
-									value={maskSource}
-									options={MASK_SOURCE_OPTIONS}
-									onChange={setMaskSource}
-								/>
-								<GUI.Select
-									id={`${layerType}-maskMode`}
-									label="Mask Mode"
-									value={maskMode}
-									options={MASK_MODE_OPTIONS}
-									onChange={setMaskMode}
-								/>
-								<GUI.Toggle
-									id={`${layerType}-maskInvert`}
-									label="Invert Mask"
-									checked={maskInvert}
-									onChange={setMaskInvert}
-								/>
-							</>
-						) : null}
-						<GUI.Control
-							id={`${layerType}-hue`}
-							label="Hue"
-							value={hue}
-							defaultValue={0}
-							min={-180}
-							max={180}
-							step={1}
-							unit="deg"
-							onChange={setHue}
-						/>
-						<GUI.Control
-							id={`${layerType}-saturation`}
-							label="Saturation"
-							value={saturation}
-							defaultValue={1}
-							min={0}
-							max={2}
-							step={0.01}
-							onChange={setSaturation}
-						/>
-					</GUI.Section>
-
-					{paramGroups.map(([group, groupParams]) => (
-						<GUI.Section key={group} title={group}>
-							{groupParams.map((param) => renderParamControl(param))}
-						</GUI.Section>
-					))}
-				</div>
-			</GUI.Panel>
+			<ControlledDialKit title={"Shader controls"} dials={[[
+					usesSourceImage ? dial.image({ label: "Source image", value: sourceImage.src, defaultValue: DEFAULT_SHADER_LAB_SOURCE_IMAGE.src, onChange: (src) => {
+						if (src && src !== DEFAULT_SHADER_LAB_SOURCE_IMAGE.src) setSourceImage({ src, fileName: "Uploaded image" });
+						else setSourceImage(DEFAULT_SHADER_LAB_SOURCE_IMAGE);
+					} }) : null,
+					dial.folder("Layer", [
+						dial.toggle({ label: "Visible", checked: visible, onChange: setVisible }),
+						dial.slider({ label: "Opacity", value: opacity, defaultValue: 1, min: 0, max: 1, step: 0.01, onChange: setOpacity }),
+						dial.select({ label: "Blend", value: blendMode, options: BLEND_MODE_OPTIONS, onChange: setBlendMode }),
+						dial.select({ label: "Mode", value: compositeMode, options: COMPOSITE_MODE_OPTIONS, onChange: setCompositeMode }),
+						compositeMode === "mask" ? (
+							[
+								dial.select({ label: "Mask Source", value: maskSource, options: MASK_SOURCE_OPTIONS, onChange: setMaskSource }),
+								dial.select({ label: "Mask Mode", value: maskMode, options: MASK_MODE_OPTIONS, onChange: setMaskMode }),
+								dial.toggle({ label: "Invert Mask", checked: maskInvert, onChange: setMaskInvert }),
+							]
+						) : null,
+						dial.slider({ label: "Hue", value: hue, defaultValue: 0, min: -180, max: 180, step: 1, onChange: setHue }),
+						dial.slider({ label: "Saturation", value: saturation, defaultValue: 1, min: 0, max: 2, step: 0.01, onChange: setSaturation }),
+					]),
+					paramGroups.map(([group, groupParams]) => (
+						dial.folder(group, [groupParams.map((param) => renderParamControl(param))])
+					)),
+				]]} />
 		</div>
 	);
 }

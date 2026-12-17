@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { loadCjsModuleFromText } = require(path.join(process.cwd(), "scripts/lib/esbuild-cjs-loader.js"));
+const { renderComponent } = require(path.join(process.cwd(), "scripts/lib/render-component.js"));
 const test = require("node:test");
 const esbuild = require("esbuild");
 
@@ -54,13 +55,17 @@ test("GlassSliderDemo renders the slider without the extra showcase card wrapper
 	assert.match(markup, /group\/city-rail/);
 });
 
-test("LogoGlassDemo renders the image control and extended glass sections", async () => {
-	const markup = await renderDemoMarkup(
-		"./components/website/demos/visual/logo-glass-demo.tsx",
-		"logo-glass-demo-harness.tsx",
-	);
-
-	assert.match(markup, /type="file"/);
-	assert.match(markup, /Lens Warp/);
-	assert.match(markup, /Lighting/);
+test("LogoGlassDemo mounts the native image control and extended glass sections", async (context) => {
+	const view = await renderComponent({ entry: "components/website/demos/visual/logo-glass-demo.tsx" });
+	const input = document.querySelector('.dialkit-root input[type="file"]');
+	assert.equal(input?.accept, "image/*");
+	const choose = context.mock.method(input, "click", () => {});
+	const image = view.getByRole("button", { name: /^Choose image/u });
+	context.mock.method(image, "getClientRects", () => [{ width: 160, height: 32 }]);
+	await view.click(image);
+	await view.click(view.getByRole("button", { name: "Upload image" }));
+	assert.equal(choose.mock.calls.length, 1);
+	await view.press(image, "Escape");
+	assert.equal(view.getByRole("slider", { name: /^Lens warp$/iu }).getAttribute("aria-valuenow"), "0.5");
+	assert.equal(view.getByRole("button", { name: "Lighting" }).getAttribute("aria-expanded"), "true");
 });

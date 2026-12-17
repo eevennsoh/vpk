@@ -44,15 +44,15 @@ test("Melt demo preserves the full reference control surface", () => {
 		assert.ok(DEMO_SOURCE.includes(expected), expected);
 	}
 
-	assert.match(DEMO_SOURCE, /label="frequency X"/);
-	assert.match(DEMO_SOURCE, /label="frequency Y"/);
-	assert.match(DEMO_SOURCE, /label="scale from"/);
-	assert.match(DEMO_SOURCE, /label="scale to"/);
-	assert.match(DEMO_SOURCE, /max=\{80\}/);
-	assert.match(DEMO_SOURCE, /max=\{60\}/);
-	assert.match(DEMO_SOURCE, /max=\{20\}/);
-	assert.match(DEMO_SOURCE, /step=\{0\.001\}/);
-	assert.match(DEMO_SOURCE, /step=\{0\.5\}/);
+	assert.match(DEMO_SOURCE, /label: "frequency X"/);
+	assert.match(DEMO_SOURCE, /label: "frequency Y"/);
+	assert.match(DEMO_SOURCE, /label: "scale from"/);
+	assert.match(DEMO_SOURCE, /label: "scale to"/);
+	assert.match(DEMO_SOURCE, /max: 80/);
+	assert.match(DEMO_SOURCE, /max: 60/);
+	assert.match(DEMO_SOURCE, /max: 20/);
+	assert.match(DEMO_SOURCE, /step: 0\.001/);
+	assert.match(DEMO_SOURCE, /step: 0\.5/);
 });
 
 test("Melt is wired into the visual catalog", () => {

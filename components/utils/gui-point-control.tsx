@@ -51,7 +51,7 @@ export function GUIPointControl({ id, label, value, defaultValue, onChange, valu
 	};
 
 	return (
-		<fieldset className="w-full min-w-0 max-w-sm space-y-3">
+		<fieldset className="@container/gui-point w-full min-w-0 max-w-sm space-y-3">
 			<legend className="text-xs font-medium text-text">{label}</legend>
 			<div className="rounded-lg bg-bg-neutral p-3">
 				<div
@@ -75,7 +75,7 @@ export function GUIPointControl({ id, label, value, defaultValue, onChange, valu
 					/>
 				</div>
 			</div>
-			<div className="grid gap-3 sm:grid-cols-2">
+			<div className="grid gap-3 @2xs/gui-point:grid-cols-2">
 				<GUIPercentControl id={`${id}-x`} label={`Horizontal ${label.toLowerCase()}`} value={x} defaultValue={defaultValue?.[0]} onChange={(next) => onChange([clamp(next, 0, 1), value[1]])} />
 				<GUIPercentControl id={`${id}-y`} label={`Vertical ${label.toLowerCase()}`} value={y} defaultValue={defaultValue?.[1]} onChange={(next) => onChange([value[0], clamp(next, 0, 1)])} />
 			</div>

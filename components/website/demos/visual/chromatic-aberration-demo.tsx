@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
-import { GUI } from "@/components/utils/gui";
+import { useEffect, useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import {
@@ -32,44 +34,6 @@ export default function ChromaticAberrationDemo() {
 	const [animationAmount, setAnimationAmount] = useState<number>(CHROMATIC_DEFAULTS.animationAmount);
 	const [speed, setSpeed] = useState<number>(CHROMATIC_DEFAULTS.speed);
 
-	const config = useMemo(
-		() => ({
-			mediaType,
-			mode,
-			zoom,
-			focusX,
-			focusY,
-			radius,
-			angle,
-			symmetry,
-			edgeAmount,
-			edges,
-			falloff,
-			swirl,
-			dispersion,
-			animate,
-			animationAmount,
-			speed,
-		}),
-		[
-			mediaType,
-			mode,
-			zoom,
-			focusX,
-			focusY,
-			radius,
-			angle,
-			symmetry,
-			edgeAmount,
-			edges,
-			falloff,
-			swirl,
-			dispersion,
-			animate,
-			animationAmount,
-			speed,
-		],
-	);
 
 	useEffect(() => {
 		return () => {
@@ -103,192 +67,51 @@ export default function ChromaticAberrationDemo() {
 				/>
 			</div>
 
-			<GUI.Panel title="Shader controls" values={config}>
-				<GUI.ImageInput
-					id="ca-media"
-					label="Media"
-					value={mediaSrc}
-					accept="image/*,video/*"
-					placeholder="Framer default media"
-					previewType={mediaType}
-					previewAlt="Uploaded shader media"
-					onFile={(file) => {
-						setMediaType(file.type.startsWith("video/") ? "video" : "image");
-						setMediaSrc(URL.createObjectURL(file));
-					}}
-					onClear={() => {
-						setMediaSrc(undefined);
-						setMediaType("image");
-					}}
-				/>
-				<GUI.Select
-					id="ca-mode"
-					label="Mode"
-					value={mode}
-					options={[
+			<ControlledDialKit title={"Shader controls"} dials={[
+				dial.image({ label: "Image", value: mediaType === "image" ? mediaSrc : undefined, onChange: (src) => { setMediaType("image"); setMediaSrc(src); } }),
+				dial.text({ label: "Video URL", value: mediaType === "video" ? mediaSrc ?? "" : "", onChange: (src) => { setMediaType(src ? "video" : "image"); setMediaSrc(src || undefined); } }),
+				dial.select({ label: "Mode", value: mode, options: [
 						{ value: "radial", label: "Radial" },
 						{ value: "uniform", label: "Uniform" },
 						{ value: "edges", label: "Edges" },
-					]}
-					onChange={setMode}
-				/>
-				{mode === "radial" ? (
-					<>
-						<GUI.Control
-							id="ca-zoom"
-							label="Zoom"
-							value={zoom}
-							defaultValue={0.5}
-							min={0.25}
-							max={1.5}
-							step={0.01}
-							onChange={setZoom}
-						/>
-						<GUI.Control
-							id="ca-focus-x"
-							label="Focus X"
-							value={focusX}
-							defaultValue={0.5}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setFocusX}
-						/>
-						<GUI.Control
-							id="ca-focus-y"
-							label="Focus Y"
-							value={focusY}
-							defaultValue={0.5}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setFocusY}
-						/>
-					</>
-				) : null}
-				{mode === "radial" || mode === "uniform" ? (
-					<GUI.Control
-						id="ca-radius"
-						label="Radius"
-						value={radius}
-						defaultValue={60}
-						min={0}
-						max={180}
-						step={0.5}
-						onChange={setRadius}
-					/>
-				) : null}
-				{mode === "uniform" ? (
-					<GUI.Control
-						id="ca-angle"
-						label="Angle"
-						value={angle}
-						defaultValue={90}
-						min={0}
-						max={360}
-						step={1}
-						onChange={setAngle}
-					/>
-				) : null}
-				{mode === "edges" ? (
-					<>
-						<GUI.SegmentedControl
-							id="ca-symmetry"
-							label="Symmetry"
-							value={symmetry}
-							options={[
+					], onChange: setMode }),
+				mode === "radial" ? (
+					[
+						dial.slider({ label: "Zoom", value: zoom, defaultValue: 0.5, min: 0.25, max: 1.5, step: 0.01, onChange: setZoom }),
+						dial.slider({ label: "Focus X", value: focusX, defaultValue: 0.5, min: 0, max: 1, step: 0.01, onChange: setFocusX }),
+						dial.slider({ label: "Focus Y", value: focusY, defaultValue: 0.5, min: 0, max: 1, step: 0.01, onChange: setFocusY }),
+					]
+				) : null,
+				mode === "radial" || mode === "uniform" ? (
+					dial.slider({ label: "Radius", value: radius, defaultValue: 60, min: 0, max: 180, step: 0.5, onChange: setRadius })
+				) : null,
+				mode === "uniform" ? (
+					dial.slider({ label: "Angle", value: angle, defaultValue: 90, min: 0, max: 360, step: 1, onChange: setAngle })
+				) : null,
+				mode === "edges" ? (
+					[
+						dial.select({ label: "Symmetry", value: symmetry, options: [
 								{ value: "point", label: "Point" },
 								{ value: "mirror", label: "Mirror" },
-							]}
-							onChange={setSymmetry}
-						/>
-						<GUI.Control
-							id="ca-edge-amount"
-							label="Amount"
-							value={edgeAmount}
-							defaultValue={100}
-							min={0}
-							max={200}
-							step={1}
-							onChange={setEdgeAmount}
-						/>
-						<GUI.Control
-							id="ca-edges"
-							label="Edges"
-							value={edges}
-							defaultValue={1}
-							min={0}
-							max={2}
-							step={0.01}
-							onChange={setEdges}
-						/>
-						<GUI.Control
-							id="ca-falloff"
-							label="Falloff"
-							value={falloff}
-							defaultValue={3}
-							min={0}
-							max={6}
-							step={0.1}
-							onChange={setFalloff}
-						/>
-						<GUI.Control
-							id="ca-swirl"
-							label="Swirl"
-							value={swirl}
-							defaultValue={0}
-							min={-10}
-							max={10}
-							step={0.1}
-							onChange={setSwirl}
-						/>
-						<GUI.Control
-							id="ca-dispersion"
-							label="Dispersion"
-							value={dispersion}
-							defaultValue={0.5}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setDispersion}
-						/>
-					</>
-				) : null}
-				<GUI.SegmentedControl
-					id="ca-animate"
-					label="Animate"
-					value={animate}
-					options={[
+							], onChange: setSymmetry }),
+						dial.slider({ label: "Amount", value: edgeAmount, defaultValue: 100, min: 0, max: 200, step: 1, onChange: setEdgeAmount }),
+						dial.slider({ label: "Edges", value: edges, defaultValue: 1, min: 0, max: 2, step: 0.01, onChange: setEdges }),
+						dial.slider({ label: "Falloff", value: falloff, defaultValue: 3, min: 0, max: 6, step: 0.1, onChange: setFalloff }),
+						dial.slider({ label: "Swirl", value: swirl, defaultValue: 0, min: -10, max: 10, step: 0.1, onChange: setSwirl }),
+						dial.slider({ label: "Dispersion", value: dispersion, defaultValue: 0.5, min: 0, max: 1, step: 0.01, onChange: setDispersion }),
+					]
+				) : null,
+				dial.select({ label: "Animate", value: animate, options: [
 						{ value: "off", label: "Off" },
 						{ value: "pulse", label: "Pulse" },
-					]}
-					onChange={setAnimate}
-				/>
-				{animate === "pulse" ? (
-					<>
-						<GUI.PercentControl
-							id="ca-animation-amount"
-							label="Amount"
-							value={animationAmount}
-							defaultValue={0.5}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setAnimationAmount}
-						/>
-						<GUI.Control
-							id="ca-speed"
-							label="Speed"
-							value={speed}
-							defaultValue={1}
-							min={0.1}
-							max={5}
-							step={0.01}
-							onChange={setSpeed}
-						/>
-					</>
-				) : null}
-			</GUI.Panel>
+					], onChange: setAnimate }),
+				animate === "pulse" ? (
+					[
+						dial.percent({ label: "Amount", value: animationAmount, defaultValue: 0.5, min: 0, max: 1, step: 0.01, onChange: setAnimationAmount }),
+						dial.slider({ label: "Speed", value: speed, defaultValue: 1, min: 0.1, max: 5, step: 0.01, onChange: setSpeed }),
+					]
+				) : null,
+			]} />
 		</div>
 	);
 }

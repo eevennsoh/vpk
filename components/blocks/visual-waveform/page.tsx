@@ -1,5 +1,8 @@
 "use client";
 
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
+
 // oxlint-disable react-doctor/exhaustive-deps -- Effects in this file intentionally coordinate refs, external animation loops, timers, subscriptions, or measured DOM state; dependencies are constrained to avoid restarting those bridges.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -15,8 +18,7 @@ import {
 } from "@/components/projects/rovo/hooks/use-realtime-voice";
 import { createId } from "@/lib/utils";
 import type { RovoUIMessage } from "@/lib/rovo-ui-messages";
-import { GUI } from "@/components/utils/gui";
-import type { GUIRGBAColor as RGBAColor } from "@/components/utils/gui-color";
+import type { GUIRGBAColor as RGBAColor } from "@/lib/color-values";
 import {
 	buildOrganicWaveformConfig,
 	buildSharedWaveformMotionParams,
@@ -87,13 +89,6 @@ function getAssistantText(
 	return payload.text ?? payload.delta ?? "";
 }
 
-function ControlSectionLabel({ children }: Readonly<{ children: string }>) {
-	return (
-		<div className="pt-1 text-[10px] font-semibold text-text-subtlest">
-			{children}
-		</div>
-	);
-}
 
 const D = DEFAULT_WAVEFORM_CONFIG;
 const TRANSITION_PREVIEW_PHASES = ["appear", "idle", "user", "ai", "disappear"] as const;
@@ -563,21 +558,6 @@ export default function VisualWaveformPage() {
 		thicknessSignalMul: organicThicknessSignalMul,
 	});
 
-	const guiValues = useMemo(
-		() => ({
-			...idleWaveformConfig,
-			// Include speaking-specific keys for the values panel
-			speakingWaveformWidthPercent,
-			speakingWaveformHeightScale,
-			speakingEdgeFadeLeft,
-			speakingEdgeFadeRight,
-			speakingColorLerpRate,
-			speakingStateModeLerpRate,
-			transitionAppearFadeRate,
-			transitionDisappearFadeRate,
-		}),
-		[idleWaveformConfig, speakingWaveformWidthPercent, speakingWaveformHeightScale, speakingEdgeFadeLeft, speakingEdgeFadeRight, speakingColorLerpRate, speakingStateModeLerpRate, transitionAppearFadeRate, transitionDisappearFadeRate],
-	);
 
 	const transitionPreviewWaveformProps = useMemo(() => {
 		if (transitionPreviewPhase === "appear") {
@@ -754,726 +734,93 @@ export default function VisualWaveformPage() {
 
 				<div className="flex flex-col gap-4">
 					<div className="rounded-xl border border-border bg-surface p-4">
-						<GUI.Panel title="Waveform controls" values={guiValues}>
-						<GUI.Section title="Transition Motion" borderTop={false}>
-							<ControlSectionLabel>States</ControlSectionLabel>
-							<GUI.Control
-								id="transition-appear-fade-rate"
-								label="Appear fade rate"
-								description="How quickly the preview waveform fades and grows from zero into its first visible idle state."
-								value={transitionAppearFadeRate}
-								defaultValue={D.activeFadeRate}
-								min={0.001}
-								max={0.2}
-								step={0.001}
-								onChange={setTransitionAppearFadeRate}
-								valueKeys="transitionAppearFadeRate"
-							/>
-							<GUI.Control
-								id="transition-disappear-fade-rate"
-								label="Disappear fade rate"
-								description="How quickly the preview waveform fades and shrinks back to zero after the AI speaking state."
-								value={transitionDisappearFadeRate}
-								defaultValue={D.disappearFadeRate}
-								min={0.001}
-								max={0.2}
-								step={0.001}
-								onChange={setTransitionDisappearFadeRate}
-								valueKeys="transitionDisappearFadeRate"
-							/>
-							<ControlSectionLabel>Idle Preview</ControlSectionLabel>
-							<GUI.Control
-								id="idle-color-lerp-rate"
-								label="Color transition rate"
-								description="Per-frame color interpolation speed for idle transitions in the preview cycle."
-								value={idleColorLerpRate}
-								defaultValue={D.colorLerpRate}
-								min={0.001}
-								max={0.2}
-								step={0.001}
-								onChange={setIdleColorLerpRate}
-								valueKeys="colorLerpRate"
-							/>
-							<GUI.Control
-								id="idle-state-mode-lerp"
-								label="State mode transition"
-								description="How quickly the preview blends back into the idle state."
-								value={idleStateModeLerpRate}
-								defaultValue={D.stateModeLerpRate}
-								min={0.001}
-								max={0.2}
-								step={0.001}
-								onChange={setIdleStateModeLerpRate}
-								valueKeys="stateModeLerpRate"
-							/>
-							<ControlSectionLabel>Speaking Preview</ControlSectionLabel>
-							<GUI.Control
-								id="speaking-color-lerp-rate"
-								label="Color transition rate"
-								description="Per-frame color interpolation speed for user and AI transitions in the preview cycle."
-								value={speakingColorLerpRate}
-								defaultValue={D.colorLerpRate}
-								min={0.001}
-								max={0.2}
-								step={0.001}
-								onChange={setSpeakingColorLerpRate}
-								valueKeys="speakingColorLerpRate"
-							/>
-							<GUI.Control
-								id="speaking-state-mode-lerp"
-								label="State mode transition"
-								description="How quickly the preview blends between user and AI speaking states."
-								value={speakingStateModeLerpRate}
-								defaultValue={D.stateModeLerpRate}
-								min={0.001}
-								max={0.2}
-								step={0.001}
-								onChange={setSpeakingStateModeLerpRate}
-								valueKeys="speakingStateModeLerpRate"
-							/>
-						</GUI.Section>
-
-						<GUI.Section title="Idle Motion">
-							<ControlSectionLabel>Layout</ControlSectionLabel>
-							<GUI.Control
-								id="idle-waveform-width"
-								label="Waveform width"
-								description="Overall waveform width relative to its container."
-								value={idleWaveformWidthPercent}
-								defaultValue={D.waveformWidthPercent}
-								min={40}
-								max={140}
-								step={1}
-								unit="%"
-								onChange={setIdleWaveformWidthPercent}
-								valueKeys="waveformWidthPercent"
-							/>
-							<GUI.Control
-								id="idle-waveform-height"
-								label="Waveform height"
-								description="Increases the waveform's vertical amplitude without changing its layout box."
-								value={idleWaveformHeightScale}
-								defaultValue={D.waveformHeightScale}
-								min={0.25}
-								max={2.5}
-								step={0.05}
-								unit="x"
-								onChange={setIdleWaveformHeightScale}
-								valueKeys="waveformHeightScale"
-							/>
-							<GUI.Control
-								id="idle-edge-fade-left"
-								label="Left edge fade"
-								description="How gradually the waveform tapers out on the left edge."
-								value={idleEdgeFadeLeft}
-								defaultValue={D.edgeFadeLeft}
-								min={0}
-								max={0.5}
-								step={0.01}
-								onChange={setIdleEdgeFadeLeft}
-								valueKeys="edgeFadeLeft"
-							/>
-							<GUI.Control
-								id="idle-edge-fade-right"
-								label="Right edge fade"
-								description="How gradually the waveform tapers out on the right edge."
-								value={idleEdgeFadeRight}
-								defaultValue={D.edgeFadeRight}
-								min={0}
-								max={0.5}
-								step={0.01}
-								onChange={setIdleEdgeFadeRight}
-								valueKeys="edgeFadeRight"
-							/>
-							<ControlSectionLabel>Speed</ControlSectionLabel>
-							<GUI.Control
-								id="time-speed-idle"
-								label="Time speed (idle)"
-								value={timeSpeedIdle}
-								defaultValue={D.timeSpeedIdle}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setTimeSpeedIdle}
-								valueKeys="timeSpeedIdle"
-							/>
-							<GUI.Control
-								id="idle-motion-speed"
-								label="Idle motion speed"
-								description="Scales the full idle waveform motion, including shader drift and pulse cadence."
-								value={motionSpeedIdle}
-								defaultValue={D.motionSpeedIdle}
-								min={0}
-								max={3}
-								step={0.05}
-								unit="x"
-								onChange={setMotionSpeedIdle}
-								valueKeys="motionSpeedIdle"
-							/>
-							<ControlSectionLabel>Warp</ControlSectionLabel>
-							<GUI.Control
-								id="idle-warp-freq"
-								label="Idle warp frequency"
-								description="Spatial frequency of the idle X warping."
-								value={idleWarpFreq}
-								defaultValue={D.idleWarpFreq}
-								min={0}
-								max={8}
-								step={0.1}
-								onChange={setIdleWarpFreq}
-								valueKeys="idleWarpFreq"
-							/>
-							<GUI.Control
-								id="idle-warp-speed"
-								label="Idle warp speed"
-								description="How fast the idle warp noise evolves over time."
-								value={idleWarpSpeed}
-								defaultValue={D.idleWarpSpeed}
-								min={0}
-								max={3}
-								step={0.01}
-								onChange={setIdleWarpSpeed}
-								valueKeys="idleWarpSpeed"
-							/>
-							<GUI.Control
-								id="idle-warp-amount"
-								label="Idle warp amount"
-								description="Displacement strength of the idle fluid warping."
-								value={idleWarpAmount}
-								defaultValue={D.idleWarpAmount}
-								min={0}
-								max={0.3}
-								step={0.005}
-								onChange={setIdleWarpAmount}
-								valueKeys="idleWarpAmount"
-							/>
-							<ControlSectionLabel>Shape</ControlSectionLabel>
-							<GUI.Control
-								id="idle-base-amplitude"
-								label="Idle base amplitude"
-								description="Ambient waveform body for idle before any extra lift is applied."
-								value={idleBaseAmplitude}
-								defaultValue={D.idleBaseAmplitude}
-								min={0}
-								max={0.15}
-								step={0.001}
-								onChange={setIdleBaseAmplitude}
-								valueKeys="idleBaseAmplitude"
-							/>
-							<GUI.Control
-								id="idle-base-noise-amount"
-								label="Idle noise range"
-								description="How much the idle silhouette morphs from its internal noise field."
-								value={idleBaseNoiseAmount}
-								defaultValue={D.idleBaseNoiseAmount}
-								min={0}
-								max={0.1}
-								step={0.001}
-								onChange={setIdleBaseNoiseAmount}
-								valueKeys="idleBaseNoiseAmount"
-							/>
-							<GUI.Control
-								id="idle-lift-amount"
-								label="Idle lift amount"
-								description="Extra animated lift for idle so it moves like the active states."
-								value={idleLiftAmount}
-								defaultValue={D.idleLiftAmount}
-								min={0}
-								max={0.12}
-								step={0.001}
-								onChange={setIdleLiftAmount}
-								valueKeys="idleLiftAmount"
-							/>
-							<GUI.Control
-								id="idle-center-y"
-								label="Idle center position"
-								description="Vertical anchor for the idle waveform."
-								value={idleCenterY}
-								defaultValue={D.idleCenterY}
-								min={0.2}
-								max={0.6}
-								step={0.005}
-								onChange={setIdleCenterY}
-								valueKeys="idleCenterY"
-							/>
-							<GUI.Control
-								id="idle-center-signal-mul"
-								label="Idle center response"
-								description="How much idle rises and falls as its animated amplitude changes."
-								value={idleCenterSignalMul}
-								defaultValue={D.idleCenterSignalMul}
-								min={0}
-								max={0.4}
-								step={0.005}
-								onChange={setIdleCenterSignalMul}
-								valueKeys="idleCenterSignalMul"
-							/>
-							<GUI.Control
-								id="thickness-idle"
-								label="Thickness (idle)"
-								value={thicknessIdle}
-								defaultValue={D.thicknessIdle}
-								min={0}
-								max={0.5}
-								step={0.005}
-								onChange={setThicknessIdle}
-								valueKeys="thicknessIdle"
-							/>
-							<GUI.Control
-								id="idle-thickness-signal-mul"
-								label="Idle thickness response"
-								description="How much idle grows thicker as its internal motion intensifies."
-								value={idleThicknessSignalMul}
-								defaultValue={D.idleThicknessSignalMul}
-								min={0}
-								max={2}
-								step={0.01}
-								onChange={setIdleThicknessSignalMul}
-								valueKeys="idleThicknessSignalMul"
-							/>
-							<ControlSectionLabel>Glow</ControlSectionLabel>
-							<GUI.Control
-								id="idle-noise-glow-freq-x"
-								label="Idle noise X frequency"
-								value={idleNoiseGlowFreqX}
-								defaultValue={D.idleNoiseGlowFreqX}
-								min={0}
-								max={10}
-								step={0.1}
-								onChange={setIdleNoiseGlowFreqX}
-								valueKeys="idleNoiseGlowFreqX"
-							/>
-							<GUI.Control
-								id="idle-noise-glow-freq-y"
-								label="Idle noise Y frequency"
-								value={idleNoiseGlowFreqY}
-								defaultValue={D.idleNoiseGlowFreqY}
-								min={0}
-								max={10}
-								step={0.1}
-								onChange={setIdleNoiseGlowFreqY}
-								valueKeys="idleNoiseGlowFreqY"
-							/>
-							<GUI.Control
-								id="idle-noise-glow-speed"
-								label="Idle noise speed"
-								value={idleNoiseGlowSpeed}
-								defaultValue={D.idleNoiseGlowSpeed}
-								min={0}
-								max={3}
-								step={0.01}
-								onChange={setIdleNoiseGlowSpeed}
-								valueKeys="idleNoiseGlowSpeed"
-							/>
-							<GUI.Control
-								id="idle-noise-glow-amount"
-								label="Idle noise amount"
-								description="Strength of the wispy aurora effect for idle."
-								value={idleNoiseGlowAmount}
-								defaultValue={D.idleNoiseGlowAmount}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setIdleNoiseGlowAmount}
-								valueKeys="idleNoiseGlowAmount"
-							/>
-							<ControlSectionLabel>Colors</ControlSectionLabel>
-							<GUI.RgbaColorInput id="idle-c1" label="Color 1" value={idleColor1} defaultValue={D.idleColor1} onChange={setIdleColor1} valueKeys="idleColor1" />
-							<GUI.RgbaColorInput id="idle-c2" label="Color 2" value={idleColor2} defaultValue={D.idleColor2} onChange={setIdleColor2} valueKeys="idleColor2" />
-							<GUI.RgbaColorInput id="idle-c3" label="Color 3" value={idleColor3} defaultValue={D.idleColor3} onChange={setIdleColor3} valueKeys="idleColor3" />
-							<GUI.RgbaColorInput id="idle-c4" label="Color 4" value={idleColor4} defaultValue={D.idleColor4} onChange={setIdleColor4} valueKeys="idleColor4" />
-						</GUI.Section>
-
-						<GUI.Section title="Speaking Motion">
-							<ControlSectionLabel>Layout</ControlSectionLabel>
-							<GUI.Control
-								id="speaking-waveform-width"
-								label="Waveform width"
-								description="Overall waveform width relative to its container."
-								value={speakingWaveformWidthPercent}
-								defaultValue={D.waveformWidthPercent}
-								min={40}
-								max={140}
-								step={1}
-								unit="%"
-								onChange={setSpeakingWaveformWidthPercent}
-								valueKeys="speakingWaveformWidthPercent"
-							/>
-							<GUI.Control
-								id="speaking-waveform-height"
-								label="Waveform height"
-								description="Increases the waveform's vertical amplitude without changing its layout box."
-								value={speakingWaveformHeightScale}
-								defaultValue={D.waveformHeightScale}
-								min={0.25}
-								max={2.5}
-								step={0.05}
-								unit="x"
-								onChange={setSpeakingWaveformHeightScale}
-								valueKeys="speakingWaveformHeightScale"
-							/>
-							<GUI.Control
-								id="speaking-edge-fade-left"
-								label="Left edge fade"
-								description="How gradually the waveform tapers out on the left edge."
-								value={speakingEdgeFadeLeft}
-								defaultValue={D.edgeFadeLeft}
-								min={0}
-								max={0.5}
-								step={0.01}
-								onChange={setSpeakingEdgeFadeLeft}
-								valueKeys="speakingEdgeFadeLeft"
-							/>
-							<GUI.Control
-								id="speaking-edge-fade-right"
-								label="Right edge fade"
-								description="How gradually the waveform tapers out on the right edge."
-								value={speakingEdgeFadeRight}
-								defaultValue={D.edgeFadeRight}
-								min={0}
-								max={0.5}
-								step={0.01}
-								onChange={setSpeakingEdgeFadeRight}
-								valueKeys="speakingEdgeFadeRight"
-							/>
-							<ControlSectionLabel>Speed</ControlSectionLabel>
-							<GUI.Control
-								id="time-speed-active"
-								label="Time speed (active)"
-								value={timeSpeedActive}
-								defaultValue={D.timeSpeedActive}
-								min={0}
-								max={2}
-								step={0.01}
-								onChange={setTimeSpeedActive}
-								valueKeys="timeSpeedActive"
-							/>
-							<GUI.Control
-								id="demo-user-motion-speed"
-								label="User motion speed"
-								description="Scales the full listening/user waveform motion, including shader drift and pulse cadence."
-								value={motionSpeedUser}
-								defaultValue={D.motionSpeedUser}
-								min={0}
-								max={3}
-								step={0.05}
-								unit="x"
-								onChange={setMotionSpeedUser}
-								valueKeys="motionSpeedUser"
-							/>
-							<GUI.Control
-								id="demo-ai-motion-speed"
-								label="AI motion speed"
-								description="Scales the full speaking/AI waveform motion, including shader drift and pulse cadence."
-								value={motionSpeedAi}
-								defaultValue={D.motionSpeedAi}
-								min={0}
-								max={3}
-								step={0.05}
-								unit="x"
-								onChange={setMotionSpeedAi}
-								valueKeys="motionSpeedAi"
-							/>
-							<ControlSectionLabel>Warp</ControlSectionLabel>
-							<GUI.Control
-								id="warp-freq"
-								label="Warp frequency"
-								description="Spatial frequency of the listening and speaking X warping."
-								value={warpFreq}
-								defaultValue={D.warpFreq}
-								min={0}
-								max={8}
-								step={0.1}
-								onChange={setWarpFreq}
-								valueKeys="warpFreq"
-							/>
-							<GUI.Control
-								id="warp-speed"
-								label="Warp speed"
-								description="How fast the listening and speaking warp noise evolves over time."
-								value={warpSpeed}
-								defaultValue={D.warpSpeed}
-								min={0}
-								max={3}
-								step={0.01}
-								onChange={setWarpSpeed}
-								valueKeys="warpSpeed"
-							/>
-							<GUI.Control
-								id="warp-amount"
-								label="Warp amount"
-								description="Displacement strength of the listening and speaking fluid warping."
-								value={warpAmount}
-								defaultValue={D.warpAmount}
-								min={0}
-								max={0.3}
-								step={0.005}
-								onChange={setWarpAmount}
-								valueKeys="warpAmount"
-							/>
-							<ControlSectionLabel>Shape</ControlSectionLabel>
-							<GUI.Control
-								id="thickness-active"
-								label="Thickness (active)"
-								value={thicknessActive}
-								defaultValue={D.thicknessActive}
-								min={0}
-								max={0.5}
-								step={0.005}
-								onChange={setThicknessActive}
-								valueKeys="thicknessActive"
-							/>
-							<GUI.Control
-								id="thickness-signal-mul"
-								label="Thickness signal multiplier"
-								description="How much the listening and speaking states grow thicker from audio amplitude."
-								value={thicknessSignalMul}
-								defaultValue={D.thicknessSignalMul}
-								min={0}
-								max={3}
-								step={0.01}
-								onChange={setThicknessSignalMul}
-								valueKeys="thicknessSignalMul"
-							/>
-							<ControlSectionLabel>Signal</ControlSectionLabel>
-							<GUI.Control
-								id="signal-smooth-rate"
-								label="Smooth rate"
-								description="Per-frame lerp rate toward target signal. Lower = smoother."
-								value={signalSmoothRate}
-								defaultValue={D.signalSmoothRate}
-								min={0.001}
-								max={0.2}
-								step={0.001}
-								onChange={setSignalSmoothRate}
-								valueKeys="signalSmoothRate"
-							/>
-							<GUI.Control
-								id="signal-rise-mul"
-								label="Rise multiplier"
-								description="Multiplier on smooth rate when signal is rising."
-								value={signalRiseMul}
-								defaultValue={D.signalRiseMul}
-								min={0.1}
-								max={5}
-								step={0.1}
-								onChange={setSignalRiseMul}
-								valueKeys="signalRiseMul"
-							/>
-							<GUI.Control
-								id="signal-fall-mul"
-								label="Fall multiplier"
-								description="Multiplier on smooth rate when signal is falling."
-								value={signalFallMul}
-								defaultValue={D.signalFallMul}
-								min={0.1}
-								max={5}
-								step={0.1}
-								onChange={setSignalFallMul}
-								valueKeys="signalFallMul"
-							/>
-							<GUI.Control
-								id="signal-decay"
-								label="Decay rate"
-								description="Per-frame multiplier when no signal (1.0 = no decay)."
-								value={signalDecay}
-								defaultValue={D.signalDecay}
-								min={0.8}
-								max={1}
-								step={0.005}
-								onChange={setSignalDecay}
-								valueKeys="signalDecay"
-							/>
-							<ControlSectionLabel>Glow</ControlSectionLabel>
-							<GUI.Control
-								id="noise-glow-freq-x"
-								label="Noise X frequency"
-								value={noiseGlowFreqX}
-								defaultValue={D.noiseGlowFreqX}
-								min={0}
-								max={10}
-								step={0.1}
-								onChange={setNoiseGlowFreqX}
-								valueKeys="noiseGlowFreqX"
-							/>
-							<GUI.Control
-								id="noise-glow-freq-y"
-								label="Noise Y frequency"
-								value={noiseGlowFreqY}
-								defaultValue={D.noiseGlowFreqY}
-								min={0}
-								max={10}
-								step={0.1}
-								onChange={setNoiseGlowFreqY}
-								valueKeys="noiseGlowFreqY"
-							/>
-							<GUI.Control
-								id="noise-glow-speed"
-								label="Noise speed"
-								value={noiseGlowSpeed}
-								defaultValue={D.noiseGlowSpeed}
-								min={0}
-								max={3}
-								step={0.01}
-								onChange={setNoiseGlowSpeed}
-								valueKeys="noiseGlowSpeed"
-							/>
-							<GUI.Control
-								id="noise-glow-amount"
-								label="Noise amount"
-								description="Strength of the wispy aurora effect for the listening and speaking states."
-								value={noiseGlowAmount}
-								defaultValue={D.noiseGlowAmount}
-								min={0}
-								max={1}
-								step={0.01}
-								onChange={setNoiseGlowAmount}
-								valueKeys="noiseGlowAmount"
-							/>
-							<ControlSectionLabel>User Colors</ControlSectionLabel>
-							<GUI.RgbaColorInput id="user-c1" label="Color 1" value={userColor1} defaultValue={D.userColor1} onChange={setUserColor1} valueKeys="userColor1" />
-							<GUI.RgbaColorInput id="user-c2" label="Color 2" value={userColor2} defaultValue={D.userColor2} onChange={setUserColor2} valueKeys="userColor2" />
-							<GUI.RgbaColorInput id="user-c3" label="Color 3" value={userColor3} defaultValue={D.userColor3} onChange={setUserColor3} valueKeys="userColor3" />
-							<GUI.RgbaColorInput id="user-c4" label="Color 4" value={userColor4} defaultValue={D.userColor4} onChange={setUserColor4} valueKeys="userColor4" />
-							<ControlSectionLabel>AI Colors</ControlSectionLabel>
-							<GUI.RgbaColorInput id="ai-c1" label="Color 1" value={aiColor1} defaultValue={D.aiColor1} onChange={setAiColor1} valueKeys="aiColor1" />
-							<GUI.RgbaColorInput id="ai-c2" label="Color 2" value={aiColor2} defaultValue={D.aiColor2} onChange={setAiColor2} valueKeys="aiColor2" />
-							<GUI.RgbaColorInput id="ai-c3" label="Color 3" value={aiColor3} defaultValue={D.aiColor3} onChange={setAiColor3} valueKeys="aiColor3" />
-							<GUI.RgbaColorInput id="ai-c4" label="Color 4" value={aiColor4} defaultValue={D.aiColor4} onChange={setAiColor4} valueKeys="aiColor4" />
-						</GUI.Section>
-					</GUI.Panel>
+						<ControlledDialKit title={"Waveform controls"} dials={[
+							dial.folder("Transition Motion", [
+							dial.slider({ label: "Appear fade rate", value: transitionAppearFadeRate, defaultValue: D.activeFadeRate, min: 0.001, max: 0.2, step: 0.001, onChange: setTransitionAppearFadeRate }),
+							dial.slider({ label: "Disappear fade rate", value: transitionDisappearFadeRate, defaultValue: D.disappearFadeRate, min: 0.001, max: 0.2, step: 0.001, onChange: setTransitionDisappearFadeRate }),
+							dial.slider({ label: "Color transition rate", value: idleColorLerpRate, defaultValue: D.colorLerpRate, min: 0.001, max: 0.2, step: 0.001, onChange: setIdleColorLerpRate }),
+							dial.slider({ label: "State mode transition", value: idleStateModeLerpRate, defaultValue: D.stateModeLerpRate, min: 0.001, max: 0.2, step: 0.001, onChange: setIdleStateModeLerpRate }),
+							dial.slider({ label: "Color transition rate", value: speakingColorLerpRate, defaultValue: D.colorLerpRate, min: 0.001, max: 0.2, step: 0.001, onChange: setSpeakingColorLerpRate }),
+							dial.slider({ label: "State mode transition", value: speakingStateModeLerpRate, defaultValue: D.stateModeLerpRate, min: 0.001, max: 0.2, step: 0.001, onChange: setSpeakingStateModeLerpRate }),
+						]),
+							dial.folder("Idle Motion", [
+							dial.slider({ label: "Waveform width", value: idleWaveformWidthPercent, defaultValue: D.waveformWidthPercent, min: 40, max: 140, step: 1, onChange: setIdleWaveformWidthPercent }),
+							dial.slider({ label: "Waveform height", value: idleWaveformHeightScale, defaultValue: D.waveformHeightScale, min: 0.25, max: 2.5, step: 0.05, onChange: setIdleWaveformHeightScale }),
+							dial.slider({ label: "Left edge fade", value: idleEdgeFadeLeft, defaultValue: D.edgeFadeLeft, min: 0, max: 0.5, step: 0.01, onChange: setIdleEdgeFadeLeft }),
+							dial.slider({ label: "Right edge fade", value: idleEdgeFadeRight, defaultValue: D.edgeFadeRight, min: 0, max: 0.5, step: 0.01, onChange: setIdleEdgeFadeRight }),
+							dial.slider({ label: "Time speed (idle)", value: timeSpeedIdle, defaultValue: D.timeSpeedIdle, min: 0, max: 1, step: 0.01, onChange: setTimeSpeedIdle }),
+							dial.slider({ label: "Idle motion speed", value: motionSpeedIdle, defaultValue: D.motionSpeedIdle, min: 0, max: 3, step: 0.05, onChange: setMotionSpeedIdle }),
+							dial.slider({ label: "Idle warp frequency", value: idleWarpFreq, defaultValue: D.idleWarpFreq, min: 0, max: 8, step: 0.1, onChange: setIdleWarpFreq }),
+							dial.slider({ label: "Idle warp speed", value: idleWarpSpeed, defaultValue: D.idleWarpSpeed, min: 0, max: 3, step: 0.01, onChange: setIdleWarpSpeed }),
+							dial.slider({ label: "Idle warp amount", value: idleWarpAmount, defaultValue: D.idleWarpAmount, min: 0, max: 0.3, step: 0.005, onChange: setIdleWarpAmount }),
+							dial.slider({ label: "Idle base amplitude", value: idleBaseAmplitude, defaultValue: D.idleBaseAmplitude, min: 0, max: 0.15, step: 0.001, onChange: setIdleBaseAmplitude }),
+							dial.slider({ label: "Idle noise range", value: idleBaseNoiseAmount, defaultValue: D.idleBaseNoiseAmount, min: 0, max: 0.1, step: 0.001, onChange: setIdleBaseNoiseAmount }),
+							dial.slider({ label: "Idle lift amount", value: idleLiftAmount, defaultValue: D.idleLiftAmount, min: 0, max: 0.12, step: 0.001, onChange: setIdleLiftAmount }),
+							dial.slider({ label: "Idle center position", value: idleCenterY, defaultValue: D.idleCenterY, min: 0.2, max: 0.6, step: 0.005, onChange: setIdleCenterY }),
+							dial.slider({ label: "Idle center response", value: idleCenterSignalMul, defaultValue: D.idleCenterSignalMul, min: 0, max: 0.4, step: 0.005, onChange: setIdleCenterSignalMul }),
+							dial.slider({ label: "Thickness (idle)", value: thicknessIdle, defaultValue: D.thicknessIdle, min: 0, max: 0.5, step: 0.005, onChange: setThicknessIdle }),
+							dial.slider({ label: "Idle thickness response", value: idleThicknessSignalMul, defaultValue: D.idleThicknessSignalMul, min: 0, max: 2, step: 0.01, onChange: setIdleThicknessSignalMul }),
+							dial.slider({ label: "Idle noise X frequency", value: idleNoiseGlowFreqX, defaultValue: D.idleNoiseGlowFreqX, min: 0, max: 10, step: 0.1, onChange: setIdleNoiseGlowFreqX }),
+							dial.slider({ label: "Idle noise Y frequency", value: idleNoiseGlowFreqY, defaultValue: D.idleNoiseGlowFreqY, min: 0, max: 10, step: 0.1, onChange: setIdleNoiseGlowFreqY }),
+							dial.slider({ label: "Idle noise speed", value: idleNoiseGlowSpeed, defaultValue: D.idleNoiseGlowSpeed, min: 0, max: 3, step: 0.01, onChange: setIdleNoiseGlowSpeed }),
+							dial.slider({ label: "Idle noise amount", value: idleNoiseGlowAmount, defaultValue: D.idleNoiseGlowAmount, min: 0, max: 1, step: 0.01, onChange: setIdleNoiseGlowAmount }),
+							dial.rgba({ label: "Color 1", value: idleColor1, defaultValue: D.idleColor1, onChange: setIdleColor1 }),
+							dial.rgba({ label: "Color 2", value: idleColor2, defaultValue: D.idleColor2, onChange: setIdleColor2 }),
+							dial.rgba({ label: "Color 3", value: idleColor3, defaultValue: D.idleColor3, onChange: setIdleColor3 }),
+							dial.rgba({ label: "Color 4", value: idleColor4, defaultValue: D.idleColor4, onChange: setIdleColor4 }),
+						]),
+							dial.folder("Speaking Motion", [
+							dial.slider({ label: "Waveform width", value: speakingWaveformWidthPercent, defaultValue: D.waveformWidthPercent, min: 40, max: 140, step: 1, onChange: setSpeakingWaveformWidthPercent }),
+							dial.slider({ label: "Waveform height", value: speakingWaveformHeightScale, defaultValue: D.waveformHeightScale, min: 0.25, max: 2.5, step: 0.05, onChange: setSpeakingWaveformHeightScale }),
+							dial.slider({ label: "Left edge fade", value: speakingEdgeFadeLeft, defaultValue: D.edgeFadeLeft, min: 0, max: 0.5, step: 0.01, onChange: setSpeakingEdgeFadeLeft }),
+							dial.slider({ label: "Right edge fade", value: speakingEdgeFadeRight, defaultValue: D.edgeFadeRight, min: 0, max: 0.5, step: 0.01, onChange: setSpeakingEdgeFadeRight }),
+							dial.slider({ label: "Time speed (active)", value: timeSpeedActive, defaultValue: D.timeSpeedActive, min: 0, max: 2, step: 0.01, onChange: setTimeSpeedActive }),
+							dial.slider({ label: "User motion speed", value: motionSpeedUser, defaultValue: D.motionSpeedUser, min: 0, max: 3, step: 0.05, onChange: setMotionSpeedUser }),
+							dial.slider({ label: "AI motion speed", value: motionSpeedAi, defaultValue: D.motionSpeedAi, min: 0, max: 3, step: 0.05, onChange: setMotionSpeedAi }),
+							dial.slider({ label: "Warp frequency", value: warpFreq, defaultValue: D.warpFreq, min: 0, max: 8, step: 0.1, onChange: setWarpFreq }),
+							dial.slider({ label: "Warp speed", value: warpSpeed, defaultValue: D.warpSpeed, min: 0, max: 3, step: 0.01, onChange: setWarpSpeed }),
+							dial.slider({ label: "Warp amount", value: warpAmount, defaultValue: D.warpAmount, min: 0, max: 0.3, step: 0.005, onChange: setWarpAmount }),
+							dial.slider({ label: "Thickness (active)", value: thicknessActive, defaultValue: D.thicknessActive, min: 0, max: 0.5, step: 0.005, onChange: setThicknessActive }),
+							dial.slider({ label: "Thickness signal multiplier", value: thicknessSignalMul, defaultValue: D.thicknessSignalMul, min: 0, max: 3, step: 0.01, onChange: setThicknessSignalMul }),
+							dial.slider({ label: "Smooth rate", value: signalSmoothRate, defaultValue: D.signalSmoothRate, min: 0.001, max: 0.2, step: 0.001, onChange: setSignalSmoothRate }),
+							dial.slider({ label: "Rise multiplier", value: signalRiseMul, defaultValue: D.signalRiseMul, min: 0.1, max: 5, step: 0.1, onChange: setSignalRiseMul }),
+							dial.slider({ label: "Fall multiplier", value: signalFallMul, defaultValue: D.signalFallMul, min: 0.1, max: 5, step: 0.1, onChange: setSignalFallMul }),
+							dial.slider({ label: "Decay rate", value: signalDecay, defaultValue: D.signalDecay, min: 0.8, max: 1, step: 0.005, onChange: setSignalDecay }),
+							dial.slider({ label: "Noise X frequency", value: noiseGlowFreqX, defaultValue: D.noiseGlowFreqX, min: 0, max: 10, step: 0.1, onChange: setNoiseGlowFreqX }),
+							dial.slider({ label: "Noise Y frequency", value: noiseGlowFreqY, defaultValue: D.noiseGlowFreqY, min: 0, max: 10, step: 0.1, onChange: setNoiseGlowFreqY }),
+							dial.slider({ label: "Noise speed", value: noiseGlowSpeed, defaultValue: D.noiseGlowSpeed, min: 0, max: 3, step: 0.01, onChange: setNoiseGlowSpeed }),
+							dial.slider({ label: "Noise amount", value: noiseGlowAmount, defaultValue: D.noiseGlowAmount, min: 0, max: 1, step: 0.01, onChange: setNoiseGlowAmount }),
+							dial.rgba({ label: "Color 1", value: userColor1, defaultValue: D.userColor1, onChange: setUserColor1 }),
+							dial.rgba({ label: "Color 2", value: userColor2, defaultValue: D.userColor2, onChange: setUserColor2 }),
+							dial.rgba({ label: "Color 3", value: userColor3, defaultValue: D.userColor3, onChange: setUserColor3 }),
+							dial.rgba({ label: "Color 4", value: userColor4, defaultValue: D.userColor4, onChange: setUserColor4 }),
+							dial.rgba({ label: "Color 1", value: aiColor1, defaultValue: D.aiColor1, onChange: setAiColor1 }),
+							dial.rgba({ label: "Color 2", value: aiColor2, defaultValue: D.aiColor2, onChange: setAiColor2 }),
+							dial.rgba({ label: "Color 3", value: aiColor3, defaultValue: D.aiColor3, onChange: setAiColor3 }),
+							dial.rgba({ label: "Color 4", value: aiColor4, defaultValue: D.aiColor4, onChange: setAiColor4 }),
+						]),
+						]} />
 				</div>
 
 				<div className="rounded-xl border border-border bg-surface p-4">
-					<GUI.Panel title="Organic color mode" values={{ organicDriftSpeed, organicDriftRadius, organicNoiseScale, organicNoiseSpeed, organicWaveformWidthPercent, organicWaveformHeightScale, organicEdgeFadeLeft, organicEdgeFadeRight, organicThicknessActive, organicThicknessSignalMul }}>
-						<GUI.Section title="Layout" borderTop={false}>
-							<GUI.Control
-								id="organic-waveform-width"
-								label="Waveform width"
-								description="Overall waveform width relative to its container."
-								value={organicWaveformWidthPercent}
-								defaultValue={D.waveformWidthPercent}
-								min={40}
-								max={140}
-								step={1}
-								unit="%"
-								onChange={setOrganicWaveformWidthPercent}
-								valueKeys="organicWaveformWidthPercent"
-							/>
-							<GUI.Control
-								id="organic-waveform-height"
-								label="Waveform height"
-								description="Increases the waveform's vertical amplitude without changing its layout box."
-								value={organicWaveformHeightScale}
-								defaultValue={D.waveformHeightScale}
-								min={0.25}
-								max={2.5}
-								step={0.05}
-								unit="x"
-								onChange={setOrganicWaveformHeightScale}
-								valueKeys="organicWaveformHeightScale"
-							/>
-							<GUI.Control
-								id="organic-edge-fade-left"
-								label="Left edge fade"
-								description="How gradually the waveform tapers out on the left edge."
-								value={organicEdgeFadeLeft}
-								defaultValue={D.edgeFadeLeft}
-								min={0}
-								max={0.5}
-								step={0.01}
-								onChange={setOrganicEdgeFadeLeft}
-								valueKeys="organicEdgeFadeLeft"
-							/>
-							<GUI.Control
-								id="organic-edge-fade-right"
-								label="Right edge fade"
-								description="How gradually the waveform tapers out on the right edge."
-								value={organicEdgeFadeRight}
-								defaultValue={D.edgeFadeRight}
-								min={0}
-								max={0.5}
-								step={0.01}
-								onChange={setOrganicEdgeFadeRight}
-								valueKeys="organicEdgeFadeRight"
-							/>
-						</GUI.Section>
-						<GUI.Section title="Shape">
-							<GUI.Control
-								id="organic-thickness-active"
-								label="Thickness (active)"
-								value={organicThicknessActive}
-								defaultValue={D.thicknessActive}
-								min={0}
-								max={0.5}
-								step={0.005}
-								onChange={setOrganicThicknessActive}
-								valueKeys="organicThicknessActive"
-							/>
-							<GUI.Control
-								id="organic-thickness-signal-mul"
-								label="Thickness signal multiplier"
-								description="How much the waveform grows thicker from audio amplitude."
-								value={organicThicknessSignalMul}
-								defaultValue={D.thicknessSignalMul}
-								min={0}
-								max={3}
-								step={0.01}
-								onChange={setOrganicThicknessSignalMul}
-								valueKeys="organicThicknessSignalMul"
-							/>
-						</GUI.Section>
-						<GUI.Section title="Organic Motion">
-							<GUI.Control
-								id="organic-drift-speed"
-								label="Drift speed"
-								description="How quickly the color blobs drift spatially across the waveform."
-								value={organicDriftSpeed}
-								defaultValue={0.4}
-								min={0.05}
-								max={2.0}
-								step={0.05}
-								onChange={setOrganicDriftSpeed}
-								valueKeys="organicDriftSpeed"
-							/>
-							<GUI.Control
-								id="organic-drift-radius"
-								label="Drift radius"
-								description="How far each color blob's center drifts from the waveform baseline."
-								value={organicDriftRadius}
-								defaultValue={0.2}
-								min={0.02}
-								max={0.6}
-								step={0.01}
-								onChange={setOrganicDriftRadius}
-								valueKeys="organicDriftRadius"
-							/>
-							<GUI.Control
-								id="organic-noise-scale"
-								label="Noise scale"
-								description="Spatial frequency of the noise mask that shapes each blob's visibility."
-								value={organicNoiseScale}
-								defaultValue={2.0}
-								min={0.5}
-								max={6.0}
-								step={0.1}
-								onChange={setOrganicNoiseScale}
-								valueKeys="organicNoiseScale"
-							/>
-							<GUI.Control
-								id="organic-noise-speed"
-								label="Noise speed"
-								description="Temporal speed of the noise mask that animates each blob's shape."
-								value={organicNoiseSpeed}
-								defaultValue={0.3}
-								min={0.05}
-								max={1.5}
-								step={0.05}
-								onChange={setOrganicNoiseSpeed}
-								valueKeys="organicNoiseSpeed"
-							/>
-						</GUI.Section>
-					</GUI.Panel>
+					<ControlledDialKit title={"Organic color mode"} dials={[
+						dial.folder("Layout", [
+							dial.slider({ label: "Waveform width", value: organicWaveformWidthPercent, defaultValue: D.waveformWidthPercent, min: 40, max: 140, step: 1, onChange: setOrganicWaveformWidthPercent }),
+							dial.slider({ label: "Waveform height", value: organicWaveformHeightScale, defaultValue: D.waveformHeightScale, min: 0.25, max: 2.5, step: 0.05, onChange: setOrganicWaveformHeightScale }),
+							dial.slider({ label: "Left edge fade", value: organicEdgeFadeLeft, defaultValue: D.edgeFadeLeft, min: 0, max: 0.5, step: 0.01, onChange: setOrganicEdgeFadeLeft }),
+							dial.slider({ label: "Right edge fade", value: organicEdgeFadeRight, defaultValue: D.edgeFadeRight, min: 0, max: 0.5, step: 0.01, onChange: setOrganicEdgeFadeRight }),
+						]),
+						dial.folder("Shape", [
+							dial.slider({ label: "Thickness (active)", value: organicThicknessActive, defaultValue: D.thicknessActive, min: 0, max: 0.5, step: 0.005, onChange: setOrganicThicknessActive }),
+							dial.slider({ label: "Thickness signal multiplier", value: organicThicknessSignalMul, defaultValue: D.thicknessSignalMul, min: 0, max: 3, step: 0.01, onChange: setOrganicThicknessSignalMul }),
+						]),
+						dial.folder("Organic Motion", [
+							dial.slider({ label: "Drift speed", value: organicDriftSpeed, defaultValue: 0.4, min: 0.05, max: 2.0, step: 0.05, onChange: setOrganicDriftSpeed }),
+							dial.slider({ label: "Drift radius", value: organicDriftRadius, defaultValue: 0.2, min: 0.02, max: 0.6, step: 0.01, onChange: setOrganicDriftRadius }),
+							dial.slider({ label: "Noise scale", value: organicNoiseScale, defaultValue: 2.0, min: 0.5, max: 6.0, step: 0.1, onChange: setOrganicNoiseScale }),
+							dial.slider({ label: "Noise speed", value: organicNoiseSpeed, defaultValue: 0.3, min: 0.05, max: 1.5, step: 0.05, onChange: setOrganicNoiseSpeed }),
+						]),
+					]} />
 				</div>
 				</div>
 			</div>

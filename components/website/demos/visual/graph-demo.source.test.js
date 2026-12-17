@@ -73,9 +73,9 @@ test("Graph demo renders the reusable Graph visual", () => {
 
 test("Graph visual follows the VPK visual demo control structure", () => {
 	assert.match(GRAPH_SOURCE, /PersonalGraphNeuralCanvas/);
-	assert.match(GRAPH_SOURCE, /title="Graph controls"/);
-	assert.match(GRAPH_SOURCE, /GUI\.Control/);
-	assert.match(GRAPH_SOURCE, /GUI\.Select/);
+	assert.match(GRAPH_SOURCE, /title=\{"Graph controls"\}/);
+	assert.match(GRAPH_SOURCE, /dial\.slider/);
+	assert.match(GRAPH_SOURCE, /dial\.select/);
 	assert.match(GRAPH_SOURCE, /LAYOUT_SHAPE_OPTIONS/);
 	assert.match(GRAPH_SOURCE, /NEURAL_GRAPH_PARAM_SECTIONS/);
 	assert.match(GRAPH_DEFAULTS_SOURCE, /DEFAULT_NEURAL_GRAPH_PARAMS/);
@@ -189,19 +189,19 @@ test("Graph ray sound controls stay demo-local and outside visual params", () =>
 	assert.match(GRAPH_SOURCE, /DEFAULT_NEURAL_RAY_SOUND_SETTINGS/);
 	assert.match(GRAPH_SOURCE, /type NeuralGraphInteractionSettings/);
 	assert.match(GRAPH_SOURCE, /type NeuralRaySoundSettings/);
-	assert.match(GRAPH_SOURCE, /title="Interaction"/);
-	assert.match(GRAPH_SOURCE, /label="Interaction enabled"/);
-	assert.match(GRAPH_SOURCE, /label="Interaction intensity"/);
-	assert.match(GRAPH_SOURCE, /label="Flow boost"/);
-	assert.match(GRAPH_SOURCE, /label="Ray emphasis"/);
-	assert.match(GRAPH_SOURCE, /label="Node sound enabled"/);
-	assert.match(GRAPH_SOURCE, /label="Node volume"/);
-	assert.match(GRAPH_SOURCE, /label="Node cooldown"/);
-	assert.match(GRAPH_SOURCE, /title="Ray sound"/);
-	assert.match(GRAPH_SOURCE, /label="Sound enabled"/);
-	assert.match(GRAPH_SOURCE, /label="Volume"/);
-	assert.match(GRAPH_SOURCE, /label="Cooldown"/);
-	assert.match(GRAPH_SOURCE, /label="Pitch spread"/);
+	assert.match(GRAPH_SOURCE, /dial\.folder\("Interaction"/);
+	assert.match(GRAPH_SOURCE, /label: "Interaction enabled"/);
+	assert.match(GRAPH_SOURCE, /label: "Interaction intensity"/);
+	assert.match(GRAPH_SOURCE, /label: "Flow boost"/);
+	assert.match(GRAPH_SOURCE, /label: "Ray emphasis"/);
+	assert.match(GRAPH_SOURCE, /label: "Node sound enabled"/);
+	assert.match(GRAPH_SOURCE, /label: "Node volume"/);
+	assert.match(GRAPH_SOURCE, /label: "Node cooldown"/);
+	assert.match(GRAPH_SOURCE, /dial\.folder\("Ray sound"/);
+	assert.match(GRAPH_SOURCE, /label: "Sound enabled"/);
+	assert.match(GRAPH_SOURCE, /label: "Volume"/);
+	assert.match(GRAPH_SOURCE, /label: "Cooldown"/);
+	assert.match(GRAPH_SOURCE, /label: "Pitch spread"/);
 	assert.match(GRAPH_SOURCE, /const canvasInteractionSettings = showControls \? demoInteractionSettings : controlledInteractionSettings;/);
 	assert.match(GRAPH_SOURCE, /const canvasRaySoundSettings = showControls \? demoRaySoundSettings : controlledRaySoundSettings;/);
 	assert.match(GRAPH_SOURCE, /interactionSettings=\{canvasInteractionSettings\}/);
@@ -239,9 +239,9 @@ test("Graph controls expose node type and edge state color fields", () => {
 	}
 	assert.doesNotMatch(PARAMS_SOURCE, /{ kind: "color", key: "nodeHoverColor"/);
 	assert.doesNotMatch(PARAMS_SOURCE, /{ kind: "color", key: "nodeSelectedColor"/);
-	assert.match(GRAPH_SOURCE, /<GUI\.Section borderTop title="Node type colors">/);
-	assert.match(GRAPH_SOURCE, /id="graph-node-color"/);
-	assert.match(GRAPH_SOURCE, /label="Idle"/);
+	assert.match(GRAPH_SOURCE, /dial\.folder\("Node type colors"/);
+	assert.match(GRAPH_SOURCE, /updateParam\("nodeColor", nextColor\)/);
+	assert.match(GRAPH_SOURCE, /label: "Idle"/);
 });
 
 test("Graph color controls use design token selectors instead of hex-only pickers", () => {
@@ -252,8 +252,10 @@ test("Graph color controls use design token selectors instead of hex-only picker
 	assert.match(GRAPH_SOURCE, /description: option\.lightHex/);
 	assert.match(GRAPH_SOURCE, /meta: option\.token/);
 	assert.match(GRAPH_SOURCE, /swatch: option\.value/);
-	assert.match(GRAPH_SOURCE, /<GUI\.Select[\s\S]*options=\{GRAPH_COLOR_SELECT_OPTIONS\}[\s\S]*valueKeys=\{definition\.key\}/);
-	assert.match(GRAPH_SOURCE, /<GUI\.Select[\s\S]*id="graph-color-synthesis"[\s\S]*options=\{GRAPH_COLOR_SELECT_OPTIONS\}[\s\S]*valueKeys="colorSynthesis"/);
+
+	assert.match(GRAPH_SOURCE, /options: GRAPH_COLOR_SELECT_OPTIONS, onChange: \(nextColor\) => updateParam\(definition\.key, nextColor\)/);
+
+	assert.match(GRAPH_SOURCE, /options: GRAPH_COLOR_SELECT_OPTIONS, onChange: \(nextColor\) => updateParam\("colorSynthesis", nextColor\)/);
 	assert.doesNotMatch(GRAPH_SOURCE, /function GraphColorTokenControl/);
 	assert.match(COLORS_SOURCE, /token: "color\.icon"/);
 	for (const accent of ["red", "orange", "yellow", "lime", "green", "teal", "blue", "purple", "magenta", "gray"]) {
@@ -321,7 +323,7 @@ test("Graph controls expose signal streak parameters", () => {
 });
 
 test("Graph controls render booleans as toggles", () => {
-	assert.match(GRAPH_SOURCE, /GUI\.Toggle/);
+	assert.match(GRAPH_SOURCE, /dial\.toggle/);
 	assert.match(GRAPH_SOURCE, /definition\.kind === "boolean"/);
 });
 

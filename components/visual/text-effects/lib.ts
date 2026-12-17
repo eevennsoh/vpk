@@ -1,4 +1,8 @@
-import type { Frame, Granularity, StaggerMode } from "./data";
+import { cubicBezier } from "motion";
+
+import { clamp, lerp } from "@/lib/math";
+
+import type { Frame, Granularity, StaggerMode, TextEffectConfig, TextEffectSpec } from "./data";
 
 /**
  * One rendered token. `slot` is its stagger delay step (reordered by stagger
@@ -69,6 +73,27 @@ export function buildPlan(text: string, granularity: Granularity, mode: StaggerM
 	);
 
 	return { lines, count };
+}
+
+export function effectDurationMs(config: Pick<TextEffectConfig, "durationMs" | "staggerMs">, unitCount: number) {
+	return config.durationMs + Math.max(0, unitCount - 1) * config.staggerMs;
+}
+
+const frameKeys = ["opacity", "x", "y", "scale", "blur"] as const;
+
+export function createFrameSampler(spec: Pick<TextEffectSpec, "from" | "to" | "easing" | "stepped">) {
+	const ease = cubicBezier(...spec.easing);
+	return (elapsedMs: number, durationMs: number, delayMs: number): Frame => {
+		const progress = clamp((elapsedMs - delayMs) / durationMs, 0, 1);
+		const eased = spec.stepped ? clamp((progress - 0.99) / 0.01, 0, 1) : ease(progress);
+		const frame: Partial<Record<keyof Frame, number>> = {};
+		for (const key of frameKeys) {
+			const from = spec.from[key];
+			const to = spec.to[key];
+			if (from !== undefined && to !== undefined) frame[key] = lerp(from, to, eased);
+		}
+		return frame;
+	};
 }
 
 /** Convert a keyframe Frame into Motion animation props (transforms + filter). */

@@ -81,6 +81,7 @@ export function HumanAgentAvatarDemoAnimated({
 				</Button>
 			</div>
 			<HumanAgentAvatarMotionControls
+				title={variant === "horizontal-group" ? "Horizontal group motion" : "Motion properties"}
 				sizePx={sizePx}
 				key={resetId}
 				config={config}

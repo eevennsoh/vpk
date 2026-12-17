@@ -4,12 +4,9 @@
 // drawn as — into a temporal force-directed teamwork graph, with the mark's
 // four facets becoming four communities.
 //
-// The descriptor table drives the GUI panel so the art shell stays a layout
+// The descriptor table drives the DialKit panel so the art shell stays a layout
 // file rather than a wall of sliders.
 
-// Declared as a type alias rather than an interface on purpose: TypeScript only
-// grants implicit index signatures to aliases, and `GUI.Panel` takes its
-// `values` prop as `Record<string, unknown>` for the copy-as-JSON action.
 export type RovoP5Params = {
 	/** When on, the timeline owns the choreographed channels. */
 	timeline: boolean;

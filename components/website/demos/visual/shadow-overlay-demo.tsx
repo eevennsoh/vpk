@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ControlledDialKit } from "@/components/utils/controlled-dialkit";
+import { dial } from "@/components/utils/dialkit-controls";
 
-import { GUI } from "@/components/utils/gui";
+import { useState } from "react";
+
 import { token } from "@/lib/tokens";
 
 import ShadowOverlay, {
@@ -35,36 +37,6 @@ export default function ShadowOverlayDemo() {
 	const [noiseOpacity, setNoiseOpacity] = useState(DEFAULT_NOISE_OPACITY);
 	const [noiseScale, setNoiseScale] = useState(DEFAULT_NOISE_SCALE);
 
-	const config = useMemo(
-		() => ({
-			type,
-			presetIndex,
-			sizing,
-			color,
-			animation: {
-				enabled: animationEnabled,
-				scale: animationScale,
-				speed: animationSpeed,
-			},
-			noise: {
-				enabled: noiseEnabled,
-				opacity: noiseOpacity,
-				scale: noiseScale,
-			},
-		}),
-		[
-			animationEnabled,
-			animationScale,
-			animationSpeed,
-			color,
-			noiseEnabled,
-			noiseOpacity,
-			noiseScale,
-			presetIndex,
-			sizing,
-			type,
-		],
-	);
 
 	return (
 			<div className="flex w-full max-w-2xl flex-col" style={{ gap: token("space.400") }}>
@@ -98,115 +70,32 @@ export default function ShadowOverlayDemo() {
 				</div>
 			</div>
 
-			<GUI.Panel title="Overlay controls" values={config}>
-				<div className="space-y-4">
-					<GUI.Select
-						id="shadow-overlay-type"
-						label="Source"
-						value={type}
-						options={[
+			<ControlledDialKit title={"Overlay controls"} dials={[[
+					dial.select({ label: "Source", value: type, options: [
 							{ value: "preset", label: "Preset" },
 							{ value: "custom", label: "Custom" },
-						]}
-						onChange={setType}
-					/>
-					{type === "preset" ? (
-						<GUI.Control
-							id="shadow-overlay-preset"
-							label="Preset"
-							value={presetIndex}
-							defaultValue={DEFAULT_PRESET_INDEX}
-							min={1}
-							max={SHADOW_OVERLAY_PRESET_IDS.length}
-							step={1}
-							onChange={setPresetIndex}
-						/>
+						], onChange: setType }),
+					type === "preset" ? (
+						dial.slider({ label: "Preset", value: presetIndex, defaultValue: DEFAULT_PRESET_INDEX, min: 1, max: SHADOW_OVERLAY_PRESET_IDS.length, step: 1, onChange: setPresetIndex })
 					) : (
-						<GUI.ImageInput
-							id="shadow-overlay-custom-mask"
-							label="Custom mask"
-							description="Transparent PNG or SVG works best."
-							value={customImageSrc}
-							previewAlt="Custom shadow mask"
-							previewClassName="bg-bg-neutral"
-							onChange={setCustomImageSrc}
-						/>
-					)}
-					<GUI.Select
-						id="shadow-overlay-sizing"
-						label="Sizing"
-						value={sizing}
-						options={[
+						dial.image({ label: "Custom mask", value: customImageSrc, onChange: setCustomImageSrc })
+					),
+					dial.select({ label: "Sizing", value: sizing, options: [
 							{ value: "fill", label: "Fill" },
 							{ value: "stretch", label: "Stretch" },
-						]}
-						onChange={setSizing}
-					/>
-					<GUI.ColorInput
-						id="shadow-overlay-color"
-						label="Color"
-						format="css"
-						value={color}
-						onChange={setColor}
-					/>
-					<GUI.Section title="Animation">
-						<GUI.Toggle
-							id="shadow-overlay-animation-enabled"
-							label="Enabled"
-							checked={animationEnabled}
-							onChange={setAnimationEnabled}
-						/>
-						<GUI.Control
-							id="shadow-overlay-animation-scale"
-							label="Scale"
-							value={animationScale}
-							defaultValue={DEFAULT_ANIMATION_SCALE}
-							min={1}
-							max={100}
-							step={1}
-							onChange={setAnimationScale}
-						/>
-						<GUI.Control
-							id="shadow-overlay-animation-speed"
-							label="Speed"
-							value={animationSpeed}
-							defaultValue={DEFAULT_ANIMATION_SPEED}
-							min={1}
-							max={100}
-							step={1}
-							onChange={setAnimationSpeed}
-						/>
-					</GUI.Section>
-					<GUI.Section title="Noise">
-						<GUI.Toggle
-							id="shadow-overlay-noise-enabled"
-							label="Enabled"
-							checked={noiseEnabled}
-							onChange={setNoiseEnabled}
-						/>
-						<GUI.Control
-							id="shadow-overlay-noise-opacity"
-							label="Opacity"
-							value={noiseOpacity}
-							defaultValue={DEFAULT_NOISE_OPACITY}
-							min={0}
-							max={1}
-							step={0.01}
-							onChange={setNoiseOpacity}
-						/>
-						<GUI.Control
-							id="shadow-overlay-noise-scale"
-							label="Scale"
-							value={noiseScale}
-							defaultValue={DEFAULT_NOISE_SCALE}
-							min={0.2}
-							max={2}
-							step={0.1}
-							onChange={setNoiseScale}
-						/>
-					</GUI.Section>
-				</div>
-			</GUI.Panel>
+						], onChange: setSizing }),
+					dial.color({ label: "Color", value: color, onChange: setColor }),
+					dial.folder("Animation", [
+						dial.toggle({ label: "Enabled", checked: animationEnabled, onChange: setAnimationEnabled }),
+						dial.slider({ label: "Scale", value: animationScale, defaultValue: DEFAULT_ANIMATION_SCALE, min: 1, max: 100, step: 1, onChange: setAnimationScale }),
+						dial.slider({ label: "Speed", value: animationSpeed, defaultValue: DEFAULT_ANIMATION_SPEED, min: 1, max: 100, step: 1, onChange: setAnimationSpeed }),
+					]),
+					dial.folder("Noise", [
+						dial.toggle({ label: "Enabled", checked: noiseEnabled, onChange: setNoiseEnabled }),
+						dial.slider({ label: "Opacity", value: noiseOpacity, defaultValue: DEFAULT_NOISE_OPACITY, min: 0, max: 1, step: 0.01, onChange: setNoiseOpacity }),
+						dial.slider({ label: "Scale", value: noiseScale, defaultValue: DEFAULT_NOISE_SCALE, min: 0.2, max: 2, step: 0.1, onChange: setNoiseScale }),
+					]),
+				]]} />
 		</div>
 	);
 }
