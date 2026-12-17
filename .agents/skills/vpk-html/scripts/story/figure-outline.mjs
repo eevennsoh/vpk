@@ -6,6 +6,15 @@ const round = n => Math.round(n * 1000) / 1000;
 const distance = ([x, y], [a, b]) => Math.hypot(x - a, y - b);
 const numbers = s => s.trim().split(/[\s,]+/).map(Number);
 
+function strokeInStage(width, scale, viewWidth, viewHeight) {
+	const literal = /^(\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(px|%)?$/i.exec(width.trim());
+	if (!literal) return scale === 1 ? width : `calc((${width}) * ${scale})`;
+	const [, amount, unit] = literal;
+	// SVG percentages use the normalized diagonal of the local viewport.
+	const length = unit === '%' ? Math.hypot(viewWidth, viewHeight) / Math.SQRT2 / 100 : 1;
+	return `${Number(amount) * length * scale}px`;
+}
+
 function roundedBox(x, y, width, height, rx, ry) {
 	const points = [];
 	for (const [i, [cx, cy]] of [[x + rx, y + ry], [x + width - rx, y + ry], [x + width - rx, y + height - ry], [x + rx, y + height - ry]].entries()) {
@@ -70,7 +79,7 @@ function outline(node, stage) {
 	return {
 		points, closed,
 		fill: paint('fill', 'none'), stroke: paint('stroke', 'none'),
-		width: paint('stroke-width', 'var(--stroke-rule)'),
+		width: strokeInStage(paint('stroke-width', 'var(--stroke-rule)'), scale, w, h),
 		space: [scale, ox, oy],
 	};
 }

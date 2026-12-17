@@ -1,10 +1,55 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { buildStory } from './build-story.mjs';
 
 const skip = process.env.VPK_HTML_BROWSER === '1' ? false : 'set VPK_HTML_BROWSER=1 to run the browser suite';
 const modes = ['page', 'carousel', 'theater'];
 const examples = ['page-read-path', 'support-automation-review'];
 const hero = '#story-hero [data-vpk-figure]';
+
+test('carried outlines keep the rendered stroke scale from both source drawings', { skip, timeout: 30000 }, async t => {
+	const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vpk-story-strokes-'));
+	t.after(() => fs.rm(dir, { recursive: true, force: true }));
+	const output = path.join(dir, 'strokes.html');
+	const figure = (viewBox, width) => '<svg viewBox="' + viewBox + '" aria-label="Box"><rect x="4" y="12" width="60" height="24" fill="var(--paper)" stroke="var(--ill-line)" stroke-width="' + width + '"/></svg>';
+	const caption = { title: 'Box', description: 'One box travels.', body: 'Follow the outline.' };
+	await buildStory({
+		output, title: 'Stroke scale', description: caption.description, eyebrow: 'Kit / Test',
+		steps: [
+			{ ...caption, id: 'first', time: 0, figure: figure('0 0 100 80', '2') },
+			{ ...caption, id: 'second', time: 4, figure: figure('0 0 400 250', 'var(--stroke-focus)'), motion: { start: 0, carry: [{ key: 'box', from: 'rect', to: 'rect', at: [0, 1] }] } },
+		],
+	});
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await page.goto(pathToFileURL(output).href);
+		await page.waitForFunction(() => window.__vpkStoryPlayer);
+		const widths = await page.locator(hero).evaluate(root => {
+			const stage = root.querySelector('svg');
+			const [from, to] = stage.querySelectorAll('svg rect');
+			const inStageUnits = node => {
+				const scale = node => Math.hypot(node.getScreenCTM().a, node.getScreenCTM().b);
+				return parseFloat(getComputedStyle(node).strokeWidth) * scale(node) / scale(stage);
+			};
+			const seek = time => window.__vpkStoryPlayer.seek(time);
+			const values = [inStageUnits(from)];
+			for (const time of [.001, 2, 3.999]) {
+				seek(time);
+				values.push(inStageUnits(stage.querySelector('[data-story-carry]')));
+			}
+			seek(4);
+			values.push(inStageUnits(to));
+			return values;
+		});
+		for (const [i, expected] of [12.5, 12.5, 8.25, 4, 4].entries()) assert.ok(Math.abs(widths[i] - expected) < .02, widths.join(', '));
+	} finally { await browser.close(); }
+});
 
 async function open(browser, slug, options) {
 	const page = await browser.newPage(options);

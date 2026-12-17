@@ -37,6 +37,20 @@ test('motion binds before playback and reports broken or ambiguous recipes', () 
 	assert.throws(() => build({ carry: [carry] }, '<svg viewBox="0 0 100 80"><rect transform="translate(2 2)" width="40" height="40"/></svg>'), /without nested transforms/);
 });
 
+test('carried strokes use stage units on each side of the move', () => {
+	const svg = (view, width) => rect(19).replace('0 0 100 80', view).replace('stroke="var(--ill-edge)"', 'stroke="var(--ill-edge)" stroke-width="' + width + '"');
+	const { model } = buildStepFigures([
+		{ id: 'a', time: 0, figure: svg('0 0 100 80', '2') },
+		{ id: 'b', time: 4, figure: svg('0 0 400 400', '10%'), motion: { carry: [carry] } },
+		{ id: 'c', time: 8, figure: svg('0 0 400 250', 'var(--stroke-focus)'), motion: { carry: [carry] } },
+	]);
+	const [ab, bc] = model.motions.slice(1).map(move => move.carry[0]);
+	assert.equal(ab.a.width, '12.5px');
+	assert.equal(ab.b.width, '50px');
+	assert.equal(bc.a.width, ab.b.width);
+	assert.equal(bc.b.width, 'calc((var(--stroke-focus)) * 2)');
+});
+
 test('JSON accepts a motion recipe alongside a standard chart template', () => {
 	const source = readStory({ title: 'Run counts', description: 'Two compatible series.', steps: [
 		{ title: 'Before', description: 'Before rollout.', body: 'Two runs.', figure: { unit: 'Runs', values: [['A', 2]] } },
