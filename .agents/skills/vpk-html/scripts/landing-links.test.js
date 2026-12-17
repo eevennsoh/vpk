@@ -104,26 +104,25 @@ test("the gallery and Foundations link both ways without stacking their content"
 	timeout: 30000,
 }, async () => {
 	const { ROOT } = await loadModules();
+	const { FOUNDATION_TABS } = await import("./foundation-gallery.mjs");
 	const { chromium } = await import("@playwright/test");
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 		const index = pathToFileURL(path.join(ROOT, "index.html")).href;
 		await page.goto(index);
-		assert.equal(await page.getByRole("tab").count(), 0);
 		await page.locator('#foundation-tabs a[href="foundations.html#fd-states"]').click();
 		await page.waitForURL("**/foundations.html#fd-states");
-		assert.equal(await page.locator("#fd-states").getAttribute("aria-selected"), "true", "the index row opens its tab");
-		assert.equal(await page.getByRole("tab").count(), 8);
-		assert.equal(await page.getByRole("tab", { name: "States" }).count(), 1);
+		await page.waitForFunction(() => Math.abs(document.getElementById("fd-states").getBoundingClientRect().top) < 40);
+		assert.equal(await page.getByRole("tab").count(), 0, "Foundations has no tab bar");
+		assert.deepEqual(await page.locator(".fd-section-title").allInnerTexts(), FOUNDATION_TABS.map(([, label]) => label), "every section reads as one page");
 		assert.equal(await page.locator("[data-gallery-row], .docnav-controls").count(), 0);
 		assert.equal(await page.locator("#site-sidebar-right, .sidebar").count(), 0, "a page opened from the index has no sidebar");
 		await page.locator('.cover-kicker a[href="index.html"]').click();
 		await page.waitForURL(index);
-		assert.equal(await page.getByRole("tab").count(), 0);
 		await page.goto(index + "#fd-motion");
 		await page.waitForURL("**/foundations.html#fd-motion");
-		assert.equal(await page.locator("#fd-motion").getAttribute("aria-selected"), "true");
+		await page.waitForFunction(() => Math.abs(document.getElementById("fd-motion").getBoundingClientRect().top) < 40);
 	} finally { await browser.close(); }
 });
 
@@ -182,14 +181,9 @@ test("Foundations supports theme changes, keyboard navigation and a filtered mob
 		await theme.click();
 		assert.notEqual(await swatch.innerText(), light);
 		await page.setViewportSize({ width: 320, height: 740 });
-		const tabs = page.getByRole("tab");
-		await tabs.first().press("End");
-		assert.equal(await tabs.last().getAttribute("aria-selected"), "true");
-		await tabs.last().press("ArrowRight");
-		assert.equal(await tabs.first().getAttribute("aria-selected"), "true");
-		await page.locator("#fd-colors-panel summary").first().click();
+		await page.locator("#fd-colors summary").first().click();
 		await page.getByRole("searchbox").fill("--paper-background");
-		const matches = page.locator("#fd-colors-panel details[open] tbody tr:visible");
+		const matches = page.locator("#fd-colors details[open] tbody tr:visible");
 		assert.equal(await matches.count(), 1);
 		assert.equal(await matches.locator("th").innerText(), "--paper-background");
 		assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
@@ -234,19 +228,16 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 		page.on('pageerror', error => errors.push(error.message));
 		await page.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-motion');
 		await page.evaluate(() => document.fonts.ready);
-		await page.waitForFunction(() => document.querySelector('.fd-tabs').getBoundingClientRect().top >= 0);
-		assert.equal(await page.locator('#fd-motion').getAttribute('aria-selected'), 'true');
+		await page.waitForFunction(() => Math.abs(document.getElementById('fd-motion').getBoundingClientRect().top) < 40);
 		assert.equal(await page.getByRole('button', { name: 'Replay', exact: true }).count(), 1);
 		assert.equal(await page.evaluate(() => document.getAnimations().filter(item => item.id === 'fd-sampler' && item.playState === 'running').length), 0);
-		await page.locator('#fd-motion').press('ArrowRight');
-		assert.equal(await page.locator('#fd-components').getAttribute('aria-selected'), 'true');
-		assert.equal(await page.evaluate(() => document.getAnimations().filter(item => item.id.startsWith('fd-') && item.playState === 'running').length), 0);
+		await page.locator('#fd-components').scrollIntoViewIfNeeded();
 		const frameHeight = await page.locator('.fd-model').evaluate(element => element.offsetHeight);
 		await page.getByRole('button', { name: 'Video', exact: true }).click();
 		await page.getByRole('button', { name: 'Slides', exact: true }).click();
 		await page.getByRole('button', { name: 'Page', exact: true }).click();
 		assert.equal(await page.locator('.fd-model').evaluate(element => element.offsetHeight), frameHeight);
-		await page.locator('#fd-motion').click();
+		await page.locator('#fd-motion').scrollIntoViewIfNeeded();
 		await page.getByRole('button', { name: '0.1×', exact: true }).click();
 		await page.getByRole('button', { name: 'Replay', exact: true }).click();
 		await page.waitForFunction(() => Number(document.querySelector('.fd-sampler input').value) > 2);
@@ -263,13 +254,9 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 		for (const width of [1440, 1110, 390, 320]) {
 			await page.setViewportSize({ width, height: 900 });
 			await page.evaluate(() => new Promise(requestAnimationFrame));
-			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion-panel details')) details.open = true; });
+			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion details')) details.open = true; });
 			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width}px opened tables: ${JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(element => element.getBoundingClientRect().right > innerWidth + 1).map(element => [element.tagName, element.className, element.getBoundingClientRect().right]).slice(0, 12)))}`);
-			for (const tab of ['colors', 'type', 'geometry', 'effects', 'components', 'templates', 'motion']) {
-				await page.locator('#fd-' + tab).click();
-				assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${width}px ${tab}`);
-			}
-			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion-panel details')) details.open = false; document.getElementById('foundations').scrollIntoView({ block: 'start', behavior: 'instant' }); });
+			await page.evaluate(() => { for (const details of document.querySelectorAll('#fd-motion details')) details.open = false; document.getElementById('foundations').scrollIntoView({ block: 'start', behavior: 'instant' }); });
 			await settled();
 			if (evidence) await page.screenshot({ path: path.join(evidence, width + '-motion-light.png') });
 		}
@@ -292,20 +279,17 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 			const audits = [];
 			for (const colorScheme of ['light', 'dark']) {
 				await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-				for (const tab of ['colors', 'type', 'geometry', 'effects', 'motion', 'components', 'templates']) {
-					await page.locator('#fd-' + tab).click();
-					const result = await page.evaluate(() => window.axe.run({ include: [['[data-foundations]'], ['.cover-kicker']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
-					audits.push({ colorScheme, tab, violations: result.violations });
-				}
+				const result = await page.evaluate(() => window.axe.run({ include: [['[data-foundations]'], ['.cover-kicker']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
+				audits.push({ colorScheme, violations: result.violations });
 			}
 			if (evidence) fs.writeFileSync(path.join(evidence, 'accessibility.json'), JSON.stringify(audits, null, 2));
-			assert.deepEqual(audits.flatMap(audit => audit.violations.map(violation => [audit.colorScheme, audit.tab, violation.id, violation.nodes.map(node => node.target)])), []);
+			assert.deepEqual(audits.flatMap(audit => audit.violations.map(violation => [audit.colorScheme, violation.id, violation.nodes.map(node => node.target)])), []);
 		}
 		assert.deepEqual(errors, []);
 		const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 		const phone = await touch.newPage();
 		await phone.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-motion');
-		await phone.locator('#fd-components').tap();
+		await phone.locator('#fd-components').scrollIntoViewIfNeeded();
 		await phone.getByRole('button', { name: 'Video', exact: true }).tap();
 		assert.equal(await phone.locator('.fd-model').getAttribute('data-mode'), '2');
 		assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 390);
@@ -415,7 +399,7 @@ test('the States reference supports a mixed selection, validation and reset in e
 		for (const [width, colorScheme] of [[1440, 'light'], [320, 'dark']]) {
 			const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce' });
 			await page.goto(pathToFileURL(path.join(ROOT, 'foundations.html')).href + '#fd-states');
-			const panel = page.locator('#fd-states-panel');
+			const panel = page.locator('#fd-states');
 			await panel.waitFor();
 			assert.equal(await panel.locator('[data-sample]').count(), stateGroups.flatMap(group => group[1]).length);
 			const all = panel.locator('[data-mixed]');

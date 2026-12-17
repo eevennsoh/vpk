@@ -21,68 +21,18 @@ export function mountGallery(mountPage) {
 	mountPage?.({ reduced, value, ms, canMove, animations, cancel, animate });
 }
 
-export function mountFoundations({ reduced, value, ms, canMove, animations, cancel, animate }) {
+export function mountFoundations({ reduced, value, ms, canMove, animations, cancel }) {
 	const root = document.querySelector('[data-foundations]');
 	document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
 	document.addEventListener('keydown', () => { root.dataset.input = 'keyboard'; }, true);
-	const tabs = [...root.querySelectorAll('[role="tab"]')];
-	const indicator = root.querySelector('.fd-tab-indicator');
-	let activeTab = tabs[0];
 	let stopSampler = () => {};
-	let showSampler = () => {};
-	function positionIndicator(move) {
-		const from = indicator.getBoundingClientRect();
-		const target = activeTab.getBoundingClientRect();
-		const parent = indicator.parentElement.getBoundingClientRect();
-		const left = target.left - parent.left;
-		const top = target.bottom - parent.top - 1;
-		cancel(indicator);
-		indicator.style.width = target.width + 'px';
-		indicator.style.top = top + 'px';
-		indicator.style.transform = `translateX(${left}px)`;
-		if (move && from.width && Math.abs(from.top - (parent.top + top)) < 2) {
-			animate(indicator, [{ transform: `translateX(${from.left - parent.left}px) scaleX(${from.width / target.width})` }, { transform: `translateX(${left}px) scaleX(1)` }], ms('--vpk-dur-switch'), value('--vpk-ui-move'), 'fd-tab-indicator');
-		}
-	}
-	function select(tab, event) {
-		if (tab === activeTab) { if (!canMove(event)) { cancel(document.getElementById(tab.getAttribute('aria-controls'))); positionIndicator(false); } return; }
-		stopSampler();
-		const panel = document.getElementById(tab.getAttribute('aria-controls'));
-		for (const item of tabs) {
-			const active = item === tab;
-			item.tabIndex = active ? 0 : -1;
-			item.setAttribute('aria-selected', String(active));
-			const target = document.getElementById(item.getAttribute('aria-controls'));
-			cancel(target);
-			target.hidden = !active;
-		}
-		activeTab = tab;
-		positionIndicator(canMove(event));
-		if (canMove(event)) animate(panel, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], ms('--vpk-dur-pop'), value('--vpk-ui-out'), 'fd-panel');
-		if (tab.id === 'fd-motion') showSampler();
-	}
-	tabs.forEach((tab, index) => {
-		tab.addEventListener('click', event => select(tab, event));
-		tab.addEventListener('keydown', event => {
-			const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
-			if (next === undefined) return;
-			event.preventDefault();
-			event.stopPropagation();
-			const target = tabs[(next + tabs.length) % tabs.length];
-			select(target);
-			target.focus();
-		});
-	});
 	function fragment() {
-		const tab = tabs.find(item => '#' + item.id === location.hash || '#' + item.getAttribute('aria-controls') === location.hash);
-		if (tab) { select(tab); document.getElementById('foundations').scrollIntoView({ block: 'start', behavior: 'instant' }); }
+		const id = location.hash.slice(1).replace(/-panel$/, '');
+		if (id.startsWith('fd-')) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
 	}
 	window.addEventListener('hashchange', fragment);
 	window.addEventListener('load', () => requestAnimationFrame(fragment), { once: true });
-	window.addEventListener('resize', () => positionIndicator(false));
-	fragment();
-	positionIndicator(false);
-	document.fonts?.ready.then(() => { positionIndicator(false); if (location.hash.startsWith('#fd-')) fragment(); });
+	document.fonts?.ready.then(fragment);
 	const filter = root.querySelector('.fd-filter');
 	const rows = [...filter.parentElement.querySelectorAll('tbody tr')];
 	filter.addEventListener('input', () => {
@@ -147,7 +97,6 @@ export function mountFoundations({ reduced, value, ms, canMove, animations, canc
 	stopSampler = () => { halt(); for (const player of players) player.cancel(); players = []; };
 	function prepare(fraction = 1) {
 		stopSampler();
-		if (sampler.closest('[hidden]')) return;
 		recipe = recipes.find(item => item.id === picker.value);
 		sampler.dataset.kind = recipe.kind;
 		sampler.querySelector('.fd-sampler-detail').textContent = recipe.detail;
@@ -199,7 +148,6 @@ export function mountFoundations({ reduced, value, ms, canMove, animations, canc
 		if (board) board.wake();
 		else raf = requestAnimationFrame(tick);
 	}
-	showSampler = () => prepare();
 	picker.addEventListener('change', () => prepare());
 	pause.addEventListener('click', () => {
 		if (running) { halt(); pause.setAttribute('aria-pressed', 'true'); message.textContent = 'Paused. Inspect a frame or resume.'; }
@@ -221,7 +169,7 @@ export function mountFoundations({ reduced, value, ms, canMove, animations, canc
 	});
 	document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); });
 	new IntersectionObserver(entries => { if (!entries[0].isIntersecting) halt(); }).observe(sampler);
-	reduced.addEventListener('change', () => { const fraction = running ? 1 : total ? elapsed / total : 1; for (const element of animations.keys()) cancel(element); prepare(fraction); positionIndicator(false); });
-	window.addEventListener('resize', () => { if (!sampler.closest('[hidden]')) prepare(total ? elapsed / total : 1); });
-	if (!sampler.closest('[hidden]')) prepare();
+	reduced.addEventListener('change', () => { const fraction = running ? 1 : total ? elapsed / total : 1; for (const element of animations.keys()) cancel(element); prepare(fraction); });
+	window.addEventListener('resize', () => prepare(total ? elapsed / total : 1));
+	prepare();
 }

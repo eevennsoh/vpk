@@ -12,7 +12,7 @@ For example, **Reorder or nest?** introduces two outcomes of one gesture. The op
 
 On the Butter cover, centre the two-line question above four equal illustration tiles. Place the short description between the tiles and the ruled index. Use 32px rows with decimal numbers aligned to the right. On narrow screens, stack the two chapter groups. End the cover at the index. The first chapter holds the screen recording and the link to the full walkthrough.
 
-The gallery landing opens on the same cover (`scripts/gallery-cover.mjs`): the ruled `vpk-html` kicker, a label, the title, one tile each for stories, illustrations, diagrams and charts and the description. One ruled index of the whole library follows, numbered like a story cover: **1. Foundations** (one row per Foundations tab, 1.1 Color to 1.8 Templates, each opening that tab), **2. Examples** (2.1, 2.2 …), **3. Illustrations**, **4. Diagrams** and the chart groups, each a heading over a dotted rule with 32px rows, the title at the left and its number at the right, flowing in two balanced columns, one under 760px. The page reads like a story page: the story kit's reading rail (`story-timeline.js`, mounted by `scripts/gallery-dock.js`) gives one tick per group with the group's tile as its preview, the chapter grid sits under the rail and the theme button at its foot; there is no docnav stepper or corner theme button. A page opened from the index carries no sidebar: Foundations is one centred column under the same ruled `vpk-html` kicker, which links back to the index, with the theme button in the dock's bottom right place.
+The gallery landing opens on the same cover (`scripts/gallery-cover.mjs`): the ruled `vpk-html` kicker, a label, the title, one tile each for stories, illustrations, diagrams and charts and the description. One ruled index of the whole library follows, numbered like a story cover: **1. Foundations** (one row per Foundations section, 1.1 Color to 1.8 Templates, each scrolling to that section), **2. Examples** (2.1, 2.2 …), **3. Illustrations**, **4. Diagrams** and the chart groups, each a heading over a dotted rule with 32px rows, the title at the left and its number at the right, flowing in two balanced columns, one under 760px. The page reads like a story page: the story kit's reading rail (`story-timeline.js`, mounted by `scripts/gallery-dock.js`) gives one tick per group with the group's tile as its preview, the chapter grid sits under the rail and the theme button at its foot; there is no docnav stepper or corner theme button. A page opened from the index carries no sidebar: Foundations is one centred column under the same ruled `vpk-html` kicker, which links back to the index, with its eight sections stacked under ruled headings and no tab bar, with the theme button in the dock's bottom right place.
 
 For a quotation or testimonial, set the chapter’s `quote` field. The inset follows the full-width paragraph, before **Sources**. Lay it out like a key point: the ADS quotation mark at 12px in the subtlest text color fills a 12px column, centred on the first line, and the quote starts 8px after it in upright Geist Mono at 15/24 (14/22 up to 550px). Put the attribution under the quote in the same column, in the key point meta style: the speaker as a user tag when the story has their avatar, a dot, then the source and timestamp as a muted 12/16 link to the original moment. Underline the link only on hover. Keep the keyboard focus ring. Omit footnote numbers.
 
@@ -434,9 +434,9 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | `--vpk-ui-move` | cubic-bezier(0.77, 0, 0.175, 1) | In-place movement curve |
 | `--vpk-dur-fast` | 140ms | Small feedback and docnav arc |
 | `--vpk-dur-slide-out` | 120ms | Surface exit |
-| `--vpk-dur-pop` | 150ms | Tooltip, preview and incoming panel |
+| `--vpk-dur-pop` | 150ms | Tooltip and preview |
 | `--vpk-dur-menu` | 180ms | Menu and chapter list entrance |
-| `--vpk-dur-switch` | 200ms | Step figure crossfade and tab underline |
+| `--vpk-dur-switch` | 200ms | Step figure crossfade and model mode switch |
 | `--vpk-dur-chapter` | 240ms | Continuous chapter seek |
 | `--vpk-dur-press` | 100ms | Press acknowledgement |
 | `--vpk-dur-release` | 140ms | Press release |
@@ -468,7 +468,6 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | Reading mode bridge | `--vpk-dur-pop · 150ms` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Incoming preview opacity + translateY 4px → 0 | story-layout.js, pointer mode change | Keys and reduced motion immediate |
 | Lightbox | `--vpk-dur-panel · 200ms in / --vpk-dur-fast · 140ms out` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Opacity + scale .97 → 1 | inject-enhancements.mjs, pointer open / close | Keys and reduced motion immediate |
 | Docnav arc | `--vpk-dur-fast · 140ms` | `--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)` | Stroke dash offset to selected section, scroll jump is immediate | docnav.mjs, pointer navigation | Keys and reduced motion immediate |
-| Foundation tab | `--vpk-dur-switch · 200ms underline / --vpk-dur-pop · 150ms panel` | `--vpk-ui-move underline / --vpk-ui-out panel` | Underline retargets within one row, incoming panel opacity + 4px | foundation-gallery.mjs, pointer / touch | Keys, fragment links, resize and reduced motion immediate |
 | Disclosure / search | `--vpk-dur-fast · 140ms` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Chevron only, tables and filter results stay still | foundation-gallery.css, pointer / touch | Keys and reduced motion immediate |
 | Mode schematic | `--vpk-dur-switch · 200ms` | `--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)` | Transform + opacity on internal shapes, fixed 158px frame | foundation-gallery.css, pointer / touch | Keys and reduced motion immediate, reverse from current pose |
 | Swatch copy | `--vpk-dur-hover · 100ms` | ease | Color confirmation, status includes copied variable | foundation-gallery.mjs, click / tap / keys | Keyboard and reduced motion immediate, clipboard fallback remains selectable |
@@ -557,7 +556,6 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | Data marks | Rest · pointed · muted | Pair color with labels, geometry or markers. Expose values on focus as well as hover. |
 | Code | Source · highlighted · diff | Keep identifiers legible. Pair addition and deletion tints with explicit signs. |
 | Gallery | Examples · illustrations · diagrams · charts | Use one link per asset. Group illustrations by purpose regardless of drawing engine. |
-| Foundation tabs | Rest · selected · keyboard focus | Select a category with a click, Left or Right. Home and End move to the first and last tabs. |
 | Color swatch | Light · dark · copied | Show the active theme value and copy the CSS variable on activation. Keep the variable readable if clipboard access is unavailable. |
 | Reference table | Collapsed · expanded · filtered | Expand the table to compare values. On small screens show field labels alongside each value. |
 | Open chapter detail | Expanded · collapsed | Keep the explanation with its heading. Expose How it works when a compact view folds the body. |

@@ -115,7 +115,7 @@
 .fd-state-demo :is(input,button):focus-visible {outline-color:var(--sample-focus-ring)}
 .fd-state-demo :is(input:user-invalid,input[aria-invalid="true"],output[data-state="error"]) {background:var(--sample-danger-tint);color:var(--sample-danger);border-color:var(--sample-danger)}
 .fd-state-demo :is(input:user-valid:not([aria-invalid="true"]),input[aria-invalid="false"],output[data-state="success"]) {background:var(--sample-success-tint);color:var(--sample-success);border-color:var(--sample-success)}
-#fd-states-panel ::selection {background:var(--sample-ui-selection);color:var(--ink)}
+#fd-states ::selection {background:var(--sample-ui-selection);color:var(--ink)}
 .fd-state-group {margin:var(--space-28) 0}
 .fd-state-group h2 {font:var(--type-gallery-section);margin:0 0 var(--space-8)}
 .fd-state-group ul {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr));gap:var(--space-20) var(--space-14);padding:0;margin:0}

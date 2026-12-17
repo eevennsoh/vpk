@@ -119,7 +119,6 @@ export const components = [
 	['Data marks', 'Rest · pointed · muted', 'Pair color with labels, geometry or markers. Expose values on focus as well as hover.'],
 	['Code', 'Source · highlighted · diff', 'Keep identifiers legible. Pair addition and deletion tints with explicit signs.'],
 	['Gallery', 'Examples · illustrations · diagrams · charts', 'Use one link per asset. Group illustrations by purpose regardless of drawing engine.'],
-	['Foundation tabs', 'Rest · selected · keyboard focus', 'Select a category with a click, Left or Right. Home and End move to the first and last tabs.'],
 	['Color swatch', 'Light · dark · copied', 'Show the active theme value and copy the CSS variable on activation. Keep the variable readable if clipboard access is unavailable.'],
 	['Reference table', 'Collapsed · expanded · filtered', 'Expand the table to compare values. On small screens show field labels alongside each value.'],
 	['Open chapter detail', 'Expanded · collapsed', 'Keep the explanation with its heading. Expose How it works when a compact view folds the body.'],

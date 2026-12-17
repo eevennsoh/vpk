@@ -6,8 +6,8 @@ const token = name => `${name} · ${MOTION_TOKENS[name]}`;
 const purposes = {
 	'--vpk-ui-out': 'UI entrance and exit curve', '--vpk-ui-move': 'In-place movement curve',
 	'--vpk-dur-fast': 'Small feedback and docnav arc', '--vpk-dur-slide-out': 'Surface exit',
-	'--vpk-dur-pop': 'Tooltip, preview and incoming panel', '--vpk-dur-menu': 'Menu and chapter list entrance',
-	'--vpk-dur-switch': 'Step figure crossfade and tab underline', '--vpk-dur-chapter': 'Continuous chapter seek',
+	'--vpk-dur-pop': 'Tooltip and preview', '--vpk-dur-menu': 'Menu and chapter list entrance',
+	'--vpk-dur-switch': 'Step figure crossfade and model mode switch', '--vpk-dur-chapter': 'Continuous chapter seek',
 	'--vpk-dur-press': 'Press acknowledgement', '--vpk-dur-release': 'Press release',
 	'--vpk-dur-hover': 'Hover color and opacity, with ease', '--vpk-dur-panel': 'Lightbox entrance',
 	'--ease-out': 'Authored artwork entrance curve', '--ease-in-out': 'Authored artwork movement curve',
@@ -38,7 +38,6 @@ const recipes = [
 	['Reading mode bridge', token('--vpk-dur-pop'), token('--vpk-ui-out'), 'Incoming preview opacity + translateY 4px → 0', 'story-layout.js, pointer mode change', 'Keys and reduced motion immediate'],
 	['Lightbox', `${token('--vpk-dur-panel')} in / ${token('--vpk-dur-fast')} out`, token('--vpk-ui-out'), 'Opacity + scale .97 → 1', 'inject-enhancements.mjs, pointer open / close', 'Keys and reduced motion immediate'],
 	['Docnav arc', token('--vpk-dur-fast'), token('--vpk-ui-move'), 'Stroke dash offset to selected section, scroll jump is immediate', 'docnav.mjs, pointer navigation', 'Keys and reduced motion immediate'],
-	['Foundation tab', `${token('--vpk-dur-switch')} underline / ${token('--vpk-dur-pop')} panel`, '--vpk-ui-move underline / --vpk-ui-out panel', 'Underline retargets within one row, incoming panel opacity + 4px', 'foundation-gallery.mjs, pointer / touch', 'Keys, fragment links, resize and reduced motion immediate'],
 	['Disclosure / search', token('--vpk-dur-fast'), token('--vpk-ui-out'), 'Chevron only, tables and filter results stay still', 'foundation-gallery.css, pointer / touch', 'Keys and reduced motion immediate'],
 	['Mode schematic', token('--vpk-dur-switch'), token('--vpk-ui-move'), 'Transform + opacity on internal shapes, fixed 158px frame', 'foundation-gallery.css, pointer / touch', 'Keys and reduced motion immediate, reverse from current pose'],
 	['Swatch copy', token('--vpk-dur-hover'), 'ease', 'Color confirmation, status includes copied variable', 'foundation-gallery.mjs, click / tap / keys', 'Keyboard and reduced motion immediate, clipboard fallback remains selectable'],

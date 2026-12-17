@@ -97,13 +97,11 @@ function components() {
 export function renderFoundations() {
 	const specimens = { colors: palette, states: stateSpecimens, type: typography, geometry, effects, motion, components, templates: renderTemplateGallery };
 	return `<div class="fd" data-foundations>
-		<div class="fd-tabs" role="tablist" aria-label="Design foundations">${FOUNDATION_TABS.map(([key, label], i) =>
-			`<button type="button" role="tab" id="fd-${key}" aria-controls="fd-${key}-panel" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${label}</button>`
-		).join('')}<span class="fd-tab-indicator" aria-hidden="true"></span></div>
-		${FOUNDATION_TABS.map(([key, , description, sections], i) =>
-			`<div id="fd-${key}-panel"${key === 'states' ? ' data-palette="orange"' : ''} role="tabpanel" aria-labelledby="fd-${key}" tabindex="0"${i ? ' hidden' : ''}>
+		${FOUNDATION_TABS.map(([key, label, description, sections]) =>
+			`<section class="fd-section" id="fd-${key}"${key === 'states' ? ' data-palette="orange"' : ''} aria-labelledby="fd-${key}-title">
+				<h2 class="fd-section-title" id="fd-${key}-title">${label}</h2>
 				<p class="fd-description">${description}</p>${specimens[key]()}${sections.map(table).join('')}
-			</div>`
+			</section>`
 		).join('')}
 	</div>`;
 }

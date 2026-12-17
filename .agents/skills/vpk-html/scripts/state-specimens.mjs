@@ -12,7 +12,7 @@ export function paletteStyles() {
 	return ['orange', 'neutral'].map(palette => {
 		const roles = Object.entries(neutralRoles).map(([name, grey]) =>
 			'--sample-' + name + ':var(--' + (palette === 'neutral' ? grey : name) + ');');
-		return '#fd-states-panel[data-palette="' + palette + '"] {' + roles.join(' ') + '}';
+		return '#fd-states[data-palette="' + palette + '"] {' + roles.join(' ') + '}';
 	}).join('\n');
 }
 
@@ -48,7 +48,7 @@ export function stateSpecimens() {
 
 export function mountStates() {
 	const demo = document.querySelector('.fd-state-demo');
-	const panel = demo.closest('[role="tabpanel"]');
+	const panel = demo.closest('#fd-states');
 	const choices = panel.querySelectorAll('[data-palette-choice]');
 	for (const button of choices) {
 		button.onclick = () => {
