@@ -260,9 +260,11 @@ async function collectCleanCandidates({
 		const ignored = facts.worktree?.ignored;
 		if (ignored && facts.worktree.path !== mainCheckoutPath) {
 			facts.worktree.unmatchedEnvFiles = unmatchedEnvFiles({ worktreePath: facts.worktree.path, mainCheckoutPath, envFiles: ignored.env });
-			facts.worktree.stackBlocker = ignored.stack.length > 0
-				? await stackRecordBlocker(facts.worktree.path, readStackStatus ? { readStatus: readStackStatus } : {})
-				: null;
+			facts.worktree.stackBlocker = await stackRecordBlocker({
+				worktreePath: facts.worktree.path,
+				stackFiles: ignored.stack,
+				readStatus: readStackStatus,
+			});
 		}
 		return { target, facts, lastActivityMs };
 	});

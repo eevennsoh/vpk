@@ -607,6 +607,26 @@ test("a dev stack record retains the worktree until its stack has stopped", asyn
 	assert.equal(found.cleanable, true, found.blockers.join("; "));
 });
 
+test("an unreadable dev stack record retains the worktree when the status is absent", async (t) => {
+	const { repo, landed, report, entry, write } = setup(t);
+	const dir = landed("feat");
+	fs.appendFileSync(path.join(repo, ".git", "info", "exclude"), ".dev-stack.json*\n");
+	write(dir, ".dev-stack.json.lock", "");
+	let found = entry(await report(), byWorktree(dir));
+	assert.equal(found.cleanable, true, found.blockers.join("; "));
+
+	for (const record of ["{", '{"version":999}']) {
+		write(dir, ".dev-stack.json", record);
+		found = entry(await report(), byWorktree(dir));
+		assert.equal(found.cleanable, false);
+		assert.deepEqual(found.blockers, ["dev stack record could not be read"]);
+	}
+
+	write(dir, ".dev-stack.json", JSON.stringify({ version: 1, worktree: dir, phase: "stopped" }));
+	found = entry(await report(), byWorktree(dir));
+	assert.equal(found.cleanable, true, found.blockers.join("; "));
+});
+
 test("a landed, clean worktree idle for one day is cleanable by default", async (t) => {
 	const { repo, landed, runCommand, entry } = setup(t);
 	const dir = landed("feat");
