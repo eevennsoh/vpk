@@ -270,7 +270,9 @@ export async function buildIndexHtml({ foundations = false } = {}) {
 		? `<main class="site-column-main" aria-labelledby="gallery-title">
 			<div class="module-index" id="foundations">
 				<p class="cover-kicker"><a href="index.html">vpk-html</a></p>
+				<p class="eyebrow">Story design library</p>
 				<h1 class="module-index__title" id="gallery-title">${title}</h1>
+				<p class="summary">${description}</p>
 				${renderFoundations()}
 			</div>
 		</main>`
@@ -388,6 +390,11 @@ main.gallery-landing {
 	font: var(--type-gallery-title);
 	color: var(--headline);
 	margin: 0 0 var(--space-30);
+}
+
+.module-index > p.summary {
+	margin-block: var(--space-16) var(--space-56);
+	color: var(--body-text);
 }
 
 @media (max-width: 1130px) {
