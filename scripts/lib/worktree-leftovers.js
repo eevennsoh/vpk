@@ -8,7 +8,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { readStackStatus } = require("./dev-stack-state");
+const { STACK_FILE, readStackStatus } = require("./dev-stack-state");
 
 // A stack in either state has no session and no stack process left (deriveStackStatus).
 const STOPPED_STACK_STATES = new Set(["stopped", "absent"]);
@@ -55,9 +55,11 @@ function unmatchedEnvFiles({ worktreePath, mainCheckoutPath, envFiles }) {
  * Why the dev stack record keeps the worktree, or null when its stack has stopped.
  * `readStatus(worktreePath)` resolves to deriveStackStatus's { status, reason }.
  */
-async function stackRecordBlocker(worktreePath, { readStatus = (worktree) => readStackStatus({ worktreePath: worktree }) } = {}) {
+async function stackRecordBlocker({ worktreePath, stackFiles, readStatus = (worktree) => readStackStatus({ worktreePath: worktree }) }) {
+	if (stackFiles.length === 0) return null;
 	try {
 		const { status, reason } = await readStatus(worktreePath);
+		if (status === "absent" && stackFiles.includes(STACK_FILE)) return "dev stack record could not be read";
 		return STOPPED_STACK_STATES.has(status) ? null : `dev stack is ${status}: ${reason}`;
 	} catch {
 		return "dev stack status could not be read";
