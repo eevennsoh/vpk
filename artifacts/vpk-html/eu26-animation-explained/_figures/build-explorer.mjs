@@ -15,6 +15,9 @@ await buildStory({
 	title: 'From Done to an endless wall.',
 	description: 'How one card drop becomes a celebration, a 3D field, and a world of moving work.',
 	eyebrow: 'Jira / Team ’26 Europe / Motion study',
+	// The Butter story's cover: the kicker and chip from the eyebrow, a still of each of the first four states and a
+	// ruled index in three acts. The page is reached from the vpk-html gallery's local host, so the back button opens it.
+	cover: { back: '../../../../index.html', groups: [{ title: 'From drop to completion', from: 'board' }, { title: 'The celebration', from: 'big-burst' }, { title: 'Into an endless wall', from: 'field' }] },
 	keywords: 'Team 26 EU, animation, WebGL, confetti, bento',
 	skipLabel: 'Skip to animation walkthrough',
 	steps: storySteps(data),
