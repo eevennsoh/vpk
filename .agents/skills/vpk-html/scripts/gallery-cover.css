@@ -20,15 +20,6 @@
 	text-align: center;
 }
 .cover-intro .cover-kicker { margin-block-end: var(--space-32); }
-.cover-index-group h2::after {
-	content: "";
-	display: block;
-	block-size: var(--stroke-rule);
-}
-.cover-index-group h2::after {
-	margin-block-start: var(--space-8);
-	background: repeating-linear-gradient(to right, var(--subtlest-text) 0 var(--stroke-rule), transparent var(--stroke-rule) var(--space-6));
-}
 .cover-label {
 	margin: 0 0 var(--space-12);
 	padding: var(--space-4) var(--space-12);
@@ -176,7 +167,7 @@
 	.cover-picture svg { height: 96px; }
 }
 
-/* The one index of the library: every group a ruled index group, flowing in two balanced columns at the cover's width. */
+/* The one index of the library: every group a heading over its rows, flowing in two balanced columns at the cover's width. */
 .gallery-contents {
 	--cover-index-inset: var(--space-10);
 	column-count: 2;

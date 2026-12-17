@@ -1,5 +1,5 @@
 // The gallery landing's cover, set like the Butter story cover: a ruled kicker, a label, the title, four illustration
-// tiles and the description, then the one ruled index of the whole library (indexGroup). Styles: gallery-cover.css.
+// tiles and the description, then the one index of the whole library (indexGroup). Styles: gallery-cover.css.
 import * as kit from "./anatomy/vendor/kit/iso-kit.mjs";
 
 const camera = { origin: [0, 0], scale: Math.sqrt(1.25), azimuth: 45, elevation: 30 };
@@ -61,7 +61,7 @@ function indexLink({ href, title, folio, local = false, row = false }) {
 	return `<a class="cover-index-link" href="${escapeHtml(href)}"${row ? " data-gallery-row" : ""}${local ? " data-gallery-local hidden" : ""}><span class="cover-index-title">${escapeHtml(title)}</span><span class="cover-folio">${escapeHtml(folio)}</span></a>`;
 }
 
-/** A ruled index group, shared by the cover's index and the section lists below it. */
+/** An index group (a heading over its rows), shared by the cover's index and the section lists below it. */
 export function indexGroup({ heading, headingId, links, id = "", className = "", tile }) {
 	return `<section class="cover-index-group${className ? ` ${className}` : ""}"${id ? ` id="${id}"` : ""}${tile === undefined ? "" : ` data-gallery-tile="${tile}"`} aria-labelledby="${headingId}">
 			<h2 id="${headingId}">${escapeHtml(heading)}</h2>

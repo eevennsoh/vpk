@@ -201,7 +201,7 @@ export const INDEX_GROUPS = [
 	})),
 ].map((group, index) => ({ ...group, number: index + 1 }));
 
-// Every group is a ruled index group (gallery-cover.mjs); the groups flow in two balanced columns (.gallery-contents).
+// Every group is an index group (gallery-cover.mjs); the groups flow in two balanced columns (.gallery-contents).
 function renderIndex() {
 	return INDEX_GROUPS.map(group => indexGroup({
 		id: group.id,
