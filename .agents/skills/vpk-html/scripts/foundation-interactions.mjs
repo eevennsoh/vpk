@@ -111,7 +111,7 @@ export function mountFoundations({ reduced, value, ms, canMove, animations, canc
 			if (recipe.kind === 'move' || (recipe.kind === 'chapter' && !index)) {
 				const distance = sample.querySelector('.fd-stage').clientWidth - subject.offsetWidth;
 				frames = [{ transform: 'translateX(0)' }, { transform: `translateX(${distance}px)` }];
-			} else if (recipe.kind === 'chapter') frames = [{ opacity: 0 }, { opacity: 1 }];
+			} else if (recipe.kind === 'chapter') frames = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }];
 			else if (recipe.kind === 'press') frames = index ? [{ transform: 'scale(.97)' }, { transform: 'scale(1)' }] : [{ transform: recipe.from }, { transform: recipe.to }];
 			else if (recipe.kind === 'draw') {
 				subject = sample.querySelector(index ? '.fd-bar' : '.fd-chart-line path');

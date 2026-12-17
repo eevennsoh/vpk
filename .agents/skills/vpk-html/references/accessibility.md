@@ -57,6 +57,8 @@ console.log(document.querySelectorAll('[data-tip]:not([aria-label]):not(:has([ar
 
 ## Reduced motion keeps every state and drops the movement
 
+During chapter motion the two drawings present one accessible image description and offer no moving focus targets. At rest the live chart regains its ordinary tooltip and keyboard controls. See [chapter motion](chapter-motion.md).
+
 | Element | Under `prefers-reduced-motion: reduce` |
 | --- | --- |
 | Figure | snaps to the chapter poster per [paper system](paper-system.md) § 3 |

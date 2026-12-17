@@ -133,12 +133,12 @@ function compileFigure(figure, title) {
 	const label = figure.label ?? title;
 	const kind = templateForStep({ figure });
 	if (kind === 'comparison' || kind === 'bars') {
-		fields(figure, ['values', 'focus', 'unit', 'label'], 'figure');
-		return { label, svg: valueChart({ ...figure, label }) };
+		fields(figure, ['values', 'focus', 'unit', 'label', 'compact'], 'figure');
+		return { label, compact: figure.compact, svg: valueChart({ ...figure, label }) };
 	}
 	if (kind === 'decision') {
-		fields(figure, ['decision', 'label'], 'figure');
-		return decisionFigure(figure.decision, label);
+		fields(figure, ['decision', 'label', 'compact'], 'figure');
+		return { ...decisionFigure(figure.decision, label), compact: figure.compact };
 	}
 	return figure;
 }
@@ -217,7 +217,7 @@ export function readStory(input) {
 	const ids = new Set();
 	const steps = input.steps.map((step, i) => {
 		const at = `steps[${i}]`;
-		fields(step, ['id', 'time', 'title', 'description', 'body', 'quote', 'figure', 'excerpt', 'href', 'source', 'sourceDetail', 'suggestedSteps', 'updates'], at);
+		fields(step, ['id', 'time', 'title', 'description', 'body', 'quote', 'figure', 'motion', 'excerpt', 'href', 'source', 'sourceDetail', 'suggestedSteps', 'updates'], at);
 		for (const key of ['title', 'description', 'body']) text(step[key], at + '.' + key);
 		link(step.href, at + '.href');
 		for (const key of ['source', 'sourceDetail']) if (step[key] !== undefined) text(step[key], at + '.' + key);
@@ -229,10 +229,10 @@ export function readStory(input) {
 		if (!Number.isFinite(time) || time < 0 || (authored && i > 0 && time <= input.steps[i - 1].time)) throw new Error(at + '.time must be finite and increasing. Set all times or omit them all.');
 		if (step.figure === undefined && i === 0) throw new Error('The first step needs a figure');
 		if (step.figure !== undefined) {
-			fields(step.figure, ['asset', 'label', 'values', 'unit', 'focus', 'decision'], at + '.figure');
+			fields(step.figure, ['asset', 'label', 'values', 'unit', 'focus', 'decision', 'compact'], at + '.figure');
 			if (step.figure.label !== undefined) text(step.figure.label, at + '.figure.label');
 			if (step.figure.asset !== undefined) {
-				fields(step.figure, ['asset', 'label'], at + '.figure');
+				fields(step.figure, ['asset', 'label', 'compact'], at + '.figure');
 				text(step.figure.asset, at + '.figure.asset');
 			} else if (step.figure.values === undefined && step.figure.decision === undefined) {
 				throw new Error(at + '.figure needs asset, values or decision');

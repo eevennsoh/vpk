@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ISO_CSS } from '../iso/runtime-css.mjs';
+import { compileMotions } from './figure-motion.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const KIT = path.dirname(fileURLToPath(import.meta.url));
@@ -223,6 +224,31 @@ export function scopeSvgIds(svg, prefix) {
 // The flat chart look (references/charts.md): a root that opts in keeps its points in a story.
 const isFlatRoot = tag => attributeValue(tag, 'data-vpk-chart-look') === 'flat' && parseAttributes(tag).some(({ name }) => name === 'data-vpk-chart');
 
+// A compact layout changes type and label placement, never the data or the
+// shape of a motion path. Match text here so a renamed label fails the build.
+function compactLabels(svg, layout) {
+	if (layout !== true && (!layout || typeof layout !== 'object' || Array.isArray(layout))) throw new Error('figure.compact needs true or a label map');
+	const missing = new Set(Object.keys(layout));
+	const result = rewriteTags(svg, (tag, i, tags) => {
+		const markup = svg.slice(tag.start, tag.end - 1);
+		if (i === 0) return ['<' + tag.name + tag.attributes + ' data-story-compact' + tag.tail + '>', tag.end];
+		if (!isOpen(tag, 'text') || !tags[i + 1]?.close) return;
+		const name = svg.slice(tag.end, tags[i + 1].start);
+		if (!Object.hasOwn(layout, name)) return;
+		missing.delete(name);
+		const move = layout[name];
+		if (move === false) return [markup + ' data-story-detail>', tag.end];
+		if (!Array.isArray(move) || ![2, 3].includes(move.length) || !move.every(Number.isFinite)) throw new Error('figure.compact needs [dx, dy, degrees?] or false for ' + name);
+		const [x, y, angle = 0] = move;
+		const position = '--label-offset:' + x + 'px ' + y + 'px;--label-turn:' + angle + 'deg';
+		const style = attributeValue(tag, 'style');
+		const edited = style === null ? markup + ' style="' + position + '">' : editedTag(tag, (_, key) => key === 'style' ? style + ';' + position : undefined);
+		return [edited, tag.end];
+	});
+	if (missing.size) throw new Error('figure.compact has no matching label for ' + [...missing].join(', '));
+	return result;
+}
+
 // One step figure → { svg, label, key, points }: the drawing as a still, its accessible name, a dedupe key and whether it
 // keeps its points (a flat chart or diagram).
 export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' } = {}) {
@@ -243,7 +269,8 @@ export function resolveStepFigure(figure, { root = SKILL, label: fallback = '' }
 	const label = spec.label ?? attributeValue(open, 'aria-label') ?? fallback;
 	if (!label) throw new Error(`buildStory: figure ${spec.asset ?? 'inline'} needs a label (its accessible name)`);
 	const points = isFlatRoot(open) && /\sdata-vpk-point[\s=>/]/.test(svg);
-	return { svg: stillSvg(svg, { points }), label, key: spec.asset ? JSON.stringify([spec.asset, spec.replace ?? {}, spec.label ?? '']) : svg, points };
+	if (spec.compact !== undefined) svg = compactLabels(svg, spec.compact);
+	return { svg: stillSvg(svg, { points }), label, key: JSON.stringify([spec.asset || svg, spec.replace, label, spec.compact]), points };
 }
 
 // The drawing as a nested <svg> filling the stage box, its aspect ratio kept and centred; the stage SVG carries the name.
@@ -263,7 +290,10 @@ function nestedSvg(svg, prefix) {
  * @returns {null | { hero: string, label: string, model: { times: number[], figures: number[], labels: string[] }, css: string, points: boolean, iso: boolean }}
  */
 export function buildStepFigures(steps, { heroLabel, root = SKILL } = {}) {
-	if (!steps.some(step => step.figure !== undefined)) return null;
+	if (!steps.some(step => step.figure !== undefined)) {
+		if (steps.some(step => step.motion !== undefined)) throw new Error('buildStory: step.motion needs step figures');
+		return null;
+	}
 	if (steps[0].figure === undefined) throw new Error('buildStory: the first step needs a figure; later steps without one keep the previous drawing');
 	const figures = [];
 	const indexOf = new Map();
@@ -289,7 +319,9 @@ ${layers}
 	const iso = figures.some(({ svg }) => scanTags(svg).some(tag => isOpen(tag, 'svg') && parseAttributes(tag).some(({ name }) => name === 'data-vpk-iso')));
 	const css = `${fs.readFileSync(path.join(KIT, 'story-figures.css'), 'utf8')}${iso ? `\n${ISO_CSS}` : ''}`;
 	// points: a flat drawing the chart runtime makes live; iso: an iso still whose labels the runtime holds at 11 px too.
-	return { hero, label: heroLabel || 'Figure for the current step', model: { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label) }, css, points: figures.some(figure => figure.points), iso };
+	const motions = compileMotions(steps, figures, stepFigures, STORY_FIGURE_VIEWBOX);
+	const model = { times: steps.map(step => step.time), figures: stepFigures, labels: figures.map(figure => figure.label), motions };
+	return { hero, label: heroLabel || 'Figure for the current step', model, css, points: figures.some(figure => figure.points), iso };
 }
 
 // The player model a figure story gets by default: one state per step, the last held for the step before it.

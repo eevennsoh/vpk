@@ -2830,7 +2830,7 @@ main.gallery-landing {
 		</section>
 <section class="cover-index-group gallery-section" id="examples" data-gallery-tile="0" aria-labelledby="examples-title">
 			<h2 id="examples-title">2. Examples</h2>
-			<a class="cover-index-link" href="assets/examples/support-automation-review/support-automation-review.html" data-gallery-row><span class="cover-index-title">Automation now does the routine work. People still own the handoffs.</span><span class="cover-folio">2.1</span></a>
+			<a class="cover-index-link" href="assets/examples/support-automation-review/support-automation-review.html" data-gallery-row><span class="cover-index-title">Automation handles routine work. People own handoffs.</span><span class="cover-folio">2.1</span></a>
 			<a class="cover-index-link" href="assets/examples/page-read-path/page-read-path.html" data-gallery-row><span class="cover-index-title">How a published page reaches a reader</span><span class="cover-folio">2.2</span></a>
 			<a class="cover-index-link" href="local/artifacts/vpk-html/eu26-animation-explained/eu26-animation-explained.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">From Done to an endless wall.</span><span class="cover-folio">2.3</span></a>
 			<a class="cover-index-link" href="local/artifacts/vpk-html/butter-list-drag/butter-list-drag.html" data-gallery-row data-gallery-local hidden><span class="cover-index-title">Dragging rows, before and after</span><span class="cover-folio">2.4</span></a>
@@ -3303,7 +3303,7 @@ getFrameLoop(self);
 		const contextCaption = node('span', 'story-context-title');
 		const contextNumber = node('span', 'story-slide-number');
 		const contextTitle = node('span');
-		contextCaption.append(contextNumber, contextTitle);
+		contextCaption.append(contextNumber, ' ', contextTitle);
 		const contextSurface = node('span', 'story-context-surface');
 		contextSurface.append(contextThumb, contextCaption);
 		context.append(contextSurface);
@@ -3316,14 +3316,12 @@ getFrameLoop(self);
 			const choice = node('button', 'story-slide-thumb');
 			choice.type = 'button';
 			choice.dataset.storySlideIndex = String(index);
-			choice.setAttribute('aria-label', `${index + 1}. ${state.title}`);
 			choice.tabIndex = index === 0 ? 0 : -1;
 			const thumbnail = node('span', 'story-state-thumb story-slide-image');
 			thumbnail.setAttribute('aria-hidden', 'true');
 			thumbnail.append(snapshot(index, 'slide'));
 			const caption = node('span', 'story-slide-caption');
-			caption.setAttribute('aria-hidden', 'true');
-			caption.append(node('span', 'story-slide-number', chapterNumber(index)), node('span', 'story-slide-title', state.title));
+			caption.append(node('span', 'story-slide-number', chapterNumber(index)), ' ', node('span', 'story-slide-title', state.title));
 			choice.append(thumbnail, caption);
 			item.append(choice);
 			carousel.append(item);
@@ -3404,7 +3402,6 @@ getFrameLoop(self);
 			contextThumb.replaceChildren(copy);
 			setText(contextNumber, chapterNumber(contextIndex));
 			setText(contextTitle, states[contextIndex].title);
-			context.setAttribute('aria-label', slideButtons[contextIndex].getAttribute('aria-label'));
 			context.dataset.storyContextIndex = String(contextIndex);
 			geometryDirty = true;
 		};

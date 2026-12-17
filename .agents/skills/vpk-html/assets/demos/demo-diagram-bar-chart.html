@@ -1766,7 +1766,7 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 	// (a square reach, not a radius: a round reach leaves a mark boxed in on two sides a quarter disc that cannot hold the
 	// square), so a TARGET square fits beside a mark even where neighbours close in on its other sides. Neighbours split the
 	// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
-	function buildHitAreas(chart, points, layer, wire) {
+	function* buildHitAreas(chart, points, layer, wire) {
 		const box = chart.viewBox && chart.viewBox.baseVal;
 		const screen = chartScreenCTM(chart);
 		if (!box || !box.width || !screen) return 0;
@@ -1792,7 +1792,7 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 			seedRow[r * cols + c] = r;
 		};
 		const skip = "[data-vpk-hit], [data-vpk-casing], g, title, desc, tspan, animate, animateTransform, animateMotion, set";
-		points.forEach((point, index) => {
+		for (const [index, point] of points.entries()) {
 			const marks = point.matches("g") ? [...point.querySelectorAll("*")].filter(mark => !mark.matches(skip)) : [point];
 			for (const mark of marks) {
 				const ctm = mark.getScreenCTM && mark.getScreenCTM();
@@ -1819,6 +1819,7 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 						const y = box.y + (r + 0.5) * cell;
 						if (!geometry || (!stroked && mark.isPointInFill(new DOMPoint(x, y).matrixTransform(toMark)))) seed(index, x, y);
 					}
+					yield;
 				}
 				if (!geometry) continue;
 				const length = mark.getTotalLength();
@@ -1828,7 +1829,8 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 					seed(index, p.x, p.y);
 				}
 			}
-		});
+			yield;
+		}
 		// Two sweeps carry each cell's nearest seed from its neighbours (a vector distance transform): the owner is the point
 		// of the nearest seed, and the reach is measured to that seed across and down.
 		const relax = (i, j, c, r) => {
@@ -1852,6 +1854,7 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 				}
 			}
 			for (let c = cols - 2; c >= 0; c -= 1) relax(r * cols + c, r * cols + c + 1, c, r);
+			yield;
 		}
 		for (let r = rows - 1; r >= 0; r -= 1) {
 			for (let c = cols - 1; c >= 0; c -= 1) {
@@ -1864,6 +1867,7 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 				}
 			}
 			for (let c = 1; c < cols; c += 1) relax(r * cols + c, r * cols + c - 1, c, r);
+			yield;
 		}
 		// Runs of one owner on a row, merged down the rows into rectangles, become each point's path. Corners are rounded as
 		// absolute grid lines, so rectangles that meet share an edge exactly and leave no seam between them.
@@ -1915,6 +1919,7 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 				paths[run.o].push("M" + n(box.x + run.c * cell) + " " + n(box.y + run.r * cell) + "H" + n(box.x + run.e * cell) + "V" + n(box.y + r * cell) + "H" + n(box.x + run.c * cell) + "z");
 			}
 			open = next;
+			yield;
 		}
 		layer.replaceChildren();
 		paths.forEach((d, index) => {
@@ -2220,15 +2225,43 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 		chart.insertBefore(layer, chart.firstChild);
 		let builtAt = 0;
 		let timer = 0;
-		const build = () => {
-			builtAt = buildHitAreas(chart, points, layer, wire) || builtAt;
+		let hitFrame = 0;
+		const cancelBuild = () => {
+			if (hitFrame) cancelAnimationFrame(hitFrame);
+			hitFrame = 0;
+		};
+		const build = (ready) => {
+			const work = buildHitAreas(chart, points, layer, wire);
+			if (!scroll) {
+				let next;
+				do { next = work.next(); } while (!next.done);
+				builtAt = next.value || builtAt;
+				return;
+			}
+			cancelBuild();
+			// Stories already accept pointers on the original marks. Add the
+			// widened targets in short slices without blocking wheel or scrub.
+			const advance = () => {
+				hitFrame = 0;
+				const until = performance.now() + 3;
+				do {
+					const next = work.next();
+					if (next.done) {
+						ready?.(next.value);
+						return;
+					}
+				} while (performance.now() < until);
+				hitFrame = requestAnimationFrame(advance);
+			};
+			hitFrame = requestAnimationFrame(advance);
 		};
 		const settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
-		(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
+		if (!scroll) (document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
 		const scroller = setupScroll(chart, scroll);
 		if (typeof ResizeObserver === "function") {
 			new ResizeObserver(() => {
 				scroller.update();
+				if (scroll) return;
 				clearTimeout(timer);
 				timer = setTimeout(() => {
 					const screen = chartScreenCTM(chart);
@@ -2252,6 +2285,7 @@ body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - v
 		});
 		return Object.freeze({
 			refresh: build,
+			cancelRefresh: cancelBuild,
 			clear() {
 				hovered = null;
 				if (active) hide(active);

@@ -86,7 +86,7 @@ For independent clips, use `buildStory()` with one `hero` region containing the 
 
 For the kit’s built-in player:
 
-- **Step figures:** `time` only orders the steps and spaces them on the timeline. Use even gaps (the examples use 0, 4, 8, 12, 16); a step’s drawing shows from its time until the next step’s.
+- **Step figures:** `time` is the complete drawing’s position. An incoming [motion recipe](chapter-motion.md) transforms part of the preceding time interval. Without a recipe the figure changes at the chapter time.
 - **A hero:** `time` is the figure’s authored position, the pose `model({ time })` draws for that step’s poster, thumbnail and print still. Pick the second where the step’s point is visible, not where a move starts.
 - Keep chapter headings free of timestamps. Only optional X Threads uses `seconds` for its time column. The figure still seeks to `time`.
 
@@ -94,7 +94,7 @@ For the kit’s built-in player:
 
 | Choose | When | Cost |
 | --- | --- | --- |
-| Step figures | each step shows something different: a chart per finding, a diagram per part of a system, an illustration per object | minutes; no motion to author |
+| Step figures | charts, diagrams, and illustrations with complete drawings at chapter times | add a [motion recipe](chapter-motion.md) when the chapters share subjects or structure |
 | A hero | the reader must scrub one thing changing over time: a mechanism, an animation port, a product scene | hours: a hero module whose pure `model({ time })` draws any second ([figure engines](figure-engines.md)) |
 
 Pass `hero` or give steps `figure`, never both; `buildStory()` throws on the mix. A hero story passes `hero` as region markup, not the module: an empty `<!-- vpk-anatomy-hero:start id="<id>" src="_figures/<id>.hero.mjs" -->` … `<!-- vpk-anatomy-hero:end id="<id>" -->` region that the kit fills from the module ([figure engines § 6](figure-engines.md#6-files-and-commands)), plus `player` with the hero’s `states`, `duration` and optional `loop`; a step-figure story gets its player from the steps. A hero that ports product UI needs its reference frames first ([verification § 2](verification.md#2-extract-reference-frames-before-you-draw)).

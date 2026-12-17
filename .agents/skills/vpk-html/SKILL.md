@@ -32,7 +32,7 @@ State the choice and why in the contract so the user can override it. Use [playb
 **Inline preview controls.** On devices with a fine pointer and hover, reveal the play/pause button, progress slider and time together when the pointer enters any part of the right-hand preview. Hide the bar on exit without shifting the layout or interrupting playback. Keep it visible while scrubbing, even outside the preview, and on keyboard focus. Show it by default on touch or non-hover devices. Respect reduced motion when fading. Verify these states and leave the chapter rail and Video timeline unchanged.
 
 The default **modes** are Page, Slides and Video, in that order. Only when the current request explicitly includes `vpk-html --twitter`, pass `--twitter` to the story’s build file on each build, for example `node artifacts/vpk-html/<slug>/_figures/build.mjs --twitter`. This inserts X Threads between Slides and Video. Never infer the flag from the source material or a previous build.
-Switching keeps the player time, except that entering Video after the time has run past the player’s `duration` (a hero’s `loop` runs on after it) starts Video at 0:
+Each mode opens at its beginning. The same authored time draws the same figure in Page, Slides and Video.
 
 | Label | Id | What the reader gets |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Click or tap Share to toggle its menu. Enter, Space and the arrow keys open it f
 
 For drawings, choose one of two kinds. Independent recordings use the preview slot directly.
 
-- **Step figures**: each step names a drawing, usually an **asset** from the library (`assets/diagrams/`, `assets/illustrations/`) or inline SVG. The kit draws each without motion and with its labels (a flat chart or diagram keeps its tooltips on the visible step), and a chapter jump cross-fades from one drawing to the next.
+- **Step figures**: each step names a library asset or inline SVG and keeps its labels and tooltips at rest. For continuous chapters, put a [motion recipe](references/chapter-motion.md) on the destination step. Carry a meaningful mark, retire the old context and reveal the new context in order. Independent figures switch directly.
 - **A hero**: one figure that changes continuously with time, an anatomy hero module whose `model({ time })` gives the exact pose at any second. Use it for a mechanism, an animation port or a product scene the reader should scrub through.
 
 Keep one source of content. Use the [JSON authoring path](references/authoring-detail.md#chapter-templates) when the documented slots fit. For a custom scene, renderer or interaction, call `buildStory()` from a module. Both paths use the same shell, fonts, tokens, controls and modes. Never write or patch generated HTML.
@@ -89,7 +89,7 @@ Two failure modes recur, and the first is worse: **inventing** (a figure drawn f
 | Editing a chart or diagram asset’s SVG, or drawing inline SVG | [charts](references/charts.md), [diagrams](references/diagrams.md), [SVG style](references/svg-style.md) |
 | Drawing product UI: outlines, shading, thumbnails | [figure fidelity](references/figure-fidelity.md), [paper-shading.json](references/paper-shading.json) |
 | Building a hero, or picking a figure engine | [figure engines](references/figure-engines.md), [figure craft](references/figure-craft.md) |
-| Making a hero scrub, loop or match a production move | [figure motion](references/figure-motion.md) |
+| Moving between chapter figures or making a hero scrub, loop or match production | [chapter motion](references/chapter-motion.md), [figure motion](references/figure-motion.md) |
 | Writing an iso-kit illustration brief | [illustrations](references/illustrations.md) |
 | Adding a control, hiding chrome, touching motion | [accessibility](references/accessibility.md) |
 | Proving the document: checks, captures, print, reduced motion | [verification](references/verification.md), [quality gates](references/quality-gates.md) |

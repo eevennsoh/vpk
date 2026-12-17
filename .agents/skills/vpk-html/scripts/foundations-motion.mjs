@@ -7,7 +7,7 @@ const purposes = {
 	'--vpk-ui-out': 'UI entrance and exit curve', '--vpk-ui-move': 'In-place movement curve',
 	'--vpk-dur-fast': 'Small feedback and docnav arc', '--vpk-dur-slide-out': 'Surface exit',
 	'--vpk-dur-pop': 'Tooltip and preview', '--vpk-dur-menu': 'Menu and chapter list entrance',
-	'--vpk-dur-switch': 'Step figure crossfade and model mode switch', '--vpk-dur-chapter': 'Continuous chapter seek',
+	'--vpk-dur-switch': 'Model mode switch', '--vpk-dur-chapter': 'Continuous chapter seek',
 	'--vpk-dur-press': 'Press acknowledgement', '--vpk-dur-release': 'Press release',
 	'--vpk-dur-hover': 'Hover color and opacity, with ease', '--vpk-dur-panel': 'Lightbox entrance',
 	'--ease-out': 'Authored artwork entrance curve', '--ease-in-out': 'Authored artwork movement curve',
@@ -22,7 +22,7 @@ export const samplerRecipes = [
 	{ id: 'move', name: 'In-place movement', kind: 'move', duration: '--vpk-dur-switch', curve: '--vpk-ui-move', detail: `Both shapes travel the same distance in ${MOTION_TOKENS['--vpk-dur-switch']}. Compare a balanced move with an entrance curve.`, compare: 'Same path · UI out', compareCurve: '--vpk-ui-out' },
 	{ id: 'press', name: 'Press and release', kind: 'press', duration: '--vpk-dur-press', curve: '--vpk-ui-out', from: 'scale(1)', to: 'scale(.97)', detail: `Press takes ${MOTION_TOKENS['--vpk-dur-press']} to scale to .97. Release returns to 1 in ${MOTION_TOKENS['--vpk-dur-release']}.`, compare: 'Release', compareDuration: '--vpk-dur-release' },
 	{ id: 'draw', name: 'Chart line draw', kind: 'draw', duration: '--vpk-chart-draw-duration', curve: '--ease-out', detail: `Trace a line in ${MOTION_TOKENS['--vpk-chart-draw-duration']} beside a bar growing in ${MOTION_TOKENS['--vpk-chart-grow-duration']}. These are illustrative timings.`, compare: 'Chart bar grow', compareDuration: '--vpk-chart-grow-duration' },
-	{ id: 'chapter', name: 'Continuous chapter playhead', kind: 'chapter', duration: '--vpk-dur-chapter', curve: '--vpk-ui-move', detail: 'Continuous model seek versus step figure opacity crossfade', compare: 'Step figure crossfade', compareDuration: '--vpk-dur-switch', compareCurve: '--vpk-ui-out' },
+	{ id: 'chapter', name: 'Continuous chapter playhead', kind: 'chapter', duration: '--vpk-dur-chapter', curve: '--vpk-ui-move', detail: 'The playhead moves while a figure can trace an authored line.', compare: 'Figure line reveal', compareDuration: '--vpk-chart-draw-duration', compareCurve: '--ease-out' },
 ];
 
 const recipes = [
@@ -33,7 +33,7 @@ const recipes = [
 	['Chapter preview', `${token('--vpk-dur-pop')} in / ${token('--vpk-dur-slide-out')} out`, token('--vpk-ui-out'), 'Page translateX 4px + scale .97 from right center, Video ±4px Y from center bottom / top', 'story-timeline.css, hover', 'Focus, scrubbing and reduced motion immediate'],
 	['Chapter picker', `${token('--vpk-dur-menu')} in / ${token('--vpk-dur-slide-out')} out`, token('--vpk-ui-out'), 'Keep the right edge beside the grid button. Fade and scale together from 94% to full size, then reverse on close.', 'story-timeline.css #story-chapters, grid button beneath the vertical ruler', 'Keyboard and reduced motion settle immediately. Escape returns focus to the grid button.'],
 	['Butter index links', token('--vpk-dur-switch'), 'ease-in', 'Underline the title on hover. Keep the number and text stationary.', 'Butter opening.css, fine pointer', 'Focus and reduced motion are immediate.'],
-	['Step figure switch', token('--vpk-dur-switch'), token('--vpk-ui-out'), 'Opacity crossfade, no positional travel', 'story-player.js, story-figures.js, pointer chapter jump', 'Keys, filtering and reduced motion immediate'],
+	['Adjacent figure move', token('--vpk-chart-draw-duration'), 'Smoothstep per track', 'Carry the selected marks and sequence the surrounding drawing', 'story-player.js and figure-pose.mjs', 'Keyboard and reduced motion land on the chapter still'],
 	['Continuous chapter seek', token('--vpk-dur-chapter'), token('--vpk-ui-move'), 'Interpolate the model playhead from its displayed pose', 'story-player.js, pointer chapter jump', 'Keys and reduced motion seek directly'],
 	['Reading mode bridge', token('--vpk-dur-pop'), token('--vpk-ui-out'), 'Incoming preview opacity + translateY 4px → 0', 'story-layout.js, pointer mode change', 'Keys and reduced motion immediate'],
 	['Lightbox', `${token('--vpk-dur-panel')} in / ${token('--vpk-dur-fast')} out`, token('--vpk-ui-out'), 'Opacity + scale .97 → 1', 'inject-enhancements.mjs, pointer open / close', 'Keys and reduced motion immediate'],

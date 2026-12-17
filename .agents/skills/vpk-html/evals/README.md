@@ -32,6 +32,7 @@ Never write results into the skill folder or `artifacts/`. Save each run; never 
 | 21 | `redirect-out-of-scope` | a request vpk-html names but does not serve, redirected with nothing written |
 | 22 | `independent-list-comparisons` | infer independent playback for four comparisons of the same task |
 | 23 | `explicit-playback-override` | honor a request for one timeline across those comparisons |
+| 24 | `reversible-chapter-figures` | carry one subject across chart units and into an illustration |
 
 Scenarios 13 and 14 have with-skill and without-skill runs from the 2026-11-08 round 3, under their old names `story-explainer-scroll-to-end-motion` and `story-explainer-modes-and-chrome`; 13 discriminated on content and 14 scored level, so only 13 backs an improvement claim, and both predate the single layout. The rest are conformance-only: `build.mjs --check-evals` proves each is well-formed, and no claim rests on them until a round runs them 3 per side. Scenario 12 needs the production route on a live dev origin. A scenario with no run on one side backs no claim ([evaluation § Run a comparison round](../references/evaluation.md#run-a-comparison-round)).
 

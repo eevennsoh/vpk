@@ -17,7 +17,7 @@ The timeline descriptions below cover the shared player. For [independent demons
 | X Threads | `lifeline` | Lifeline vertical timeline of every step; figure pinned right from 1024px, stacked above the timeline below (the kit does not hide it) | vertical rail |
 | Video | `theater` | one viewport, no scrollbars; Page’s columns from 1024px, figure and timeline only below | horizontal ruler centred at the bottom |
 
-From 1024px every mode shares the columns of [paper system](paper-system.md) § 3; all share its rail and tooltips (§ 5). Switching modes keeps the exact player time, with one exception: entering Video when the time has run past the player’s `duration` (a hero’s `loop` keeps the clock going after it) seeks to 0, so Video always starts inside its timeline (`video-view.js`). Slides, X Threads and wide Video hide the intro header.
+From 1024px every mode shares the columns and figure geometry of the [paper system](paper-system.md). Switching modes opens the selected view at its beginning. When you seek to the same time within different modes, the figure draws the same pose. Slides, X Threads and wide Video hide the intro header.
 
 Every mode carries the document actions in the rail’s tools group (`story-actions.js`, `story-actions.css`). Keep one theme button fixed at the bottom right in every mode, including the Slides cover and fullscreen Video. Keep the grid button on the vertical rail only. It opens a text index. Preserve the single-chapter hover and focus preview and the Slides thumbnail strip.
 
@@ -40,13 +40,15 @@ A step figure in the flat chart look (a library chart or diagram, or an inline r
 
 | Where | The shown flat figure |
 | --- | --- |
-| Page, Slides, X Threads, Video (paused or playing) | live: hover, focus and tap highlight; when the drawing changes (scroll, a slide, the clock) the highlight clears with the drawing it was on |
+| Page, Slides, X Threads, Video (paused or playing) | hover, focus and tap highlight on a settled drawing. During [chapter motion](chapter-motion.md), marks are inert and the stage reads as one image. Its tooltip clears when the move begins. |
 | Keyboard | the figure is one Tab stop, the point focused last; Arrow keys walk its points, Home and End jump, Escape clears, Tab leaves. While a point has focus the arrows belong to the figure; anywhere else the story’s arrows change steps as before. A hidden step’s points are `tabindex="-1"` and `aria-hidden`; focus left on a departed drawing moves to the shown one’s point |
 | Assistive technology | the stage is `role="group"` named after the drawing, each point a button named by its `aria-label`, its tooltip its description; a still figure’s stage stays `role="img"` |
 | Label size | the shown drawing’s smallest label renders at 11 px or more at every width, as on its chart page; an iso-kit still is held the same way, by the same scroll region, opening on its accent part and that part’s label, with no Tab stop but the region’s and the stage still `role="img"`. From 1024px the figure card sits 8px clear of the rail lane and the figure column holds a 720px drawing at 11 px whole while the text keeps its 380px, the card’s inline padding giving way from 22px to 4px first, so every step fits from a 1248px window in every mode that sets text beside the figure (1280 × 720 included); narrower, and on phones, the stage scrolls the drawing sideways with the chart runtime’s own scroll region: named “<drawing>, scrolls sideways”, one more Tab stop, arrow keys scroll it, the hint above, the focal mark in view, a keyboard-reached mark brought into view, the offset reset at each step. The hint sits directly above the shown drawing; a phone stage grows to the hint plus the story’s tallest scrolling drawing at 11 px and no more (a chart’s viewBox height, an iso’s painted art plus 2 px either side, the art moved to the band’s middle), so stepping keeps one height |
 | Slides thumbnails, rail thumbnails, print, video frames | stills: copies taken without `.is-active`, the hit and edge layers or a focus stop; `beforeprint` clears the highlight and print hides every tooltip; a frame rendered by seeking the paused player has no pointer, so no highlight |
 | Reduced motion | unchanged: the figure snaps to each drawing; the highlight is instant |
 | JavaScript off | nothing is live; the story reads exactly as a set of stills |
+
+For `figure.compact`, the shared layout enlarges and repositions labels before falling back to the pan region. The [examples](chapter-motion.md) fit the whole drawing at 390px. At 320px, wide drawings can still need that region.
 
 The tooltip only adds detail: every label and value a step needs is on the drawing at rest.
 

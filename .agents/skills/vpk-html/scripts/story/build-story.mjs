@@ -17,6 +17,7 @@ import { KEYCAP_CSS } from './story-keycaps.mjs';
 import { storyCoverModel } from './story-cover.mjs';
 import { BACK_CSS } from '../gallery-kicker.mjs';
 import { buildStepFigures, stepFiguresPlayer } from './story-figures.mjs';
+import { createFigurePose } from './figure-pose.mjs';
 import { DOCUMENT_ICONS, MODE_ICONS, TIMELINE_ICONS, jsonIsland, renderStoryShell } from './story-shell.mjs';
 import { checkKeyPoints, checkPeople, prepareStep } from './templates.mjs';
 import { createTimelineMotion } from './timeline-motion.mjs';
@@ -69,6 +70,7 @@ ${CSS_MARKERS.end}
  *        (story-figures.mjs): inline SVG, or `{ asset: 'diagrams/<name>.html' | 'illustrations/<name>.html' }` read from
  *        the skill’s asset file; a step without one keeps the previous drawing. Figures replace `hero` and get a default
  *        `player`.
+ *        `step.motion` may choreograph the incoming interval. See references/chapter-motion.md.
  * @param {string} [story.hero]        Figure markup placed in #story-hero, unless the steps carry figures. An anatomy
  *        hero is an empty `<!-- vpk-anatomy-hero:start id="…" src="_figures/….hero.mjs" -->` … `end` region, which the
  *        hero builder fills.
@@ -118,7 +120,7 @@ export async function buildStory({ steps, hero, heroLabel, player = null, ...sto
 		prelude: [
 			script('data-story-frame-loop', `(() => {\n${frameLoopSource()}\ngetFrameLoop(self);\n})();`),
 			script('type="application/json" data-story-figures-model', jsonIsland(figures.model)),
-			script('data-story-figures-runtime', kitFile('story-figures.js')),
+			script('data-story-figures-runtime', `(() => {\n${createFigurePose.toString()}\n${kitFile('story-figures.js')}\n})();`),
 			...(figures.points || figures.iso ? [buildChartInteractionScriptBlock(), script('data-story-figure-points', kitFile('story-figure-points.js'))] : []),
 		],
 	});

@@ -1,8 +1,5 @@
-/* Step figures (story-figures.mjs): the 8:5 stage SVG fills the figure page like the anatomy hero’s stage; the drawings
-   inside it are stills, and only the player’s blend changes their opacity. The one exception is the shown flat chart or
-   diagram in the live stage (story-figure-points.js marks its layer data-story-live): it takes the pointer, and its marks
-   keep the shared highlight’s colour transition, exactly as on the chart’s own page. Thumbnails and print stills, copies
-   outside #story-hero, stay stills. */
+/* The 8:5 stage uses the player clock for every motion track. Only a settled
+   chart takes the pointer and the chart runtime's highlight transitions. */
 body[data-vpk-layout="story"] #story-hero .story-figures-svg { overflow: hidden; }
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure],
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] * { animation: none !important; }
@@ -14,6 +11,26 @@ body[data-vpk-layout="story"] .story-figures-svg [data-story-figure] { pointer-e
 body[data-vpk-layout="story"] .story-figures-svg [data-story-figure]:not(#story-hero [data-story-live]) * { pointer-events: none !important; }
 body[data-vpk-layout="story"] #story-hero .story-figures-svg [data-story-figure][data-story-live] { pointer-events: auto; }
 @media print { body[data-vpk-layout="story"] .vpk-chart-tooltip { display: none !important; } }
+/* Compact editions share the original coordinates. Reserve the whole stage
+   while labels grow, across both sides of a handoff. The normal 11px floor
+   and focusable pan region still apply below the smallest fitting width. */
+#story-hero .story-figures:has([data-story-compact]) { container: story-art / inline-size; }
+@container story-art (width < 720px) {
+	body[data-vpk-layout="story"] #story-hero .iso-stage.story-figures-stage { min-block-size: round(up, 62.5cqw, var(--space-2)); }
+	#story-hero [data-story-compact] text {
+		font-size: var(--size-body);
+		font-family: var(--font-body);
+		font-variant-numeric: tabular-nums;
+		transform-box: fill-box;
+		transform-origin: center;
+		translate: var(--label-offset, none);
+		rotate: var(--label-turn, none);
+	}
+	#story-hero [data-story-compact] [data-story-detail] { display: none; }
+}
+@container story-art (width < 580px) { #story-hero [data-story-compact] text { font-size: var(--size-summary); } }
+@container story-art (width < 480px) { #story-hero [data-story-compact] text { font-size: var(--size-subtitle); } }
+@container story-art (width < 400px) { #story-hero [data-story-compact] text { font-size: var(--size-heading); } }
 /* A stage drawing, a live flat one or an iso still, never renders a label under 11 px (story-modes.md § Live step figures). Where the stage is narrower
    than the shown drawing needs, the chart runtime widens the frame around the stage svg (min-width) and makes the stage a
    named, focusable region that scrolls sideways, as on the chart’s own page; story-figure-points.js sets the band, the

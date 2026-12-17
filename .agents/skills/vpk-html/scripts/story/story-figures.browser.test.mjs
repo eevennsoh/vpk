@@ -1,6 +1,6 @@
 // Step figures in a real browser: each example steps through every chapter in Page, Slides and Video and
-// the stage, the rail or carousel thumbnail and the print still show that step's drawing; a chapter jump blends only
-// through the player's seekable tween, reduced motion never blends, and the wheel scrolls Page to the last drawing.
+// the stage, thumbnail and print still show the same endpoint. An adjacent chapter jump follows the
+// authored path, keyboard navigation jumps to a still, and the wheel scrolls Page to the last drawing.
 // A flat chart or diagram on show is live (story-figure-points.js): pointing at a mark gives the shared amber highlight
 // and its tooltip at the pointer in every mode, the drawing is one Tab stop whose points the arrow keys walk, a hidden
 // step's points never take focus, the story's own arrow keys still change slides, and print shows no tooltip or mark.
@@ -79,33 +79,33 @@ async function selectAndSettle(page, index) {
 }
 
 for (const slug of EXAMPLES) {
-	test(`${slug}: rapid chapter interruptions retain visible weights and standard input settles immediately`, { skip, timeout: 30000 }, async () => {
+	test(`${slug}: adjacent chapter reversals retain the displayed pose and keyboard input settles immediately`, { skip, timeout: 30000 }, async () => {
 		const { chromium } = await import('@playwright/test');
 		const browser = await chromium.launch();
 		try {
 			const { page, errors, model } = await openExample(browser, slug);
-			const samples = await page.evaluate(async () => {
+			const { before, after, end } = await page.evaluate(async () => {
 				const story = window.__vpkStory;
-				const root = document.querySelector('#story-hero [data-vpk-figure]');
-				const weights = () => [...root.querySelectorAll('svg[data-story-figures] > [data-story-figure]')].map(layer => getComputedStyle(layer).display === 'none' ? 0 : Number(getComputedStyle(layer).opacity));
+				const player = window.__vpkStoryPlayer;
 				const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 				story.setMode('carousel');
 				story.select(0, { animate: false });
-				const result = [];
-				for (const target of [3, 1, 2, 0]) {
-					const before = weights();
-					story.select(target);
-					const after = weights();
-					await frame(); await frame();
-					result.push({ before, after, next: weights(), target });
-				}
-				return result;
+				story.select(1);
+				for (let i = 0; i < 80 && !document.querySelector('[data-story-carry][d]'); i++) await frame();
+				const pose = () => {
+					const root = document.querySelector('#story-hero [data-vpk-figure]');
+					return { time: player.getState().renderTime, paths: Array.from(root.querySelectorAll('[data-story-carry][d]'), n => n.getAttribute('d')) };
+				};
+				const before = pose();
+				story.select(0);
+				const after = pose();
+				for (let i = 0; i < 80 && player.getState().transitioning; i++) await frame();
+				return { before, after, end: player.getState() };
 			});
-			for (const sample of samples) {
-				assert.deepEqual(sample.after, sample.before, 'retargeting begins at exactly the visible layer weights');
-				assert.ok(Math.abs(sample.next.reduce((sum, weight) => sum + weight, 0) - 1) < 0.001, 'the blend preserves total opacity');
-				for (const [index, weight] of sample.next.entries()) if (index !== model.figures[sample.target]) assert.ok(weight <= sample.before[index] + 0.00001, 'an outgoing layer never brightens during interruption');
-			}
+			assert.ok(before.paths.length > 0, 'a visible mark is partway along its path');
+			assert.deepEqual(after, before, 'a reversal starts at the displayed time and geometry');
+			assert.equal(end.time, model.times[0]);
+			assert.equal(end.transitioning, false);
 			await page.evaluate(() => { window.__vpkStory.select(0, { animate: false }); document.activeElement?.blur(); });
 			await page.keyboard.press('ArrowRight');
 			assert.equal((await stageState(page)).player.transitioning, false, 'page-level keyboard navigation has no tween');
@@ -133,7 +133,7 @@ for (const slug of EXAMPLES) {
 			assert.equal(sought.player.transitioning, false, 'range input cancels a jump in its input handler');
 			assert.deepEqual(sought.shown, [{ figure: model.figures[1], opacity: 1 }]);
 			await page.evaluate(() => { window.__vpkStory.select(3); window.dispatchEvent(new Event('beforeprint')); });
-			assert.equal((await stageState(page)).player.transitioning, false, 'print clears an interrupted blend');
+			assert.equal((await stageState(page)).player.transitioning, false, 'print clears interrupted motion');
 			await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
 			assert.deepEqual(errors, []);
 		} finally { await browser.close(); }
@@ -213,26 +213,17 @@ for (const slug of EXAMPLES) {
 					assert.equal(await page.locator('.story-rail-tools [data-vpk-theme-toggle]').count(), 1);
 				});
 			}
-			await t.test('a chapter jump blends two drawings by the player’s tween, and a seek lands on one', async () => {
-				// Slides never scrolls the page, so no scroll frame seeks the player mid-jump.
-				await page.evaluate(() => window.__vpkStory.setMode('carousel'));
-				await selectAndSettle(page, 0);
-				const last = steps - 1;
-				const sample = await page.evaluate(async last => {
-					window.__vpkStory.select(last);
-					const frames = [];
-					for (let i = 0; i < 40 && frames.length < 3; i++) {
-						await new Promise(resolve => requestAnimationFrame(resolve));
-						const layers = [...document.querySelectorAll('#story-hero svg[data-story-figures] > [data-story-figure]')].filter(layer => getComputedStyle(layer).display !== 'none');
-						if (window.__vpkStoryPlayer.getState().transitioning && layers.length === 2) frames.push(layers.map(layer => Number(getComputedStyle(layer).opacity)));
-					}
-					return frames;
-				}, last);
-				assert.ok(sample.length > 0, 'the jump showed both drawings mid-blend');
-				for (const [a, b] of sample) assert.ok(Math.abs(a + b - 1) < 0.01, `blend opacities sum to 1 (${a} + ${b})`);
-				await page.evaluate(time => window.__vpkStoryPlayer.seek(time), model.times[1]);
+			await t.test('an adjacent jump carries marks and a distant jump lands immediately', async () => {
+				await page.evaluate(() => {
+					window.__vpkStory.setMode('carousel');
+					window.__vpkStory.select(0, { animate: false });
+					window.__vpkStory.select(1);
+				});
+				await page.waitForFunction(() => document.querySelector('#story-hero [data-story-carry][d]'));
+				await page.evaluate(last => window.__vpkStory.select(last), steps - 1);
 				const sought = await stageState(page);
-				assert.deepEqual(sought.shown, [{ figure: model.figures[1], opacity: 1 }], 'a seek cancels the blend and shows one drawing');
+				assert.equal(sought.player.transitioning, false);
+				assert.deepEqual(sought.shown, [{ figure: model.figures.at(-1), opacity: 1 }], 'a distant jump lands on the requested drawing');
 			});
 			await t.test('the wheel scrolls Page to the last drawing, passing every figure in order', async () => {
 				await page.evaluate(() => { window.__vpkStory.setMode('page'); window.scrollTo(0, 0); });
@@ -750,6 +741,7 @@ for (const slug of EXAMPLES) {
 							const state = await labelState(page);
 							if (!state.shown) continue;
 							const where = `${slug} ${engine} ${width} px step ${index + 1}`;
+							if (state.live) await page.waitForFunction(() => document.querySelector('#story-hero [data-story-live] [data-vpk-hit-area]'));
 							const extra = await page.evaluate(() => {
 								const svg = document.querySelector('#story-hero [data-story-live] > svg');
 								const frame = document.querySelector('#story-hero .story-figures-frame');

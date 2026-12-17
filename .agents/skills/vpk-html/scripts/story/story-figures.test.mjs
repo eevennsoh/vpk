@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import vm from 'node:vm';
 import { collectStoryExplainerIssues } from '../check-html-story.mjs';
 import { buildStory } from './build-story.mjs';
 import { buildStepFigures, extractSvg, resolveStepFigure, scanTags, scopeSvgIds, stepFiguresPlayer, stillSvg, STORY_FIGURE_VIEWBOX } from './story-figures.mjs';
@@ -179,43 +178,6 @@ test('stepFiguresPlayer gives one state per step and holds the last one for the 
 	assert.equal(player.duration, 9);
 	assert.equal(stepFiguresPlayer(steps, { duration: 20, figure: 'ignored' }).duration, 20);
 	assert.equal(stepFiguresPlayer(steps, { figure: 'ignored' }).figure, 'story-figures');
-});
-
-test('the figure runtime shows the step’s drawing for any time and cross-fades only by the player’s blend', () => {
-	const listeners = {};
-	const layers = [0, 1, 2].map(index => ({ index, style: { display: index ? 'none' : '', opacity: '' } }));
-	const stage = { label: '', querySelectorAll: () => layers, setAttribute(name, value) { if (name === 'aria-label') this.label = value; } };
-	const root = { dataset: { storyFigureIndex: '0' }, querySelector: () => stage, addEventListener: (type, handler) => { listeners[type] = handler; } };
-	const model = { times: [0, 2, 5], figures: [0, 1, 2], labels: ['A', 'B', 'C'] };
-	const document = { querySelector: selector => (selector.includes('model') ? { textContent: JSON.stringify(model) } : root) };
-	vm.runInNewContext(fs.readFileSync(path.join(KIT, 'story-figures.js'), 'utf8'), { document, Number, String, Math, JSON });
-	const shown = () => layers.map(layer => (layer.style.display === 'none' ? '-' : layer.style.opacity || '1')).join(' ');
-	const seek = (time, transition) => listeners['vpk:figure-seek']({ detail: { time, transition } });
-	seek(3.9);
-	assert.equal(shown(), '- 1 -');
-	assert.equal(root.dataset.storyFigureIndex, '1');
-	assert.equal(stage.label, 'B');
-	seek(5);
-	assert.equal(shown(), '- - 1', 'a step’s own time shows its drawing, so thumbnails and print match');
-	seek(5, { from: { figure: 0 }, progress: 0.25 });
-	assert.equal(shown(), '0.75 - 0.25');
-	const interrupted = {};
-	listeners['vpk:figure-capture']({ detail: interrupted });
-	assert.deepEqual(Array.from(interrupted.state.weights), [0.75, 0, 0.25]);
-	seek(2, { from: interrupted.state, progress: 0 });
-	assert.equal(shown(), '0.75 - 0.25', 'an interrupted target starts at every visible layer’s existing opacity');
-	seek(2, { from: interrupted.state, progress: 0.5 });
-	assert.equal(shown(), '0.375 0.5 0.125', 'only the new target grows while both outgoing layers fade');
-	assert.deepEqual(Array.from(interrupted.state.weights), [0.75, 0, 0.25], 'captured weights remain an immutable snapshot');
-	seek(2);
-	assert.equal(shown(), '- 1 -', 'a direct seek clears every blend layer immediately');
-	seek(5, { from: { figure: 0 }, progress: 1 });
-	assert.equal(shown(), '- - 1');
-	const capture = {};
-	listeners['vpk:figure-capture']({ detail: capture });
-	assert.equal(capture.state.figure, 2);
-	seek(0.5, { from: { figure: 0 }, progress: 0.4 });
-	assert.equal(shown(), '1 - -', 'a blend from the drawing already shown is no blend');
 });
 
 test('buildStory builds a figure story with the player, the frame loop and no hero', { timeout: 60000 }, async () => {

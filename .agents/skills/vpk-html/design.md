@@ -436,7 +436,7 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | `--vpk-dur-slide-out` | 120ms | Surface exit |
 | `--vpk-dur-pop` | 150ms | Tooltip and preview |
 | `--vpk-dur-menu` | 180ms | Menu and chapter list entrance |
-| `--vpk-dur-switch` | 200ms | Step figure crossfade and model mode switch |
+| `--vpk-dur-switch` | 200ms | Model mode switch |
 | `--vpk-dur-chapter` | 240ms | Continuous chapter seek |
 | `--vpk-dur-press` | 100ms | Press acknowledgement |
 | `--vpk-dur-release` | 140ms | Press release |
@@ -463,7 +463,7 @@ Inspect [Templates](foundations.html#fd-templates) to choose a chapter by its ev
 | Chapter preview | `--vpk-dur-pop · 150ms in / --vpk-dur-slide-out · 120ms out` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Page translateX 4px + scale .97 from right center, Video ±4px Y from center bottom / top | story-timeline.css, hover | Focus, scrubbing and reduced motion immediate |
 | Chapter picker | `--vpk-dur-menu · 180ms in / --vpk-dur-slide-out · 120ms out` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Keep the right edge beside the grid button. Fade and scale together from 94% to full size, then reverse on close. | story-timeline.css #story-chapters, grid button beneath the vertical ruler | Keyboard and reduced motion settle immediately. Escape returns focus to the grid button. |
 | Butter index links | `--vpk-dur-switch · 200ms` | ease-in | Underline the title on hover. Keep the number and text stationary. | Butter opening.css, fine pointer | Focus and reduced motion are immediate. |
-| Step figure switch | `--vpk-dur-switch · 200ms` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Opacity crossfade, no positional travel | story-player.js, story-figures.js, pointer chapter jump | Keys, filtering and reduced motion immediate |
+| Adjacent figure move | `--vpk-chart-draw-duration · 640ms` | Smoothstep per track | Carry the selected marks and sequence the surrounding drawing | story-player.js and figure-pose.mjs | Keyboard and reduced motion land on the chapter still |
 | Continuous chapter seek | `--vpk-dur-chapter · 240ms` | `--vpk-ui-move · cubic-bezier(0.77, 0, 0.175, 1)` | Interpolate the model playhead from its displayed pose | story-player.js, pointer chapter jump | Keys and reduced motion seek directly |
 | Reading mode bridge | `--vpk-dur-pop · 150ms` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Incoming preview opacity + translateY 4px → 0 | story-layout.js, pointer mode change | Keys and reduced motion immediate |
 | Lightbox | `--vpk-dur-panel · 200ms in / --vpk-dur-fast · 140ms out` | `--vpk-ui-out · cubic-bezier(0.23, 1, 0.32, 1)` | Opacity + scale .97 → 1 | inject-enhancements.mjs, pointer open / close | Keys and reduced motion immediate |
