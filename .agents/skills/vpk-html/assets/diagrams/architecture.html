@@ -813,6 +813,12 @@ body[data-vpk-layout="diagram"] .chart-figure > svg {
 	width: 100%;
 }
 
+/* The caption reads as body copy under the chart: start-aligned at the chart's left edge, never centred with the cover header. */
+body[data-vpk-layout="diagram"] .chart-figure > figcaption {
+	align-self: flex-start;
+	text-align: start;
+}
+
 body[data-vpk-layout="diagram"] .source-label {
 	font: var(--type-diagram-source);
 	color: var(--muted-text);
