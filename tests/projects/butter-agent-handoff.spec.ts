@@ -122,33 +122,29 @@ test("Butter v1 cycles the selected agent into Working", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Board", exact: true }).click();
-	for (const { key, name, option, agentId } of [{ key: "PAY-105", name: "Claude", option: "Claude (Recommended)", agentId: "claude-code" }, { key: "PAY-105", name: "Cursor", option: "Cursor", agentId: "test-agent" }]) {
+	for (const { key, name, option } of [{ key: "PAY-105", name: "Claude", option: "Claude (Recommended)" }, { key: "PAY-105", name: "Cursor", option: "Cursor" }]) {
 		const card = page.locator(`[data-issue-key="${key}"][data-board-column-title]`);
 		// The gallery selection motion can move the board under a hover, so open the picker from the keyboard.
 		await card.getByRole("button", { name: `Add agent to ${key}` }).focus();
 		await page.keyboard.press("Enter");
 		const agent = page.getByRole("dialog", { name: "Agents", exact: true }).getByRole("button", { name: option, exact: true });
 		await agent.hover();
-		const samplesPromise = page.evaluate(async ({ issueKey, selectedAgentId }) => {
-			const button = document.querySelector<HTMLButtonElement>(`[role="dialog"][aria-label="Agents"] button[data-agent-id="${selectedAgentId}"]`);
-			if (!button) throw new Error("Agent button not found");
-			await new Promise<void>((resolve) => button.addEventListener("click", () => resolve(), { once: true, capture: true }));
-			const samples: { time: number; outgoing: string; incoming: string; incomingOpacity: number }[] = [];
-			const start = performance.now();
-			while (performance.now() - start < 1600) {
-				const card = document.querySelector(`[data-issue-key="${issueKey}"][data-board-column-title]`);
-				const outgoing = card?.querySelector('[data-handoff-label="outgoing"]')?.textContent ?? "";
-				const incomingElement = card?.querySelector<HTMLElement>('[data-handoff-label="incoming"]');
-				const incoming = incomingElement?.textContent ?? "";
-				samples.push({ time: performance.now() - start, outgoing, incoming, incomingOpacity: incomingElement ? Number(getComputedStyle(incomingElement).opacity) : -1 });
-				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-			}
-			return samples;
-		}, { issueKey: key, selectedAgentId: agentId });
 		await agent.click();
-		const samples = await samplesPromise;
-		expect(samples.some((sample) => sample.outgoing === `Add ${name}` && sample.incoming === "Working"), JSON.stringify(samples)).toBe(true);
-		expect(samples.some((sample) => sample.incoming === "Working" && sample.incomingOpacity > 0 && sample.incomingOpacity < 1), JSON.stringify(samples)).toBe(true);
+		await expect(card.locator('[data-handoff-label="outgoing"]')).toHaveText(`Add ${name}`);
+		const incoming = card.locator('[data-handoff-label="incoming"]');
+		await expect(incoming).toHaveText("Working");
+		const opacity = await incoming.evaluate((label) => {
+			const animation = label.getAnimations().find((entry) => entry instanceof CSSAnimation);
+			const duration = animation?.effect?.getComputedTiming().duration;
+			if (!animation || typeof duration !== "number" || duration <= 0) throw new Error("The Working label did not animate");
+			const time = animation.currentTime;
+			animation.currentTime = duration / 2;
+			const midpoint = Number(getComputedStyle(label).opacity);
+			animation.currentTime = time;
+			return midpoint;
+		});
+		expect(opacity).toBeGreaterThan(0);
+		expect(opacity).toBeLessThan(1);
 		await expect(card.getByRole("button", { name: /Working/ })).toBeVisible();
 		await expect(card.locator("[data-handoff-label]")).toHaveCount(0);
 	}
@@ -178,6 +174,22 @@ test("the session owner appears during the agent handoff", async ({ page }) => {
 	const agent = page.getByRole("dialog", { name: "Agents", exact: true }).getByRole("button", { name: "Claude (Recommended)", exact: true });
 	await selectAgentAndSampleBadge(agent, cardSelector, V1_HANDOFF_PAIR);
 	await expect(card.locator('[data-slot="jira-issue-agent-invocation-actual"] [data-slot="human-agent-avatar"] [data-avatar-role="human"]')).toHaveCSS("opacity", "1");
+});
+
+test("the selected agent leads the cycling chin before its owner dot scales in", { tag: "@smoke" }, async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto(appUrl("/butter-v1"));
+	await page.getByRole("button", { name: "Select Board", exact: true }).click();
+	const cardSelector = '[data-issue-key="PAY-105"][data-board-column-title]';
+	const card = page.locator(cardSelector);
+	await expect(card.getByRole("button", { name: "2 agents: Working", exact: true })).toBeVisible();
+	await openAgentPicker(page, card, "PAY-105");
+	const agent = page.getByRole("dialog", { name: "Agents", exact: true }).getByRole("button", { name: "Claude (Recommended)", exact: true });
+	const pair = '.agent-loading-vertical [data-slot="human-agent-avatar"][aria-label^="Claude, used by "]';
+	await selectAgentAndSampleBadge(agent, cardSelector, pair);
+	const chin = card.getByRole("button", { name: "3 agents: Working", exact: true });
+	await expect(chin.locator(pair).locator('[data-avatar-role="human"]')).toHaveCSS("opacity", "1");
+	await expect(card.locator(pair)).toHaveCount(0);
 });
 
 test("the journey board shows the agent alone before the badge on the Needs input card", async ({ page }) => {
@@ -631,21 +643,23 @@ test("the human badge waits for its photo instead of flashing initials", async (
 	}
 });
 
-test("Butter v1 cycles one avatar for three working agents in the board chin", async ({ page }) => {
+test("the cycling chin shows the selected agent and owner dot immediately with reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(appUrl("/butter-v1"));
 	await page.getByRole("button", { name: "Select Board", exact: true }).click();
 	const card = page.locator('[data-issue-key="PAY-105"][data-board-column-title]');
-	for (const name of ["Claude (Recommended)", "Jira Coding Agent"]) {
-		await openAgentPicker(page, card, "PAY-105");
-		await page.getByRole("dialog", { name: "Agents", exact: true }).getByRole("button", { name, exact: true }).click();
-	}
+	await openAgentPicker(page, card, "PAY-105");
+	await page.getByRole("dialog", { name: "Agents", exact: true }).getByRole("button", { name: "Claude (Recommended)", exact: true }).click();
 	const chin = card.getByRole("button", { name: "3 agents: Working" });
 	await expect(chin).toBeVisible();
-	const avatar = chin.locator(".agent-loading-vertical [data-agent-id]");
+	const slot = chin.locator(".agent-loading-vertical");
+	const avatar = slot.locator("[data-agent-id]");
 	await expect(avatar).toHaveCount(1);
 	await expect(avatar).toBeVisible();
-	const bounds = await avatar.boundingBox();
+	const pair = avatar.locator('[data-slot="human-agent-avatar"][aria-label^="Claude, used by "]');
+	await expect(pair.locator('[data-avatar-role="human"]')).toHaveCSS("opacity", "1");
+	expect(await pair.evaluate((element) => element.getAnimations().length)).toBe(0);
+	const bounds = await slot.boundingBox();
 	expect(bounds?.width).toBeCloseTo(24, 0);
 });
 

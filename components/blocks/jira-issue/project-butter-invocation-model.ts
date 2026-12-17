@@ -4,6 +4,11 @@ export function matchesInvocationAgent(activity: Readonly<{ id: string; name: st
 	return activity.id === agent.id || activity.id.endsWith(`:${agent.id}`) || activity.name.trim().toLowerCase() === agent.name.trim().toLowerCase();
 }
 
+export function findInvocationActivity<T extends Readonly<{ id: string; name: string }>>(activities: readonly T[] | undefined, agent: AgentSelectorAgent | null): T | undefined {
+	// New sessions are appended, including when the same agent is selected again.
+	return agent ? activities?.findLast((activity) => matchesInvocationAgent(activity, agent)) : undefined;
+}
+
 export interface AgentInvocationPreview {
 	agent: AgentSelectorAgent | null;
 	previousAgent: AgentSelectorAgent | null;

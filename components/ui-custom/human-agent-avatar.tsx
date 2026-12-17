@@ -188,7 +188,7 @@ export function HumanAgentAvatar({
 	const badgeProgress = !badgeVisible ? 0 : showBadgeEntrance ? "var(--agent-owner-badge-progress, 1)" : 1;
 	const humanSlot = (
 		<HumanAvatarBadge
-			key={`${human.avatarSrc ?? "fallback"}-${badgeEntrance}`}
+			key={avatarKey}
 			human={human}
 			sizePx={humanSize}
 			style={{

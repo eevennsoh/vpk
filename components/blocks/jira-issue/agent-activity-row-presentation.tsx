@@ -19,8 +19,8 @@ import { AgentSessionLifecycleLabelTransition } from "@/components/blocks/agent-
 import type { JiraIssueAgentSessionDragBinding } from "@/components/blocks/jira-issue/agent-session-drag";
 import { JiraIssueAgentLinkFlashOverlay, type JiraIssueAgentLinkFlash } from "@/components/blocks/jira-issue/agent-link-flash";
 import { useProjectButterInvocationPhase, useProjectButterInvocationPreview } from "@/components/blocks/jira-issue/project-butter-invocation";
-import { matchesInvocationAgent } from "@/components/blocks/jira-issue/project-butter-invocation-model";
-import { JiraIssueAgentHandoffLabel } from "@/components/blocks/jira-issue/project-butter-invocation-chin";
+import { findInvocationActivity } from "@/components/blocks/jira-issue/project-butter-invocation-model";
+import { JiraIssueAgentHandoffLabel, useGroupedInvocationBadge } from "@/components/blocks/jira-issue/project-butter-invocation-chin";
 import { JiraIssueAgentSessionUnlinkButton } from "@/components/blocks/jira-issue/agent-session-unlink-button";
 import { getJiraIssueVisibleActivities } from "@/components/blocks/jira-issue/agent-activity-model";
 import type { JiraIssueIconScale } from "@/components/blocks/jira-issue/types";
@@ -297,12 +297,12 @@ export function JiraIssueAgentRowContent({
 }>): ReactElement {
 	const phase = useProjectButterInvocationPhase();
 	const preview = useProjectButterInvocationPreview();
+	const groupedBadge = useGroupedInvocationBadge();
 	const reduce = useReducedMotion();
 	const selectedAgent = phase === "handoff" || phase === "attached" ? preview.agent : null;
 	const visibleActivities = getJiraIssueVisibleActivities(incomingActivities);
-	const selectedActivity = selectedAgent ? visibleActivities.find((activity) => matchesInvocationAgent(activity, selectedAgent)) : undefined;
+	const selectedActivity = findInvocationActivity(visibleActivities, selectedAgent);
 	const activities = selectedActivity ? [selectedActivity, ...visibleActivities.filter((activity) => activity !== selectedActivity)] : visibleActivities;
-	const puzzleHandoff = phase === "handoff" && selectedActivity !== undefined && activities.length > 1 && avatarLayout === "animated";
 	let avatar: ReactElement;
 	if (isViewerRow) {
 		avatar = <TeammateSessionAvatarCycle sessions={activities.map((activity) => ({ ...toAgentLoadingAgent(activity), invokedBy: activity.invokedBy }))} />;
@@ -331,10 +331,12 @@ export function JiraIssueAgentRowContent({
 					agents={activities.map(toAgentLoadingAgent)}
 					announce={false}
 					className="shrink-0"
-					key={selectedAgent?.id ?? "default"}
+					key={selectedActivity?.id ?? "default"}
+					pauseCycle={groupedBadge?.pending}
 					renderVerticalAvatar={(agent, size) => {
 						const activity = activities.find((entry) => entry.id === agent.id);
-						return renderSessionIdentity({ ...agent, invokedBy: activity?.invokedBy }, size);
+						const badge = agent.id === selectedActivity?.id ? groupedBadge : null;
+						return activity ? renderJiraIssueSessionIdentity(activity, size, badge !== null, badge?.onReadyChange) : null;
 					}}
 					variant="vertical"
 					verticalAvatarSize={avatarSize}
@@ -349,9 +351,8 @@ export function JiraIssueAgentRowContent({
 		<>
 			<div className="flex min-w-0 flex-1 items-center gap-2">
 				<span
-					className={cn("flex shrink-0", phase === "handoff" && !puzzleHandoff && !reduce ? "opacity-0" : null)}
+					className={cn("flex shrink-0", phase === "handoff" && !groupedBadge && !reduce ? "opacity-0" : null)}
 					data-slot="jira-issue-agent-avatar-handoff"
-					key={selectedAgent?.id ?? "default"}
 				>
 					{avatar}
 				</span>
