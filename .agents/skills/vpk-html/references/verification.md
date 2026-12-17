@@ -245,7 +245,7 @@ run node --test <suites>
 
 ## 6. Scroll to the end with the wheel, not `seek()`
 
-Run this on a hero only; step figures hold still drawings and need nothing more than § 3. Scroll-driven figures clamp time at the last chapter; the EU26 endless wall froze there, and every `seek()` test still passed. The tell: the behaviour suite never calls `mouse.wheel` or scrolls the page. For a figure with an idle clock, also assert the timeline holds while render time advances ([figure motion § An idle clock](figure-motion.md#an-idle-clock-runs-on-top-of-scrolled-time)).
+Use real wheel input for a hero or a [chapter motion recipe](chapter-motion.md). Record the same fractional chapter poses on forward and reverse passes. Verify the last and first settled drawings. A hero with an idle clock also needs a check that the timeline holds while render time advances. See [idle clocks](figure-motion.md#an-idle-clock-runs-on-top-of-scrolled-time).
 
 ```js
 const stage = `${ROOT_SELECTOR} svg.iso-svg`; // the live stage, not a thumbnail

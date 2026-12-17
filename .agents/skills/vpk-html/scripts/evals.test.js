@@ -16,7 +16,7 @@ test("committed vpk-html evaluation corpus is complete and catalog claims are cu
 	const result = checkEvaluationSystem();
 
 	assert.equal(result.ok, true, result.issues.join("\n"));
-	assert.equal(result.evalCount, 12);
+	assert.equal(result.evalCount, 13);
 	assert.deepEqual(result.catalogCounts, {
 		demos: 91,
 		diagrams: 61,

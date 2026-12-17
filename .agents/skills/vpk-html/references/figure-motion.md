@@ -8,6 +8,8 @@ Contents: [video first](#match-the-production-video-first) · [pure time](#pose-
 
 ## Match the production video first
 
+For short transitions between assets and charts, use the [chapter motion recipe](chapter-motion.md). This guide covers continuous custom heroes.
+
 **Delete every source state no frame shows, and copy every number from the source.** The source holds states the final video cut. Capture and the reference-first order live in [verification.md § 2](verification.md#2-extract-reference-frames-before-you-draw); load it before you port a move.
 
 ```js

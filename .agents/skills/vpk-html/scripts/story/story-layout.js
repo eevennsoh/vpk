@@ -121,6 +121,13 @@
 				const rect = target.getBoundingClientRect();
 				return scrollY + rect.top;
 			});
+			if (anchors.length > 1) {
+				const bottom = document.documentElement.scrollHeight - viewport + readingLine;
+				// The reading line must reach the last heading even when the last
+				// chapter is short and the preview fits on a phone.
+				const last = anchors.length - 1;
+				anchors[last] = Math.max(anchors[last - 1] + 1, Math.min(anchors[last], bottom));
+			}
 			dirtyGeometry = false;
 		}
 		function emit(reason, fromIndex = index, force = false, options = {}) {
@@ -141,7 +148,7 @@
 			const lower = Math.max(0, upper - 1);
 			const span = anchors[upper] - anchors[lower];
 			const fraction = span > 0 ? Math.max(0, Math.min(1, (point - anchors[lower]) / span)) : 0;
-			if (point >= anchors[anchors.length - 1]) { index = steps.length - 1; time = steps[index].time; }
+			if (point >= anchors[anchors.length - 1] - 1) { index = steps.length - 1; time = steps[index].time; }
 			else if (mode === 'lifeline' || reducedMotion) { index = fraction < 0.5 ? lower : upper; time = steps[index].time; }
 			else { index = lower; time = steps[lower].time + (steps[upper].time - steps[lower].time) * fraction; }
 			emit('scroll', fromIndex, force);

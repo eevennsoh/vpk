@@ -32,7 +32,7 @@
 	}
 	if (!charts.size) return;
 	let printing = false;
-	let frame = 0;
+	let pending = null;
 	let timer = 0;
 	let refocus = 0;
 	let scrolling = null;
@@ -40,15 +40,18 @@
 	let band = 0;
 	const shownChart = () => (printing ? null : charts.get(Number(root.dataset.storyFigureIndex) || 0) ?? null);
 	// Hit areas are measured on the drawing as laid out, so they are rebuilt once a drawing shows and after the stage resizes.
-	const rebuild = chart => {
-		cancelAnimationFrame(frame);
-		frame = requestAnimationFrame(() => {
-			if (chart.layer.hasAttribute('data-story-live') && chart.layer.style.display !== 'none') chart.handle.refresh();
+	const build = chart => {
+		if (pending === chart) return;
+		pending?.handle.cancelRefresh();
+		pending = chart;
+		chart?.handle.refresh(scale => {
+			chart.built = Boolean(scale);
+			pending = null;
 		});
 	};
 	function sync() {
 		const shown = shownChart();
-		const live = shown?.still ? null : shown;
+		const live = shown?.still || root.hasAttribute('data-story-moving') ? null : shown;
 		for (const chart of charts.values()) {
 			if (chart.still) continue;
 			const on = chart === live;
@@ -59,17 +62,13 @@
 				else {
 					chart.handle.clear();
 					chart.svg.setAttribute('aria-hidden', 'true');
-					chart.built = false;
 				}
-			}
-			if (on && !chart.built && chart.layer.style.display !== 'none') {
-				chart.built = true;
-				rebuild(chart);
 			}
 		}
 		// The stage names the drawing; a live one is a group of buttons, a still an image.
 		const role = live ? 'group' : 'img';
 		if (stage.getAttribute('role') !== role) stage.setAttribute('role', role);
+		build(live && !live.built ? live : null);
 		if (!refocus && [...charts.values()].some(chart => chart !== live && !chart.still && chart.layer.contains(document.activeElement))) refocus = requestAnimationFrame(moveFocus);
 		if (!placing) {
 			placing = true;
@@ -175,7 +174,9 @@
 			timer = setTimeout(() => {
 				measure();
 				const live = [...charts.values()].find(chart => chart.layer.hasAttribute('data-story-live'));
-				if (live) rebuild(live);
+				for (const chart of charts.values()) chart.built = false;
+				build(null);
+				if (live) build(live);
 			}, 150);
 		}).observe(stage);
 	}

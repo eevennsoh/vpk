@@ -40,13 +40,15 @@
 		const setText = (element, text) => {
 			if (element.textContent !== text) element.textContent = text;
 		};
+		const stepFigures = root.dataset.vpkFigure === 'story-figures';
 		const navigationMotion = () => {
 			const style = getComputedStyle(document.documentElement);
-			const stepFigures = root.dataset.vpkFigure === 'story-figures';
-			const duration = style.getPropertyValue(stepFigures ? '--vpk-dur-switch' : '--vpk-dur-chapter').trim();
-			const seconds = (Number.parseFloat(duration) || (stepFigures ? 200 : 240)) / (duration.endsWith('ms') || !duration ? 1000 : 1);
-			const curve = style.getPropertyValue(stepFigures ? '--vpk-ui-out' : '--vpk-ui-move').match(/cubic-bezier\(([^)]+)\)/)?.[1].split(',').map(Number);
-			const [x1, y1, x2, y2] = curve?.length === 4 && curve.every(Number.isFinite) ? curve : stepFigures ? [0.23, 1, 0.32, 1] : [0.77, 0, 0.175, 1];
+			const duration = style.getPropertyValue(stepFigures ? '--vpk-chart-draw-duration' : '--vpk-dur-chapter').trim();
+			const seconds = (Number.parseFloat(duration) || (stepFigures ? 640 : 240)) / (duration.endsWith('ms') || !duration ? 1000 : 1);
+			// Step tracks already ease their own windows. Ease only once.
+			if (stepFigures) return { duration: seconds, ease: progress => progress };
+			const curve = style.getPropertyValue('--vpk-ui-move').match(/cubic-bezier\(([^)]+)\)/)?.[1].split(',').map(Number);
+			const [x1, y1, x2, y2] = curve?.length === 4 && curve.every(Number.isFinite) ? curve : [0.77, 0, 0.175, 1];
 			const sample = (t, a, b) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
 			const ease = progress => {
 				if (progress <= 0 || progress >= 1) return progress;
@@ -85,12 +87,15 @@
 			player.renderTime = playbackTime(time);
 			root.dispatchEvent(new CustomEvent('vpk:figure-seek', { detail: { time: transition ? player.time : player.renderTime, transition } }));
 		};
-		const capturePose = () => {
-			const detail = {};
+		const capturePose = target => {
+			const detail = { target };
 			root.dispatchEvent(new CustomEvent('vpk:figure-capture', { detail }));
 			return detail.state;
 		};
-		const renderTween = tween => renderPose(tween.currentTime, { from: tween.fromState, progress: tween.progress });
+		const renderTween = tween => {
+			if (stepFigures) renderPose(tween.progress >= 1 ? player.time : tween.currentTime);
+			else renderPose(tween.currentTime, { from: tween.fromState, progress: tween.progress });
+		};
 		const variantControls = document.querySelector('#story-variant-controls');
 		const variantButtons = [];
 		const variantDescription = node('p', 'story-variant-description');
@@ -230,7 +235,7 @@
 				const progress = tween.elapsed / tween.duration;
 				const eased = tween.ease(progress);
 				tween.progress = eased;
-				tween.currentTime = tween.from + (player.time - tween.from) * eased;
+				tween.currentTime = tween.from + (tween.to - tween.from) * eased;
 				renderTween(tween);
 				if (progress >= 1) player.tween = null;
 			} else if (running()) {
@@ -315,8 +320,8 @@
 				return getState();
 			}
 			const target = Math.max(0, Math.min(states.length - 1, Math.trunc(Number(index) || 0)));
-			const from = player.renderTime;
-			const fromState = capturePose();
+			const fromState = capturePose(target);
+			const travel = stepFigures ? fromState?.travel : { from: player.renderTime, to: states[target].time };
 			const frame = stage.getBoundingClientRect();
 			const canAnimate = options.animate !== false && !loop.reducedMotion() && !document.hidden && frame.width > 0 && frame.height > 0 && frame.bottom > 0 && frame.top < window.innerHeight && frame.right > 0 && frame.left < window.innerWidth;
 			player.manual = true;
@@ -325,8 +330,7 @@
 			player.selectedIndex = target;
 			player.time = states[target].time;
 			player.idle = 0;
-			const mixed = fromState?.weights?.some(weight => weight > 0 && weight < 1);
-			player.tween = canAnimate && (Math.abs(from - player.time) > 0.001 || mixed) ? { from, fromState, currentTime: from, progress: 0, elapsed: 0, ...navigationMotion() } : null;
+			player.tween = canAnimate && travel && Math.abs(travel.from - travel.to) > .001 ? { ...travel, fromState, currentTime: travel.from, progress: 0, elapsed: 0, ...navigationMotion() } : null;
 			if (player.tween) renderTween(player.tween);
 			else renderPose(player.time);
 			setText(announcement, states[target].title);

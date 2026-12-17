@@ -349,6 +349,30 @@
 				"Chapter changes preserve the gesture.",
 				"The reader can pause between chapters."
 			]
+		},
+		{
+			"id": 24,
+			"name": "reversible-chapter-figures",
+			"category": "playback",
+			"viewport": { "width": 390, "height": 844 },
+			"reader_job": {
+				"quick_read": "See that the queue clears faster and learn which service clears it.",
+				"deep_audit": "Read both measures and follow the job into the service diagram."
+			},
+			"prompt": "/vpk-html Build a scroll story for a queue clearing process. Median wait was 18, 12 and 8 seconds at three successive checkpoints. At the same checkpoints throughput was 5, 7 and 9 jobs per minute. A dispatcher hands work to a worker, which acknowledges the job. Carry the highlighted job or series through the figures. Give me the same pose when I reverse direction or scrub the Video view.",
+			"expected_output": "An offline story with two accurate chart states, a diagram and a reversible chapter motion recipe.",
+			"files": [],
+			"expectations": [
+				"Chapter endpoints show the correct supplied quantities and units.",
+				"The first units clear before geometry moves to the second scale.",
+				"At least one named mark is visible through each transition and the midpoint is independent of seek direction.",
+				"Keyboard and reduced motion reach all the settled drawings. Mobile retains readable labels."
+			],
+			"human_rubric": [
+				"The eye can follow one subject while its surroundings change.",
+				"The reader can distinguish the two measures and identify where the work goes.",
+				"The motion supports the comparison when replayed at normal speed and when held halfway."
+			]
 		}
 	]
 }

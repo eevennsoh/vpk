@@ -132,7 +132,7 @@ export function buildChartInteractionScriptBlock() {
 \t// (a square reach, not a radius: a round reach leaves a mark boxed in on two sides a quarter disc that cannot hold the
 \t// square), so a TARGET square fits beside a mark even where neighbours close in on its other sides. Neighbours split the
 \t// room between them, so no two hit areas overlap. Each cell carries its nearest seed, so ownership is by true distance.
-\tfunction buildHitAreas(chart, points, layer, wire) {
+\tfunction* buildHitAreas(chart, points, layer, wire) {
 \t\tconst box = chart.viewBox && chart.viewBox.baseVal;
 \t\tconst screen = chartScreenCTM(chart);
 \t\tif (!box || !box.width || !screen) return 0;
@@ -158,7 +158,7 @@ export function buildChartInteractionScriptBlock() {
 \t\t\tseedRow[r * cols + c] = r;
 \t\t};
 \t\tconst skip = "[data-vpk-hit], [data-vpk-casing], g, title, desc, tspan, animate, animateTransform, animateMotion, set";
-\t\tpoints.forEach((point, index) => {
+\t\tfor (const [index, point] of points.entries()) {
 \t\t\tconst marks = point.matches("g") ? [...point.querySelectorAll("*")].filter(mark => !mark.matches(skip)) : [point];
 \t\t\tfor (const mark of marks) {
 \t\t\t\tconst ctm = mark.getScreenCTM && mark.getScreenCTM();
@@ -185,6 +185,7 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\t\t\tconst y = box.y + (r + 0.5) * cell;
 \t\t\t\t\t\tif (!geometry || (!stroked && mark.isPointInFill(new DOMPoint(x, y).matrixTransform(toMark)))) seed(index, x, y);
 \t\t\t\t\t}
+\t\t\t\t\tyield;
 \t\t\t\t}
 \t\t\t\tif (!geometry) continue;
 \t\t\t\tconst length = mark.getTotalLength();
@@ -194,7 +195,8 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\t\tseed(index, p.x, p.y);
 \t\t\t\t}
 \t\t\t}
-\t\t});
+\t\t\tyield;
+\t\t}
 \t\t// Two sweeps carry each cell's nearest seed from its neighbours (a vector distance transform): the owner is the point
 \t\t// of the nearest seed, and the reach is measured to that seed across and down.
 \t\tconst relax = (i, j, c, r) => {
@@ -218,6 +220,7 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\t}
 \t\t\t}
 \t\t\tfor (let c = cols - 2; c >= 0; c -= 1) relax(r * cols + c, r * cols + c + 1, c, r);
+\t\t\tyield;
 \t\t}
 \t\tfor (let r = rows - 1; r >= 0; r -= 1) {
 \t\t\tfor (let c = cols - 1; c >= 0; c -= 1) {
@@ -230,6 +233,7 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\t}
 \t\t\t}
 \t\t\tfor (let c = 1; c < cols; c += 1) relax(r * cols + c, r * cols + c - 1, c, r);
+\t\t\tyield;
 \t\t}
 \t\t// Runs of one owner on a row, merged down the rows into rectangles, become each point's path. Corners are rounded as
 \t\t// absolute grid lines, so rectangles that meet share an edge exactly and leave no seam between them.
@@ -281,6 +285,7 @@ export function buildChartInteractionScriptBlock() {
 \t\t\t\tpaths[run.o].push("M" + n(box.x + run.c * cell) + " " + n(box.y + run.r * cell) + "H" + n(box.x + run.e * cell) + "V" + n(box.y + r * cell) + "H" + n(box.x + run.c * cell) + "z");
 \t\t\t}
 \t\t\topen = next;
+\t\t\tyield;
 \t\t}
 \t\tlayer.replaceChildren();
 \t\tpaths.forEach((d, index) => {
@@ -586,15 +591,43 @@ export function buildChartInteractionScriptBlock() {
 \t\tchart.insertBefore(layer, chart.firstChild);
 \t\tlet builtAt = 0;
 \t\tlet timer = 0;
-\t\tconst build = () => {
-\t\t\tbuiltAt = buildHitAreas(chart, points, layer, wire) || builtAt;
+\t\tlet hitFrame = 0;
+\t\tconst cancelBuild = () => {
+\t\t\tif (hitFrame) cancelAnimationFrame(hitFrame);
+\t\t\thitFrame = 0;
+\t\t};
+\t\tconst build = (ready) => {
+\t\t\tconst work = buildHitAreas(chart, points, layer, wire);
+\t\t\tif (!scroll) {
+\t\t\t\tlet next;
+\t\t\t\tdo { next = work.next(); } while (!next.done);
+\t\t\t\tbuiltAt = next.value || builtAt;
+\t\t\t\treturn;
+\t\t\t}
+\t\t\tcancelBuild();
+\t\t\t// Stories already accept pointers on the original marks. Add the
+\t\t\t// widened targets in short slices without blocking wheel or scrub.
+\t\t\tconst advance = () => {
+\t\t\t\thitFrame = 0;
+\t\t\t\tconst until = performance.now() + 3;
+\t\t\t\tdo {
+\t\t\t\t\tconst next = work.next();
+\t\t\t\t\tif (next.done) {
+\t\t\t\t\t\tready?.(next.value);
+\t\t\t\t\t\treturn;
+\t\t\t\t\t}
+\t\t\t\t} while (performance.now() < until);
+\t\t\t\thitFrame = requestAnimationFrame(advance);
+\t\t\t};
+\t\t\thitFrame = requestAnimationFrame(advance);
 \t\t};
 \t\tconst settled = () => Promise.all(chart.getAnimations({ subtree: true }).filter(animation => !(animation instanceof CSSTransition)).map(animation => animation.finished.catch(() => {})));
-\t\t(document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
+\t\tif (!scroll) (document.fonts ? document.fonts.ready : Promise.resolve()).then(settled).then(() => requestAnimationFrame(build));
 \t\tconst scroller = setupScroll(chart, scroll);
 \t\tif (typeof ResizeObserver === "function") {
 \t\t\tnew ResizeObserver(() => {
 \t\t\t\tscroller.update();
+\t\t\t\tif (scroll) return;
 \t\t\t\tclearTimeout(timer);
 \t\t\t\ttimer = setTimeout(() => {
 \t\t\t\t\tconst screen = chartScreenCTM(chart);
@@ -618,6 +651,7 @@ export function buildChartInteractionScriptBlock() {
 \t\t});
 \t\treturn Object.freeze({
 \t\t\trefresh: build,
+\t\t\tcancelRefresh: cancelBuild,
 \t\t\tclear() {
 \t\t\t\thovered = null;
 \t\t\t\tif (active) hide(active);
