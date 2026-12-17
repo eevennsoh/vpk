@@ -37,15 +37,25 @@
 		onPreview: () => {},
 		onClearPreview: () => {},
 	});
-	// The group the reader is in: the first one (in index order, so the left column before the right) that spans the
-	// reading line, else the one whose heading last passed it. The index flows in two columns, so heading order alone
-	// would put a right-column group ahead of the left column's.
+	// Where the reader is in the index. It flows in two columns, so no point on screen says which group is being read;
+	// instead the scroll from the index's top reaching the reading line to the page's end walks the groups in index order
+	// (left column, then right), each taking its share of the index's height, so the playhead reaches the last group at
+	// the bottom of the page.
+	const contents = root.querySelector('.gallery-contents');
 	const position = () => {
 		const line = innerHeight * 0.3;
-		const rects = groups.map(group => group.getBoundingClientRect());
-		const within = rects.findIndex(rect => rect.top <= line && rect.bottom > line);
-		if (within >= 0) return within;
-		return Math.max(0, rects.reduce((best, rect, index) => rect.top <= line && (best < 0 || rect.top > rects[best].top) ? index : best, -1));
+		const start = scrollY + contents.getBoundingClientRect().top - line;
+		const end = document.documentElement.scrollHeight - innerHeight;
+		if (scrollY <= start || end <= start) return 0;
+		const reached = Math.min(1, (scrollY - start) / (end - start));
+		const heights = groups.map(group => group.getBoundingClientRect().height);
+		const total = heights.reduce((sum, height) => sum + height, 0);
+		let before = 0;
+		for (const [index, height] of heights.entries()) {
+			if ((before + height) / total >= reached) return index;
+			before += height;
+		}
+		return groups.length - 1;
 	};
 	function follow() {
 		frame = 0;

@@ -12,7 +12,7 @@ import { story as supportAutomationReview } from "../assets/examples/support-aut
 import { mountStates, paletteStyles } from "./state-specimens.mjs";
 import { buildFaviconLinkBlock, buildQuotationCssBlock, buildSharedCssBlock } from "./shared.mjs";
 import { retrofitThemeRuntime } from "./theme.mjs";
-import { renderFoundations } from "./foundation-gallery.mjs";
+import { FOUNDATION_TABS, renderFoundations } from "./foundation-gallery.mjs";
 import { mountGallery, mountFoundations } from "./foundation-interactions.mjs";
 import { mountTemplateGallery } from "./foundation-specimens.mjs";
 import { CODE_BLOCK_CSS } from "./code/highlight.mjs";
@@ -187,9 +187,11 @@ function escapeHtml(value) {
 }
 
 // The library's one index, numbered like a story cover: each group a number, and each row its group's number and
-// position (1. Read → 1.1, 1.2; 2. Illustrations → 2.1). Foundations opens Read; the examples follow it.
+// position (1. Foundations → 1.1 Color, 1.2 States; 2. Examples → 2.1). Foundations lists its tabs, each a deep link
+// into foundations.html. Its group id is not "foundations": index.html#foundations forwards old bookmarks there.
 export const INDEX_GROUPS = [
-	{ id: "examples", title: "Read", tile: TILE_FOR.read, items: [{ href: "foundations.html", title: "Foundations" }, ...EXAMPLES.map(example => ({ ...example, row: true }))] },
+	{ id: "foundation-tabs", title: "Foundations", tile: TILE_FOR.read, items: FOUNDATION_TABS.map(([key, label]) => ({ href: `foundations.html#fd-${key}`, title: label })) },
+	{ id: "examples", title: "Examples", tile: TILE_FOR.read, items: EXAMPLES.map(example => ({ ...example, row: true })) },
 	...ASSET_GROUPS.map(group => ({
 		id: group.id,
 		title: group.title,
@@ -200,7 +202,7 @@ export const INDEX_GROUPS = [
 
 function renderSidebar(foundations) {
 	const gallery = foundations ? "index.html" : "";
-	const [read, ...assets] = INDEX_GROUPS;
+	const [foundationTabs, ...rest] = INDEX_GROUPS;
 	const link = group => `<a href="${gallery}#${group.id}"><span>${group.number}.</span>${escapeHtml(group.title)}</a>`;
 	return `<aside id="site-sidebar-right" aria-label="Gallery navigation">
 	<div class="sidebar">
@@ -212,9 +214,8 @@ function renderSidebar(foundations) {
 		</div>
 		<nav class="sidebar__section" aria-label="Gallery sections">
 			<div class="sidebar-list" id="gallery-sections">
-				${link(read)}
-				<a href="${foundations ? "#foundations" : "foundations.html"}"${foundations ? ' aria-current="page"' : ""}><span>1.1</span>Foundations</a>
-				${assets.map(link).join("\n\t\t\t\t")}
+				<a href="${foundations ? "#foundations" : "foundations.html"}"${foundations ? ' aria-current="page"' : ""}><span>${foundationTabs.number}.</span>${escapeHtml(foundationTabs.title)}</a>
+				${rest.map(link).join("\n\t\t\t\t")}
 			</div>
 		</nav>
 		<nav class="sidebar__bottom-links" id="gallery-references" aria-label="Reference links">
