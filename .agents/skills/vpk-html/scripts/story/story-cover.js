@@ -21,10 +21,11 @@
 	}
 	const title = intro.querySelector('h1');
 	const labelText = model.label ?? rest.join(' / ');
-	if (labelText) {
+	if (labelText || model.back) {
 		const label = document.createElement('p');
 		label.className = 'story-cover-label';
 		label.textContent = labelText;
+		if (model.back) label.insertAdjacentHTML('afterbegin', model.back);
 		title.before(label);
 	}
 	// The cover sets the title on two lines, breaking after its first sentence or comma.

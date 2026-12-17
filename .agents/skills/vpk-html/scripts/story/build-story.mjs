@@ -15,6 +15,7 @@ import { buildChartInteractionScriptBlock } from '../chart-runtime.mjs';
 import { assertFoundations, buildFaviconLinkBlock, buildQuotationCssBlock, buildSharedCssBlock } from '../shared.mjs';
 import { KEYCAP_CSS } from './story-keycaps.mjs';
 import { storyCoverModel } from './story-cover.mjs';
+import { BACK_CSS } from '../gallery-kicker.mjs';
 import { buildStepFigures, stepFiguresPlayer } from './story-figures.mjs';
 import { DOCUMENT_ICONS, MODE_ICONS, TIMELINE_ICONS, jsonIsland, renderStoryShell } from './story-shell.mjs';
 import { checkKeyPoints, checkPeople, prepareStep } from './templates.mjs';
@@ -88,7 +89,7 @@ ${CSS_MARKERS.end}
  * @param {string} [story.sourcesDetail] Optional metadata such as the recording duration.
  * @param {Array<{href: string, label?: string, detail?: string}>} [story.sources] More links under Sources, after the
  *        main one: each place the key points cite, such as a Slack thread. A step takes the same `sources` list.
- * @param {true|{label?: string, groups?: Array<{title: string, from: string}>}} [story.cover] The story cover
+ * @param {true|{label?: string, back?: string, groups?: Array<{title: string, from: string}>}} [story.cover] The story cover
  *        (story-cover.mjs): the kicker over a rule, the eyebrow's text after " / " (or `label`) as a chip, the title,
  *        a still of each of the first four chapters' figures and a ruled chapter index, one group per `groups` entry
  *        starting at the step whose id is `from`. Needs a player for the stills.
@@ -134,7 +135,7 @@ async function writeStory({
 	const shell = renderStoryShell({ title, description, eyebrow, steps, hero, heroLabel, controls, appearance, sourcesHref, sourcesLabel, sourcesDetail, sources, suggestedSteps, updates, people, readingHint, twitter, icons: icons({ ...MODE_ICONS, ...DOCUMENT_ICONS }) });
 	const styles = `${CODE_BLOCK_CSS}${shell.includes('<kbd data-slot="kbd') ? '\n' + KEYCAP_CSS : ''}
 ${kitFile('story-player.css')}
-${cover ? kitFile('story-cover.css') + '\n' : ''}${css}
+${cover ? kitFile('story-cover.css') + '\n' : ''}${cover?.back ? BACK_CSS + '\n' : ''}${css}
 ${kitFile('story-layout.css')}
 ${kitFile('story-timeline.css')}
 ${kitFile('story-actions.css')}${steps.some(step => step.quote) ? '\n' + buildQuotationCssBlock() : ''}${/class="story-(?:key-points|mention)"/.test(shell) ? '\n' + kitFile('story-key-points.css') : ''}`;

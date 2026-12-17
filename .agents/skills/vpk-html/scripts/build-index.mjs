@@ -5,7 +5,7 @@
  */
 
 import fs from "node:fs";
-import { KICKER_CSS } from "./gallery-kicker.mjs";
+import { BACK_CSS, KICKER_CSS, galleryBack } from "./gallery-kicker.mjs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { story as pageReadPath } from "../assets/examples/page-read-path/content.mjs";
@@ -270,7 +270,7 @@ export async function buildIndexHtml({ foundations = false } = {}) {
 		? `<main class="site-column-main" aria-labelledby="gallery-title">
 			<div class="module-index" id="foundations">
 				<p class="cover-kicker"><a href="index.html">vpk-html</a></p>
-				<p class="eyebrow">Story design library</p>
+				<p class="eyebrow">${galleryBack("index.html")}Story design library</p>
 				<h1 class="module-index__title" id="gallery-title">${title}</h1>
 				<p class="summary">${description}</p>
 				${renderFoundations()}
@@ -304,6 +304,7 @@ ${buildSharedCssBlock()}
 ${fs.readFileSync(new URL("./foundation-gallery.css", import.meta.url), "utf8")}
 ${(foundations ? ["./gallery-cover.css"] : ["./story/story-timeline.css", "./gallery-cover.css"]).map(file => fs.readFileSync(new URL(file, import.meta.url), "utf8")).join("\n")}
 ${KICKER_CSS}
+${foundations ? BACK_CSS : ""}
 ${foundations ? [buildQuotationCssBlock(), CODE_BLOCK_CSS, ISO_CSS, paletteStyles(), fs.readFileSync(new URL("./foundation-specimens.css", import.meta.url), "utf8")].join("\n") : ""}
 
 *,

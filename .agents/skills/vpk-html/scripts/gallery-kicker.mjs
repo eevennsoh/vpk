@@ -14,3 +14,15 @@ body :is(.cover-kicker + p.eyebrow,.cover-kicker + h1,.cover-kicker + p.eyebrow 
 main > .cover-kicker {margin-block-end:calc(var(--space-40) - var(--space-24))}
 body main > .cover-kicker + p.eyebrow {margin-block-end:calc(var(--space-12) - var(--space-24))}
 @media (max-width:760px) {.cover-kicker {gap:var(--space-16);font-size:var(--size-control)} body :is(.cover-kicker,.cover-kicker + p.eyebrow) + h1 {font-size:var(--size-cover);line-height:var(--line-48)}}`;
+
+
+// The round back button beside the pill under the kicker, on every page opened from the index: diagram, illustration
+// and demo pages (runtime/gallery-header.mjs), Foundations (build-index.mjs) and the example stories' cover
+// (story-cover.js, buildStory({ cover: { back } })). The arrow is CSS, not an <svg>, because stories copy a page's first svg.
+export const galleryBack = href => `<a class="gallery-back" href="${href}" aria-label="Back to the vpk-html gallery"></a>`;
+// The button sits out of flow to the left of the pill, so the pill stays centred; the pill leaves room for it on both sides.
+export const BACK_CSS = `:is(p.eyebrow,.story-cover-label):has(> .gallery-back) {position:relative;max-inline-size:calc(100% - 2 * (var(--line-20) + 2 * var(--space-4) + var(--space-8)))}
+.gallery-back {position:absolute;inset-inline-end:calc(100% + var(--space-8));inset-block-start:50%;translate:0 -50%;display:grid;place-items:center;inline-size:calc(var(--line-20) + 2 * var(--space-4));aspect-ratio:1;border-radius:var(--radius-round);box-shadow:inset 0 0 0 var(--stroke-rule) var(--rule);color:var(--ink);text-decoration:none}
+.gallery-back::before {content:"";inline-size:var(--space-8);aspect-ratio:1;border-inline-start:var(--stroke-connector) solid currentColor;border-block-end:var(--stroke-connector) solid currentColor;rotate:45deg;translate:calc(var(--stroke-connector)) 0}
+.gallery-back:hover {background:var(--ui-hover)}
+.gallery-back:focus-visible {outline:var(--stroke-focus) solid var(--neutral-focus);outline-offset:var(--space-2)}`;

@@ -7,7 +7,7 @@ export const story = {
 	keywords: 'vpk-html, story kit, architecture, swimlane, layer stack, state machine, isometric illustration',
 	skipLabel: 'Skip to the explainer',
 	heroLabel: 'Figure for the current step',
-	cover: { groups: [{ title: 'One read, end to end', from: 'system' }, { title: 'Behind the page', from: 'components' }] },
+	cover: { back: '../../../index.html', groups: [{ title: 'One read, end to end', from: 'system' }, { title: 'Behind the page', from: 'components' }] },
 	steps: [
 		{
 			id: 'system',

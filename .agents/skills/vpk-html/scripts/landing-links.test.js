@@ -297,6 +297,20 @@ test("Motion remains inspectable through keys, interruption, reduced motion and 
 	} finally { await context.close(); await browser.close(); }
 });
 
+test("every page the index opens carries one back button to the index", async () => {
+	const { ROOT } = await loadModules();
+	const index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+	const pages = [...new Set([...index.matchAll(/class="cover-index-link" href="([^"#]+)/g)].map(match => match[1]))].filter(href => !href.startsWith("local/"));
+	assert.ok(pages.length > 80, "the index lists the library");
+	const missing = pages.filter(href => {
+		const html = fs.readFileSync(path.join(ROOT, href), "utf8");
+		// Asset pages and Foundations carry the link in markup; an example's cover adds it from its JSON model.
+		const backs = [...html.replace(/\\"/g, '"').matchAll(/class="gallery-back" href="([^"]+)"/g)].map(match => match[1]);
+		return backs.length !== 1 || path.resolve(path.dirname(path.join(ROOT, href)), backs[0]) !== path.join(ROOT, "index.html");
+	});
+	assert.deepEqual(missing, [], "pages without exactly one back button to index.html");
+});
+
 test("the EU26 example row stays hidden until a host serves local artifacts", async () => {
 	const { ROOT } = await loadModules();
 	const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
