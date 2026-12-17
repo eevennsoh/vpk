@@ -97,7 +97,7 @@ What the story’s document actions do in each viewer. The capability columns co
 | GitHub Pages | yes | served file | off |
 | Atlassian Artifacts | yes in a sandboxed frame | hidden | off |
 | Gist | source only | Raw | off |
-| Local VPK development preview | yes | served file | optional with `&grab=1` on the outer `/html?page=…` link |
+| Local VPK development preview | yes | served file | on by default at `vpk.localhost/html`. Use `&grab=0` there to disable it, or `&grab=1` to enable it on another local host |
 
 Artifacts is a **view-and-copy** channel: a reader who needs the file gets the HTML itself. With `allow-scripts allow-downloads allow-popups`, downloads work but the Clipboard API stays blocked. The live viewer’s real flags are confirmed only by a user-approved live publish.
 

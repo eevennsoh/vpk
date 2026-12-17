@@ -60,6 +60,34 @@ after(async () => {
 
 const chartUrl = name => pathToFileURL(path.join(DIAGRAMS, `${name}.html`)).href;
 
+test("the slope chart caption spans the reading frame with separate summary and body text", { skip: skip || Boolean(ONLY && ONLY !== "slope-chart") }, async t => {
+	for (const width of [1440, 390]) {
+		const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+		t.after(() => page.close());
+		await page.goto(chartUrl("slope-chart"));
+		const caption = page.locator(".chart-figure > figcaption");
+		const measure = () => caption.evaluate(element => {
+			const figure = element.parentElement;
+			const frame = figure.getBoundingClientRect();
+			const box = element.getBoundingClientRect();
+			const paragraphs = [...element.querySelectorAll("p")].map(paragraph => {
+				const style = getComputedStyle(paragraph);
+				return { size: parseFloat(style.fontSize), weight: style.fontWeight };
+			});
+			return { width: box.width, frame: figure.clientWidth, inset: box.left - frame.left, alignment: getComputedStyle(element).textAlign, paragraphs };
+		});
+		const reading = await measure();
+		assert.ok(Math.abs(reading.width - reading.frame) < 1, `caption fills the chart container at ${width}px`);
+		assert.ok(Math.abs(reading.inset) < 1, `caption shares the figure’s left edge at ${width}px`);
+		assert.equal(reading.alignment, "start");
+		assert.deepEqual(reading.paragraphs, [{ size: 17, weight: "400" }, { size: 14, weight: "400" }, { size: 13, weight: "400" }]);
+		if (width === 390) {
+			await caption.evaluate(element => { element.parentElement.scrollLeft = element.parentElement.scrollWidth; });
+			assert.ok(Math.abs((await measure()).inset) < 1, "the caption stays aligned when the chart pans");
+		}
+	}
+});
+
 // A page with the chart, either standalone or inside an iframe on a scrolled host page, scrolled so the chart sits near the
 // top of its viewport with the page above it scrolled away. Returns the frame that holds the chart and offset(), the frame's
 // current position in page coordinates (a scrollIntoView inside the frame also scrolls the host, so read it after aiming).

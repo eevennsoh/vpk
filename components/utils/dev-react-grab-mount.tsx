@@ -73,7 +73,8 @@ async function ensureFirstAvailableScript({
 
 export function DevReactGrabMount() {
 	const pathname = usePathname();
-	const htmlReview = useSearchParams().get("grab") === "1";
+	const grab = useSearchParams().get("grab");
+	const htmlReview = grab === "1" ? true : grab === "0" ? false : undefined;
 
 	useEffect(() => {
 		if (process.env.NODE_ENV !== "development") {

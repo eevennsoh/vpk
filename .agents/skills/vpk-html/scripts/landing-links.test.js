@@ -402,6 +402,18 @@ test("every figure asset and every example appears in exactly one gallery row", 
 	assert.deepEqual(rows.filter(href => href.startsWith("assets/")).sort(), [...examples, ...listed("diagrams"), ...listed("illustrations"), ...collections].sort(), "the gallery lists every example, diagram, illustration and iso-kit collection");
 });
 
+test("illustration collections link back to the library without duplicating its index at the bottom", async () => {
+	const { ROOT } = await loadModules();
+	const rows = readLandingRows(path.join(ROOT, "index.html"));
+	const collections = rows.filter(href => href.startsWith("assets/demos/demo-illustration-gallery"));
+	assert.ok(collections.length > 0);
+	for (const href of collections) {
+		const html = fs.readFileSync(path.join(ROOT, href), "utf8");
+		assert.ok(/<a class="gallery-back" href="\.\.\/\.\.\/index\.html"/.test(html), `${href} is missing the gallery back link`);
+		assert.ok(!/<nav class="gallery-pages"\b|<h2[^>]*>Gallery pages<\/h2>/.test(html), `${href} still has the gallery footer`);
+	}
+});
+
 test('the States reference supports a mixed selection, validation and reset in either theme', {
 	skip: process.env.VPK_HTML_BROWSER !== '1', timeout: 30000,
 }, async () => {

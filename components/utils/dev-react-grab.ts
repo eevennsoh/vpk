@@ -33,7 +33,7 @@ export function shouldDisableReactGrab({
 	hostname,
 	isInIframe,
 	pathname,
-	htmlReview = false,
+	htmlReview,
 }: Readonly<{
 	hostname?: string | null;
 	isInIframe: boolean;
@@ -41,8 +41,10 @@ export function shouldDisableReactGrab({
 	htmlReview?: boolean;
 }>): boolean {
 	if (isInIframe || isAtlasTunnelHostname(hostname)) return true;
-	if (htmlReview && (pathname === "/html" || pathname === "/html/")) {
-		return !isLoopbackHostname(hostname?.replace(/^\[(.*)\]$/u, "$1"), { allowLocalhostSubdomains: true });
+	if (pathname === "/html" || pathname === "/html/") {
+		const localHost = hostname?.trim().toLowerCase().replace(/^\[(.*)\]$/u, "$1");
+		const enabled = htmlReview ?? (localHost === "vpk.localhost");
+		return !enabled || !isLoopbackHostname(localHost, { allowLocalhostSubdomains: true });
 	}
 	return isReactGrabDisabledPath(pathname);
 }

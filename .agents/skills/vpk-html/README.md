@@ -2,7 +2,7 @@
 
 <!-- vpk-html-catalog-counts: diagrams=61 demos=91 -->
 
-vpk-html turns supplied material into one offline, single-file HTML document in one layout, the story layout: steps read beside a figure, which the reader switches between Page, Slides and Video inside the document. Only `vpk-html --twitter` adds X Threads. Readers can download the served file. Ask the agent to run `vpk-html --publish` to prepare a secret GitHub Gist. For optional local feedback, open the development preview with `&grab=1` on `/html?page=…`. The plain link and offline file work without VPK Grab. Agents start at [SKILL.md](SKILL.md). **[See the gallery →](index.html)**
+vpk-html turns supplied material into one offline, single-file HTML document in one layout, the story layout: steps read beside a figure, which the reader switches between Page, Slides and Video inside the document. Only `vpk-html --twitter` adds X Threads. Readers can download the served file. Ask the agent to run `vpk-html --publish` to prepare a secret GitHub Gist. Grab loads by default on `vpk.localhost/html`. Use `grab=0` for a plain preview there or `grab=1` to enable it on another local development host. The offline file works without VPK Grab. Agents start at [SKILL.md](SKILL.md). **[See the gallery →](index.html)**
 
 The story kit lives in `scripts/story/` and imports VPK app code, so it builds only inside the VPK repository.
 

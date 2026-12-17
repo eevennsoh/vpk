@@ -8,8 +8,8 @@
  * BRIEF_EXAMPLES are iso-kit briefs (scripts/iso/briefs/*.json): buildFigure() → illustrationPage()
  * (figures/page.mjs) → the ws0 runtime pipeline per target, written to assets/illustrations/<slug>.html
  * and assets/demos/demo-illustration-<slug>.html. GALLERY puts the core ones on the hub page,
- * assets/demos/demo-illustration-gallery.html (one inlined iso block, a distinct FIG_nnn per figure), with links to
- * GALLERY_PAGES: assets/demos/demo-illustration-gallery-<source>-<group>.html. An exemplar with a `gallery` key
+ * assets/demos/demo-illustration-gallery.html (one inlined iso block, a distinct FIG_nnn per figure).
+ * The main library index links to GALLERY_PAGES. An exemplar with a `gallery` key
  * appears only on that gallery page (no standalone page); a page over the data-URL viewer budget warns and still builds.
  * An exemplar with `hub: false` gets its standalone pages but stays off the hub (the index's Illustrations section).
  * Every output passes check-html and the iso audit before anything is written.
@@ -181,13 +181,13 @@ async function renderExample(example) {
 	});
 }
 
-// The gallery hub: the seven core brief exemplars on one page (one iso block for all of them; the pipeline inserts it once),
-// then links to the gallery pages. Every exemplar with a `gallery` key renders only on its gallery page (GALLERY_PAGES),
+// The gallery hub puts the seven core brief exemplars on one page with one iso block.
+// Every exemplar with a `gallery` key renders only on its gallery page (GALLERY_PAGES),
 // grouped by source and shelf so each page stays well inside the data-URL viewer budget (media/size-budget.mjs).
 export const GALLERY = Object.freeze({
 	slug: "illustration-gallery",
 	title: "Generated illustrations",
-	summary: "Seven figures built by the iso kit from JSON briefs in its one manual style: white plates, thin lines, one orange accent on the focal part and flat cast shadows. Each assembles on entry; hover or select a part to explode it. The gallery pages below hold hairline's own figures, drawn by the vendored hairline engine, and the recreations of the anatomy collection.",
+	summary: "Seven figures built by the iso kit from JSON briefs in its one manual style: white plates, thin lines, one orange accent on the focal part and flat cast shadows. Each assembles on entry; hover or select a part to explode it. The library index also lists figures from the vendored hairline engine and recreations from the anatomy collection.",
 });
 
 const HAIRLINE = "Lucas Marques's hairline figures, drawn by the vendored hairline engine (scripts/hairline) in the page's theme";
@@ -238,39 +238,15 @@ const GALLERY_CSS = `.gallery-figure {
 .gallery-figure figcaption {
 \tmax-width: 72ch;
 \ttext-align: left;
-}
-
-.gallery-pages ul {
-\tdisplay: grid;
-\tgap: var(--space-6);
-\tlist-style: none;
-\tpadding: 0;
-}
-
-.gallery-pages a {
-\tcolor: var(--headline);
 }`;
 
 const escapeText = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const escapeAttr = text => escapeText(text).replace(/"/g, "&quot;");
 
 const coreExamples = () => BRIEF_EXAMPLES.filter(example => !example.gallery);
 const pageExamples = key => BRIEF_EXAMPLES.filter(example => example.gallery === key);
-const pageCount = page => (page.engine === "hairline" ? shelfFigures(page.shelf).length : page.engine === "anatomy-gl" ? ANATOMY_GL_FIGURES.length : pageExamples(page.key).length);
-
-// Links from one gallery page to every other one (the hub links all of them).
-function galleryNav(currentSlug) {
-	const links = [{ slug: GALLERY.slug, fileName: `demo-${GALLERY.slug}.html`, title: "All galleries (hub)" }, ...GALLERY_PAGES]
-		.filter(page => page.slug !== currentSlug)
-		.map(page => {
-			const count = page.key ? ` (${pageCount(page)})` : "";
-			return `\t\t\t<li><a href="${escapeAttr(page.fileName)}">${escapeText(page.title)}</a>${count}</li>`;
-		});
-	return `\t<nav class="gallery-pages" aria-labelledby="gallery-pages-${currentSlug}">\n\t\t<h2 id="gallery-pages-${currentSlug}">Gallery pages</h2>\n\t\t<ul>\n${links.join("\n")}\n\t\t</ul>\n\t</nav>`;
-}
 
 // Briefs carry their own figId; on a shared page each gets FIG_001..n by position (audit A9).
-async function renderGalleryPage({ slug, title, summary, examples, eyebrow, nav }) {
+async function renderGalleryPage({ slug, title, summary, examples, eyebrow }) {
 	const { renderIsoFigure, loadBrief } = await import("./iso/build-figure.mjs");
 	const { auditScene } = await import("./iso/audit.mjs");
 	const { applyRuntimePipeline } = await import("./runtime/pipeline.mjs");
@@ -285,7 +261,7 @@ async function renderGalleryPage({ slug, title, summary, examples, eyebrow, nav 
 		if (errors.length) throw new Error(`${slug} ${example.slug}: iso audit errors: ${errors.map(f => `${f.rule} ${f.message}`).join("; ")}`);
 		return `\t<section class="gallery-figure" aria-labelledby="gallery-${example.slug}">\n\t\t<h2 id="gallery-${example.slug}">${escapeText(example.title)}</h2>\n\t\t<p>${escapeText(example.summary)}</p>\n\t\t${built.region}\n\t</section>`;
 	});
-	const base = illustrationPage({ slug, title, summary, figureHtml: sections.join("\n"), figureEngine: "iso-kit", eyebrow, extraCss: GALLERY_CSS, afterHtml: nav });
+	const base = illustrationPage({ slug, title, summary, figureHtml: sections.join("\n"), figureEngine: "iso-kit", eyebrow, extraCss: GALLERY_CSS });
 	const filePath = path.join(DEMOS, `demo-${slug}.html`);
 	const html = applyRuntimePipeline(base, { filePath });
 	const failures = validateHtmlString(html, filePath).failures;
@@ -298,7 +274,7 @@ async function renderGalleryPage({ slug, title, summary, examples, eyebrow, nav 
 // A hairline shelf: each figure's plate (hairline/inline.mjs) in the same section frame as the iso entries. The
 // page's hairline CSS goes into <head> and its runtime block before </body> ahead of the pipeline, so the registry
 // blocks land after it and the enhancement block stays last (the pipeline's fixed point, --refresh-library).
-async function renderHairlinePage({ slug, title, summary, shelf, eyebrow, nav }) {
+async function renderHairlinePage({ slug, title, summary, shelf, eyebrow }) {
 	const { hairlinePlate, hairlineRuntimeBlock, hairlineStyleTag } = await import("./hairline/inline.mjs");
 	const { applyRuntimePipeline } = await import("./runtime/pipeline.mjs");
 	const { validateHtmlString } = await import("./check-html.mjs");
@@ -306,7 +282,7 @@ async function renderHairlinePage({ slug, title, summary, shelf, eyebrow, nav })
 	if (!figures.length) throw new Error(`${slug}: no hairline figures`);
 	const sections = figures.map(figure => `\t<section class="gallery-figure" aria-labelledby="gallery-hl-${figure.id}">\n\t\t<h2 id="gallery-hl-${figure.id}">${escapeText(figure.title)}</h2>\n\t\t<p>${escapeText(figure.summary)}</p>\n\t\t${hairlinePlate({ id: figure.id, caption: figure.caption })}\n\t</section>`);
 	const marks = figures.some(figure => figure.mark) ? "\n\t<p class=\"gallery-note\">Brands hairline likes, drawn as a tribute. The marks belong to their owners; neither hairline nor vpk-html is affiliated with them.</p>" : "";
-	let base = illustrationPage({ slug, title, summary, figureHtml: sections.join("\n") + marks, figureEngine: "hairline", eyebrow, extraCss: GALLERY_CSS, afterHtml: nav });
+	let base = illustrationPage({ slug, title, summary, figureHtml: sections.join("\n") + marks, figureEngine: "hairline", eyebrow, extraCss: GALLERY_CSS });
 	base = base.replace("</head>", `${hairlineStyleTag()}\n</head>`).replace("</body>", `${await hairlineRuntimeBlock(figures.map(figure => figure.id))}\n</body>`);
 	const filePath = path.join(DEMOS, `demo-${slug}.html`);
 	const html = applyRuntimePipeline(base, { filePath });
@@ -317,12 +293,12 @@ async function renderHairlinePage({ slug, title, summary, shelf, eyebrow, nav })
 
 // The anatomy collection's WebGL figures (anatomy-gl/inline.mjs): the vendored figures run as they are, each in the same
 // section frame as the iso entries, with the plate CSS in <head> and the runtime block before </body>, as hairline does.
-async function renderAnatomyGlPage({ slug, title, summary, eyebrow, nav }) {
+async function renderAnatomyGlPage({ slug, title, summary, eyebrow }) {
 	const { anatomyGlPlate, anatomyGlRuntimeBlock, anatomyGlStyleTag } = await import("./anatomy-gl/inline.mjs");
 	const { applyRuntimePipeline } = await import("./runtime/pipeline.mjs");
 	const { validateHtmlString } = await import("./check-html.mjs");
 	const sections = ANATOMY_GL_FIGURES.map(figure => `\t<section class="gallery-figure" aria-labelledby="gallery-an-${figure.slug}">\n\t\t<h2 id="gallery-an-${figure.slug}">${escapeText(figure.title)}</h2>\n\t\t<p>${escapeText(figure.summary)}</p>\n\t\t${anatomyGlPlate({ slug: figure.slug })}\n\t</section>`);
-	let base = illustrationPage({ slug, title, summary, figureHtml: sections.join("\n"), figureEngine: "anatomy-gl", eyebrow, extraCss: GALLERY_CSS, afterHtml: nav });
+	let base = illustrationPage({ slug, title, summary, figureHtml: sections.join("\n"), figureEngine: "anatomy-gl", eyebrow, extraCss: GALLERY_CSS });
 	base = base.replace("</head>", `${anatomyGlStyleTag()}\n</head>`).replace("</body>", `${await anatomyGlRuntimeBlock(ANATOMY_GL_FIGURES.map(figure => figure.slug))}\n</body>`);
 	const filePath = path.join(DEMOS, `demo-${slug}.html`);
 	const html = applyRuntimePipeline(base, { filePath });
@@ -332,7 +308,7 @@ async function renderAnatomyGlPage({ slug, title, summary, eyebrow, nav }) {
 }
 
 export async function renderGallery() {
-	return renderGalleryPage({ slug: GALLERY.slug, title: GALLERY.title, summary: GALLERY.summary, examples: coreExamples().filter(example => example.hub !== false), eyebrow: "technical illustration · iso kit gallery", nav: galleryNav(GALLERY.slug) });
+	return renderGalleryPage({ slug: GALLERY.slug, title: GALLERY.title, summary: GALLERY.summary, examples: coreExamples().filter(example => example.hub !== false), eyebrow: "technical illustration · iso kit gallery" });
 }
 
 export async function renderGalleryPages() {
@@ -341,7 +317,7 @@ export async function renderGalleryPages() {
 	if (orphan) throw new Error(`${orphan.slug}: unknown gallery "${orphan.gallery}"`);
 	const outputs = [];
 	for (const page of GALLERY_PAGES) {
-		const common = { slug: page.slug, title: page.title, summary: page.summary, nav: galleryNav(page.slug) };
+		const common = { slug: page.slug, title: page.title, summary: page.summary };
 		outputs.push(page.engine === "hairline"
 			? await renderHairlinePage({ ...common, shelf: page.shelf, eyebrow: "technical illustration · hairline gallery" })
 			: page.engine === "anatomy-gl"

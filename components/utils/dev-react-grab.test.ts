@@ -18,7 +18,16 @@ test("treats Atlas Tunnel public and private hosts as share hosts", () => {
 	assert.equal(isAtlasTunnelHostname(null), false);
 });
 
-test("only an opted-in local HTML host loads Grab, never the artifact iframe", () => {
+test("the primary VPK HTML host loads Grab by default and supports an explicit opt-out", () => {
+	const host = { pathname: "/html", hostname: "vpk.localhost", isInIframe: false };
+	assert.equal(shouldDisableReactGrab(host), false);
+	assert.equal(shouldDisableReactGrab({ ...host, pathname: "/html/" }), false);
+	assert.equal(shouldDisableReactGrab({ ...host, htmlReview: false }), true);
+	assert.equal(shouldDisableReactGrab({ ...host, isInIframe: true }), true);
+	assert.equal(shouldDisableReactGrab({ ...host, pathname: "/html/other" }), true);
+});
+
+test("other local HTML hosts require opt-in and shared hosts stay excluded", () => {
 	const host = { pathname: "/html", hostname: "review.localhost", isInIframe: false };
 	assert.equal(shouldDisableReactGrab(host), true);
 	const review = { ...host, htmlReview: true };
